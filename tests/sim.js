@@ -1,7 +1,7 @@
 // Bots that play whole careers. mode 'opt': greedy builder, clean play. mode 'human': half-random supports and tree, sloppy cards.
 // node tests/sim.js [seed]            one career per class, both bots
 // node tests/sim.js [seed] <class>    one career, map by map (add "human" for the sloppy bot)
-const E = require('../engine.js'); const D = require('../data.js');
+const E = require('../engine.js'); const D = { ...require('../data.js'), ...require('../tree_data.js') };
 const seedRng = q => E.setRng(() => { q = (q + 0x6D2B79F5) | 0; let t = Math.imul(q ^ q >>> 15, 1 | q); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; });
 let hs = 1; const hr = () => { hs = (hs * 16807) % 2147483647; return hs / 2147483647; }, any = a => a[Math.floor(hr() * a.length)];
 const score = h => { const p = E.power(h); return Math.log(p.dmg) + Math.log(p.tough) * .8; };
@@ -17,8 +17,22 @@ function gemsHuman(h) {
   for (const slot of ['main', 'second']) { const sk = h.skills[slot], n = E.supSlots(h, slot); for (let i = 0; i < n; i++) { if (sk.s[i] && E.supFits(sk.s[i], D.SKILLS[sk.id]) && hr() > .12) continue; const used = [...h.skills.main.s, ...h.skills.second.s], av = ownSup(h, sk.id).filter(g => !used.includes(g)); if (!av.length) continue; let g = any(av); if (hr() < .5) { let bv = -1e9; const o = sk.s[i]; for (const q of [g, any(av), any(av)]) { sk.s[i] = q; const v = score(h); if (v > bv) { bv = v; g = q; } } sk.s[i] = o; } sk.s[i] = g; } }
   if (!h.skills.aura || hr() < .1) h.skills.aura = any([D.CLASSES[h.cls].aura, ...Object.keys(h.gems).filter(g => D.AURAS[g])]);
 }
-function tree(h, lock) { while (E.treePoints(h) > 0) { let b = null, bv = -1e9; const base = score(h), ban = i => D.TREE[i].t === 'key' && lock?.noKey; for (const n of D.TREE) if (E.canAlloc(h, n.id) && !ban(n.id)) { h.tree.push(n.id); let v = score(h) - base; for (const a of n.adj) if (E.canAlloc(h, a) && !ban(a)) { h.tree.push(a); v = Math.max(v, (score(h) - base) / 2); h.tree.pop(); } h.tree.pop(); if (v > bv) { bv = v; b = n.id; } } if (b == null) break; h.tree.push(b); } }
-function treeHuman(h) { while (E.treePoints(h) > 0) { const c = D.TREE.filter(n => E.canAlloc(h, n.id)); if (!c.length) break; let b = any(c); if (hr() < .5) { let bv = -1e9; for (const n of c) { h.tree.push(n.id); const v = score(h); h.tree.pop(); if (v > bv) { bv = v; b = n; } } } h.tree.push(b.id); } }
+// Spends every point. Looks at each notable, keystone, socket and unfinished cluster within reach and takes the path worth most for each point.
+// lock: { noKey, ban(node), noise 0-1 (a person's judgement), moor: false to leave moorings empty, bias(node) added worth }
+function tree(h, lock = {}) {
+  lock = lock || {}; const T = D.TREE, CL = D.TREE_CL, wob = new Map(), nz = i => { if (!lock.noise) return 1; if (!wob.has(i)) wob.set(i, 1 + (hr() * 2 - 1) * lock.noise); return wob.get(i); }, no = n => n.t === 'key' && lock.noKey || lock.ban && lock.ban(n);
+  const tie = () => { if (lock.moor === false) return; for (const c of D.TR.open(h)) { let b = -1, bv = -1e9; const used = D.TR.taken(h, c.id); D.MOOR[c.moor].o.forEach((o, i) => { if (used.includes(i)) return; h.moor[c.id] = i; const v = score(h); if (v > bv) { bv = v; b = i; } }); delete h.moor[c.id]; if (b >= 0) D.TR.tie(h, c.id, b); } };
+  tie(); while (E.treePoints(h) > 0) {
+    const P = E.treePoints(h), own = new Set(h.tree), base = score(h), memo = new Map(), val = n => { const k = JSON.stringify(n.m) + (n.t === 'socket' ? 's' + (E.socketCount(h) < 4) : ''); let v = memo.get(k); if (v == null) { h.tree.push(n.id); v = score(h) - base; h.tree.pop(); if (n.t === 'socket' && E.socketCount(h) < 4) v += lock.jewel ?? .12; memo.set(k, v); } return v * nz(n.id) + (lock.bias ? lock.bias(n) : 0); };
+    const d = new Map(), from = new Map(), sum = new Map(); let q = []; for (const i of own) { d.set(i, 0); sum.set(i, 0); q.push(i); } const reach = Math.min(P, 13), L = [];
+    for (let k = 1; k <= reach; k++) { const nx = new Map(); for (const a of q) for (const b of T[a].adj) { if (d.has(b) || no(T[b])) continue; const s = sum.get(a) + val(T[b]); if (!nx.has(b) || s > nx.get(b)[0]) nx.set(b, [s, a]); } q = []; for (const [b, [s, a]] of nx) { d.set(b, k); sum.set(b, s); from.set(b, a); q.push(b); L.push(b); } }
+    let best = null, bv = -1e9; const path = t => { const p = []; let c = t; while (!own.has(c)) { p.unshift(c); c = from.get(c); } return p; };
+    for (const t of L) { const r = sum.get(t) / d.get(t); if (r > bv) { bv = r; best = path(t); } }
+    for (const c of CL) { if (!c.moor || lock.moor === false) continue; const left = c.ids.filter(i => !own.has(i)); if (!left.length || !left.every(i => d.has(i))) continue; const e = left.reduce((a, i) => d.get(i) < d.get(a) ? i : a, left[0]), way = path(e).slice(0, -1), n = way.length + left.length; if (n > P) continue; const v = (way.reduce((a, i) => a + val(T[i]), 0) + left.reduce((a, i) => a + val(T[i]), 0) + .15) / n; if (v > bv) { bv = v; const o = way.slice(), S = new Set([...own, ...way]), R = new Set(left); while (R.size) { const i = [...R].find(i => T[i].adj.some(a => S.has(a))); if (i == null) break; S.add(i); R.delete(i); o.push(i); } best = o; } }
+    if (!best || !best.length) break; h.tree.push(...best.slice(0, P)); tie();
+  }
+}
+const treeHuman = h => tree(h, { noise: .8, moor: hr() < .5 ? false : undefined });
 function asc(h, H) { if (!h.ascPts) return; if (!h.asc) { h.asc = { id: 0, nodes: [] }; if (H) h.asc.id = hr() < .5 ? 0 : 1; else { const V = [0, 1].map(id => { h.asc = { id, nodes: [0, 1, 2, 3] }; return score(h); }); h.asc = { id: V[1] > V[0] ? 1 : 0, nodes: [] }; } } while (h.asc.nodes.length < h.ascPts) { const left = [0, 1, 2, 3, 4].filter(i => !h.asc.nodes.includes(i)); let b = any(left), bv = -1e9; if (!H) for (const i of left) { h.asc.nodes.push(i); const v = score(h); h.asc.nodes.pop(); if (v > bv) { bv = v; b = i; } } h.asc.nodes.push(b); } }
 function stepHuman(C) {
   if (C.over) return; if (C.offer) return C.takeBoon(Math.floor(hr() * 3)); if (C.life < C.D.life * .35 && C.flasks[0].c >= C.flasks[0].max / 2 && hr() < .8) return C.drink(0); if (C.mana < 1 && hr() < .3 && C.drink(1)) return;

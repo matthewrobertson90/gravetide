@@ -1,5 +1,5 @@
 // random plays with random skills, gems and every unique: checks the board never goes out of step
-const E=require('../engine.js'),D=require('../data.js');let n=0,ov={};const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const E=require('../engine.js'),D={ ...require('../data.js'), ...require('../tree_data.js') };let n=0,ov={};const rnd=a=>a[Math.floor(Math.random()*a.length)];
 for(let i=0;i<700;i++){const h=E.newHero(rnd(Object.keys(D.CLASSES)));h.lvl=1+i%95;const t=1+i%17;h.maxTier=t;for(const k in D.SUPPORTS)h.gems[k]=1+i%9;h.skills.main={id:rnd(Object.keys(D.SKILLS)),s:Array.from({length:5},()=>rnd(Object.keys(D.SUPPORTS)))};h.skills.second={id:rnd(Object.keys(D.SKILLS)),s:Array.from({length:4},()=>rnd(Object.keys(D.SUPPORTS)))};h.skills.rite=rnd(Object.keys(D.RITES));h.skills.aura=rnd([null,...Object.keys(D.AURAS)]);
 while(E.treePoints(h)>0){const c=D.TREE.filter(x=>E.canAlloc(h,x.id));if(!c.length)break;h.tree.push(rnd(c).id)}h.ascPts=4;h.asc={id:i%2,nodes:[0,1,2,3,4].slice(i%2,4+i%2)};
 for(const s in D.SLOTS){const it=E.makeItem(86,Math.random()<.5?3:2,{kind:D.KIND[s]||s});for(const c of ['zenith','radiant','hollow'])if(Math.random()<.3)E.craft(it,c);h.gear[s]=it}h.atlas=[];D.ATLASP.forEach((p,c)=>p.nodes.forEach((_,j)=>Math.random()<.7&&h.atlas.push(c+'.'+j)));
