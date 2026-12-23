@@ -1,0 +1,5 @@
+(()=>{const bad=[];const vis=e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>0&&r.height>0&&s.visibility!='hidden'&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth};
+const roots=[document.querySelector('.hbx')||(!document.getElementById('ov').hidden&&document.getElementById('sheet'))||document.getElementById('hb')];
+for(const R of roots){if(!R)continue;const w=document.createTreeWalker(R,4);let n;while(n=w.nextNode()){if(!n.textContent.trim())continue;const e=n.parentElement;if(!vis(e))continue;const f=parseFloat(getComputedStyle(e).fontSize);if(f<12.9)bad.push('font '+f+' '+n.textContent.trim().slice(0,30));const r=e.getBoundingClientRect();if((r.right>innerWidth+2||r.left<-2)&&!e.closest('.world,.chips,.lrow'))bad.push('off '+n.textContent.trim().slice(0,30))}
+for(const b of R.querySelectorAll('button,input')){if(!vis(b))continue;const r=b.getBoundingClientRect();if(r.height<43||r.width<43)bad.push('small '+Math.round(r.width)+'x'+Math.round(r.height)+' '+(b.getAttribute('aria-label')||b.textContent).trim().slice(0,30))}}
+return [...new Set(bad)].slice(0,14)})()

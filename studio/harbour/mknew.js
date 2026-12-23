@@ -1,0 +1,1 @@
+const fs=require('fs');require('/home/claude/gravetide/endgame.js');const h=newHero('pyre');EG.migrate(h);fs.writeFileSync('/home/claude/studio/harbour/new.json',JSON.stringify({heroes:[h],cur:0,snd:false,mus:false,spd:1,at:1,seen:1}));

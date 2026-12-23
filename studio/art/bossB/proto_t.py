@@ -1,0 +1,10 @@
+from bk import *
+reset(); t=time.time()
+b=pbr('b','#cdbb98','#6b5334','#efe3c4',rough=.5,grime='#1a0f0a',scale=5,wet=.3,edge='#fff3d8'); w=pbr('w','#0b2a30','#02090c','#1d5a60',rough=.2,wet=.8,scale=3); fo=pbr('fo','#9fc3bd','#3f6f70','#e8f4ea',rough=.6,sss=.2)
+br=pbr('br','#8a6a30','#3a2812','#c89a4a',metal=.9,rough=.35,patch=('#2f7d6c','#69b79c'),edge='#ffd98a',scale=2); ir=pbr('ir','#3b444a','#12181c',metal=.9,rough=.4,patch=('#7a3c22','#3b1a10'),edge='#aab8bc',scale=2)
+def P(p,x,z,m,rot=None,s=1): v,F=p; mk(xf(v,rot,(x,0,z),s),F,m)
+P(skull(),-1.5,1.6,b,euler(0,0,-20)); P(face(),-.4,1.6,w,euler(0,0,-20)); P(face(gape=1),.7,1.6,fo); P(hand(claw=.2,curl=.5),1.7,1.3,fo,euler(0,0,20)); P(hand(curl=.9),2.6,1.3,b,None)
+print('protos',time.time()-t)
+o=ball((-1.4,0,.3),.45,br); barnacles(o,120,b,clump=-.1,size=(.03,.09)); o=ball((-.3,0,.3),.45,ir); disp(o,.03)
+chain([(.4,0,.9),(.7,-.2,.4),(1.3,0,.7)],.05,ir); rope([(1.4,0,.8),(1.7,-.2,.2),(2.3,0,.6)],.05,b); kelp((2.7,0,.9),.9,pbr('k','#3f5a2a','#141f10','#7a8a3a',rough=.3,wet=.7,sss=.2),w=.1)
+rig(2.4); cam(2.6,4.8,el=10,cx=.55,cz=1.1); shoot('proto',900,16); print(time.time()-t)

@@ -410,7 +410,7 @@ const HB = (() => {
 
   // ================= A FIRST HOUR: each thing is introduced once, when it first matters =================
   // h.hb.g keeps what has been learned. One note per visit, never while a drawer is open; doing the thing counts as having read it
-  const kn = () => { const b = h.hb = h.hb || {}; return b.g = b.g || {}; }, learn = k => { const g = kn(); if (g[k] !== 1) { g[k] = 1; save(); } if (S.hint === k) { S.hint = null; hintOff(); } }, hintOff = () => qa('.hnote,.hring').forEach(x => x.remove());
+  const kn = () => { const b = h.hb = h.hb || {}; return b.g = b.g || {}; }, learn = k => { const g = kn(); if (g[k] !== 1) { g[k] = 1; save(); } globalThis.guideLearn?.('n_' + k); };
   const NOTES = [ // id, where, when it matters, what it points at, what it says
     ['chart', 'slip', () => !h.st.maps && cur(), '.hd2', '<b>This is a chart.</b> It opens one place, once. Pull the handle across, or tap it, to go there.'],
     ['full', '*', () => full() > 0, '.flags [data-v=post]', '<b>You have a whole set of letters.</b> Hand it in, and the lost thing comes back to you.'],
@@ -422,18 +422,10 @@ const HB = (() => {
     ['course', 'slip', () => !h.courses.length && h.st.maps > 4 && h.log?.[0]?.won && h.log[0].profit > 0 && (h.log[0].cost > 12 || lures().length), '.side[data-a=hbcourses]', '<b>That run paid.</b> Save it as a course, and one tap will set it all up again.'],
     ['key', 'slip', () => keysReady() > 0, '.ktag', '<b>You hold a key.</b> These runs are short, hard, and carry things nothing else does.'],
   ];
-  function hint() {
-    hintOff(); const r = root(); if (!r || S.dr || S.sel || S.going || q('.hbx') || !$('ov').hidden || $('town').hidden) return; if (!$('load').hidden) return hintSoon(700); if (S.at === 'post') learn('letter'); if (S.at === 'sound') learn('sound'); const g = kn(), at = g.runs || 0; let N = S.hint && NOTES.find(n => n[0] === S.hint && g[n[0]] !== 1 && n[2]());
-    if (!N) { S.hint = null; if (g.at === at && g.last !== 'chart') return; N = NOTES.find(n => g[n[0]] !== 1 && (n[1] === '*' || n[1] === S.at) && n[2]()); } if (!N || N[1] !== '*' && N[1] !== S.at) return; const el = q(N[3], r); if (!el || el.getAttribute('aria-current') === 'true') return;
-    if (S.hint !== N[0]) { S.hint = N[0]; g.at = at; g.last = N[0]; g[N[0]] = (g[N[0]] || 1) + 1; if (g[N[0]] > 4) { learn(N[0]); return; } save(); } // shown on three visits at most
-    const R0 = r.getBoundingClientRect(), b = el.getBoundingClientRect(), up = b.top - R0.top < 150, e = document.createElement('div'), k = document.createElement('div'); k.className = 'hring'; const p = 4; k.style.cssText = `left:${b.left - R0.left - p}px;top:${b.top - R0.top - p}px;width:${b.width + 2 * p}px;height:${b.height + 2 * p}px;${b.width === b.height ? 'border-radius:50%' : ''}`; e.className = 'hnote' + (up ? ' up' : ''); e.setAttribute('role', 'status'); e.innerHTML = `${N[4]}<div class="hnr"><button data-a="hbgot" data-v="${N[0]}">Got it</button></div>`; r.append(k, e); const w = e.offsetWidth, cx = b.left - R0.left + b.width / 2, x = clamp(cx - w / 2, 10, R0.width - w - 10); e.style.left = x + 'px'; e.style.setProperty('--ax', clamp(cx - x, 20, w - 20) + 'px'); e.style.top = (up ? b.bottom - R0.top + 16 : b.top - R0.top - e.offsetHeight - 16) + 'px';
-  }
-  acts.hbgot = k => { learn(k); sfx('close'); hintOff(); };
-  S.learn = learn; let hq = 0; const hintSoon = (ms = 60) => { clearTimeout(hq); hintOff(); hq = setTimeout(() => { try { hint(); } catch (e) { console.error(e); } }, ms); };
-  S.hintSoon = hintSoon;
+  // guide.js shows these, one at a time and never beside another lesson
+  S.learn = learn; S.notes = NOTES; const hintSoon = (ms = 60) => S.hintSoon?.(ms);
   // the note goes when the thing itself is done
   for (const [a, k] of [['hbroll', v => v === 'kindle' && 'roll'], ['hbsafe', () => 'roll'], ['hbset', () => 'lure'], ['hbsavec', () => 'course'], ['hbkeys', () => 'key'], ['hbav', () => 'avoid'], ['hbhand', () => 'full'], ['hbsgo', () => 'sound'], ['hbread', () => 'letter']]) { const f = acts[a]; acts[a] = (v, b) => { const r = f(v, b), n = k(v); if (n) learn(n); hintSoon(420); return r; }; }
-  document.addEventListener('click', e => { if (q('.hnote') && !e.target.closest('.hnote')) { hintSoon(420); } });
 
   // ================= taking over the Chart tab =================
   if (typeof EG === 'undefined') return { off: 1 };

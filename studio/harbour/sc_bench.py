@@ -1,0 +1,15 @@
+await ev("(()=>{const it=makeItem(40,2,{kind:'ring'});it.mods=it.mods.slice(0,4);h.bag.push(it);window._it=it.id;changed();town('gear');acts.item(it.id)})()"); await pg.wait_for_timeout(900)
+if not await ev("!!document.querySelector('.ubench.open')"): await tap('#sheet [data-a=bench]',0,700)
+for a in ('holdp','holds'):
+    b=await ev("h.dust"); await tap(f'#sheet [data-a=bwork][data-v={a}]',0,700); print(a,b,await ev("[h.dust,JSON.stringify(findIt(_it).hold||findIt(_it).held||null),document.getElementById('toast').innerText]"))
+b=await ev("[h.dust,JSON.stringify(findIt(_it).mods)]"); await tap('#sheet [data-a=bwork][data-v=raise]',0,600); await tap('#sheet .lines .md[data-mi]',0,900); print('raise',b,await ev("[h.dust,JSON.stringify(findIt(_it).mods)]"))
+await ev("shut();h.hb.g={};h.hb.g.chart=1;h.letters={};h.lures={post1:1};h.avoid=[];h.keys.rip=0;h.glass=0;h.rough={};h.done={m0:1};h.plans=[0,1,2].map(i=>({n:'',nodes:[]}));h.plans[0].nodes=['h0'];h.courses=[];h.charts=[{id:77,cid:'m0',t:1,r:0,m:[],q:0,cor:0}];HB.S.ch=null;HB.S.l=[];h.hb.l=[];town('atlas');HB.open('slip')")
+for i in range(8):
+    await pg.wait_for_timeout(1400); print('note',await ev("[HB.S.hint,document.querySelector('.hnote')?.innerText.split('\\n')[0]]")); await shot(f'n{i}'); k=await ev("HB.S.hint")
+    if k=='roll': await tap('.emb[data-v=kindle]',0,1300)
+    elif k=='lure': await tap('.cup:not(.lk)',0,500); await tap('.lu',0,400); await tap('.ltray button[data-a=hbclose]')
+    elif k=='avoid': await tap('.chart',0,700); await tap('#sheet [data-a=hbav]',0,400); await ev("shut()")
+    elif k: await tap('.hnote [data-a=hbgot]')
+    print('  gone',await ev("!document.querySelector('.hnote')"))
+    await ev("h.hb.g.runs=(h.hb.g.runs||0)+1;h.st.maps++;HB.go('slip')")
+    if i==3: await ev("h.log=[{won:1,profit:40,cost:30,course:null}];h.keys.rip=1;HB.go('slip')")

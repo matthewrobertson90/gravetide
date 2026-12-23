@@ -1,0 +1,69 @@
+/* ===== KIT: tokens, layers, controls. Documented in studio/ui/KIT.md. Shared by every screen. ===== */
+@font-face{font-family:"Grenze Gotisch";font-weight:500 800;font-display:block;src:url(assets/ui/gg-700.woff2) format("woff2")}
+@font-face{font-family:"Alegreya Sans";font-weight:400 600;font-display:block;src:url(assets/ui/as-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Alegreya Sans";font-weight:700;font-display:block;src:url(assets/ui/as-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Alegreya Sans";font-weight:800 900;font-display:block;src:url(assets/ui/as-800-normal.woff2) format("woff2")}
+@font-face{font-family:"Alegreya Sans";font-weight:400 600;font-style:italic;font-display:block;src:url(assets/ui/as-500-italic.woff2) format("woff2")}
+:root{color-scheme:dark;
+ /* type: six sizes and no others */
+ --t1:13px;--t2:15px;--t3:17px;--t4:21px;--t5:28px;--t6:40px;--sans:"Alegreya Sans",system-ui,sans-serif;--disp:"Grenze Gotisch",Georgia,serif;
+ /* space: 8 px grid, 4 for hairline gaps inside one object */
+ --s1:4px;--s2:8px;--s3:16px;--s4:24px;--s5:32px;--s6:48px;--side:max(14px,calc(50vw - 480px));--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);
+ /* ink */
+ --ink:#f3e9d4;--ink2:#bccabd;--ink3:#93a89f;--inkp:#2a2115;--inkp2:#5d4c33;
+ /* meaning */
+ --hot:#ff6b57;--mint:#5fe0b7;--good:#86efb0;--bad:#ff9b8f;--gold:#dcc08a;--lamp:#ffcf8a;--sea:#7fdcff;
+ --fire:#ff7a45;--cold:#7fdcff;--light:#ffe066;--phys:#e9d8bd;--void:#b57bff;
+ --r0:#cfc8b6;--r1:#8fbcff;--r2:#ffd968;--r3:#ff9d4d;--r4:#dffcff;--thread:#e23b3b;
+ /* materials: tile them, never stretch them */
+ --wood:url(assets/ui/m_wood.webp);--cloth:url(assets/ui/m_cloth.webp);--felt:url(assets/ui/m_felt.webp);--stone:url(assets/ui/m_stone.webp);--paper:url(assets/ui/m_paper.webp);
+ /* light: one lantern, upper left. Shadows fall down and to the right */
+ --lift1:1px 2px 2px #0009,2px 5px 9px #0007;--lift2:2px 4px 4px #0009,6px 14px 22px #0009;--lift3:4px 8px 8px #0008,14px 30px 44px #000b;--hair:#f3e9d41c;--hair2:#f3e9d433;
+ /* motion */
+ --out:cubic-bezier(.16,.84,.3,1);--in:cubic-bezier(.6,0,.9,.4);--spring:linear(0,.36 9%,.86 20%,1.09 30%,1.13 36%,1.04 52%,.985 66%,.995 80%,1);--d1:90ms;--d2:180ms;--d3:320ms;--d4:620ms;
+ /* old names, kept so older markup still resolves */
+ --bg:#071416;--pan:#12201f;--pan2:#1b2d2c;--line:#f3e9d433;--dim:var(--ink2);--ease:var(--out);--slate:var(--stone);--slate2:var(--stone)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:#060f11;color:var(--ink);font:500 var(--t3)/1.4 var(--sans);font-variant-numeric:lining-nums;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+h1,h2,h3,p{margin:0}h1,h2{font-family:var(--disp);font-weight:700;line-height:1.05;text-wrap:balance;letter-spacing:.002em}h1{font-size:var(--t6)}h2{font-size:var(--t5)}h3{font:800 var(--t3)/1.2 var(--sans);letter-spacing:.005em}p{text-wrap:pretty}p+p{margin-top:var(--s2)}img{display:block}
+.k-disp{font:700 var(--t4)/1.08 var(--disp)}.k-num{font-variant-numeric:lining-nums tabular-nums;font-weight:800}.k-lab{font:700 var(--t1)/1.2 var(--sans);color:var(--ink2)}.k-hair{height:1px;background:linear-gradient(90deg,#0000,var(--hair2) 12%,var(--hair2) 88%,#0000);border:0;margin:var(--s3) 0}
+.ic{width:1em;height:1em;fill:currentColor;display:block;flex:none}.dim{color:var(--ink2)}.row{display:flex;gap:var(--s2);align-items:center;flex-wrap:wrap}.sp{flex:1}[hidden]{display:none!important}.up{color:var(--good)}.dn{color:var(--bad)}.pic{display:grid;place-items:center;object-fit:contain}
+.r0{--r:var(--r0)}.r1{--r:var(--r1)}.r2{--r:var(--r2)}.r3{--r:var(--r3)}.r4{--r:var(--r4)}
+
+/* ---- layer 1, PLACE: a room you are standing in. style="--place:url(assets/place/locker.webp)" ---- */
+.k-place{position:absolute;inset:0;overflow:hidden;background:linear-gradient(#0000 55%,#0009),var(--place,none) center 0/cover no-repeat,var(--fall,var(--wood) center/480px)}
+/* ---- layer 2, SURFACE: one large quiet material ---- */
+.k-surf{position:relative;background:var(--m,var(--cloth)) 0 0/var(--mz,420px)}.k-surf.wood{--m:var(--wood);--mz:480px}.k-surf.cloth{--m:var(--cloth)}.k-surf.felt{--m:var(--felt);--mz:300px}.k-surf.stone{--m:var(--stone);--mz:520px}
+.k-surf.paper,.k-paper{--m:var(--paper);--mz:520px;color:var(--inkp);--ink:var(--inkp);--ink2:var(--inkp2);--ink3:#6f5c40;--hair:#2a211526;--hair2:#2a211544;--good:#1f6a3e;--bad:#a02a1c}
+/* a tray let into the surface: the lip and its shadow are one 9-slice, the floor is yours */
+.k-tray{position:relative;padding:14px;border-radius:14px}.k-tray::before{content:"";position:absolute;inset:0;border-radius:16px;background:var(--floor,linear-gradient(#04090a70,#04090a30)),var(--fm,var(--cloth)) 0 0/360px;clip-path:inset(9px round 8px);z-index:0}.k-tray::after{content:"";position:absolute;inset:0;border:1px solid transparent;border-image:url(assets/ui/tray.webp) 60 fill/20px stretch;pointer-events:none;z-index:2}.k-tray>*{position:relative;z-index:1}
+/* ---- layer 3, OBJECT: a pocket and the thing lying in it. Rarity is light from beneath, never a fill ---- */
+.k-well,.it{aspect-ratio:1;width:100%;padding:0;min-height:0;display:grid;place-items:center;position:relative;border:0;background:url(assets/ui/well.webp) center/100% 100%;box-shadow:none;color:var(--ink3);font-size:min(8vw,34px);text-shadow:none;border-radius:16%}.k-well.o,.it.o{background-image:url(assets/ui/well_o.webp);border-radius:50%}
+.k-well::before,.it::before{content:"";position:absolute;inset:7%;border-radius:14%;pointer-events:none;opacity:var(--gl,0);background:radial-gradient(64% 58% at 50% 62%,color-mix(in srgb,var(--rl,var(--r,#fff)) 72%,#fff),color-mix(in srgb,var(--rl,var(--r,#fff)) 72%,#0000) 34%,color-mix(in srgb,var(--rl,var(--r,#fff)) 20%,#0000) 72%,#0000 100%);mix-blend-mode:screen}.r1{--gl:.5;--rl:#3f7dff}.r2{--gl:.56;--rl:#ffa92e}.r3{--gl:.85;--rl:#ff5a14}.r4{--gl:.95;--rl:#a9e6ff}
+.k-well::after,.it::after{content:"";position:absolute;left:18%;right:12%;bottom:12%;height:17%;border-radius:50%;background:radial-gradient(closest-side,#000d,#0000);pointer-events:none}.it.e::before,.it.e::after,.k-well.e::before,.k-well.e::after{display:none}
+.k-well>.pic,.it>.pic{position:relative;z-index:1;width:86%;height:86%;filter:drop-shadow(1px 3px 2px #000c)}.it.e>.pic,.k-well.e>.pic{width:44%;height:44%;opacity:.38;filter:none}
+/* a contact shadow for any loose thing */
+.k-obj{position:relative;filter:drop-shadow(1px 2px 1px #000b) drop-shadow(5px 10px 8px #0008)}
+
+/* ---- buttons: three kinds. prime (one a screen), quiet, text ---- */
+button{font:700 var(--t3)/1.15 var(--sans);color:var(--ink);min-height:44px;padding:8px 16px;cursor:pointer;border:0;border-radius:10px;background:linear-gradient(#ffffff17,#ffffff08 46%,#0000001f),#1c2b2a;box-shadow:inset 0 1px 0 #ffffff2b,inset 0 0 0 1px #ffffff0d,0 2px 0 #050b0b,1px 5px 9px #0008;transition:transform var(--d2) var(--spring),filter var(--d2),box-shadow var(--d1);text-wrap:balance}
+button:active:not(:disabled){transform:translateY(2px);filter:brightness(.88);box-shadow:inset 0 1px 0 #ffffff1c,inset 0 2px 6px #0008,0 0 0 #050b0b,0 1px 2px #0008;transition-duration:var(--d1)}button:disabled{cursor:default;color:var(--ink3);background:#1c2b2a80;box-shadow:inset 0 0 0 1px #ffffff12}@media(hover:hover){button:not(:disabled):hover{filter:brightness(1.12)}}
+button.go,button.k-prime{min-height:56px;padding:8px 20px;color:#fff6e4;font-weight:800;font-size:var(--t4);text-shadow:0 1px 1px #6a1a0c,0 0 10px #7a1f0e;background:none;border:1px solid transparent;border-image:url(assets/ui/btn_prime.webp) 48 fill/16px stretch;box-shadow:none;filter:drop-shadow(1px 2px 1px #000a) drop-shadow(3px 7px 7px #0009)}button.go:active:not(:disabled),button.k-prime:active:not(:disabled){transform:translateY(2px) scale(.992);filter:brightness(.9) drop-shadow(0 1px 1px #000c);box-shadow:none}button.go:disabled,button.k-prime:disabled{filter:saturate(.25) brightness(.62);color:#d8cfc0;background:none;box-shadow:none}
+button.k-text,button.bare{background:none;box-shadow:none;border-image:none;padding:8px 10px;color:var(--lamp);font-weight:700}button.bare{padding:0;color:inherit}button.k-text:active,button.bare:active{box-shadow:none!important}
+button.on{background:linear-gradient(#ffdf9a2e,#ffdf9a10),#33291b;color:#ffe9bd;box-shadow:inset 0 1px 0 #ffe9bd4d,inset 0 0 0 1px #ffcf8a3d,0 2px 0 #050b0b,1px 5px 9px #0008}
+button.x:not(.card),button.k-x{width:44px;min-width:44px;height:44px;padding:0;border-radius:50%;font:500 24px/1 var(--sans)}
+:focus{outline:none}:focus-visible{outline:3px solid var(--mint);outline-offset:3px;border-radius:10px}
+/* ---- tabs and choices: a slot with one raised key in it ---- */
+.k-tabs,.seg{display:flex;gap:2px;padding:3px;border-radius:12px;background:#0007;box-shadow:inset 1px 2px 5px #000b,0 1px 0 #ffffff14}.k-tabs button,.seg button{flex:1;min-height:44px;padding:4px;font-size:var(--t2);white-space:nowrap;background:none;box-shadow:none;color:var(--ink2);border-radius:9px}.k-tabs .on,.seg .on,.k-tabs [aria-pressed=true],.k-tabs [aria-selected=true]{background:linear-gradient(#ffffff26,#ffffff0f),#2a3b39;color:var(--ink);box-shadow:inset 0 1px 0 #ffffff33,0 1px 0 #050b0b,1px 3px 6px #0009}
+/* ---- small parts ---- */
+.k-chip,.chip{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;border-radius:16px;background:#050d0ecc;color:var(--ink);font:700 var(--t2)/1 var(--sans);box-shadow:inset 0 0 0 1px var(--hair)}
+.k-pips{display:inline-flex;gap:3px;align-items:center}.k-pips i{width:5px;height:5px;border-radius:50%;background:var(--ink3);opacity:.35}.k-pips i.on{background:var(--lamp);opacity:1}
+.k-track,.bar{display:block;height:6px;border-radius:3px;background:#000a;box-shadow:inset 0 1px 2px #000,0 1px 0 #ffffff17;overflow:hidden}.k-track i,.bar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,color-mix(in srgb,var(--k,var(--mint)) 55%,#0a1c1c),var(--k,var(--mint)));transition:width var(--d4) var(--out)}
+.k-line{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s2);padding:7px 0;border-bottom:1px solid var(--hair)}.k-line:last-child{border-bottom:0}
+.kw,.kw.kw{border-radius:0}button.kw{color:inherit;text-decoration:underline dotted color-mix(in srgb,currentColor 55%,#0000);text-underline-offset:3px;cursor:help;border:0;background:none;box-shadow:none;padding:0;min-height:0;font:inherit;display:inline;transform:none;text-wrap:inherit}button.kw:active{box-shadow:none!important}
+.bdg{position:absolute;top:0;left:calc(50% + 9px);background:#e8543f;color:#fff;font:800 var(--t1)/18px var(--sans);min-width:18px;border-radius:9px;padding:0 5px;box-shadow:0 0 0 2px #0c1617,0 2px 4px #000a;font-style:normal}
+/* ---- motion helpers ---- */
+@keyframes k-rise{from{opacity:0;transform:translateY(24px)}}@keyframes k-pop{0%{transform:scale(.6);opacity:0}60%{opacity:1}}@keyframes k-land{0%{transform:translateY(-26px) scale(1.25) rotate(-5deg);opacity:0}55%{opacity:1}}@keyframes k-glow{50%{opacity:.35}}@keyframes k-spin{to{transform:rotate(1turn)}}
+.k-in{animation:k-rise var(--d3) var(--out) backwards;animation-delay:calc(var(--i,0)*45ms)}.k-drop{animation:k-land .46s var(--spring) backwards;animation-delay:calc(var(--i,0)*70ms)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

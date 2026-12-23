@@ -1,0 +1,4 @@
+// What the game uses from Firebase, and nothing else. Firestore "lite" is plain request and answer: the game keeps its own offline copy, so the heavy live-sync half is not needed
+export { initializeApp, deleteApp } from 'firebase/app';
+export { initializeAuth, connectAuthEmulator, indexedDBLocalPersistence, browserLocalPersistence, browserPopupRedirectResolver, onAuthStateChanged, GoogleAuthProvider, EmailAuthProvider, signInWithPopup, signInWithCredential, signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile, sendPasswordResetEmail, signOut, deleteUser, reauthenticateWithPopup, reauthenticateWithCredential } from 'firebase/auth';
+export { getFirestore, connectFirestoreEmulator, doc, collection, getDoc, getDocs, runTransaction, writeBatch } from 'firebase/firestore/lite';

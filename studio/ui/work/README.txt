@@ -1,0 +1,1 @@
+Sources: kit.css ui.css index.tpl.html a.js b.js c.js d.js. Build: ../build.py --go. Kit guide: ../KIT.md. Materials: ../forge.py. Checks: ../t_ui.py ../t_run.py ../clash.py ../shot.py. *_old files and old.css are history.

@@ -1,0 +1,3 @@
+#!/bin/bash
+# go.sh script args...
+cd /home/claude/studio/creA; python3 "$@" 2>&1 | grep -E "^\[|bbox|Error|error|Trace|File"

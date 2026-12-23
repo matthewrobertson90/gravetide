@@ -1,0 +1,3 @@
+#!/bin/bash
+# r.sh mode mod[:name,name] ...
+cd /home/claude/studio/uniqB; python3 go.py "$@" 2>&1 | grep --line-buffered -E "^OK|FAIL|Error|File .*(kept|uniq|base|blib|lib)"
