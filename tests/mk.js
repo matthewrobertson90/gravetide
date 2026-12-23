@@ -1,0 +1,1 @@
+const {run}=require('./sim.js'),E=require('../engine.js');const c=process.argv[2],n=+process.argv[3];const r=run(c,0,n),h=r.h;for(let i=0;i<14;i++)h.bag.push(E.makeItem(40,[0,1,2,2,3][i%5]));h.dust=500;for(const k in h.cur)h.cur[k]+=5;h.lvl++;console.log(JSON.stringify({heroes:[h],cur:0,snd:true,spd:1,at:1,seen:1}))

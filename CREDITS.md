@@ -1,0 +1,32 @@
+# Credits
+
+The engraved sigils on the support gems are adapted from icons by the artists of [game-icons.net](https://game-icons.net), used under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). They were turned into engraved, lit relief on rendered gemstones. All other art is original to Gravetide.
+
+| Support gem | Icon | Author |
+| --- | --- | --- |
+| Forking | split-arrows | Delapouite |
+| Multishot | arrow-cluster | Lorc |
+| Widen | sonic-boom | Lorc |
+| Focus | eye-target | Delapouite |
+| Echoing | echo-ripples | Lorc |
+| Kindling Ember | flame | Carl Olsen |
+| Rimebind | snowflake-1 | Lorc |
+| Overcharge | power-lightning | Lorc |
+| Envenom | snake-tongue | Delapouite |
+| Lacerate | claw-slashes | Lorc |
+| Lingering Death | hourglass | Lorc |
+| Headsman | battle-axe | Lorc |
+| Vampiric | fangs | Skoll |
+| Keen Edge | crossed-swords | Lorc |
+| Cruelty | spiky-explosion | Lorc |
+| Thrift | two-coins | Delapouite |
+| Ascendant | polar-star | Delapouite |
+| Brutality | mailed-fist | Lorc |
+| Multiplicity | card-draw | Faithtoken |
+| Frailty | broken-skull | Lorc |
+| Volatile | unlit-bomb | Lorc |
+| Frenzy | tornado | Lorc |
+| Horde | triple-skulls | Lorc |
+| Savagery | wolf-head | Lorc |
+| Piercing | broadhead-arrow | Lorc |
+| Deep Magic | wave-crest | Lorc |
