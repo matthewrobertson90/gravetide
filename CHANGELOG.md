@@ -1,6 +1,9 @@
 # Changelog
 Newest first. Every session that changes the game adds an entry here before it releases: what changed for the player, anything a later session must know, and what is still open.
 
+## 4.0.2 (25 Dec 2026)
+- New players could get stuck in their first map. A lit square, or a crew member, that stood behind another figure could not be tapped: the figure in front took the tap. The square under the finger is now asked first (`pickAt` in `studio/fx/src/6_board.js`), and Dot's ring round a crew member sits on their square.
+
 ## 4.0.1 (24 Dec 2026)
 - A new Smuggler could get stuck in the first fight: an aim that hits nobody now snaps to the nearest one that hits somebody, for every card.
 
