@@ -1,5 +1,5 @@
 # After 5.0: handover for a fresh session (25 Dec 2026)
-5.0 is live on `main` and `gh-pages` (the two are kept the same). `next` is where new work starts. **To go back to 4.0.2:** branch `release-4.0.2` on GitHub holds it: `git push -f origin release-4.0.2:gh-pages` (and `:main`). Characters made in 5.0 would then not be seen by the old version, so do it soon or not at all.
+5.0 is live on `main` and `gh-pages` (the two are kept the same). `next` is where new work starts. **To go back to 4.0.2:** branch `release-4.0.2` on GitHub holds it: `git push -f origin release-4.0.2:gh-pages` (and `:main`). Characters made in 5.0 would then not be seen by the old version, so do it soon or not at all. (GitHub refused the tag `v4.0.2`, so the branch stands in for it.)
 Read `studio/HANDBOOK.md`, the 5.0 entry in `CHANGELOG.md`, `studio/fight/DECISION5.md` and `WORLD.md`. Papers of every expert and playtester: `studio/balance/` (`B2_*` are the latest class verdicts, `COLD5.md` the playtester who had read nothing).
 
 ## What the owner wants (standing orders)
@@ -17,6 +17,9 @@ The shore, all five classes reworked, two rounds of second experts, loot by lead
 - **Damage compression (left out of 5.0).** Measured: the sheet's "Damage" is what is far too big and too uneven, not the damage dealt. True damage a turn (`node studio/balance/dps.js 9,13,16 8`) at tiers 9 / 13 / 16: Wrecklight 99 / 364 / 1288k, Steeplejack 98 / 527 / 1056k, Tallyman 85 / 200 / 878k, Smuggler 101 / 290 / 1349k, Wakekeeper 105 / 394 / 1605k. So tiers 9 and 13 already average about 98k and 355k. The sheet shows up to ten times that at tier 16 (Wakekeeper 15.8m against 1.6m). Plan: in `power()` (engine.js) shown = k(class) x (old figure)^0.8, fitted to the dps table; then lift the Tallyman at tier 11 to 13; then trim tier 14 to 16.
 - The second full cold playtest was skipped at the owner's word. The Smuggler has had no toughness expert. No expert has played whole maps by hand with grazes on.
 - Points 4 and 5 of `B2_BINDER.md`: the lifted Kiss showing its parts, and a raise saying what it will do.
+
+## Checked on the live link (25 Dec, in Edge, as a guest)
+5.0 loads (files at `?v=10`), a new Wrecklight won map 1 (played by the autopilot), the Character page opens, a 4.0-style save shows "Gravetide has been rebuilt" and goes on to a new character. No console errors. For this test on the sample saves in `studio/harbour/`, remove `gen` from the characters and `told` from the save, or the sheet is rightly not shown.
 
 ## Known faults and doubts
 - Careless play is punished harder than planned (see the table).
