@@ -3,7 +3,7 @@
 // node tests/tree.js builds [cls]    distinct strong builds for each trade (about 4 minutes for all five)
 // node tests/tree.js pace [maps] [maps per tier=3]   five careers, map by map
 const EG = require('../endgame.js'), E = require('../engine.js'), D = require('../data.js'), S = require('./sim.js'), assert = require('assert');
-let n = 0, bad = 0; const ok = (c, m) => { if (!c) throw Error(m || 'failed'); }, near = (a, b, t = .02, m = '') => ok(Math.abs(a - b) <= Math.abs(b) * t + 1e-6, `${m} got ${a}, wanted ${b}`), T = (name, f) => { n++; S.seedRng(12345); try { f(); } catch (e) { bad++; console.log('FAIL', name, '-', e.message.split('\n')[0]); } };
+REPEAT.cut = 0; /* the same card twice in a row is checked by itself, in board.js */ let n = 0, bad = 0; const ok = (c, m) => { if (!c) throw Error(m || 'failed'); }, near = (a, b, t = .02, m = '') => ok(Math.abs(a - b) <= Math.abs(b) * t + 1e-6, `${m} got ${a}, wanted ${b}`), T = (name, f) => { n++; S.seedRng(12345); try { f(); } catch (e) { bad++; console.log('FAIL', name, '-', e.message.split('\n')[0]); } };
 const by = s => TREE.find(x => x.n === s && x.t !== 'small'), cl = s => TREE_CL.find(c => c.n === s), path = (h, t) => { const own = new Set(h.tree), pr = new Map([[t, null]]), q = [t]; while (q.length) { const a = q.shift(); if (own.has(a)) { const p = []; let c = pr.get(a); while (c != null) { p.push(c); c = pr.get(c); } return p; } for (const b of TREE[a].adj) if (!pr.has(b) && (TREE[b].t !== 'key' || own.has(b))) { pr.set(b, a); q.push(b); } } return []; };
 const mode = process.argv[2];
 

@@ -1,6 +1,24 @@
 # Changelog
 Newest first. Every session that changes the game adds an entry here before it releases: what changed for the player, anything a later session must know, and what is still open.
 
+## 4.0 (24 Dec 2026): on the board
+Why: the owner said it "feels like just spamming cards kills enemies" while the grid went unused, that he wanted combos that reward you and a build that "comes online", and that it should feel more like Duelyst. Plan and rules: `studio/fight/DESIGN.md`.
+- **You stand on the board.** Six by six squares. One free move a turn, one free strike at something next to you, a shove for 1 breath. Moves can be taken back.
+- **Red squares.** Every monster shows where its blow will land. Step off and it misses. Whoever stands there is hit, monsters too. Every kind of monster has its own shape, and so does every boss move.
+- **Cards have a reach**, and some push. Air pockets give breath. Once a turn a card can be swapped.
+- **Crew**: ten people you put on the board and command, or leave to act by themselves. Three places (level 1, 6, 14). The Wakekeeper's dead now stand on the board too.
+- **Knacks**: sixteen rules that go off by themselves and set each other off. Five places (level 3, 8, 15, 24, 34). Second Wind fills from combos as well as kills.
+- The Skills screen shows every crew member and knack, found or not, and what each does.
+- **The same skill twice in a row hits 25% weaker each time** (`REPEAT`), until you do anything else: another card, a strike, a shove, an order.
+- Kill skulls are now certain kills. Bosses are a little smaller and stand on their own squares.
+- Stay over one wave too long and the tide comes in: monsters hit harder, then the water hurts you too.
+- Bosses' side effects (hush, levy, rot, drain) only work if the blow lands on you.
+- Toughness reads lower than in 3.1 (up to a third for heavy armour), because blows are bigger and can be stepped away from.
+- Fewer, tougher monsters. Loot and experience for a whole map are about what they were. Bracing is 30, 50 and 65%.
+- New first session, help pages and figures: five characters, ten crew, three raised dead, all seen from behind.
+- Characters from before 4.0 are given the crew and knacks their level has earned (`IT.migrate`).
+A later session must know: `board.js` (where everybody stands, blows, monsters' turns, threat) and `crew.js` (crew, knacks, commands) are new and load after `items.js`. `BOARD.squares()` is the only place that says where a blow lands. `CREWB.fire()` is the only way a knack goes off. Crew and knack ids live in `h.gems`, `h.skills.crew` and `h.skills.kn`; never rename them. `C.grid` holds -1 for you and -10 and below for your own.
+
 ## 3.1 (24 Dec 2026): the new bosses in their own bodies
 - The Town Council, the Dredger, the Mill Wheel, Isolde Without Shore and the Furnace Below: final art, movement, special effects and voices.
 

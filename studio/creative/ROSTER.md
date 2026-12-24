@@ -1,3 +1,5 @@
+**Since 4.0 the rules of each monster are in `../fight/DESIGN.md` and INTENT in `items_data.js`. Where this file speaks of rows, the front, winding up or aiming, it describes 3.x. Looks, names and reasons still hold.**
+
 # Roster expansion (3.0): 12 enemies, 5 bosses, 16 formations
 **Rule:** an enemy earns its place by asking the player a question no other enemy asks. If you would play the same card at it as at a Husk, it is not finished. One rule each, sayable in one sentence, shown before it happens (intent icon and long-press text), and always with at least two answers. They are townspeople and working gear first, monsters second: a job, a tool, what the water did to them.
 Existing nine: Husk (walks and hits), Tidehound (fast), Skitter (swarm), Archer (aims, never misses), Deacon (your hand size), Barnacle Brute (winds up), Lost Keeper (heals), Shellback (first hit blocked), Bloater (explodes on you).

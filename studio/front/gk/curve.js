@@ -3,7 +3,7 @@
 //   node curve.js show <out.json> [more.json ...]                                    tables: averages by player, then each class
 // players, joined by commas:
 //   careless  random cards at anything, never keeps breath, drinks late or not at all, wears the first two upgrades it sees, any gem in the first socket, any blessing
-//   sensible  the best card for its breath, keeps 2 breath when something is winding up or a blow would take a third of it, wears every green arrow, fits gems by the numbers, no vow
+//   sensible  thinks two turns in three and is careless the rest
 //   good      tests/careful.js: plays the turn out in its head. Best gems and a vow as well
 // All of them take the chart the harbour lays out, take Dot's suggested path on the tree from map 3, and burn a Kindling Ember on every chart once Embers open.
 // A map is counted by its first try. A lost map is tried again (another chart, as in the game) up to three times before the player moves on.
@@ -33,7 +33,7 @@ function wearSome(h, n) { for (const it of h.bag.slice()) { if (!n) return; cons
 const fitsOf = (h, sl) => Object.keys(h.gems).filter(g => SUPPORTS[g] && supFits(g, SKILLS[h.skills[sl].id])), score = h => { const p = power(h); return Math.log(p.dmg) + .8 * Math.log(p.tough); };
 function fitGems(h) { for (let r = 0; r < 2; r++) for (const sl of ['main', 'second']) { const s = h.skills[sl], o = h.skills[sl === 'main' ? 'second' : 'main']; for (let i = 0; i < supSlots(h, sl); i++) { let b = s.s[i], bv = b && supFits(b, SKILLS[s.id]) ? score(h) : -9; for (const g of fitsOf(h, sl)) { if (s.s.includes(g) || o.s.includes(g)) continue; const was = s.s[i]; s.s[i] = g; const v = score(h); s.s[i] = was; if (v > bv + .01) { bv = v; b = g; } } s.s[i] = b; } } }
 function care(h, who, r) {
-  const s = h.gd.s, bad = who === 'careless'; if (r) { const it = h.bag.find(x => x.gd); if (it) put(h, it, 'weapon'); }
+  const s = h.gd.s, bad = who === 'careless'; if (s > 1) fitTeam(h); if (r) { const it = h.bag.find(x => x.gd); if (it) put(h, it, 'weapon'); }
   if (s >= 1) bad ? wearSome(h, 2) : wearAll(h);
   if (r?.choice?.length) { const L = r.choice.filter(g => SUPPORTS[g] && supFits(g, SKILLS[h.skills.main.id])); let g = bad ? pick(r.choice) : null; if (!bad) { let bv = -9; for (const k of r.choice) { let v = -1; if (L.includes(k)) { const m = h.skills.main; for (let i = 0; i < supSlots(h, 'main'); i++) { const was = m.s[i]; m.s[i] = k; v = Math.max(v, score(h)); m.s[i] = was; } } if (v > bv) { bv = v; g = k; } } } h.gems[g] = (h.gems[g] || 0) + 1; if (bad && s >= 2 && L.includes(g) && !h.skills.main.s.includes(g)) { const m = h.skills.main, n = supSlots(h, 'main'); let i = 0; while (i < n && m.s[i]) i++; if (i < n) m.s[i] = g; else if (s === 2) m.s[n - 1] = g; } }
   if (s >= 3) spend(h, bad ? 'hit' : 'both'); if (s >= 2 && !bad) who === 'good' ? S.gems(h) : fitGems(h); if (s >= 7 && h.ascPts) S.asc(h, bad);
@@ -41,17 +41,9 @@ function care(h, who, r) {
 
 // ---------- three players ----------
 const half = (C, i) => C.flasks[i].c >= C.flasks[i].max / 2, soon = C => [...C.ents.values()].filter(e => e.wind || e.aim || e.ready), poolOf = C => C.life + C.ward + C.barrier;
-function careless(C) { if (C.offerFog) return C.takeFog(rng() < .5); if (C.offer) return C.takeBoon(Math.floor(rng() * C.offer.length)); if (C.life < C.D.life * .35 && half(C, 0) && rng() < .3) return C.drink(0); const L = C.hand.map((c, i) => i).filter(i => C.canPay(C.hand[i]) && C.costOf(C.hand[i]) <= C.mana && (C.ents.size || C.K[C.hand[i].s].kind === 'rite' || C.K[C.hand[i].s].minion)); if (!L.length) return C.endTurn(); const i = pick(L), I = C.K[C.hand[i].s]; let p = { y: 0, c: 0 }; if (I.kind !== 'rite' && !I.minion) p = rng() < .5 && C.best(I) || pick([...C.ents.values()]); const n = C.hand.length; if (!C.play(i, Math.floor(p.y), p.c) && C.hand.length === n) C.endTurn(); }
-function sensible(C) {
-  if (C.offerFog || C.offer) return V.think(C); const T = IT.threat(C), pool = poolOf(C); if (half(C, 0) && (C.life < C.D.life * .45 || T.dmg > pool && C.life < C.D.life * .8)) return C.drink(0);
-  const W = soon(C), keep = T.dmg > pool * .33 || W.length && T.dmg > pool * .15 ? 2 : 0; let b = null;
-  C.hand.forEach((card, i) => { if (!C.canPay(card)) return; const I = IT.card(C, card), c = C.costOf(card); if (c > C.mana) return; C.look = card; let v = 0, p = { y: 0, c: 0 }, stops = 0;
-    if (I.kind === 'rite') { const n = C.ents.size, more = C.mana - c - keep > 0; v = { warhorn: more ? 1.5 : 0, hex: more && n > 2 && ![...C.ents.values()].some(e => e.hexT) ? 2 : 0, slipstream: C.hand.length < 8 ? 3 : 0, bastion: T.dmg > pool * .3 ? 4 : .1, bloodletting: C.life > C.D.life * .7 ? 2 : 0, detonate: .8, undertow: .7 }[I.id] * 1e9; stops = I.id === 'bastion' && keep; }
-    else if (I.minion) v = C.minions.length < C.D.cap ? 1.8e9 : C.ents.size ? I.total * I.sk.mhits * C.minions.length * .75 / Math.max(.5, c) : 0;
-    else { const q = C.best(I); if (q) { p = q; v = q.v / Math.max(.5, c); if (keep && W.length) { const P = C.preview(I, q.y, q.c); stops = W.some(e => (P.get(e.id) || 0) >= e.hp); } } }
-    if (c > 0 && C.mana - c < keep && !stops) return; if (stops) v *= 3; if (v > 0 && (!b || v > b.v)) b = { v, i, y: p.y, c: p.c }; }); C.look = null;
-  if (b) { const n = C.hand.length; if (C.play(b.i, b.y, b.c) || C.hand.length !== n) return; } if (C.mana < 1 && half(C, 1) && C.ents.size > 3) return C.drink(1); C.endTurn();
-}
+// careless plays whatever reaches and never looks at the red squares. sensible looks at the board two turns in three and plays it well then, and is careless the rest
+const careless = V.spam; function sensible(C) { if (C.lapseT !== C.turn) { C.lapseT = C.turn; C.lapse = rng() < .34; } return (C.lapse ? V.spam : V.think)(C); }
+function fitTeam(h) { for (const [k, T, n] of [['crew', CREW, E.crewSlots(h)], ['kn', KNACKS, E.knackSlots(h)]]) for (let i = 0; i < n; i++) if (!h.skills[k][i]) { const g = Object.keys(h.gems).find(x => T[x] && !h.skills[k].includes(x)); if (g) h.skills[k][i] = g; } }
 const HANDS = { careless, sensible, good: PL }, P = Combat.prototype, end0 = P.endTurn; let scare = 0; P.endTurn = function () { if (!this.sim && this.ents.size) { const m = this.mana, d = this.disc; this.mana = 0; let t = 0; try { t = IT.threat(this).dmg; } finally { this.mana = m; } if (t * .65 > (this.D.life + this.D.ward) * .25) scare = 1; } return end0.call(this); }; // bracing mattered: two breath would have saved a quarter of all you have
 
 function career(cls, who, seed) {

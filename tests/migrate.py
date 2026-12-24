@@ -32,14 +32,18 @@ window.T={
 }})()"""
 def diff(a,b,p=''):
     if isinstance(a,dict) and isinstance(b,dict): return [x for k in {**a,**b} for x in ([] if not p and (k in OWN or k in MAY and k not in a) else [(p+'.'+k,'nothing',b[k])] if k not in a else [(p+'.'+k,a[k],'lost')] if k not in b else diff(a[k],b[k],p+'.'+k))]
+    if isinstance(a,list) and isinstance(b,list) and p.endswith('.ink') and len(b)>=len(a) and b[:len(a)]==a and not any(b[len(a):]): return []   # empty ink places
     if isinstance(a,list) and isinstance(b,list): return [(p,f'{len(a)} long',f'{len(b)} long')] if len(a)!=len(b) else [x for i in range(len(a)) for x in diff(a[i],b[i],f'{p}[{i}]')]
     return [] if a==b and type(a)==type(b) or isinstance(a,(int,float)) and isinstance(b,(int,float)) and a==b else [(p,a,b)]
 # a map in progress in the first session gives its chart back, and what had dropped is handed over
+TEAM='deckhand bell dog powder lamp gunner net diver captain echo rebound yard wire brittle trail pileon roll orders pincer surefeet runstart nearmiss crossed third empty deep'.split()
 def fair(d,h):
     p,a,b=d
     if p.startswith(('.nodes.','.inks.','.tinct.')) and a in (None,0) and b=='lost': return True # empty entries are swept
     if p in ('.gd','.pending') : return True
     if a=='nothing' and p.count('.')==1 and b in ({},[],None,0,1): return True                 # a field this character never had, at its beginning
+    if a=='nothing' and p in ('.skills.crew','.skills.kn'): return True                             # 4.0 gives everybody the crew and knacks their level has earned
+    if a=='nothing' and b==1 and p.startswith('.gems.') and p.split('.')[2] in TEAM: return True
     return False
 async def game(b,root,errs):
     port=9900+random.randrange(90); sv=subprocess.Popen(['python3','-m','http.server',str(port),'-d',root],stdout=-3,stderr=-3); cx=await b.new_context(viewport={'width':390,'height':780},has_touch=True,reduced_motion='reduce'); pg=await cx.new_page(); pg.on('pageerror',lambda e:errs.append((e.stack or str(e))[:300])); pg.on('console',lambda m:errs.append('console: '+m.text[:300]) if m.type=='error' and '404' not in m.text else None)
@@ -68,7 +72,7 @@ async def main():
                     W+=['place hidden again: '+a for a in s['places'] if a not in w['at']]
                     q=await ev('T.strength()')
                     near=lambda a,b:abs(a-b)<=1e-9*max(1,abs(a))
-                    if not all(map(near,s['pow'],q['pow'])) or [x[0] for x in s['hands']]!=[x[0] for x in q['hands']] or not all(near(x[1],y[1]) for x,y in zip(s['hands'],q['hands'])): W.append(f"strength {s['pow']} -> {q['pow']}")
+                    if not near(s['pow'][0],q['pow'][0]) or not .55<q['pow'][1]/s['pow'][1]<1.1 or [x[0] for x in s['hands']]!=[x[0] for x in q['hands']] or not all(near(x[1],y[1]) for x,y in zip(s['hands'],q['hands'])): W.append(f"strength {s['pow']} -> {q['pow']}")
                     if h0.get('pending') and len(h0['pending']['loot']) and await ev('h.pending'): W.append('loot of the last map not handed over')
                     m=(h0.get('gd') or {}).get('m')
                     if m and not await ev('i=>h.charts.some(c=>c.id===i)',m['c']['id']): W.append('the chart being played is gone')

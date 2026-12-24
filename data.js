@@ -85,33 +85,33 @@ const FAMILY = {
 // ---------- skills ----------
 // shape: blast proj chain column row sweep all single random summon
 const SKILLS = {
-  emberlob: { n: 'Emberlob', ty: 'fire', tags: ['spell', 'area'], shape: 'blast', rad: 1, cost: 1, base: 32, ail: { burnC: 60 }, ic: 'flame', d: 'Throws a coal that hits the target and its neighbours.' },
-  cindernova: { n: 'Burn the Boats', ty: 'fire', tags: ['spell', 'area'], shape: 'front', rad: 2, cost: 2, base: 39, ail: { burnC: 50 }, ic: 'nova', d: 'Burns the two rows nearest you.' },
+  emberlob: { n: 'Emberlob', ty: 'fire', tags: ['spell', 'area'], shape: 'blast', rng: 3, rad: 1, cost: 1, base: 32, ail: { burnC: 60 }, ic: 'flame', d: 'Throws a coal up to 3 squares. It hits the square and the ones beside it.' },
+  cindernova: { n: 'Burn the Boats', ty: 'fire', tags: ['spell', 'area'], shape: 'front', rad: 2, cost: 2, base: 39, ail: { burnC: 50 }, ic: 'nova', d: 'Burns everything within 2 squares of you.' },
   starfall: { n: 'Wrong Stars', ty: 'fire', tags: ['spell', 'area', 'proj'], shape: 'random', proj: 6, cost: 2, base: 18, ail: { burnC: 25 }, ic: 'meteor', d: 'Six burning stars hit random enemies. Extra area radius makes each one splash.' },
-  stormleash: { n: 'Stormleash', ty: 'light', tags: ['spell', 'chain'], shape: 'chain', chain: 4, cost: 1, base: 22, ail: { shockC: 30 }, ic: 'bolt', d: 'Lightning that jumps from enemy to enemy, hitting each one once.' },
+  stormleash: { n: 'Stormleash', ty: 'light', tags: ['spell', 'chain'], shape: 'chain', rng: 3, chain: 4, cost: 1, base: 22, ail: { shockC: 30 }, ic: 'bolt', d: 'Lightning that strikes up to 3 squares away, then jumps between monsters standing close together.' },
   thunderhead: { n: 'Thunderhead', ty: 'light', tags: ['spell', 'area'], shape: 'all', cost: 3, base: 48, ail: { shockC: 50 }, ic: 'cloud', d: 'Lightning hits every enemy. Extra area radius adds 12% damage instead.' },
-  rimewave: { n: 'Rimewave', ty: 'cold', tags: ['spell', 'area'], shape: 'row', cost: 1, base: 15.5, ail: { freezeC: 20 }, ic: 'wave', d: 'A freezing wave hits one whole row.' },
-  glacierspike: { n: 'Rime Harpoon', ty: 'cold', tags: ['spell', 'proj'], shape: 'single', cost: 1, base: 19, ail: { freezeC: 35 }, critb: 8, ic: 'spike', d: 'A heavy ice harpoon hits one enemy.' },
-  plaguebloom: { n: 'Murkbloom', ty: 'void', tags: ['spell', 'area', 'dot'], shape: 'blast', rad: 2, cost: 1, base: 8.7, dot: 1, ic: 'spore', d: 'Poisons everything near the target for 3 turns. Stacks, and can carry any ailment.' },
-  soulrend: { n: 'Drowned Kiss', ty: 'void', tags: ['spell', 'proj'], shape: 'column', cost: 1, base: 33, leech: 3, ic: 'rend', d: 'Hits a whole column, and heals you for part of the damage.' },
-  reapersarc: { n: 'Flensing Sweep', ty: 'phys', tags: ['attack', 'area'], shape: 'sweep', cost: 1, mult: 2.5, ail: { bleedC: 25 }, ic: 'scythe', d: 'Hits three enemies side by side.' },
-  gravequake: { n: 'Gravequake', ty: 'phys', tags: ['attack', 'area'], shape: 'blast', rad: 2, cost: 2, mult: 2, aftershock: 1, ic: 'quake', d: 'Slams the ground, then hits again for half damage.' },
-  bonecyclone: { n: 'Bone Maelstrom', ty: 'phys', tags: ['attack', 'area'], shape: 'front', rad: 1, cost: 1, mult: 1.3, ramp: 15, ic: 'cyclone', d: 'Hits the row nearest you. Deals 15% more damage for each card you have played this turn.' },
-  splitvolley: { n: 'Split Volley', ty: 'phys', tags: ['attack', 'proj'], shape: 'proj', proj: 4, cost: 1, mult: .66, ic: 'arrows', d: 'Fires four arrows that fan out from the target.' },
-  venomfang: { n: 'Eel Knives', ty: 'void', tags: ['attack', 'proj'], shape: 'proj', proj: 3, cost: 1, mult: .57, ail: { poisonC: 100 }, ic: 'fang', d: 'Throws three knives that always poison.' },
-  railshot: { n: 'Bottled Storm', ty: 'light', tags: ['attack', 'proj'], shape: 'column', cost: 1, mult: 1.35, critb: 6, ail: { shockC: 20 }, ic: 'rail', d: 'A bolt of lightning passes through a whole column.' },
-  raisehusk: { n: 'Raise Husk', ty: 'phys', tags: ['spell', 'minion'], shape: 'summon', cost: 1, base: 10, mhits: 2, ic: 'skull', d: 'Raises a drowned sailor that strikes two monsters every turn. At your limit, all your dead strike at once for 75% damage instead. Each minion soaks 8% of blows aimed at you.' },
-  bonechoir: { n: 'Bone Choir', ty: 'cold', tags: ['spell', 'minion'], shape: 'summon', cost: 2, base: 5.4, mhits: 4, ail: { freezeC: 12 }, ic: 'choir', d: 'Raises a singer that strikes four enemies every turn. At your limit, all your dead strike at once.' },
-  pyrehound: { n: 'Pyrehound', ty: 'fire', tags: ['spell', 'minion'], shape: 'summon', cost: 2, base: 14, mhits: 2, ail: { burnC: 60 }, ic: 'hound', d: 'Raises a burning hound that bites two enemies every turn. At your limit, all your dead strike at once.' },
+  rimewave: { n: 'Rimewave', ty: 'cold', tags: ['spell', 'area'], shape: 'row', rng: 3, push: 1, cost: 1, base: 15.5, ail: { freezeC: 20 }, ic: 'wave', d: 'A freezing wave hits one whole row within 3 squares and pushes it back a square.' },
+  glacierspike: { n: 'Rime Harpoon', ty: 'cold', tags: ['spell', 'proj'], shape: 'single', rng: 4, push: 1, cost: 1, base: 19, ail: { freezeC: 35 }, critb: 8, ic: 'spike', d: 'A heavy ice harpoon hits one enemy up to 4 squares away and pushes it back a square.' },
+  plaguebloom: { n: 'Murkbloom', ty: 'void', tags: ['spell', 'area', 'dot'], shape: 'blast', rng: 3, rad: 2, cost: 1, base: 8.7, dot: 1, ic: 'spore', d: 'Poisons everything near a square up to 3 away, for 3 turns. Stacks, and can carry any ailment.' },
+  soulrend: { n: 'Drowned Kiss', ty: 'void', tags: ['spell', 'proj'], shape: 'column', cost: 1, base: 33, leech: 3, ic: 'rend', d: 'Runs in a straight line from you, through everything, and heals you for part of the damage.' },
+  reapersarc: { n: 'Flensing Sweep', ty: 'phys', tags: ['attack', 'area'], shape: 'sweep', cost: 1, mult: 2.5, ail: { bleedC: 25 }, ic: 'scythe', d: 'Sweeps the three squares in front of you, whichever way you turn.' },
+  gravequake: { n: 'Gravequake', ty: 'phys', tags: ['attack', 'area'], shape: 'blast', rng: 1, rad: 2, cost: 2, mult: 2, aftershock: 1, ic: 'quake', d: 'Slams the ground beside you, then hits again for half damage.' },
+  bonecyclone: { n: 'Bone Maelstrom', ty: 'phys', tags: ['attack', 'area'], shape: 'front', rad: 1, cost: 1, mult: 1.3, ramp: 15, ic: 'cyclone', d: 'Hits everything next to you. Deals 15% more damage for each card you have played this turn.' },
+  splitvolley: { n: 'Split Volley', ty: 'phys', tags: ['attack', 'proj'], shape: 'proj', rng: 4, proj: 4, cost: 1, mult: .66, ic: 'arrows', d: 'Fires four arrows at a monster up to 4 squares away and those near it.' },
+  venomfang: { n: 'Eel Knives', ty: 'void', tags: ['attack', 'proj'], shape: 'proj', rng: 3, proj: 3, cost: 1, mult: .57, ail: { poisonC: 100 }, ic: 'fang', d: 'Throws three knives up to 3 squares away. They always poison.' },
+  railshot: { n: 'Bottled Storm', ty: 'light', tags: ['attack', 'proj'], shape: 'column', cost: 1, mult: 1.35, critb: 6, ail: { shockC: 20 }, ic: 'rail', d: 'A bolt of lightning runs in a straight line from you, through everything.' },
+  raisehusk: { n: 'Raise Husk', ty: 'phys', tags: ['spell', 'minion'], shape: 'summon', cost: 1, base: 10, mhits: 2, ic: 'skull', d: 'Raises a drowned sailor beside you. He walks up and strikes twice every turn, and blows can land on him instead of you. At your limit, all your dead strike at once for 75% damage.' },
+  bonechoir: { n: 'Bone Choir', ty: 'cold', tags: ['spell', 'minion'], shape: 'summon', cost: 2, base: 5.4, mhits: 4, mr: 3, ail: { freezeC: 12 }, ic: 'choir', d: 'Raises a singer who strikes four times every turn, up to 3 squares away. At your limit, all your dead strike at once.' },
+  pyrehound: { n: 'Pyrehound', ty: 'fire', tags: ['spell', 'minion'], shape: 'summon', cost: 2, base: 14, mhits: 2, msp: 3, ail: { burnC: 60 }, ic: 'hound', d: 'Raises a burning hound that runs 3 squares and bites twice every turn. At your limit, all your dead strike at once.' },
 };
 const RITES = {
   warhorn: { n: 'Foghorn', cost: 1, ic: 'horn', d: 'Your next damaging card deals {a}% more damage. Draw 1 card.', a: 60, up: 5 },
   hex: { n: 'Evil Eye', cost: 1, ic: 'eye', d: 'Every enemy takes {a}% more damage for 3 turns.', a: 30, up: 3 },
-  slipstream: { n: 'Slipstream', cost: 0, ic: 'wind', d: 'Draw 2 and gain {a}% evade chance until next turn.', a: 25, up: 1 },
+  slipstream: { n: 'Slipstream', cost: 0, ic: 'wind', d: 'Draw 2, move once more for free and gain {a}% evade chance until next turn.', a: 25, up: 1 },
   bastion: { n: 'Sea Wall', cost: 1, ic: 'shield', d: 'Gain a barrier worth {a}% of your life and ward until your next turn.', a: 60, up: 5 },
   bloodletting: { n: 'Bloodletting', cost: 0, ic: 'drop', d: 'Lose 12% life. Gain 2 breath and {a}% more damage this turn.', a: 15, up: 2 },
   detonate: { n: 'Detonate', cost: 1, ic: 'burst', d: 'Every damage over time effect deals {a}% of its remaining damage at once.', a: 80, up: 8 },
-  undertow: { n: 'Undertow', cost: 1, ic: 'tide', d: 'Push enemies back one row, then deal {a}% of your main card to the nearest row.', a: 70, up: 8 },
+  undertow: { n: 'Undertow', cost: 1, ic: 'tide', d: 'Deal {a}% of your main card to everything within 2 squares and push it back a square.', a: 70, up: 8 },
 };
 const AURAS = {
   cinderherald: { n: 'Vow of Cinders', res: 1, ic: 'flame', d: 'Adds cinder damage, and kills can explode.', m: { expC: [22, 2], gain_fire: [12, 1.2] } },
@@ -154,6 +154,42 @@ const SUPPORTS = {
 };
 
 // ---------- classes: five trades. sig is the one rule no other class has ----------
+// ---------- crew: people you put on the board. pct: a strike, as a share of one hit of your main card. blows: how many they stand. mv: squares a move. a: the number in the text, which grows with their level ----------
+const CREWL = [1, 6, 14], CREWMAX = 4, CREW = {
+  deckhand: { n: 'Deckhand', cost: 1, blows: 3, mv: 2, pct: 45, ic: 'shield', d: 'Stands in the way. Monsters next to him go for him instead of you.' },
+  bell: { n: 'Bell Boy', cost: 1, blows: 2, mv: 2, pct: 35, ic: 'horn', d: 'When he arrives, draw a card.' },
+  dog: { n: "Ship's Dog", cost: 1, blows: 2, mv: 4, pct: 50, ic: 'hound', d: 'Runs 4 squares. Bites twice as hard when the monster is below half life.' },
+  powder: { n: 'Powder Boy', cost: 1, blows: 1, mv: 2, pct: 35, a: 150, ic: 'burst', d: 'When he falls, his keg goes off and every monster within a square takes {a}% of your main card.' },
+  lamp: { n: 'Lamp Girl', cost: 1, blows: 2, mv: 2, pct: 25, a: 30, ic: 'flame', d: 'Your cards deal {a}% more damage to monsters next to her.' },
+  gunner: { n: 'Gunner', cost: 2, blows: 2, mv: 1, pct: 85, line: 1, ic: 'spike', d: 'Fires in a straight line at any distance, and pushes what she hits back a square.' },
+  net: { n: 'Netmender', cost: 2, blows: 2, mv: 2, pct: 35, ic: 'wave', d: 'When he arrives, every monster within a square of him is held fast and misses its next turn.' },
+  diver: { n: 'Diver', cost: 2, blows: 3, mv: 1, pct: 60, any: 1, ic: 'tide', d: 'Comes up on any free square. When he arrives, he pushes everything next to him away.' },
+  captain: { n: 'Old Captain', cost: 2, blows: 2, mv: 2, pct: 40, a: 50, ic: 'horn', d: 'Everyone on your side standing next to him strikes {a}% harder.' },
+  echo: { n: 'The Caller', cost: 3, blows: 2, mv: 2, pct: 25, a: 35, ic: 'choir', d: 'Once a turn, when you play a skill, she calls it again from where she stands, for {a}% damage.' },
+};
+// ---------- knacks: one rule each. on: what sets it off. lim: times a turn. a: the number in the text ----------
+const KNACKL = [3, 8, 15, 24, 34], KNACKS = {
+  rebound: { n: 'Rebound', on: 'push', lim: 3, a: 40, f: 'Shove', ic: 'tide', d: 'A monster you push takes {a}% of your main card.' },
+  yard: { n: 'Wrecking Yard', on: 'bump', lim: 2, a: 55, f: 'Shove', ic: 'quake', d: 'When a monster is pushed into something, everything next to it takes {a}% of your main card.' },
+  wire: { n: 'Live Wire', on: 'push', lim: 2, a: 75, f: 'Shove', ic: 'bolt', d: 'Push a shocked monster and lightning leaps to the two nearest for {a}% of your main card.' },
+  brittle: { n: 'Brittle', on: 'push', lim: 2, a: 120, f: 'Shove', ic: 'spike', d: 'Push a frozen monster and it breaks, hitting it and everything next to it for {a}% of your main card.' },
+  trail: { n: 'Blood Trail', on: 'push', lim: 3, a: 100, f: 'Shove', ic: 'drop', d: 'Push a bleeding, burning or poisoned monster and it takes {a}% of a turn of it at once.' },
+  pileon: { n: 'Pile On', on: 'card', lim: 3, a: 60, f: 'Crew', ic: 'skull', d: 'When your card hits a monster next to somebody on your side, they strike it too, at {a}%.' },
+  roll: { n: 'Roll Call', on: 'arrive', lim: 2, f: 'Crew', ic: 'horn', d: 'Crew strike as soon as they arrive.' },
+  orders: { n: 'Last Orders', on: 'fall', lim: 2, f: 'Crew', ic: 'choir', d: 'When somebody on your side falls, everybody else strikes at once.' },
+  pincer: { n: 'Pincer', on: 'pincer', lim: 2, a: 40, f: 'Crew', ic: 'scythe', d: 'Your cards deal {a}% more to a monster with you on one side of it and one of yours on the other.' },
+  surefeet: { n: 'Sure Feet', on: 'kill', lim: 2, f: 'Footwork', ic: 'wind', d: 'After a kill you may move again for free.' },
+  runstart: { n: 'Running Start', on: 'step', lim: 2, a: 35, f: 'Footwork', ic: 'wind', d: 'After you move, your next skill card deals {a}% more damage.' },
+  nearmiss: { n: 'Near Miss', on: 'miss', lim: 4, a: 9, f: 'Footwork', ic: 'eye', d: 'Each blow that lands where you are no longer standing gives you {a}% more damage next turn.' },
+  crossed: { n: 'Crossed Lines', on: 'own', lim: 2, f: 'Footwork', ic: 'arrows', d: 'When a monster hits one of its own, you have 1 more breath next turn.' },
+  third: { n: 'Third Time', on: 'third', lim: 2, a: 50, f: 'Cards', ic: 'nova', d: 'Every third card you play in a turn, if it is a skill, plays again for {a}% damage.' },
+  empty: { n: 'Empty Hand', on: 'empty', lim: 1, f: 'Cards', ic: 'drop', d: 'When you play the last card in your hand, draw 2.' },
+  deep: { n: 'Deep Breath', on: 'air', lim: 2, f: 'Cards', ic: 'wave', d: 'An air pocket also draws you a card, and everybody on your side strikes.' },
+};
+// which knacks set each other off, for the skills screen
+const KNW = { rebound: ['yard', 'trail', 'wire'], yard: ['rebound', 'crossed', 'surefeet'], wire: ['rebound', 'third', 'yard'], brittle: ['rebound', 'yard', 'surefeet'], trail: ['rebound', 'yard', 'surefeet'], pileon: ['roll', 'pincer', 'orders'], roll: ['pileon', 'orders', 'empty'], orders: ['roll', 'deep', 'pileon'], pincer: ['surefeet', 'pileon', 'runstart'], surefeet: ['runstart', 'pincer', 'deep'], runstart: ['surefeet', 'nearmiss', 'third'], nearmiss: ['surefeet', 'crossed', 'third'], crossed: ['nearmiss', 'yard', 'third'], third: ['empty', 'crossed', 'surefeet'], empty: ['third', 'deep', 'roll'], deep: ['surefeet', 'orders', 'empty'] };
+// what each class starts from, in order: the first of each is there from the start, the rest are what a veteran is given
+const KIT = { pyre: { crew: ['lamp', 'powder', 'net'], kn: ['pileon', 'yard', 'rebound', 'surefeet', 'third'] }, storm: { crew: ['bell', 'echo', 'gunner'], kn: ['third', 'wire', 'rebound', 'empty', 'pincer'] }, reaver: { crew: ['deckhand', 'diver', 'captain'], kn: ['rebound', 'trail', 'surefeet', 'yard', 'crossed'] }, stalker: { crew: ['dog', 'gunner', 'echo'], kn: ['runstart', 'nearmiss', 'trail', 'pincer', 'empty'] }, binder: { crew: ['captain', 'powder', 'deckhand'], kn: ['orders', 'pileon', 'pincer', 'roll', 'deep'] } };
 const CLASSES = {
   pyre: { n: 'Wrecklight', sec: 0, d: 'Lights fires and draws monsters into them.', sig: { n: 'False Light', k: 'f_light', d: 'Your first skill card each turn leaves a light. Monsters walk to it instead of you, then it explodes.' }, main: 'emberlob', second: 'cindernova', rite: 'hex', aura: 'cinderherald', sup: ['kindle', 'widen', 'arcane'], m: { inc_fire: 20, burnC: 10, life: 15, f_light: 1 }, col: '#ff7a45' },
   storm: { n: 'Steeplejack', sec: 1, d: 'Hits fast, then hits everything again on the third card.', sig: { n: 'Thunder', k: 'f_thunder', d: 'Every third card you play hits each enemy again for part of the damage your cards have done.' }, main: 'stormleash', second: 'thunderhead', rite: 'slipstream', aura: 'stormherald', sup: ['forking', 'overcharge', 'keen'], m: { inc_light: 20, crit: 30, f_thunder: 1 }, col: '#ffe066' },
@@ -296,14 +332,14 @@ const CORRUPT = [['lvl_all', 1], ['mana', 1], ['draw', 1], ['more_dmg', 10], ['r
 
 // ---------- monsters ----------
 const MON = {
-  husk: { n: 'Husk', hp: 1, dmg: 1, w: 10 }, hound: { n: 'Tidehound', hp: .7, dmg: .9, sp: 2, w: 7 }, skitter: { n: 'Skitter', hp: .45, dmg: .6, sp: 2, w: 9 },
+  husk: { n: 'Husk', hp: 1, dmg: 1, sp: 2, w: 10 }, hound: { n: 'Tidehound', hp: .7, dmg: .9, sp: 3, w: 7 }, skitter: { n: 'Skitter', hp: .45, dmg: .6, sp: 3, w: 9 },
   archer: { n: 'Drowned Archer', hp: .7, dmg: .65, rng: 1, w: 5, ty: 'phys' }, acolyte: { n: 'Drowned Deacon', hp: .8, dmg: .7, rng: 1, w: 4, ty: 'elem' }, brute: { n: 'Barnacle Brute', hp: 3, dmg: 2.1, w: 3 },
   wisp: { n: 'Lost Keeper', hp: .6, dmg: .8, rng: 1, w: 4, ty: 'elem' }, crab: { n: 'Shellback', hp: 1.7, dmg: 1.2, arm: 35, w: 4 }, bloater: { n: 'Bloater', hp: 1.2, dmg: .8, burst: 1.3, w: 4 },
   // the second nine and three: t is the first tier each one is met at home. pl: more than one of them. Their rules are in INTENT (items_data.js) and items.js
-  potter: { n: 'Potman', pl: 'Potmen', hp: 1.5, dmg: .85, w: 4, t: 2 }, eels: { n: 'Eel Knot', hp: 1.3, dmg: 1, w: 4, t: 2 }, stoker: { n: 'Stoker', hp: 1.7, dmg: 1, w: 3, t: 2 },
-  lamplighter: { n: 'Lamplighter', hp: .8, dmg: .8, w: 3, t: 3 }, chorister: { n: 'Chorister', hp: .9, dmg: .85, w: 6, t: 3, ty: 'elem' }, bearer: { n: 'Pallbearer', hp: 2.4, dmg: 1.3, w: 3, t: 4 },
-  netter: { n: 'Net Maker', hp: 1, dmg: .8, w: 3, t: 3 }, leech: { n: 'Sick Nurse', hp: 1.6, dmg: 1, w: 4, t: 4 }, whaler: { n: 'Harpooner', hp: 1.1, dmg: .65, w: 3, t: 4 },
-  cart: { n: 'Bone Cart', hp: 1.6, dmg: 1.9, w: 3, t: 3 }, ray: { n: 'Glass Ray', hp: 1.7, dmg: 1.05, w: 5, t: 4 }, buoy: { n: 'Buoy Maid', hp: 2.6, dmg: 1.1, w: 3, t: 5 },
+  potter: { n: 'Potman', pl: 'Potmen', hp: 1.5, dmg: .85, w: 4, t: 2 }, eels: { n: 'Eel Knot', hp: 1.3, dmg: 1, sp: 2, w: 4, t: 2 }, stoker: { n: 'Stoker', hp: 1.7, dmg: 1, w: 3, t: 2 },
+  lamplighter: { n: 'Lamplighter', hp: .8, dmg: .8, w: 3, t: 3 }, chorister: { n: 'Chorister', hp: .9, dmg: .85, sp: 2, w: 6, t: 3, ty: 'elem' }, bearer: { n: 'Pallbearer', hp: 2.4, dmg: 1.3, sp: 1, w: 3, t: 4 },
+  netter: { n: 'Net Maker', hp: 1, dmg: .8, w: 3, t: 3 }, leech: { n: 'Sick Nurse', hp: 1.6, dmg: 1, sp: 2, w: 4, t: 4 }, whaler: { n: 'Harpooner', hp: 1.1, dmg: .65, w: 3, t: 4 },
+  cart: { n: 'Bone Cart', hp: 1.6, dmg: 1.9, w: 3, t: 3 }, ray: { n: 'Glass Ray', hp: 1.7, dmg: 1.05, sp: 2, w: 5, t: 4 }, buoy: { n: 'Buoy Maid', hp: 2.6, dmg: 1.1, w: 3, t: 5 },
 };
 const MMOD = {
   swift: { n: 'Swift', c: '#9be36b' }, stone: { n: 'Stoneclad', c: '#9fb4c0' }, savage: { n: 'Savage', c: '#e8505b' }, split: { n: 'Splitting', c: '#c8b6ff' },
@@ -374,11 +410,11 @@ const FALLS = [['Dot has you. Get your breath back.', 'The winch holds. You are 
 // a unique's last owner: {n} is one of NAMES
 const LASTS = ['Last held by {n}.', 'Found on {n}, near the old ferry steps.', '{n} won it at cards.', '{n} was buried with it.', 'Pawned by {n} the week before the flood.', 'The initials of {n} are scratched on the back.', '{n} had it on when the water came.', 'Washed up with {n} at the north end of the beach.', 'Lent to {n}, and never given back.', '{n} kept it under the bed for years.'];
 const MOVES = {
-  slam: { n: 'Slam', x: 2.6, d: 'A heavy blow' }, volley: { n: 'Volley', x: .9, hits: 3, d: 'Three strikes' }, blast: { n: 'Seventh Wave', x: 4.6, charge: 1, d: 'Charges for a turn, then lands. It cannot be evaded or blocked. Stagger it or brace' },
-  summon: { n: 'Call the dead', d: 'Summons a pack' }, guard: { n: 'Batten Down', d: 'Takes half damage during your next turn' }, mend: { n: 'Mend', d: 'Restores 8% life' }, hush: { n: 'Hush', x: .9, d: 'Strikes and steals 1 breath next turn' },
-  rot: { n: 'Rot', x: .8, d: 'Strikes and halves healing next turn' }, drain: { n: 'Drain', x: 1.8, d: 'Strikes and heals' },
-  levy: { n: 'Levy', x: 1.4, d: 'Strikes. The first card you play next turn costs 1 more breath' }, motion: { n: 'Motion Carried', d: 'Heals 10% life if three or more other monsters are standing. Clear them first' },
-  drag: { n: 'Drag', x: .8, d: 'Strikes, and pulls every monster two rows closer' }, bucket: { n: 'Bucket', x: 1.5, front: .35, d: 'A heavy blow, and heavier for each monster in the front row' }, grind: { n: 'Grind', x: .7, dot: .45, d: 'Strikes, and keeps grinding you for 3 turns' },
+  slam: { n: 'Slam', x: 2.6, d: 'A heavy blow on three squares by three, where you stood' }, volley: { n: 'Volley', x: .9, hits: 3, d: 'Three strikes along your row and your column' }, blast: { n: 'Seventh Wave', x: 4.6, charge: 1, d: 'Charges for a turn, then floods everything except two columns. It cannot be evaded or blocked. Get to the dry ground, or stagger it' },
+  summon: { n: 'Call the dead', d: 'Summons a pack' }, guard: { n: 'Batten Down', d: 'Takes half damage during your next turn' }, mend: { n: 'Mend', d: 'Restores 8% life' }, hush: { n: 'Hush', x: .9, d: 'Strikes everything within two squares of it, and steals 1 breath next turn' },
+  rot: { n: 'Rot', x: .8, d: 'Strikes every other square, and halves healing next turn' }, drain: { n: 'Drain', x: 1.8, d: 'Strikes three columns, and heals' },
+  levy: { n: 'Levy', x: 1.4, d: 'Strikes a cross where you stood. The first card you play next turn costs 1 more breath' }, motion: { n: 'Motion Carried', d: 'Heals 10% life if three or more other monsters are standing. Clear them first' },
+  drag: { n: 'Drag', x: .8, d: 'Strikes two rows, and pulls every monster closer to you' }, bucket: { n: 'Bucket', x: 1.5, front: .35, d: 'A heavy blow on three columns, and heavier for each monster within two squares of you' }, grind: { n: 'Grind', x: .7, dot: .45, d: 'Strikes everything within two squares of it, and keeps grinding you for 3 turns' },
 };
 // ---------- atlas ----------
 const MAPMOD = [
@@ -421,4 +457,4 @@ const EPI = (() => {
 })();
 const FATHOMS = ['There is a street down here, with the lamps still on their brackets.', 'Somebody has left a coat here, folded.', 'There are stairs, cut by hand, with a rope for a rail.', 'You can still hear the bell, from above.', 'The mud has been raked into straight lines.', 'There is a row of doors, each with a number and a boot scraper.', 'Eleven chairs are set out round a table.', 'Somebody has chalked the depth on the wall, and the date.'];
 
-if (typeof module !== 'undefined') module.exports = { STAT, KEPTF, TYPES, TYPE_NAME, FAMILY, NAMES, RIVALS, FALLS, LASTS, EPI, FATHOMS, SKILLS, RITES, AURAS, SUPPORTS, CLASSES, ASC, SLOTS, KIND, BASES, AFFIX, AFX, TIER_F, TIER_L, UNIQ, CUR, CORRUPT, MON, MMOD, BIOMES, monHere, monAny, FORMS, formShare, LEADERS, LEADT, WHEEL, MAPNAMES, BOSSES, MOVES, MAPMOD, ATLASP, BOONS, SHRINES };
+if (typeof module !== 'undefined') module.exports = { CREW, CREWL, CREWMAX, KNACKS, KNACKL, KNW, KIT, STAT, KEPTF, TYPES, TYPE_NAME, FAMILY, NAMES, RIVALS, FALLS, LASTS, EPI, FATHOMS, SKILLS, RITES, AURAS, SUPPORTS, CLASSES, ASC, SLOTS, KIND, BASES, AFFIX, AFX, TIER_F, TIER_L, UNIQ, CUR, CORRUPT, MON, MMOD, BIOMES, monHere, monAny, FORMS, formShare, LEADERS, LEADT, WHEEL, MAPNAMES, BOSSES, MOVES, MAPMOD, ATLASP, BOONS, SHRINES };

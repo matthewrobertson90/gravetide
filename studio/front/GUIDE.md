@@ -9,7 +9,8 @@
 ## The ladder (`SHOW` and `OPENS` in guide.js; `h.gd.s` is maps won, up to 10)
 | After map | Opens | What Dot says, in short |
 |---|---|---|
-| (map 1) | cards, aim, breath, blocking with breath, your class trick, bosses | taught in the fight |
+| (map 1) | cards, stepping off red squares, aim, your first crew member and giving them an order, breath, your class trick, bosses | taught in the fight |
+| (map 2) | striking and shoving, air pockets, walking into reach, keeping breath | taught in the fight |
 | 1 | Gear | a better weapon, wear it |
 | 2 | Skills | choose a gem, fit it |
 | 3 | The tree | points make you stronger; I can suggest a path |

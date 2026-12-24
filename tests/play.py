@@ -18,7 +18,7 @@ async def main():
         # Set out
         r=await ev("(()=>{const a=document.querySelector('[data-a=hbhaul]').getBoundingClientRect();return [a.x+a.width/2,a.y+a.height/2]})()"); await pg.mouse.click(*r); await pg.wait_for_function("!!C&&$('load').hidden",timeout=60000); await pg.wait_for_timeout(400); await ev("$('ov').hidden||shut();acts.coachoff()"); await idle(); boons=0
         # drag one card on to the field
-        i=await ev("C.hand.findIndex((c,i)=>uFront[i]===i&&c.s=='main'&&C.canPay(c))"); await pg.wait_for_timeout(700); bx=await ev(f"(()=>{{const r=$('hand').children[{i}].getBoundingClientRect();return [r.x+20,r.y+40]}})()"); n0=await ev("C.played")
+        i=await ev("C.hand.findIndex((c,i)=>uFront[i]===i&&['main','second'].includes(c.s)&&C.canPay(c))"); await pg.wait_for_timeout(700); bx=await ev(f"(()=>{{const r=$('hand').children[{i}].getBoundingClientRect();return [r.x+20,r.y+40]}})()"); n0=await ev("C.played")
         await pg.mouse.move(*bx); await pg.mouse.down(); await pg.mouse.move(bx[0],bx[1]-80,steps=4); await pg.mouse.move(200,190,steps=6); await pg.wait_for_timeout(80); await pg.mouse.up(); await idle(); print('drag played',n0,await ev("C?C.played:'map over'"))
         await ev("DB.spd=3;if(F)F.speed=3")
         for t in range(500):
@@ -26,7 +26,8 @@ async def main():
             if await ev("!C"): break
             if await ev("!$('ov').hidden&&!!C?.offerFog"): await ev("acts.fogno()"); continue
             if await ev("!$('boons').hidden"): await pg.click('#boons button >> nth=1'); boons+=1; continue
-            i=await ev("!C||C.offer||C.offerFog||C.over?-2:C.hand.findIndex((c,i)=>uFront[i]===i&&C.canPay(c)&&c.s!='rite')")
+            if await ev("!!C&&!C.over&&uIdle()&&C.doTactic(BOARD.tactics(C))&&(F.pull(),true)"): continue # walks, strikes and shoves as the autopilot would; cards go in by touch
+            i=await ev("!C||C.offer||C.offerFog||C.over?-2:C.hand.findIndex((c,i)=>uFront[i]===i&&C.canPay(c)&&c.s!='rite'&&!uFar(c))")
             if i==-2: continue
             if i<0: await pg.click('#endt'); continue
             for _ in range(2): await ev(f"(()=>{{const e=$('hand').children[{i}];if(!e)return;const r=e.getBoundingClientRect(),o={{bubbles:true,clientX:r.x+15,clientY:r.y+50,pointerId:5,pointerType:'touch'}};e.dispatchEvent(new PointerEvent('pointerdown',o));e.dispatchEvent(new PointerEvent('pointerup',o))}})()")

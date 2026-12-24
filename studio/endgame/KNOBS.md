@@ -14,7 +14,7 @@ Line numbers as of 22:13 on 23 December, before the balance merge of 24 December
 | LEADERS, LEADT | data.js | The two named rare leaders and their first tier (9) |
 | WHEEL, levy to grind | data.js | The Mill Wheel's 45 resistance and sides; the newer bosses' moves are in MOVES |
 | care | items.js X.care | What the autopilot and the suggested square kill first |
-| BRACE | items_data.js, above INTENT | Percent off every blow until the next turn, by breath kept when the turn ends: 40, 65, 80. The main reward for thinking; the End turn button, keyword and How to play read these numbers. The threat number over the life orb includes it |
+| BRACE | items_data.js, above INTENT | Percent off every blow until the next turn, by breath kept when the turn ends: 30, 50, 65. The main reward for thinking; the End turn button, keyword and How to play read these numbers. The threat number over the life orb includes it |
 | wound-up blows | engine.js takeHit, `sure` | Archer shots, Brute crushes and charged boss blows cannot be evaded or blocked |
 | MON | data.js:298 | Life, damage, speed, spawn weight of each kind, as multiples of the curve |
 | ent rarity multipliers | engine.js:280 | Life x1, 2.4, 6 and damage x1, 1.3, 1.7 by rarity |

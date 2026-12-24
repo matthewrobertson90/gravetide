@@ -52,5 +52,18 @@ function run(cls, verbose, maxMaps = 90, mode = 'opt', o = {}) {
   }
   if (verbose) console.log(log.join('\n')); return { cls, maps: h.st.maps, lvl: h.lvl, tier, fail0, turns: Math.round(tot / Math.max(1, h.st.maps + fail0)), done: !!h.done.tide, best: h.st.best, h, rec };
 }
-module.exports = { run, seedRng, playMap, score, tree, gems, asc, tryEquip };
+// the board against the lists: you are -1, monsters their id, the raised dead and the crew their eid. Says what is wrong, or '' when all is well
+function onGrid(C) {
+  const G = C.grid, seen = new Set(), at = (id, y, c, w) => { if (!(G[y] && G[y][c] === id)) return `${w} should be on ${y},${c}, which holds ${G[y]?.[c]}`; const k = y * 6 + c; if (seen.has(k)) return `two on ${y},${c}`; seen.add(k); return ''; }; let bad = G.length === 6 && G.every(r => r.length === 6) ? at(-1, C.me.y, C.me.c, 'you') : 'the board has changed size';
+  for (const e of C.ents.values()) for (let y = 0; y < e.h; y++) for (let c = 0; c < e.w; c++) bad = bad || at(e.id, e.y + y, e.c + c, e.ty); for (const m of [...C.minions.filter(m => !m.down), ...C.crew]) bad = bad || (m.eid < -9 ? '' : 'eid ' + m.eid) || at(m.eid, m.y, m.c, m.crew ? 'crew ' + m.id : 'one of the dead');
+  if (!bad) G.forEach((r, y) => r.forEach((v, c) => { if (v && !seen.has(y * 6 + c)) bad = bad || `a ghost, ${v}, on ${y},${c}`; })); if (!bad && C.crew.length > 4) bad = 'crew of ' + C.crew.length; if (!bad && C.air.some(([y, c]) => !(y >= 0 && y < 6 && c >= 0 && c < 6))) bad = 'air off the board'; return bad;
+}
+// one random thing a player may do now, other than ending the turn: move, take it back, shove, strike, send and bid somebody, swap, play a card at a square it reaches, drink. False when what it drew was not allowed
+function anyAct(C, any) {
+  const S = [...Array(36).keys()].map(i => [Math.floor(i / 6), i % 6]), E = [...C.ents.values()], k = any([0, 0, 1, 2, 2, 3, 4, 4, 5, 5, 6, 7, 7, 7, 7, 7, 8]); if (C.over || C.offer || C.offerFog) return false;
+  if (k === 0) { const L = [...C.steps().values()]; return !!L.length && C.canStep() && ((p) => C.step(p.y, p.c))(any(L)); } if (k === 1) return C.unstep(); if (k === 2 || k === 3) { const L = E.filter(e => k === 2 ? C.canShove(e) : C.canSwing(e)); return !!L.length && C[k === 2 ? 'shove' : 'swing'](any(L).id); }
+  if (k === 4 || k === 5) { const U = C.units(); if (!U.length) return false; const u = any(U); if (k === 4) { const L = CREWB.range(C, u); return !!L.length && C.send(u.eid, ...any(L)); } const L = E.filter(e => CREWB.reaches(C, u, e)); return !!L.length && C.bid(u.eid, any(L).id); }
+  if (k === 6) return !!C.hand.length && C.swap(Math.floor(any(S)[1] * C.hand.length / 6)); if (k === 8) return C.drink(any([0, 1])); const H = C.hand.map((c, i) => i).filter(i => C.canPay(C.hand[i])); if (!H.length) return false; const i = any(H), I = C.K[C.hand[i].s], L = I.kind === 'crew' ? CREWB.places(C, I) : I.kind === 'rite' || I.minion ? S : S.filter(p => C.inReach(I, ...p) && C.targets(I, ...p).length); return !!L.length && C.play(i, ...any(L));
+}
+module.exports = { anyAct, onGrid, run, seedRng, playMap, score, tree, gems, asc, tryEquip };
 if (require.main === module) { const s = +process.argv[2] || 1; seedRng(s * 999); if (process.argv[3]) run(process.argv[3], 1, 90, process.argv[4] || 'opt', { seed: s }); else for (const m of ['opt', 'human']) for (const c in D.CLASSES) { const r = run(c, 0, 90, m, { seed: s }); delete r.h; delete r.rec; console.log(m, JSON.stringify(r)); } }
