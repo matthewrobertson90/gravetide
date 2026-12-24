@@ -30,6 +30,9 @@ He expects to be asleep or away: do not wait for answers. Class = "sub class" in
 - Loot, items, tree and classes: nothing changed yet.
 - The reset: a save older than 5.0, on the device or in an account, must open as "your old character has gone, here is why, make a new one", with no error, no half-loaded state, no lost settings and no old tab writing the old save back over the new one. Firestore rules list the exact fields a save may have.
 
+## Check first: an occasional stall on the first map
+In 4.0.1 the scripted new player once failed to finish map 1 in time as the storm and once as the reaver, with no page error; both got through on the next try. It was not found out whether that was the script, a slow machine or the game. Repeat `python3 studio/front/gk/play.py storm 390x780,fast follow 105` (and reaver) until it happens. The last one like it was real: an aim that hit nobody refused the card in silence. `tests/play.py` also reported one page error once, not seen again in seven runs. Any stall in the taught maps must be fixed on the live game, whatever happens with 5.0.
+
 ## Suggested order
 **The format of a map is an open question, and finding the best one is the heart of this job.** The 7 x 8 road on `next` is one candidate that happens to run already, not a decision.
 1. **Play and invent.** Five class experts (A) and a loot lead play 4.0 by hand. Each brings their class list AND at least two formats of their own for what a map is: board size and shape, one place you gradually cross with packs asleep or patrolling until you wake them, separate areas or rooms joined by doors, a map whose layout suits their build, a way to choose where to go, what makes you want to go on or turn back. They say what makes it a joy for their class and what it would do to the other four.

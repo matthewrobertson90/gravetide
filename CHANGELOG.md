@@ -1,6 +1,9 @@
 # Changelog
 Newest first. Every session that changes the game adds an entry here before it releases: what changed for the player, anything a later session must know, and what is still open.
 
+## 4.0.1 (24 Dec 2026)
+- A new Smuggler could get stuck in the first fight: an aim that hits nobody now snaps to the nearest one that hits somebody, for every card.
+
 ## 4.0 (24 Dec 2026): on the board
 Why: the owner said it "feels like just spamming cards kills enemies" while the grid went unused, that he wanted combos that reward you and a build that "comes online", and that it should feel more like Duelyst. Plan and rules: `studio/fight/DESIGN.md`.
 - **You stand on the board.** Six by six squares. One free move a turn, one free strike at something next to you, a shove for 1 breath. Moves can be taken back.
