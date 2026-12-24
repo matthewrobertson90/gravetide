@@ -1,0 +1,4 @@
+// what in data.js still has no picture of its own: node studio/art/v5/check.js
+const p = require('path').resolve(__dirname, '../../..'), fs = require('fs'), d = require(p + '/data.js'), crypto = require('crypto'); Object.assign(globalThis, d); require(p + '/engine.js'); const seen = {}, one = (n, f) => { const q = `${p}/assets/${f}.webp`; if (!fs.existsSync(q)) return console.log('missing', f, n); const h = crypto.createHash('md5').update(fs.readFileSync(q)).digest('hex'); if (seen[h]) console.log('same picture', seen[h], f); seen[h] = f; };
+for (const [o, pre] of [[d.SKILLS, 'skill/'], [d.RITES, 'skill/'], [d.AURAS, 'skill/'], [d.CREW, 'skill/cr_'], [d.CREW, 'mon/c_'], [d.KNACKS, 'knack/'], [d.SUPPORTS, 'sup/']]) for (const k in o) one(o[k].n, pre + k);
+d.UNIQ.forEach(u => one(u.n, 'item/u' + u.i)); console.log('stand-ins still named:', globalThis.ARTAS || {});

@@ -50,7 +50,7 @@ class Fx {
     const g = this.g = this.f.g; for (const b of g.L) b.n = 0; g.B.light.n = g.B.dist.n = 0; if (this.sky < .003) this.sky = 0;
     // decals linger on the ground, then fade
     this.dec = this.dec.filter(d => { d.t += dt; if (d.t < 0) return true; if (d.t > d.d) return false; const k = d.t / d.d, a = d.a * Math.min(1, (1 - k) * 2.2); const D = this.f.dol, q = D.k / d.k0; this.decal(LG, d.i, this.f.W / 2 + (d.x - this.f.W / 2) * q, D.hz + D.dy + (d.y - D.hz - d.y0) * q, q * d.r * (d.gr ? .55 + .45 * eo(Math.min(1, d.t * 5)) : 1), d.rot + (d.vr || 0) * d.t, d.c, a, Math.min(1.3, d.t * (d.sp || 5)), d.heat * Math.pow(Math.max(0, 1 - k), d.cool || 3), d.dark, d.m); return true; }); if (this.dec.length > 26) this.dec.splice(0, this.dec.length - 26);
-    for (let i = 0; i < this.E.length; i++) { const e = this.E[i]; e.t += dt; if (e.t < 0) continue; const p = e.t / e.d; if (p >= 1) { e.dead = 1; if (e.end) e.end(); continue; } e.f(p, e.t, dt, e); } this.E = this.E.filter(e => !e.dead);
+    for (let i = 0; i < this.E.length; i++) { const e = this.E[i]; e.t += dt; if (e.t < 0) continue; const p = e.t / e.d; if (p >= 1) { e.dead = 1; if (e.end) e.end(); continue; } const d = this.f.cum - e.s; if (d > .004 || d < -.004) this.drag(() => e.f(p, e.t, dt, e), d); else e.f(p, e.t, dt, e); } this.E = this.E.filter(e => !e.dead);
     const P = this.P, L = g.L; let j = 0; for (let i = 0; i < P.length; i++) {
       const q = P[i]; q.t += dt; if (q.t < 0) { P[j++] = q; continue; } if (q.t >= q.m) continue; const k = q.t / q.m; if (q.g) q.vy += q.g * dt; if (q.dr) { const z = Math.exp(-q.dr * dt); q.vx *= z; q.vy *= z; } if (q.wb) q.vx += Math.sin(q.t * 7 + q.x * .1) * q.wb * dt * 6; if (q.to) { const z = k * k * 9 * dt; q.vx += (q.to[0] - q.x) * z * 6; q.vy += (q.to[1] - q.y) * z * 6; q.vx *= 1 - z * .5; q.vy *= 1 - z * .5; } q.x += q.vx * dt; q.y += q.vy * dt; if (q.vr) q.r += q.vr * dt;
       if (q.fl && q.y > q.fl && q.vy > 0) { q.y = q.fl; q.vy *= -.36; q.vx *= .6; q.vr = (q.vr || 0) * .5; } const s = q.s + (q.s1 - q.s) * k, a = q.a * (q.fade ? Math.min(1, (1 - k) * 2.6) * Math.min(1, k * 9 + .3) : Math.min(1, (1 - k) * 1.8));
@@ -58,13 +58,15 @@ class Fx {
       P[j++] = q;
     } P.length = j;
   }
-  ev(d, f, delay = 0, end) { if (this.E.length < 90) this.E.push({ t: -delay, d, f, end }); }
-  after(s, f) { this.E.push({ t: -s, d: .001, f: () => { }, end: f }); }
+  // the ground has moved since this effect was thrown: draw it, then carry what it drew along with the ground under it
+  drag(f, d) { const g = this.g, B = this.bt || (this.bt = [...g.L, g.B.light, g.B.dist]), n0 = this.bn || (this.bn = new Int32Array(B.length)); for (let i = 0; i < B.length; i++) n0[i] = B[i].n; f(); let y = -1e9, x = 0; for (let i = 0; i < B.length; i++) { const a = B[i].a; for (let j = n0[i] * 48, e = B[i].n * 48; j < e; j += 48) { const b = Math.max(a[j + 1], a[j + 37]), z = i < g.L.length ? b : (a[j + 1] + a[j + 37]) / 2; if (z > y) { y = z; x = (a[j] + a[j + 24]) / 2; } } } if (y < -1e8) return; const q = this.f.carry(x, Math.min(y, this.f.H), d), dx = q[0] - x, dy = q[1] - Math.min(y, this.f.H); for (let i = 0; i < B.length; i++) { const a = B[i].a; for (let j = n0[i] * 48, e = B[i].n * 48; j < e; j += 12) { a[j] += dx; a[j + 1] += dy; } } }
+  ev(d, f, delay = 0, end) { if (this.E.length < 90) this.E.push({ t: -delay, d, f, end, s: this.f.cum }); }
+  after(s, f) { this.E.push({ t: -s, d: .001, f: () => { }, end: f, s: this.f.cum }); }
   mark(i, x, y, r, c, d, o = {}) { this.dec.push({ k0: this.f.dol.k, y0: this.f.dol.dy, i, x, y, r, c, d, t: -(o.delay || 0), rot: o.rot ?? rnd(TAU), a: o.a ?? 1, heat: o.heat ?? 2.4, dark: o.dark ?? .75, sp: o.sp, cool: o.cool, m: o.m, vr: o.vr, gr: o.gr }); }
   flash(x, y, r, c, k = 1, d = .22, cell = A.FLARE) { this.ev(d, p => { const s = r * (.75 + p * .45), a = (1 - p) * (1 - p); this.spr(LF, A.GLOW, x, y, s * 1.5, s * 1.3, 0, c, .7 * k, a); this.spr(LF, cell, x, y, s * 1.5, s * 1.5, p * .4 + r, c, .85 * k, a); this.spr(LF, A.CORE, x, y, s * .5, s * .5, 0, LC.white, 1.2 * k, a); }); }
   lum(x, y, r, c, k, d) { this.ev(d, p => this.light(x, y, r, c, k * (1 - p) * (.8 + .2 * Math.random()))); }
   shock(x, y, r, c, d = .5, k = 1, w = .12, warp = 1) { w *= Math.min(1, Math.max(.3, 70 / r)); d *= .85; this.ev(d, p => { const e = eo(p); this.ring(LG, x, y, r, c, (1 - p) * 1.2 * k, .08 + e * .84, w * (1 - p * .55), 1); if (warp) this.warp(x, y, r * 1.05, .08 + e * .84, .13, .8 * (1 - p) * warp); }); }
-  lay(y) { const r = Math.round((y - 0) * 1); return Math.max(1, Math.min(5, r + 1)); }
+  lay(y) { const r = Math.round((y - 0) * 1); return this.f.rowAt(y); }
 
   // the layer just behind whoever stands at this depth: fire and smoke rise at their backs, so the shape in front stays readable
   back(y) { return Math.max(LG, this.f.rowAt(y) - 1); }

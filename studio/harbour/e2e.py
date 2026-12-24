@@ -7,7 +7,7 @@ async def main():
     try:
         async with async_playwright() as p:
             b=await p.chromium.launch(args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']); cx=await b.new_context(viewport={'width':W,'height':H},has_touch=True,is_mobile=True)
-            await cx.add_init_script("if(!localStorage['gravetide.save.v1'])localStorage['gravetide.save.v1']="+json.dumps(open(f'/home/claude/studio/harbour/{save}.json').read()))
+            await cx.add_init_script("if(!localStorage['gravetide.save.v5'])localStorage['gravetide.save.v5']="+json.dumps(open(f'/home/claude/studio/harbour/{save}.json').read().replace('"cls"','"gen":5,"cls"')))
             pg=await cx.new_page(); pg.on('pageerror',lambda e:(errs.append((e.stack or str(e))[:300]),print('ERR',(e.stack or str(e))[:300]))); pg.on('console',lambda m:print('CON',m.text[:300]) if m.type=='error' and '404' not in m.text and 'Failed to load' not in m.text else None)
             await pg.wait_for_timeout(500); await pg.goto(f'http://localhost:{port}/index.html'); await pg.wait_for_function("document.getElementById('load').hidden",timeout=60000); await pg.wait_for_timeout(1500)
             ev=pg.evaluate

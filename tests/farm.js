@@ -27,7 +27,7 @@ function outfit(h0, S, tier) {
   const h = JSON.parse(JSON.stringify(h0)); h.done = {}; for (const n of ATLAS) if (n.tier <= tier || tier >= 16) h.done[n.id] = 1; h.rough = {}; h.plans = [{ n: '', nodes: [] }, { n: '', nodes: [] }, { n: '', nodes: [] }]; h.plan = 0; const extra = PTS[tier] || 60, n0 = Object.keys(h.done).length; if (n0 > extra) h.done = Object.fromEntries(Object.keys(h.done).slice(-extra).map(k => [k, 1])); else for (const n of ATLAS.slice(0, 48)) if (EG.sEarned(h) < extra) h.rough[n.id] = 1;
   h.charts = []; h.lures = {}; h.letters = {}; h.glass = 0; h.held = []; h.late = {}; h.keys = { rip: 0, g0: 0, g1: 0, g2: 0, inv: 0 }; h.fav = []; h.st.maps = 50; h.ledger.n = { letter: 1, lure: 1 }; h.dust = 0; h.invd = 1; for (const k of S.take) EG.sTake(h, k); if (EG.sSum(h).nocap) throw Error('no'); return h;
 }
-const AVOID = CHARTMODS.filter(m => ['Short of Breath', 'Two Ropes', 'Numb Fingers', 'Well Rested', 'Thick Blood', 'Always Moving'].includes(m.n)).map(m => m.i);
+const AVOID = CHARTMODS.filter(m => ['Short of Breath', 'One Rope', 'Numb Fingers', 'Well Rested', 'Thick Blood', 'Always Moving'].includes(m.n)).map(m => m.i);
 function farm(name, tier, maps, H) {
   const S = STRAT[name], R0 = { n: 0, won: 0, haul: 0, cost: 0, turns: 0, sustain: 0, letters: 0, want: 0, lures: 0, uniq: 0, kept: 0, glass: 0, bell: 0, by: {}, falls: 0, embers: 0 }, sims = Object.values(H).map(h => outfit(h, S, tier)), cid = tier >= 16 ? S.cid : ATLAS.find(n => n.tier === Math.min(tier, 15) && !n.g).id;
   for (let i = 0; i < maps; i++) {

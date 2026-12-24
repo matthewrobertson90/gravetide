@@ -41,16 +41,39 @@ Header 56, tab bar 64. `#main` is what is left (660 at 390x780, 520 at 360x640).
 All stylesheets share one namespace. Every unscoped rule in harbour.css should start with `.hb`, `.hbx` or your own prefix; ui.css keeps `.scr[data-k]`, `#sheet.<cls>` or a `u` prefix. `studio/ui/clash.py` lists class names both files define.
 Room behind the tab: set `uPlace.atlas='market'` (any file in assets/place) and call `town()`; the header and tab bar float over it.
 
-## Worth and inks (added with ITEMS.md)
-- `uApp(item)` cached appraisal or null, `uGr(item)` grade 0-4, `uTagOf(item)` the small brass tag, `uLines(item)`, `uLineHtml(line)`, `uWho(item)`, `uKeepIt(item)` the loot filter (setting `h.fg` 0-3 = lowest grade that comes home), `DUSTOF(item)` price.
-- Sections: `item.sec` undefined bag, 1 bases, 2 for later. Items in 1 and 2 are never sold by a bulk action. Count the bag with `!i.sec`.
-- Inks: `uInk(id)` {n,g,c,d}, `uWash(id)` the stain for a card (after `.art`, before `.fr`), `uDropI(ink,count)` the drop. In a fight a card object carries `card.ink`.
-- Fight: `#thr` on the life orb comes from `IT.threat(C)`. `F.prize` handles non-gear drops in the field, so ui.js stays quiet there; the full-screen Kept moment plays in the haul.
+## Worth and inks
+- `uApp(item)` cached appraisal or null, `DUSTOF(item)` price, `uLines(item)`, `uLineHtml(line)`, `uWho(item)`, `uKeepIt(item)` the one filter switch (`h.fg` 0 or 1: only what helps this build, and Named).
+- `item.sec`: undefined bag, 2 later, 3 lost and found. Count the bag with `uLoose()`.
+- Inks: `uInk(id)`, `uWash(id)` the stain for a card (after `.art`, before `.fr`), `uDropI(ink,count)` the drop. In a fight a card object carries `card.ink`.
+
+## Loot in 5.0 (work/b.js, d.js; css between the two "loot in 5.0" markers in ui.css)
+- **How much better, not which colour.** `uUpT(item)` is `IT.tell` for this hero, cached: `{ t, more, up, slot }`, or null when it is worn or has no place. `uStep(up)` turns the figure into 0 to 4 (1, 5, 12, 25%). Badge, row size, light, sound and length all follow that step: in the haul, on tiles, in the chest and on the field (`loot()` in studio/fx/src/5_text.js). Named is always at least step 3.
+- Parts: `uTellH(T)` the sentence with its figures coloured, `uBadge(T)`, `uVerdict(item, cmp)`, `uDuo(item, cmp)` the two side by side, `uShort(item)` and `uShortH(lines)` lines as plain rows, `uMoment(...)` full screen, `uBig(item, done)` a big step up, `uUnique`, `uKept`.
+- Names of rarity: Found, Named, Kept (`U_RN`). A gold line is kind `trade`: class `trd`, and `<i class="gdm">` is its mark, also on the tile.
+- Bench: `acts._cur` ember, `acts._ln` line. A Graft leaves `item.gr`; `showItem` then shows the three lines until one is taken (`acts.grtake`), also after a reload.
+- A prize you choose: `uPrizeGo('chest' or 'named', back)` reads `h.chest` / `h.named` and nothing else, so it can be opened again at any time. `uOwed()` does that when a character is opened.
+- `uUnlocks(hero)` what each level still opens, from `CLASSES.on/gift/learn`, `KIT.from`, `CREWL`, `KNACKL`, `SUPL`: `[{ lv or t, n, d, id }]`, nearest first. New unlocks in those tables appear by themselves.
 
 Build note: `ui/build.py --go` keeps every `<script src>` and stylesheet `<link>` it finds in the live index.html. `vTree` and its acts may be reassigned by tree.js; the header badge reads `treePoints(h)`.
 
 ## Bag safety and checks
-- `uStore(item)` puts anything new in the bag; when the bag is full it goes to Lost and found (`sec: 3`, no limit). `uPrize(item)` is true for Kept, unique, salted, masterwork, and Great Find or better: never sold in bulk, filtered or dropped. `uLoose()` is what counts against the 72.
+- `uStore(item)` puts anything new in the bag; when the bag is full it goes to Lost and found (`sec: 3`, no limit). `uPrize(item)` is true for Kept, Named, salted, marked, a gold line, and Great Find or better: never sold in bulk, filtered or dropped. `uLoose()` is what counts against the 72.
 - A played card is the real element moved out of the hand (`uTake`), so its picture is always whole.
 - Each hand card gets `--nw --fz --sx` (name) and `--ns` (number) from the width that is really visible.
 - Checks: `t_ui.py [WxH ...]`, `t_fin.py`, `t_run.py`, and the game's `tests/play.py`.
+
+## The fight in 5.0 (work/c.js)
+New parts in `#fld`, all HTML over the canvas. The field keeps its last 27 px on the right free for the strip.
+| Id | What | Redrawn by |
+|---|---|---|
+| `#strip` | the whole shore at a glance; tap opens `acts.shore()` | `uStrip()` from `hud()` and the road, wake, flood and lull events |
+| `#note` | what is true now: noise, water, and `uFlash(html, ms)` for a short line | `uNote()` |
+| `#labs` | labels that stand over people: `amb` the first-card bonus, `who` packs while looking ahead, `mk` figures from `sig()` | `uTags()`, placed every frame by `uLabAt()` |
+| `#find` | what came out of a chest | `uFind(html, rarity, ms)` |
+| `#sigb` | your class's button (`#lightb`, `#sb_<id>`) and the crate (`#crate`) | `uSigB()` |
+| `#cmd` | what you can do with whatever is chosen (`data-c` = go, hit, shove, swap, hide, raise, rally, undo) | `uCmd()` |
+- Classes on `#fight`: `quiet` nobody awake, `csel` a card is up. To hide parts from a new player: `g-nostrip`, `g-nonote`, beside the older `g-nosig`, `g-nomom`, `g-nofl`, `g-nobag`.
+- **A class's own control needs no code here.** `C.sig()` gives `line`, `acts: [{ id, n, s, on, why, aim: [[y,c]], best }]`, `marks: [{ id, s, kill }]`, `bodies`, `crate`; `C.sigAct(id, y, c)` does it; `C.sigView(id, y, c)` gives `{ cells, ids, text }` for the aim. A rite with `aim: 1` is aimed like a card (`C.riteBest`, `C.riteView` if there are any).
+- Input: `uTapSq(y, c, touch)` is every tap on the field, in window squares. `buf` holds one function to run when the field is idle; `ending` is true while the monsters move, and then nothing is kept. `uStepTo(y, c)` walks, and asks twice when `uWakes(y, c)` finds somebody.
+- All scripts share one namespace, and two `function`s with one name do not raise an error: the later one wins. Look a name up before you use it (`grep -rn "function uName"`).
+- Without WebGL the board is plain but everything works: start Chromium with `--disable-webgl` for quick checks of behaviour.

@@ -7,7 +7,7 @@ async def main():
     sv=subprocess.Popen(['python3','-m','http.server','8767','-d','/home/claude/gravetide'],stdout=-3,stderr=-3); pics=[]
     try:
         async with async_playwright() as p:
-            b=await p.chromium.launch(args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']); cx=await b.new_context(viewport={'width':W,'height':H},has_touch=W<700); await cx.add_init_script("if(!localStorage['gravetide.save.v1'])localStorage['gravetide.save.v1']="+json.dumps(open(f'/home/claude/studio/s_{cls}.json').read()))
+            b=await p.chromium.launch(args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']); cx=await b.new_context(viewport={'width':W,'height':H},has_touch=W<700); await cx.add_init_script("if(!localStorage['gravetide.save.v5'])localStorage['gravetide.save.v5']="+json.dumps(open(f'/home/claude/studio/s_{cls}.json').read().replace('"cls"','"gen":5,"cls"')))
             pg=await cx.new_page(); pg.on('pageerror',lambda e:print('ERR',e.stack[:500])); await pg.goto('http://localhost:8767/index.html',wait_until='domcontentloaded'); await pg.wait_for_timeout(2500)
             await pg.evaluate(f"(()=>{{let q=(+'{tier}')*77+5;setRng&&setRng(()=>{{q=(q*16807)%2147483647;return q/2147483647}});const n=ATLAS.filter(n=>n.bio=={bio}).sort((a,b)=>Math.abs(a.tier-{tier})-Math.abs(b.tier-{tier}))[0];fight(mapInfo(h,n.id,0,[]));auto=false}})()")
             idle="!F.busy()&&!C.ev.length&&!handRaf"

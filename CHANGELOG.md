@@ -1,6 +1,23 @@
 # Changelog
 Newest first. Every session that changes the game adds an entry here before it releases: what changed for the player, anything a later session must know, and what is still open.
 
+## 5.0 (25 Dec 2026): the shore
+Why: the owner asked for fights that mean something instead of crowds that die to one area card, for the feel of running a map, for rare drops that matter to the build, and for classes balanced by experts who play them. Five class experts and a loot lead played 4.0, invented formats, built three in rules and played all three. The shore won with every one of them. Five fresh experts then played it cold, twice, and changed it both times. Decision and rules: `studio/fight/DECISION5.md`, `WORLD.md`. The papers: `studio/balance/`.
+- **A map is one shore that you walk**, 7 squares wide and 25 to 45 rows long, seen through a window 8 rows high. Packs of 3 to 5 are asleep in it from the start. They wake when you come within two squares, when a card reaches them, or from the noise of a fight that lasts. The first card on a pack hits the monster you aim at 40% harder. The tide comes in behind you. Forks have a hard side that pays.
+- **The boss is there from the start**, asleep at the end. His first blow is shown when he wakes. He cannot be emptied in one turn: past 30% of his life lost in a turn, a quarter of the rest gets through.
+- **A blow catches you in passing.** Beside a red square you take part of it, never more than a third of an ordinary life. Two squares away, nothing. Your own square says exactly what ending the turn will cost, and walking, bracing, shoving or killing always cuts it. Stand on the red, live, and your next card hits 30% harder.
+- **Life matters now.** Big blows are softened by what is usual for the tier, not by your own life, so more life is worth having.
+- **One figure for damage**, on squares, over bosses and on the life orb: what you will really take, bracing counted.
+- **The ground has rules**: rock, deep water, oil, shallows, ice, vents, spores.
+- **Every Found item has a line that changes how you play**, and only three or four lines.
+- **Far less loot, and you see it before you fight for it.** A leader wears what he drops. The item says what it does for your build. From tier 5 your first boss offers three Named items, each for a different build of your class.
+- **All five classes reworked.** Wrecklight: bait, oil and fire that jumps. Steeplejack: every third card is Thunder, with rods and clouds. Tallyman: borrow, owe, and wipe the slate with kills. Smuggler: hide a card, strike from behind, call the poison in. Wakekeeper: raise a monster on its own body and he strikes the way it did. New skills, crew, knacks, Named items and a reworked tree, each with its own picture.
+- **Builds come online in steps**: a gift or a rule at nearly every early level, a second and third main card on offer from maps 4 and 9, a notable by the sixth passive point.
+- Playing the strongest card at the best target no longer carries a class, the Wakekeeper included.
+- At most two new charts a map; 24 held.
+- **Characters start again.** Those from before 5.0 cannot come along. The game says so once, shows who they were, and keeps their names in Settings. Settings and accounts stay.
+A later session must know: `world.js` (where everything on the shore is, waking, tide), `ground.js` and the five `cls_*.js` files are new and are loaded in that order (see `index.html`). All scripts share one global scope: two files must not declare the same top-level name. `Combat.aimed` says who the first-card bonus is for. `Combat.bossTakes` limits a boss's loss a turn, and the kill skull asks it. `SAVE_GEN` in engine.js is the character generation.
+
 ## 4.0.2 (25 Dec 2026)
 - New players could get stuck in their first map. A lit square, or a crew member, that stood behind another figure could not be tapped: the figure in front took the tap. The square under the finger is now asked first (`pickAt` in `studio/fx/src/6_board.js`), and Dot's ring round a crew member sits on their square.
 

@@ -1,17 +1,40 @@
-# The fight (4.0): you are on the board
+# The fight
+## 5.0: the fight is a walk up one shore
+The format and why it was chosen: `DECISION5.md`. What the rules send to the screen: `WORLD.md`. This file is the rules in plain words, in the order a player meets them.
+
+1. **The map is one shore**, 7 wide and 25 to 50 deep, with everybody on it from the start. You see 8 rows and the view follows you. The boss is at the far end.
+2. **With nobody awake you walk for free.** Tap any marked square and you go there. No turns pass.
+3. **They are asleep.** A pack wakes when you come within 2 squares (3 if they have a lantern), when you hurt one of them, or when a fight near them runs to its fourth turn. The boss gets up at 4 squares. An amber square wakes somebody: the first tap says who, the second goes.
+4. **The first card on a pack hits 40% harder**, on sleepers or on those woken this turn.
+5. **In a fight you take turns.** One free move of up to 2 squares, more for 1 breath each. You can take a move back until you do something else.
+6. **Red squares get hit when you end the turn.** Everything a monster does is shown first. It swings at a square, not at you: stand somewhere else and it misses. Whoever is standing there is hit, monsters too.
+7. **Cards have a reach.** Some fly, some run in a straight line from you, some only touch what is next to you. A dark card reaches nobody from here.
+8. **Strike and shove** a monster next to you: one strike a turn is free, a shove costs 1 breath and pushes it 1 square. Into rock it is hurt. Into deep water it loses most of its life if it is ordinary, less if it is fine or rare.
+9. **When the last one awake is down you have your breath and hand back.** Choose where the next fight starts.
+10. **The water comes in behind you.** It starts on the fifth turn, a row each turn, and stops short of the boss's ground. Waiting with nobody awake lets it take 2 rows. Standing in it costs a tenth of your life a turn, more the deeper you are.
+11. **The split.** Once a map two lanes run side by side: a plain one, and one with a better leader and a chest. You see both before you choose.
+12. **A leader wears what he drops.** You can see what it is, and how rare, from the first turn.
+13. **Air pockets**: step on one for 1 breath. Chests and shrines work the same way.
+A monster's turn: everybody strikes the squares they showed, then everybody moves, then everybody shows the next blow.
+
+## What the screen says, and where (c.js)
+| Question | Answer |
+|---|---|
+| Where am I, who is ahead? | The strip down the right side. A dot is a pack (bigger for more, blue for a fine leader, a yellow diamond for a rare one, a ring round it when he wears something), red when awake. Squares are chests, the pale line is the split, the box is what you see, the lamp is you, the water rises from below. Tap it for names. |
+| What is further up? | Pull the field down. It springs back. Mouse: the wheel. |
+| Who is that? | Tap him, or hold a finger on him with a card up. Asleep: how near you may come, how many of your main card he takes, what he wears, who is with him. |
+| What will this card do? | The number on the lifted card is for the one it is aimed at: green is more than usual, red is less. The box names who dies and who wakes. |
+| Why can I not play it? | The same box says it: the breath it costs and what you have, nothing in reach, or caged. |
+| What is coming? | Lines at the top: the next pack hears you in 2 turns, 5 more are coming, the water reaches you. |
+| What does waiting cost? | It says so on the button, which reads Wait with nobody awake and End turn in a fight. |
+| What can my class do? | Its button, bottom left. Tap it and a lit square, or pull it onto the square. The Smuggler's is a crate: drag a card in. |
+One input made while something is still playing out is kept and done next. Nothing is kept while the monsters move.
+
+# How we got here (4.0)
 ## Why it changed
 The owner, 24 Dec 2026: "Currently it feels like just spamming cards kills enemies. But we have a grid and configurations of enemies that can give and receive attacks across grid dimensions - thats a lot of unused potential!" He named Duelyst as a game to learn from. In 3.1 you had no place on the grid, every card reached every square, and no blow could be avoided, so the only question was which card did most damage.
 What we took from tactics games (ideas, never names, art or cards): your own figure on a small board, a short free move, melee and range, pushing, things worth standing on, your own creatures standing in the way. What is ours: everything is shown before it happens, and what monsters swing at is a SQUARE, not you.
 
-## The rules, in the order a player meets them
-1. **You stand on the board** (6 by 6). Once a turn you may move up to 2 squares, not diagonally, for free. More moves cost 1 breath each. You can take a move back until you do something else.
-2. **Red squares get hit when you end the turn.** Every monster shows where its blow will land. Stand somewhere else and it misses. The number on a square is what you would take there.
-3. **Whoever is standing there gets hit**, monsters too. Get two of them to swing at each other.
-4. **Cards have a reach.** Some fly 3 squares, some run in a straight line from you, some only touch what is next to you.
-5. **Shove** a monster next to you 1 square for 1 breath. Its swing goes with it. Shove it into something and both are hurt.
-6. **Air pockets**: step on one for 1 breath.
-7. Your raised dead stand on the board, block squares and can be hit in your place.
-A monster's turn: everybody strikes the squares they showed, then everybody moves, then everybody shows the next blow. Nothing is ever done without being shown first.
 
 ## Who does what (INTENT.st in items_data.js; board.js reads it)
 | Monster | Moves | Strikes | So |

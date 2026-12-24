@@ -1,0 +1,10 @@
+# Round 1: play the three formats and rank them
+Three formats now run in the rules, in /tmp/p5 (start your own lab: `cd /tmp/p5 && node studio/lab/lab.js PORT &`, same port as before after killing your old lab). `fmt shore`, `fmt wreck` or `fmt road` picks the format for the next `go`; `help` lists the rest. The classes, items and loot numbers are still 4.0's: judge only what a map IS.
+- **shore** (from pyre, reaver, stalker): one continuous place 7 wide, seen through a 7 x 8 window that follows you. Packs of 3 to 6 asleep from the start; they wake together if you come within 2 squares or hurt one; first card on sleepers +50%. Two packs may be roped together. One or two lie off the path, with a chest. Leaders wear what they drop. Nobody awake: walk free. The tide takes the rows behind you after turn 5. Boss at the far end.
+- **wreck** (from binder, loot, and stalker's second): 9 rooms, 3 x 3, each a full 7 x 8 screen, joined by doors, the plan visible from the start. After 4 turns of fighting in a room the pack next door comes in. Boss room open from the start.
+- **road** (the first draft): one stretch at a time, a pack in each, sometimes a fork with two choices.
+Changed in all three: spread and chains reach 1 square instead of 2 to 3, and monsters from tier 5 have a quarter less life. They are quick prototypes: no patrols, no lookouts, no turning back. Judge what each could become, but from what you felt.
+
+Play all three with your class by hand: at least two maps of each, at two different tiers from 3, 8, 12 (`jump`), as far as you can by hand and only then `bot`. The machine has two cores shared by six: no long sims.
+
+Write studio/balance/R1_NAME.md (at most 700 words): your ranking 1 to 3 with a mark out of ten for each on (a) every turn a real choice, (b) feels like running a map, (c) your class has its moment, (d) set-up and pay-off, (e) can be read at a glance on a 390 px phone, (f) makes you want one more; the best and worst moment you had in each, concretely; then what the winner must take from the other two; then at most 6 rule changes with numbers, in order. If your own idea loses, say so. Reply in under 150 words.

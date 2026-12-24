@@ -1,19 +1,12 @@
-const fs=require('fs');const EG=require('/home/claude/gravetide/endgame.js');
-let sd=5;setRng(()=>(sd=(sd*16807)%2147483647)/2147483647);
-const wrap=(h)=>JSON.stringify({heroes:[h],cur:0,snd:false,mus:false,spd:3,at:1,seen:1,sigs:{reaver:1,storm:1,pyre:1}});
-// early
-let h=newHero('storm');h.lvl=6;h.st.maps=3;EG.migrate(h);h.done={m0:1,m1:1};h.maxTier=1;h.cur.kindle=4;h.cur.flux=3;h.letters={l0:2};h.lures={post1:1};h.dust=60;h.charts.push({id:91,cid:'m3',t:2,r:0,m:[],q:0,cor:0});
-fs.writeFileSync('early.json',wrap(h));
-// mid
-let d=JSON.parse(fs.readFileSync('/home/claude/studio/s_reaver.json'));h=d.heroes[0];for(const n of ATLAS)if(n.tier<=8)h.done[n.id]=1;EG.migrate(h);h.st.maps=31;h.dust=640;h.cur.tallow=6;h.cur.chart=14;h.cur.flux=22;h.avoid=[8,16];h.fav=['m20','m24'];
-for(const c of h.charts.slice(0,3))EG.rollChart(c,2);for(let i=0;i<9;i++)h.charts.push(EG.dropChart(h,{id:'m24',tier:9,eg:null},9));
-for(const l of LETTERS.slice(0,18))h.letters[l.id]=Math.min(l.need,1+l.i%4);h.letters.l3=4;h.lures={post1:4,post2:1,rip1:3,rip3:1,hold2:1,magpie1:3,crown2:1,chandler1:2,bell1:1,fog2:1};h.glass=44;h.rough={m20:1,m9:1};
-let k=0;for(const s of EG.sNodes.filter(n=>n.type=='key').slice(0,1))EG.sTake(h,s.id);EG.sTake(h,'letters5');EG.pin(h,'l10');
-EG.saveCourse(h,{n:'The Usual',cid:'m24',t:9,r:2,lures:['post1','rip1'],avoid:[8],plan:0});for(let i=0;i<9;i++)h.log.unshift({cid:'m24',n:'Bell',t:9,won:1,total:120+i*13,cost:60,profit:[40,72,-18,90,64,120,33,140,96][i],turns:7,best:{n:'Drinking Horn',v:80},course:0});h.courses[0].st={runs:9,won:9,profit:637,turns:60,best:{n:'Second Hand of the Clock',v:80}};
-for(const u of [0,3,6,17,23,25,30,41])h.ledger.u[u]=1+u%3;h.ledger.b={0:4,1:2,2:3,3:1};h.ledger.r={r_widow:2};
-h.ledger.n={letter:9,lure:9};fs.writeFileSync('mid.json',wrap(h));
-// late
-h=JSON.parse(JSON.stringify(h));h.lvl=88;for(const n of ATLAS)h.done[n.id]=1;for(const n of ATLAS.slice(0,30))h.rough[n.id]=1;h.maxTier=17;h.depth=6;h.dust=18450;h.keys={rip:2,g0:2,g1:1,g2:1,inv:1};h.charts=[];for(let i=0;i<46;i++){const c=EG.dropChart(h,{id:'m45',tier:16,eg:null},16-(i%4));if(i%3==0)EG.rollChart(c,2);if(i%11==0){c.q=20}h.charts.push(c)}EG.rollChart(h.charts[1],2);h.charts[1].cor=1;h.charts[1].m=[...h.charts[1].m,...EG.pickMods(8-h.charts[1].m.length,h.charts[1].m)];
-for(const l of LETTERS)h.letters[l.id]=Math.min(l.need,(l.i*7)%(l.need+1));for(const l of LURES)h.lures[l.id]=1+(l.w%7);h.ledger.k={0:1,4:1,7:2};for(let i=0;i<40;i++)h.ledger.u[i]=1;for(let i=0;i<9;i++)h.ledger.b[i]=9-i;for(const s of SALVORS.slice(0,4))h.ledger.r[s.id]=3;h.ledger.n={letter:9,lure:9};h.held=[];for(const c in h.cur)h.cur[c]=120;
-for(const id of ['letters7','charts5','rift0','captains4','bell4'])EG.sTake(h,id);EG.saveCourse(h,{n:'Rent Day',cid:'m45',t:16,r:2,lures:['crown3','post3','magpie2'],avoid:[8,16],plan:0});
-fs.writeFileSync('late.json',wrap(h));console.log(EG.sPoints(h),h.charts.length,EG.slots(h));
+// fresh 5.0 characters for looking at the screens: node mksave.js [outdir]. new, early, mid, late (a reaver, a storm), and one of each class
+const G='/home/claude/gravetide/',fs=require('fs'),out=process.argv[2]||__dirname;process.argv.length=2;
+const E=require(G+'engine.js'),EG=require(G+'endgame.js'),V=require(G+'tests/value.js');let sd=5;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;E.setRng(r);
+const wrap=(h,x={})=>JSON.stringify({heroes:[h],cur:0,snd:false,mus:false,spd:3,at:1,seen:1,told:5,sigs:{reaver:1,storm:1,pyre:1,stalker:1,binder:1},...x}),put=(n,h)=>{EG.mend?.(h);fs.writeFileSync(`${out}/${n}.json`,wrap(h));console.log(n,h.cls,h.lvl,h.bag.length,h.charts.length);};
+const open=h=>{h.gd={v:1,w:4,s:10,d:{},r:{},off:1};return h;},grow=(h,t,n,o={})=>{open(h);h.name=o.name||'Hollis';h.hid='t'+h.cls+t;h.maxTier=t;h.st.maps=t*3;for(const a of ATLAS)if(a.tier<=t)h.done[a.id]=1;EG.migrate(h);const il=E.dropLvl(t,1);
+ for(let i=0;i<n;i++)h.bag.push(E.makeItem(il-(i%3)*3,2,{h}));for(let i=0;i<(t>3?2:0);i++)h.bag.push(E.makeUnique(il,null,0,h));if(t>5){const g=E.makeItem(il,2,{h,kind:'gloves'});IT.tradeOn(g,h.cls);h.bag.push(g);}
+ h.cur={flux:3+t*2,graft:2+t,zenith:1+t,hollow:1+(t>>1)};h.dust=60*t;const at=ATLAS.filter(a=>a.tier<=t+1);h.charts=[];for(let i=0;i<4+t;i++){const a=at[at.length-1-(i*3)%at.length],c=EG.dropChart(h,{id:a.id,tier:a.tier,eg:null},Math.max(1,t-(i%3)));if(t>4&&i%2)EG.rollChart(c,1+(i%4==1));h.charts.push(c);}
+ for(const l of LETTERS.slice(0,2+t))h.letters[l.id]=Math.min(l.need,1+l.i%4);if(t>5)h.lures={post1:4,rip1:3,hold2:1,crown2:1};for(const k in GEMN)if(r()<GEMN[k]*Math.min(1,t/9))h.gems[k]=1+(r()*3|0);return h;},GEMN={};
+for(const k of [...Object.keys(SUPPORTS),...Object.keys(CREW),...Object.keys(KNACKS),...Object.keys(SKILLS)])GEMN[k]=SKILLS[k]?.2:.55;
+put('new',(()=>{const h=newHero('pyre');EG.migrate(h);return h;})());
+{const h=V.team(2,0,['storm'],1)[0];put('early',grow(h,2,4));} put('mid',grow(V.team(8,0,['reaver'],1)[0],8,14)); {const h=grow(V.team(15,0,['pyre'],1)[0],16,30);h.keys={rip:2,g0:2,g1:1,g2:1,inv:1};h.glass=44;put('late',h);}
+for(const c of ['pyre','storm','reaver','stalker','binder'])for(const t of [1,4,7])put(`c_${c}_${t}`,grow(V.team(t,0,[c],1)[0],t,8));

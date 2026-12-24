@@ -10,7 +10,7 @@ async def main():
     try:
         async with async_playwright() as p:
             b=await p.chromium.launch(args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']); cx=await b.new_context(viewport={'width':W,'height':H},has_touch=W<700,device_scale_factor=3 if '3x' in out else 1,reduced_motion='reduce' if '-r' in out else 'no-preference')
-            await cx.add_init_script("if(!localStorage['gravetide.save.v1'])localStorage['gravetide.save.v1']="+json.dumps(open(f'/home/claude/studio/harbour/{save}.json').read())+";const _st=setTimeout;globalThis.SLOW=1;globalThis.setTimeout=(f,t,...a)=>_st(f,(t||0)*SLOW,...a)")
+            await cx.add_init_script("if(!localStorage['gravetide.save.v5'])localStorage['gravetide.save.v5']="+json.dumps(open(f'/home/claude/studio/harbour/{save}.json').read().replace('"cls"','"gen":5,"cls"'))+";const _st=setTimeout;globalThis.SLOW=1;globalThis.setTimeout=(f,t,...a)=>_st(f,(t||0)*SLOW,...a)")
             pg=await cx.new_page(); pg.on('pageerror',lambda e:print('PAGEERR',(e.stack or str(e))[:500])); ev=pg.evaluate
             for _ in range(20):
                 try: await pg.goto(f'http://localhost:{port}/index.html',wait_until='domcontentloaded'); break

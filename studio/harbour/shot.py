@@ -8,7 +8,7 @@ async def main():
     try:
         async with async_playwright() as p:
             b=await p.chromium.launch(args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']); cx=await b.new_context(viewport={'width':W,'height':H},has_touch=W<700,device_scale_factor=2 if "x2" in out else 1,reduced_motion='reduce' if '-r' in out else 'no-preference')
-            await cx.add_init_script("if(!localStorage['gravetide.save.v1'])localStorage['gravetide.save.v1']="+json.dumps(open(f'/home/claude/studio/harbour/{save}.json').read()))
+            await cx.add_init_script("if(!localStorage['gravetide.save.v5'])localStorage['gravetide.save.v5']="+json.dumps(open(f'/home/claude/studio/harbour/{save}.json').read().replace('"cls"','"gen":5,"cls"')))
             pg=await cx.new_page(); pg.on('pageerror',lambda e:print('PAGEERR',(e.stack or str(e))[:500])); pg.on('console',lambda m:print('CON',m.text[:300]) if m.type=='error' and '404' not in m.text else None)
             async def idx(r):
                 t=open('/home/claude/gravetide/index.html').read()

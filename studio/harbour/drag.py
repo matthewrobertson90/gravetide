@@ -4,7 +4,7 @@ async def main():
     sv=subprocess.Popen(['python3','-m','http.server','8999','-d','/home/claude/gravetide'],stdout=-3,stderr=-3)
     try:
         async with async_playwright() as p:
-            b=await p.chromium.launch(args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']); cx=await b.new_context(viewport={'width':390,'height':780}); await cx.add_init_script("if(!localStorage['gravetide.save.v1'])localStorage['gravetide.save.v1']="+json.dumps(open('mid.json').read())); pg=await cx.new_page(); pg.on('pageerror',lambda e:print('ERR',e.stack[:300]))
+            b=await p.chromium.launch(args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']); cx=await b.new_context(viewport={'width':390,'height':780}); await cx.add_init_script("if(!localStorage['gravetide.save.v5'])localStorage['gravetide.save.v5']="+json.dumps(open('mid.json').read().replace('"cls"','"gen":5,"cls"'))); pg=await cx.new_page(); pg.on('pageerror',lambda e:print('ERR',e.stack[:300]))
             await pg.wait_for_timeout(400); await pg.goto('http://localhost:8999/index.html'); await pg.wait_for_function("document.getElementById('load').hidden",timeout=40000); await pg.wait_for_timeout(500)
             # empty hook, drag a lure up to hook 2
             await pg.click('.cup[data-i="0"]'); await pg.wait_for_timeout(500); r=await pg.locator('.lu').nth(1).bounding_box(); c=await pg.locator('.cup[data-i="1"]').bounding_box()

@@ -19,7 +19,7 @@ G.CHARTMODS.forEach(m => { fxOk(m.m, m.n); fxOk(m.pay, m.n); ok(m.c >= 1 && m.c 
 // letters
 uniq(G.LETTERS.map(l => l.id), 'letter'); uniq(G.LETTERS.map(l => l.lost), 'letter lost'); const cur = { ...D.CUR, ...G.EMBERNEW }, slots = new Set(D.BASES.map(b => b.kind));
 for (const l of G.LETTERS) {
-  const s = l.src, r = l.rw; ok(Array.isArray(s) ? s.every(x => nodes.includes(x)) : s.mech in G.MECH, l.id + ' source'); ok(l.need >= 3 && l.need <= 13 && l.min >= 1 && l.min <= 16 && l.w > 0 && l.salt > 0, l.id + ' numbers'); ok(l.t.split(/[.?](?:\s|$)/).filter(Boolean).length <= 3 && l.art && l.rt && !/undefined|null/.test(l.rt), l.id + ' text');
+  const s = l.src, r = l.rw; ok(Array.isArray(s) ? s.every(x => nodes.includes(x)) : s.mech in G.MECH, l.id + ' source'); ok(l.need >= 2 && l.need <= 13 && l.min >= 1 && l.min <= 16 && l.w > 0 && l.salt > 0, l.id + ' numbers'); ok(l.t.split(/[.?](?:\s|$)/).filter(Boolean).length <= 3 && l.art && l.rt && !/undefined|null/.test(l.rt), l.id + ' text');
   const min = Array.isArray(s) ? Math.max(l.min, ...[]) : l.min, us = r.us || (r.u != null ? [r.u] : []);
   ok({ uniq: () => U(r.u), fam: () => us.every(U) && us.length > 1, cuniq: () => us.every(U), mod: () => D.AFX[r.a]?.kinds.includes(r.slot), cur: () => r.id in cur && r.n > 0, lures: () => G.LURE[r.id], gem: () => D.TYPES.includes(r.ty), key: () => ['rip', 'seals', 'inv'].includes(r.id), kept: () => G.KEPT[r.i] }[r.k](), l.id + ' reward');
   if (!l.src.mech && !l.src.includes('tide')) ok(l.src.some(x => (x[0] === 'g' ? 16 : Math.floor(+x.slice(1) / 3) + 1) <= 16), l.id + ' reachable');

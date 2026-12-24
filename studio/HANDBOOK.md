@@ -29,7 +29,11 @@ bash studio/setup.sh      # links /home/claude/gravetide and /home/claude/studio
 | Items: modifiers, inks, marks, difficulty curve, monster intents | `items_data.js`, `items.js` | itself |
 | Passive tree | `tree_data.js` (data), `tree.js` (screen) | itself |
 | Endgame: charts, lures, letters, Kept, rivals, Soundings | `endgame_data.js`, `endgame.js` | itself |
-| **The fight: plan and rules in plain words** | `studio/fight/DESIGN.md` | itself |
+| **The fight: rules in plain words** | `studio/fight/DECISION5.md` (why the shore), `studio/fight/WORLD.md` (its rules), `studio/fight/DESIGN.md` (4.0: squares, blows, crew) | itself |
+| The shore: packs, waking, the window, the tide, chests, the boss's seat | `world.js` | itself |
+| Ground and what it does | `ground.js` | itself |
+| The five classes' own rules, buttons and bot | `cls_pyre.js`, `cls_storm.js`, `cls_reaver.js`, `cls_stalker.js`, `cls_binder.js` | itself |
+| What a turn or a card will do, before you press | `fore.js` | itself |
 | The board: reach, moves, shoves, monsters' turns, where blows land, threat, autopilot | `board.js` | itself |
 | Crew, commands, knacks | `crew.js`; tables CREW, KNACKS, KIT in `data.js` | itself |
 | Rules of a fight, heroes, drops | `engine.js` | itself |
@@ -44,7 +48,7 @@ bash studio/setup.sh      # links /home/claude/gravetide and /home/claude/studio
 | Pictures | `assets/`, loaded by `assets.js`; `art.js` is the old vector fallback | made in Blender: `studio/art/` and `studio/kit.py` |
 
 The two bold rows are generated files. Editing them directly loses the change at the next build.
-Script order in `index.html` matters: data files, engine, items, board, crew, endgame, art, battle, ui, then the screens.
+Script order in `index.html` matters: data files, engine, items, board, crew, ground, world, the classes, endgame, art, battle, ui, then the screens: see the file itself. All of them share one global scope, so a top-level name may be declared only once.
 
 ## Documents
 **`studio/creative/BRAND.md` first, before any visual or written change: idea, colour, type, tone, words, one world.** `studio/creative/ROSTER.md` enemies, formations, bosses. `studio/creative/BIBLE.md` world, voice, names. `studio/endgame/DESIGN.md` endgame systems. `ITEMS.md` itemisation. `KNOBS.md` every balance dial and where it is. `studio/ui/KIT.md` interface parts and tokens. `studio/front/MAP.md` screens and stable handles. `studio/front/GUIDE.md` the first session beat by beat. `studio/front/SETUP.md` Firebase and how to look after it. `studio/BRIEF.md` art direction and asset sizes (its machine rules are from the first build).
@@ -53,19 +57,22 @@ Script order in `index.html` matters: data files, engine, items, board, crew, en
 Character (the word salvor is only for story). Class (Wrecklight `pyre`, Steeplejack `storm`, Tallyman `reaver`, Smuggler `stalker`, Wakekeeper `binder`). Breath: mana. Rite: a utility card. Prepare: the drawer on Set out with embers, lures, saved setups and keys. Chart: a map item. Lure: like a scarab. Letters: like divination cards. Kept: the chase uniques. Salt: money. Embers: crafting currency. Soundings: atlas passives. Fathoms: endless depth. Brace: breath kept at end of turn cuts blows by 30, 50 or 65%. Reach, move, strike, shove, red squares, air pocket, crew, knack: see the fight document.
 
 ## Tests and looking at it
-- `node tests/rules.js items.js board.js tree.js endgame.js endgame_data.js fuzz.js fuzz2.js` (one at a time) must all pass. `python3 tests/play.py` plays through a real browser.
+- `node tests/rules.js items.js board.js world.js clear.js shore.js storm.js cls_pyre.js cls_stalker.js binder.js tree.js endgame.js endgame_data.js fuzz.js fuzz2.js` (one at a time) must all pass.
+- Playing it as text, turn by turn, with no screen: `node studio/lab/lab.js 7011`, then `curl -s localhost:7011 --data-binary 'help'`. Give every player his own port and folder. This is how the class experts work.
+- Difficulty by tier and class, careless and thinking: `node studio/balance/tune.js 5,8,12,16 12 1 1` (tiers, maps a class, times life, times blows; `K=pyre` for one class).
+- `python3 tests/play.py` plays through a real browser.
 - Balance: `tests/farm.js 120 16` (pay by strategy), `tests/career.js`, `tests/cls.js`, `tests/value.js`, `tests/careful.js`. Hero caches in `/tmp/gt_heroes*.json` must be deleted after any change to rules or items.
 - After changing item odds or modifiers: `node items.js ref` rebuilds the appraisal table.
 - Everything on one sheet: `python3 studio/audit_sheet.py out.jpg`. Creatures in a row: `python3 studio/art/lineup.py out.jpg id id`.
 - Pictures: `python3 studio/look.py out.png 390 844 pyre 0 5 5000,12000` (a fight: class, biome, tier, times in ms). `python3 studio/harbour/shot.py out.png mid 390x844 "acts.tab('gear')@@900" ...` (any screen; saves new, early, mid, late; `!` before a step takes no picture). ALWAYS look at the pictures after an interface change, at 390x844 and 1280x800.
 - A fight by touch, a picture after each step: `python3 studio/fight/play.py out.jpg 390x844 pyre 5 0 card:0 card:0 sq:4,3 end`.
 - First session: `studio/front/gk/play.py class size follow|wrong|reload|skip`; `gk/sim.js` for its odds.
-- Old characters: `python3 tests/migrate.py` (2 minutes, before every release): 42 saves from 1.0, 2.0 and 2.1. `--old DIR` also opens today's saves in an older copy of the game.
+- Old characters (the reset, `studio/front/RESET.md`): `python3 tests/migrate.py` (5 to 10 minutes, before every release). `--old DIR` also runs a copy of 4.0 beside today's page.
 - Accounts: `cd studio/front/emu && npm install --legacy-peer-deps`, `npx firebase emulators:start --only auth --project demo-gravetide`, then `node tests/account.mjs`. Tests can never reach the live project.
 - Browser flags for headless WebGL: `--no-sandbox --use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader`.
 
 ## Rules that must not be broken
-- Old saves must keep working. New hero fields get a default in `newHero` and are repaired in `mend()` (a.js). Browser key `gravetide.save.v1`; accounts have their own keys. Never remove or renumber content ids already in saves (items, modifiers, gems, tree stones, charts, letters): add new ones at the end.
+- Characters carry the generation they were made in (`SAVE_GEN` in engine.js, 5 since 5.0). Those of an earlier one are only remembered, never loaded: `studio/front/RESET.md`. Within a generation saves must keep working. New hero fields get a default in `newHero` and are repaired in `mend()` (a.js). Browser key `gravetide.save.v5`; accounts have their own keys. Never remove or renumber content ids already in saves (items, modifiers, gems, tree stones, charts, letters): add new ones at the end.
 - Firestore rules: `studio/front/firestore.rules` is the master copy. A change must also be pasted into the Firebase console, or saving breaks. The rules list the exact fields a save may have.
 - `h.gd.v` stays 1 for good: a page still running 2.1 throws the guide's state away on any other number, and with it the map being played. Use `h.gd.w`.
 - A guest character leaves the browser's guest drawer only after it has reached the account (`moved()` in account.js).
@@ -84,25 +91,7 @@ There is also a copy inside Claude (artifact `ae4db0ac-9690-4162-96c2-0521b22f9f
 Usually 2 cores and 8 GB. No more than 4 Blender jobs at once, or the machine runs out of memory and restarts; `kit.py` enforces it. Commands are limited to about ten minutes. Blender needs `pip install bpy`.
 
 ## Next
-The plan for 5.0, what Matt asked for and what is already on the branch `next`: `studio/NEXT.md`. Read it before anything else if the job is 5.0.
+`studio/NEXT.md`: what is open after 5.0 and what the owner asked for in his own words.
 
-## Open points (4.0)
-Balance, share of maps lost by a careless player / a thinking one, with hands-off fair characters (`tests/value.js` bots `V.spam` and `V.think`, 24 characters a tier):
-
-| tier | lost | turns |
-|---|---|---|
-| 3 | 15% / 1% | 9 / 9 |
-| 8 | 38% / 1% | 13 / 16 |
-| 12 | 58% / 2% | 13 / 18 |
-| 16 | 66% / 11% | 11 / 18 |
-
-Somebody who only plays the strongest card at the best target, never moving, loses nearly every map from tier 8, except the Binder (13% at tier 8, 31% at tier 12).
-In 3.1 the same comparison was 10 / 8 at tier 5 and 35 / 12 at tier 12, so thinking was worth far less. Loot, embers and experience a map are within a tenth of 3.1.
-- The thinking player may now be too safe up to tier 12. People play worse than the bot, so wait for what they say before raising it.
-- Fights are longer at high tiers for the Tallyman, the Stalker and the storm class (18 to 26 turns at tier 12 to 16, 3.1 had 8 to 10). The fire and binder classes finish in 6 to 13.
-- The life warning (`IT.threat`) is exact on about 91% of turns, too high on 7% and too low on 2%, because monsters killed by each other's blows change what follows. The red squares themselves are always exact.
-- From the fourth turn of the rising tide the water takes a growing share of life wherever you stand (`IT.tide`). It exists to end stalemates.
-- Crew and knacks not yet found show in grey on the Skills screen. Knacks have a level like any other gem.
-- Soundings has no Suggest. Ink advice only knows the most general cases.
-- Not checked: real phones (speed, heat, thumb reach on the back rows), sound by ear, screen readers on the new board, live Google sign-in, and what the Auto quality setting does with ten sculpted figures on the board at once.
-
+Balance numbers, known faults and the next jobs are in `studio/NEXT.md`.
+- `node studio/balance/tough.js 5,8,12,16 16 1` (life x1 or .5, `spam` for the careless bot): losses and how low life gets. `node studio/balance/dps.js 9,13,16 8`: true damage a turn beside the sheet's. `node tests/graze.js`: the figure shown is right and something can always be done.

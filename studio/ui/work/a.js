@@ -1,7 +1,7 @@
 'use strict';
 // GRAVETIDE - town screens, combat input, saving.
 const $ = i => document.getElementById(i), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
-const BAG = 72, KEY = 'gravetide.save.v1', U_DIR = 'assets/ui/';
+const BAG = 72, KEY = 'gravetide.save.v' + SAVE_GEN, U_DIR = 'assets/ui/';
 const U_DRW = ['gr', 'sk', 'it', 'hl'];
 let DB = { heroes: [], cur: 0, snd: true, spd: 1, at: 0, seen: 0 }, h = null, tab = 'atlas', C = null, F = null, P0 = null, cache = new Map(), auto = false;
 
@@ -10,7 +10,7 @@ var uBell = null, uFog = null, uAgain = null;
 
 // ---------- saving: this browser first, then the account when the page is hosted on Claude ----------
 let cloud = null, cloudT = 0;
-const uAcc = () => typeof ACC !== 'undefined' && ACC.user ? ACC : null, uKey = () => uAcc()?.key() || KEY; // each account has its own drawer in this browser, and the guest has the old one
+const uAcc = () => typeof ACC !== 'undefined' && ACC.user ? ACC : null, uKey = () => uAcc()?.key() || KEY; // each account has its own drawer in this browser. Every generation of the game has drawers of its own, so an old page left open cannot write into these
 // Every character carries hid (its id for good), name, born and at (when it last changed), played (seconds) and log (its journal)
 const uHid = () => 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10), uTidy = (s, n = 16) => [...String(s ?? '').normalize('NFC').replace(/[\p{C}\p{Zl}\p{Zp}]/gu, '').replace(/\s+/g, ' ').trim()].slice(0, n).join('').trim();
 const uStamp = x => { const ok = v => Number.isFinite(v) && v >= 0; if (typeof x.hid !== 'string' || !/^[\w-]{6,40}$/.test(x.hid)) x.hid = uHid(); x.name = uTidy(x.name) || CLASSES[x.cls].n; if (!ok(x.at)) x.at = 0; if (!ok(x.born)) x.born = Date.now(); if (!ok(x.played)) x.played = 0; if (!Array.isArray(x.log)) x.log = []; return x; };
@@ -19,12 +19,46 @@ const uWas = new Map(), uBare = x => { const { at, played, last } = x; x.at = x.
 function pack() {
   const now = Date.now(), ids = new Set(), L = DB.heroes.map(x => { uStamp(x); if (ids.has(x.hid)) x.hid = uHid(); ids.add(x.hid); const s = uBare(x), w = uWas.get(x.hid); if (w === undefined ? !x.at : w !== s) x.at = Math.max(now, x.at + 1); uWas.set(x.hid, s); return `${s.slice(0, -1)},"at":${x.at},"played":${Math.round(x.played)}${x.last > 0 ? `,"last":${+x.last}` : ''}}`; }), { heroes, ...rest } = DB; return `{"heroes":[${L.join()}],${JSON.stringify(rest).slice(1)}`;
 }
+// What the drawer in use held when this page last read or wrote it. Anything else in there now was put there by another tab
+let uHad = { k: '', s: null, ids: new Set() }; const uMark = (k, s) => { uHad = { k, s, ids: new Set(DB.heroes.map(x => x.hid)) }; }, uWrite = (k = uKey(), s = pack()) => { try { localStorage.setItem(k, s); } catch (e) { return false; } uMark(k, s); return true; };
+// Two tabs, one drawer: take in what the other one made, changed or deleted before writing over it. The character in play here is never touched
+function uJoin() {
+  const k = uKey(); let s = null; try { s = localStorage.getItem(k); } catch (e) { } if (!s || k !== uHad.k || s === uHad.s) return false; const d = uRead(k, true); if (!d) return false;
+  const ids = new Set(d.heroes.map(x => x.hid)), cur = DB.heroes[DB.cur]?.hid, held = h && (C || !$('town').hidden) ? h : null; let n = 0;
+  for (const x of d.heroes) { const i = DB.heroes.findIndex(y => y.hid === x.hid), o = DB.heroes[i]; if (i < 0 ? !uHad.ids.has(x.hid) : o !== held && x.at > o.at) { if (i < 0) DB.heroes.push(x); else DB.heroes[i] = x; uBase(x); n++; } }
+  const L = DB.heroes.filter(y => y === held || ids.has(y.hid) || !uHad.ids.has(y.hid)); if (L.length < DB.heroes.length) { DB.heroes = L; n++; }
+  DB.old = uOlds(DB.old, d.old); if (d.told > (DB.told || 0)) DB.told = d.told; DB.cur = Math.max(0, DB.heroes.findIndex(x => x.hid === cur)); if (h && !held) h = DB.heroes.find(x => x.hid === h.hid) || DB.heroes[DB.cur] || null; uMark(k, s); return n > 0;
+}
 function save(now) {
-  DB.at = Date.now(); const all = pack(); try { localStorage.setItem(uKey(), all); save.bad = 0; } catch (e) { if (!cloud && !save.bad) { save.bad = 1; toast('This browser cannot save your progress'); } }
+  DB.at = Date.now(); pack(); uJoin(); const all = pack(); try { localStorage.setItem(uKey(), all); uMark(uKey(), all); save.bad = 0; } catch (e) { if (!cloud && !save.bad) { save.bad = 1; toast('This browser cannot save your progress'); } }
   if (cloud) { clearTimeout(cloudT); cloudT = setTimeout(async () => { if (cloud.busy) return save(); cloud.busy = 1; try { await cloud.doc.set({ at: DB.at, s: pack() }); } catch (e) { } cloud.busy = 0; }, now ? 50 : 2500); } uAcc()?.saved(now);
 }
 // what a drawer holds, or null. A save that cannot be read is put aside rather than written over
-function uRead(k, quiet) { let raw = null, d = null; try { raw = localStorage.getItem(k); } catch (e) { } if (!raw) return null; try { d = mend(JSON.parse(raw)); } catch (e) { } if (d && (d.heroes.length || !/"cls"/.test(raw))) return d; if (!quiet) try { localStorage.setItem(k + '.broken', raw); } catch (e) { } return null; }
+function uRead(k, quiet) { let raw = null, d = null, n = 1; try { raw = localStorage.getItem(k); } catch (e) { } if (!raw) return null; try { const j = JSON.parse(raw); n = j.heroes.some(x => x?.gen === SAVE_GEN); d = mend(j); } catch (e) { } if (d && (d.heroes.length || !n)) return d; if (!quiet) try { localStorage.setItem(k + '.broken', raw); } catch (e) { } return null; }
+// ---------- characters from before the last reset ----------
+// They are remembered, never loaded: who they were and how far they came. The old drawers and the old records online stay exactly as they were, and nothing here ever writes to them
+const uHash = x => { let a = 5381, b = 52711; for (const c of JSON.stringify(x)) { const q = c.charCodeAt(0); a = Math.imul(a, 33) ^ q; b = Math.imul(b, 31) + q | 0; } return 'm' + (a >>> 0).toString(36).padStart(7, '0') + (b >>> 0).toString(36).padStart(7, '0'); }; // a save from before ids gets the same id wherever it is opened
+// one line of the list, from a whole old character or from the few words the account keeps beside it: id, name, class, level, highest tier, deepest Fathom, beat the Gravetide, maps, last played
+function uTomb(x, sum) {
+  try {
+    x = x && typeof x === 'object' && !Array.isArray(x) ? x : {}; const s = sum && typeof sum === 'object' ? sum : {}, num = (...L) => { for (const v of L) if (Number.isFinite(v) && v >= 0) return Math.floor(v); return 0; }, done = x.done && typeof x.done === 'object' ? Object.keys(x.done).filter(k => x.done[k]) : [], cls = typeof x.cls === 'string' ? x.cls : typeof s.cls === 'string' ? s.cls : ''; if (!cls) return null;
+    const maps = Math.max(num(x.st?.maps, s.maps), done.length ? 1 : 0), tier = Math.max(0, ...done.map(k => /^m\d+$/.test(k) ? Math.floor(+k.slice(1) / 3) + 1 : /^g\d$/.test(k) ? 16 : 0), maps ? num(x.maxTier, s.tier) : 0);
+    return { hid: typeof x.hid === 'string' && /^[\w-]{6,40}$/.test(x.hid) ? x.hid : uHash(x), n: uTidy(x.name || s.name), c: cls.slice(0, 20), l: clamp(num(x.lvl, s.lvl) || 1, 1, 100), t: Math.min(16, tier), d: Math.min(9999, num(x.depth)), g: done.includes('tide') ? 1 : 0, m: maps, w: num(x.last, x.at, x.born, s.born) };
+  } catch (e) { return null; }
+}
+// lists of them put together: each once, the furthest first
+function uOlds(...L) {
+  const M = new Map(), num = v => Number.isFinite(v) && v >= 0 ? Math.floor(v) : 0; for (const q of L.flatMap(a => Array.isArray(a) ? a : [])) { if (!q || typeof q !== 'object' || typeof q.hid !== 'string' || typeof q.c !== 'string') continue; const x = { hid: q.hid.slice(0, 40), n: uTidy(q.n), c: q.c.slice(0, 20), l: num(q.l), t: num(q.t), d: num(q.d), g: q.g ? 1 : 0, m: num(q.m), w: num(q.w) }, o = M.get(x.hid); if (!o || x.w > o.w || x.w === o.w && x.l > o.l) M.set(x.hid, x); }
+  const twin = new Set(); return [...M.values()].sort((a, b) => b.l - a.l || b.d - a.d || b.t - a.t || (a.hid < b.hid ? -1 : 1)).filter(x => { const k = [x.n, x.c, x.l, x.m, x.d].join('|'); return !twin.has(k) && twin.add(k); }).slice(0, 40);
+}
+// which lessons somebody has had belongs to the game they were taught in. Everything else among the settings comes along
+const uUnlearn = o => { for (const k of ['seen', 'sigs', 'coach', 'gdone', 'gl', 'tw']) delete o[k]; return o; };
+// the same drawer as an earlier generation left it, newest first: its settings, and its characters as a list. Reads only
+function uPast(k = uKey()) {
+  for (let g = SAVE_GEN - 1; g > 0; g--) { let raw = null; try { raw = localStorage.getItem(k.replace(KEY, 'gravetide.save.v' + g)); } catch (e) { } if (!raw) continue; try { const d = mend(JSON.parse(raw)); if (d) { uUnlearn(d); return Object.assign(d, { heroes: [], cur: 0, at: 0, seen: 0 }); } } catch (e) { } } return null;
+}
+// the drawer to play from: this generation's, or a fresh one with the settings and the names of the one before
+function uDrawer(k, more = {}) { const d = uRead(k) || uPast(k) || { heroes: [], cur: 0, snd: true, spd: 1, at: 0, seen: 0, ...more }; let s = null; try { s = localStorage.getItem(k); } catch (e) { } uHad = { k, s, ids: new Set(d.heroes.map(x => x.hid)) }; return d; }
 // leave a fight without losing what it has dropped so far
 function uPark() { if (h) uPut2(); if (C) { C = null; auto = false; F?.stop(); $('fight').hidden = true; $('boons').hidden = true; $('tolln')?.remove(); uCoachHide(); try { uSkip(); } catch (e) { } } if (!$('ov').hidden && $('ov').dataset.lock) shut(); }
 // the account brought newer characters in under a running game
@@ -32,11 +66,12 @@ function uSwapped(hid) { const i = DB.heroes.findIndex(x => x.hid === hid), at =
 // A save can be cut short, hand-edited or from another version. Anything the game no longer knows is dropped, everything else is kept, so one bad item never locks a player out
 function mend(d) {
   if (!d || typeof d !== 'object' || !Array.isArray(d.heroes)) return null; const N = (v, a, b, f) => Number.isFinite(v) ? Math.min(b, Math.max(a, v)) : f, O = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {}, A = v => Array.isArray(v) ? v : [], known = id => typeof id === 'string' && !!(Object.hasOwn(SKILLS, id) || Object.hasOwn(SUPPORTS, id) || Object.hasOwn(RITES, id) || Object.hasOwn(AURAS, id) || Object.hasOwn(CREW, id) || Object.hasOwn(KNACKS, id));
-  const item = i => { if (!i || typeof i !== 'object' || !BASES[i.b] || !Number.isFinite(i.il)) return null; if (i.r === 3 && !UNIQ[i.u]) return null; i.il = N(i.il, 1, 100, 1); if (i.sv != null && !Number.isFinite(i.sv)) delete i.sv; i.r = N(i.r, 0, 4, 0) | 0; if (i.r === 4 && !Number.isFinite(i.kp)) return null; i.id = i.id ?? Math.random(); if (i.r < 3 || i.mods) i.mods = A(i.mods).filter(m => m && Object.hasOwn(AFX, m.a) && Number.isFinite(m.v)).map(m => ({ ...m, v: N(m.v, -999, 999, 0), t: N(m.t, 1, 8, 8) | 0, ...(m.v2 === undefined ? {} : { v2: N(m.v2, -999, 999, 0) }) })); if (i.make && !MAKES[i.make]) delete i.make; if (i.marks) i.marks = A(i.marks).filter(m => MARKS[m]); if (i.um) for (const k in i.um) if (!Number.isFinite(i.um[k]) || Math.abs(i.um[k]) > 9999) delete i.um[k]; if (i.cm && !(Array.isArray(i.cm) && Number.isFinite(i.cm[1]))) delete i.cm; i.n = String(i.n || BASES[i.b].n); return i; };
-  const hids = new Set(); d.heroes = d.heroes.filter(h => h && Object.hasOwn(CLASSES, h.cls)).map(h => {
-    if (typeof h.hid !== 'string' || !/^[\w-]{6,40}$/.test(h.hid)) { let a = 5381, b = 52711; for (const c of JSON.stringify(h)) { const q = c.charCodeAt(0); a = Math.imul(a, 33) ^ q; b = Math.imul(b, 31) + q | 0; } h.hid = 'm' + (a >>> 0).toString(36).padStart(7, '0') + (b >>> 0).toString(36).padStart(7, '0'); } while (hids.has(h.hid)) h.hid = (h.hid + 'x').slice(-40).padStart(6, 'x') + hids.size; hids.add(h.hid); // a save from before ids gets the same id wherever it is opened
+  const item = i => { if (!i || typeof i !== 'object' || !BASES[i.b] || !Number.isFinite(i.il)) return null; if (!UNIQ[i.u]) { if (i.r === 3) return null; delete i.u; } i.il = N(i.il, 1, 100, 1); if (i.sv != null && !Number.isFinite(i.sv)) delete i.sv; i.r = N(i.r, 0, 4, 0) | 0; if (i.r === 4 && !Number.isFinite(i.kp)) return null; i.id = i.id ?? Math.random(); if (i.r < 3 || i.mods) i.mods = A(i.mods).filter(m => m && Object.hasOwn(AFX, m.a) && Number.isFinite(m.v)).map(m => ({ ...m, v: N(m.v, -999, 999, 0), t: N(m.t, 1, 8, 8) | 0, ...(m.v2 === undefined ? {} : { v2: N(m.v2, -999, 999, 0) }) })); if (i.make && !MAKES[i.make]) delete i.make; if (i.marks) i.marks = A(i.marks).filter(m => MARKS[m]); if (i.um) for (const k in i.um) if (!Number.isFinite(i.um[k]) || Math.abs(i.um[k]) > 9999) delete i.um[k]; if (i.cm && !(Array.isArray(i.cm) && Number.isFinite(i.cm[1]))) delete i.cm; i.n = String(i.n || BASES[i.b].n); return i; };
+  d.old = uOlds(d.old, d.heroes.filter(h => h && typeof h === 'object' && h.gen !== SAVE_GEN).map(h => uTomb(h)).filter(Boolean)); if (!Number.isFinite(d.told)) delete d.told;
+  const hids = new Set(); d.heroes = d.heroes.filter(h => h && h.gen === SAVE_GEN && Object.hasOwn(CLASSES, h.cls)).map(h => {
+    if (typeof h.hid !== 'string' || !/^[\w-]{6,40}$/.test(h.hid)) h.hid = uHash(h); while (hids.has(h.hid)) h.hid = (h.hid + 'x').slice(-40).padStart(6, 'x') + hids.size; hids.add(h.hid);
     h.at = N(h.at, 0, 1e15, N(d.at, 0, 1e15, 0)); h.born = N(h.born, 0, 1e15, 0); h.played = N(h.played, 0, 1e10, 0); h.log = A(h.log).filter(e => e && (typeof e === 'object' || typeof e === 'string') && JSON.stringify(e).length < 600).slice(-300); uStamp(h);
-    const f = newHero(h.cls); for (const k in f) if (h[k] === undefined || h[k] === null && f[k] !== null) h[k] = f[k]; for (const k in f) if (typeof f[k] === 'number') h[k] = N(h[k], 0, 1e12, f[k]); h.lvl = N(h.lvl, 1, 100, 1) | 0;
+    const f = newHero(h.cls); for (const k in f) if (h[k] === undefined || h[k] === null && f[k] !== null) h[k] = f[k]; for (const k in f) if (typeof f[k] === 'number' && k !== 'at') h[k] = N(h[k], 0, 1e12, f[k]); h.lvl = N(h.lvl, 1, 100, 1) | 0;
     for (const k of ['gear', 'gems', 'cur', 'done', 'nodes', 'keys', 'st']) h[k] = O(h[k]); for (const k in f.cur) h.cur[k] = N(h.cur[k], 0, 1e9, 0); for (const k in f.st) h.st[k] = N(h.st[k], 0, 1e15, 0); for (const g in h.gems) if (!known(g)) delete h.gems[g]; else h.gems[g] = N(h.gems[g], 1, 1e6, 1); for (const k in h.done) if (!ATL[k] && !/^(abyss|rip|harbour|under)$/.test(k)) delete h.done[k];
     for (const k in h.nodes) { const s = h.nodes[k]; if (!s || !Array.isArray(s.m) || s.m.some(i => !MAPMOD[i]) || s.x && (!Array.isArray(s.x) || s.x.some(i => !MAPMOD[i]))) delete h.nodes[k]; }
     h.pick = A(h.pick).filter(known); if (!h.pick.length) h.pick = null; { const u = O(h.ui); h.ui = {}; for (const k of U_DRW) h.ui[k] = u[k] ? 1 : 0; } h.bag = A(h.bag).map(item).filter(Boolean); for (const s in h.gear) if (!SLOTS[s] || !(h.gear[s] = item(h.gear[s]))) delete h.gear[s];
@@ -50,8 +85,10 @@ function mend(d) {
 async function connect() {
   try {
     if (!window.claude?.use) return; const [db, user] = await Promise.all([claude.use('db'), claude.use('user')]); if (!db || !user) return; const id = await user.id(); if (!id) return;
-    const doc = db.doc('data/users/' + id + '/gravetide'), snap = await doc.get(); if (snap.metadata?.fromCache && !snap.exists) return; cloud = { doc };
-    if (snap.exists) { let d = null; try { d = mend(JSON.parse(snap.data().s)); } catch (e) { } if (d && d.heroes.length && d.at > (DB.at || 0) + 1000 && !C) { DB = d; uBase(); toast('Loaded your latest save'); if ($('town').hidden) boot2(); else { shut(); uPlay(DB.cur); } return; } } if (DB.heroes.length) save(1);
+    const at = 'data/users/' + id + '/gravetide', doc = db.doc(at + SAVE_GEN), snap = await doc.get(); if (snap.metadata?.fromCache && !snap.exists) return; cloud = { doc };
+    if (snap.exists) { let d = null; try { d = mend(JSON.parse(snap.data().s)); } catch (e) { } if (d && d.heroes.length && d.at > (DB.at || 0) + 1000 && !C) { DB = d; uBase(); toast('Loaded your latest save'); if ($('town').hidden) boot2(); else { shut(); uPlay(DB.cur); } return; } }
+    else if (!DB.told) for (let g = SAVE_GEN - 1; g > 0; g--) { const was = await db.doc(at + (g < 5 ? '' : g)).get(); if (!was.exists) { if (g < 5) break; continue; } let d = null; try { d = mend(JSON.parse(was.data().s)); } catch (e) { } if (d) { uUnlearn(d); DB = { ...d, ...DB, heroes: DB.heroes, old: uOlds(DB.old, d.old), snd: d.snd, spd: d.spd }; if (d.mus === false) DB.mus = false; if (typeof FRONT !== 'undefined' && FRONT.at() === 'title') FRONT.title(); } break; } // the copy an earlier generation kept there: read, never written
+    if (DB.heroes.length) save(1);
   } catch (e) { }
 }
 
@@ -86,7 +123,7 @@ const shut = () => { const o = $('ov'); if (o.hidden) return; if (!calm()) { con
 const uApp0 = new Map(), uApp = it => { if (typeof IT === 'undefined' || !IT.appraise || !it) return null; if (uApp0.has(it)) return uApp0.get(it); let a = null; try { a = IT.appraise(h, it); } catch (e) { console.error(e); } uApp0.set(it, a); return a; }; // what an item is really worth, by its own percentile
 const changed = () => { uApp0.clear(); cache.clear(); P0 = power(h); };
 const pct = (a, b) => (a / Math.max(1e-9, b) - 1) * 100, dl = v => `<b class="${v > .4 ? 'up' : v < -.4 ? 'dn' : ''}">${v > 0 ? '+' : ''}${Math.abs(v) >= 1000 ? num(v) : v.toFixed(Math.abs(v) < 10 ? 1 : 0)}%</b>`;
-const worth = (d, t) => Math.log(1 + Math.max(-.95, d / 100)) + .75 * Math.log(1 + Math.max(-.95, t / 100));
+const worth = (d, t) => Math.log(1 + Math.max(-.95, d / 100)) + .8 * Math.log(1 + Math.max(-.95, t / 100));
 function whatIf(fn, undo) { fn(); const p = power(h); undo(); return { d: pct(p.dmg, P0.dmg), t: pct(p.tough, P0.tough) }; }
 const slotsFor = it => Object.keys(SLOTS).filter(s => (KIND[s] || s) === kindOf(it) && !(s[0] === 'j' && +s[1] > socketCount(h)));
 function cmp(it) { if (cache.has(it.id)) return cache.get(it.id); let b = null; for (const s of slotsFor(it)) { const o = h.gear[s]; if (o === it) continue; const r = whatIf(() => h.gear[s] = it, () => o ? h.gear[s] = o : delete h.gear[s]); r.s = s; r.w = worth(r.d, r.t); if (!b || r.w > b.w) b = r; } cache.set(it.id, b); return b; }
@@ -94,12 +131,12 @@ function cmp(it) { if (cache.has(it.id)) return cache.get(it.id); let b = null; 
 // ---------- artwork: painted files when they exist, the drawn icons until then ----------
 const uImg = p => `<img class="pic" src="${ART.src(uAl(p))}" alt="" draggable="false">`;
 // Some things go by one name in the rules and another on disk. Everything that asks for a picture comes through here, so no name is asked for that has no file
-const U_XK = { rip: 'x_ripkey', g0: 'x_seal0', g1: 'x_seal1', g2: 'x_seal2', inv: 'x_invite', harbour: 'x_invite' }, U_TNC = { cinder: 'item/tinct_fire', rime: 'item/tinct_cold', storm: 'item/tinct_light', iron: 'item/tinct_phys', murk: 'item/tinct_void', brine: 'item/tinct_card', pulp: 'lure/ink_5' }, U_NOFILE = /^(item\/(b(\d|1[0-6])|x_fathom)|chart\/case|ui\/(key_(rip|inv|g\d)|glass))$/;
+const U_XK = { rip: 'x_ripkey', g0: 'x_seal0', g1: 'x_seal1', g2: 'x_seal2', inv: 'x_invite', harbour: 'x_invite' }, U_NOFILE = /^(item\/(b(\d|1[0-6])|x_fathom)|chart\/case|ui\/(key_(rip|inv|g\d)|glass))$/;
 const uHsl = c => { const v = [1, 3, 5].map(i => parseInt(c.substr(i, 2), 16) / 255), a = Math.max(...v), b = Math.min(...v), d = a - b, l = (a + b) / 2; let u = 0; if (d) u = a === v[0] ? (v[1] - v[2]) / d % 6 : a === v[1] ? (v[2] - v[0]) / d + 2 : (v[0] - v[1]) / d + 4; return [(u * 60 + 360) % 360, d ? d / (1 - Math.abs(2 * l - 1)) : 0, l]; };
 // an ink takes the painted bottle nearest its own colour, and is then turned the rest of the way
 const U_POT = [12, 205, 42, 35, 255], uPotOf = c => { const [u, s, l] = uHsl(c); if (s < .3 || l > .86) return [l > .7 ? 5 : 3, 0]; let b = 0, m = 999; for (const i of [0, 1, 2, 4]) { const d = (u - U_POT[i] + 540) % 360 - 180; if (Math.abs(d) < Math.abs(m)) { m = d; b = i; } } return [b, Math.round(m)]; };
 const uInkC = id => { const q = typeof INKS === 'undefined' ? null : Array.isArray(INKS) ? INKS.find(x => x && x.id === id) || INKS.find(x => x && x.kind === id) : INKS[id] || Object.values(INKS).find(x => x.kind === id); return /^#[0-9a-f]{6}$/i.test(q?.c) ? q.c : '#3fb6d8'; }, uInkTurn = id => { const d = uPotOf(uInkC(id))[1]; return Math.abs(d) > 5 ? `filter:hue-rotate(${d}deg)` : ''; };
-const uAl = p => { let m; if (m = /^place\/(slipway|locker|cardtable|market|office|ledger|mirror)$/.exec(p)) return innerWidth >= 900 && innerWidth > innerHeight * 1.05 ? p + '_w' : p; if (m = /^(?:tinct\/|item\/tinct_)(\w+)$/.exec(p)) return U_TNC[m[1]] || p; if (m = /^(?:item\/ink_|ink\/)(\w+)$/.exec(p)) return 'lure/ink_' + uPotOf(uInkC(m[1]))[0]; if (m = /^ui\/key_(\w+)$/.exec(p)) return U_XK[m[1]] ? 'item/' + U_XK[m[1]] : p; if (m = /^item\/key_(\w+)$/.exec(p)) return U_XK[m[1]] ? 'item/' + U_XK[m[1]] : p; return p === 'item/glass' || p === 'ui/glass' ? 'item/x_glass' : p; };
+const uAl = p => { let m; if (m = /^place\/(slipway|locker|cardtable|market|office|ledger|mirror)$/.exec(p)) return innerWidth >= 900 && innerWidth > innerHeight * 1.05 ? p + '_w' : p; if (m = /^(?:item\/ink_|ink\/)(\w+)$/.exec(p)) return 'lure/ink_' + uPotOf(uInkC(m[1]))[0]; if (m = /^ui\/key_(\w+)$/.exec(p)) return U_XK[m[1]] ? 'item/' + U_XK[m[1]] : p; if (m = /^item\/key_(\w+)$/.exec(p)) return U_XK[m[1]] ? 'item/' + U_XK[m[1]] : p; return p === 'item/glass' || p === 'ui/glass' ? 'item/x_glass' : p; };
 { const g = ART.get.bind(ART), w = ART.want.bind(ART); ART.get = p => (p = uAl(p), U_NOFILE.test(p) ? null : g(p)); ART.want = p => (p = uAl(p), U_NOFILE.test(p) ? Promise.resolve(null) : w(p)); }
 const U_SET = new Set(), uWant = p => ART.want(p).then(im => { U_SET.add(p); return im; });
 function uPic(p, fb = '') {
@@ -143,9 +180,13 @@ const U_KW = {
   ward: ['Ward', /\bward\b/i, 'The blue over your life. It takes damage first and part of it returns every turn.'], armour: ['Armour', /\barmour\b/i, 'Cuts iron damage. It works best against many small hits.'], evade: ['Evasion', /\b(evasion|evade)\b/i, 'A chance to avoid a hit completely.'], block: ['Block', /\bblock\b/i, 'A chance to stop a hit. It is capped at 60%.'],
   leech: ['Leech', /\bleech(ed)?\b/i, 'Heals you for part of the hit damage you deal.'], mom: ['Second Wind', /\bSecond Wind\b/, 'Every few kills gives 1 breath and a card. Each one in a turn takes one more kill than the last.'], echo: ['Echo', /\becho(es)?\b/i, 'The card strikes again for free.'],
   cull: ['Execute', /\bexecute\b/i, 'Enemies below this much life die at once. Bosses are immune.'], expl: ['Explode', /\bexplo(de|sions)\b/i, 'The body bursts and damages everything beside it, which can set off the next one.'], crit: ['Critical hits', /\bcritical\b/i, 'Critical hits start at 150% damage. Chance and multiplier both raise them.'],
-  chain: ['Chain', /\bchains?\b/i, 'After striking, it leaps to another enemy.'], pen: ['Penetration', /\bpenetrate\b/i, 'Ignores this much of the target\'s resistance.'], rift: ['Rip', /\brips?\b/i, 'Brings in extra monsters, and extra loot with them.'], vault: ['Sealed Hold', /\bsealed holds?\b/i, 'Extra loot behind a guard. Kill the guard to open it.'], cap: ['Minion limit', /\bmaximum minions?\b/i, 'How many minions you can have at once. Casting at the limit makes all of them strike instead.'], tag: ['Drowned Ember', /\bDrowned Ember was used\b/i, 'The ember changed this item for good. It can never be crafted again.'], ...Object.fromEntries(TYPES.map(t => ['fam_' + t, [FAMILY[t].n, new RegExp('\\b' + FAMILY[t].n + '\\b(?= damage| resistance| skills|$)', 'i'), FAMILY[t].d + ' ' + FAMILY[t].r]])), breath: ['Breath', /\bbreath\b/i, 'What cards cost. You get it all back each turn.'],
+  chain: ['Chain', /\bchains?\b/i, 'After striking, it leaps to another enemy.'], pen: ['Penetration', /\bpenetrate\b/i, 'Ignores this much of the target\'s resistance.'], rift: ['Rip', /\brips?\b/i, 'Brings in extra monsters, and extra loot with them.'], vault: ['Sealed Hold', /\bsealed holds?\b/i, 'Extra loot behind a guard. Kill the guard to open it.'], cap: ['Minion limit', /\bmaximum minions?\b/i, 'How many minions you can have at once. Casting at the limit makes all of them strike instead.'], tag: ['Drowned Ember', /\bDrowned Ember was used\b/i, 'The ember changed this item for good. It can never be crafted again.'], ...Object.fromEntries(TYPES.map(t => ['fam_' + t, [FAMILY[t].n, new RegExp('\\b' + FAMILY[t].n + '\\b(?= damage| resistance| skills|$)', 'i'), FAMILY[t].d + ' ' + FAMILY[t].r]])), toll: ['The Toll', /\b[Tt]he Toll\b|\bToll\b/, CLASSES.binder.sig.d], named: ['The Named', /\b[Tt]he Named\b/, 'Your raised dead have names. Each kill makes that one strike 4% harder, up to 100%.'], slate: ['The Slate', /\bthe slate\b|\bslate\b/i, CLASSES.reaver.sig.d], thun: ['Thunder', /\bThunder\b/, CLASSES.storm.sig.d], crate: ['The crate', /\bcrate\b/i, CLASSES.stalker.sig.d], flight: ['False Light', /\bFalse Light\b/, CLASSES.pyre.sig.d],
+  bodies: ['Bodies', /\bbod(y|ies)\b/i, 'What a monster you kill leaves behind. Raise the dead on it and he strikes the way that monster did.'], blind: ['From behind', /\bfrom behind\b/i, 'He does not look your way: he faces somewhere else, or he is asleep.'], stagger: ['Stagger', /\bstagger(ed|s)?\b/i, 'Fills as you hurt a boss. When it is full he takes 30% more and his next blow lands at half. Each time it takes more.'], breath: ['Breath', /\bbreath\b/i, 'What cards cost. You get it all back each turn.'],
 };
-const uKw = s => { for (const k in U_KW) { const m = s.match(U_KW[k][1]); if (m) { const at = m.index + m[0].length, p = s.slice(at).match(/^[.,;:)]*/)[0], w = `<button class="kw" data-a="kw" data-v="${k}">${m[0]}</button>`; return s.slice(0, m.index) + (p ? `<span style="white-space:nowrap">${w}${p}</span>` : w) + s.slice(at + p.length); } } return s; };
+const uKw = s => { // up to three words a line, each explained when it is tapped. Nothing inside a tag is touched
+  const L = []; for (const k in U_KW) { const m = s.match(U_KW[k][1]); if (m && !/<[^>]*$/.test(s.slice(0, m.index)) && !L.some(q => m.index < q.b && m.index + m[0].length > q.a)) L.push({ k, a: m.index, b: m.index + m[0].length, t: m[0] }); } L.sort((a, b) => a.a - b.a); let o = '', at = 0;
+  for (const q of L.slice(0, 3)) { const p = s.slice(q.b).match(/^[.,;:)]*/)[0], w = `<button class="kw" data-a="kw" data-v="${q.k}">${q.t}</button>`; o += s.slice(at, q.a) + (p ? `<span style="white-space:nowrap">${w}${p}</span>` : w); at = q.b + p.length; } return o + s.slice(at);
+};
 const uUnkw = () => { $('kwt').hidden = true; };
 acts.kw = (k, el) => { const t = $('kwt'), r = el.getBoundingClientRect(); t.innerHTML = `<b>${U_KW[k][0]}</b>${U_KW[k][2]}`; t.hidden = false; const w = t.offsetWidth, hh = t.offsetHeight; t.style.left = clamp(r.left + r.width / 2 - w / 2, 12, innerWidth - w - 12) + 'px'; t.style.top = (r.top - hh - 8 > 8 ? r.top - hh - 8 : r.bottom + 8) + 'px'; };
 

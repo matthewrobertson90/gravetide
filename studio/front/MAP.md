@@ -43,3 +43,13 @@ Back (Android, browser, Escape) undoes one thing: sheet, drawer, harbour page, t
 ## Guests, accounts and codes
 - One prompt per device (`DB._kept`), to a guest with at least one map cleared. It waits for the guide: only when lessons are off, or its last word (`h.gd.d.bye`) is said, and `#gd` has been hidden for 3 seconds in town with no sheet open. The standing reminders are the title's account line and the menu.
 - A save code adds or updates the salvors in it and leaves everyone else, for guests and accounts alike. `src` on an added salvor stops the same code making twins.
+
+## Items and skills in 5.0
+```
+HAUL  what fell, least to best > THE BOSS'S CHEST (open, look, keep one) > A NAMED ITEM (once, tier 4) > reward > harbour
+ITEM  verdict, side by side, Details | BENCH: lines, four embers, one sentence, one button
+SKILLS  the whole build and Coming up > Main, Second, Rite, Vow, Crew, Knacks (Build goes back)
+SET OUT  place, shore in one line, danger, reward | tap the name: the shore in words, his shelf, dangers | Prepare: roll with salt
+```
+The build page opens the Skills tab from map 3 on (`uBuildOn()`); before that it opens on the main card, because the lessons point there.
+Handles: finds `[data-a=peek][data-v=ITEM ID]`; `#hgo` (`tochest`, `tonamed`); `#sheet.chest3` with `chopen`, `chpick`, `chtake`; `#sheet.named3` with `nmpick`, `nmtake`; reward `.pick [data-a=gp]`; bench `cpick`, `bln`, `craft`, `bsalt`, `grtake`; build page `.ubuild [data-a=gemsl]`, `[data-a=supsl]`.

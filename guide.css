@@ -14,7 +14,7 @@
 /* what a lesson leaves out of sight until it matters */
 #gd.f{--gdim:#02090a30}
 html.g-on #fight #tip{display:none}
-#fight.g-nomom #moms,#fight.g-nosig #sig,#fight.g-nofl .fl,#fight.g-nobag #lootn{visibility:hidden}
+#fight.g-nomom #moms,#fight.g-nosig #sig,#fight.g-nosig #sigb,#fight.g-nofl .fl,#fight.g-nobag #lootn{visibility:hidden}
 /* parts of the harbour that have not opened yet. The classes are on the town and on the body; harbour.css and ui.css hide what is inside their own screens */
 .gh-gear #nav [data-v=gear],.gh-skills #nav [data-v=skills],.gh-tree #nav [data-v=tree],.gh-hero #nav [data-v=hero],.gh-flags .flags,.gh-sea .flags [data-v=sea],.gh-post .flags [data-v=post],.gh-market .flags [data-v=market],.gh-ledger .flags [data-v=ledger],.gh-case .ktag,.gh-sea #nav [data-v=atlas] .bdg,.gh-sound .flags [data-v=sea] .bdg,.gh-sound .hb .snd,.gh-post #nav [data-v=atlas] .bdg{display:none!important}
 .gnew{animation:gnew 1.1s var(--spring) both!important}@keyframes gnew{0%{opacity:0;transform:translateY(12px)}50%{opacity:1;transform:none;filter:brightness(1.9)}100%{filter:none}}
@@ -43,6 +43,3 @@ html.g-on #fight #tip{display:none}
 html.g-gift #sheet .appr{display:none}
 #sheet.g-one .hw{display:flex;flex-direction:column;justify-content:center;min-height:62vh}#sheet.g-one .spoils{align-self:center;width:min(300px,82vw)}#sheet.g-one .bag{--n:2;grid-auto-rows:130px!important}#sheet.g-one .bag .it{height:126px}
 #sheet.g-caught .help{display:none}
-
-/* what is new, once, for a character from before 3.0 */
-.gd-nw{width:112px;height:126px;object-fit:cover;object-position:50% 20%;border-radius:56px 56px 6px 6px;margin:0 auto 14px}#sheet.gd-new h2{text-align:center;margin-bottom:8px}#sheet.gd-new>p{text-align:center;text-wrap:balance}.gd-nl{list-style:none;margin:14px 0;padding:0}.gd-nl li{padding:10px 0;border-top:1px solid var(--hair)}.gd-nl li:last-child{border-bottom:1px solid var(--hair)}

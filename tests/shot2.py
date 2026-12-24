@@ -4,7 +4,7 @@ async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(args=['--no-sandbox']); n=0
         for c in ['binder','storm','reaver','stalker','pyre']:
-            cx=await b.new_context(viewport={'width':390,'height':780}); await cx.add_init_script("if(!localStorage['gravetide.save.v1'])localStorage['gravetide.save.v1']="+json.dumps(open(f'/tmp/s_{c}.json').read()))
+            cx=await b.new_context(viewport={'width':390,'height':780}); await cx.add_init_script("if(!localStorage['gravetide.save.v5'])localStorage['gravetide.save.v5']="+json.dumps(open(f'/tmp/s_{c}.json').read().replace('"cls"','"gen":5,"cls"')))
             pg=await cx.new_page(); pg.on('pageerror',lambda e:print('ERR',c,e.stack))
             await pg.goto('file:///home/claude/gravetide/index.html',wait_until='domcontentloaded'); await pg.wait_for_timeout(300)
             if c=='binder':

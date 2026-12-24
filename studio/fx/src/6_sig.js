@@ -36,13 +36,13 @@ Object.assign(Fx.prototype, {
 });
 Object.assign(Field.prototype, {
   sigReset(C) { this.lampO = null; this.dk = this.dark = 0; this.fell = 0; this.cnt = null; this.nm = []; this.FX.hairs = 0; const S = C.S || {}; this.sl = S.f_slate ? { v: 0, pct: 0, due: C.dueIn(), m: 0, sm: 0, sc: 0 } : null; this.named = !!S.f_named; },
-  sigTurn() { if (this.C.levy) this.wait += 1, this.sealed(); this.lampO = null; this.fell = 0; this.dark = 0; for (const v of this.V.values()) v.lure = 0; if (this.sl) this.sl.due = this.C.dueIn(); },
+  sigTurn() { this.lamp2 = []; if (this.C.levy) this.wait += 1, this.sealed(); this.lampO = null; this.fell = 0; this.dark = 0; for (const v of this.V.values()) v.lure = 0; if (this.sl) this.sl.due = this.C.dueIn(); },
   // the dead turn to look at the light
   face(v) { if (v.boss || v.ally) return 1; if (v.lure && this.lampO) return this.at(0, this.lampO.c).x < this.foot(v).x + 2 ? 1 : -1; return v.id % 2 ? -1 : 1; },
   call() { const M_ = this.C.minions; this.nm = this.mins.map((id, i) => { const o = this.nm[i], m = M_[i]; if (!m?.n) return null; return o && o.n === m.n ? o : { n: m.n, k: o ? m.k : 0, more: Math.min(100, m.k * 4), t: 0, j: 1 }; }); },
   sigEv(e, v, X, g) {
     const U = X.U; switch (e.t) {
-      case 'light': { this.lampO = { y: e.y, c: e.c, t: 0, out: 0, o: 0 }; const p = this.at(e.y, e.c); if (g) { X.puffs(p.x - p.s * .4, p.y + 4, 5, 90, U * .6, [.36, .42, .40], .5); X.chunks(p.x - p.s * .4, p.y, 4, 160, [4, 7], U * .2); X.flash(p.x, p.y - U * 1.5, U * .7, LAMP, .9, .25); } sfx('a_creak', { x: (e.c + .5) / COLS, v: 2.4 }); this.wait += 170; break; }
+      case 'light': { this.lampO = { y: e.y, c: e.c, t: 0, out: 0, o: 0 }; this.lamp2 = (e.all || []).filter(q => q[0] !== e.y || q[1] !== e.c).map(q => ({ y: q[0], c: q[1], t: 1, out: 0, o: 0 })); const p = this.at(e.y, e.c); if (g) { X.puffs(p.x - p.s * .4, p.y + 4, 5, 90, U * .6, [.36, .42, .40], .5); X.chunks(p.x - p.s * .4, p.y, 4, 160, [4, 7], U * .2); X.flash(p.x, p.y - U * 1.5, U * .7, LAMP, .9, .25); } sfx('a_creak', { x: (e.c + .5) / COLS, v: 2.4 }); this.wait += 170; break; }
       case 'lured': if (v) { v.lure = 1; this.wait += 26; } break;
       case 'collapse': { if (this.lampO) { this.lampO.out = 1; this.lampO.o = 0; } this.fell = 1; this.drk = .15; for (const q of this.V.values()) q.lure = 0; const p = this.at(e.y, e.c); sfx('a_chain', { x: (e.c + .5) / COLS, v: 2.5 }); if (g) X.after(.17, () => { X.shards(p.x, p.y, 7, 170); X.sparks(p.x, p.y - 4, 5, 150, LAMP); }); this.wait += this.cm ? 260 : 520; break; }
       case 'count': this.cnt = { n: e.n, need: e.need, t: 0 }; if (g) X.gather(e.n, e.need); sfx('a_thunder', { v: .8 + e.n * .7, rate: 1.2 - e.n * .12 }); break;

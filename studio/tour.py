@@ -9,7 +9,7 @@ async def main():
             async def shot(pg,n): await pg.screenshot(path=f'/tmp/tr_{n}.png'); I.append(f'/tmp/tr_{n}.png')
             pg=await b.new_page(viewport={'width':W,'height':H}); pg.on('pageerror',lambda e:print('ERR',e.stack[:500])); pg.on('response',lambda r:print('404',r.url) if r.status==404 and 'assets' in r.url and '-v' in sys.argv else None)
             await pg.goto('http://localhost:8766/index.html',wait_until='domcontentloaded'); await pg.wait_for_timeout(2500); await shot(pg,'start'); await pg.close()
-            cx=await b.new_context(viewport={'width':W,'height':H}); await cx.add_init_script("if(!localStorage['gravetide.save.v1'])localStorage['gravetide.save.v1']="+json.dumps(open('/home/claude/studio/s_reaver.json').read())); pg=await cx.new_page(); pg.on('pageerror',lambda e:print('ERR',e.stack[:500]))
+            cx=await b.new_context(viewport={'width':W,'height':H}); await cx.add_init_script("if(!localStorage['gravetide.save.v5'])localStorage['gravetide.save.v5']="+json.dumps(open('/home/claude/studio/s_reaver.json').read().replace('"cls"','"gen":5,"cls"'))); pg=await cx.new_page(); pg.on('pageerror',lambda e:print('ERR',e.stack[:500]))
             await pg.goto('http://localhost:8766/index.html',wait_until='domcontentloaded'); await pg.wait_for_timeout(2500); await shot(pg,'atlas')
             for t in ['gear','skills','tree','hero']: await pg.evaluate(f"acts.tab('{t}')"); await pg.wait_for_timeout(1000); await shot(pg,t)
             await pg.evaluate("acts.tab('gear');acts.item(h.bag.find(x=>x.r==3).id)"); await pg.wait_for_timeout(900); await shot(pg,'item')

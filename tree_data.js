@@ -7,8 +7,11 @@ const TREE_V = 3; // raise this when stones move or change number: every saved t
 
 // ---------- keystone rules that only the tree has ----------
 const TREE_RULES = {
+  f_interest: 'Tallymen only. Your slate never falls due. What you owe grows by 10% each turn of a fight and can add up to 120% damage, you cannot leech, and you fall when you owe all your life and ward',
   f_tpowder: 'Every kill explodes. Explosions deal 40% less',
-  f_tone: 'You can have only one minion. It strikes 90% harder for each other minion you could have had, and 70% of overkill damage strikes the nearest enemy',
+  f_neverout: 'Your fire on the ground burns until Burn the Boats uses it. You have no False Light',
+  f_walkfire: 'Your fire cannot hurt you, and you deal 30% more damage while you stand in it. Your ward does not return by itself',
+  f_tone: 'Only one of your dead can stand. He strikes 60% harder for each other place you give up, and 70% of overkill damage strikes the nearest enemy. Raise a body and he goes there, whole again, and keeps the ways the last two bodies struck',
   f_tnofrz: 'You cannot freeze or chill by chance. Your rime damage is 1% higher for each 1% chance to freeze you would have had, up to 60%, and this multiplies with the rest',
   f_tfew: 'If you play three cards or fewer in a turn, take 35% less damage until your next turn',
   f_tfour: 'The fourth card you play each turn costs nothing and deals 60% more damage. The first costs 1 more breath',
@@ -18,6 +21,7 @@ const TREE_RULES = {
   f_tbreath: '15% more damage for each breath you still have after paying for the card, up to 75%',
   f_tempty: 'The first time your hand is empty each turn, draw 3 cards',
   f_tink: 'Inked cards deal 30% more damage. Cards with no ink deal 30% less',
+  f_papers: 'Cards do not wake a pack until the third one you play in a turn',
   f_twind: 'Second Wind no longer needs more kills each time in a turn, but always needs 2 more kills',
 };
 Object.assign(STAT, TREE_RULES);
@@ -35,7 +39,7 @@ const SECT = [
 const MOOR = {
   cinder: { n: 'Cinder Mooring', o: [['Keep It Lit', { more_fire: 14 }], ['Spare Matches', { burnC: 40, inc_ail: 25 }], ['Through the Door', { pen: 12, inc_fire: 15 }], ['Carry the Embers', { gain_fire: 13 }]] },
   murk: { n: 'Murk Mooring', o: [['Deep Water', { more_void: 14 }], ['Long Soak', { more_dot: 13 }], ['Do Not Drink', { poisonC: 40, inc_ail: 25 }], ['Black Water', { gain_void: 13 }]] },
-  dead: { n: 'Mourners\' Mooring', o: [['One More Chair', { cap: 1 }], ['Louder Together', { more_minion: 14 }], ['They Stand in Front', { more_taken: -8 }], ['Somebody Remembered', { lvl_minion: 2 }]] },
+  dead: { n: 'Mourners\' Mooring', o: [['One More Chair', { blows: 1 }], ['Louder Together', { more_minion: 14 }], ['They Stand in Front', { more_taken: -8 }], ['Somebody Remembered', { lvl_minion: 2 }]] },
   rime: { n: 'Rime Mooring', o: [['Hard Winter', { more_cold: 14 }], ['Hold Still', { freezeC: 16 }], ['Easy to Break', { c_frz: 34 }], ['Frost on Everything', { gain_cold: 13 }]] },
   storm: { n: 'Storm Mooring', o: [['Bad Forecast', { more_light: 14 }], ['Wet Boots', { shockC: 35, c_shock: 12 }], ['Jumping Spark', { chain: 1 }], ['Static', { gain_light: 13 }]] },
   hull: { n: 'Hull Mooring', o: [['Bigger Than the Door', { more_life: 13 }], ['Second Helping', { regen: 3, lok: 8 }], ['Weathered', { res_fire: 18, res_cold: 18, res_light: 18, res_void: 18 }], ['Sleep It Off', { dr_dot: 50, dr_big: 18 }]] },
@@ -54,22 +58,22 @@ const [TREE, TREE_CL, TREE_E, TREE_START] = (() => {
   // ---- what each district holds. Six clusters: [name, shape, small stones in turn, notables, mooring]; then two keystones ----
   // order: beside the high street (right, left with a socket behind it), further up (right with the second keystone behind it, left), at the far end (right, left)
   const D = {
-    0: { s: [{ inc_fire: 12 }, { inc_spell: 11 }, { inc_area: 11 }], C: [
-      ['Kindling', 'R6', [{ inc_fire: 12 }, { burnC: 8, inc_fire: 6 }], [['Good Kindling', { inc_fire: 30, burnC: 14, more_fire: 4 }]], 'cinder'],
-      ['Beacon', 'L6', [{ inc_area: 11 }, { inc_fire: 8, life: 9 }], [['Seen for Miles', { inc_area: 30, expC: 12, more_area: 7 }]]],
+    0: { s: [{ t_burnsq: 5, inc_fire: 11 }, { lightP: 12, inc_spell: 10 }, { c_burn: 3, inc_fire: 6, life: 14 }], C: [
+      ['Kindling', 'R6', [{ inc_fire: 14 }, { t_burnsq: 6, inc_fire: 8 }], [['Good Kindling', { t_burnsq: 25, inc_fire: 38, burnC: 14 }]], 'cinder'],
+      ['Beacon', 'L6', [{ lightP: 14, inc_area: 9 }, { inc_fire: 10, life: 14 }], [['Seen for Miles', { lightN: 1, lightP: 50, inc_area: 34, life: 35 }]]],
       ['Driftwood', 'R8', [{ inc_spell: 11 }, { inc_fire: 12 }], [['Wet Wood Burns Too', { more_fire: 11, pen: 7 }]], 'cinder'],
       ['Powder Store', 'S8', [{ expC: 4, inc_area: 8 }, { inc_fire: 12 }], [['Caught Alight', { expC: 18, expP: 6, inc_area: 20 }]]],
-      ['Slow Fire', 'B8', [{ inc_dot: 12 }, { burnC: 8, inc_dot: 8 }], [['Banked for the Night', { ailT: 1, inc_ail: -10 }], ['Left Burning', { c_burn: 14, inc_dot: 10 }]], 'cinder'],
+      ['Slow Fire', 'B8', [{ inc_dot: 12 }, { burnC: 8, inc_dot: 8 }], [['Banked for the Night', { ailT: 1, inc_ail: -30 }], ['Left Burning', { c_burn: 14, inc_dot: 10 }]], 'cinder'],
       ['Hearth', 'H7', [{ res_fire: 9, life: 14 }, { inc_fire: 12 }], [['Warm to the Bone', { more_fire: 9, res_fire: 20, inc_life: 7 }], ['Stand Closer', { c_front: 26, inc_fire: 25 }]], 'hull']],
-      K: [['The Whole Headland', { f_burnspread: 1, more_dot: 30, more_dmg: -10 }], ['Loose Powder', { f_tpowder: 1 }]] },
-    1: { s: [{ inc_light: 12 }, { crit: 20 }, { inc_spell: 11 }], C: [
-      ['Copper Roof', 'L6', [{ inc_light: 12 }, { shockC: 7, inc_light: 7 }], [['Struck Twice', { more_light: 8, shockC: 20, inc_light: 16 }]], 'storm'],
-      ['Ladders', 'R6', [{ inc_spell: 11 }, { inc_light: 8, evasion: 25 }], [['Loose Cable', { chain: 1, inc_light: 25 }]]],
+      K: [['Never Goes Out', { f_neverout: 1 }], ['Walk Through It', { f_walkfire: 1 }]] },
+    1: { s: [{ thunP: 4, inc_light: 10 }, { crit: 18, shockC: 5 }, { earthP: 10, inc_spell: 10 }], C: [
+      ['Copper Roof', 'L6', [{ inc_light: 12 }, { shockC: 7, inc_light: 7 }], [['Struck Twice', { thunP: 18, shockC: 20, inc_light: 30 }]], 'storm'],
+      ['Ladders', 'R6', [{ inc_spell: 11 }, { inc_light: 8, evasion: 25 }], [['Loose Cable', { chain: 1, cloudP: 20, inc_light: 28 }]]],
       ['Lightning Rods', 'R8', [{ crit: 20 }, { inc_light: 12 }], [['Hair on End', { crit: 85, critm: 22 }]], 'storm'],
       ['Stopped Clock', 'S8', [{ inc_spell: 11 }, { crit: 14 }], [['Head for Heights', { critb: 4, critm: 26 }]]],
       ['Wet Slate', 'B8', [{ inc_light: 12 }, { shockC: 7, inc_ail: 6 }], [['Running Water', { c_shock: 24, inc_ail: 25 }], ['Long Way to Earth', { pen: 10, inc_light: 25 }]], 'storm'],
       ['Belfry', 'Y7', [{ inc_spell: 11 }, { cd_ritep: 5, inc_spell: 6 }], [['Heard Two Parishes Off', { more_spell: 10, inc_spell: 22 }], ['Ring Until Somebody Comes', { cd_echo1: 14, inc_spell: 15 }]]]],
-      K: [['Act of God', { f_critonly: 1, f_shock2: 1, critm: 70 }], ['Count Aloud', { f_tfour: 1 }]] },
+      K: [['Wait for It', { f_hold: 1 }], ['Quick Count', { f_quick: 1 }]] },
     2: { s: [{ inc_cold: 12 }, { inc_ward: 11 }, { ward: 14, inc_spell: 6 }], C: [
       ['Sawdust', 'R6', [{ inc_cold: 12 }, { freezeC: 4, inc_cold: 9 }], [['Packed in Salt', { inc_cold: 45, freezeC: 12, more_cold: 12 }]], 'rime'],
       ['The Line', 'L6', [{ inc_ward: 11 }, { ward: 16, inc_ward: 5 }], [['Still Water', { inc_ward: 30, f_momheal: 1, ward: 25 }]]],
@@ -86,14 +90,14 @@ const [TREE, TREE_CL, TREE_E, TREE_START] = (() => {
       ['Stillwater', 'B8', [{ inc_void: 12 }, { poisonC: 8, inc_dot: 7 }], [['Head Under', { c_pois: 24, inc_void: 22 }], ['Five Drops', { poisonC: 30, more_void: 10 }]], 'murk'],
       ['Sump', 'Y7', [{ inc_dot: 12 }, { inc_life: 4, res_void: 6 }], [['What the Pump Missed', { c_hurt: 24, inc_dot: 28 }], ['Thick Enough to Stand On', { more_dot: 8, inc_life: 10, dr_dot: 40 }]]]],
       K: [['No Hurry', { more_dot: 50, more_dmg: -25, f_nocrit: 1 }], ['All One Water', { f_allvoid: 1, inc_void: 60, more_void: 35, poisonC: 30 }]] },
-    4: { s: [{ inc_minion: 14 }, { inc_minion: 9, life: 10 }, { inc_minion: 9, lok: 2 }], C: [
-      ['Headstones', 'R6', [{ inc_minion: 14 }, { inc_minion: 9, life: 10 }], [['Bone Tithe', { inc_minion: 28, lok: 4 }]], 'dead'],
-      ['Lychgate', 'L6', [{ inc_minion: 14 }, { life: 14, inc_minion: 7 }], [['Room for One More', { cap: 1, inc_minion: 8 }]]],
-      ['Procession', 'R8', [{ inc_minion: 14 }, { inc_area: 5, inc_minion: 9 }], [['In Step', { more_minion: 14, inc_minion: 15 }]], 'dead'],
-      ['Candle Row', 'S8', [{ inc_minion: 10, ward: 8 }, { inc_minion: 14 }], [['Old Friends', { f_minward: 1, ward: 45, inc_minion: 35 }]]],
-      ['Family Plot', 'B8', [{ inc_minion: 14 }, { lok: 3, inc_minion: 8 }], [['Same Again Sunday', { cap: 1, lok: 3 }], ['Old Lessons', { lvl_minion: 1, inc_minion: 10 }]], 'dead'],
+    4: { s: [{ toll: 6, inc_minion: 10 }, { life: 18, inc_minion: 9 }, { slpM: 6, inc_minion: 10 }], C: [
+      ['Headstones', 'R6', [{ inc_minion: 10 }, { raised: 6, life: 10 }], [['Bone Tithe', { raised: 35, inc_minion: 32, lok: 5 }]], 'dead'],
+      ['Lychgate', 'L6', [{ toll: 5, inc_minion: 6 }, { life: 14, inc_minion: 5 }], [['Room for One More', { toll: 32, blows: 1, inc_minion: 18 }]]],
+      ['Procession', 'R8', [{ inc_minion: 10 }, { toll: 5, life: 8 }], [['In Step', { more_minion: 12, slpM: 15 }]], 'dead'],
+      ['Candle Row', 'S8', [{ inc_minion: 10, ward: 8 }, { inc_minion: 14 }], [['Old Friends', { f_minward: 1, ward: 45, inc_minion: 22 }]]],
+      ['Family Plot', 'B8', [{ inc_minion: 14 }, { lok: 3, inc_minion: 8 }], [['Same Again Sunday', { restP: 50, raised: 25, inc_minion: 15 }], ['Old Lessons', { lvl_minion: 1, inc_minion: 10 }]], 'dead'],
       ['Bell Rope', 'H7', [{ inc_minion: 14 }, { cd_ritep: 5, inc_minion: 8 }], [['Answer When Called', { cd_mins: 34, inc_minion: 34 }], ['Take the Weight', { more_taken: -8, inc_life: 12 }]], 'hull']],
-      K: [['Let Them Do It', { cap: 1, more_minion: 20, f_minstrike: 1, more_attack: -50 }], ['Only Child', { f_tone: 1 }]] },
+      K: [['Let Them Do It', { f_order: 1, more_minion: 10, more_spell: -45, more_attack: -45 }], ['Only Child', { f_tone: 1 }]] },
     5: { s: [{ inc_life: 5, life: 14 }, { armour: 60, inc_def: 6 }, { inc_life: 7 }], C: [
       ['Ribs', 'L6', [{ inc_life: 7 }, { inc_life: 5, life: 14 }], [['Thick Skin', { inc_life: 22, regen: 1.2, life: 30 }]], 'hull'],
       ['Caulking', 'R6', [{ armour: 60, inc_def: 6 }, { inc_def: 9, life: 7 }], [['Double Planking', { armour: 170, block: 8, inc_def: 15 }]]],
@@ -102,27 +106,27 @@ const [TREE, TREE_CL, TREE_E, TREE_START] = (() => {
       ['Crew Quarters', 'B8', [{ inc_life: 7 }, { regen: .4, life: 12 }], [['Soup Every Night', { regen: 3, lok: 9, inc_life: 14 }], ['Somebody Has to Stay', { more_life: 19 }]], 'hull'],
       ['Keel', 'H7', [{ armour: 60, inc_def: 6 }, { inc_life: 7 }], [['Breathe Out First', { dr_big: 22, armour: 140 }], ['Used to Worse', { more_taken: -11, res_max: 1, armour: 60 }]], 'plate']],
       K: [['Does Not Float', { f_armourall: 1, f_armdmg: 1, f_noeva: 1, armour: 600, inc_def: 100 }], ['Batten Down', { f_tfew: 1 }]] },
-    6: { s: [{ inc_phys: 12 }, { inc_attack: 11 }, { bleedC: 7, inc_dot: 8 }], C: [
+    6: { s: [{ bumpP: 7, inc_phys: 10 }, { debtMax: 3, inc_attack: 10 }, { bleedC: 7, inc_phys: 5, life: 14 }], C: [
       ['Whetstone', 'R6', [{ inc_phys: 12 }, { inc_attack: 11 }], [['Cleaver Work', { more_phys: 8, cull: 5 }]], 'knife'],
-      ['Market Stalls', 'L6', [{ inc_attack: 11 }, { life: 12, lok: 2 }], [['Market Day', { inc_attack: 35, lok: 8, more_attack: 6 }]]],
+      ['Market Stalls', 'L6', [{ inc_attack: 11 }, { life: 12, lok: 2 }], [['Market Day', { slateK: 4, inc_attack: 32, lok: 8, bumpP: 20 }]]],
       ['Hooks', 'R8', [{ bleedC: 8, inc_phys: 7 }, { inc_phys: 12 }], [['Deep Cuts', { bleedC: 22, c_bleed: 12, inc_phys: 12 }]], 'knife'],
       ['Drains', 'S8', [{ inc_attack: 11 }, { life: 12, inc_phys: 7 }], [['Thirst', { leech: 2, f_overleech: 1, inc_attack: 26 }]]],
       ['Block and Tackle', 'B8', [{ inc_attack: 11 }, { inc_area: 11 }], [['Follow Through', { inc_area: 22, more_attack: 6 }], ['Put Your Back Into It', { cd_big: 26, inc_attack: 26 }]], 'knife'],
       ['Cutting Floor', 'Y7', [{ inc_phys: 12 }, { crit: 14 }], [['Between the Ribs', { pen: 9, more_attack: 8 }], ['Finish What You Started', { c_hurt: 26, inc_phys: 22 }]]]],
-      K: [['Pay the Butcher', { f_blood: 1, more_dmg: -12, more_life: -15 }], ['On Your Last Legs', { f_lowlife: 1, more_life: -12, leech: 2 }]] },
-    7: { s: [{ inc_proj: 12 }, { evasion: 40, inc_def: 6 }, { inc_dmg: 8 }], C: [
-      ['Loose Cobbles', 'L6', [{ inc_proj: 12 }, { inc_dmg: 8 }], [['Good Arm', { inc_proj: 27, crit: 14, more_proj: 3 }]], 'throw'],
-      ['Back Doors', 'R6', [{ evasion: 40, inc_def: 6 }, { inc_def: 9, life: 7 }], [['Knows the Way Out', { evasion: 160, f_dodgemom: 1, inc_def: 20 }]]],
+      K: [['Pay the Butcher', { f_blood: 1, more_dmg: -12, more_life: -15 }], ['Interest Only', { f_interest: 1 }]] },
+    7: { s: [{ blind: 5, inc_proj: 11 }, { evasion: 40, life: 14 }, { c_slp: 6, inc_dmg: 9 }], C: [
+      ['Loose Cobbles', 'L6', [{ inc_proj: 12 }, { inc_dmg: 8 }], [['Good Arm', { t_hidden: 15, inc_proj: 34, crit: 14 }]], 'throw'],
+      ['Back Doors', 'R6', [{ evasion: 40, inc_def: 6 }, { inc_def: 9, life: 7 }], [['Knows the Way Out', { evasion: 160, f_dodgemom: 1, blind: 25, inc_dmg: 22, life: 25 }]]],
       ['Washing Lines', 'R8', [{ inc_proj: 12 }, { inc_attack: 11 }], [['One in the Sleeve', { proj: 1, inc_proj: 10 }]], 'throw'],
       ['Short Cuts', 'R6', [{ inc_dmg: 8 }, { evasion: 30, inc_dmg: 4 }], [['Easy Breathing', { haste: 1, inc_dmg: 14 }]], 'slip'],
       ['Dark Corners', 'B8', [{ inc_proj: 12 }, { inc_dmg: 8 }], [['From Behind', { c_fresh: 28, inc_dmg: 15 }], ['From the Far End', { c_far: 28, inc_proj: 16 }]], 'throw'],
       ['Quick Exit', 'H7', [{ evasion: 40, inc_def: 6 }, { inc_dmg: 8 }], [['Already Gone', { dr_kill: 14, evasion: 150 }], ['Left Hand, Right Hand', { cd_alt: 24, inc_dmg: 15 }]], 'slip']],
-      K: [['Throw Everything', { proj: 2, chain: 1, more_proj: -12 }], ['One Long Breath', { f_twind: 1, haste: 1 }]] },
+      K: [['Throw Everything', { proj: 2, chain: 1, more_proj: -12 }], ['False Papers', { f_papers: 1, draw: -1 }]] },
   };
   // the quarters between: a, b are the districts either side. Two clusters on the road out, one keystone at the end of it
   const Q = [
     { a: 0, b: 3, s: [{ burnC: 6, poisonC: 6, inc_dot: 6 }, { inc_dot: 12 }], C: [['Pitch Pots', 'R6', [{ inc_dot: 12 }, { burnC: 6, poisonC: 6, inc_ail: 5 }], [['Everything Sticks', { burnC: 14, poisonC: 14, inc_ail: 10, inc_dot: 12 }]], 'murk'], ['Tar Barrels', 'B8', [{ inc_dot: 12 }, { inc_fire: 7, inc_void: 7 }], [['Boil It Down', { more_dot: 9, gain_fire: 9 }], ['Smoke on the Water', { gain_void: 10, c_burn: 16 }]], 'cinder']], K: ['Tar and Match', { f_ttar: 1 }] },
-    { a: 3, b: 4, s: [{ inc_minion: 9, inc_dot: 6 }, { life: 14, res_void: 6 }], C: [['Shallow Graves', 'R6', [{ inc_minion: 13 }, { poisonC: 7, inc_dot: 7 }], [['Unmarked', { inc_minion: 28, inc_dot: 26, poisonC: 12 }]], 'dead'], ['Sick House', 'B8', [{ inc_minion: 13 }, { inc_dot: 12 }], [['Catching', { poisonC: 22, more_minion: 7, more_dot: 7 }], ['Shared Bed', { cap: 1, res_void: 15 }]], 'murk']], K: ['Held Under', { ailT: 3, more_dot: -34 }] },
+    { a: 3, b: 4, s: [{ inc_minion: 9, inc_dot: 6 }, { life: 14, res_void: 6 }], C: [['Shallow Graves', 'R6', [{ inc_minion: 13 }, { poisonC: 7, inc_dot: 7 }], [['Unmarked', { inc_minion: 28, inc_dot: 26, poisonC: 12 }]], 'dead'], ['Sick House', 'B8', [{ inc_minion: 13 }, { inc_dot: 12 }], [['Catching', { poisonC: 22, more_minion: 7, more_dot: 7 }], ['Shared Bed', { more_minion: 12, res_void: 15 }]], 'murk']], K: ['Held Under', { ailT: 3, more_dot: -34 }] },
     { a: 4, b: 2, s: [{ inc_minion: 9, inc_cold: 6 }, { inc_minion: 8, ward: 10 }], C: [['Cold Pews', 'R6', [{ inc_minion: 13 }, { freezeC: 4, inc_cold: 9 }], [['Blue Fingers', { inc_minion: 36, freezeC: 12, inc_cold: 24, more_minion: 5 }]], 'rime'], ['Chancel', 'B8', [{ inc_minion: 13 }, { inc_ward: 11 }], [['Kneel Carefully', { c_frz: 30, more_minion: 11 }], ['The Choir Keeps Its Coats On', { inc_ward: 24, inc_minion: 38 }]], 'dead']], K: ['Cold Hands', { f_tcold: 1, freezeC: 10 }] },
     { a: 2, b: 5, s: [{ ward: 12, armour: 28 }, { inc_ward: 7, inc_life: 3 }], C: [['Salt Pans', 'R8', [{ inc_ward: 8, inc_def: 5 }, { ward: 14, armour: 25 }], [['Salt the Planks', { armour: 130, ward: 45, inc_def: 12, inc_ward: 14 }]], 'salt'], ['Brine Sheds', 'B8', [{ inc_ward: 11 }, { armour: 60, life: 9 }], [['Nothing Gets In', { block: 8, dr_full: 9, inc_ward: 12 }], ['Crusted Over', { inc_ward: 24, inc_def: 30, res_max: 1 }]], 'plate']], K: ['Nobody Aboard', { f_ci: 1, more_ward: -12 }] },
     { a: 5, b: 6, s: [{ inc_life: 4, inc_attack: 6 }, { armour: 30, inc_phys: 6 }], C: [['Capstan', 'R6', [{ inc_life: 4, inc_attack: 6 }, { inc_attack: 11 }], [['Haul Away', { inc_life: 12, inc_attack: 30, regen: .8 }]], 'hull'], ['Rope Store', 'B8', [{ inc_attack: 11 }, { inc_life: 7 }], [['Rope Burn', { bleedC: 20, c_wound: 26, life: 25 }], ['Shoulder to It', { more_attack: 7, armour: 150, inc_life: 6 }]], 'knife']], K: ['Pay It Off Slowly', { f_nohit: 1, regen: 2 }] },
@@ -142,7 +146,7 @@ const [TREE, TREE_CL, TREE_E, TREE_START] = (() => {
     ['Piano', 'B8', [{ inc_dmg: 11 }, { cd_diff: 2, inc_dmg: 3 }], [['Something for Everybody', { cd_diff: 12, inc_dmg: 12 }], ['That One Again', { cd_same: 10, inc_dmg: 12 }]], 'rites'],
   ];
   const MIDK = [['Wet Ink', { f_tink: 1 }], ['Say It Twice', { f_trite: 1 }], ['Hold Your Breath', { f_tbreath: 1, cd_bank: 2, mana: -1 }], ['Empty Pockets', { f_tempty: 1, draw: -1 }]];
-  const ROAD = [{ inc_dmg: 10 }, { life: 14, inc_life: 3 }, { res_fire: 6, res_cold: 6, inc_dmg: 3 }, { res_light: 6, res_void: 6, life: 7 }];
+  const ROAD = [{ c_wall: 5, inc_dmg: 7 }, { life: 14, inc_life: 3 }, { res_fire: 6, res_cold: 6, crewP: 8 }, { res_light: 6, res_void: 6, life: 7 }];
 
   // ---- the shapes a cluster can take. [x, y, notable?], entrance first and at the bottom; L: links; F: the way out at the far side; o: centre of the ring, if it is one ----
   const ring = (n, R, nt) => ({ p: Array.from({ length: n }, (_, i) => { const a = i / n * Math.PI * 2; return [-Math.sin(a) * R, Math.cos(a) * R, nt.includes(i) ? 1 : 0]; }), L: Array.from({ length: n }, (_, i) => [i, (i + 1) % n]), F: n / 2, R, m: 1 });
@@ -234,7 +238,7 @@ const TR = {
   },
   stats(S) { if (S.f_tpowder) { S.expC = Math.max(100, S.expC); S.expP *= .6; } if (S.f_trite) S.cd_echor = 100; return S; },
   skill(S) { if (S.f_tnofrz) { S.more_cold *= 1 + Math.min(60, Math.max(0, S.freezeC)) / 100; S.freezeC = 0; } },
-  build(D) { const S = D.S; if (S.f_tone) { if (D.K.main?.minion) S.f_overkill = 1; const f = 1 + .9 * Math.max(0, D.cap - 1); D.cap = Math.min(1, D.cap); for (const k in D.K) { const I = D.K[k]; if (I?.minion) { for (const t of TYPES) I.raw[t] *= f; I.total *= f; } } } },
+  build(D) { const S = D.S; if (S.f_tone) { if (D.K.main?.minion) S.f_overkill = 1; const f = 1 + .6 * Math.max(0, D.cap - 1); D.cap = Math.min(1, D.cap); for (const k in D.K) { const I = D.K[k]; if (I?.minion) { for (const t of TYPES) I.raw[t] *= f; I.total *= f; } } } },
   cost(C, card, c) { const S = C.S; if (S.f_trite && card.s === 'rite' && !S.f_riteFree) c++; if (S.f_tfour) { if (C.played === 3) return 0; if (!C.played) c++; } return c; },
   // x: what the card in play knows about itself, or null for minions and other strikes that come from no card
   mine(C, I, e, x) {
