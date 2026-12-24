@@ -19,12 +19,12 @@ const artPx = k => ART.get(k) && pixels(k), nap = ms => new Promise(r => setTime
 const LC = { fire: [1, .42, .11], cold: [.36, .8, 1], light: [1, .84, .34], phys: [1, .85, .64], void: [.6, .28, 1], rite: [.24, 1, .68], dot: [.62, 1, .2], blood: [1, .13, .14], gold: [1, .72, .28], mint: [.3, 1, .72], white: [1, .97, .9] };
 const RL = [[.75, .72, .62], [.36, .6, 1], [1, .82, .3], [1, .45, .12]];
 const BFX = [ // per biome: fog colour, wetness, light shafts, ambient kinds, grade gain and lift, monster haze
-  { fog: [.27, .47, .45], wet: .9, shaft: [.5, .85, .72, .30], amb: ['fly', 'rain'], gain: [1.02, 1, 1], lift: [.0, .016, .02], sat: 1.02, gr: [.72, .95], imm: 0.03, st: 'wet', sun: [0.42, 0.17] },
-  { fog: [.5, .2, .13], wet: .22, shaft: [1, .5, .25, .26], amb: ['ember', 'ash'], gain: [1, 1, 1], lift: [.018, .006, .012], sat: 1, gr: [.42, .74], imm: 0, st: 'ash', sun: [0.45, 0.18] },
-  { fog: [.2, .32, .52], wet: .75, shaft: [.6, .8, 1, .5], amb: ['mote', 'rain'], gain: [.97, 1, 1.06], lift: [.0, .010, .026], sat: 1.02, gr: [.75, .96], imm: 0.02, st: 'wet', sun: [0.3, 0.24] },
-  { fog: [.31, .2, .4], wet: .4, shaft: [.75, .5, 1, .26], amb: ['spore', 'spore'], gain: [1, 1.01, 1], lift: [.012, .004, .024], sat: 1, gr: [.42, .72], imm: 0.012, st: 'moss', sun: [0.4, 0.2] },
-  { fog: [.62, .49, .34], wet: .08, shaft: [1, .85, .6, .3], amb: ['sand', 'mote'], gain: [1.04, 1, .95], lift: [.010, .010, .016], sat: 1.02, gr: [.7, .95], imm: 0, st: 'dust', sun: [0.55, 0.16] },
-  { fog: [.2, .5, .56], wet: 1, shaft: [.55, 1, 1, .36], amb: ['snow', 'fly'], gain: [1, 1, 1.01], lift: [.0, .014, .026], sat: 1, gr: [.6, .9], imm: 0.034, st: 'wet', sun: [0.4, 0.18] },
+  { fog: [.29, .42, .42], wet: .9, shaft: [.5, .85, .72, .30], amb: ['fly', 'rain'], gain: [1.02, 1, 1], lift: [.0, .010, .018], sat: 1.02, gr: [.95, 1], imm: 0.03, st: 'wet', sun: [0.42, 0.17] },
+  { fog: [.42, .24, .19], wet: .5, shaft: [1, .5, .25, .26], amb: ['ember', 'ash'], gain: [1, 1, 1], lift: [.004, .008, .016], sat: 1, gr: [.9, 1], imm: 0, st: 'ash', sun: [0.45, 0.18] },
+  { fog: [.23, .32, .44], wet: .75, shaft: [.6, .8, 1, .5], amb: ['mote', 'rain'], gain: [.99, 1, 1.03], lift: [.0, .010, .020], sat: 1.02, gr: [.95, 1], imm: 0.02, st: 'wet', sun: [0.3, 0.24] },
+  { fog: [.29, .23, .36], wet: .6, shaft: [.75, .5, 1, .26], amb: ['spore', 'spore'], gain: [1, 1.01, 1], lift: [.004, .008, .020], sat: 1, gr: [.9, 1], imm: 0.012, st: 'moss', sun: [0.4, 0.2] },
+  { fog: [.50, .43, .34], wet: .5, shaft: [1, .85, .6, .3], amb: ['sand', 'mote'], gain: [1.04, 1, .95], lift: [.004, .009, .016], sat: 1.02, gr: [.95, 1], imm: 0, st: 'dust', sun: [0.55, 0.16] },
+  { fog: [.26, .44, .48], wet: 1, shaft: [.55, 1, 1, .36], amb: ['snow', 'fly'], gain: [1, 1, 1.01], lift: [.0, .010, .020], sat: 1, gr: [.9, 1], imm: 0.034, st: 'wet', sun: [0.4, 0.18] },
 ];
 // materials understood by the batch shader
 const M = { ATLAS: 0, PROP: 1, BOOM: 2, SMOKE: 3, FLAME: 4, BOLT: 5, SLASH: 6, RING: 7, FWALL: 8, ICEW: 9, BEAM: 10, DECAL: 11, FROST: 12, TENDRIL: 13, LOOT: 14, SHAFT: 15, MIST: 16, DOME: 17, UNDER: 18, FORE: 19 };
@@ -81,13 +81,13 @@ void main(){ vec2 d; if(vM.x<.5){ float l=length(vU); float x=(l-vM.y)/vM.z; d=v
 const VS_SPR = `#version 300 es
 precision highp float; precision highp sampler2D; precision highp int;
 layout(location=0) in vec4 aP; layout(location=1) in uvec4 aB; layout(location=2) in vec4 aW; uniform vec4 uV,uW; uniform float uT,uMode; uniform vec2 uSun; uniform int uI0; uniform sampler2D tL,tP;
-out vec4 vU4; out vec4 vS4; out vec4 vL4; flat out vec4 uQ,uA,uB,uO,uD,uF,uTn,uHt,uX;
+out vec4 vU4; out vec4 vS4; out vec4 vL4; flat out vec4 uQ,uA,uB,uO,uD,uF,uTn,uHt,uX; flat out float uTurn;
 #define H(i) texelFetch(tP,ivec2(i,r),0)
-void main(){ int r=uI0+gl_InstanceID; vec4 P=H(0),K=H(2); uQ=H(1); uA=H(3); uB=H(4); uO=H(5); uD=H(6); uF=H(7); uTn=H(8); uHt=H(9); uX=H(10); vec3 q3=vec3(aP.xy,1.); vec4 w=uX.w>.5?vec4(1,0,0,0):aW; vec2 q=vec2(0.);
+void main(){ int r=uI0+gl_InstanceID; vec4 P=H(0),K=H(2); uQ=H(1); uA=H(3); uB=H(4); uO=H(5); uD=H(6); uF=H(7); uTn=H(8); uHt=H(9); uX=H(10); uTurn=H(11).x; vec3 q3=vec3(aP.xy,1.); vec4 w=uX.w>.5?vec4(1,0,0,0):aW; vec2 q=vec2(0.);
  for(int i=0;i<4;i++) if(w[i]>0.){ int b=12+int(aB[i])*2; q+=w[i]*vec2(dot(H(b).xyz,q3),dot(H(b+1).xyz,q3)); }
  float feet=uTn.w, h=max(0.,(feet-aP.y)/feet); q.x+=aP.z*sin(uT*3.1+aP.y*17.+uQ.w)*.011*K.w; q.y+=aP.z*sin(uT*2.3+aP.x*21.+uQ.w)*.004*K.w; float x=(q.x-.5)*uQ.z, y=feet-q.y; x*=K.x; y*=K.y; x+=K.z*y;
  if(uX.y>0.){ float m=uX.y; x*=1.+m*max(0.,.55-y)*2.6; x+=sin(y*38.+uT*7.+uQ.w)*.018*m; y*=1.-m*(.86+.1*sin(q.x*31.)); } y-=P.w; 
- vec2 p; float S=P.z; if(uMode<.5) p=P.xy+vec2(x,-y)*S; else if(uMode<1.5) p=P.xy+vec2(x+y*uSun.x,y*uSun.y)*S; else p=P.xy+vec2(x+sin(y*34.+uT*2.6)*.007,y*.66+.004)*S;
+ vec2 p; float S=P.z; if(uMode<.5) p=P.xy+vec2(x,-y)*S; else if(uMode<1.5) p=P.xy+vec2(x+y*uSun.x,y*uSun.y)*S; else p=P.xy+vec2(x+(sin(y*41.+uT*2.2)+.6*sin(y*87.-uT*1.5))*(.003+.026*max(y,0.)),y*.62+.004)*S;
  p=(p-uW.xy)*uV.z+uW.xy+uW.zw; gl_Position=vec4(p.x*uV.x*2.-1.,1.-p.y*uV.y*2.,0,1); vS4.xy=gl_Position.xy*.5+.5; vU4=vec4(aP.xy,h,y); vec2 s=clamp(vS4.xy,.01,.99); vec3 L=textureLod(tL,s,0.).rgb; L/=1.+max(L.r,max(L.g,L.b))*.75; vL4=vec4(L,aP.w); float e=.035; vec3 z=vec3(1); vec2 g=vec2(dot(textureLod(tL,s+vec2(e,0),0.).rgb-textureLod(tL,s-vec2(e,0),0.).rgb,z),dot(textureLod(tL,s+vec2(0,e),0.).rgb-textureLod(tL,s-vec2(0,e),0.).rgb,z)); vS4.zw=g/(length(g)+.08)*vec2(sign(uQ.z),-1.); }`;
 const SPR_IN = `in vec4 vU4; in vec4 vS4; in vec4 vL4; flat in vec4 uQ,uA,uB,uO,uD,uF,uTn,uHt,uX; uniform sampler2D tX,tN; uniform float uT;
 #define vU vU4.xy
@@ -97,7 +97,8 @@ const SPR_IN = `in vec4 vU4; in vec4 vS4; in vec4 vL4; flat in vec4 uQ,uA,uB,uO,
 #define vL vL4.rgb
 #define uLod uQ.y
 `;
-const FS_SPR = HEAD + SPR_IN + `void main(){ if(uX.w>.5){ vec2 dx=dFdx(vU4.xy),dy=dFdy(vU4.xy); if(abs(vL4.a-floor(vL4.a+.5))>.03||min(dot(dx,dx),dot(dy,dy))*uX.w*uX.w<.3) discard; } vec2 u=vU; float wn=texture(tN,vS*vec2(2.1,3.4)+vec2(uT*.05,0.)).r; float zz=vU4.w+(wn-.5)*.022; if(uX.x>.5&&zz<0.) discard; float in_=step(0.,u.x)*step(u.x,1.)*step(0.,u.y)*step(u.y,1.); vec4 t=texture(tX,u,-.4)*in_; float a=t.a; vec3 c=t.rgb; vec2 nu=u*1.0+uQ.w*.37;
+// uWh: the round things in this picture (middle, half width, half height). Whatever lies inside one is read turned, so spokes really go round
+const FS_SPR = HEAD + SPR_IN + `flat in float uTurn; uniform vec4 uWh[3]; uniform int uWn; void main(){ if(uX.w>.5){ vec2 dx=dFdx(vU4.xy),dy=dFdy(vU4.xy); if(abs(vL4.a-floor(vL4.a+.5))>.03||min(dot(dx,dx),dot(dy,dy))*uX.w*uX.w<.3) discard; } vec2 u=vU; float wn=texture(tN,vS*vec2(2.1,3.4)+vec2(uT*.05,0.)).r; float zz=vU4.w+(wn-.5)*.022; if(uX.x>.5&&zz<0.) discard; float in_=step(0.,u.x)*step(u.x,1.)*step(0.,u.y)*step(u.y,1.); vec4 t; if(uWn>0){ vec2 gx=dFdx(vU)*.76,gy=dFdy(vU)*.76; float C=cos(uTurn),S=sin(uTurn); for(int i=0;i<uWn;i++){ vec4 e=uWh[i]; vec2 d=(u-e.xy)/e.zw; if(dot(d,d)<1.){ if(e.z<0.){ float q=mod(uTurn+.3927,.7854)-.3927; C=cos(q); S=-sin(q); } u=e.xy+vec2(C*d.x+S*d.y,C*d.y-S*d.x)*e.zw; break; } } t=textureGrad(tX,u,gx,gy)*in_; } else t=texture(tX,u,-.4)*in_; float a=t.a; vec3 c=t.rgb; vec2 nu=u*1.0+uQ.w*.37;
  float b=(textureLod(tX,clamp(u,0.,1.),uLod).a+textureLod(tX,clamp(u,0.,1.),uLod+1.).a)*.5; vec2 of=max(vec2(0.),max(-u,u-1.)); b*=exp(-dot(of,of)*380.); if(a<.003&&b<.003){ o=vec4(0.); return; } float lum=dot(c,vec3(.3,.55,.15)); float rimA=clamp(a-textureLod(tX,u+vG*.03,1.5).a,0.,1.);
  float ry=clamp(a-textureLod(tX,u+vec2(sign(uQ.z)*.022,-.018)*uQ.x,1.2+(1.-uQ.x)*1.2).a,0.,1.); c=c*uTn.rgb*uB.z*(1.+vL*.42)+vL*rimA*.5+vec3(.36,.78,.86)*ry*.16*smoothstep(.05,.4,vH); c*=mix(.62,1.,smoothstep(-.01,.12,vH)); c=mix(c,uF.rgb*a,uF.a*(.75+.25*(1.-vH)));
  float n=texture(tN,nu*.9).r; vec4 nz=texture(tN,nu*1.7+vec2(0.,uT*.11));
@@ -113,14 +114,14 @@ const FS_SPR = HEAD + SPR_IN + `void main(){ if(uX.w>.5){ vec2 dx=dFdx(vU4.xy),d
  if(uX.z>.001){ float d=smoothstep(uX.z*1.05,uX.z*.25,zz); float ln=exp(-sq((zz-uX.z*.95)/.006)); c=mix(c,uF.rgb*(.35+vL)*a,d*.62)+ (uF.rgb*.8+vec3(.25)+vL*.5)*ln*a*.55; al*=1.-d*.72; c*=1.-d*.55; }
  o=vec4(c,al)*uB.w; }`;
 const FS_SHD = HEAD + SPR_IN + `uniform float uMode,uBr;
-void main(){ if(vU4.w<0.||uX.w>.5&&abs(vL4.a-floor(vL4.a+.5))>.03) discard; vec2 u=vU; float hh=vU4.w; if(uMode<1.5){ float a=textureLod(tX,u,uLod-2.2+hh*3.4).a; a*=.72*(1.-smoothstep(0.,1.05,hh)*.85)*uB.w*(1.-uD.a); a/=1.+dot(vL,vec3(.9)); o=vec4(vec3(.006,.03,.036)*a,a); } else { vec4 t=textureLod(tX,u,1.+hh*3.); float n=texture(tN,vS*vec2(1.1,1.9)+vec2(.13,uT*.01)).r; float k=smoothstep(.30,.62,n)*pow(max(0.,1.-hh),1.4)*uB.w*(1.-uD.a)*uBr; o=vec4(t.rgb*(.6+vL),t.a*.7)*k; } }`;
+void main(){ if(vU4.w<0.||uX.w>.5&&abs(vL4.a-floor(vL4.a+.5))>.03) discard; vec2 u=vU; float hh=vU4.w; if(uMode<1.5){ float a=textureLod(tX,u,uLod-1.5+hh*3.2).a; a*=.72*(1.-smoothstep(0.,1.05,hh)*.85)*uB.w*(1.-uD.a); a/=1.+dot(vL,vec3(.9)); o=vec4(vec3(.018,.048,.072)*a,a); } else { float f=1.-smoothstep(.04,.44,hh); if(f<.004) discard; vec4 t=textureLod(tX,u,.8+hh*4.5); float n=texture(tN,vS*vec2(1.3,7.)+vec2(.13,uT*.012)).r; float k=(.45+.55*smoothstep(.32,.6,n))*f*uB.w*(1.-uD.a)*uBr; o=vec4(mix(vec3(dot(t.rgb,vec3(.3,.55,.15))),t.rgb,.7)*vec3(.80,1.02,1.16)*(.72+vL),t.a*.78)*k; } }`;
 const VS_FULL = `#version 300 es
 precision highp float;
 out vec2 vS; void main(){ vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.); vS=p*.5+.5; gl_Position=vec4(p,0,1); }`;
 const FS_BG = HEAD + `in vec2 vS; uniform sampler2D tX,tN,tL; uniform vec4 uV,uW; uniform vec2 uR; uniform vec4 uI; uniform vec4 uCam; uniform float uT,uWet,uHz,uFl,uFk; uniform vec3 uFog; uniform vec3 uGr;
 void main(){ vec2 s=vec2(vS.x*uR.x,(1.-vS.y)*uR.y); vec2 p=(s-uW.xy-uW.zw)/uV.z+uW.xy; float v=(p.y-uHz)/(uR.y-uHz); float dp=v>0.?.22+.78*v:.22+.12*v; vec2 uv=(p+uCam.xy*dp)*uI.zw+uI.xy; 
  float z=1./(max(v,0.)+.16); vec2 g=vec2((p.x/uR.x-.5)*z*uR.x/uR.y,z); vec4 n=texture(tN,g*vec2(.36,.15)+vec2(uT*.006,uT*.011)); vec4 n2=texture(tN,g*vec2(.9,.38)+vec2(-uT*.019,uT*.013)); float gd=smoothstep(0.,.05,v);
- uv.x+=(n2.r-.5)*.0016*uWet*gd; vec3 c=texture(tX,uv,-.6).rgb; float lum=dot(c,vec3(.3,.55,.15)); float mxc=max(c.r,max(c.g,c.b)),hot=smoothstep(.5,.85,mxc)*smoothstep(.25,.6,mxc-min(c.r,min(c.g,c.b))); c=mix(vec3(lum),c,mix(uGr.z,1.,hot)); float pl=smoothstep(-.04,.10,v)*smoothstep(uGr.x*1.18,uGr.x*.72,abs(p.x/uR.x-.5)); c=mix(c,mix(vec3(lum)*vec3(.92,1.,1.04),c,mix(uGr.y,1.,hot))*.74,pl);
+ uv.x+=(n2.r-.5)*.0016*uWet*gd; vec3 c=texture(tX,uv,-.6).rgb; float lum=dot(c,vec3(.3,.55,.15)); float mxc=max(c.r,max(c.g,c.b)),hot=smoothstep(.5,.85,mxc)*smoothstep(.25,.6,mxc-min(c.r,min(c.g,c.b))); c=mix(vec3(lum),c,mix(uGr.z,1.,hot)); float pl=smoothstep(-.04,.10,v)*smoothstep(uGr.x*1.18,uGr.x*.72,abs(p.x/uR.x-.5)); c=mix(c,mix(vec3(lum)*vec3(.92,1.,1.04),c,mix(uGr.y,1.,hot))*.86,pl);
  c*=mix(1.,(.84+.24*n.r),gd*uCam.z); float ca=texture(tN,g*vec2(.62,.27)+vec2(uT*.021,-uT*.008)).g; float gl=pow(ca*n2.g,1.6); c+=(c*1.6+uFog*.35)*gl*uWet*gd*smoothstep(.12,.5,lum)*.26*(.3+n.r);
  vec3 L=lit(texture(tL,vS).rgb); c+=(c*L*.85+L*.02*(1.+gd))*mix(.3,1.,gd);
  float sk=1.-smoothstep(-.02,.06,v); c+=vec3(.62,.72,1.)*uFl*sk*(.25+lum)+c*uFl*.35*(1.-sk);
@@ -211,7 +212,7 @@ class Gfx {
   bite(k, im, ms) { if (this.M.has(k)) return true; const J = this.jobs || (this.jobs = new Map()); let j = J.get(k); if (!j) { const ty = k.slice(4).replace(/_a$/, ''); J.set(k, j = { g: Rig.of(ty).bakes(im, k.endsWith('_a') ? 1 : 0, ty.startsWith('b_')), r: null }); } const t0 = performance.now(); while (!j.r) { const s = j.g.next(); if (s.done) j.r = s.value; else if (performance.now() - t0 > ms) return false; } return true; }
   finish(k, im) { const ty = k[1] === ':' ? k.slice(2, -1) : k.slice(4).replace(/_a$/, ''); if (k[1] === ':') return Rig.of(ty).bake(im, 0, 0); this.bite(k, im, 1e9); const r = this.jobs.get(k).r; this.jobs.delete(k); return r; }
   // bind a picture's mesh to its skeleton, once, when it goes up
-  mesh(k, im) { if (this.M.has(k)) return; const g = this.g, r = this.finish(k, im), va = g.createVertexArray(), vb = g.createBuffer(), ib = g.createBuffer(); g.bindVertexArray(va); g.bindBuffer(g.ARRAY_BUFFER, vb); g.bufferData(g.ARRAY_BUFFER, r.buf, g.STATIC_DRAW); g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 4, g.FLOAT, false, 24, 0); g.enableVertexAttribArray(1); g.vertexAttribIPointer(1, 4, g.UNSIGNED_BYTE, 24, 16); g.enableVertexAttribArray(2); g.vertexAttribPointer(2, 4, g.UNSIGNED_BYTE, true, 24, 20); g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, ib); g.bufferData(g.ELEMENT_ARRAY_BUFFER, r.ix, g.STATIC_DRAW); g.bindVertexArray(null); this.M.set(k, { va, vb, ib, n: r.ix.length }); }
+  mesh(k, im) { if (this.M.has(k)) return; const g = this.g, r = this.finish(k, im), va = g.createVertexArray(), vb = g.createBuffer(), ib = g.createBuffer(); g.bindVertexArray(va); g.bindBuffer(g.ARRAY_BUFFER, vb); g.bufferData(g.ARRAY_BUFFER, r.buf, g.STATIC_DRAW); g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 4, g.FLOAT, false, 24, 0); g.enableVertexAttribArray(1); g.vertexAttribIPointer(1, 4, g.UNSIGNED_BYTE, 24, 16); g.enableVertexAttribArray(2); g.vertexAttribPointer(2, 4, g.UNSIGNED_BYTE, true, 24, 20); g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, ib); g.bufferData(g.ELEMENT_ARRAY_BUFFER, r.ix, g.STATIC_DRAW); g.bindVertexArray(null); this.M.set(k, { va, vb, ib, n: r.ix.length, wh: k.startsWith('mon/') ? Rig.of(k.slice(4).replace(/_a$/, '')).wh[k.endsWith('_a') ? 1 : 0] : null }); }
   poses() { if (!this.pn) return; const g = this.g; g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, this.pt); g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); g.texSubImage2D(g.TEXTURE_2D, 0, 0, 0, RW, this.pn, g.RGBA, g.FLOAT, this.pa); }
-  bodies(u, m, t, i, n) { const g = this.g; g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, t); g.uniform1i(u.uI0, i); g.bindVertexArray(m.va); g.drawElementsInstanced(g.TRIANGLES, m.n, g.UNSIGNED_SHORT, 0, n); }
+  bodies(u, m, t, i, n) { const g = this.g; g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, t); g.uniform1i(u.uI0, i); if (u.uWn !== undefined) { g.uniform1i(u.uWn, m.wh ? m.wh.length / 4 : 0); if (m.wh) g.uniform4fv(u.uWh, m.wh); } g.bindVertexArray(m.va); g.drawElementsInstanced(g.TRIANGLES, m.n, g.UNSIGNED_SHORT, 0, n); }
 }

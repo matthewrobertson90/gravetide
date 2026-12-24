@@ -35,7 +35,7 @@ async def main():
             if s['boss'] and once('first boss up'): pass
             if s['lvl'] and s['lvl']>1 and once('level 2'): pass
             if s['worn'] and once('first item worn'): pass
-            for m in (1,2,3):
+            for m in range(1,13):
                 if s['maps'] and s['maps']>=m and once(f'map {m} won'): await snap('w')
             if s['busy'] or s['k']: calm0=time.time()
             if await ev("!!document.querySelector('.hbx')"): await pg.wait_for_timeout(900); await ev("acts.hbbx?.()"); await pg.wait_for_timeout(700); continue
@@ -61,8 +61,8 @@ async def main():
                 if lid in ('braced','stag','feel','rope','two','paid','auto') or lid[:2] in('s_','w_'): 
                     if s['fight'] and lid!='paid' and lid not in ('braced','feel','stag'): pass
                     else: await pg.wait_for_timeout(900); continue
-                elif lid in ('post','sea','bye','letter') or lid.startswith('n_'):
-                    await (tap(q['r'][0],q['r'][1]) if not fast and lid in ('post','sea') else ev("document.querySelector('[data-a=gdok]').click()")); await pg.wait_for_timeout(700); continue
+                elif lid in ('post','sea','bye','market','lure','ink') or lid.startswith('n_'):
+                    await (tap(q['r'][0],q['r'][1]) if not fast and lid in ('post','sea') and random.random()<.5 else ev("document.querySelector('[data-a=gdok]').click()")); await pg.wait_for_timeout(700); continue
                 elif lid=='sig' or lid=='boss' or lid=='wind': pass
                 elif lid=='brace' and not 'End the turn' in k: pass
                 elif lid=='boon' and q['r']: await tap(q['r'][0]-q['r'][2]*.33,q['r'][1]); await pg.wait_for_timeout(500); continue
@@ -77,8 +77,9 @@ async def main():
                     await pg.wait_for_timeout(300); a=await ev("[$('ov').hidden?'':$('sheet').className+': '+$('sheet').innerText.slice(0,160),!$('gd').hidden]")
                     if a[0]: mark('popup after the last lesson: '+a[0].replace(chr(10),' ')+' | lesson showing: '+str(a[1])); await snap('acct'); break
                 break
-            if s['maps'] and s['maps']>=3 and 'uhaul' in s['sheet'] and not k:
-                await pg.wait_for_timeout(1200); await ev("(document.querySelector('#sheet .pick button')||document.querySelector('#sheet [data-a=done]'))?.click()"); continue
+            if s['maps'] and s['maps']>=4 and 'uhaul' in s['sheet'] and not k:
+                await pg.wait_for_timeout(1200); await ev("(document.querySelector('#sheet .pick button')||document.querySelector('#sheet [data-a=gdon],#sheet [data-a=done]'))?.click()"); continue
+            if s['fight'] and s['maps']>=3 and fast and not s['k']: await ev("DB.spd=3;if(F)F.speed=3;auto=true"); await pg.wait_for_timeout(300); continue
             if s['fight']: # an ordinary turn: best card, at a player's pace
                 if s['sheet']: await ev("acts.fogno?.();shut()"); continue
                 if s['boons']: await pg.wait_for_timeout(300); await pg.click('#boons button >> nth=0'); continue
@@ -89,10 +90,10 @@ async def main():
                     await pg.wait_for_timeout(120); await tap(*(await ev("(()=>{const e=sel>=0&&U_CS.get(String(C.hand[sel]?.u))?.el.getBoundingClientRect();return e?[e.left+e.width/2,e.top+60]:[5,300]})()")))
                 await pg.wait_for_timeout(200); continue
             idle+=1
-            if idle==25 or mode=='skip' and idle==6:
+            if idle>17 and idle%18==0 or mode=='skip' and idle==6:
                 nm=await ev("document.querySelector('#gnext b')?.textContent"); print('      nothing pointed at; Next says',nm,'| sheet',s['sheet'],'| tab',s['tab'],flush=True); await snap('idle')
                 if mode=='skip': await ev("town('gear')"); await pg.wait_for_timeout(700); await snap('g'); break
-                await ev("(document.querySelector('#sheet .foot .go')||document.querySelector('#gnext'))?.click()")
+                await ev("(()=>{const g=document.querySelector('#sheet .foot .go,#sheet [data-a=gdon]');if(!$('ov').hidden)return g?g.click():shut();const u=document.querySelector('#main [data-a=wearall]:not([disabled])');if(tab==='gear'&&u)return u.click();if(h.gd.s>3&&uUps()&&tab!=='gear')return town('gear');if(tab!=='atlas'||HB.S.at!=='slip')return HB.open('slip');HB.S.kb=1;const b=document.querySelector('#hhl .hd2');b&&b.click()})()")
             if idle>80: print('STUCK',s); await snap('stuck'); break
         await pg.wait_for_timeout(800); await snap('end'); print('state',await ev("({gd:{s:h.gd.s,off:h.gd.off,d:Object.keys(h.gd.d).length,m:h.gd.m},lvl:h.lvl,maps:h.st.maps,deaths:h.st.deaths,letters:h.letters,next:document.querySelector('#gnext')?.textContent,charts:h.charts.map(c=>c.cid+':'+c.r)})")); print('clock wall,game',await ev('[__w,__g]')); print('errors',len(errs),'shots',shot)
         await b.close(); sv.kill()

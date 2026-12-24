@@ -34,7 +34,7 @@ const STAT = {
   f_shatter: 'Frozen enemies shatter when killed, dealing 30% of their life as rime around them',
   f_firsttwice: 'The first skill card you play each turn echoes once',
   f_retain: 'You keep unplayed cards between turns',
-  f_blood: 'Cards you cannot afford may be paid with 7% life per missing breath',
+  f_blood: 'If you are short of breath, you can pay 7% life for each breath you are missing',
   f_overkill: '70% of overkill damage strikes the nearest enemy',
   f_nocrit: 'You never deal critical hits', f_critonly: 'Non-critical hits deal 40% less damage',
   f_shock2: 'Shock effect is doubled', f_critshock: 'Critical hits always shock and arc to 1 more enemy',
@@ -49,60 +49,60 @@ const STAT = {
   f_burnstack: 'Burns add together, up to 4 times', f_dotlife: 'Damage over time you inflict restores 1% life per enemy each turn, up to 10%', f_expburn: 'Explosions burn everything they hit',
   f_allvoid: 'All your damage becomes murk', f_chill: 'Your rime hits chill. Chilled enemies deal 30% less damage for 2 turns', f_selfchain: 'Chains can return to enemies they already struck, for 30% damage',
   f_sac: 'Your other skill cards consume a minion to echo once', f_minweapon: 'Minions add half your weapon damage to their strikes', f_minward: 'Each minion strike restores 2% of your ward',
-  f_momheal: 'Second Wind restores 8% of your life and ward', f_dodgemom: 'Evading a blow counts as a kill for Second Wind', f_riposte: 'When you block, your main skill strikes the attacker for 60% damage',
+  f_momheal: 'Second Wind restores 8% of your life and ward', f_dodgemom: 'Evading a hit counts as a kill for Second Wind', f_riposte: 'When you block, your main skill strikes the attacker for 60% damage',
   f_overleech: 'Leech beyond full life becomes a barrier, up to 40% of your life', f_ci: 'Your maximum life is 1. The rest becomes ward, and life flasks restore ward',
   f_bank: 'Up to 3 unspent breath carries over to your next turn', f_third: 'Every third skill card you play each turn deals double damage', f_last: 'The last card in your hand deals 80% more damage',
   f_alone: 'Your second skill leaves your deck. Your main skill deals 20% more damage', f_crowd: '4% more damage for each enemy on the field, up to 40%',
   // class signatures: each f_ rule belongs to one class, the rest are its ascendancy upgrades
-  f_light: "The first skill card you play each turn lights a False Light where it lands. The 3 nearest monsters walk to it instead of attacking, then it collapses for 90% of your main skill's damage around it. Once the tide starts to rise, nothing walks to it",
+  f_light: "The first skill card you play each turn leaves a False Light where it lands. The 3 nearest monsters walk to it instead of attacking, then it explodes for 90% of your main skill's damage around it. Once the tide starts to rise, monsters ignore it",
   lightN: 'Your False Light draws {n} more monsters', lightP: '{v}% False Light damage', f_lightburn: 'Your False Light always burns what it hits',
-  f_thunder: 'Every third card you play brings thunder. It strikes each enemy again for 55% of what your cards have done to it since the last thunder',
-  f_longcount: 'Thunder waits for a fourth card and strikes twice as hard', f_thunderarc: 'Thunder also strikes the enemy nearest each one it hits, for half',
-  f_slate: 'Half of every wound to your life goes on the slate instead. Each kill strikes off 5% of your life. At the end of every third turn the sea collects what is left. You deal 1% more damage for each 1% of your life you owe, up to 40%',
-  slateP: '{n}% more of each wound goes on the slate', f_credit: 'Life you pay to play a card goes on the slate instead', debtMax: 'What you owe can add {n}% more damage above its usual limit',
+  f_thunder: 'Every third card you play calls thunder. It hits each enemy again for 55% of the damage your cards have done to it since the last thunder',
+  f_longcount: 'Thunder comes on every fourth card instead, and hits twice as hard', f_thunderarc: 'Thunder also strikes the enemy nearest each one it hits, for half',
+  f_slate: 'Half of all damage to your life is held as debt instead. Each kill clears debt worth 5% of your life. At the end of every third turn you lose life equal to the debt that is left. You deal 1% more damage for each 1% of your life you owe, up to 40%',
+  slateP: '{n}% more of the damage to your life is held as debt', f_credit: 'Life you pay to play a card is added to your debt instead', debtMax: 'The most damage you can gain from debt is {n}% higher',
   f_stash: 'When your turn ends, the costliest skill card left in your hand is hidden as Contraband. Next turn it is back in your hand, free to play. It deals 40% more damage for each turn it was hidden, up to 120%',
   stashN: 'Hide {n} more card as Contraband', f_stashpois: 'Contraband inflicts double poison',
-  f_named: 'Your dead have names. Each kill one of them makes adds 4% to its strikes until the map ends, up to 100%. They go first for whatever your last card hit',
+  f_named: 'Each of your dead strikes 4% harder for every kill it makes, until the map ends, up to 100%. They go first for whatever your last card hit',
   f_firstname: 'The first of your dead also counts every kill the others make', f_inherit: 'New dead arrive with half the kills of your best',
 };
 // the Nine Kept: one enormous rule each. Not in STAT, because the item sheet prints KEPT[i].rules instead
 const KEPTF = {
-  k_berth: 'Monsters and bosses act only on every second turn', k_coat: 'Each new wave gives you a random blessing until the map ends. When you are offered three blessings, you take all three', k_bothasc: 'You also have every node of the ascendancy you turned down',
-  k_share: "Your second skill also uses every one of your main skill's supports that fits it", k_twice: 'The first time you play each different card in a turn, rites included, it happens twice', k_shoes: 'Second Wind always takes exactly 3 kills, however many times you catch it in a turn',
+  k_berth: 'Monsters and bosses act only on every second turn', k_coat: 'Each new wave gives you a random blessing until the map ends. When you are offered three blessings, you take all three', k_bothasc: 'You also have every node of the ascendancy you did not choose',
+  k_share: "Your second skill also uses every one of your main skill's supports that fits it", k_twice: 'The first time you play each different card in a turn, rites included, it happens twice', k_shoes: 'Second Wind always needs exactly 3 kills, however many times you get it in a turn',
   k_pair: 'Whenever you play your main skill, your second skill is cast at the same place. It costs nothing', k_bell: "The first time you clear a wave each turn, gain a full turn's breath and draw a full turn's cards", k_heart: 'You have every notable in the district where it is socketed',
 };
 const TYPES = ['phys', 'fire', 'cold', 'light', 'void'];
 const TYPE_NAME = { phys: 'Iron', fire: 'Cinder', cold: 'Rime', light: 'Storm', void: 'Murk' };
 // what each family is, and the one thing only it does
 const FAMILY = {
-  phys: { n: 'Iron', d: 'Anchors, hooks and chain. The honest one.', r: 'A bleed is half as bad again when the monster moves.' },
-  fire: { n: 'Cinder', d: 'The fire the sea could not put out.', r: 'A burn grows 25% hotter each turn, up to about double.' },
-  cold: { n: 'Rime', d: 'Water that has decided to stay.', r: 'Frozen monsters are brittle. Iron damage hits them 40% harder.' },
-  light: { n: 'Storm', d: 'Weather that drowned and is still angry.', r: 'Shocked monsters conduct. 12% of each hit runs on to the nearest other shocked monster.' },
-  void: { n: 'Murk', d: 'The water at the bottom. It forgets things.', r: 'A magic or rare monster carrying 5 poisons forgets its traits.' },
+  phys: { n: 'Iron', d: 'Anchors, hooks and chain.', r: 'A bleed deals 50% more damage when the monster moves.' },
+  fire: { n: 'Cinder', d: 'Fire that burns under water.', r: 'A burn grows 25% hotter each turn, up to about double.' },
+  cold: { n: 'Rime', d: 'Ice and freezing water.', r: 'Frozen monsters are brittle. Iron damage hits them 40% harder.' },
+  light: { n: 'Storm', d: 'Lightning.', r: 'Shocked monsters conduct. 12% of each hit runs on to the nearest other shocked monster.' },
+  void: { n: 'Murk', d: 'Poison from the sea bed.', r: 'A magic or rare monster with 5 poisons on it loses its traits.' },
 };
 
 // ---------- skills ----------
 // shape: blast proj chain column row sweep all single random summon
 const SKILLS = {
-  emberlob: { n: 'Emberlob', ty: 'fire', tags: ['spell', 'area'], shape: 'blast', rad: 1, cost: 1, base: 32, ail: { burnC: 60 }, ic: 'flame', d: 'Lob a coal that bursts on the target and its neighbours.' },
-  cindernova: { n: 'Burn the Boats', ty: 'fire', tags: ['spell', 'area'], shape: 'front', rad: 2, cost: 2, base: 39, ail: { burnC: 50 }, ic: 'nova', d: 'Set light to the shore. Fire scours the two rows nearest you.' },
-  starfall: { n: 'Wrong Stars', ty: 'fire', tags: ['spell', 'area', 'proj'], shape: 'random', proj: 6, cost: 2, base: 18, ail: { burnC: 25 }, ic: 'meteor', d: 'Six stars that were never on the chart strike random enemies. Extra area radius makes each one splash.' },
-  stormleash: { n: 'Stormleash', ty: 'light', tags: ['spell', 'chain'], shape: 'chain', chain: 4, cost: 1, base: 22, ail: { shockC: 30 }, ic: 'bolt', d: 'Lightning on a short lead. It leaps between enemies, never striking one twice.' },
-  thunderhead: { n: 'Thunderhead', ty: 'light', tags: ['spell', 'area'], shape: 'all', cost: 3, base: 48, ail: { shockC: 50 }, ic: 'cloud', d: 'The sky opens. Every enemy is struck. Extra area radius adds 12% damage instead.' },
-  rimewave: { n: 'Rimewave', ty: 'cold', tags: ['spell', 'area'], shape: 'row', cost: 1, base: 15.5, ail: { freezeC: 20 }, ic: 'wave', d: 'A freezing breaker rolls across one whole row.' },
-  glacierspike: { n: 'Rime Harpoon', ty: 'cold', tags: ['spell', 'proj'], shape: 'single', cost: 1, base: 19, ail: { freezeC: 35 }, critb: 8, ic: 'spike', d: 'One enormous harpoon of ice for one enemy.' },
-  plaguebloom: { n: 'Murkbloom', ty: 'void', tags: ['spell', 'area', 'dot'], shape: 'blast', rad: 2, cost: 1, base: 8.7, dot: 1, ic: 'spore', d: 'It flowers in the lungs. Poisons everything nearby for 3 turns. Stacks, and can carry any ailment.' },
-  soulrend: { n: 'Drowned Kiss', ty: 'void', tags: ['spell', 'proj'], shape: 'column', cost: 1, base: 33, leech: 3, ic: 'rend', d: 'Something passes down a column, mouth open, and brings you back what it took.' },
-  reapersarc: { n: 'Flensing Sweep', ty: 'phys', tags: ['attack', 'area'], shape: 'sweep', cost: 1, mult: 2.5, ail: { bleedC: 25 }, ic: 'scythe', d: 'Sweep three enemies side by side.' },
-  gravequake: { n: 'Gravequake', ty: 'phys', tags: ['attack', 'area'], shape: 'blast', rad: 2, cost: 2, mult: 2, aftershock: 1, ic: 'quake', d: 'Slam the ground, then an aftershock hits again for half.' },
-  bonecyclone: { n: 'Bone Maelstrom', ty: 'phys', tags: ['attack', 'area'], shape: 'front', rad: 1, cost: 1, mult: 1.3, ramp: 15, ic: 'cyclone', d: 'Drag the nearest enemy row through a whirlpool of bone. Hits 15% harder per card played this turn.' },
-  splitvolley: { n: 'Split Volley', ty: 'phys', tags: ['attack', 'proj'], shape: 'proj', proj: 4, cost: 1, mult: .66, ic: 'arrows', d: 'Four arrows fan out from the target.' },
-  venomfang: { n: 'Eel Knives', ty: 'void', tags: ['attack', 'proj'], shape: 'proj', proj: 3, cost: 1, mult: .57, ail: { poisonC: 100 }, ic: 'fang', d: 'Three knives kept in a bucket of eels. Always poisons.' },
-  railshot: { n: 'Bottled Storm', ty: 'light', tags: ['attack', 'proj'], shape: 'column', cost: 1, mult: 1.35, critb: 6, ail: { shockC: 20 }, ic: 'rail', d: 'Uncork it and point it away from you. Punches through a whole column.' },
-  raisehusk: { n: 'Raise Husk', ty: 'phys', tags: ['spell', 'minion'], shape: 'summon', cost: 1, base: 10, mhits: 2, ic: 'skull', d: 'Raise a drowned hand that strikes two monsters every turn. At your limit, all your dead strike at once for 75% damage instead. Each minion soaks 8% of blows aimed at you.' },
-  bonechoir: { n: 'Bone Choir', ty: 'cold', tags: ['spell', 'minion'], shape: 'summon', cost: 2, base: 5.4, mhits: 4, ail: { freezeC: 12 }, ic: 'choir', d: 'Raise a singer whose hymn strikes four enemies every turn. At your limit, all your dead strike at once.' },
-  pyrehound: { n: 'Pyrehound', ty: 'fire', tags: ['spell', 'minion'], shape: 'summon', cost: 2, base: 14, mhits: 2, ail: { burnC: 60 }, ic: 'hound', d: 'Raise a burning hound that bites two enemies every turn. At your limit, all your dead strike at once.' },
+  emberlob: { n: 'Emberlob', ty: 'fire', tags: ['spell', 'area'], shape: 'blast', rad: 1, cost: 1, base: 32, ail: { burnC: 60 }, ic: 'flame', d: 'Throws a coal that hits the target and its neighbours.' },
+  cindernova: { n: 'Burn the Boats', ty: 'fire', tags: ['spell', 'area'], shape: 'front', rad: 2, cost: 2, base: 39, ail: { burnC: 50 }, ic: 'nova', d: 'Burns the two rows nearest you.' },
+  starfall: { n: 'Wrong Stars', ty: 'fire', tags: ['spell', 'area', 'proj'], shape: 'random', proj: 6, cost: 2, base: 18, ail: { burnC: 25 }, ic: 'meteor', d: 'Six burning stars hit random enemies. Extra area radius makes each one splash.' },
+  stormleash: { n: 'Stormleash', ty: 'light', tags: ['spell', 'chain'], shape: 'chain', chain: 4, cost: 1, base: 22, ail: { shockC: 30 }, ic: 'bolt', d: 'Lightning that jumps from enemy to enemy, hitting each one once.' },
+  thunderhead: { n: 'Thunderhead', ty: 'light', tags: ['spell', 'area'], shape: 'all', cost: 3, base: 48, ail: { shockC: 50 }, ic: 'cloud', d: 'Lightning hits every enemy. Extra area radius adds 12% damage instead.' },
+  rimewave: { n: 'Rimewave', ty: 'cold', tags: ['spell', 'area'], shape: 'row', cost: 1, base: 15.5, ail: { freezeC: 20 }, ic: 'wave', d: 'A freezing wave hits one whole row.' },
+  glacierspike: { n: 'Rime Harpoon', ty: 'cold', tags: ['spell', 'proj'], shape: 'single', cost: 1, base: 19, ail: { freezeC: 35 }, critb: 8, ic: 'spike', d: 'A heavy ice harpoon hits one enemy.' },
+  plaguebloom: { n: 'Murkbloom', ty: 'void', tags: ['spell', 'area', 'dot'], shape: 'blast', rad: 2, cost: 1, base: 8.7, dot: 1, ic: 'spore', d: 'Poisons everything near the target for 3 turns. Stacks, and can carry any ailment.' },
+  soulrend: { n: 'Drowned Kiss', ty: 'void', tags: ['spell', 'proj'], shape: 'column', cost: 1, base: 33, leech: 3, ic: 'rend', d: 'Hits a whole column, and heals you for part of the damage.' },
+  reapersarc: { n: 'Flensing Sweep', ty: 'phys', tags: ['attack', 'area'], shape: 'sweep', cost: 1, mult: 2.5, ail: { bleedC: 25 }, ic: 'scythe', d: 'Hits three enemies side by side.' },
+  gravequake: { n: 'Gravequake', ty: 'phys', tags: ['attack', 'area'], shape: 'blast', rad: 2, cost: 2, mult: 2, aftershock: 1, ic: 'quake', d: 'Slams the ground, then hits again for half damage.' },
+  bonecyclone: { n: 'Bone Maelstrom', ty: 'phys', tags: ['attack', 'area'], shape: 'front', rad: 1, cost: 1, mult: 1.3, ramp: 15, ic: 'cyclone', d: 'Hits the row nearest you. Deals 15% more damage for each card you have played this turn.' },
+  splitvolley: { n: 'Split Volley', ty: 'phys', tags: ['attack', 'proj'], shape: 'proj', proj: 4, cost: 1, mult: .66, ic: 'arrows', d: 'Fires four arrows that fan out from the target.' },
+  venomfang: { n: 'Eel Knives', ty: 'void', tags: ['attack', 'proj'], shape: 'proj', proj: 3, cost: 1, mult: .57, ail: { poisonC: 100 }, ic: 'fang', d: 'Throws three knives that always poison.' },
+  railshot: { n: 'Bottled Storm', ty: 'light', tags: ['attack', 'proj'], shape: 'column', cost: 1, mult: 1.35, critb: 6, ail: { shockC: 20 }, ic: 'rail', d: 'A bolt of lightning passes through a whole column.' },
+  raisehusk: { n: 'Raise Husk', ty: 'phys', tags: ['spell', 'minion'], shape: 'summon', cost: 1, base: 10, mhits: 2, ic: 'skull', d: 'Raises a drowned sailor that strikes two monsters every turn. At your limit, all your dead strike at once for 75% damage instead. Each minion soaks 8% of blows aimed at you.' },
+  bonechoir: { n: 'Bone Choir', ty: 'cold', tags: ['spell', 'minion'], shape: 'summon', cost: 2, base: 5.4, mhits: 4, ail: { freezeC: 12 }, ic: 'choir', d: 'Raises a singer that strikes four enemies every turn. At your limit, all your dead strike at once.' },
+  pyrehound: { n: 'Pyrehound', ty: 'fire', tags: ['spell', 'minion'], shape: 'summon', cost: 2, base: 14, mhits: 2, ail: { burnC: 60 }, ic: 'hound', d: 'Raises a burning hound that bites two enemies every turn. At your limit, all your dead strike at once.' },
 };
 const RITES = {
   warhorn: { n: 'Foghorn', cost: 1, ic: 'horn', d: 'Your next damaging card deals {a}% more damage. Draw 1 card.', a: 60, up: 5 },
@@ -114,14 +114,14 @@ const RITES = {
   undertow: { n: 'Undertow', cost: 1, ic: 'tide', d: 'Push enemies back one row, then deal {a}% of your main card to the nearest row.', a: 70, up: 8 },
 };
 const AURAS = {
-  cinderherald: { n: 'Vow of Cinders', res: 1, ic: 'flame', d: 'Never let it go out. Kills have a chance to explode.', m: { expC: [22, 2], gain_fire: [12, 1.2] } },
-  stormherald: { n: 'Vow of Storms', res: 1, ic: 'bolt', d: 'Stand where the weather can see you.', m: { gain_light: [14, 1.5], shockC: [20, 1], crit: [30, 4] } },
-  frostherald: { n: 'Vow of Rime', res: 1, ic: 'spike', d: 'Break what stops moving.', m: { f_shatter: [1, 0], freezeC: [12, 1], gain_cold: [10, 1] } },
-  malice: { n: 'Vow of Malice', res: 1, ic: 'eye', d: 'Wish them ill, every day, on waking.', m: { gain_void: [16, 1.5], inc_dot: [20, 3] } },
-  ironskin: { n: 'Vow of Iron', res: 1, ic: 'shield', d: 'Let the barnacles have you.', m: { armour: [60, 28], more_taken: [-10, -.4] } },
-  tidewall: { n: 'Vow of Salt', res: 1, ic: 'tide', d: 'Redraw the line before it dries.', m: { ward: [22, 11], wardrate: [20, 1] } },
-  zeal: { n: 'Vow of Lanterns', res: 1, ic: 'wind', d: 'Leave one burning in every window.', m: { draw: [1, 0], inc_dmg: [10, 3] } },
-  packcall: { n: 'Vow of Company', res: 1, ic: 'hound', d: 'Nobody goes home alone.', m: { more_minion: [12, 1.5], cap: [1, 0] } },
+  cinderherald: { n: 'Vow of Cinders', res: 1, ic: 'flame', d: 'Adds cinder damage, and kills can explode.', m: { expC: [22, 2], gain_fire: [12, 1.2] } },
+  stormherald: { n: 'Vow of Storms', res: 1, ic: 'bolt', d: 'Adds storm damage, shock and critical hits.', m: { gain_light: [14, 1.5], shockC: [20, 1], crit: [30, 4] } },
+  frostherald: { n: 'Vow of Rime', res: 1, ic: 'spike', d: 'Adds rime damage, and frozen enemies shatter.', m: { f_shatter: [1, 0], freezeC: [12, 1], gain_cold: [10, 1] } },
+  malice: { n: 'Vow of Malice', res: 1, ic: 'eye', d: 'Adds murk damage and damage over time.', m: { gain_void: [16, 1.5], inc_dot: [20, 3] } },
+  ironskin: { n: 'Vow of Iron', res: 1, ic: 'shield', d: 'Adds armour, and you take less damage.', m: { armour: [60, 28], more_taken: [-10, -.4] } },
+  tidewall: { n: 'Vow of Salt', res: 1, ic: 'tide', d: 'Adds ward, and more of it returns each turn.', m: { ward: [22, 11], wardrate: [20, 1] } },
+  zeal: { n: 'Vow of Lanterns', res: 1, ic: 'wind', d: 'Draws an extra card each turn.', m: { draw: [1, 0], inc_dmg: [10, 3] } },
+  packcall: { n: 'Vow of Company', res: 1, ic: 'hound', d: 'Adds a minion, and all of them hit harder.', m: { more_minion: [12, 1.5], cap: [1, 0] } },
 };
 // supports: need = tags that must be present (any of); no = tags excluded
 const SUPPORTS = {
@@ -155,31 +155,31 @@ const SUPPORTS = {
 
 // ---------- classes: five trades. sig is the one rule no other class has ----------
 const CLASSES = {
-  pyre: { n: 'Wrecklight', sec: 0, d: 'Lights a harbour that is not there. The dead come in to it.', sig: { n: 'False Light', k: 'f_light', d: 'Your first skill card each turn lights one. Monsters walk to it instead of you, then it blows.' }, main: 'emberlob', second: 'cindernova', rite: 'hex', aura: 'cinderherald', sup: ['kindle', 'widen', 'arcane'], m: { inc_fire: 20, burnC: 10, life: 15, f_light: 1 }, col: '#ff7a45' },
-  storm: { n: 'Steeplejack', sec: 1, d: 'Climbs what the lightning wants. Strike, then count to three.', sig: { n: 'Thunder', k: 'f_thunder', d: 'Every third card you play, thunder repeats part of the damage you have done.' }, main: 'stormleash', second: 'thunderhead', rite: 'slipstream', aura: 'stormherald', sup: ['forking', 'overcharge', 'keen'], m: { inc_light: 20, crit: 30, f_thunder: 1 }, col: '#ffe066' },
-  reaver: { n: 'Tallyman', sec: 6, d: "Owes the sea one death. Pays with other people's.", sig: { n: 'The Slate', k: 'f_slate', d: 'Half of every wound is owed, not paid. Kills wipe it off. Every third turn the sea collects.' }, main: 'reapersarc', second: 'gravequake', rite: 'warhorn', aura: 'ironskin', sup: ['lacerate', 'vampiric', 'brutality'], m: { inc_phys: 20, add_phys: 16, life: 20, leech: 1, f_slate: 1 }, col: '#e8505b' },
-  stalker: { n: 'Smuggler', sec: 7, d: 'Nothing to declare. The best card is under the floor.', sig: { n: 'Contraband', k: 'f_stash', d: 'The best skill card you do not play is hidden. It comes back free, and hits harder.' }, main: 'venomfang', second: 'railshot', rite: 'slipstream', aura: 'malice', sup: ['multishot', 'envenom', 'forking'], m: { inc_proj: 20, evasion: 30, f_stash: 1 }, col: '#9be36b' },
-  binder: { n: 'Wakekeeper', sec: 4, d: 'Remembers their names. That is why they get up.', sig: { n: 'The Named', k: 'f_named', d: 'Your dead have names. The more one kills, the harder it strikes. They go for what your last card hit.' }, main: 'raisehusk', second: 'soulrend', rite: 'hex', aura: 'packcall', sup: ['savagery', 'horde', 'frailty'], m: { inc_minion: 20, cap: 1, f_named: 1 }, col: '#c8b6ff' },
+  pyre: { n: 'Wrecklight', sec: 0, d: 'Lights fires and draws monsters into them.', sig: { n: 'False Light', k: 'f_light', d: 'Your first skill card each turn leaves a light. Monsters walk to it instead of you, then it explodes.' }, main: 'emberlob', second: 'cindernova', rite: 'hex', aura: 'cinderherald', sup: ['kindle', 'widen', 'arcane'], m: { inc_fire: 20, burnC: 10, life: 15, f_light: 1 }, col: '#ff7a45' },
+  storm: { n: 'Steeplejack', sec: 1, d: 'Hits fast, then hits everything again on the third card.', sig: { n: 'Thunder', k: 'f_thunder', d: 'Every third card you play hits each enemy again for part of the damage your cards have done.' }, main: 'stormleash', second: 'thunderhead', rite: 'slipstream', aura: 'stormherald', sup: ['forking', 'overcharge', 'keen'], m: { inc_light: 20, crit: 30, f_thunder: 1 }, col: '#ffe066' },
+  reaver: { n: 'Tallyman', sec: 6, d: 'Takes hits now, pays for them later.', sig: { n: 'Debt', k: 'f_slate', d: 'Half the damage to your life is held as debt. Kills clear it. Every third turn you pay the rest.' }, main: 'reapersarc', second: 'gravequake', rite: 'warhorn', aura: 'ironskin', sup: ['lacerate', 'vampiric', 'brutality'], m: { inc_phys: 20, add_phys: 16, life: 20, leech: 1, f_slate: 1 }, col: '#e8505b' },
+  stalker: { n: 'Smuggler', sec: 7, d: 'Poisons from a distance and saves the best card for later.', sig: { n: 'Contraband', k: 'f_stash', d: 'The costliest skill card you do not play is hidden. Next turn it comes back free and hits harder.' }, main: 'venomfang', second: 'railshot', rite: 'slipstream', aura: 'malice', sup: ['multishot', 'envenom', 'forking'], m: { inc_proj: 20, evasion: 30, f_stash: 1 }, col: '#9be36b' },
+  binder: { n: 'Wakekeeper', sec: 4, d: 'Raises the dead and lets them do the fighting.', sig: { n: 'The Named', k: 'f_named', d: 'Your dead have names, and hit harder the more they kill. They go first for what your last card hit.' }, main: 'raisehusk', second: 'soulrend', rite: 'hex', aura: 'packcall', sup: ['savagery', 'horde', 'frailty'], m: { inc_minion: 20, cap: 1, f_named: 1 }, col: '#c8b6ff' },
 };
 const ASC = {
   pyre: [
-    { n: 'Ashmother', d: 'One goes up, they all go up.', nodes: [['Kindred Flame', { f_burnspread: 1 }], ['White Heat', { more_fire: 25 }], ['Crowded Rocks', { lightN: 3, expC: 25 }], ['Never Quite Out', { ailT: 1, more_dot: 25 }], ['Fed by Wrecks', { burnC: 40, lok: 12, f_lightburn: 1 }]] },
-    { n: 'False Dawn', d: 'The birds started singing. That was the mistake.', nodes: [['Wider Dark', { rad: 1 }], ['Two Suns', { f_firsttwice: 1 }], ['Wrong Colours', { gain_light: 20, gain_cold: 20 }], ['Early Morning', { mana: 1 }], ['Noon at Midnight', { more_spell: 22, lvl_all: 1, lightP: 100 }]] }],
+    { n: 'Ashmother', d: 'Fire spreads from one monster to the next.', nodes: [['Kindred Flame', { f_burnspread: 1 }], ['White Heat', { more_fire: 25 }], ['Crowded Rocks', { lightN: 3, expC: 25 }], ['Slow to Go Out', { ailT: 1, more_dot: 25 }], ['Fed by Wrecks', { burnC: 40, lok: 12, f_lightburn: 1 }]] },
+    { n: 'False Dawn', d: 'Bigger blasts, and a much stronger False Light.', nodes: [['Wider Dark', { rad: 1 }], ['Two Suns', { f_firsttwice: 1 }], ['Wrong Colours', { gain_light: 20, gain_cold: 20 }], ['Early Morning', { mana: 1 }], ['Full Lamp', { more_spell: 22, lvl_all: 1, lightP: 100 }]] }],
   storm: [
-    { n: 'Weathervane', d: 'It points at whoever is next.', nodes: [['Split Sky', { chain: 2 }], ['It Found You', { f_critshock: 1 }], ['Copper Coat', { ward: 60, wardrate: 20, f_momheal: 1 }], ['High Air', { mana: 1 }], ['Rolling Thunder', { f_shock2: 1, f_thunderarc: 1 }]] },
-    { n: 'Long Count', d: 'The longer the wait, the closer it was.', nodes: [['One', { draw: 1 }], ['Two', { critb: 6, crit: 60 }], ['Three', { critm: 60 }], ['Four', { haste: 1, f_longcount: 1 }], ['There It Is', { f_firsttwice: 1 }]] }],
+    { n: 'Weathervane', d: 'Lightning that jumps further and shocks harder.', nodes: [['Split Sky', { chain: 2 }], ['Direct Strike', { f_critshock: 1 }], ['Copper Coat', { ward: 60, wardrate: 20, f_momheal: 1 }], ['High Air', { mana: 1 }], ['Rolling Thunder', { f_shock2: 1, f_thunderarc: 1 }]] },
+    { n: 'Long Count', d: 'Slower thunder that hits twice as hard.', nodes: [['One', { draw: 1 }], ['Two', { critb: 6, crit: 60 }], ['Three', { critm: 60 }], ['Four', { haste: 1, f_longcount: 1 }], ['Strike', { f_firsttwice: 1 }]] }],
   reaver: [
-    { n: 'Breakwater', d: 'Up to the neck, and not moving.', nodes: [['Stand Here', { more_attack: 25 }], ['Let It Come', { f_armourall: 1, armour: 150 }], ['Good Rhythm', { f_momx: 1, haste: 1 }], ['Wide Shoulders', { rad: 1 }], ['Up to the Neck', { f_lowlife: 1, slateP: 20 }]] },
-    { n: 'Bad Debt', d: 'Never intended to pay.', nodes: [['Interest', { bleedC: 50, more_dot: 20 }], ['Called In', { f_bleedexp: 1 }], ['Daylight Robbery', { leech: 4, inc_life: 20 }], ['On Credit', { f_blood: 1, f_credit: 1 }], ['Sue Me', { cull: 12, more_phys: 15, debtMax: 30 }]] }],
+    { n: 'Breakwater', d: 'Heavy armour, and more damage at low life.', nodes: [['Firm Footing', { more_attack: 25 }], ['Stone Face', { f_armourall: 1, armour: 150 }], ['Good Rhythm', { f_momx: 1, haste: 1 }], ['Wide Shoulders', { rad: 1 }], ['Up to the Neck', { f_lowlife: 1, slateP: 20 }]] },
+    { n: 'Bad Debt', d: 'Bleeding, leech and a bigger debt.', nodes: [['Interest', { bleedC: 50, more_dot: 20 }], ['Called In', { f_bleedexp: 1 }], ['Daylight Robbery', { leech: 4, inc_life: 20 }], ['On Credit', { f_blood: 1, f_credit: 1 }], ['Final Notice', { cull: 12, more_phys: 15, debtMax: 30 }]] }],
   stalker: [
-    { n: 'Eelmonger', d: 'Fresh this morning. Do not touch that one.', nodes: [['Strong Stock', { more_dot: 30 }], ['Goes Round the Village', { f_poisonspread: 1 }], ['Fast Acting', { f_alldot: 1 }], ['Slips the Hand', { evasion: 150, res_void: 20, f_dodgemom: 1 }], ['Bad Batch', { poisonC: 40, proj: 1, f_stashpois: 1 }]] },
-    { n: 'Moonless', d: 'Works nights. Particular about which.', nodes: [['Fistfuls', { proj: 2 }], ['Round Corners', { chain: 2 }], ['Following Wind', { haste: 1, draw: 1 }], ['One Good Eye', { critb: 5, critm: 40 }], ['False Bottom', { f_overkill: 1, more_proj: 15, stashN: 1 }]] }],
+    { n: 'Eelmonger', d: 'Stronger poison that spreads.', nodes: [['Strong Stock', { more_dot: 30 }], ['Goes Round the Village', { f_poisonspread: 1 }], ['Fast Acting', { f_alldot: 1 }], ['Slips the Hand', { evasion: 150, res_void: 20, f_dodgemom: 1 }], ['Bad Batch', { poisonC: 40, proj: 1, f_stashpois: 1 }]] },
+    { n: 'Moonless', d: 'More knives, more chains and quicker turns.', nodes: [['Fistfuls', { proj: 2 }], ['Round Corners', { chain: 2 }], ['Following Wind', { haste: 1, draw: 1 }], ['One Good Eye', { critb: 5, critm: 40 }], ['False Bottom', { f_overkill: 1, more_proj: 15, stashN: 1 }]] }],
   binder: [
-    { n: 'Full Parish', d: 'Standing room only.', nodes: [['Extra Pews', { cap: 2 }], ['Say the Word', { f_minstrike: 1 }], ['Burial at Sea', { f_minexp: 1 }], ['Long Vigil', { more_life: 25, regen: 3 }], ['Family Resemblance', { more_minion: 18, f_inherit: 1 }]] },
-    { n: 'Registrar', d: 'Name, trade, condition.', nodes: [['Good Handwriting', { lvl_all: 2 }], ['Black Ink', { gain_void: 25 }], ['Read Aloud', { f_riteFree: 1 }], ['Signed and Sealed', { ward: 80, more_ward: 20 }], ['First Entry', { cap: 1, more_taken: -15, f_firstname: 1 }]] }],
+    { n: 'Full Parish', d: 'More of the dead, and they hit harder.', nodes: [['Extra Pews', { cap: 2 }], ['Say the Word', { f_minstrike: 1 }], ['Burial at Sea', { f_minexp: 1 }], ['Long Vigil', { more_life: 25, regen: 3 }], ['Family Resemblance', { more_minion: 18, f_inherit: 1 }]] },
+    { n: 'Registrar', d: 'Higher skill levels, ward and free rites.', nodes: [['Good Handwriting', { lvl_all: 2 }], ['Black Ink', { gain_void: 25 }], ['Read Aloud', { f_riteFree: 1 }], ['Signed and Sealed', { ward: 80, more_ward: 20 }], ['First Entry', { cap: 1, more_taken: -15, f_firstname: 1 }]] }],
 };
 // who gets up. The dead take these in turn, shuffled for each map
-const NAMES = ['Old Tam', 'Widow Pell', 'Small Agnes', 'The Purser', 'Cook', 'Nobody Smith', 'Left-Hand Jory', 'Mrs Tregear', 'The Curate', 'Deaf Marrow', 'Uncle Fen', 'Bosun', 'Tall Hester', 'The Other Tam', 'Quiet Ruan', 'Mother Oar', 'Penny Loomis', 'The Lodger', 'Half-Day Dunn', 'Cousin Isaac', 'Gannet', 'The Piano Teacher', 'Wick', 'Saturday Ned', 'Ada Brine', 'Ferryman Coll', 'The Vet', 'Long Morwenna', 'Tib', 'Two-Coats', 'The Best Man', 'Sexton Vane', 'Nan', 'The Understudy', 'Pilchard', 'Constable Rudd', 'Barmaid Jess', 'Late Mr Askew', 'Early Mr Askew', 'Somebody\'s Dad'];
+const NAMES = ['Old Tam', 'Widow Pell', 'Small Agnes', 'The Purser', 'Cook', 'Jonah Smith', 'Left-Hand Jory', 'Mrs Tregear', 'The Curate', 'Deaf Marrow', 'Uncle Fen', 'Bosun', 'Tall Hester', 'Young Tam', 'Quiet Ruan', 'Mother Oar', 'Penny Loomis', 'The Lodger', 'Half-Day Dunn', 'Cousin Isaac', 'Gannet', 'The Piano Teacher', 'Wick', 'Saturday Ned', 'Ada Brine', 'Ferryman Coll', 'The Vet', 'Long Morwenna', 'Tib', 'Two-Coats', 'Robin Vance', 'Sexton Vane', 'Nan', 'Rose Harker', 'Pilchard', 'Constable Rudd', 'Barmaid Jess', 'Mr Askew', 'Martha Askew', 'Edwin Ware'];
 
 // ---------- the passive tree (SECT, TREE) lives in tree_data.js ----------
 
@@ -222,63 +222,63 @@ const TIER_F = [0, [.85, 1], [.7, .85], [.55, .7], [.4, .55], [.27, .4], [.14, .
 
 // uniques: [name, base index by name, min ilvl, mods {k:[lo,hi]}, flavour, granted skill]
 const UNIQ = [
-  ['One Match', 'Drowned Staff', 1, { inc_fire: [40, 70], burnC: [30, 50], f_burnspread: 1 }, 'She never lit a second.'],
-  ['The Last Spark', 'Driftwood Wand', 12, { inc_light: [30, 60], chain: 2, more_dmg: [-8, -4], crit: [30, 60] }, 'It has not decided where to stop.'],
-  ["Widow's Reel", 'Longbow', 1, { proj: 2, wlocal: [40, 90], more_proj: [-12, -6] }, 'One string, many endings.'],
-  ['Flensing Hook', 'Grave Axe', 1, { wlocal: [60, 120], f_bleedexp: 1, bleedC: [30, 50] }, 'Pull, do not push.'],
-  ['Hushblade', 'Tidecutter', 20, { wlocal: [80, 140], f_critonly: 1, critb: 8, critm: [40, 70] }, 'The second cut is the one you hear.'],
-  ["Choirmaster's Baton", 'Bone Sceptre', 1, { inc_minion: [50, 90], cap: 2, lvl_minion: 1 }, 'All together now.'],
-  ['Only a Scratch', 'Rot Knife', 12, { wlocal: [50, 90], f_poisonspread: 1, poisonC: [40, 60], more_dot: [10, 20] }, 'It was Tuesday. By Friday it was everyone.'],
-  ['Two Shores', 'Grave Axe', 45, { wlocal: [120, 170], rad: 1, f_overkill: 1, inc_area: [40, 60] }, 'There used to be one.'],
-  ['Drowned Sun', 'Drowned Staff', 50, { inc_spell: [80, 130], lvl_all: 2, gain_fire: [15, 25], f_coldburn: 1 }, 'Still burning, far below.', 'starfall'],
-  ['The Shut Door', 'Kite Shield', 1, { armour: [120, 260], block: [12, 18], f_armdmg: 1 }, 'Nobody came through. Nobody.'],
-  ['The Looking Pool', 'Tide Focus', 20, { ward: [50, 90], f_wardspell: 1, wardrate: [15, 25] }, 'Look long enough and it blinks.'],
-  ['Uncounted Quiver', 'Quiver', 30, { proj: 1, f_firsttwice: 1, inc_proj: [30, 50] }, 'He counted them once. Only once.'],
-  ['Kennel Heart', 'Grave Idol', 25, { f_minexp: 1, inc_minion: [40, 70], lok: [6, 12] }, 'They still come when it beats.'],
-  ['What She Said', 'Circlet', 12, { ward: [30, 60], draw: 1, res_void: [-30, -20] }, 'The salt remembers every word.'],
-  ["Mourner's Veil", 'Hood', 25, { evasion: [80, 180], f_killmana: 1, f_evacrit: 1 }, 'Only the living need faces.'],
-  ['The Unlit Lantern', 'Iron Helm', 1, { life: [30, 60], f_lowlife: 1, res_void: [20, 30] }, 'Brighter the darker it gets.'],
-  ['Coat of Several', 'Leathers', 30, { inc_life: [12, 20], mana: 1, poisonC: [20, 40], evasion: [100, 200] }, 'None of them volunteered.'],
-  ['Home by Supper', 'Plate', 1, { inc_life: [10, 18], armour: [80, 220], f_fulllife: 1 }, 'Come back whole or do not come back.'],
-  ['The Sea Went Around', 'Robe', 35, { ward: [80, 140], expC: [30, 45], inc_area: [20, 40] }, 'It has not apologised.'],
-  ['Said Twice', 'Robe', 55, { echo: 1, more_dmg: [-22, -14], ward: [60, 100] }, 'Said twice.'],
-  ['Handshake from Below', 'Wraps', 12, { freezeC: [12, 20], f_shatter: 1, inc_cold: [25, 45] }, 'Cold hands. Firm grip.'],
-  ['Red Ledger', 'Gauntlets', 12, { f_blood: 1, leech: [3, 5], life: [30, 60] }, 'Every debt is written down.'],
-  ['Second Hand', 'Grips', 40, { copies: 1, inc_dmg: [50, 80], crit: [25, 45], cd_same: [15, 25] }, 'You did not see it.'],
-  ['Wake Runners', 'Treads', 1, { haste: 1, evasion: [40, 120], iiq: [8, 14] }, 'The wave is behind you. Probably.'],
-  ['Stillstep', 'Slippers', 30, { f_retain: 1, ward: [30, 60], inc_spell: [15, 30] }, 'Patience is also a weapon.'],
-  ['Room for More', 'Vial Sash', 1, { flask: [60, 100], lok: [8, 16], life: [30, 60] }, 'There was always room.'],
-  ['Threefold Knot', 'Chain Belt', 35, { gain_fire: [8, 14], gain_cold: [8, 14], gain_light: [8, 14], life: [30, 60] }, 'Tied by three sisters, never undone.'],
-  ["Gull's Eye", 'Tooth Amulet', 25, { f_critshock: 1, crit: [60, 100], critm: [25, 45] }, 'It saw the lightning first and said nothing.'],
-  ['The Hollow Pearl', 'Pearl Amulet', 40, { lvl_all: 2, f_riteFree: 1, more_life: [-15, -8] }, 'Something used to live in there.'],
-  ['Not Out', 'Coral Amulet', 30, { f_alldot: 1, more_dot: [15, 28], ailT: 1 }, 'Not ever.'],
-  ['Band of the Second Tide', 'Storm Ring', 25, { f_momx: 1, haste: 1, inc_dmg: [15, 30] }, 'The first wave is only a warning.'],
-  ["Gravedigger's Due", 'Murk Ring', 1, { iiq: [15, 25], iir: [40, 80], life: [10, 40] }, 'Paid in advance.'],
-  ["King's Bad Luck", 'Cinder Ring', 45, { f_bossdmg: 1, res_fire: [20, 30], pen: [8, 14] }, 'Kings are only men who have not met you.'],
-  ['Slow River', 'Rime Ring', 35, { f_nohit: 1, regen: [2, 4], life: [60, 100] }, 'It will all catch up. Not today.'],
-  ['A Held Breath', 'Blue Jewel', 50, { mana: 1, cd_keep: 1, inc_dmg: [25, 45] }, 'Somebody is still holding it.'],
-  ['Hold Still', 'Drowned Staff', 25, { inc_cold: [50, 90], freezeC: [10, 16], f_frzcrit: 1, critm: [20, 40], lvl_cold: 2 }, 'This will not take long. It will take forever.'],
-  ['The Third Bell', 'Grave Axe', 30, { wlocal: [80, 130], f_third: 1, crit: [20, 40] }, 'The first two are for warning.'],
-  ['Lone Oar', 'Drowned Staff', 12, { inc_spell: [40, 70], f_alone: 1, copies: 1 }, 'It goes in circles, but it goes.'],
-  ['The Splintered King', 'Bone Sceptre', 40, { inc_minion: [40, 70], f_minweapon: 1, wlocal: [160, 250] }, 'His court fights as he did.'],
-  ['Murkwater Knife', 'Rot Knife', 25, { wlocal: [120, 170], f_allvoid: 1, poisonC: [30, 50], inc_void: [60, 100], more_dot: [20, 35] }, 'It forgets every other colour.'],
-  ['Pallbearer', 'Kite Shield', 25, { armour: [100, 220], block: [16, 24], f_riposte: 1, life: [20, 50] }, 'Four corners, and he holds them all.'],
-  ['Compound Interest', 'Tide Focus', 20, { f_burnstack: 1, burnC: [30, 50], inc_dot: [20, 40], ward: [20, 45] }, 'It keeps adding up.'],
-  ['Kindling Saint', 'Grave Idol', 35, { f_sac: 1, cap: 1, inc_spell: [30, 50], inc_attack: [30, 50] }, 'They were always kindling.'],
-  ['The Weeping Eel', 'Quiver', 20, { chain: 1, f_selfchain: 1, inc_light: [25, 45] }, 'It bites whatever it is wrapped around.'],
-  ['Coin for the Eyes', 'Circlet', 30, { f_bank: 1, ward: [25, 50], inc_dmg: [40, 60] }, 'Pay later. Pay double.'],
-  ["Dead Man's Dice", 'Hood', 30, { f_lucky: 1, evasion: [60, 140], critm: [10, 25] }, 'Two throws. Always two throws.'],
-  ['Emptied Vessel', 'Robe', 45, { f_ci: 1, inc_ward: [30, 55], ward: [40, 80] }, 'Nothing left in it to drown.'],
-  ['Eelskin Coat', 'Leathers', 20, { evasion: [120, 260], f_dodgemom: 1, life: [30, 60] }, 'Miss me and I am faster.'],
-  ['Bloodglass Plate', 'Plate', 40, { f_overleech: 1, leech: [5, 8], armour: [120, 280], inc_life: [16, 24] }, 'What spills over, hardens.'],
-  ['Hands of the Kelpmother', 'Wraps', 20, { f_minward: 1, ward: [25, 50], inc_minion: [25, 45] }, 'She carries them. They carry her.'],
-  ['Final Argument', 'Gauntlets', 25, { f_last: 1, inc_dmg: [20, 35], life: [25, 50] }, 'There was nothing left to say.'],
-  ['Warm Feet', 'Greaves', 30, { f_expburn: 1, expC: [15, 25], life: [30, 55] }, 'Every step is somebody.'],
-  ['Mourning Tide', 'Pearl Amulet', 30, { f_dotlife: 1, inc_dot: [50, 80], life: [30, 60] }, 'Grief is slow, and it feeds you.'],
-  ['Needle and Thread', 'Tooth Amulet', 35, { f_crittick: 1, critb: 4, inc_dot: [20, 40] }, 'Reopen. Close. Reopen.'],
-  ['Undertow Loop', 'Rime Ring', 20, { f_chill: 1, inc_cold: [15, 30], ward: [20, 40] }, 'The cold takes their hands first.'],
-  ['Sea Wall Seal', 'Storm Ring', 30, { f_wardlife: 1, leech: [3, 6], ward: [60, 100] }, 'Blood and salt water look alike at night.'],
-  ['Crowd of One', 'Red Jewel', 35, { f_crowd: 1, inc_area: [10, 25] }, 'Come closer. All of you.'],
+  ['One Match', 'Drowned Staff', 1, { inc_fire: [40, 70], burnC: [30, 50], f_burnspread: 1 }, 'Peg Marrable lit the tar boiler with it.'],
+  ['The Last Spark', 'Driftwood Wand', 12, { inc_light: [30, 60], chain: 2, more_dmg: [-8, -4], crit: [30, 60] }, 'Cut from the lightning rod on the chapel roof.'],
+  ["Widow's Reel", 'Longbow', 1, { proj: 2, wlocal: [40, 90], more_proj: [-12, -6] }, 'Dorcas Vine strung it for her third husband.'],
+  ['Flensing Hook', 'Grave Axe', 1, { wlocal: [60, 120], f_bleedexp: 1, bleedC: [30, 50] }, 'From the smokehouse. It still smells of ham.'],
+  ['Hushblade', 'Tidecutter', 20, { wlocal: [80, 140], f_critonly: 1, critb: 8, critm: [40, 70] }, 'Issued to customs men for night work.'],
+  ["Choirmaster's Baton", 'Bone Sceptre', 1, { inc_minion: [50, 90], cap: 2, lvl_minion: 1 }, 'He conducted forty voices with it on Sundays.'],
+  ['Only a Scratch', 'Rot Knife', 12, { wlocal: [50, 90], f_poisonspread: 1, poisonC: [40, 60], more_dot: [10, 20] }, "Jem Slipper's brother gutted eels with it."],
+  ['Two Shores', 'Grave Axe', 45, { wlocal: [120, 170], rad: 1, f_overkill: 1, inc_area: [40, 60] }, 'Used to cut the last bridge when the water rose.'],
+  ['Drowned Sun', 'Drowned Staff', 50, { inc_spell: [80, 130], lvl_all: 2, gain_fire: [15, 25], f_coldburn: 1 }, 'Carried aboard the Merrial. It is still warm.', 'starfall'],
+  ['The Shut Door', 'Kite Shield', 1, { armour: [120, 260], block: [12, 18], f_armdmg: 1 }, 'It was the door of the harbour lock-up.'],
+  ['The Looking Pool', 'Tide Focus', 20, { ward: [50, 90], f_wardspell: 1, wardrate: [15, 25] }, 'Clemence Ware did her hair in it every morning.'],
+  ['Uncounted Quiver', 'Quiver', 30, { proj: 1, f_firsttwice: 1, inc_proj: [30, 50] }, 'Packed by a marsh hunter for a month away.'],
+  ['Kennel Heart', 'Grave Idol', 25, { f_minexp: 1, inc_minion: [40, 70], lok: [6, 12] }, 'It hung over the door of the harbour kennels.'],
+  ['What She Said', 'Circlet', 12, { ward: [30, 60], draw: 1, res_void: [-30, -20] }, 'Ansa Crewe wore it on her wedding day.'],
+  ["Mourner's Veil", 'Hood', 25, { evasion: [80, 180], f_killmana: 1, f_evacrit: 1 }, 'Mrs Vane wore it to four funerals.'],
+  ['The Unlit Lantern', 'Iron Helm', 1, { life: [30, 60], f_lowlife: 1, res_void: [20, 30] }, "A watchman's helmet, with a bracket for a lamp."],
+  ['Coat of Several', 'Leathers', 30, { inc_life: [12, 20], mana: 1, poisonC: [20, 40], evasion: [100, 200] }, 'Mr Pym the tailor cut it from six old coats.'],
+  ['Home by Supper', 'Plate', 1, { inc_life: [10, 18], armour: [80, 220], f_fulllife: 1 }, 'Mrs Lantry kept it by the door for her husband.'],
+  ['The Sea Went Around', 'Robe', 35, { ward: [80, 140], expC: [30, 45], inc_area: [20, 40] }, 'The bishop wore it to bless the new sea wall.'],
+  ['Said Twice', 'Robe', 55, { echo: 1, more_dmg: [-22, -14], ward: [60, 100] }, "The bellfounder's robe, darned at both elbows."],
+  ['Handshake from Below', 'Wraps', 12, { freezeC: [12, 20], f_shatter: 1, inc_cold: [25, 45] }, 'Eli Frith wore them on the winter post round.'],
+  ['Red Ledger', 'Gauntlets', 12, { f_blood: 1, leech: [3, 5], life: [30, 60] }, 'A moneylender wore these to collect his debts.'],
+  ['Second Hand', 'Grips', 40, { copies: 1, inc_dmg: [50, 80], crit: [25, 45], cd_same: [15, 25] }, "Big Colm's work gloves, bought from a stall."],
+  ['Wake Runners', 'Treads', 1, { haste: 1, evasion: [40, 120], iiq: [8, 14] }, "Josiah Grist's waders, cut down and resoled."],
+  ['Stillstep', 'Slippers', 30, { f_retain: 1, ward: [30, 60], inc_spell: [15, 30] }, 'The night nurses wore these at the sick house.'],
+  ['Room for More', 'Vial Sash', 1, { flask: [60, 100], lok: [8, 16], life: [30, 60] }, 'Bess Tarrant wore it behind the bar.'],
+  ['Threefold Knot', 'Chain Belt', 35, { gain_fire: [8, 14], gain_cold: [8, 14], gain_light: [8, 14], life: [30, 60] }, 'Hannah Twist and her sisters tied it together.'],
+  ["Gull's Eye", 'Tooth Amulet', 25, { f_critshock: 1, crit: [60, 100], critm: [25, 45] }, 'A lookout wore it for twelve winters.'],
+  ['The Hollow Pearl', 'Pearl Amulet', 40, { lvl_all: 2, f_riteFree: 1, more_life: [-15, -8] }, 'Silas Oake brought it up on his last dive.'],
+  ['Not Out', 'Coral Amulet', 30, { f_alldot: 1, more_dot: [15, 28], ailT: 1 }, 'Verity Rue wore it to mix the strong medicines.'],
+  ['Band of the Second Tide', 'Storm Ring', 25, { f_momx: 1, haste: 1, inc_dmg: [15, 30] }, 'Engraved with the times of both high tides.'],
+  ["Gravedigger's Due", 'Murk Ring', 1, { iiq: [15, 25], iir: [40, 80], life: [10, 40] }, "Given to the sexton in place of a month's pay."],
+  ["King's Bad Luck", 'Cinder Ring', 45, { f_bossdmg: 1, res_fire: [20, 30], pen: [8, 14] }, "It was on the king's hand when Vael ate him."],
+  ['Slow River', 'Rime Ring', 35, { f_nohit: 1, regen: [2, 4], life: [60, 100] }, 'Coll Braddock took it as a fare.'],
+  ['A Held Breath', 'Blue Jewel', 50, { mana: 1, cd_keep: 1, inc_dmg: [25, 45] }, 'Ivor Stead carried it down the well for luck.'],
+  ['Hold Still', 'Drowned Staff', 25, { inc_cold: [50, 90], freezeC: [10, 16], f_frzcrit: 1, critm: [20, 40], lvl_cold: 2 }, "It was the harbour doctor's walking stick."],
+  ['The Third Bell', 'Grave Axe', 30, { wlocal: [80, 130], f_third: 1, crit: [20, 40] }, 'Kept in the belfry to cut a jammed rope.'],
+  ['Lone Oar', 'Drowned Staff', 12, { inc_spell: [40, 70], f_alone: 1, copies: 1 }, 'Kit Dory burned his initials into the handle.'],
+  ['The Splintered King', 'Bone Sceptre', 40, { inc_minion: [40, 70], f_minweapon: 1, wlocal: [160, 250] }, 'Mended with wire after the throne room flooded.'],
+  ['Murkwater Knife', 'Rot Knife', 25, { wlocal: [120, 170], f_allvoid: 1, poisonC: [30, 50], inc_void: [60, 100], more_dot: [20, 35] }, 'Amos Tully pruned his pear trees with it.'],
+  ['Pallbearer', 'Kite Shield', 25, { armour: [100, 220], block: [16, 24], f_riposte: 1, life: [20, 50] }, "A coffin lid from Silas Mould's shop."],
+  ['Compound Interest', 'Tide Focus', 20, { f_burnstack: 1, burnC: [30, 50], inc_dot: [20, 40], ward: [20, 45] }, 'It sat on the front desk at the harbour bank.'],
+  ['Kindling Saint', 'Grave Idol', 35, { f_sac: 1, cap: 1, inc_spell: [30, 50], inc_attack: [30, 50] }, 'Carved for the chapel from a broken mast.'],
+  ['The Weeping Eel', 'Quiver', 20, { chain: 1, f_selfchain: 1, inc_light: [25, 45] }, 'Eelskin, cured in salt for a whole winter.'],
+  ['Coin for the Eyes', 'Circlet', 30, { f_bank: 1, ward: [25, 50], inc_dmg: [40, 60] }, 'Made from the pennies off a drowned man.'],
+  ["Dead Man's Dice", 'Hood', 30, { f_lucky: 1, evasion: [60, 140], critm: [10, 25] }, 'There are two dice sewn into the lining.'],
+  ['Emptied Vessel', 'Robe', 45, { f_ci: 1, inc_ward: [30, 55], ward: [40, 80] }, 'Silas Oake wore it under his diving suit.'],
+  ['Eelskin Coat', 'Leathers', 20, { evasion: [120, 260], f_dodgemom: 1, life: [30, 60] }, 'Greased so customs men would lose their grip.'],
+  ['Bloodglass Plate', 'Plate', 40, { f_overleech: 1, leech: [5, 8], armour: [120, 280], inc_life: [16, 24] }, 'Blown at the glassworks from red sand.'],
+  ['Hands of the Kelpmother', 'Wraps', 20, { f_minward: 1, ward: [25, 50], inc_minion: [25, 45] }, 'Morag Weir knitted these for cutting kelp.'],
+  ['Final Argument', 'Gauntlets', 25, { f_last: 1, inc_dmg: [20, 35], life: [25, 50] }, 'Magistrate Quill wore them to pass sentence.'],
+  ['Warm Feet', 'Greaves', 30, { f_expburn: 1, expC: [15, 25], life: [30, 55] }, 'The furnace men at the lock wore these.'],
+  ['Mourning Tide', 'Pearl Amulet', 30, { f_dotlife: 1, inc_dot: [50, 80], life: [30, 60] }, 'There is a lock of grey hair behind the pearl.'],
+  ['Needle and Thread', 'Tooth Amulet', 35, { f_crittick: 1, critb: 4, inc_dot: [20, 40] }, "Old Fitch's spare needle, on a cord."],
+  ['Undertow Loop', 'Rime Ring', 20, { f_chill: 1, inc_cold: [15, 30], ward: [20, 40] }, 'Found on a swimmer two miles out.'],
+  ['Sea Wall Seal', 'Storm Ring', 30, { f_wardlife: 1, leech: [3, 6], ward: [60, 100] }, 'Worn by the engineer who built the sea wall.'],
+  ['Crowd of One', 'Red Jewel', 35, { f_crowd: 1, inc_area: [10, 25] }, "From a fairground strongman's belt."],
 ].map(([n, b, il, m, fl, grant], i) => ({ i, n, b: BASES.findIndex(x => x.n === b), il, m, fl, grant }));
 
 // ---------- embers (crafting currency) ----------
@@ -289,7 +289,7 @@ const CUR = {
   sever: { n: 'Sever Ember', c: '#e8505b', d: 'Removes one random modifier.', w: 10 },
   radiant: { n: 'Radiant Ember', c: '#ffe066', d: 'Rerolls the numbers without changing the modifiers.', w: 9 },
   zenith: { n: 'Rising Ember', c: '#ff9ad5', d: 'Raises the lowest modifier by one tier.', w: 4 },
-  hollow: { n: 'Drowned Ember', c: '#b57bff', d: 'Gives the item back to the sea for one night. It may return with a powerful extra modifier, return changed completely, or return the same. It can never be crafted again.', w: 7 },
+  hollow: { n: 'Drowned Ember', c: '#b57bff', d: 'May add a powerful extra modifier, change the item completely, or do nothing. The item can never be crafted again.', w: 7 },
   chart: { n: 'Chart Ember', c: '#ff7a45', d: 'Rerolls the dangers on a chart.', w: 14 },
 };
 const CORRUPT = [['lvl_all', 1], ['mana', 1], ['draw', 1], ['more_dmg', 10], ['res_max', 3], ['proj', 1], ['rad', 1], ['chain', 1], ['expC', 15], ['cap', 1], ['inc_life', 12], ['critb', 3], ['haste', 1]];
@@ -299,31 +299,60 @@ const MON = {
   husk: { n: 'Husk', hp: 1, dmg: 1, w: 10 }, hound: { n: 'Tidehound', hp: .7, dmg: .9, sp: 2, w: 7 }, skitter: { n: 'Skitter', hp: .45, dmg: .6, sp: 2, w: 9 },
   archer: { n: 'Drowned Archer', hp: .7, dmg: .65, rng: 1, w: 5, ty: 'phys' }, acolyte: { n: 'Drowned Deacon', hp: .8, dmg: .7, rng: 1, w: 4, ty: 'elem' }, brute: { n: 'Barnacle Brute', hp: 3, dmg: 2.1, w: 3 },
   wisp: { n: 'Lost Keeper', hp: .6, dmg: .8, rng: 1, w: 4, ty: 'elem' }, crab: { n: 'Shellback', hp: 1.7, dmg: 1.2, arm: 35, w: 4 }, bloater: { n: 'Bloater', hp: 1.2, dmg: .8, burst: 1.3, w: 4 },
+  // the second nine and three: t is the first tier each one is met at home. pl: more than one of them. Their rules are in INTENT (items_data.js) and items.js
+  potter: { n: 'Potman', pl: 'Potmen', hp: 1.5, dmg: .85, w: 4, t: 2 }, eels: { n: 'Eel Knot', hp: 1.3, dmg: 1, w: 4, t: 2 }, stoker: { n: 'Stoker', hp: 1.7, dmg: 1, w: 3, t: 2 },
+  lamplighter: { n: 'Lamplighter', hp: .8, dmg: .8, w: 3, t: 3 }, chorister: { n: 'Chorister', hp: .9, dmg: .85, w: 6, t: 3, ty: 'elem' }, bearer: { n: 'Pallbearer', hp: 2.4, dmg: 1.3, w: 3, t: 4 },
+  netter: { n: 'Net Maker', hp: 1, dmg: .8, w: 3, t: 3 }, leech: { n: 'Sick Nurse', hp: 1.6, dmg: 1, w: 4, t: 4 }, whaler: { n: 'Harpooner', hp: 1.1, dmg: .65, w: 3, t: 4 },
+  cart: { n: 'Bone Cart', hp: 1.6, dmg: 1.9, w: 3, t: 3 }, ray: { n: 'Glass Ray', hp: 1.7, dmg: 1.05, w: 5, t: 4 }, buoy: { n: 'Buoy Maid', hp: 2.6, dmg: 1.1, w: 3, t: 5 },
 };
 const MMOD = {
   swift: { n: 'Swift', c: '#9be36b' }, stone: { n: 'Stoneclad', c: '#9fb4c0' }, savage: { n: 'Savage', c: '#e8505b' }, split: { n: 'Splitting', c: '#c8b6ff' },
   mend: { n: 'Mending', c: '#7fd6a0' }, burst: { n: 'Bursting', c: '#ff7a45' }, veil: { n: 'Veiled', c: '#b57bff' }, warded: { n: 'Warded', c: '#7fdcff' },
 };
 const BIOMES = [
-  { n: 'Saltmarsh', sky: ['#1d5a5c', '#7fb59b'], far: '#2c6f69', mid: '#174a4a', gnd: ['#2f5b4c', '#143430'], ty: 'cold', mon: ['husk', 'skitter', 'archer', 'crab'] },
-  { n: 'Cinder Coast', sky: ['#5a1f2a', '#e2764a'], far: '#7c2f33', mid: '#43181f', gnd: ['#63322a', '#2b1216'], ty: 'fire', mon: ['husk', 'hound', 'bloater', 'wisp'] },
-  { n: 'Sunken Nave', sky: ['#1c3566', '#6f9ec9'], far: '#294c80', mid: '#152a52', gnd: ['#2e4668', '#121f3a'], ty: 'light', mon: ['acolyte', 'husk', 'brute', 'wisp'] },
-  { n: 'Blightwood', sky: ['#3a2158', '#a4709f'], far: '#4d2f6e', mid: '#2a1740', gnd: ['#453255', '#1d1230'], ty: 'void', mon: ['skitter', 'bloater', 'hound', 'acolyte'] },
-  { n: 'Whalebone Flats', sky: ['#7b5b4a', '#ecd2a2'], far: '#a07f62', mid: '#5e4438', gnd: ['#8c7053', '#3d2c26'], ty: 'phys', mon: ['brute', 'crab', 'archer', 'hound'] },
-  { n: 'Glass Reef', sky: ['#0f4a6b', '#7fe0dc'], far: '#1c6d86', mid: '#0c3750', gnd: ['#1f6474', '#0b2b3c'], ty: 'cold', mon: ['crab', 'skitter', 'wisp', 'archer'] },
+  { n: 'Saltmarsh', sky: ['#1d5a5c', '#7fb59b'], far: '#2c6f69', mid: '#174a4a', gnd: ['#2f5b4c', '#143430'], ty: 'cold', mon: ['husk', 'skitter', 'archer', 'crab'], more: ['potter', 'eels'] },
+  { n: 'Cinder Coast', sky: ['#5a1f2a', '#e2764a'], far: '#7c2f33', mid: '#43181f', gnd: ['#63322a', '#2b1216'], ty: 'fire', mon: ['husk', 'hound', 'bloater', 'wisp'], more: ['stoker', 'lamplighter'] },
+  { n: 'Sunken Nave', sky: ['#1c3566', '#6f9ec9'], far: '#294c80', mid: '#152a52', gnd: ['#2e4668', '#121f3a'], ty: 'light', mon: ['acolyte', 'husk', 'brute', 'wisp'], more: ['lamplighter', 'chorister', 'bearer'] },
+  { n: 'Blightwood', sky: ['#3a2158', '#a4709f'], far: '#4d2f6e', mid: '#2a1740', gnd: ['#453255', '#1d1230'], ty: 'void', mon: ['skitter', 'bloater', 'hound', 'acolyte'], more: ['bearer', 'netter', 'leech'] },
+  { n: 'Whalebone Flats', sky: ['#7b5b4a', '#ecd2a2'], far: '#a07f62', mid: '#5e4438', gnd: ['#8c7053', '#3d2c26'], ty: 'phys', mon: ['brute', 'crab', 'archer', 'hound'], more: ['whaler', 'cart'] },
+  { n: 'Glass Reef', sky: ['#0f4a6b', '#7fe0dc'], far: '#1c6d86', mid: '#0c3750', gnd: ['#1f6474', '#0b2b3c'], ty: 'cold', mon: ['crab', 'skitter', 'wisp', 'archer'], more: ['eels', 'ray', 'buoy'] },
 ];
+// who can turn up at a tier: the place's own, joined by each newcomer from its first tier, and one tier later by anybody from anywhere
+const monHere = (bio, t) => BIOMES[bio].mon.concat(BIOMES[bio].more.filter(k => MON[k].t <= t)), monAny = t => Object.keys(MON).filter(k => (MON[k].t || 0) < t);
+// ---------- formations: about half of the ordinary waves (formShare). Each row is [who, row, column]; row 0 is the far edge. When a wave is smaller than its formation the last rows are left out, when it is bigger loose monsters fill in.
+// t: first tier. bio: where it belongs; two tiers after its first it is met everywhere. x: how many more bodies than a loose wave. fill: only these kinds join it. '*' is a rare leader
+const formShare = .5, FORMS = [
+  { n: 'Shield Wall', t: 2, bio: [0, 4, 5], m: [['crab', 2, 1], ['crab', 2, 2], ['crab', 2, 3], ['archer', 0, 1], ['archer', 0, 3], ['crab', 2, 4]] },
+  { n: 'Choir Practice', t: 3, bio: [2], m: [['chorister', 1, 1], ['chorister', 1, 2], ['chorister', 1, 3], ['acolyte', 0, 2], ['chorister', 1, 4], ['chorister', 1, 0]] },
+  { n: 'Funeral', t: 4, bio: [2, 3], m: [['bearer', 0, 2], ['husk', 2, 2], ['husk', 2, 3], ['husk', 1, 2], ['husk', 1, 3]] },
+  { n: 'Powder Store', t: 2, bio: [1], m: [['stoker', 1, 2], ['husk', 2, 2], ['husk', 1, 1], ['husk', 1, 3], ['husk', 0, 2], ['hound', 0, 1], ['hound', 0, 3], ['husk', 2, 1], ['husk', 2, 3]] },
+  { n: 'Night Round', t: 3, bio: [1, 2], m: [['lamplighter', 0, 2], ['brute', 1, 2], ['hound', 2, 1], ['hound', 2, 3], ['hound', 1, 4]] },
+  { n: 'The Pack', t: 2, bio: [1, 3, 4], fill: ['hound'], m: [['hound', 1, 1], ['hound', 1, 2], ['hound', 1, 3], ['hound', 1, 4], ['hound', 0, 1], ['hound', 0, 2], ['hound', 0, 3], ['hound', 0, 4]] },
+  { n: 'Swarm', t: 2, bio: [0, 3, 5], x: 1.4, fill: ['skitter'], m: [['skitter', 1, 0], ['skitter', 1, 1], ['skitter', 1, 2], ['skitter', 1, 3], ['skitter', 1, 4], ['skitter', 1, 5], ['skitter', 0, 1], ['skitter', 0, 2], ['skitter', 0, 3], ['skitter', 0, 4]] },
+  { n: 'Rock Pool', t: 5, bio: [5], m: [['buoy', 1, 2], ['crab', 2, 2], ['skitter', 1, 1], ['skitter', 1, 3], ['skitter', 0, 2], ['skitter', 2, 1], ['skitter', 2, 3], ['skitter', 0, 1], ['skitter', 0, 3]] },
+  { n: 'Runaway', t: 3, bio: [4], m: [['cart', 0, 1], ['cart', 0, 4], ['husk', 2, 1], ['husk', 2, 4], ['husk', 1, 1], ['husk', 1, 4]] },
+  { n: 'Sick Ward', t: 4, bio: [3], m: [['leech', 1, 1], ['leech', 1, 4], ['wisp', 0, 2], ['bloater', 2, 2], ['bloater', 2, 3]] },
+  { n: 'Market Day', t: 3, bio: [0, 3], m: [['potter', 1, 1], ['netter', 1, 4], ['husk', 2, 1], ['husk', 2, 2], ['husk', 2, 3], ['husk', 2, 4], ['husk', 0, 2], ['husk', 0, 3]] },
+  { n: 'Whale Hunt', t: 4, bio: [4], m: [['whaler', 0, 0], ['whaler', 0, 5], ['brute', 1, 2], ['brute', 1, 3]] },
+  { n: 'Glass House', t: 4, bio: [5], m: [['ray', 1, 1], ['ray', 1, 4], ['wisp', 0, 2], ['ray', 2, 2]] },
+  { n: 'Low Water', t: 2, bio: [0, 5], m: [['eels', 1, 0], ['eels', 1, 5], ['eels', 1, 2], ['eels', 0, 3]] },
+  { n: 'Firing Line', t: 4, bio: [0, 4, 5], fill: ['archer', 'husk'], m: [['archer', 0, 1], ['archer', 0, 2], ['archer', 0, 3], ['archer', 0, 4], ['archer', 0, 0]] },
+  { n: 'Procession', t: 5, bio: [2, 3], w: .6, m: [['*', 1, 2]], guard: { brute: ['hound', 'hound', 'hound', 'hound'], crab: ['archer', 'archer', 'crab', 'crab'], acolyte: ['chorister', 'chorister', 'chorister', 'husk'], potter: ['crab', 'crab', 'husk', 'husk'], whaler: ['hound', 'hound', 'crab', 'crab'] }, at: [[2, 1], [2, 3], [0, 1], [0, 3]] },
+];
+// from tier 9 two of the newcomers are somebody: who leads a Procession, or any rare one of their kind
+const LEADERS = { potter: 'Sam Cobbold', whaler: 'Meg Harkaway' }, LEADT = 9;
 const MAPNAMES = ['Low Tide', 'Reedbank', 'Tar Pier', 'Broken Weir', 'Smokehouse', 'Eel Market', "Fisher's Rest", 'Black Sluice', 'Ropewalk', 'Bell Shoal', 'Kelp Vaults', 'Ashfall Cove', 'Drowned Mill', 'Candle Stair', 'Wormwood', 'Pale Orchard', 'Shipgrave', 'Coral Court', 'Lantern Row', 'Rust Harbour', 'Leviathan Rib', 'Salt Chapel', 'Mirror Pools', 'Hanging Nets', 'Cinder Lock', 'Widow Cliffs', 'The Undercroft', "Bellfounder's Yard", 'Bone Causeway', 'Rotting Fleet', 'Sulphur Steps', 'Deep Cistern', 'Moth Hall', 'Deaf Steeple', 'Whisper Trench', 'Red Shallows', "Sexton's Mere", 'Glass Garden', 'The Long Fall', 'Abbey of Tides', 'Furnace Reach', 'Silent Arcade', 'The Full Pews', 'Violet Mire', "Clerk's Drop", 'Sunless Bay', 'Last Lighthouse', 'Edge of the Map'];
 // say: at entry, at half life, at death
 const BOSSES = [
-  { n: 'Old Barnabas', art: 'b_crab', ty: 'phys', mv: ['slam', 'guard', 'slam', 'summon'], d: 'Shell of a thousand wrecks', say: ['Room for one more aboard.', 'Mind the paintwork.', 'Somebody else can have the shell.'] },
-  { n: 'The Kilnwife', art: 'b_witch', ty: 'fire', mv: ['volley', 'summon', 'blast', 'mend'], d: 'Bakes with bones', say: ['Wipe your feet. Then take them off.', "You're letting the heat out.", "Leave me in. I'm not done."] },
-  { n: 'Saint Undertow', art: 'b_saint', ty: 'cold', mv: ['volley', 'hush', 'slam', 'summon'], d: 'Pray quietly', say: ['Kneel. The water will do the rest.', 'I have been prayed to by better.', 'At last. Nobody asking.'] },
-  { n: 'Mother Mildew', art: 'b_moth', ty: 'void', mv: ['summon', 'volley', 'rot', 'mend'], d: 'Everything returns to her', say: ['You look tired, love. Lie down anywhere.', "Don't pick at it.", 'Put me somewhere damp.'] },
-  { n: 'The Bellringer', art: 'b_brute', ty: 'light', mv: ['blast', 'slam', 'guard', 'volley'], d: 'You will hear it once', say: ['That was the first bell.', 'That was the second.', "Who will tell them it's noon?"] },
-  { n: 'Vael, the Lamprey King', art: 'b_worm', ty: 'phys', mv: ['drain', 'slam', 'summon', 'blast'], mv2: ['drain', 'blast', 'volley'], d: 'Guardian of the first gate. Ate the king, kept the crown', g: 1, say: ['I swallowed a king once. The title came with him.', 'There is room. There is always room.', 'Take the rope, then. Ring it for me.'] },
-  { n: 'Isolde Without Shore', art: 'b_saint', ty: 'cold', mv: ['hush', 'blast', 'volley', 'guard'], mv2: ['hush', 'volley', 'blast'], d: 'Guardian of the second gate. Still on her way home', g: 1, say: ['Is the light on?', 'She said she would leave it on.', 'Oh. There it is.'] },
-  { n: 'The Furnace Below', art: 'b_brute', ty: 'fire', mv: ['blast', 'rot', 'slam', 'summon'], mv2: ['rot', 'blast', 'volley'], d: 'Guardian of the third gate. It reads as it eats', g: 1, say: ['Pellow, Arthur. Clerk. Burned well.', 'Next page. Next page.', 'And the last line is blank.'] },
-  { n: 'The Gravetide', art: 'b_tide', ty: 'void', mv: ['summon', 'slam', 'hush', 'blast', 'rot', 'drain'], mv2: ['blast', 'summon', 'volley', 'hush', 'slam', 'drain'], d: 'It has been coming in since before there were shores', g: 2, say: ['There you are.', 'Everyone has been so worried.', "Go on, then. I'll keep your place."] },
+  { n: 'Old Barnabas', art: 'b_crab', ty: 'phys', mv: ['slam', 'guard', 'slam', 'summon'], d: 'A crab that lives in a wrecked ship', say: ['Get off my deck.', 'Mind the paintwork.', 'Let somebody else have the shell.'] },
+  { n: 'The Kilnwife', art: 'b_witch', ty: 'fire', mv: ['volley', 'summon', 'blast', 'mend'], d: "She baked the town's bread", say: ['Wipe your feet.', "You're letting the heat out.", "The bread's not done."] },
+  { n: 'Saint Undertow', art: 'b_saint', ty: 'cold', mv: ['volley', 'hush', 'slam', 'summon'], d: 'Patron of the drowned chapel', say: ['Kneel.', 'I blessed your boats. All of them.', 'Let me lie down now.'] },
+  { n: 'Mother Mildew', art: 'b_moth', ty: 'void', mv: ['summon', 'volley', 'rot', 'mend'], d: 'She nursed at the sick house', say: ['You look tired, love. Lie down.', "Don't pick at it.", 'Who will sit with them now?'] },
+  { n: 'The Bellringer', art: 'b_brute', ty: 'light', mv: ['blast', 'slam', 'guard', 'volley'], d: 'He left a boy in the tower to watch the tide', say: ['I was only gone an hour.', 'The boy was up there.', 'Tell him he did it right.'] },
+  { n: 'Vael, the Lamprey King', art: 'b_worm', ty: 'phys', mv: ['drain', 'slam', 'summon', 'blast'], mv2: ['drain', 'blast', 'volley'], d: 'Guardian of the first gate. Ate the king and kept the crown', g: 1, say: ['I ate the last king. The crown is mine.', 'I have room for you.', 'Take the rope, then.'] },
+  { n: 'Isolde Without Shore', art: 'b_isolde', ty: 'cold', mv: ['hush', 'blast', 'volley', 'guard'], mv2: ['hush', 'volley', 'blast'], d: 'Guardian of the second gate. Still trying to get home', g: 1, say: ['Is the light on?', 'She said she would leave it on.', 'Oh. There it is.'] },
+  { n: 'The Furnace Below', art: 'b_furnace', ty: 'fire', mv: ['blast', 'rot', 'slam', 'summon'], mv2: ['rot', 'blast', 'volley'], d: "Guardian of the third gate. It is burning the clerk's book", g: 1, say: ['Pellow, Arthur. Town clerk.', 'Next page. Next page.', 'This one will not burn.'] },
+  { n: 'The Gravetide', art: 'b_tide', ty: 'void', mv: ['summon', 'slam', 'hush', 'blast', 'rot', 'drain'], mv2: ['blast', 'summon', 'volley', 'hush', 'slam', 'drain'], d: 'The tide that took the town', g: 2, say: ['There you are.', 'You have been gone too long.', 'Go home, then.'] },
 ];
 // what each boss was wearing when the sea took it: most of the uniques it drops come from its own list
 [
@@ -331,15 +360,25 @@ const BOSSES = [
   ['Only a Scratch', 'Murkwater Knife', 'Hands of the Kelpmother', 'Mourning Tide', 'Kennel Heart', 'Not Out'], ['The Last Spark', 'The Third Bell', "Gull's Eye", 'Band of the Second Tide', 'The Weeping Eel', 'Sea Wall Seal'], ["King's Bad Luck", 'The Splintered King', 'Bloodglass Plate', 'Eelskin Coat', 'Needle and Thread', 'Home by Supper'],
   ['Lone Oar', "Mourner's Veil", "Widow's Reel", 'Emptied Vessel', 'Wake Runners', 'The Hollow Pearl'], ['Drowned Sun', 'The Sea Went Around', 'Crowd of One', 'Final Argument', "Choirmaster's Baton", "Dead Man's Dice"], ['Two Shores', 'Said Twice', 'A Held Breath', 'Second Hand', 'Coin for the Eyes', 'Uncounted Quiver'],
 ].forEach((L, i) => BOSSES[i].u = L.map(n => UNIQ.findIndex(u => u.n === n)));
-const RIVALS = ["That's my salvage.", 'I saw it first. I saw you first, too.', 'Nothing personal. I just need the coat.', 'You went out on three ropes. I cut mine.'];
+// Saves, Kept and the Collection know a boss by its number and 9 is the Harbourmaster's (endgame.js puts him there), so newcomers start at 10. t: first tier
+[
+  { n: 'The Town Council', art: 'b_council', ty: 'light', mv: ['levy', 'summon', 'motion', 'slam'], t: 5, d: 'They paid Ansa Crewe to put out the light', say: ['The meeting is in session.', 'Let the minutes show we objected.', 'All those in favour?'], u: ['Red Ledger', 'Compound Interest', 'Sea Wall Seal', 'What She Said', 'Coin for the Eyes', 'Band of the Second Tide'] },
+  { n: 'The Dredger', art: 'b_dredge', ty: 'phys', mv: ['summon', 'drag', 'bucket', 'slam'], t: 4, d: 'It was hired to clear the harbour and never told to stop', say: ['Mind your feet.', 'There is more down there.', 'Switch it off, would you?'], u: ['Flensing Hook', 'Room for More', 'Threefold Knot', 'The Weeping Eel', 'Not Out', "Gravedigger's Due"] },
+  { n: 'The Mill Wheel', art: 'b_wheel', ty: 'phys', mv: ['grind', 'slam', 'summon', 'volley'], t: 6, d: 'Josiah Grist ran the mill, and five men went in after him', side: 1, say: ['Stand clear of the wheel.', 'It will not stop. We tried.', 'Is it quiet now?'], u: ['Wake Runners', 'Slow River', 'Second Hand', 'Warm Feet', "Dead Man's Dice", 'Only a Scratch'] },
+].forEach((B, i) => { B.u = B.u.map(n => UNIQ.findIndex(u => u.n === n)); BOSSES[10 + i] = B; });
+// the Mill Wheel's two faces: what each one resists, by WHEEL.res points. It turns after every move
+const WHEEL = { res: 45, side: [['fire', 'light'], ['cold', 'void']] };
+const RIVALS = ["That's my salvage.", 'I saw it first.', 'I just need the coat.', 'Drop the bag and go home.'];
 // when you fall: [two ropes left, one rope left, none]
-const FALLS = [['Somebody hauls you in. They do not say who.', 'You come up coughing. It lets you go again.', 'The rope goes tight. That is one.'], ['The last rope. You never did ask who is holding it.', 'One rope left, and it is wet at both ends.', 'It nearly kept you that time. It seemed pleased.'], ['It has you. It is being very gentle.', 'No rope. The water makes up a bed.', 'Kept.']];
+const FALLS = [['Dot has you. Get your breath back.', 'The winch holds. You are on your feet again.', 'Dot winds you in.'], ['This is your last rope.', 'One rope left. Fall again and you lose the map.', 'Dot has you, and she has one rope left.'], ['That was the last rope. The map is lost.', 'No ropes left. The map is lost.', 'The map is lost. You keep what you found.']];
 // a unique's last owner: {n} is one of NAMES
-const LASTS = ['Last held by {n}, who let go.', 'Last held by {n}, who was told to.', 'It was in the other hand of {n}.', '{n} was buried with it. Twice.', '{n} says you can have it.', 'The initials are not those of {n}, who had it on.', 'Taken from {n}, who had taken it from someone.', 'It was the only dry thing on {n}.', '{n} was going to give it back.', 'Reported missing by {n}. So was {n}.'];
+const LASTS = ['Last held by {n}.', 'Found on {n}, near the old ferry steps.', '{n} won it at cards.', '{n} was buried with it.', 'Pawned by {n} the week before the flood.', 'The initials of {n} are scratched on the back.', '{n} had it on when the water came.', 'Washed up with {n} at the north end of the beach.', 'Lent to {n}, and never given back.', '{n} kept it under the bed for years.'];
 const MOVES = {
   slam: { n: 'Slam', x: 2.6, d: 'A heavy blow' }, volley: { n: 'Volley', x: .9, hits: 3, d: 'Three strikes' }, blast: { n: 'Seventh Wave', x: 4.6, charge: 1, d: 'Charges for a turn, then lands. It cannot be evaded or blocked. Stagger it or brace' },
   summon: { n: 'Call the dead', d: 'Summons a pack' }, guard: { n: 'Batten Down', d: 'Takes half damage during your next turn' }, mend: { n: 'Mend', d: 'Restores 8% life' }, hush: { n: 'Hush', x: .9, d: 'Strikes and steals 1 breath next turn' },
   rot: { n: 'Rot', x: .8, d: 'Strikes and halves healing next turn' }, drain: { n: 'Drain', x: 1.8, d: 'Strikes and heals' },
+  levy: { n: 'Levy', x: 1.4, d: 'Strikes. The first card you play next turn costs 1 more breath' }, motion: { n: 'Motion Carried', d: 'Heals 10% life if three or more other monsters are standing. Clear them first' },
+  drag: { n: 'Drag', x: .8, d: 'Strikes, and pulls every monster two rows closer' }, bucket: { n: 'Bucket', x: 1.5, front: .35, d: 'A heavy blow, and heavier for each monster in the front row' }, grind: { n: 'Grind', x: .7, dot: .45, d: 'Strikes, and keeps grinding you for 3 turns' },
 };
 // ---------- atlas ----------
 const MAPMOD = [
@@ -347,39 +386,39 @@ const MAPMOD = [
   ['Your resistances are lowered by 20%', { p_res: -20 }, 16], ['You draw 1 fewer card', { p_draw: -1 }, 20], ['Healing is halved', { p_heal: 50 }, 14], ['Monster hits also burn you', { mburn: 15 }, 12], ['More rare monsters', { rares: 60 }, 18], ['Larger packs', { pack: 25 }, 20], ['The boss is empowered', { boss: 40 }, 15], ['Monsters cannot be frozen', { nofrz: 1 }, 10], ['Ward does not recharge', { nowd: 1 }, 16],
 ];
 const ATLASP = [
-  { n: 'Rips', d: 'Currents that bring extra monsters in with them', nodes: [['Thin Places', 'Maps have +25% chance to hold a Rip', { rift: 25 }, 1], ['Do Not Swim', 'Rips hold 50% more monsters', { riftsize: 50 }, 2], ['Flotsam', 'Rip monsters drop 40% more', { riftq: 40 }, 2], ['Strong Current', 'Rips are certain, and there is a 40% chance of two', { rift: 75, rift2: 40 }, 3]] },
-  { n: 'Sealed Holds', d: 'Guarded salvage', nodes: [['Old Locks', '+25% chance of a Sealed Hold', { vault: 25 }, 1], ['Deep Pockets', 'Sealed Holds carry 2 more items', { vaultn: 2 }, 2], ['Better Things', 'Sealed Hold items are rarer', { vaultr: 150 }, 2], ['Manifest', 'Sealed Holds always carry embers, +35% chance', { vault: 35, vaultc: 5 }, 3]] },
-  { n: 'Rivals', d: 'Other salvors, armed', nodes: [['Not Alone', '+20% chance of a Rival', { rival: 20 }, 1], ['Well Dressed', 'Rivals drop an extra rare', { rivalr: 1 }, 2], ['Trophies', 'Rivals have +25% chance to drop a unique', { rivalu: 25 }, 2], ['Word Gets Round', '+40% chance of a Rival', { rival: 40 }, 3]] },
+  { n: 'Rips', d: 'Currents that bring in extra monsters', nodes: [['Thin Places', 'Maps have +25% chance to hold a Rip', { rift: 25 }, 1], ['Do Not Swim', 'Rips hold 50% more monsters', { riftsize: 50 }, 2], ['Flotsam', 'Rip monsters drop 40% more', { riftq: 40 }, 2], ['Strong Current', 'Rips are certain, and there is a 40% chance of two', { rift: 75, rift2: 40 }, 3]] },
+  { n: 'Sealed Holds', d: 'Guarded loot', nodes: [['Old Locks', '+25% chance of a Sealed Hold', { vault: 25 }, 1], ['Deep Pockets', 'Sealed Holds carry 2 more items', { vaultn: 2 }, 2], ['Better Things', 'Sealed Hold items are rarer', { vaultr: 150 }, 2], ['Manifest', 'Sealed Holds always carry embers, +35% chance', { vault: 35, vaultc: 5 }, 3]] },
+  { n: 'Rivals', d: 'Armed rivals with good gear', nodes: [['Not Alone', '+20% chance of a Rival', { rival: 20 }, 1], ['Well Dressed', 'Rivals drop an extra rare', { rivalr: 1 }, 2], ['Trophies', 'Rivals have +25% chance to drop a unique', { rivalu: 25 }, 2], ['Word Gets Round', '+40% chance of a Rival', { rival: 40 }, 3]] },
   { n: 'Shrines', d: 'Blessings for the map', nodes: [['Wayside', '+30% chance of a Shrine', { shrine: 30 }, 1], ['Devotion', 'Shrine effects are 50% stronger. Those that give breath or cards add 12% more damage', { shrinep: 50 }, 2], ['Answered', 'Second Wind needs 1 fewer kill', { haste: 1 }, 2], ['Pilgrimage', 'Shrines are certain, and there are two', { shrine: 70, shrine2: 100 }, 3]] },
-  { n: 'Hunting', d: 'Denser, richer packs', nodes: [['Swollen Tide', '12% larger packs', { pack: 12 }, 1], ['Marked Prey', '30% more magic and rare monsters', { rares: 30 }, 2], ['Good Knives', '15% item quantity', { iiq: 15 }, 2], ['Spring Tide', '15% larger packs, 25% item rarity', { pack: 15, iir: 25 }, 3]] },
-  { n: 'Bosses', d: 'Bigger prey', nodes: [['Spoils', 'Bosses drop 1 more rare', { bossn: 1 }, 1], ['Ember Hoard', 'Bosses drop 3 more embers', { bossc: 3 }, 2], ['Pick of the Wreck', 'Bosses have +12% chance to drop a unique', { bossu: 12 }, 2], ['Twice Drowned', 'Bosses have 25% more life and drop twice', { boss: 25, boss2: 1 }, 3]] },
+  { n: 'Hunting', d: 'Bigger packs, more loot', nodes: [['Swollen Tide', '12% larger packs', { pack: 12 }, 1], ['Marked Prey', '30% more magic and rare monsters', { rares: 30 }, 2], ['Good Knives', '15% item quantity', { iiq: 15 }, 2], ['Spring Tide', '15% larger packs, 25% item rarity', { pack: 15, iir: 25 }, 3]] },
+  { n: 'Bosses', d: 'Better loot from bosses', nodes: [['Spoils', 'Bosses drop 1 more rare', { bossn: 1 }, 1], ['Ember Hoard', 'Bosses drop 3 more embers', { bossc: 3 }, 2], ['Pick of the Wreck', 'Bosses have +12% chance to drop a unique', { bossu: 12 }, 2], ['Twice Drowned', 'Bosses have 25% more life and drop twice', { boss: 25, boss2: 1 }, 3]] },
 ];
 // [name, text, modifiers, id of the painting to show]
 const BOONS = [
-  ['Whetstone', '30% more damage', { more_dmg: 30 }, 'reapersarc'], ['Dry Land', 'Heal fully, 20% more life', { more_life: 20 }, 'bastion'], ['Open Hand', 'Draw 1 more card each turn', { draw: 1 }, 'slipstream'], ['Big Lungs', '1 more breath', { mana: 1 }, 'undertow'],
+  ['Whetstone', '30% more damage', { more_dmg: 30 }, 'reapersarc'], ['Dry Land', 'Heal fully, 20% more life', { more_life: 20 }, 'bastion'], ['Open Hand', 'Draw 1 more card each turn', { draw: 1 }, 'slipstream'], ['Big Lungs', '1 more breath each turn', { mana: 1 }, 'undertow'],
   ['Powder Keg', '35% chance for kills to explode', { expC: 35 }, 'detonate'], ['Finders Keepers', '40% more items, 60% rarer', { iiq: 40, iir: 60 }, 'hex'], ['Fair Wind', 'Second Wind needs 2 fewer kills', { haste: 2 }, 'zeal'], ['Skin of Oak', '25% less damage taken', { more_taken: -25 }, 'ironskin'],
   ['Fanned Out', '1 more projectile and chain', { proj: 1, chain: 1 }, 'splitvolley'], ['Broad Strokes', '1 more area radius', { rad: 1 }, 'cindernova'], ['Bad Blood', '40% more damage over time', { more_dot: 40 }, 'plaguebloom'], ['Extra Hands', '2 more minions', { cap: 2, more_minion: 15 }, 'raisehusk'], ["Crow's Nest", '+8% base critical chance', { critb: 8 }, 'glacierspike'],
 ];
 const SHRINES = [['Shrine of Grudges', { more_dmg: 25 }], ['Shrine of Breath', { mana: 1 }], ['Shrine of Echoes', { draw: 1 }], ['Shrine of Keels', { more_taken: -25 }], ['Shrine of Powder', { expC: 25 }], ['Shrine of Flotsam', { iiq: 40 }]];
 
 
-// ---------- one sentence for each place on the chart, in ATLAS order. Three arms, three people, one night ----------
+// ---------- one sentence for each place on the chart, in ATLAS order. Three arms, three people, each told in order ----------
 const EPI = (() => {
-  const hob = ['The sea went out one morning, further than anyone had seen, and the whole town walked down to look.', 'Hob Lantry was nine, and had been told to ring the bell if it came back.', 'He had never been trusted with anything before.', 'At noon the water was a white line a long way off, and Hob thought it was pretty.',
-    'The miller waved up at him to ring for lunch.', 'He did not, because the bell was only for the sea.', 'By the time he was sure, the rope was wet and his hands were small.', 'He rang it eleven times, and the chapel took it for eleven o\'clock.',
-    'Forty people set their watches.', 'The bellfounder knew the note was wrong, and ran, and got as far as here.', 'Hob went on ringing after the water reached the second landing.', 'He rang until the bell was full.',
-    'Something took the rope from him then, quite gently, and went on ringing.', 'It is a good bell for calling people in.', 'Every one of them came.', 'If you hear it stop, that is him, listening for you.'];
-  const ansa = ['Ansa Crewe kept the light for thirty years and was thanked twice.', 'Her wife, Isolde, fished the far banks and steered home by it.', 'The town council offered Ansa a fair price to put it out for one night.', 'A ship was expected, with a great deal of silver and no friends.',
-    'It is a hundred and twelve steps up, and she had time to think on every one.', 'The ship came onto the rocks exactly where the council had hoped.', 'They had the silver ashore by dawn and the crew buried by lunch.', 'Nobody mentioned the second boat.',
-    'It was small, and coming home early, and knew the way by heart.', 'Ansa lit the lamp again and has not let it go out since.', 'She asked the sea for Isolde back, and she asked it badly.', 'Give me everything you have taken, she said.',
-    'The sea is very old, and takes people at their word.', 'It has been bringing things back to her ever since.', 'She looks at every face that comes up the beach.', 'The lamp is lit, the stairs are wet, and the chair is still warm.'];
-  const pellow = ['Mr Pellow was the town clerk, and wrote down everything that came in by sea.', 'After the flood he carried on, because nobody had told him to stop.', 'He wrote down the drowned as they came back: name, trade, condition.', 'Condition was mostly the same.',
-    'By winter he had eleven thousand and six names, and the parish had held eleven thousand and seven.', 'He checked it twice, being that sort of man.', 'One person had gone into the water and not been brought back.', 'He could find the house, the bed, and the coat on its hook, but not the name.',
-    'The sea had lost somebody, and it was embarrassed.', 'It began to come further inland at night, the way you go back through a room.', 'It tried the drawers.', 'It tried the next town.',
-    'Mr Pellow left the last line blank and walked out to ask who it was looking for.', 'It described you very well.', 'He wrote this in the margin in case you came: do not go under, it will be so pleased.', 'The page ends here, and so does the pencil.'];
+  const hob = ['The sea went out one morning further than anyone had seen, and the whole town walked down to look.', 'The bellringer went to look too, and left Hob Lantry in the tower to watch the water. Hob was nine.', 'If it came back he was to ring the bell, and keep ringing until everyone was off the sand.', 'By noon half the town was a mile out, picking up fish and old anchors.',
+    'The miller waved up at him. Hob waved back, and when he looked out again there was a white line on the horizon.', 'He had never been trusted with the bell before, and he took a whole minute to be sure.', 'Then he rang. The rope was as thick as his wrist, and he had to jump to pull it down.', 'He rang eleven strokes. Forty people on the sand took it for the hour and set their watches.',
+    'His mother knew it was the wrong time for a bell. She left his supper on the stove and ran for the tower.', 'The bellfounder heard it too, and ran down the beach telling people to go home.', 'A hundred and nine people came up these steps because Hob kept ringing.', 'The water got into the tower while he was still on the rope. He climbed to the next landing and rang from there.',
+    'His mother reached the door with the sea at her waist, and shouted up to him to stop and climb.', 'He could not hear her over the bell.', 'The people on the hill heard it go quiet a little after three.', 'They have hung a new bell on the hill, and nobody has asked to be the one to ring it.'];
+  const ansa = ['Ansa Crewe kept the light for thirty years and was thanked twice.', 'Her wife, Isolde, fished the far banks in a small boat and steered home by it.', 'One winter the town council offered Ansa a year of wages to put it out for a single night.', 'A ship was due with silver aboard. Without the light it would miss the channel and strike the rocks.',
+    'It is a hundred and twelve steps to the lamp. She stopped twice on the way up, and then she put it out.', 'The ship struck a little after two in the morning, with nineteen men aboard.', 'The council had the silver ashore by dawn and buried the crew that afternoon.', 'One of the men on the beach told Ansa there had been a second boat, a small one.',
+    'Isolde had caught well, and was coming home a day early.', 'Ansa carried the money back to the town hall and left it on the step.', 'Then she lit the lamp, and she has not let it go out since.', 'On still nights she rowed out to the rocks and called for Isolde until her voice went.',
+    'After the flood the drowned began to walk ashore. She went down to look at every face.', 'When the oil store flooded she burned the furniture, then the handrail, then her own boat.', 'The sailors from the silver ship came up the beach too. She gave them blankets and told them what she had done.', 'The lamp is still lit. There are two chairs at the window, and she has only ever sat in one.'];
+  const pellow = ['Mr Pellow was the town clerk. He wrote down every boat that came in, and who was on it.', 'After the flood he opened a new book and wrote down everyone who was missing.', 'There were six hundred and twelve names. He knocked on every door on the hill to get the spellings right.', 'When the drowned began to come in on the tide, he went down to the beach with the book and a lamp.',
+    'Most could not tell him who they were, so he looked for a ring, a letter or a laundry mark.', 'When he had a name he went to tell the family, and he stayed for as long as they wanted him to.', 'By the end of the first winter he had crossed out two hundred and forty.', 'The council asked him to stop. It upset people, they said, and there was no money for ink.',
+    'He bought the ink himself.', 'His son was in the book, on the second page: Thomas Pellow, nineteen, deckhand.', 'He never said who he was looking for. The woman who sold him ink had seen the page, and kept it to herself.', 'By the sixth year there were eleven names left, and he was walking further out each night to find them.',
+    'He found ten.', 'He had his good coat mended, left a lamp lit in the office, and took the book with him.', 'His boots were found here, side by side above the tide line, with his spectacles in the left one.', 'Nobody has found the book. The woman who sold him ink has started another, and his name is the first in it.'];
   const E = []; for (let t = 0; t < 16; t++) E.push(hob[t], ansa[t], pellow[t]);
-  return [...E, 'Vael has the bell rope now, and has never once asked what it is for.', 'Isolde has been at the door this whole time, and nobody taught the drowned to knock.', 'They burned the ledger to keep it from the sea, and the fire followed it down and is still reading.', 'It never wanted the town; it was only looking for you, and it has left your side of the bed exactly as it was.'];
+  return [...E, "Hob's bell still rings at low tide. Vael has the rope now, and Mrs Lantry would like it back.", 'Isolde has been trying to get home since that night. She can see the light, but she cannot find the door.', 'The book went into the furnace with him. Every page has burned except the second.', 'You were on the sand that morning as well. You drowned with the others, and the sea has come to fetch you back.'];
 })();
-const FATHOMS = ['It goes down further than it did yesterday.', 'Somebody has left a coat here, folded.', 'There are stairs. There should not be stairs.', 'You can still hear the bell, but from above.', 'The mud has been swept.', 'Your name is on the door, spelled correctly.', 'Something down here is humming the tune you hum.', 'The lamp was lit for you. It has been lit for some time.'];
+const FATHOMS = ['There is a street down here, with the lamps still on their brackets.', 'Somebody has left a coat here, folded.', 'There are stairs, cut by hand, with a rope for a rail.', 'You can still hear the bell, from above.', 'The mud has been raked into straight lines.', 'There is a row of doors, each with a number and a boot scraper.', 'Eleven chairs are set out round a table.', 'Somebody has chalked the depth on the wall, and the date.'];
 
-if (typeof module !== 'undefined') module.exports = { STAT, KEPTF, TYPES, TYPE_NAME, FAMILY, NAMES, RIVALS, FALLS, LASTS, EPI, FATHOMS, SKILLS, RITES, AURAS, SUPPORTS, CLASSES, ASC, SLOTS, KIND, BASES, AFFIX, AFX, TIER_F, TIER_L, UNIQ, CUR, CORRUPT, MON, MMOD, BIOMES, MAPNAMES, BOSSES, MOVES, MAPMOD, ATLASP, BOONS, SHRINES };
+if (typeof module !== 'undefined') module.exports = { STAT, KEPTF, TYPES, TYPE_NAME, FAMILY, NAMES, RIVALS, FALLS, LASTS, EPI, FATHOMS, SKILLS, RITES, AURAS, SUPPORTS, CLASSES, ASC, SLOTS, KIND, BASES, AFFIX, AFX, TIER_F, TIER_L, UNIQ, CUR, CORRUPT, MON, MMOD, BIOMES, monHere, monAny, FORMS, formShare, LEADERS, LEADT, WHEEL, MAPNAMES, BOSSES, MOVES, MAPMOD, ATLASP, BOONS, SHRINES };

@@ -4,6 +4,7 @@
 // so a layered sound of sixty oscillators costs a phone the same as one sample.
 // Public: sfx(name, opts), wakeAudio(), music(state, opts), intensity(0-1), and the flags SND (effects, ambience) and MUS (score).
 let AC = null, SND = true, MUS = true;
+const BOSSV = { b_council: 'b_harbour', b_dredge: 'b_crab', b_wheel: 'b_worm', b_isolde: 'b_saint', b_furnace: 'b_brute' }; // newer bosses that borrow a voice
 const AU = (() => {
   const LOW = (navigator.deviceMemory || 8) <= 3 || (navigator.hardwareConcurrency || 8) <= 2 && /Android|iPhone/.test(navigator.userAgent), RATE = LOW ? 24000 : 32000, TAU = Math.PI * 2, cl = (v, a, b) => v < a ? a : v > b ? b : v, D4 = 293.665, N = s => D4 * Math.pow(2, s / 12);
   const rng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -13,6 +14,10 @@ const AU = (() => {
   const BELL = [[.5, .55, 1], [1, 1, .82], [1.19, .5, .6], [1.5, .3, .5], [2, .7, .46], [2.51, .26, .3], [2.67, .2, .27], [3.01, .2, .22], [4.17, .15, .14], [5.43, .09, .08]];
   const PLATE = [[1, 1, 1], [2.32, .75, .7], [3.1, .4, .55], [4.25, .5, .45], [6.63, .35, .3], [9.38, .2, .18]], GLASS = [[1, 1, 1], [2.76, .5, .55], [5.4, .28, .3], [8.93, .12, .18]];
   const GOLD = BELL.map(([q, a, d]) => [q === 1.19 ? 1.26 : q === 2.51 ? 2.52 : q === 2.67 ? 3 : q, a, d]);
+  // the bell-buoy: no third among its partials, so it stays warm and never sounds the minor third of BELL or the F sharp of GOLD
+  const BUOY = [[.5, .42, 1], [1, 1, .9], [1.5, .1, .5], [2, .42, .5], [3, .15, .28], [4.2, .09, .13], [5.4, .04, .07]];
+  // the brand motif, a buoy rocking twice: A4 D5, C5 F5 (semitones from D4)
+  const BUOYS = [7, 12, 10, 15];
   const WOOD = [[1, 1, 1], [2.57, .5, .6], [4.7, .22, .4]], STR = [[1, 1, 1], [2.002, .6, .7], [3.006, .42, .5], [4.013, .28, .38], [5.02, .16, .28], [6.04, .1, .2]];
   const OH = [[430, 1], [780, .6], [2500, .1]], AH = [[720, 1], [1120, .6], [2550, .22]], OO = [[310, 1], [680, .35], [2300, .04]];
   const noiseCache = {};
@@ -63,6 +68,12 @@ const AU = (() => {
     equip: { d: .6, n: 3, pk: .34, b: 'M', p: 3, f(k) { k.n(0, .09, .5, 900, 400, { q: .7, a: .01 }); k.thud(.05, 100, .6, .12); k.metal(.055, k.r(620, 760), .16, .3); k.metal(.12, k.r(980, 1150), .08, .2); k.creak(0, .16, 420, .3); } },
     craft: { d: 1.1, n: 2, pk: .4, b: 'M', p: 4, f(k) { k.metal(0, 587, .28, .5); k.thud(0, 98, .6, .14); k.metal(.13, 880, .16, .45); k.n(.05, .5, .22, 1500, 6500, { a: .12, q: 1.5 }); k.crack(.03, .5, 14, .16, 4200); [0, 7, 12, 15].forEach((s, i) => k.m(.16 + i * .05, N(s + 12), GLASS, .14, .5)); } },
     level: { d: 3, n: 1, pk: .62, b: 'L', p: 8, ch: 2, dk: [.35, 1.2, 1], f(k) { k.thud(0, 58, .8, .5); [0, 7, 12, 17, 19, 24].forEach((s, i) => { k.m(i * .085, N(s), STR, .22, 1.3, { to: k.pan((i - 2.5) * .22) }); k.m(i * .085, N(s + 12), GLASS, .1, .8, { to: k.pan((2.5 - i) * .22) }); }); k.voc(.1, N(-12), .5, .5, .5, 1.5, { form: AH, to: k.pan(-.3) }); k.voc(.1, N(-5), .5, .5, .5, 1.5, { form: AH, to: k.pan(.3) }); k.voc(.35, N(0), .4, .4, .4, 1.4, { form: OH }); k.n(.1, 1.4, .12, 2500, 8000, { a: .4, q: .7 }); } },
+    // the brand: title says the whole motif, the others borrow a note or two from it. dot_say is Dot the guide, reached by sfx('dot') with no damage type
+    title: { d: 2.45, n: 1, pk: .42, b: 'L', p: 7, ch: 2, vr: .0001, gap: 3, f(k) { k.n(0, .9, .3, 240, 620, { a: .5, q: .5, col: 1, to: k.pan(-.45) }); k.n(.7, .9, .26, 620, 260, { a: .6, q: .5, col: 1, to: k.pan(.45) }); [[.03, .8, .9, -.22], [.42, 1, 1.15, .14], [1.02, .72, .9, -.1], [1.36, 1, 1.02, .2]].forEach(([t, v, d, p], i) => { const f = N(BUOYS[i]), to = k.pan(p); k.m(t, f, BUOY, .4 * v, d, { a: .004, to }); k.o(t, f * 1.003, 0, d * .8, .14 * v, { a: .02, to }); k.n(t, .02, .1 * v, 2600, 0, { q: .8, to }); }); for (const [s, p] of [[-9, -.3], [-2, .3], [3, 0]]) k.o(1.3, N(s), 0, .6, .075, { ty: 'triangle', a: .4, to: k.pan(p) }); } },
+    tide_up: { d: 1.2, n: 1, pk: .44, b: 'M', p: 7, ch: 2, vr: .0001, gap: .3, f(k) { const l = k.pan(-.35), r = k.pan(.35); k.n(0, .5, .8, 170, 1500, { a: .34, q: .6, col: 1, to: l }); k.n(.05, .5, .8, 220, 1900, { a: .36, q: .6, col: 1, to: r }); k.n(.4, .58, .7, 2400, 170, { ft: 'lowpass', a: .08, q: .5, col: 1, st: .34 }); k.o(0, 62, 110, .4, .5, { a: .45 }); k.drip(.4, .4, 6, .1, 380); const b = k.flt('lowpass', 620, .6); k.m(.6, N(BUOYS[0]), BUOY, .5, .58, { a: .012, to: b }); k.o(.6, N(BUOYS[0] - 12), 0, .42, .2, { a: .03, to: b }); } },
+    tide_down: { d: 1.12, n: 1, pk: .4, b: 'M', p: 7, ch: 2, vr: .0001, gap: .3, f(k) { const l = k.pan(-.35), r = k.pan(.35); k.n(0, .42, .8, 240, 4200, { a: .05, h: .2, q: .5, col: 1, st: .42, to: l }); k.n(.04, .42, .8, 200, 5200, { a: .07, h: .2, q: .5, col: 1, st: .42, to: r }); k.o(0, 110, 58, .4, .4, { a: .04 }); k.g(.12, .4, 8, (t, u) => k.b(t, 260 + u * 520, .16 * (1 - u * .5), .05, u > .5 ? l : r)); k.m(.42, N(BUOYS[3]), BUOY, .5, .7, { a: .004 }); k.o(.42, N(BUOYS[3]) * 1.003, 0, .46, .15, { a: .02 }); } },
+    unlock: { d: 1.06, n: 1, pk: .36, b: 'M', p: 6, ch: 2, vr: .0001, gap: .3, f(k) { const b = k.flt('lowpass', 1500, .5); for (const [s, p] of [[-9, -.35], [-2, .35], [7, 0]]) k.o(0, N(s), 0, .58, .15, { ty: 'triangle', a: .16, h: .12, to: k.pan(p, b) }); k.m(.02, N(BUOYS[2]), BUOY, .34, .55, { a: .004, to: k.pan(-.15) }); k.m(.19, N(BUOYS[3]), BUOY, .42, .92, { a: .004, to: k.pan(.15) }); } },
+    dot_say: { d: .18, n: 5, pk: .1, b: 'S', p: 1, gap: .09, vr: .05, f(k) { k.m(.004, N(-5) * k.r(.97, 1.03), WOOD, .5, .15, { a: .004 }); k.b(.006, N(7) * .7, .16, .06); k.n(0, .07, .3, k.r(700, 950), 420, { a: .008, q: 1.1 }); } },
     // blows, by damage type
     hit: { d: .2, n: 5, pk: .4, b: 'S', p: 3, gap: .038, f(k) { k.thud(0, k.r(88, 112), .7, .1); k.n(0, .05, .7, k.r(1500, 2100), 420, { q: .7 }); k.n(0, .008, .6, 4500, 0, { q: .6 }); k.b(.015, k.r(300, 520), .2, .05); } },
     hit_phys: { d: .3, n: 5, pk: .42, b: 'S', p: 3, gap: .038, f(k) { k.thud(0, k.r(92, 118), .7, .1); k.n(0, .035, .8, k.r(3600, 4800), 1500, { q: .9, a: .001 }); k.m(.002, k.r(820, 1080), PLATE, .13, .14, { sp: .04 }); k.crack(.012, .06, 4, .35, 1500); } },
@@ -115,7 +126,7 @@ const AU = (() => {
     vault: { d: 2, n: 1, pk: .6, b: 'L', p: 7, ch: 2, dk: [.3, .5, .7], f(k) { k.creak(0, .6, 150, 1); k.metal(.02, 260, .16, .5); for (let i = 0; i < 7; i++) k.metal(.12 + i * .07, k.r(700, 1500), .06, .14, { to: k.pan(k.r(-.6, .6)) }); k.thud(.62, 52, 1, .45); k.metal(.62, 196, .26, .9); [0, 7, 12].forEach((s, i) => k.m(.72 + i * .1, N(s + 12), GLASS, .1, .7)); } },
     rival: { d: 2, n: 1, pk: .62, b: 'L', p: 7, ch: 2, dk: [.35, .5, .7], f(k) { for (const [t, f] of [[0, N(-12)], [.34, N(-5)], [.62, N(1 - 12)]]) { k.o(t, f, 0, .5, .35, { ty: 'sawtooth', a: .03, h: .12, to: k.flt('lowpass', 1300, 1) }); k.o(t, f * 1.005, 0, .5, .35, { ty: 'sawtooth', a: .03, h: .12, to: k.flt('lowpass', 1100, 1) }); k.thud(t, 58, .6, .22); } k.n(.6, .4, .3, 2500, 6500, { a: .08, q: 2 }); k.m(.62, 1560, PLATE, .08, .8); } },
     shrine: { d: 2.6, n: 1, pk: .5, b: 'L', p: 6, ch: 2, dk: [.25, .6, .8], f(k) { k.m(0, N(0), BELL, .28, 1.8); [0, 5, 7, 12].forEach((s, i) => { k.voc(.1 + i * .12, N(s - 12), .4, .35, .3, 1.1, { form: AH, to: k.pan((i - 1.5) * .4) }); k.m(.2 + i * .1, N(s + 12), GLASS, .12, .9, { to: k.pan((1.5 - i) * .4) }); }); } },
-    boon: { d: 2, n: 1, pk: .46, b: 'L', p: 6, ch: 2, f(k) { k.n(0, .8, .3, 400, 2400, { a: .3, q: .7, col: 1 }); [0, 5, 7, 14, 17].forEach((s, i) => k.m(.05 + i * .07, N(s), STR, .2, 1, { to: k.pan((i - 2) * .3) })); k.voc(.1, N(-12), .5, .3, .2, 1, { form: AH }); k.voc(.15, N(-5), .4, .3, .2, 1, { form: AH }); } },
+    boon: { d: 2, n: 1, pk: .46, b: 'L', p: 6, ch: 2, f(k) { k.n(0, .8, .3, 400, 2400, { a: .3, q: .7, col: 1 }); [0, 5, 7, 12, 15].forEach((s, i) => k.m(.05 + i * .07, N(s), STR, .2, 1, { to: k.pan((i - 2) * .3) })); k.voc(.1, N(-12), .5, .3, .2, 1, { form: AH }); k.voc(.15, N(-5), .4, .3, .2, 1, { form: AH }); } },
     enter: { d: 2.4, n: 1, pk: .56, b: 'L', p: 7, ch: 2, dk: [.3, .6, .8], f(k) { k.n(0, .75, .9, 180, 1900, { up: 1, q: .8, col: 1 }); k.n(.75, 1.2, .8, 1700, 200, { q: .5, col: 1, to: k.pan(-.4) }); k.n(.8, 1.2, .8, 1300, 180, { q: .5, col: 1, to: k.pan(.4) }); k.o(.75, 120, 32, 1, .9, { st: .35 }); k.m(.75, N(-12), BELL, .2, 1.4); k.drip(.8, 1, 16, .16, 520); k.voc(0, N(-12), .3, .7, .1, .9, { form: OO }); } },
     portal: { d: 3, n: 1, pk: .82, b: 'L', p: 9, ch: 2, dk: [.85, 1.3, 1.4], f(k) { k.o(0, 160, 24, 1.6, .9, { st: .9 }); k.n(0, .8, .8, 1600, 90, { ft: 'lowpass' }); k.voc(.05, N(-12), .6, .1, .3, 1.8, { form: OH, f1: N(-19), to: k.pan(-.3) }); k.voc(.05, N(-9), .5, .1, .3, 1.8, { form: OH, f1: N(-16), to: k.pan(.3) }); k.m(0, N(-24), BELL, .4, 2.4); k.g(.5, 1.6, 20, (t, u) => k.b(t, 260 + u * 500, .16 * (1 - u * .5), .08, k.pan(k.r(-.7, .7)))); } },
     // momentum and cascade
@@ -242,10 +253,11 @@ const AU = (() => {
       case 'mom': { momN = t - momT < 7 ? momN + 1 : 0; momT = t; if (o.n != null) momN = o.n; const q = PENT[Math.min(momN, 10)]; heat += .08; play('mom', { rate: rate(q), v: Math.min(1.25, .85 + momN * .05) }); if (momN > 2) play('drop1', { rate: rate(q + 7 > 19 ? q - 5 : q + 7), v: .7, w: .07 }); return; }
       case 'cascade': { const q = cl((o.n || 4) - 4, 0, 8); heat += .25; return play('cascade', { v: .75 + q * .05, rate: rate(PENT[q] / 2) }); }
       case 'drop1': case 'dropc': { drN = t - drT < 1.2 ? drN + 1 : 0; drT = t; return play(n, { ...o, rate: rate(PENT[drN % 6]) }); }
-      case 'boss': heat = 1; return play(o.id && FX['boss_' + o.id] && bank['boss_' + o.id] ? 'boss_' + o.id : 'boss', o);
+      case 'boss': { heat = 1; const id = BOSSV[o.id] || o.id; return play(id && FX['boss_' + id] && bank['boss_' + id] ? 'boss_' + id : 'boss', o); }
       case 'ouch': heat += .08; return play(o.big ? 'ouch_big' : o.ward ? 'ward' : 'ouch', o);
       case 'slam': heat += .2; return play('slam', o);
       case 'turn': momN = -1; momT = t; chN = 0; return play('turn', o);
+      case 'dot': return play(o.ty ? 'dot' : 'dot_say', o); // damage over time always names its type; the guide does not
       case 'drop3': return play(n, { ...o, v: 1.5 });
       default: play(n, o);
     }
@@ -309,6 +321,12 @@ const AU = (() => {
     if (win) { for (const [b, c, l] of [[0, CH.VI, .62], [.62, CH.VII, .62], [1.24, [0, 7, 12], 2.4]]) { const last = b > 1; for (const s of c) { note('hor', s - 12, t + b, l * .9, .15, { a: .02, r: last ? 1.4 : .1, p: s / 20 }); note('cho', s, t + b, l * .95, .18, { a: .08, r: last ? 1.8 : .15, p: -s / 20 }); } note('cel', c[0] - 24, t + b, l, .4, { a: .03, r: last ? 1.5 : .12 }); note('tai', 0, t + b, 2, .7); note('tai', 2, t + b + .41, 2, last ? 0 : .4); } [[0, 0], [.31, 3], [.62, 5], [.93, 7], [1.24, 12]].forEach(([b, s]) => { note('dul', s, t + b, 3, .34); note('dul', s + 12, t + b + .01, 3, .2, { p: .4 }); }); note('bel', 0, t + 1.24, 9, .4); note('anv', 0, t + 1.24, 2, .16); return 4.6; }
     [[0, 0], [.7, -2], [1.4, -4], [2.2, -5], [3.2, -12]].forEach(([b, s], i) => { const l = i === 4 ? 2.2 : .75 + i * .08; note('cel', s, t + b, l, .3, { a: .12, r: i === 4 ? 2 : .4, p: -.2 }); note('cel', s - 12, t + b, l, .34, { a: .12, r: i === 4 ? 2 : .4, p: .2 }); note('cho', s, t + b, l, .16, { a: .3, r: i === 4 ? 2 : .5 }); }); note('bel', -12, t, 9, .34); note('bel', -11, t + 1.4, 9, .22); note('bel', -12, t + 3.2, 9, .4); note('tai', -5, t, 2, .7); note('tai', -5, t + 3.2, 2, .6); return 6.4;
   }
+  // the motif opens the game: once, when the title screen first makes sound. The score waits for it, then comes in on the same key
+  let greet = 0;
+  function greeting(t) {
+    if (!greet) greet = t; if (greet < 0) return; if (!SND || t - greet > 2.5 || !st || st.name !== 'town') { greet = -1; return; } if (!(bank.title && bank.title[0])) { want(['title'], 1); return; }
+    greet = -1; play('title'); if (MUS && st.n < 12) { st.n = 0; st.nt = t + 2.1; }
+  }
   const MIN = ['cel', 'dul', 'flu', 'tai'];
   function music(name, o) {
     if (!['town', 'map', 'boss', 'win', 'lose', 'off'].includes(name)) return; o = o || {};
@@ -316,8 +334,8 @@ const AU = (() => {
     pendingState = null; if (o.bio == null && st && st.o.bio != null && name !== 'town') o = { ...o, bio: st.o.bio }; const cut = name === 'win' || name === 'lose' || name === 'boss'; if (st) { const s = st; s.g.gain.cancelScheduledValues(t); s.g.gain.setTargetAtTime(0, t, cut ? .16 : .6); const T = cut ? 1.2 : 3.6; for (const v of mv) try { v.q.stop(Math.min(v.e, t + T)); } catch (e) { } mv = []; if (!AU.force) setTimeout(() => { try { s.g.disconnect(); } catch (e) { } }, T * 1000 + 200); }
     const g = AC.createGain(); g.gain.value = 1; g.connect(G.mus); const cfg = name === 'boss' ? { ...SETS.boss, bpm: 94 + ((o.boss | 0) * 5) % 13 } : name === 'town' ? SETS.town : SETS['b' + (o.bio | 0)] || SETS.b0;
     st = { name, o: { ...o, v: o.boss | 0 }, g, cfg, n: 0, dt: 20 / cfg.bpm, nt: t + (cut ? .12 : st ? .9 : .3) }; stingEnd = 0; if (name === 'boss' || name === 'map' || name === 'town') { IT = -1; if (name !== 'boss') IN2 = .16; heat = 0; }
-    if (name === 'town') { want(MIN.concat('cho', 'bel')); setAmb('town'); } else if (name === 'map' || name === 'boss') { want(['cel', 'spi', 'tai', 'frm', 'dul', ...cfg.lead, 'cho', 'tik', 'shk', 'hor', 'bel', 'anv']); setAmb(o.bio | 0); const b = typeof BOSSES !== 'undefined' && BOSSES[o.boss]; if (b) want(['boss_' + b.art]); want(['boss', 'bossdie']); }
-    else if (name === 'win' || name === 'lose') stingEnd = t + sting(name === 'win', t + .12); else setAmb(null);
+    if (name === 'town') { want(MIN.concat('cho', 'bel')); setAmb('town'); } else if (name === 'map' || name === 'boss') { want(['cel', 'spi', 'tai', 'frm', 'dul', ...cfg.lead, 'cho', 'tik', 'shk', 'hor', 'bel', 'anv']); setAmb(o.bio | 0); const b = typeof BOSSES !== 'undefined' && BOSSES[o.boss]; if (b) want(['boss_' + (BOSSV[b.art] || b.art)]); want(['boss', 'bossdie']); }
+    else if (name === 'win' || name === 'lose') stingEnd = t + sting(name === 'win', t + .12); else setAmb(null); if (name === 'town') greeting(t);
   }
   const intensity = v => { IT = cl(+v || 0, 0, 1); };
 
@@ -343,10 +361,10 @@ const AU = (() => {
     if (!live()) return; const t = AC.currentTime, dt = Math.min(1, Math.max(0, t - lt)); lt = t; if (G.snd !== SND) { G.snd = SND; for (const g of [G.fx, G.fxv]) g.gain.setTargetAtTime(SND ? 1 : 0, t, .05); } if (G.mu !== MUS) { G.mu = MUS; G.mus.gain.setTargetAtTime(MUS ? 1 : 0, t, .15); }
     if (pendingState && t > stingEnd) music(...pendingState); heat = cl(heat * Math.exp(-dt * .28), 0, 1);
     if (st) { const B = st.name === 'boss', aim = cl((IT < 0 ? (B ? .7 : .3) : B ? .55 + IT * .45 : IT) + heat * .3, 0, 1); IN2 += (aim - IN2) * (1 - Math.exp(-dt / (aim > IN2 ? .9 : 3.5))); if (st.name === 'town' || st.name === 'map' || B) { if (st.nt < t - .2) { const m = Math.ceil((t - st.nt) / st.dt); st.n += m; st.nt += m * st.dt; } while (st.nt < t + (AU.look || .42)) { if (MUS) step(Math.max(t, st.nt)); st.n++; st.nt += st.dt; } } }
-    ambTick(t);
+    if (greet > 0) greeting(t); ambTick(t);
   }
   // most used first, so the first taps already have a voice
-  const FIRST = ['ui', 'card', 'draw', 'play', 'tab', 'open', 'close', 'hit_phys', 'die', 'cel', 'dul', 'tai', 'flu', 'cast_phys', 'hit_fire', 'hit_cold', 'hit_light', 'hit_void', 'hit', 'crit', 'boom', 'mom', 'ouch', 'drop0', 'drop1', 'drop2', 'drop3', 'dropc', 'dropg', 'cast_fire', 'cast_cold', 'cast_light', 'cast_void', 'cast_rite', 'dot', 'chain', 'turn', 'spawn', 'step', 'cho', 'bel', 'lap', 'surf', 'enter', 'wave', 'slam', 'stagger', 'freeze', 'block', 'dodge', 'charge', 'craft', 'equip', 'die_big', 'summon', 'cascade', 'ouch_big', 'boss', 'bossdie', 'level', 'deny', 'flask', 'tonic', 'got', 'portal', 'boon', 'shrine'];
+  const FIRST = ['title', 'ui', 'card', 'draw', 'play', 'tab', 'open', 'close', 'dot_say', 'tide_up', 'tide_down', 'unlock', 'hit_phys', 'die', 'cel', 'dul', 'tai', 'flu', 'cast_phys', 'hit_fire', 'hit_cold', 'hit_light', 'hit_void', 'hit', 'crit', 'boom', 'mom', 'ouch', 'drop0', 'drop1', 'drop2', 'drop3', 'dropc', 'dropg', 'cast_fire', 'cast_cold', 'cast_light', 'cast_void', 'cast_rite', 'dot', 'chain', 'turn', 'spawn', 'step', 'cho', 'bel', 'lap', 'surf', 'enter', 'wave', 'slam', 'stagger', 'freeze', 'block', 'dodge', 'charge', 'craft', 'equip', 'die_big', 'summon', 'cascade', 'ouch_big', 'boss', 'bossdie', 'level', 'deny', 'flask', 'tonic', 'got', 'portal', 'boon', 'shrine'];
   let started = false, idle = 0; const begin = () => { if (started) return; started = true; want(FIRST); want(Object.keys(FX).filter(n => n[1] !== '_' && !n.startsWith('boss_'))); };
   function wake() {
     if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); } if (!G) { G = graph(AC); begin(); clearInterval(wake.t); if (!AU.force) wake.t = setInterval(() => { try { const on = SND || MUS; if (!on && AC.state === 'running' && ++idle > 15) AC.suspend(); else if (on && idle > 15 && !document.hidden) { idle = 0; AC.resume(); } tick(); } catch (e) { AU.err = String(e); } }, 100); if (pendingState) { const p = pendingState; pendingState = null; music(...p); } }
@@ -354,7 +372,7 @@ const AU = (() => {
   }
   if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { try { if (!AC || AU.force) return; if (document.hidden) AC.suspend(); else if (SND || MUS) AC.resume(); } catch (e) { } });
   if (OAC) { const go = () => setTimeout(() => { try { begin(); } catch (e) { } }, 900); if (document.readyState === 'complete') go(); else { addEventListener('load', go, { once: true }); setTimeout(go, 5000); } } // bake before the first tap so sound is ready when it is allowed
-  const AU = { FX, IN, bank, want, bake, play, fire, live, tick, wake, music, intensity, plays: 0, err: '', force: false, look: 0, info: () => ({ left: queue.length + (baking ? 1 : 0), ms: Math.round(bakeMs), mb: +(bytes / 1048576).toFixed(1), voices: voices.length, mus: mv.length, state: st && st.name, I: +IN2.toFixed(2), heat: +heat.toFixed(2), plays: AU.plays, err: AU.err }), reset() { G = null; st = null; voices = []; mv = []; ambB = null; lt = 0; stingEnd = 0; pendingState = null; heat = 0; IN2 = .2; for (const k in last) delete last[k]; densT = castT = momT = chT = drT = -9; dens = 0; } };
+  const AU = { FX, IN, bank, want, bake, play, fire, live, tick, wake, music, intensity, plays: 0, err: '', force: false, look: 0, info: () => ({ left: queue.length + (baking ? 1 : 0), ms: Math.round(bakeMs), mb: +(bytes / 1048576).toFixed(1), voices: voices.length, mus: mv.length, state: st && st.name, I: +IN2.toFixed(2), heat: +heat.toFixed(2), plays: AU.plays, err: AU.err }), reset() { G = null; st = null; voices = []; mv = []; ambB = null; lt = 0; stingEnd = 0; pendingState = null; heat = 0; IN2 = .2; for (const k in last) delete last[k]; densT = castT = momT = chT = drT = -9; dens = 0; greet = 0; } };
   return AU;
 })();
 function sfx(n, o) { if (!SND) return; try { if (AU.live()) AU.fire(n, o); } catch (e) { AU.err = String(e); } }

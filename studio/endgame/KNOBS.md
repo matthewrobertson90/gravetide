@@ -7,6 +7,13 @@ Line numbers as of 22:13 on 23 December, before the balance merge of 24 December
 |---|---|---|
 | CURVE.life, CURVE.dmg | items_data.js:105 | A Husk's life and blow at the tiers listed (1, 3, 5, 8, 12, 14, 15, 16; any tier can be added); even growth between; past = growth per tier after 16. The main difficulty dial. More life widens the gap between good and random play and lengthens maps; more damage hurts both. |
 | INTENT | items_data.js:108 | What each ordinary monster does: brute wind-up x, archer shot x, deacon damage per held card (hand), keeper heal % (mend), skitter swarm % and max, crab shell %. The q text repeats some numbers: change both. |
+| INTENT, newcomers | items_data.js, second half of INTENT | Potman wind-up x .95 and turns caged 2; Eel Knot split .5, damage .62, times 2; Stoker heat 3, x 1.1/1.6/2.2, boom 90% of his life; Lamplighter 40%; Pallbearer 40%; Net 2 cards, x 1.3; Nurse grip 50%, 6 steps; Harpooner x 1 then .32; Cart x 2.5, crush 3 Husks; Ray 70%; Buoy 50% |
+| MON.t, monHere, monAny | data.js | First tier of each newcomer, and who can turn up at a tier at home or anywhere |
+| FORMS, formShare | data.js | The 16 formations (who, row, column, first tier, home) and the share of ordinary waves that use one (.5) |
+| hpx, loose | engine.js nextWave | How far a wave's life is scaled to match the first nine (.8 to 1 loose, .7 to 1.25 in formation); share of monsters from elsewhere (.2, .3 above tier 8) |
+| LEADERS, LEADT | data.js | The two named rare leaders and their first tier (9) |
+| WHEEL, levy to grind | data.js | The Mill Wheel's 45 resistance and sides; the newer bosses' moves are in MOVES |
+| care | items.js X.care | What the autopilot and the suggested square kill first |
 | BRACE | items_data.js, above INTENT | Percent off every blow until the next turn, by breath kept when the turn ends: 40, 65, 80. The main reward for thinking; the End turn button, keyword and How to play read these numbers. The threat number over the life orb includes it |
 | wound-up blows | engine.js takeHit, `sure` | Archer shots, Brute crushes and charged boss blows cannot be evaded or blocked |
 | MON | data.js:298 | Life, damage, speed, spawn weight of each kind, as multiples of the curve |
@@ -93,6 +100,41 @@ Line numbers as of 22:13 on 23 December, before the balance merge of 24 December
 | SUPL | tree_data.js:204 | Levels that open support sockets |
 | MOOR | tree_data.js:35 | Moorings |
 | PAGES | tree_data.js:211 | Bonus points from maps |
+
+## The first twelve maps
+Measured with `node studio/front/gk/curve.js` (notes at the top of the file), 24 December 2026, 200 runs a class, the first try at each map. Careless: random cards, never keeps breath. Sensible: best card, keeps 2 breath when a big blow is coming. All dials are in guide.js and act only on a salvor still going through the opening (`h.gd.s` below 10, tips on). Everybody else, and all monsters on charts of tier 4 and up, are as they were.
+
+| Dial | Where | What it does |
+|---|---|---|
+| EASE | guide.js, GD | Monster [life, blows] on maps 3 to 6, on charts below tier 4. Now 3: .95 .95, 4: 1.3 2.3, 5: 1.25 2.3, 6: 1.5 2.4 |
+| e in CL | guide.js, GD | A trade's own share of that. Wrecklight 1.2 1.15, Tallyman 1.15 1.1, Smuggler .62 .7, Wakekeeper 1.1 1.1, Steeplejack 1 1 |
+| BAND | guide.js, GD | Shallowest and deepest chart tier after so many maps won. On a win, charts already in the case rise to the first number; new finds are held to the second. 4.1 means tier 4 with a 1 in 10 chance of 5. The strongest dial for maps 7 to 12, because tier decides nearly everything (careless wins 99% at tier 3, 84% at 4, 55% at 5 on maps 7 to 12) |
+| shy in CL | guide.js, GD | The Smuggler's charts may stay one tier shallower from map 7 |
+
+Before: charts hung about at tiers 1 to 3 to the end, so every map after the eighth got easier.
+
+| Map | Tier | Careless won % | Sensible won % | Careless under 40% life, % of maps | Sensible under 40% life, % of maps | Damage gained since last map, careless / sensible, after |
+|---|---|---|---|---|---|---|
+| | before, after | before, after | before, after | before, after | before, after | |
+| 1 | 1.0, 1.0 | 100, 100 | 100, 100 | 3, 3 | 0, 0 | |
+| 2 | 1.4, 1.4 | 100, 100 | 100, 100 | 0, 0 | 0, 0 | 45 / 45 |
+| 3 | 1.4, 2.0 | 100, 99 | 100, 100 | 18, 54 | 1, 4 | 10 / 34 |
+| 4 | 1.8, 2.3 | 97, 82 | 98, 98 | 22, 68 | 6, 22 | 87 / 86 |
+| 5 | 2.1, 3.0 | 95, 79 | 100, 99 | 24, 89 | 4, 18 | 22 / 49 |
+| 6 | 2.5, 3.0 | 92, 80 | 98, 97 | 30, 85 | 7, 19 | 23 / 27 |
+| 7 (first ember) | 2.8, 4.0 | 90, 79 | 97, 96 | 29, 71 | 9, 16 | 24 / 29 |
+| 8 | 3.0, 4.1 | 86, 69 | 94, 91 | 35, 75 | 16, 25 | 18 / 22 |
+| 9 | 3.0, 4.3 | 89, 69 | 95, 93 | 29, 71 | 13, 24 | 21 / 27 |
+| 10 | 3.1, 4.4 | 90, 75 | 95, 95 | 27, 63 | 13, 18 | 20 / 31 |
+| 11 | 3.3, 4.9 | 91, 71 | 95, 96 | 27, 82 | 12, 19 | 23 / 32 |
+| 12 | 3.4, 5.1 | 92, 69 | 97, 93 | 25, 63 | 9, 26 | 17 / 17 |
+
+Tier is the sensible player's. Maps 3 to 12 by trade, after, careless / sensible: Wrecklight 81/98, Steeplejack 75/93, Tallyman 76/96, Smuggler 74/94, Wakekeeper 80/98.
+
+Embers open after map 6 is won, so map 7 is the first one with dangers on the chart. Map 6 brings the first rips, holds and rivals.
+Good player (tests/careful.js), after, only 25 runs a class: 98% of maps 4 to 6 and 97% of maps 7 to 12. Not run at 200.
+
+Not on target: sensible still wins 97 to 99% of maps 4 to 6 (93 to 97 was wanted) and drops under 40% life in about one map in five, not one in three; more damage there pushes careless below 75%. On single maps a trade can still sit further than 8 points from the rest (careless Smuggler on map 7: 62% against 79%); averaged over maps 4 to 6, 7 to 12 or 3 to 12 none does. Blows on map 6 are heavier than on a plain tier 4 chart, so on map 7 each blow is lighter and the danger comes from life, numbers and the chart.
 
 ## How to measure
 Set PARS=/tmp/x.json to reuse the par heroes while only monsters change. Delete that file after any change to items, skills or the tree.

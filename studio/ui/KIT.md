@@ -1,12 +1,12 @@
-# Interface kit (v1). CSS: ui/work/kit.css, inlined first in index.html. Everything here is live and safe to build on.
-Rule of three: **place** (a room), **surface** (one quiet material), **object** (what you touch). No carved frames. If something is only information it sits on the surface with space and a hairline.
-
+# Interface kit (v2, 3.0). CSS: ui/work/kit.css, inlined first in index.html.
+Read `../creative/BRAND.md` first: plain blue-black panels, one flat red button a screen, one thin line. Textured things are objects (rooms, items, cards, monsters, letters), never chrome.
+Type is ours: `../ui/type/display.py` draws Gravetide Display (capitals, one weight, 400, 18px and up, never sentences); `text.py` cuts Gravetide Text from Commissioner (OFL). `logo.py` makes logo.svg, mark.svg and the icons. Rebuild with `python3 display.py && python3 logo.py`; look with `proof.py`.
 ## Tokens (custom properties on :root)
-- Type `--t1` 13 labels, `--t2` 15 secondary, `--t3` 17 body and buttons, `--t4` 21 titles, `--t5` 28 screen heading, `--t6` 40 one moment a screen. `--disp` (Grenze Gotisch) only at 21 and above; everything else `--sans`. Numbers: class `k-num`.
+- Type `--t1` 13 labels, `--t2` 15 secondary, `--t3` 17 body and buttons, `--t4` 21 titles, `--t5` 28 screen heading, `--t6` 40 one moment a screen. `--disp` (Gravetide Display) only at 18 and above; everything else `--sans`. Numbers: class `k-num`.
 - Space `--s1` 4, `--s2` 8, `--s3` 16, `--s4` 24, `--s5` 32, `--s6` 48. Screen margin `--side`. Safe areas `--sat`, `--sab`. Touch targets 44 or more.
 - Ink `--ink` main, `--ink2` secondary, `--ink3` faint (never under 15px). On paper the class swaps these for you.
 - Meaning `--good` better, `--bad` worse, `--hot` act now, `--mint` breath and focus, `--lamp` warm highlight or text button, `--gold` salt. Damage `--fire --cold --light --phys --void`. Rarity: class `r0`..`r4` sets `--r` and the glow; `--thread` is the red thread of a Kept thing.
-- Materials (tile): `--wood --cloth --felt --stone --paper`.
+- Panels: `--p0` page, `--p1` panel, `--p2` raised, `--p3` higher; `--line1` the tideline. `--wood --cloth --felt --stone` still exist and are plain panel colours; `--paper` is only for real paper (charts, letters).
 - Light: one lantern, upper left. Shadows fall down and right: `--lift1` resting, `--lift2` held, `--lift3` in the air. Hairlines `--hair`, `--hair2`.
 - Motion: `--out` arrive, `--in` leave, `--spring` land. `--d1` 90ms press, `--d2` 180 small, `--d3` 320 sheet, `--d4` 620 number or reveal.
 
@@ -15,7 +15,7 @@ Rule of three: **place** (a room), **surface** (one quiet material), **object** 
 |---|---|
 | `k-place` with `style="--place:url(assets/place/market.webp);--fall:var(--wood) center/480px"` | full-bleed room behind a tab, absolute; `--fall` shows until the art exists |
 | `k-surf wood/cloth/felt/stone/paper` | the material lying in it. `paper` flips ink to dark |
-| `k-tray` | recessed tray, timber lip, objects inside. Padding 14. `--fm` floor material |
+| `k-tray` | a darker recess with a hairline. Padding 14 |
 | `k-well` (or `it`) + `r0`..`r4`, `o` round, `e` empty | one pocket. Put an `img.pic` inside; contact shadow and light from beneath come free |
 | `k-obj` | contact shadow for a loose thing lying on a surface |
 | `go` / `k-prime` | THE primary, one a screen, 56 high |

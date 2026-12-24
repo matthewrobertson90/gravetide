@@ -1,0 +1,3 @@
+#!/bin/bash
+# finals, one pose at a time: all.sh lamplighter potter ...
+cd "$(dirname "$0")"; for n in "$@"; do for p in i a; do ./q.sh $n.py $p final; done; done

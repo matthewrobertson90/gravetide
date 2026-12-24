@@ -32,3 +32,5 @@ The engraved sigils on the support gems are adapted from icons by the artists of
 | Deep Magic | wave-crest | Lorc |
 
 Sign-in uses the Firebase JavaScript SDK (lib/firebase.js), copyright Google LLC, under the Apache License 2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+The text face, Gravetide Text, is cut from [Commissioner](https://github.com/kosbarts/Commissioner) by Kostas Bartsokas, under the SIL Open Font License 1.1 (assets/ui/FONTS-OFL.txt). The display face, Gravetide Display, the wordmark and the mark were drawn for this game.

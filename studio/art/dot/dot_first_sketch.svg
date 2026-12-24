@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><defs><radialGradient id="w" cx=".2" cy=".42" r=".85"><stop stop-color="#f7d592"/><stop offset=".34" stop-color="#d98f45"/><stop offset=".78" stop-color="#3a3330"/><stop offset="1" stop-color="#14262b"/></radialGradient><clipPath id="c"><rect width="400" height="400"/></clipPath></defs>
+<g clip-path="url(#c)"><rect width="400" height="400" fill="url(#w)"/>
+<!-- window bars behind -->
+<path d="M52 0V400M0 118H400" stroke="#0a1417" stroke-width="9" opacity=".34"/>
+<!-- coat -->
+<path d="M62 400C66 344 104 314 158 296L262 284C322 296 366 332 382 400Z" fill="#b9402b"/>
+<path d="M62 400C66 344 104 314 158 296L176 320C134 340 112 366 108 400Z" fill="#e9553b"/>
+<path d="M214 330L226 400" stroke="#7c2417" stroke-width="7"/><circle cx="205" cy="352" r="7" fill="#f3c677"/><circle cx="214" cy="386" r="7" fill="#f3c677"/>
+<!-- neck and scarf -->
+<path d="M150 236L252 226L266 300L160 312Z" fill="#7a4a38"/>
+<path d="M136 288C150 262 240 250 276 264C292 280 290 306 272 314C228 330 176 334 146 322C130 314 130 300 136 288Z" fill="#3f8f8a"/><path d="M140 296C176 306 236 300 284 282" stroke="#2c6a68" stroke-width="7" fill="none"/><path d="M136 288C142 276 158 270 176 267C160 284 156 304 162 326C140 322 126 308 136 288Z" fill="#78cfc4"/>
+<!-- face, three-quarter to the left, lit from the window -->
+<path d="M126 140C120 162 122 172 116 186C110 197 98 206 100 213C102 219 114 218 117 222C120 227 114 232 116 238C118 243 122 243 122 248C121 262 126 276 146 280C186 286 240 268 256 232C268 200 262 160 252 136Z" fill="#a5654a"/>
+<path d="M126 140C120 162 122 172 116 186C110 197 98 206 100 213C102 219 114 218 117 222C120 227 114 232 116 238C118 243 122 243 122 248C121 262 126 276 146 280C160 280 158 262 160 250C164 236 180 228 178 208C176 190 160 184 158 164L160 138Z" fill="#e8b088"/>
+<!-- cheek line, mouth, eye -->
+<path d="M120 239C130 241 140 239 148 232" stroke="#6b3527" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M152 216C160 226 161 236 157 246" stroke="#8a4a36" stroke-width="4" fill="none" stroke-linecap="round"/>
+<path d="M130 179C137 173 147 173 154 179" stroke="#2a1a16" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M158 172l12-7M159 181l13 0" stroke="#8a4a36" stroke-width="3.500" stroke-linecap="round"/><path d="M124 160C134 152 146 152 156 158" stroke="#d9d4c8" stroke-width="7" fill="none" stroke-linecap="round"/>
+<!-- hair -->
+<path d="M214 150C232 168 226 196 238 214C246 228 262 238 262 258C280 246 288 214 280 184L268 142Z" fill="#cfd3cd"/><path d="M226 156C242 178 238 198 250 218M244 152C258 176 256 200 266 226" stroke="#8d9a98" stroke-width="5" fill="none"/>
+<!-- sou'wester: crown, band, long back brim -->
+<path d="M132 122C128 74 162 44 206 46C250 48 278 82 276 126Z" fill="#c78a35"/><path d="M132 122C128 82 150 54 186 47C164 72 160 98 164 124Z" fill="#f3c677"/><path d="M206 46C214 74 216 100 214 124" stroke="#99642a" stroke-width="5" fill="none"/>
+<path d="M88 150C104 122 134 114 206 114C284 114 326 142 350 196C356 210 344 216 332 208C296 178 262 160 206 154C160 150 122 152 100 160C88 164 82 160 88 150Z" fill="#b87b2e"/><path d="M88 150C104 122 134 114 206 114C190 124 172 138 166 152C140 150 116 154 100 160C88 164 82 160 88 150Z" fill="#f3c677"/>
+</g></svg>

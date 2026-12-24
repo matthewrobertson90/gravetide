@@ -2,7 +2,7 @@
 // GRAVETIDE - what a salvor has done: time played, records, a line of level and damage, and a journal of firsts.
 // Small on purpose. Nothing here saves by itself; it rides on the saves the game already makes.
 const CHRON = (() => {
-  const CAP = 120, POINTS = 60, now = () => Date.now(), N = (v, d = 0) => Number.isFinite(v) ? v : d, top = h => Math.max(0, ...Object.keys(h.done || {}).filter(k => ATL[k]).map(k => Math.min(16, ATL[k].tier)));
+  const CAP = 120, POINTS = 60, now = () => Date.now(), N = (v, d = 0) => Number.isFinite(v) ? v : d, top = h => Math.max(0, ...Object.keys(h.done || {}).filter(k => ATL[k]).map(k => Math.min(16, ATL[k].tier)), h.st?.maps ? Math.min(16, h.maxTier || 0) : 0);
   // everything worth writing down once, as short names, worked out from the salvor alone
   const facts = h => {
     const F = new Set(), L = h.ledger || {}, t = top(h); if (h.st.maps > 0) F.add('map'); for (let i = 2; i <= t; i++) F.add('tier:' + i); for (let i = 10; i <= h.lvl; i += 10) F.add('lvl:' + i);
@@ -48,11 +48,11 @@ const CHRON = (() => {
   const date = t => { const a = new Date(t), y = a.getFullYear() !== new Date().getFullYear(); return a.getDate() + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][a.getMonth()] + (y ? ' ' + a.getFullYear() : ''); };
   const the = s => s.replace(/^The /, 'the '), num0 = n => n >= 1e6 ? n / 1e6 + ' million' : n >= 1e3 ? n / 1e3 + ' thousand' : n;
   const say = (kind, a, h) => { switch (kind) { // plain text; the page escapes it
-    case 'born': return 'Signed on'; case 'map': return 'First map cleared'; case 'tier': return `Cleared tier ${a}`; case 'lvl': return `Level ${a}`; case 'uniq': return +a === 1 ? 'First unique' : `${a} different uniques found`;
-    case 'kept': return KEPT[a] ? `Kept thing found: ${KEPT[a].n}` : ''; case 'rival': return SALVOR[a] ? `Beat ${the(SALVOR[a].n)}, a rival` : ''; case 'boss': { const s = a[0] === 's', b = s ? SPRING[a.slice(1)] : BOSSES[a]; return b ? `Beat ${the(b.n)}` : ''; }
-    case 'gate': return a === 'tide' ? 'The Gravetide has turned' : ATL[a] ? `Opened the ${ATL[a].n}` : ''; case 'deep': return `Reached Fathom ${a}`; case 'asc': { const x = h && ASC[h.cls]?.[a]; return x ? `Took up the trade of ${x.n}` : ''; }
-    case 'fell': return 'First rope lost'; case 'pages': return 'Every loose page of the street plan'; case 'hit': return `First hit over ${num0(+a)}`; case 'set': return typeof LETTER !== 'undefined' && LETTER[a] ? `Handed in every letter from ${the(LETTER[a].n)}` : ''; } return ''; };
+    case 'born': return 'Character created'; case 'map': return 'First map cleared'; case 'tier': return `Cleared tier ${a}`; case 'lvl': return `Level ${a}`; case 'uniq': return +a === 1 ? 'First unique' : `${a} different uniques found`;
+    case 'kept': return KEPT[a] ? `Kept item found: ${KEPT[a].n}` : ''; case 'rival': return SALVOR[a] ? `Beat ${the(SALVOR[a].n)}, a rival` : ''; case 'boss': { const s = a[0] === 's', b = s ? SPRING[a.slice(1)] : BOSSES[a]; return b ? `Beat ${the(b.n)}` : ''; }
+    case 'gate': return a === 'tide' ? 'Beat the Gravetide and opened the Fathoms' : ATL[a] ? `Cleared the ${ATL[a].n}` : ''; case 'deep': return `Reached Fathom ${a}`; case 'asc': { const x = h && ASC[h.cls]?.[a]; return x ? `Chose the ${x.n}` : ''; }
+    case 'fell': return 'First fall'; case 'pages': return 'Found every page of the street plan'; case 'hit': return `First hit over ${num0(+a)}`; case 'set': return typeof LETTER !== 'undefined' && LETTER[a] ? `Traded in every letter from ${the(LETTER[a].n)}` : ''; } return ''; };
   // what they were doing when last seen
-  const doing = h => { const r = Array.isArray(h.log) ? h.log[0] : null; return r?.n ? `${r.won ? 'Cleared' : 'Lost on'} ${r.n}` : h.st?.maps > 0 ? `${h.st.maps} maps cleared` : 'Has not been out yet'; };
+  const doing = h => { const r = Array.isArray(h.log) ? h.log[0] : null; return r?.n ? `${r.won ? 'Cleared' : 'Lost on'} ${r.n}` : h.st?.maps > 0 ? `${h.st.maps} maps cleared` : 'Not played yet'; };
   return { open, note, look, mark, facts, top, time, short, day, date, say, doing, last: h => N(h.last) || (h.jr0 ? N(h.at) : 0) };
 })();

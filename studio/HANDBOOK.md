@@ -13,6 +13,7 @@ A single-player card game with the build depth of Path of Exile and its endgame 
 - Quality must be felt: not "spamming their way through the game".
 - Clear chase items (like Mageblood) and target farming (like divination cards).
 - A new player is pulled in by the first session. Friends who get the link have their own characters.
+- Deep, but "more intuitive": complexity arrives one thing at a time. Not "cringe". "A genuinely consistent and high production AAA game quality vibe across every screen, object, asset, voice, text, brand ... nothing in here is piecemeal."
 Never add timers, gacha, streak pressure or other dark patterns.
 
 ## Start a session
@@ -24,6 +25,7 @@ bash studio/setup.sh      # links /home/claude/gravetide and /home/claude/studio
 | Part | File | Edit here |
 |---|---|---|
 | Content and base numbers | `data.js` | itself |
+| Monsters, formations, bosses (rules and numbers explained in `studio/creative/ROSTER.md`) | `data.js` MON, FORMS, BOSSES; `items_data.js` INTENT; `items.js` | itself |
 | Items: modifiers, inks, marks, difficulty curve, monster intents | `items_data.js`, `items.js` | itself |
 | Passive tree | `tree_data.js` (data), `tree.js` (screen) | itself |
 | Endgame: charts, lures, letters, Kept, rivals, Soundings | `endgame_data.js`, `endgame.js` | itself |
@@ -35,29 +37,34 @@ bash studio/setup.sh      # links /home/claude/gravetide and /home/claude/studio
 | **Battlefield (WebGL2) and animation** | `battle.js` | **`studio/fx/src/`**, then `studio/fx/build.sh go` |
 | First session, lessons, Next line | `guide.js`, `guide.css` | itself |
 | Sound (synthesised) | `audio.js` | itself |
+| Type, wordmark, link preview | `assets/ui/gt-*.woff2`, `logo.webp`, `share.jpg` | `studio/ui/type/`, `studio/art/logo/` |
 | Pictures | `assets/`, loaded by `assets.js`; `art.js` is the old vector fallback | made in Blender: `studio/art/` and `studio/kit.py` |
 
 The two bold rows are generated files. Editing them directly loses the change at the next build.
 Script order in `index.html` matters: data files, engine, items, endgame, art, battle, ui, then the screens.
 
 ## Documents
-`studio/creative/BIBLE.md` world, voice, names. `studio/endgame/DESIGN.md` endgame systems. `ITEMS.md` itemisation. `KNOBS.md` every balance dial and where it is. `studio/ui/KIT.md` interface parts and tokens. `studio/front/MAP.md` screens and stable handles. `studio/front/GUIDE.md` the first session beat by beat. `studio/front/SETUP.md` Firebase and how to look after it. `studio/BRIEF.md` art direction and asset sizes (its machine rules are from the first build).
+**`studio/creative/BRAND.md` first, before any visual or written change: idea, colour, type, tone, words, one world.** `studio/creative/ROSTER.md` enemies, formations, bosses. `studio/creative/BIBLE.md` world, voice, names. `studio/endgame/DESIGN.md` endgame systems. `ITEMS.md` itemisation. `KNOBS.md` every balance dial and where it is. `studio/ui/KIT.md` interface parts and tokens. `studio/front/MAP.md` screens and stable handles. `studio/front/GUIDE.md` the first session beat by beat. `studio/front/SETUP.md` Firebase and how to look after it. `studio/BRIEF.md` art direction and asset sizes (its machine rules are from the first build).
 
 ## Words the player sees
-Salvor: a character. Trade: a class (Wrecklight `pyre`, Steeplejack `storm`, Tallyman `reaver`, Smuggler `stalker`, Wakekeeper `binder`). Breath: mana. Rite: a utility card. Chart: a map item. Lure: like a scarab. Letters: like divination cards. Kept: the chase uniques. Salt: money. Embers: crafting currency. Soundings: atlas passives. Fathoms: endless depth. Brace: breath kept at end of turn cuts blows by 40, 65 or 80%.
+Character (the word salvor is only for story). Class (Wrecklight `pyre`, Steeplejack `storm`, Tallyman `reaver`, Smuggler `stalker`, Wakekeeper `binder`). Breath: mana. Rite: a utility card. Prepare: the drawer on Set out with embers, lures, saved setups and keys. Chart: a map item. Lure: like a scarab. Letters: like divination cards. Kept: the chase uniques. Salt: money. Embers: crafting currency. Soundings: atlas passives. Fathoms: endless depth. Brace: breath kept at end of turn cuts blows by 40, 65 or 80%.
 
 ## Tests and looking at it
 - `node tests/rules.js items.js tree.js endgame.js endgame_data.js fuzz.js fuzz2.js` (one at a time) must all pass. `python3 tests/play.py` plays through a real browser.
 - Balance: `tests/farm.js 120 16` (pay by strategy), `tests/career.js`, `tests/cls.js`, `tests/value.js`, `tests/careful.js`. Hero caches in `/tmp/gt_heroes*.json` must be deleted after any change to rules or items.
 - After changing item odds or modifiers: `node items.js ref` rebuilds the appraisal table.
+- Everything on one sheet: `python3 studio/audit_sheet.py out.jpg`. Creatures in a row: `python3 studio/art/lineup.py out.jpg id id`.
 - Pictures: `python3 studio/look.py out.png 390 844 pyre 0 5 5000,12000` (a fight: class, biome, tier, times in ms). `python3 studio/harbour/shot.py out.png mid 390x844 "acts.tab('gear')@@900" ...` (any screen; saves new, early, mid, late; `!` before a step takes no picture). ALWAYS look at the pictures after an interface change, at 390x844 and 1280x800.
 - First session: `studio/front/gk/play.py class size follow|wrong|reload|skip`; `gk/sim.js` for its odds.
-- Accounts: `cd studio/front/emu && npm install`, `npx firebase emulators:start --only auth --project demo-gravetide`, then `node tests/account.mjs`. Tests can never reach the live project.
+- Old characters: `python3 tests/migrate.py` (2 minutes, before every release): 42 saves from 1.0, 2.0 and 2.1. `--old DIR` also opens today's saves in an older copy of the game.
+- Accounts: `cd studio/front/emu && npm install --legacy-peer-deps`, `npx firebase emulators:start --only auth --project demo-gravetide`, then `node tests/account.mjs`. Tests can never reach the live project.
 - Browser flags for headless WebGL: `--no-sandbox --use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader`.
 
 ## Rules that must not be broken
 - Old saves must keep working. New hero fields get a default in `newHero` and are repaired in `mend()` (a.js). Browser key `gravetide.save.v1`; accounts have their own keys. Never remove or renumber content ids already in saves (items, modifiers, gems, tree stones, charts, letters): add new ones at the end.
 - Firestore rules: `studio/front/firestore.rules` is the master copy. A change must also be pasted into the Firebase console, or saving breaks. The rules list the exact fields a save may have.
+- `h.gd.v` stays 1 for good: a page still running 2.1 throws the guide's state away on any other number, and with it the map being played. Use `h.gd.w`.
+- A guest character leaves the browser's guest drawer only after it has reached the account (`moved()` in account.js).
 - Text that quotes a number must read it from the data.
 - Names typed by players are escaped everywhere.
 - No pictures of, or names from, other games.

@@ -6,6 +6,7 @@ def run(c,t=900):
 ok=run(['python3','studio/ui/build.py','--go'])
 for t in ['rules','items','tree','endgame','endgame_data']+([] if '--fast' in sys.argv else ['fuzz','fuzz2']): ok=run(['node',f'tests/{t}.js']) and ok
 ok=run(['python3','tests/play.py']) and ok
+if '--fast' not in sys.argv: ok=run(['python3','tests/migrate.py']) and ok   # characters from every older version
 if not ok: sys.exit('Not released: fix the failures above.')
 p=R+'index.html'; h=open(p).read(); v=max([int(x) for x in re.findall(r'\?v=(\d+)"',h)]+[0])+1
 h=re.sub(r'(<script src="[\w/]+\.js)(?:\?v=\d+)?"',rf'\1?v={v}"',h); h=re.sub(r'(<link rel="stylesheet" href="[\w/]+\.css)(?:\?v=\d+)?"',rf'\1?v={v}"',h)

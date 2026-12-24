@@ -15,8 +15,8 @@ async def main():
         await pg.wait_for_function("!!document.querySelector('#gopen')||!$('town').hidden",timeout=20000)
         if await ev("!!document.querySelector('#gopen')"): await pg.click('#gopen [data-a=gdvet]')
         await up(); await pg.wait_for_function("!$('town').hidden",timeout=20000); await pg.wait_for_timeout(500); print('signed on as',await ev("[h.name,h.jr.length,DB.heroes.length]"))
-        # the launch: pull the handle along its rope
-        r=await ev("(()=>{const a=document.querySelector('[data-a=hbhaul]').getBoundingClientRect();return [a.x+a.width/2,a.y+a.height/2]})()"); await pg.mouse.move(*r); await pg.mouse.down(); await pg.mouse.move(375,r[1],steps=12); await pg.mouse.up(); await pg.wait_for_function("!!C&&$('load').hidden",timeout=60000); await pg.wait_for_timeout(400); await ev("$('ov').hidden||shut();acts.coachoff()"); await idle(); boons=0
+        # Set out
+        r=await ev("(()=>{const a=document.querySelector('[data-a=hbhaul]').getBoundingClientRect();return [a.x+a.width/2,a.y+a.height/2]})()"); await pg.mouse.click(*r); await pg.wait_for_function("!!C&&$('load').hidden",timeout=60000); await pg.wait_for_timeout(400); await ev("$('ov').hidden||shut();acts.coachoff()"); await idle(); boons=0
         # drag one card on to the field
         i=await ev("C.hand.findIndex((c,i)=>uFront[i]===i&&c.s=='main'&&C.canPay(c))"); await pg.wait_for_timeout(700); bx=await ev(f"(()=>{{const r=$('hand').children[{i}].getBoundingClientRect();return [r.x+20,r.y+40]}})()"); n0=await ev("C.played")
         await pg.mouse.move(*bx); await pg.mouse.down(); await pg.mouse.move(bx[0],bx[1]-80,steps=4); await pg.mouse.move(200,190,steps=6); await pg.wait_for_timeout(80); await pg.mouse.up(); await idle(); print('drag played',n0,await ev("C?C.played:'map over'"))

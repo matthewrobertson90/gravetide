@@ -208,15 +208,18 @@ const ATLAS = (() => {
   for (const n of N) { const nx = N.find(m => m.tier === n.tier + 1 && m.arm === n.arm); if (nx) L(n, nx); }
   for (let a = 0; a < 3; a++) { const p = N.find(m => m.tier === 16 && m.arm === a), k = 1.13; const g = { id: 'g' + a, i: 48 + a, tier: 17, arm: a, n: ['First Gate', 'Second Gate', 'Third Gate'][a], bio: [4, 5, 1][a], boss: 5 + a, x: p.x * k, y: p.y * k, adj: [], g: 1 }; N.push(g); L(p, g); }
   N.push({ id: 'tide', i: 51, tier: 19, n: 'The Gravetide', bio: 3, boss: 8, x: 0, y: 0, adj: [], g: 2 });
+  // the three newer bosses take one place a tier from their first one on, two from tier 9
+  const first = { 10: 5, 11: 4, 12: 6 }; let k = 0; for (let t = 4; t <= 16; t++) for (let j = 0; j < (t < 9 ? 1 : 2); j++) { const ok = Object.keys(first).map(Number).filter(b => first[b] <= t); N[(t - 1) * 3 + (t * 2 + Math.floor(t / 3) + 2 + j) % 3].boss = ok[k++ % ok.length]; }
   return N;
 })();
+const DEEPBOSS = [0, 1, 2, 3, 4, 5, 6, 7, 10, 11, 12]; // who waits at the bottom of each Fathom, in turn
 const ATL = Object.fromEntries(ATLAS.map(n => [n.id, n]));
 const isOpen = (h, id) => { const n = ATL[id]; if (id === 'tide') return ['g0', 'g1', 'g2'].every(g => h.done[g]); return n.tier === 1 || !!h.done[id] || n.adj.some(a => h.done[a] && ATL[a].tier <= n.tier); };
 const atlasPts = h => Object.keys(h.done).length - h.atlas.reduce((a, k) => { const [c, i] = k.split('.'); return a + ATLASP[c].nodes[i][3]; }, 0);
 const atlasSum = h => { const o = {}; for (const k of h.atlas) { const [c, i] = k.split('.'), m = ATLASP[c].nodes[i][2]; for (const q in m) o[q] = (o[q] || 0) + m[q]; } return o; };
 function rollMapMods(n) { const ids = shuffle(MAPMOD.map((_, i) => i)); return ids.slice(0, n); }
 function mapInfo(h, id, danger, modIds) {
-  const n = id === 'abyss' ? { id, tier: 17 + h.depth, n: 'Fathom ' + (h.depth + 1), bio: h.depth % 6, boss: h.depth % 8 } : ATL[id], m = {}; let q = 0;
+  const n = id === 'abyss' ? { id, tier: 17 + h.depth, n: 'Fathom ' + (h.depth + 1), bio: h.depth % 6, boss: DEEPBOSS[h.depth % DEEPBOSS.length] } : ATL[id], m = {}; let q = 0;
   for (const i of modIds) { const M = MAPMOD[i]; for (const k in M[1]) m[k] = (m[k] || 0) + M[1][k]; q += M[2]; }
   return { id, ep: id === 'abyss' ? FATHOMS[h.depth % FATHOMS.length] : EPI[n.i], tier: n.tier, n: n.n, bio: n.bio, boss: n.boss, g: n.g || 0, m, danger, modIds, iiq: q, iir: q * 1.2 + danger * 15 };
 }
@@ -257,6 +260,7 @@ class Combat {
     this.setWaves(W, 1);
   }
   setWaves(W, boss) {
+    if (!this.map.gd) for (const w of W) if (w.k === 'pack' && !w.rift && !w.fog && !w.mk && R() < formShare) { const t = this.map.tier, L = FORMS.filter(f => t >= f.t + (f.bio.includes(this.map.bio) ? 0 : 2)); if (L.length) { w.form = wpick(L, f => (f.w || 1) * (f.bio.includes(this.map.bio) ? 3 : 1)); w.n = Math.round(w.n * (w.form.x || 1)); } }
     const b = W[Math.floor(W.length / 2)]; b.boon = 1; if (boss) W.push({ k: 'boss', n: 5 });
     this.waves = W; this.wi = -1; this.queue = []; this.totalMon = W.reduce((a, w) => a + w.n + (w.k === 'boss' || w.k === 'rival' ? 1 : 0), 0); this.waveTurn = 0;
   }
@@ -265,20 +269,29 @@ class Combat {
     this.emit({ t: 'wave', k: w.k, i: this.wi, n: this.waves.length });
     if (w.shrine != null) { const s = SHRINES[w.shrine], f = 1 + (this.ap.shrinep || 0) / 100, m = {}; for (const k in s[1]) { if (Math.abs(s[1][k]) > 1) m[k] = s[1][k] * f; else { m[k] = s[1][k]; if (f > 1) m.more_dmg = 12; } } this.temp.push(m); this.emit({ t: 'shrine', n: s[0] }); this.rebuild(); }
     if (w.boon && this.wi > 0) { this.offer = shuffle(BOONS.filter(b => this.boonFits(b[2]))).slice(0, 3); if (this.S.k_coat) { const O = this.offer; this.offer = null; for (const b of O) this.wearBoon(b); this.emit({ t: 'coat', n: O.map(b => b[0]).join(', ') }); } else this.emit({ t: 'boon' }); } else if (this.S.k_coat && this.wi > 0) this.bless();
-    if (w.k === 'boss') this.spawnBoss(); if (w.k === 'rival') { if (w.who) G.spawnRival(this, w.who); else { this.add('brute', 2, { rival: 1 }); this.say('Rival salvor', pick(RIVALS), 'rival'); } }
+    if (w.k === 'boss') this.spawnBoss(); if (w.k === 'rival') { if (w.who) G.spawnRival(this, w.who); else { this.add('brute', 2, { rival: 1 }); this.say('Rival', pick(RIVALS), 'rival'); } }
     if (w.k === 'bell') this.tolling = 1; if (w.fog) { this.offerFog = { step: 0, max: 5, n: w.fog }; this.emit({ t: 'fogoffer' }); }
     const q0 = this.queue.length;
-    for (let i = 0; i < w.n; i++) { const ty = R() < .8 ? wpick(B.mon, k => MON[k].w) : wpick(Object.keys(MON), k => MON[k].w); const f = 1 + ((this.map.m.rares || 0) + (this.ap.rares || 0)) / 100 + this.map.danger * .2; const x = R(); this.queue.push([ty, x < .025 * f ? 2 : x < .13 * f ? 1 : 0, { rift: w.k === 'rift' || !!w.rift, fog: w.fog ? 1 : 0, vault: w.k === 'vault' && i === 0 }]); }
+    // a new salvor's first three maps keep to the first nine
+    const t = this.map.gd ? 1 : this.map.tier, here = monHere(this.map.bio, t), any = monAny(t), wt = k => MON[k].w, loose = () => R() < (t > 8 ? .7 : .8) ? wpick(here, wt) : wpick(any, wt), mem = w.form ? this.muster(w.form, here) : [], kinds = Array.from({ length: w.n }, (_, i) => mem[i] ? mem[i][0] : w.form?.fill ? pick(w.form.fill) : loose());
+    // the newcomers are heavier than the first nine, so a place that has them takes a little life off everybody; a formation brings about as much life as a loose wave would
+    const mean = L => L.reduce((a, k) => a + MON[k].hp * MON[k].w, 0) / L.reduce((a, k) => a + MON[k].w, 0), usual = (mean(B.mon) + mean(here)) / 2; let hpx = clamp(usual / mean(here), .8, 1); if (w.form && w.n) hpx = clamp(w.n / (w.form.x || 1) * usual / kinds.reduce((a, k) => a + MON[k].hp, 0), .7, 1.25);
+    for (let i = 0; i < w.n; i++) { const ty = kinds[i], M = mem[i]; const f = 1 + ((this.map.m.rares || 0) + (this.ap.rares || 0)) / 100 + this.map.danger * .2; const x = R(); this.queue.push([ty, M?.[3] || (x < .025 * f ? 2 : x < .13 * f ? 1 : 0), { rift: w.k === 'rift' || !!w.rift, fog: w.fog ? 1 : 0, vault: w.k === 'vault' && i === 0, ...(M ? { at: [M[1], M[2]] } : {}), ...(hpx !== 1 ? { hpx } : {}) }]); }
     if (w.carry) for (const c of w.carry) { const L = this.queue.slice(q0), q = L.length ? pick(L) : null; if (q) (q[2].carry = q[2].carry || []).push(c); else G.give(this, c, { y: 0, c: 3 }); }
     this.fill(); return true;
   }
-  fill() { let any = 0; while (this.queue.length) { const [ty, r, o] = this.queue[0]; if (!this.add(ty, r, o)) break; this.queue.shift(); any++; } return any; }
+  // who stands where: rows of [kind, row, column, rarity]
+  muster(F, here) {
+    if (!F.guard) return F.m; const own = Object.keys(F.guard).filter(k => here.includes(k)), named = Object.keys(LEADERS), L = this.map.tier >= LEADT ? named : own.length ? own : ['brute'], who = pick(L);
+    return [[who, F.m[0][1], F.m[0][2], 2], ...F.guard[who].map((k, i) => [k, ...F.at[i]])];
+  }
+  fill() { let any = 0; while (this.queue.length) { const [ty, r, o] = this.queue[0]; if (!this.add(ty, r, o, o.at)) break; this.queue.shift(); any++; } return any; }
   add(ty, r, o = {}, near) {
     let free = []; const maxR = o.rift || o.fog ? 3 : 2; for (let y = 0; y <= maxR; y++) for (let c = 0; c < COLS; c++) if (!this.grid[y][c]) free.push([y, c]);
     if (near) { free = []; for (let y = 0; y < ROWS; y++) for (let c = 0; c < COLS; c++) if (!this.grid[y][c]) free.push([y, c]); free.sort((a, b) => Math.hypot(a[0] - near[0], a[1] - near[1]) - Math.hypot(b[0] - near[0], b[1] - near[1])); }
     if (!free.length) return null; const [y, c] = near ? free[0] : pick(free), M = o.M || MON[ty], t = this.map.tier, m = this.map.m, mods = []; const nm = r === 1 ? 1 + (m.mtrait || 0) : r === 2 ? 2 + (this.map.danger > 1) + (t > 10) + (m.mtrait || 0) : 0; const pool = shuffle(Object.keys(MMOD)); for (const k of o.sure || []) { mods.push(k); pool.splice(pool.indexOf(k), 1); } for (let i = 0; i < nm; i++) mods.push(pool[i]);
-    const hp = monLife(t) * M.hp * [1, 2.4, 6][r] * (1 + (m.mhp || 0) / 100) * (o.rival ? 1.9 : 1) * (1 + this.map.danger * .12) * (.9 + R() * .2);
-    const ent = { id: ++this.eid, ty, r, mods, y, c, w: 1, h: 1, hp, max: hp, dmg: monDmg(t) * M.dmg * [1, 1.3, 1.7][r] * (1 + (m.mdmg || 0) / 100) * (1 + this.map.danger * .06), sp: (M.sp || 1) + (mods.includes('swift') ? 1 : 0) + (m.msp || 0), rng: M.rng || 0, el: M.ty === 'elem' ? BIOMES[this.map.bio].ty : 'phys', res: this.baseRes(mods, M), burn: null, pois: [], bleed: null, shock: 0, shockT: 0, frz: 0, chill: 0, hex: 0, hexT: 0, veil: mods.includes('veil') ? 1 : 0, ...o }; delete ent.M; delete ent.sure; if (o.rift && !this.map.eg?.clock) ent.left = 3; if (this.fog?.on && (this.fog.all || o.fog)) { const f = 1 + this.fog.grow * this.fog.turns / 100; ent.hp *= f; ent.max *= f; ent.dmg *= f; }
+    const hp = monLife(t) * M.hp * [1, 2.4, 6][r] * (1 + (m.mhp || 0) / 100) * (o.rival ? 1.9 : 1) * (o.hpx || 1) * (1 + this.map.danger * .12) * (.9 + R() * .2);
+    const ent = { id: ++this.eid, ty, r, mods, y, c, w: 1, h: 1, hp, max: hp, dmg: monDmg(t) * M.dmg * [1, 1.3, 1.7][r] * (1 + (m.mdmg || 0) / 100) * (1 + this.map.danger * .06), sp: (M.sp || 1) + (mods.includes('swift') ? 1 : 0) + (m.msp || 0), rng: M.rng || 0, el: M.ty === 'elem' ? BIOMES[this.map.bio].ty : 'phys', res: this.baseRes(mods, M), burn: null, pois: [], bleed: null, shock: 0, shockT: 0, frz: 0, chill: 0, hex: 0, hexT: 0, veil: mods.includes('veil') ? 1 : 0, ...o }; delete ent.M; delete ent.sure; delete ent.at; delete ent.hpx; if (r === 2 && t >= LEADT && LEADERS[ty] && !o.risen && !this.led?.includes(ty)) { this.led = [...(this.led || []), ty]; ent.title = LEADERS[ty]; } if (o.rift && !this.map.eg?.clock) ent.left = 3; if (this.fog?.on && (this.fog.all || o.fog)) { const f = 1 + this.fog.grow * this.fog.turns / 100; ent.hp *= f; ent.max *= f; ent.dmg *= f; }
     if (ent.el === 'phys' && this.map.bio !== 4 && R() < .3) ent.el = BIOMES[this.map.bio].ty;
     this.ents.set(ent.id, ent); this.put(ent, 1); this.emit({ t: 'spawn', e: this.view(ent) }); return ent;
   }
@@ -287,13 +300,16 @@ class Combat {
     const sp = this.map.eg?.spring ? SPRING[this.map.boss] : null, B = sp ? { ...BOSSES[this.map.boss], n: sp.n, say: sp.say } : BOSSES[this.map.boss], t = this.map.tier, m = this.map.m; for (const e of [...this.ents.values()]) if (e.y < 2 && e.c > 1 && e.c < 4) { this.put(e, 0); this.ents.delete(e.id); this.emit({ t: 'gone', id: e.id }); }
     const hp = monLife(t) * (13 + t * .9) * (B.g === 2 ? 2.1 : B.g ? 1.6 : 1) * (1 + ((m.mhp || 0) + (m.boss || 0) + (this.ap.boss || 0)) / 100) * (1 + this.map.danger * .12) * (1 + (this.map.eg?.spring ? SPRING.hp : 0) / 100) * (this.again ? .5 : 1);
     const e = { id: ++this.eid, ty: B.art, boss: B, r: 3, mods: [], y: 0, c: 2, w: 2, h: 2, hp, max: hp, dmg: monDmg(t) * 1.7 * (1 + (this.map.eg?.spring ? SPRING.dmg : 0) / 100) * (1 + ((m.mdmg || 0) + (m.boss || 0)) / 100), sp: 0, rng: 1, el: B.ty, res: this.baseRes([], {}), burn: null, pois: [], bleed: null, shock: 0, shockT: 0, frz: 0, chill: 0, hex: 0, hexT: 0, veil: 0, mv: 0, stag: 0, guard: 0 };
-    e.res[B.ty] += 20; this.ents.set(e.id, e); this.put(e, 1); this.boss = e; this.setIntent(e, 0); this.emit({ t: 'spawn', e: this.view(e), boss: 1 }); this.say(B.n, B.say[this.again ? 1 : 0], 'in'); if (m.guards && !this.again) for (let i = 0; i < m.guards; i++) this.add(wpick(BIOMES[this.map.bio].mon, k => MON[k].w), 2);
+    e.res[B.ty] += 20; if (B.side) { e.side = 0; for (const t of WHEEL.side[0]) e.res[t] += WHEEL.res; } this.ents.set(e.id, e); this.put(e, 1); this.boss = e; this.setIntent(e, 0); this.emit({ t: 'spawn', e: this.view(e), boss: 1 }); if (B.side) this.emit({ t: 'wheel', id: e.id, side: 0, ty: WHEEL.side[0], at: 1 }); this.say(B.n, B.say[this.again ? 1 : 0], 'in'); if (m.guards && !this.again) for (let i = 0; i < m.guards; i++) this.add(wpick(monHere(this.map.bio, this.map.gd ? 1 : t), k => MON[k].w), 2);
   }
   setIntent(e, i) { const k = (e.half ? e.boss.mv2 : e.boss.mv)[i % (e.half ? e.boss.mv2 : e.boss.mv).length]; e.mv = i; e.int = k; this.aimIntent(e); }
   // the number over a boss is each blow before your armour, resistances and barrier
-  aimIntent(e) { const M = MOVES[e.int]; if (M) e.idmg = Math.round(e.dmg * (M.x || 0) * (e.chill ? .7 : 1) * (1 + this.tideUp * .12)); }
+  // how hard a boss move lands, as a multiple of its damage. The Dredger's bucket counts the front row
+  moveX(e, M) { let n = 0; if (M.front) for (const x of this.ents.values()) if (x !== e && !x.boss && x.hp > 0 && x.y === ROWS - 1) n++; return (M.x || 0) + (M.front || 0) * n; }
+  turnWheel(e) { if (!e.boss.side || e.hp <= 0) return; for (const t of WHEEL.side[e.side]) e.res[t] -= WHEEL.res; e.side = 1 - e.side; for (const t of WHEEL.side[e.side]) e.res[t] += WHEEL.res; this.emit({ t: 'wheel', id: e.id, side: e.side, ty: WHEEL.side[e.side] }); }
+  aimIntent(e) { const M = MOVES[e.int]; if (M) e.idmg = Math.round(e.dmg * this.moveX(e, M) * (e.chill ? .7 : 1) * (1 + this.tideUp * .12)); }
   put(e, on) { for (let y = 0; y < e.h; y++) for (let c = 0; c < e.w; c++) this.grid[e.y + y][e.c + c] = on ? e.id : 0; }
-  view(e) { return { id: e.id, ty: e.ty, r: e.r, y: e.y, c: e.c, w: e.w, h: e.h, hp: e.hp, max: e.max, mods: e.mods, rift: e.rift, rival: e.rival, vault: e.vault, boss: !!e.boss, name: e.name, fog: e.fog, carry: e.carry?.length ? e.carry[0].k : undefined }; }
+  view(e) { return { id: e.id, ty: e.ty, r: e.r, y: e.y, c: e.c, w: e.w, h: e.h, hp: e.hp, max: e.max, mods: e.mods, rift: e.rift, rival: e.rival, vault: e.vault, boss: !!e.boss, name: e.name, title: e.title, gen: e.gen, risen: e.risen, fog: e.fog, carry: e.carry?.length ? e.carry[0].k : undefined }; }
   emit(x) { this.ev.push(x); }
   beat(ms) { this.emit({ t: 'beat', ms }); }
   at(y, c) { return y >= 0 && y < ROWS && c >= 0 && c < COLS && this.grid[y][c] ? this.ents.get(this.grid[y][c]) : null; }
@@ -339,18 +355,21 @@ class Combat {
   dmgMult(I, e) { return this.mine(I, e) * this.theirs(e); }
   // bonuses that belong to one card: Warhorn, every third card, the last card in hand
   cardMul(last) { const S = this.S; return (1 + this.buffs.war / 100) * (S.f_third && this.skillN % 3 === 2 ? 2 : 1) * (S.f_last && last ? 1.8 : 1) * (1 + .4 * (this.st || this.look?.st || 0)) * IT.cardMul(this); }
-  preview(I, y, c) { const o = new Map(); for (const [e, m] of this.targets(I, y, c)) { if (!e) continue; o.set(e.id, (o.get(e.id) || 0) + this.expect(I, e, m)); } return o; }
+  preview(I, y, c) { const o = new Map(); for (const [e, m] of this.targets(I, y, c)) { if (!e) continue; o.set(e.id, (o.get(e.id) || 0) + this.expect(I, e, m)); } return this.shares() ? this.shared(o) : o; }
+  // is anybody here who takes damage meant for others
+  shares() { for (const e of this.ents.values()) { const K = INTENT[e.ty]; if (K && (K.share || K.take)) return true; } return false; }
+  shared(o) { const q = new Map(); for (const [id, d] of o) for (const [x, v] of IT.spread(this, this.ents.get(id), d)) q.set(x.id, (q.get(x.id) || 0) + v); return q; }
   best(I) {
     let b = null; const s = I.sk.shape; if (s === 'summon') return { y: 0, c: 0, v: 0 }; if (!this.ents.size) return null;
     const ys = ['all', 'front', 'random', 'column'].includes(s) ? [0] : [...Array(ROWS).keys()], cs = ['all', 'front', 'random', 'row'].includes(s) ? [0] : [...Array(COLS).keys()];
     if (s === 'random') { const l = [...this.ents.values()], d = l.reduce((a, e) => a + Math.min(e.hp, this.expect(I, e, 1)), 0) / l.length * I.proj; return { y: 2, c: 2, v: d }; }
-    for (const y of ys) for (const c of cs) { let v = 0; if (!['blast', 'column', 'row'].includes(s) && ys.length > 1 && !this.at(y, c)) continue; for (const [id, d] of this.preview(I, y, c)) { const e = this.ents.get(id), k = d >= e.hp; v += Math.min(e.hp, d) * (1 + e.y * .05) + (k ? monLife(this.map.tier) * (.4 + e.r * .3) : 0); } if (v > 0 && (!b || v > b.v)) b = { y, c, v }; }
+    for (const y of ys) for (const c of cs) { let v = 0; if (!['blast', 'column', 'row'].includes(s) && ys.length > 1 && !this.at(y, c)) continue; for (const [id, d] of this.preview(I, y, c)) { const e = this.ents.get(id), k = d >= e.hp; v += (Math.min(e.hp, d) * (1 + e.y * .05) + (k ? monLife(this.map.tier) * (.4 + e.r * .3) : 0)) * IT.care(this, e, k); } if (v > 0 && (!b || v > b.v)) b = { y, c, v }; }
     return b;
   }
 
   // ----- playing cards -----
   costOf(card) { return card.st ? 0 : IT.cost(this, card, this.K[card.s].cost); }
-  canPay(card) { const c = this.costOf(card); return this.mana >= c || (this.S.f_blood && (this.S.f_credit || this.life > this.D.life * .07 * (c - this.mana) + 1)); }
+  canPay(card) { if (card.cage) return false; const c = this.costOf(card); return this.mana >= c || (this.S.f_blood && (this.S.f_credit || this.life > this.D.life * .07 * (c - this.mana) + 1)); }
   play(i, y, c) {
     const card = this.hand[i]; if (!card || this.over || this.offer || this.offerFog || !this.canPay(card)) return false; const I = IT.card(this, card), cost = this.costOf(card); this.look = null;
     if (I.kind === 'skill' && I.sk.shape !== 'summon' && !this.ents.size) return false;
@@ -406,7 +425,7 @@ class Combat {
   payLife(p) { if (this.S.f_credit) this.owe(p); else this.life -= p; }
   // ----- Contraband -----
   hide() {
-    const L = this.hand.filter(c => this.K[c.s].kind === 'skill' && !this.K[c.s].minion).sort((a, b) => (b.st || 0) - (a.st || 0) || this.K[b.s].cost - this.K[a.s].cost || (a.s === 'main' ? 0 : 1) - (b.s === 'main' ? 0 : 1)).slice(0, 1 + this.S.stashN);
+    const L = this.hand.filter(c => !c.cage && this.K[c.s].kind === 'skill' && !this.K[c.s].minion).sort((a, b) => (b.st || 0) - (a.st || 0) || this.K[b.s].cost - this.K[a.s].cost || (a.s === 'main' ? 0 : 1) - (b.s === 'main' ? 0 : 1)).slice(0, 1 + this.S.stashN);
     for (const c of L) { c.st = Math.min(3, (c.st || 0) + 1); this.hand.splice(this.hand.indexOf(c), 1); } this.stash = L; if (L.length) this.emit({ t: 'stash', cards: L.map(c => ({ u: c.u, st: c.st, s: c.s })) });
   }
   cast(I, y, c, mul = 1) {
@@ -437,7 +456,7 @@ class Combat {
     const k = my * (crit ? 1 + (I.critM - 1) * (1 - (this.map.m.mcrit || 0) / 100) : S.f_critonly ? .6 : 1) * (.93 + R() * .14); d = IT.armoured(e, d * k * this.theirs(e));
     if (I.leech) this.leech(Math.min(d, e.hp) * I.leech / 100); if (I.minion && S.f_minward) this.ward = Math.max(this.ward, Math.min(this.D.ward, this.ward + this.D.ward * .02)); this.ailments(I, e, k, crit); hexed();
     if (S.f_thunder && this.casting) e.thun = (e.thun || 0) + Math.min(d, e.hp); const live = e.shockT && !this.arcing;
-    this.hurt(e, d, I.sk.ty, crit, I);
+    this.hurt(e, d, I.sk.ty, crit, I); if (e.hp > 0) IT.parted(this, e);
     if (live) { const [y, c] = this.pos(e); let n = null, bd = 9; for (const x of this.ents.values()) if (x !== e && x.shockT && x.hp > 0) { const q = this.dist(x, y, c); if (q < bd) { bd = q; n = x; } } if (n) { this.emit({ t: 'arc', ty: 'light', from: [y, c], to: this.pos(n), thin: 1 }); this.hurt(n, d * .12, 'light', false, I, true); } } // wet things conduct
     if (crit && S.f_crittick && e.hp > 0 && this.ticked && !this.ticked.has(e)) { this.ticked.add(e); const t = this.dotOf(e); if (t) this.hurt(e, t * this.theirs(e), 'dot', false, I); }
     if (crit && S.f_critshock && !this.arcing) { this.arcing = 1; const [y, c] = this.pos(e); const n = [...this.ents.values()].filter(x => x !== e && x.hp > 0).sort((a, b) => this.dist(a, y, c) - this.dist(b, y, c))[0]; if (n) { this.emit({ t: 'arc', ty: 'light', from: [y, c], to: this.pos(n) }); this.hurt(n, d * .5, 'light', false, I); } this.arcing = 0; }
@@ -464,7 +483,8 @@ class Combat {
     if (tick && S.f_alldot) (this.pend = this.pend || []).push([e, tick, I]);
   }
   hurt(e, d, ty, crit, I, quiet) {
-    if (e.hp <= 0) return; d = Math.max(1, d); const cu = (I ? I.S : this.S).cull; if (cu && !e.boss && e.hp > d && (e.hp - d) / e.max < cu / 100) { d = e.hp; this.emit({ t: 'cull', id: e.id }); }
+    if (e.hp <= 0) return; d = Math.max(1, d); if (!this.whole && !this.sharing) { const L = IT.spread(this, e, d); if (L.length > 1) { this.emit({ t: 'share', id: e.id, to: L.map(x => x[0].id), k: L.some(x => INTENT[x[0].ty]?.take) ? 'buoy' : 'choir' }); this.sharing = 1; for (const [x, v] of L) this.hurt(x, v, ty, crit && x === e, I, quiet || x !== e); this.sharing = 0; return; } }
+    const cu = (I ? I.S : this.S).cull; if (cu && !e.boss && e.hp > d && (e.hp - d) / e.max < cu / 100) { d = e.hp; this.emit({ t: 'cull', id: e.id }); }
     e.hp -= d; if (d > this.h.st.best) this.h.st.best = Math.round(d); this.emit({ t: 'hit', id: e.id, d, ty, crit, hp: Math.max(0, e.hp), q: quiet });
     if (e.boss) { e.stag += d / e.max; if (e.stag >= .22 && !e.staggered) { e.staggered = 1; e.int = 'stagger'; if (this.S.f_slate && this.debt) this.owe(-this.debt); this.emit({ t: 'stagger', id: e.id }); } }
     if (e.boss && !e.said && e.hp > 0 && e.hp <= e.max / 2) { e.said = 1; this.say(e.boss.n, e.boss.say[1], 'half'); }
@@ -485,11 +505,12 @@ class Combat {
     if (e.burn && S.f_burnspread) for (const n of this.around(y, c, 1.5)) if (!n.burn || n.burn.d < e.burn.d) { n.burn = { ...e.burn, n: 3 }; this.emit({ t: 'ail', id: n.id, k: 'burn' }); }
     if (e.pois.length && S.f_poisonspread) { const d = e.pois.reduce((a, p) => a + p.d, 0) / 2, by = e.pois[e.pois.length - 1].by; for (const n of this.around(y, c, 1.5)) { n.pois.push({ d, n: 3, by }); if (n.pois.length > 30) n.pois.shift(); this.emit({ t: 'ail', id: n.id, k: 'poison' }); } }
     if (S.f_overkill && over > 1 && I) { const n = [...this.ents.values()].filter(x => x.hp > 0).sort((a, b) => this.dist(a, y, c) - this.dist(b, y, c))[0]; if (n) this.hurt(n, over * .7, I.sk.ty, false, I, true); }
+    IT.fell(this, e);
     if (e.mods.includes('burst') || MON[e.ty]?.burst) if (e.y >= ROWS - 2) { this.emit({ t: 'boom', y, c, rad: 1.2, ty: 'void' }); this.takeHit(e.dmg * 1.3, 'fire', e); }
     if (e.mods.includes('split')) for (let i = 0; i < 2; i++) { const q = this.add('skitter', 0, this.map.eg ? { noloot: 1 } : {}, [e.y, e.c]); if (q) { q.hp = q.max = e.max * .15; } }
     if (!e.r && !e.boss && !e.risen && R() * 100 < (this.map.m.rise || 0)) { const q = this.add(e.ty, 0, { risen: 1, noloot: 1, mods: [] }, [e.y, e.c]); if (q) { q.hp = q.max = e.max / 2; q.dmg = e.dmg; } }
     if (e.boss && this.ap.bossagain && !this.again) { this.again = 1; this.waves.push({ k: 'boss', n: 0 }); this.totalMon++; }
-    if (e.boss) this.queue = []; if (e.boss) for (const x of [...this.ents.values()]) { this.hurt(x, x.hp + 1, 'void', false, null, true); }
+    if (e.boss) this.queue = []; if (e.boss) { this.whole = 2; for (const x of [...this.ents.values()]) this.hurt(x, x.hp + 1, 'void', false, null, true); this.whole = 0; }
   }
   // Everybody's Coat: a blessing you do not have yet
   bless() { const L = BOONS.filter(b => !this.boons.includes(b[0]) && this.boonFits(b[2])); if (L.length) { this.wearBoon(pick(L)); this.emit({ t: 'coat', n: this.boons[this.boons.length - 1] }); } }
@@ -529,7 +550,7 @@ class Combat {
   }
   drawN(n) { for (let i = 0; i < n; i++) { if (this.hand.length >= 10) return; if (!this.deck.length) { this.deck = shuffle(this.disc); this.disc = []; } if (!this.deck.length) return; this.hand.push(this.deck.pop()); } }
   // a played rite rests until your next turn, so free draws can never loop
-  startTurn() { this.disc.push(...this.spent); this.spent = []; this.turn++; this.ending = 0; this.momT = 0; this.skillN = 0; this.leeched = 0; this.cleared = 0; this.played = 0; this.killedThisTurn = 0; this.buffs.mom = 0; this.buffs.dmg = 0; this.buffs.eva = 0; this.mana = this.D.mana + (this.carry || 0) + IT.bank(this); this.carry = 0; this.light = null; this.lit = 0; this.rang = 0; this.seen = new Set(); this.hand.push(...this.stash); this.stash = []; IT.startTurn(this); this.drawN(Math.max(1, this.D.draw - (this.moored || 0))); this.moored = 0; if (this.hushed) { this.mana = Math.max(1, this.mana - 1); this.hushed = 0; } if (this.boss && this.boss.hp > 0) this.aimIntent(this.boss); IT.plan(this); this.emit({ t: 'turn', n: this.turn, ...this.snap() }); }
+  startTurn() { this.disc.push(...this.spent); this.spent = []; this.turn++; this.ending = 0; this.momT = 0; this.skillN = 0; this.leeched = 0; this.cleared = 0; this.played = 0; this.killedThisTurn = 0; this.buffs.mom = 0; this.buffs.dmg = 0; this.buffs.eva = 0; this.mana = this.D.mana + (this.carry || 0) + IT.bank(this); this.carry = 0; this.light = null; this.lit = 0; this.rang = 0; this.seen = new Set(); this.hand.push(...this.stash); this.stash = []; IT.startTurn(this); this.drawN(Math.max(1, this.D.draw - (this.moored || 0) - (this.netted || 0))); this.moored = 0; IT.drawn(this); if (this.hushed) { this.mana = Math.max(1, this.mana - 1); this.hushed = 0; } if (this.boss && this.boss.hp > 0) this.aimIntent(this.boss); IT.plan(this); this.emit({ t: 'turn', n: this.turn, ...this.snap() }); }
   // linger too long on one wave and the tide starts to rise: +12% monster damage per turn past the tenth
   get tideUp() { const t = Math.max(0, this.waveTurn - 10 + (this.map.m.tide || 0)); return t + Math.pow(Math.max(0, t - 8), 1.7); }
   takeHit(d, ty, e) {
@@ -547,7 +568,7 @@ class Combat {
     for (const f of this.flasks) f.c = f.max;
   }
   endTurn() {
-    if (this.over || this.offer || this.offerFog) return; this.held = this.hand.length; if (this.S.f_stash) this.hide(); IT.endHand(this); if (!this.S.f_retain) { this.disc.push(...this.hand); this.hand = []; } this.emit({ t: 'end' }); this.ending = 1; this.carry = 0; this.fell = 0; this.ticked = null;
+    if (this.over || this.offer || this.offerFog) return; this.held = this.hand.length; if (this.S.f_stash) this.hide(); IT.endHand(this); if (!this.S.f_retain) { this.disc.push(...this.hand.filter(c => !c.cage)); this.hand = this.hand.filter(c => c.cage); } this.emit({ t: 'end' }); this.ending = 1; this.carry = 0; this.fell = 0; this.ticked = null;
     for (const p of this.dotsMe) { if (this.fell || this.over) break; this.lose(p.d * IT.dotf(this), 'dot'); p.n--; } if (this.over) return; this.dotsMe = this.dotsMe.filter(p => p.n > 0);
     if (this.S.f_slate && this.debt && this.dueIn() === 1 && !this.fell) { const v = this.debt; this.debt = 0; this.emit({ t: 'collect', v }); this.lose(v, 'debt'); if (this.over) return; }
     this.minionAct(1); this.tickDots(); if (this.ents.size && this.S.k_berth && this.turn % 2) { this.emit({ t: 'berth' }); if (this.light) this.collapse(); } else if (this.ents.size) this.enemies();
@@ -568,7 +589,7 @@ class Combat {
     if (fed && this.S.f_dotlife) this.heal(this.D.life * Math.min(10, fed) / 100); if (any) { this.explosions(); this.beat(200); }
   }
   enemies() {
-    this.beat(120); if (this.light) this.lure(); const L = [...this.ents.values()].sort((a, b) => b.y - a.y);
+    this.beat(120); if (this.light) this.lure(); const L = IT.order([...this.ents.values()]);
     for (const e of L) {
       if (this.fell || this.over) break; if (e.hp <= 0) continue; if (this.map.m.mregen && !this.tideUp && e.hp < e.max && !e.pois.length && !e.burn && !e.bleed) { e.hp = Math.min(e.max, e.hp + e.max * this.map.m.mregen / 100); this.emit({ t: 'mend', id: e.id, hp: e.hp }); } if (e.boss) { this.bossAct(e); continue; } if (e.lured) { e.lured = 0; continue; } if (e.mods.includes('mend') && !this.tideUp && e.hp < e.max) { e.hp = Math.min(e.max, e.hp + e.max * .12); this.emit({ t: 'mend', id: e.id, hp: e.hp }); } if (e.frz) { e.frz--; if (!e.frz) this.emit({ t: 'thaw', id: e.id }); continue; } if (IT.act(this, e)) continue;
       let acted = false; e.moved = 0; for (let s = 0; s < e.sp; s++) { if (e.y >= ROWS - 1) break; if (e.rng && e.y >= 2) break; let c = e.c; if (this.grid[e.y + 1][c]) { const alt = [c - 1, c + 1].filter(x => x >= 0 && x < COLS && !this.grid[e.y + 1][x]); if (!alt.length || (s === 0 && R() < .35)) break; c = pick(alt); } this.put(e, 0); e.y++; e.c = c; this.put(e, 1); e.moved = 1; this.emit({ t: 'move', id: e.id, y: e.y, c: e.c }); }
@@ -577,10 +598,13 @@ class Combat {
     if (this.light) this.collapse();
   }
   bossAct(e) {
-    if (e.guard) e.guard = 0; if (e.staggered) { e.staggered = 0; e.stag = 0; e.ready = 0; this.emit({ t: 'recover', id: e.id }); if (!this.turnPhase(e)) this.setIntent(e, e.mv + 1); return; } e.stag = Math.max(0, e.stag - .08);
-    let k = e.int; if (k === 'berth' && [...this.ents.values()].some(x => x.name)) k = 'guard'; const M = MOVES[k], ch = e.chill ? .7 : 1, d = e.dmg * (M.x || 0) * ch; if (M.charge && !e.ready) { e.ready = 1; this.emit({ t: 'charge', id: e.id }); return; } e.ready = 0; e.sure = M.charge ? 1 : 0; this.emit({ t: 'atk', id: e.id, big: 1, k }); this.beat(180);
+    if (e.guard) e.guard = 0; if (e.staggered) { e.staggered = 0; e.stag = 0; e.ready = 0; this.emit({ t: 'recover', id: e.id }); this.turnWheel(e); if (!this.turnPhase(e)) this.setIntent(e, e.mv + 1); return; } e.stag = Math.max(0, e.stag - .08);
+    let k = e.int; if (k === 'berth' && [...this.ents.values()].some(x => x.name)) k = 'guard'; const M = MOVES[k], ch = e.chill ? .7 : 1, d = e.dmg * this.moveX(e, M) * ch; if (M.charge && !e.ready) { e.ready = 1; this.emit({ t: 'charge', id: e.id }); return; } e.ready = 0; e.sure = M.charge ? 1 : 0; this.emit({ t: 'atk', id: e.id, big: 1, k }); this.beat(180);
     if (M.x) for (let i = 0; i < (M.per === 'hand' ? Math.min(5, this.held) : M.hits || 1) && !this.fell && !this.over && e.hp > 0; i++) { this.takeHit(d, e.el, e); this.beat(90); } e.sure = 0; if (this.over || e.hp <= 0) return;
     if (k === 'summon') for (let i = 0; i < 3 + (this.map.tier > 8 ? 1 : 0); i++) this.add(pick(BIOMES[this.map.bio].mon), R() < .2 ? 1 : 0, this.map.eg ? { noloot: 1 } : {}); if (k === 'guard') e.guard = 1; if (k === 'mend') e.hp = Math.min(e.max, e.hp + e.max * .08); if (k === 'drain') e.hp = Math.min(e.max, e.hp + e.max * .04); if (k === 'mend' || k === 'drain') this.emit({ t: 'mend', id: e.id, hp: e.hp }); if (k === 'hush') this.hushed = 1; if (M.cards) this.moored = -M.cards; if (M.rival) EG.spawnRival(this, pick(SALVORS).id, { life: .6, noloot: 1 }); if (k === 'rot') this.rotNext = 1;
+    if (k === 'levy') this.levied = 1; if (k === 'motion' && this.ents.size > 3) { e.hp = Math.min(e.max, e.hp + e.max * .1); this.emit({ t: 'mend', id: e.id, hp: e.hp }); } if (k === 'grind' && !this.fell) { const g = e.dmg * M.dot * ch; this.dotsMe.push({ d: g * (1 - armourRed(this.D.armour, g)) * this.S.more_taken, n: 3, w: 'The Mill Wheel is still grinding you' }); }
+    if (k === 'drag') for (let s = 0; s < 2; s++) for (const x of [...this.ents.values()].sort((a, b) => b.y - a.y)) if (!x.boss && x.y < ROWS - 1 && !this.grid[x.y + 1][x.c]) { this.put(x, 0); x.y++; this.put(x, 1); this.emit({ t: 'move', id: x.id, y: x.y, c: x.c, drag: 1 }); }
+    this.turnWheel(e);
     if (!this.turnPhase(e)) this.setIntent(e, e.mv + 1);
   }
   // gate guardians and the Gravetide change their pattern once, at half life, and always show the next move first
@@ -640,15 +664,15 @@ function settle(h, C) {
   const lose = won ? 1 : .6; res.xp = Math.round(C.xp * lose * (won ? 1.15 : 1)); res.up = gainXp(h, res.xp); for (const k in C.cur) h.cur[k] = (h.cur[k] || 0) + C.cur[k]; for (const g of C.newGems) h.gems[g] = (h.gems[g] || 0) + 1; h.bag.push(...C.loot);
   if (won) {
     h.st.maps++; if (C.map.id === 'abyss') { h.depth++; } else if (place && (!C.map.eg?.nocap || h.done[C.map.id])) { h.done[C.map.id] = 1; h.maxTier = Math.max(h.maxTier, Math.min(17, C.map.tier)); }
-    const asc = [4, 8, 12, 16].filter(t => Object.keys(h.done).some(id => ATL[id].tier >= t)).length; if (asc > h.ascPts) { h.ascPts = asc; res.notes.push('You earned an ascendancy point.'); } if (first && ATL[C.map.id].tier % 4 === 0) { h.bonusPts++; res.notes.push('You earned a bonus passive point.'); }
-    if (first && ATL[C.map.id].g) { h.bonusPts++; res.notes.push('The way through is worth a passive point.'); } if (TR.page(h, C.map.tier)) { res.page = 1; res.notes.push(`You found a loose page of the street plan, ${h.pages} of ${PAGES.n}. It is worth a passive point.`); }
-    if (first) res.notes.push('You earned a chart point. Spend it in Soundings.'); if (C.map.id === 'tide' && first) res.notes.push('The Gravetide has turned. The Fathoms are open: each one down is harder, and pays more than the last.');
+    const asc = [4, 8, 12, 16].filter(t => h.maxTier >= t || Object.keys(h.done).some(id => ATL[id].tier >= t)).length; if (asc > h.ascPts) { h.ascPts = asc; res.notes.push('You earned a class point.'); } if (first && ATL[C.map.id].tier % 4 === 0) { h.bonusPts++; res.notes.push('You earned a bonus passive point.'); }
+    if (first && ATL[C.map.id].g) { h.bonusPts++; res.notes.push('You earned a passive point for clearing a gate.'); } if (TR.page(h, C.map.tier)) { res.page = 1; res.notes.push(`You found a page of the street plan, ${h.pages} of ${PAGES.n}. It gives you a passive point.`); }
+    if (first) res.notes.push('You earned a chart point. Spend it in Soundings, the chart passives.'); if (C.map.id === 'tide' && first) res.notes.push('You beat the Gravetide and opened the Fathoms. Each one is harder than the last and pays more.');
     res.choice = gemChoice(h);
   }
   h.nodes[C.map.id] = null; if (typeof EG !== 'undefined') EG.settle(h, C, res); return res;
 }
 const DUST = [1, 3, 10, 40, 3000];
 
-if (typeof module !== 'undefined') module.exports = { liveRng: () => R, Combat, newHero, power, buildAll, settle, makeItem, itemMods, canAlloc, canUnalloc, treePoints, supSlots, supFits, gemOf, gemLevel, ATLAS, ATL, isOpen, mapInfo, rollMapMods, craft, canCraft, setRng, KIND, atlasPts, socketCount, lines, lastLine, fmt, xpNeed, monLvl, kindOf, derive, gemRank, monLife, monDmg, dropRates, dropLvl, uniqP, uniqShare, makeUnique, heartNodes, atlasSum, addM, collect, DUST, gemPool, gemChoice, bestMod, rollRare, rollMod, rollVal, socketCount, gainXp, clamp, nextId, rng, ri, pick, wpick, shuffle, ROWS, COLS, RN1, RN2, armourRed, evaC };
+if (typeof module !== 'undefined') module.exports = { liveRng: () => R, DEEPBOSS, Combat, newHero, power, buildAll, settle, makeItem, itemMods, canAlloc, canUnalloc, treePoints, supSlots, supFits, gemOf, gemLevel, ATLAS, ATL, isOpen, mapInfo, rollMapMods, craft, canCraft, setRng, KIND, atlasPts, socketCount, lines, lastLine, fmt, xpNeed, monLvl, kindOf, derive, gemRank, monLife, monDmg, dropRates, dropLvl, uniqP, uniqShare, makeUnique, heartNodes, atlasSum, addM, collect, DUST, gemPool, gemChoice, bestMod, rollRare, rollMod, rollVal, socketCount, gainXp, clamp, nextId, rng, ri, pick, wpick, shuffle, ROWS, COLS, RN1, RN2, armourRed, evaC };
 // items.js needs everything above, so it is the last thing node loads here; a page loads it with its own tag
 if (typeof module !== 'undefined') globalThis.IT = require('./items.js');
