@@ -36,7 +36,7 @@ Object.assign(Fx.prototype, {
 });
 Object.assign(Field.prototype, {
   sigReset(C) { this.lampO = null; this.dk = this.dark = 0; this.fell = 0; this.cnt = null; this.nm = []; this.FX.hairs = 0; const S = C.S || {}; this.sl = S.f_slate ? { v: 0, pct: 0, due: C.dueIn(), m: 0, sm: 0, sc: 0 } : null; this.named = !!S.f_named; },
-  sigTurn() { this.lampO = null; this.fell = 0; this.dark = 0; for (const v of this.V.values()) v.lure = 0; if (this.sl) this.sl.due = this.C.dueIn(); },
+  sigTurn() { if (this.C.levy) this.wait += 1, this.sealed(); this.lampO = null; this.fell = 0; this.dark = 0; for (const v of this.V.values()) v.lure = 0; if (this.sl) this.sl.due = this.C.dueIn(); },
   // the dead turn to look at the light
   face(v) { if (v.boss) return 1; if (v.lure && this.lampO) return this.at(0, this.lampO.c).x < this.foot(v).x + 2 ? 1 : -1; return v.id % 2 ? -1 : 1; },
   call() { const M_ = this.C.minions; this.nm = this.mins.map((id, i) => { const o = this.nm[i], m = M_[i]; if (!m?.n) return null; return o && o.n === m.n ? o : { n: m.n, k: o ? m.k : 0, more: Math.min(100, m.k * 4), t: 0, j: 1 }; }); },

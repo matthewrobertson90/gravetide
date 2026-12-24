@@ -1,6 +1,9 @@
 # Changelog
 Newest first. Every session that changes the game adds an entry here before it releases: what changed for the player, anything a later session must know, and what is still open.
 
+## 3.1 (24 Dec 2026): the new bosses in their own bodies
+- The Town Council, the Dredger, the Mill Wheel, Isolde Without Shore and the Furnace Below: final art, movement, special effects and voices.
+
 ## 3.0 (24 Dec 2026): one world
 Why: a friend loved the fights and cards but found "lots of other stuff going on that felt complex". The owner agreed, and asked for a proper brand, less cringe, one consistent look and far more enemies.
 - **One new thing a map.** The harbour opens over ten maps, one part at a time (`studio/front/GUIDE.md`). Dot, who runs the winch, explains it plainly.

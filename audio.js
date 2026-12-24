@@ -5,6 +5,8 @@
 // Public: sfx(name, opts), wakeAudio(), music(state, opts), intensity(0-1), and the flags SND (effects, ambience) and MUS (score).
 let AC = null, SND = true, MUS = true;
 const BOSSV = { b_council: 'b_harbour', b_dredge: 'b_crab', b_wheel: 'b_worm', b_isolde: 'b_saint', b_furnace: 'b_brute' }; // newer bosses that borrow a voice
+// and what makes it their own. r: speed, f: [filter, hertz, resonance], w: what is heard with it: [sound, loudness, speed, seconds in]
+const BOSST = { b_council: { r: .84, f: ['lowpass', 1900, .8], w: [['stagger', .9, .8, .5], ['stagger', .9, .8, .95], ['a_bell', 1.4, .8, 1.2]] }, b_dredge: { r: .72, f: ['peaking', 900, 1.4], w: [['a_chain', 2.6, .6, .1], ['a_chain', 2.4, .75, .9], ['a_creak', 2, .6, .5]] }, b_wheel: { r: .66, f: ['lowpass', 1300, 1.2], w: [['a_creak', 2.6, .5, .1], ['a_creak', 2.4, .62, 1], ['slam', .5, .6, .6]] }, b_isolde: { r: 1.12, f: ['highpass', 260, .7], w: [['a_whale', 1.6, 1.25, .3], ['a_creak', 1.6, .9, .8]] }, b_furnace: { r: .78, f: ['lowpass', 1500, 1], w: [['burn', 1.2, .6, .2], ['boom', .5, .6, .7], ['a_chain', 1.6, .8, 1]] } };
 const AU = (() => {
   const LOW = (navigator.deviceMemory || 8) <= 3 || (navigator.hardwareConcurrency || 8) <= 2 && /Android|iPhone/.test(navigator.userAgent), RATE = LOW ? 24000 : 32000, TAU = Math.PI * 2, cl = (v, a, b) => v < a ? a : v > b ? b : v, D4 = 293.665, N = s => D4 * Math.pow(2, s / 12);
   const rng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -237,7 +239,7 @@ const AU = (() => {
     const x = FX[n], b = bank[n]; if (!x) return; if (!b || !b.some(Boolean)) { want([n], 1); return; } const t = AC.currentTime, gap = x.gap ?? .03, tw = t + (o.w || 0); if (tw - (last[n] ?? -9) < gap) return; last[n] = tw;
     dens *= Math.exp((densT - t) * 5); densT = t; let v = (o.v ?? 1) * (.88 + Math.random() * .12); if (x.p < 6 && x.b !== 'A') { dens += x.b === 'S' ? .7 : 1.6; v /= 1 + Math.max(0, dens - 2.4) * .11; }
     voices = voices.filter(q => q.e > t); if (voices.length >= CAP) { let w = null; for (const q of voices) if (!w || q.p < w.p || q.p === w.p && q.e < w.e) w = q; if (w.p > x.p) return; try { w.g.gain.setTargetAtTime(0, t, .006); w.s.stop(t + .04); } catch (e) { } voices.splice(voices.indexOf(w), 1); }
-    let i = (turnN[n] = ((turnN[n] ?? Math.random() * 9 | 0) + 1 + (b.length > 3 ? Math.random() * 2 | 0 : 0)) % b.length); if (!b[i]) i = b.findIndex(Boolean); const s = AC.createBufferSource(), g = AC.createGain(), r = (o.rate || 1) * (x.vr === 0 ? 1 : 1 + (Math.random() - .5) * (x.vr || .09)); s.buffer = b[i]; s.playbackRate.value = r; g.gain.value = v; s.connect(g);
+    let i = (turnN[n] = ((turnN[n] ?? Math.random() * 9 | 0) + 1 + (b.length > 3 ? Math.random() * 2 | 0 : 0)) % b.length); if (!b[i]) i = b.findIndex(Boolean); const s = AC.createBufferSource(), g = AC.createGain(), r = (o.rate || 1) * (x.vr === 0 ? 1 : 1 + (Math.random() - .5) * (x.vr || .09)); s.buffer = b[i]; s.playbackRate.value = r; g.gain.value = v; if (o.f) { const q = AC.createBiquadFilter(); q.type = o.f[0]; q.frequency.value = o.f[1]; q.Q.value = o.f[2]; if (o.f[0] === 'peaking') q.gain.value = 9; s.connect(q); q.connect(g); } else s.connect(g);
     const p = o.x == null ? o.pan : (o.x - .5) * 1.1; if (p && AC.createStereoPanner && b[i].numberOfChannels === 1) { const q = AC.createStereoPanner(); q.pan.value = cl(p, -.8, .8); g.connect(q); q.connect(G[x.b]); } else g.connect(G[x.b]);
     const w = tw; s.start(w); voices.push({ s, g, p: x.p, e: w + b[i].duration / r }); if (x.dk) duck(x.dk); AU.plays++;
   }
@@ -253,7 +255,7 @@ const AU = (() => {
       case 'mom': { momN = t - momT < 7 ? momN + 1 : 0; momT = t; if (o.n != null) momN = o.n; const q = PENT[Math.min(momN, 10)]; heat += .08; play('mom', { rate: rate(q), v: Math.min(1.25, .85 + momN * .05) }); if (momN > 2) play('drop1', { rate: rate(q + 7 > 19 ? q - 5 : q + 7), v: .7, w: .07 }); return; }
       case 'cascade': { const q = cl((o.n || 4) - 4, 0, 8); heat += .25; return play('cascade', { v: .75 + q * .05, rate: rate(PENT[q] / 2) }); }
       case 'drop1': case 'dropc': { drN = t - drT < 1.2 ? drN + 1 : 0; drT = t; return play(n, { ...o, rate: rate(PENT[drN % 6]) }); }
-      case 'boss': { heat = 1; const id = BOSSV[o.id] || o.id; return play(id && FX['boss_' + id] && bank['boss_' + id] ? 'boss_' + id : 'boss', o); }
+      case 'boss': { heat = 1; const id = BOSSV[o.id] || o.id; const q = BOSST[o.id]; if (q) { for (const [n, v, r, w] of q.w) play(n, { v: v * (o.v ?? 1), rate: r, w }); o = { ...o, rate: q.r * (o.rate || 1), f: q.f }; } return play(id && FX['boss_' + id] && bank['boss_' + id] ? 'boss_' + id : 'boss', o); }
       case 'ouch': heat += .08; return play(o.big ? 'ouch_big' : o.ward ? 'ward' : 'ouch', o);
       case 'slam': heat += .2; return play('slam', o);
       case 'turn': momN = -1; momT = t; chN = 0; return play('turn', o);
@@ -334,7 +336,7 @@ const AU = (() => {
     pendingState = null; if (o.bio == null && st && st.o.bio != null && name !== 'town') o = { ...o, bio: st.o.bio }; const cut = name === 'win' || name === 'lose' || name === 'boss'; if (st) { const s = st; s.g.gain.cancelScheduledValues(t); s.g.gain.setTargetAtTime(0, t, cut ? .16 : .6); const T = cut ? 1.2 : 3.6; for (const v of mv) try { v.q.stop(Math.min(v.e, t + T)); } catch (e) { } mv = []; if (!AU.force) setTimeout(() => { try { s.g.disconnect(); } catch (e) { } }, T * 1000 + 200); }
     const g = AC.createGain(); g.gain.value = 1; g.connect(G.mus); const cfg = name === 'boss' ? { ...SETS.boss, bpm: 94 + ((o.boss | 0) * 5) % 13 } : name === 'town' ? SETS.town : SETS['b' + (o.bio | 0)] || SETS.b0;
     st = { name, o: { ...o, v: o.boss | 0 }, g, cfg, n: 0, dt: 20 / cfg.bpm, nt: t + (cut ? .12 : st ? .9 : .3) }; stingEnd = 0; if (name === 'boss' || name === 'map' || name === 'town') { IT = -1; if (name !== 'boss') IN2 = .16; heat = 0; }
-    if (name === 'town') { want(MIN.concat('cho', 'bel')); setAmb('town'); } else if (name === 'map' || name === 'boss') { want(['cel', 'spi', 'tai', 'frm', 'dul', ...cfg.lead, 'cho', 'tik', 'shk', 'hor', 'bel', 'anv']); setAmb(o.bio | 0); const b = typeof BOSSES !== 'undefined' && BOSSES[o.boss]; if (b) want(['boss_' + (BOSSV[b.art] || b.art)]); want(['boss', 'bossdie']); }
+    if (name === 'town') { want(MIN.concat('cho', 'bel')); setAmb('town'); } else if (name === 'map' || name === 'boss') { want(['cel', 'spi', 'tai', 'frm', 'dul', ...cfg.lead, 'cho', 'tik', 'shk', 'hor', 'bel', 'anv']); setAmb(o.bio | 0); const b = typeof BOSSES !== 'undefined' && BOSSES[o.boss]; if (b) want(['boss_' + (BOSSV[b.art] || b.art), ...(BOSST[b.art]?.w || []).map(q => q[0])]); want(['boss', 'bossdie']); }
     else if (name === 'win' || name === 'lose') stingEnd = t + sting(name === 'win', t + .12); else setAmb(null); if (name === 'town') greeting(t);
   }
   const intensity = v => { IT = cl(+v || 0, 0, 1); };

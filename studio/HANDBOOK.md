@@ -78,8 +78,10 @@ There is also a copy inside Claude (artifact `ae4db0ac-9690-4162-96c2-0521b22f9f
 
 ## Notes for the machine
 Usually 2 cores and 8 GB. No more than 4 Blender jobs at once, or the machine runs out of memory and restarts; `kit.py` enforces it. Commands are limited to about ten minutes. Blender needs `pip install bpy`.
-## Open points (24 Dec 2026)
-Balance, percent of maps lost at matched gear, careless / careful: tier 8 17/8, tier 12 37/12, tier 16 38/16. Wanted for careless: 20-25, 45-55, 60+. The Smuggler gains nothing from careful play at tier 16. The Tallyman is slow early. Tier 16 is easy after about 110 maps; the Fathoms take over. Not measured since the last merge: Kept hours beyond the letter route (about 14 h), a full class by skill table.
-Interface: Skills is cramped at 360x640. In short landscape some sheets scroll. Reloading in a lesson map restarts that map. About 90 seconds in town between maps 2 and 3 of the first session.
-Accounts: if two devices change one salvor, the newer copy wins and the other is kept under Older copies on the device that noticed.
+## Open points (24 Dec 2026, after 3.1)
+Balance, percent of maps lost at matched gear, careless / careful: tier 8 14.5/3, tier 12 33/10, tier 16 40/20. Wanted for careless: 20-25, 45-55, 60+. Tier 12 got about 5 points easier with the new enemies. The Stoker causes about 2.6 times his share of deaths at tier 16; Harpooner and Bone Cart are close to twice. Maps 4 to 6 are won 98% of the time by a sensible player with few scares (target 93 to 97). Tables: `studio/endgame/KNOBS.md`; simulator: `studio/front/gk/curve.js`. Tier 16 was easy after about 110 maps before the new enemies; not measured since.
+First session: the Tallyman's Debt reads "nothing owed" for most of the first maps. Soundings has no Suggest button; it opens after map 10 for new characters.
+Art: the support gems' white signs are flatter than the rest. The Harpooner still holds a harpoon after throwing one. At 170 px the Council and the Mill Wheel are busy.
+Interface: at 360x640 long place pages scroll. The class strip in a fight is a 26 px tap target.
+Accounts: real Google sign-in on the live site after 3.0 has not been tried by us. If two devices change one character, the newer copy wins and the other is kept under Older copies.
 Never tested by us: real phones (speed, keyboard, back gesture), sound by ear, screen readers.

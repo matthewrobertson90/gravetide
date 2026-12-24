@@ -143,7 +143,7 @@ def build(pose):
         hc=V((0,-.1,2.5)); HM=pivot(hc+V((0,0,-.18)),4 if not at else -8,3,-8 if not at else -6)@Matrix.Translation(hc)@Matrix.Scale(1.18,4)@Matrix.Translation(-hc)
         sweep([(0,.02,2.1),hc+V((0,.03,-.1))],[.12,.1],D.skin)
         with grp(HM):
-            s=1.4; head(hc,D.skin,s,1.35,1.7,1.35,1.1,1.5 if at else .25,1.1,lid=.02 if at else .1,eye='#ffb84a',lit=12 if at else 8,mouthdark=glow('#ff9a3a',2.5) if at else None); [GL.append((hc+V((q*.06,-.18,.01)),.3 if at else .24,'#ffb04a',.85)) for q in (-1,1)]
+            s=1.4; head(hc,D.skin,s,1.35,1.7,1.35,1.1,1.5 if at else .25,1.1,lid=.02 if at else .1,eye='#ff9a28',lit=4.5 if at else 3,mouthdark=glow('#ff7a20',2) if at else None); [GL.append((hc+V((q*.06,-.18,.01)),.3 if at else .24,'#ffb04a',.85)) for q in (-1,1)]
             hair([(hc+V((q*.03,-.1+.02*abs(q)*.6,-.14-.07*at+.02*abs(q))),V((q*.12,-.8,0))) for q in range(-4,5)],D.kelp,40,.42,.02,5,(0,-.12,-1),.07,.03); [sweep([hc+V((q*.02,-.17,-.055)),hc+V((q*.08,-.17,-.09)),hc+V((q*.13,-.13,-.16))],[.018,.026,.005],D.fur,k=8,n=16,lump=.4,seed=q+3) for q in (-1,1)]
             # sou'wester with a miner's lamp
             with grp(pivot(hc+V((0,.05,.1)),-17,0,0)):
@@ -151,7 +151,7 @@ def build(pose):
                 sheet(sw,120,50,oil,True,None,.02,'sou'); a_=[tuple(sw(np.array([q]),np.array([1.]))[0]) for q in np.linspace(0,1,60)]; sweep(a_,.014,D.lea,n=120,k=6,cap=False); sweep([tuple(sw(np.array([q]),np.array([.6]))[0]*1.0) for q in np.linspace(0,1,40)],.022,D.lea,n=90,k=6,cap=False)
                 c=hc+V((0,-.2,.2)); disc(c+V((0,.02,0)),(0,-1,0),.075,.05,D.gold); ell(c+V((0,-.035,0)),(.066,.035,.066),glow('#ffb95a',10),seg=18); torus(c+V((0,-.035,0)),.072,.012,D.gold,(0,1,0)); GL.append((c+V((0,-.08,0)),.42,'#ffb04a',.95)); pt(c+V((0,-.34,-.1)),16,'#ffb04a',.03)
         barnacles([o for o in bpy.data.objects if o.name.startswith('sou')][-1],34,.03,D.barn,lambda p,n:p[2]>hc.z+.1 and p[0]>hc.x-.02,2,4,-.1)
-        with grp(HM): [kelp(hc+V((x,-.3+abs(x)*.5,.06)),R_.uniform(.2,.42),D.kelp,.022,int(x*60)+40) for x in (-.36,-.3,-.24,.27,.33,.38)]
+        with grp(HM): [kelp(hc+V((x,-.3+abs(x)*.5,.06)),R_.uniform(.2,.42),D.kelp,.022,int(x*60)+40) for x in (.27,.33,.38)]
         # his own right hand (our right) on the brake lever
         e,w=((.62,-.12,1.62),(.46,-.6,1.72)) if not at else ((.66,-.05,1.75),(.5,-.6,1.55)); arm((.38,.03,2.0),e,w,.115,oil,D.skin,7,5,.035,.0,.04,None,1.4,.86); g=grip(w,(-.1,-1,.1),(.15 if not at else .5,-.1,1),D.skin,1.55,D.nail,1.1,1.15,1); lv=U((.15 if not at else .5,-.1,1)); sweep([g-lv*.55,g,g+lv*.22],[.03,.028,.03],D.steel,k=10); ell(g+lv*.26,.055,D.wax,seg=14)
     X=lambda p:DP@V(p)

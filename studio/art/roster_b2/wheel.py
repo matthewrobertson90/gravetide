@@ -10,14 +10,14 @@ def waterM(name,col,tint_,s=.6,dens=.8,sc=(14,1.1,1)):
 def build(pose):
     start(); at=pose=='a'; R_=random.Random(29); CW,CC='#ff8a3a','#7fdcff'
     # every material twice: [warm half, frozen half]
-    wood=[emberw(M('wdW','#5e3a24','#1a0d08','#120a08',.45,.6,0,3,.75,(1,1,.4),edge=.8,edgec='#c88a58',wet=.25),.42,2.0,4,'#ff5a10',.012),M('wdC','#4a6e7c','#142a36','#8fb8c4',.25,.35,0,3,.7,(1,1,.4),edge=.8,edgec='#c0e4ee',wet=.8,top='#cfeaf2',topamt=.4)]
+    wood=[emberw(M('wdW','#5e3a24','#1a0d08','#120a08',.45,.6,0,3,.75,(1,1,.4),edge=.8,edgec='#c88a58',wet=.25),.42,2.0,4,'#ff5a10',.012),M('wdC','#3f7488','#0d2836','#86bccc',.25,.35,0,3,.7,(1,1,.4),edge=.8,edgec='#c0e4ee',wet=.8,top='#cfeaf2',topamt=.4)]
     dark=[M('dkW','#3f281c','#120a07','#0c0705',.4,.6,0,4,.7,edge=.85,edgec='#e0a070',wet=.2),M('dkC','#33515e','#0e1f28','#6f9aa8',.25,.35,0,4,.6,edge=.8,edgec='#a8d0dc',wet=.8,top='#b8d8e2',topamt=.35)]
     iron=[M('irW','#6a4a3a','#1f1512','#a04a1e',.5,.4,.7,6,.6,edge=.95,edgec='#ffc890'),M('irC','#6f8a94','#1f2d34','#5f8a98',.3,.3,.6,6,.5,edge=.9,edgec='#c8ecf4',wet=.6)]
     skin=[M('skW','#e8c4a0','#8a5c44','#7a4a3a',.15,.36,0,8,.35,wet=.7,sss=.15),M('skC','#dff2f6','#7fa8ba','#f0fbff',.2,.25,0,8,.35,wet=1,sss=.2,edge=.6,edgec='#ffffff')]
     coat=[M('ctW','#54231c','#1c0a09','#4a3a20',.35,.6,0,6,.5,edge=.7,edgec='#e8a070',wet=.3,streak=.2,streakc='#c8a070'),M('ctC','#2a4a5e','#0d1c28','#5f8898',.2,.45,0,6,.5,edge=.7,edgec='#a8d0e0',wet=.7,top='#c0dce6',topamt=.3)]
     flour=M('flour','#efe8d8','#a39a86','#6f7a78',.3,.7,0,6,.4,edge=.5,streak=.3,streakc='#7d8a86'); hairm=[M('hrW','#5a3520','#1c0e08',None,0,.35,0,9,.4,wet=.7,edge=.8,edgec='#e0a070'),M('hrC','#b8d0d8','#4a6a78',None,0,.3,0,9,.4,wet=1,edge=.8,edgec='#ffffff')]; nail=M('nail','#55504a','#2a2522',None,0,.3,0,9,.2)
     ice=M('ice','#8fd4ea','#2f7f9c',None,0,.08,0,4,.35,wet=1,sss=.3,edge=.8,edgec='#ffffff',grime=.6,emit='#1f7fa8',es=.1); stone=M('stone','#7f8a86','#2d3a3c','#4a6a50',.4,.7,0,4,.8,edge=.7,wet=.45); barn=M('barn','#dedac4','#7f8b80','#5b7268',.35,.7,0,16,.5); klp=M('klp','#58743a','#1f3820','#8a6a2a',.3,.2,0,5,.4,wet=1,edge=.7,edgec='#c0cf80'); ropem=M('rope','#b39465','#4e3b25',None,0,.8,0,9,.5,edge=.7); brass=M('brass','#d09c4a','#5f3f1a','#3f8a78',.4,.35,.85,7,.4,edge=.95,edgec='#ffe9b0'); sack=M('sack','#b59a6a','#5a4526','#4c5a48',.35,.8,0,7,.6,edge=.6)
-    watC=waterM('watC','#8cc4d4','#3a9ab8',.1,.85,(3,2.2,1)); watW=waterM('watW','#a8c0b8','#5a8a88',.08,.85,(3,2.2,1)); foam=M('foam','#8fc0cc','#3f7484',None,0,.2,0,8,.4,wet=1,edge=.4)
+    watC=waterM('watC','#6cbcd4','#2a9ac0',.16,.85,(3,2.2,1)); watW=waterM('watW','#86b8bc','#3f8a94',.12,.85,(3,2.2,1)); foam=M('foam','#8fc0cc','#3f7484',None,0,.2,0,8,.4,wet=1,edge=.4)
     ZC,RR,YD=2.3,1.72,.4; ROT=120 if at else 0
     WM=(pivot((0,.1,.55),17,5,4)@rotM((0,-.1,0)) if at else pivot((0,0,.55),1,-1.5,0))@rotM((0,0,ZC),0,ROT,0)
     X=lambda p:WM@V(p); pol=lambda th,r,y=0:V((math.sin(math.radians(th))*r,y,math.cos(math.radians(th))*r)); sd=lambda th:0 if (th%360)>180 else 1   # warm on our left
@@ -73,6 +73,7 @@ def build(pose):
                     lathe(rotM(c+V((0,.03,.07)),-12,0,0),[(0,.182),(.06,.188),(.1,.21),(.18,.25),(.25,.21),(.28,.03)],flour,50,30,.014,lambda A,z:.012*np.sin(A*30)*(z>.08)); [sweep([c+V((g*.005,-.215,-.08)),c+V((g*.065,-.225,-.095)),c+V((g*.14,-.175,-.15)),c+V((g*.2,-.14,-.11))],[.016,.032,.024,.003],hairm[1],k=8,n=20) for g in (-1,1)]
                 else:
                     cp=fuse([ell(c+V((0,.03,.055)),(.16,.178,.143)),ell(c+V((0,.08,-.05)),(.138,.113,.138))],None,.014,3); cut(cp,ell(c+V((0,-.163,-.05)),(.125,.15,.17))); paint(cp,hairm[s]); hr=[(c+V((math.sin(a)*.15,.04-math.cos(a)*.15,.04)),(math.sin(a),-math.cos(a)*.3,.2)) for a in np.linspace(.9,5.4,16)]; hair(hr,hairm[s],16,.26,.013,seed,(R_.uniform(-.5,.5),.1,-1),.06)
+                    cm_=(coat[s],dark[s],sack)[seed%3]; lathe(rotM(c+V((0,.02,.07)),-14,0,0),[(0,.176),(.04,.185),(.075,.2),(.11,.185),(.135,.1),(.14,.01)],cm_,44,24,.014,lambda A,z:.01*np.sin(A*25)*(z>.03)); sweep([c+V((-.13,-.13,.075)),c+V((-.07,-.22,.06)),c+V((0,-.25,.055)),c+V((.07,-.22,.06)),c+V((.13,-.13,.075))],[.02,.045,.05,.045,.02],cm_,k=10,n=24,flat=(.35,1.1),up=(0,0,1))
                 if s==1 and not miller: [shard(c+V((R_.uniform(-.1,.1),R_.uniform(-.05,.1),.13)),(R_.uniform(-.5,.5),R_.uniform(-.3,.3),1),R_.uniform(.1,.22),.028,ice,j) for j in range(5)]
             if s==1: [shard(V((R_.uniform(-.24,.24),R_.uniform(-.1,.05),R_.uniform(.45,.6))),(R_.uniform(-.7,.7),R_.uniform(-.6,.1),1),R_.uniform(.12,.28),.035,ice,j+9) for j in range(6)]
     G_=lambda x,z,o=-.52:(x,o,z)
@@ -117,7 +118,7 @@ def build(pose):
     for i in range(34):
         s=-1 if i%2 else 1; l=i//2; c=l//5; x=s*(1.0+.32*(l%5)+.12*(c%2)+R_.uniform(-.03,.03)); z=.13+.24*c
         if c==2 and l%5>1 or c==3 or l%5>3: continue
-        box((x,-.42+R_.uniform(-.05,.05)+.12*(l%5)*.4,z),(.33,.42,.23),stone,(R_.uniform(-.06,.06),R_.uniform(-.06,.06),R_.uniform(-.12,.12)),.03,.03,i,5)
+        box((x,-.42+R_.uniform(-.05,.05)+.12*(l%5)*.4,z),(.33,.42,.23),stone,(R_.uniform(-.06,.06),R_.uniform(-.06,.06),R_.uniform(-.12,.12)),.045,.009,i,5); ell((x+R_.uniform(-.1,.1),-.62+.05*(l%5),z+.09),(R_.uniform(.05,.1),.06,.03),klp,seg=10)
     for s in (-1,1): o=sweep([(s*1.95,.25,.0),(s*1.5,.4,1.1),(s*1.02,.55,2.3)],[.14,.13,.12],dark[0 if s<0 else 1],n=30,k=8,lump=.14); box((s*1.55,.35,.95),(.9,.1,.16),dark[0 if s<0 else 1],(0,s*-.5,0),seed=s+5)
     def mill(p,rx,rz,r): 
         with grp(rotM(p,rx,0,rz)): o=lathe(Matrix(),[(0,.12),(.0,r*.9),(.03,r),(.17,r),(.2,r*.93),(.2,.13)],stone,70,40,.04,lambda A,z:.0+.012*np.sin(A*6.28*12)*(z>.15)); [sweep([(math.cos(a)*.16,math.sin(a)*.16,.235),(math.cos(a+.5)*r*.9,math.sin(a+.5)*r*.9,.235)],.016,dark[0],k=6,n=10) for a in np.arange(10)*.628]
