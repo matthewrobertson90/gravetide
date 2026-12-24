@@ -83,6 +83,9 @@ There is also a copy inside Claude (artifact `ae4db0ac-9690-4162-96c2-0521b22f9f
 ## Notes for the machine
 Usually 2 cores and 8 GB. No more than 4 Blender jobs at once, or the machine runs out of memory and restarts; `kit.py` enforces it. Commands are limited to about ten minutes. Blender needs `pip install bpy`.
 
+## Next
+The plan for 5.0, what Matt asked for and what is already on the branch `next`: `studio/NEXT.md`. Read it before anything else if the job is 5.0.
+
 ## Open points (4.0)
 Balance, share of maps lost by a careless player / a thinking one, with hands-off fair characters (`tests/value.js` bots `V.spam` and `V.think`, 24 characters a tier):
 

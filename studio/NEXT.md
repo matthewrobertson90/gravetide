@@ -1,0 +1,41 @@
+# The next job: Gravetide 5.0 (written 24 Dec 2026, at the end of the 4.0 session)
+4.0 is live on `main` and `gh-pages`. The start of 5.0 is on the branch **`next`**, never released. Work there, and bring it to `main` only when it is finished.
+
+## What Matt asked for, in his own words
+1. "a structured comprehensive balancing session where you employ expert subagents for each of the subclasses each of whom needs to do multiple play through and come up with their recommended list of changes to optimise for enjoyment and difficulty throughout the progression - they can suggest new skills, items, changes to the passive tree, changes to loot variety and frequency, and they are rewarded based on how well they present an actionable set of changes that actually then go on to improve a second class expert subagent's subsequent play through where the second subgenus gives an open and honest criticism of the changes and together they go on to refine and optimise the changes together - ultimately landing on a game that is ready for players to have an excellent experience."
+2. "think about how path of exile power creep works and how item upgrades actually matter ... at the moment, loot feels too frequent and so its hard to get excited about actual good drops. Lets make sure that items are a genuine part of the game that interact with build and sub classes ... they need to make progression feel right"
+3. "think carefully about how monstor packs work and how big the grid is ... we want meaningful impactful fights not just every square populated with a monstor that dies to aoe ... printing enemies all over the board doesn't work well - but we still want it to feel like we are 'running a map' and killing monstors like in path of exile. So maybe we need to think about a bigger grid and maybe biomes with hazards in the grid? ... consider and choose the direction carefully in conjunction with the sub class experts"
+4. "You can also use the time to further refine the user interface and user experience to keep building towards a game that would rival existing card games like slay the Spire and hearthstone/mtg - and also rival arpgs like diablo and path of exile on the skill, build and item elements."
+5. "lets reset player characters this time - theres no point in migrating. Just make sure existing users dont experience glitches from their characters now all of a sudden being reset"
+6. "if we are considering changing board size this is something the experts should absolutely be thinking about in their play throughs. But they can also get creative like they might think up a completely different format that would be perfect for their build like a map design that feels awesome or one with different areas or like a map that you gradually traverse rather than have waves thrown at you. Like this overnight design run will be an absolutely huge one for finding the ultimate game play experience"
+7. "enjoy yourself - game development is super rewarding when you get ambitious and work in a team with other agents"
+He expects to be asleep or away: do not wait for answers. Class = "sub class" in his words: pyre (Wrecklight), storm (Steeplejack), reaver (Tallyman), stalker (Smuggler), binder (Wakekeeper).
+
+## What was measured in 4.0
+- Up to 9 to 12 monsters on 36 squares, refilled from a queue; 35 to 45 kills a map in 7 to 15 turns from tier 5.
+- 15 to 43 items a map from tier 5, of which 0 to 3 were worth 3% or more.
+- A player who only plays the strongest card at the best target loses 94 to 100% of maps from tier 8, except the Wakekeeper (13% at tier 8, 31% at tier 12). A thinking one loses 0 to 11%.
+
+## What is on `next`
+- `studio/fight/DIRECTION5.md`: the proposed direction. A 7 wide, 8 deep board that you travel along; packs of 3 to 6 with a leader; ground with rules (rock, deep water, oil, shallow water, ice, vents, spores), one mix a biome, that hurts both sides; forks in the road; far fewer and better items; builds that come online in steps. A draft: the experts are meant to argue with it.
+- `ground.js` (new, loaded last by engine.js for node): ground, road (`GROUND.advance`), forks (`GROUND.WAYS`, `C.offerRoad`, `C.takeRoad(i)`), what the ground does. Rock and deep water stand in `C.grid` as ROCK (-2) and DEEP (-3); everything else is in `C.ter[y][c]`.
+- engine.js, board.js, crew.js, endgame.js changed to match: ROWS 8, COLS 7, bosses 3 x 2, a pack must be beaten before the next, `packSize`, `SHARE`, `C.halt`.
+- **It runs in node and plays whole maps.** First rough numbers, 8 maps a class a tier (careless / thinking lost, turns): tier 3 8/0%, 12/12; tier 8 40/3%, 18/23; tier 12 58/3%, 20/26; tier 16 50/3%, 17/24. Too long from tier 8, and packs now mostly live on range.
+- `studio/lab/` (new): the real rules through text on a port, so that an agent can play careers turn by turn. `node studio/lab/lab.js 7011`, then `curl -s localhost:7011 --data-binary 'help'`.
+- `studio/balance/BRIEF_A.md`: the brief for the first five experts. It says to play 4.0 in /tmp/v4: make that copy from `main` first (all *.js, tests, studio/front/gk, studio/fight, studio/endgame, plus studio/lab and studio/front/gk/curve.js from `next`). Each expert needs its own port, its own /tmp folder and a second port for long bot runs: two of them once overwrote each other's helper script. The six started on 24 Dec were stopped after minutes and left nothing worth keeping.
+
+## Not done on `next`
+- The screen does not know the new board: battle.js (`studio/fx/src`: arrays of 36, `* 6`, `5.`, `2.5` in the grid shader, `4_field.js`, `6_board.js`, `6_flat.js`, `6_new.js`, `6_sig.js`), new events `road`, `ground`, `haz`, `fork`, the road choice panel, `ground.js` in index.html, and pictures for the ground. At 390 px wide 7 x 8 gives squares about 42-55 wide and 35-56 tall, so it fits a phone.
+- Formations (`FORMS`) are still written for 6 columns and crowds. The first two taught maps, boss shapes and lessons need another look on the new board. `tests/fuzz.js`, `board.js`, `rules.js`, `items.js`, `endgame.js` still assume 6 x 6.
+- Loot, items, tree and classes: nothing changed yet.
+- The reset: a save older than 5.0, on the device or in an account, must open as "your old character has gone, here is why, make a new one", with no error, no half-loaded state, no lost settings and no old tab writing the old save back over the new one. Firestore rules list the exact fields a save may have.
+
+## Suggested order
+**The format of a map is an open question, and finding the best one is the heart of this job.** The 7 x 8 road on `next` is one candidate that happens to run already, not a decision.
+1. **Play and invent.** Five class experts (A) and a loot lead play 4.0 by hand. Each brings their class list AND at least two formats of their own for what a map is: board size and shape, one place you gradually cross with packs asleep or patrolling until you wake them, separate areas or rooms joined by doors, a map whose layout suits their build, a way to choose where to go, what makes you want to go on or turn back. They say what makes it a joy for their class and what it would do to the other four.
+2. **Shortlist.** Put the ideas side by side and pick the three strongest and most different, with the road as one of them if it earns it. Judge by: every turn a real choice; the feel of running a map; every class has its moment; combos and builds pay off; reads at a glance on a phone at 390 px, one hand; a map in about 5 to 8 minutes; can be built and drawn well in this engine.
+3. **Prototype the three in the rules only** (the text lab needs no graphics, so this is quick), each on its own branch or behind a switch. Every expert plays every prototype with their class and ranks them, with reasons. Let them argue, change the prototypes, and play again. Choose one, or join the best parts. Write down why.
+4. Finish the winner on screen. Look at it at 390x844, 360x640 and 1280x800.
+5. Loot, items, classes and tree from the A lists, for the winning format.
+6. Five new experts (B), one a class, play it cold and criticise openly. A and B refine together, with at least two rounds. Measure again with the bots after each.
+7. Interface and polish. 8. One playtester who has read nothing. 9. Release 5.0 with the reset.
