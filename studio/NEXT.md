@@ -1,5 +1,6 @@
 # NEXT JOB, in the owner's words: `studio/descent/BRIEF.md` (26 Dec 2026)
 He played 8.0: the Marsh was okay, but he did not know what he was doing there or why, saw no link to charts, and never wanted Gear, Skills and Tree as places. He did not know the Fathoms existed. So: honest strength, a world with fixed strengths, visible goals, then one descent. This comes before the "Next jobs" listed under 8.0. Start only when he asks for it.
+This job overrides "no new systems" (his 5.0 order, below and in the skill) for the descent only. It also replaces the 8.0 question "which shore does he like more?": he has answered.
 
 # START HERE: after 8.0 (26 Dec 2026)
 **8.0 is live (`main` and `gh-pages`); 7.0 is the branch `release-7.0`.** Read its entry in `CHANGELOG.md` and `studio/open/DESIGN.md`.
