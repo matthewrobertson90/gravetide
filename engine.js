@@ -763,7 +763,7 @@ function gemChoice(h) {
 function firstNamed(h, il) { const L = [], own = u => h.ledger?.u?.[u.i], add = ns => { const P = ns.map(n => UNIQ.find(u => u.n === n)).filter(u => u && u.il <= il && !L.some(x => x.u === u.i)), Y = P.filter(u => !own(u)), u = (Y.length ? Y : P)[0]; if (u) L.push(makeItem(il, 3, { u: u.i })); }; for (const ns of FIRSTNAMED[h.cls]) add(ns); let g = 0; while (L.length < 3 && g++ < 60) { const it = makeUnique(il, null, 0, h); if (IT.ruled(UNIQ[it.u]) && !L.some(x => x.u === it.u)) L.push(it); } return L; }
 
 // Auto may play a place up to the highest tier you have won there yourself. h.done[id] holds that tier; wins from before 6.1 left a 1, which counts as the place's own tier. Never a gate or the Gravetide. The Fathoms always
-const autoTier = (h, id) => { const n = ATL[id]; return n && !n.g && h.done[id] ? Math.max(n.tier, +h.done[id] || 0) : 0; }, autoOk = (h, map) => map.id === 'abyss' || map.tier <= autoTier(h, map.id);
+const autoTier = (h, id) => { const n = ATL[id]; return n && !n.g && h.done[id] ? Math.max(n.tier, +h.done[id] || 0) : 0; }, autoOk = (h, map) => !map.kp && map.tier <= autoTier(h, map.id);
 // settle a finished map into the hero
 function settle(h, C) {
   const won = C.over === 'won', G = eg(C.map), place = !!ATL[C.map.id], first = won && place && !C.map.eg?.nocap && !h.done[C.map.id], res = { won, first, kills: C.kills, turns: C.turn, items: C.loot, cur: C.cur, gems: C.newGems, up: 0, notes: [] };

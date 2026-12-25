@@ -22,14 +22,14 @@ const DOWN = (() => {
   // rules, never plain numbers. m: what it lays on your sheet, fits: is there anything for it to bend (and has the build not got it already)
   const skill = (D, k) => D.K[k]?.kind === 'skill' && D.K[k].copies > 0;
   const POW = X.POW = {
-    pair: { n: 'Both Hands', d: 'Your main card also casts your second skill, free.', art: 'skill/splitvolley', m: { k_pair: 1 }, fits: D => skill(D, 'main') && skill(D, 'second') && !D.S.k_pair },
-    twice: { n: 'Twice Told', d: 'The first of each different skill you play in a turn happens twice.', art: 'skill/reapersarc', m: { k_twice: 1 }, fits: D => !D.S.k_twice },
-    hands: { n: 'Full Hands', d: 'Draw 2 more, 1 less breath. Cards you do not play fly at enemies.', art: 'skill/cindernova', m: { draw: 2, mana: -1, cd_throw: 60 }, fits: D => skill(D, 'main') && !D.K.main.minion && D.mana > 3 },
-    knock: { n: 'Knock Back', d: 'Whatever your cards hit is thrown back two squares.', art: 'skill/bastion', m: { d_knock: 2 }, fits: D => [D.K.main, D.K.second].some(I => I && !I.minion && I.kind === 'skill') },
+    pair: { n: 'Both Hands', d: 'Your main card also casts your second skill, free.', art: 'skill/reapersarc', m: { k_pair: 1 }, fits: D => skill(D, 'main') && skill(D, 'second') && !D.S.k_pair },
+    twice: { n: 'Twice Told', d: 'The first of each different skill you play in a turn happens twice.', art: 'skill/thunderclap', m: { k_twice: 1 }, fits: D => !D.S.k_twice },
+    hands: { n: 'Full Hands', d: 'Draw 2 more, 1 less breath. Cards you do not play fly at enemies.', art: 'skill/splitvolley', m: { draw: 2, mana: -1, cd_throw: 60 }, fits: D => skill(D, 'main') && !D.K.main.minion && D.mana > 3 },
+    knock: { n: 'Knock Back', d: 'Whatever your cards hit is thrown back two squares.', art: 'skill/tidewall', m: { d_knock: 2 }, fits: D => [D.K.main, D.K.second].some(I => I && !I.minion && I.kind === 'skill') },
     run: { n: 'Hit and Run', d: 'Every skill card you play gives you a free move.', art: 'skill/slipstream', m: { d_run: 1 }, fits: () => true },
-    back: { n: 'Comes Back', d: 'Once a turn, a card that kills returns to your hand and costs nothing.', art: 'skill/plaguebloom', m: { d_back: 1 }, fits: D => skill(D, 'main') && !D.K.main.minion },
-    crew: { n: 'All Hands', d: 'Crew cost no breath, and strike the moment they arrive.', art: 'skill/bonechoir', m: { d_crew: 1 }, fits: D => Object.values(D.K).filter(I => I.kind === 'crew' && I.copies).length > 1 },
-    bell: { n: 'Loud Bell', d: 'Every floor opens with double breath and twice the cards.', art: 'skill/stormleash', m: { d_bell: 1 }, fits: () => true, here: 1 },
+    back: { n: 'Comes Back', d: 'Once a turn, a card that kills returns to your hand and costs nothing.', art: 'skill/boathook', m: { d_back: 1 }, fits: D => skill(D, 'main') && !D.K.main.minion },
+    crew: { n: 'All Hands', d: 'Crew cost no breath, and strike the moment they arrive.', art: 'skill/cr_captain', m: { d_crew: 1 }, fits: D => Object.values(D.K).filter(I => I.kind === 'crew' && I.copies).length > 1 },
+    bell: { n: 'Loud Bell', d: 'Every floor opens with double breath and twice the cards.', art: 'skill/cr_bell', m: { d_bell: 1 }, fits: () => true, here: 1 },
     swell: { n: 'Long Swell', d: 'Enemies strike only every second turn, but half again as hard.', art: 'skill/undertow', m: { k_berth: 1, more_taken: 50 }, fits: D => !D.S.k_berth },
   };
   X.fit = (h, D, id) => { try { return !!POW[id].fits(D); } catch (e) { return false; } };
@@ -149,6 +149,20 @@ const DOWN = (() => {
     const a0 = CREWB.arrive; CREWB.arrive = (C, I, card, y, c) => { a0(C, I, card, y, c); if (!C.S.d_crew || C.over) return; const m = C.crew.find(m => m.card === card); if (m && m.hp > 0) { m.moved = 0; m.new = 0; CREWB.act(C, m); m.moved = 1; m.struck = 1; } }; }
   // a Keepsake laid on a chart
   { const b0 = EG.build; EG.build = (h, set) => { const M = b0(h, set), p = set?.chart?.kp; if (p && POW[p] && !POW[p].here) M.kp = p; return M; }; const r0 = P.rebuild; P.rebuild = function () { if (this.map.kp && !this.kpOn) { this.kpOn = 1; this.temp.push({ ...POW[this.map.kp].m, pw: this.map.kp }); } return r0.call(this); }; }
+  // Second Sailing: a chart that was won comes back once, before anything else is put in the case
+  { const s0 = EG.settle; EG.settle = (h, C, res) => { const c = C.map.eg?.chart; if (res.won && c?.sail) { const b = { ...c, id: nextId() }; delete b.sail; delete b.s; delete b.kp; h.charts.push(b); (res.notes = res.notes || []).push(`${EG.chartName(b)}, tier ${b.t}, is back in your charts.`); } return s0(h, C, res); }; }
+
+  // ================= using a prize =================
+  // on what can prize i be used: charts for the Keepsake, the Pen and Second Sailing, worn or carried items for the Nail and the Chisel. '' or the reason why not
+  X.onChart = id => id === 'keep' || id === 'pen' || id === 'sail';
+  X.whyNot = (h, z, t) => { if (!z || !X.PRIZES[z.id]) return 'You do not have that.'; if (!X.onChart(z.id)) return z.id === 'nail' ? IT.whyNail(t, h, z.n) : IT.whyChisel(t, null, h); if (!t || t.free || EG.isSpecial(t)) return 'This run takes nothing with it.'; if (z.id === 'keep') return t.kp ? 'It has a Keepsake already.' : ''; if (z.id === 'sail') return t.sail ? 'It is already marked to come back.' : ''; return t.cor ? 'This chart is drowned. It cannot be changed.' : t.m.length ? '' : 'Roll its dangers first.'; };
+  const spend = (h, z) => { const L = X.state(h).prz, i = L.indexOf(z); if (i >= 0) L.splice(i, 1); };
+  X.penCan = c => CHARTMODS.filter(M => M && !c.m.includes(M.i) && !(c.aim && (M.m.boss || M.m.guards)));
+  // o: { pw } which power, { out, to } which danger goes and which comes, { i } which line is cut
+  X.use = (h, z, t, o = {}) => {
+    if (!X.state(h).prz.includes(z) || X.whyNot(h, z, t)) return false; let ok = true;
+    if (z.id === 'keep') { if (!z.pw.includes(o.pw)) return false; t.kp = o.pw; } else if (z.id === 'sail') t.sail = 1; else if (z.id === 'pen') { if (!t.m.includes(o.out) || !X.penCan(t).some(M => M.i === o.to)) return false; t.m[t.m.indexOf(o.out)] = o.to; if (t.mt) delete t.mt[o.out]; t.salt = o.to; IT.chartRoll(t); } else if (z.id === 'nail') ok = IT.nail(t, h, z.n); else ok = IT.chisel(t, o.i, h); if (ok) spend(h, z); return ok;
+  };
   // for the bots: takes the first two powers, the door with the better gift, and goes on while his life allows
   X.auto = (C, o = {}) => { const A = C.ask; if (!A) return false; if (A.k === 'power') return X.take(C, A.L.find(id => !A.got.includes(id))); if (A.k === 'rope') return o.up && o.up(C) ? X.up(C) : X.stay(C); const v = q => (q.gift?.k === 'power' ? 2 : q.gift?.k === 'life' ? (1 - C.life / C.D.life) * 6 : 1) - (q.hard ? 1 : 0); return X.enter(C, A.L.length > 1 && v(A.L[1]) > v(A.L[0]) ? 1 : 0); };
   return X;

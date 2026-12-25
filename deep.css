@@ -41,3 +41,4 @@
 @media(max-height:560px){#deep{padding-block:8px;gap:6px}#deep h1{font-size:30px}.dwho,.dwho .pic{height:80px}.dwho .pic{width:80px}.ddr{min-height:190px}.dps{max-width:520px;margin:0 auto}}
 @media(prefers-reduced-motion:reduce){#deep,#deep *{animation:none!important}}
 #fight.deepf #strip,#fight.deepf #lootn,#fight.deepf #fmap,#fight.deepf #prog{display:none!important}
+.zl{display:flex!important;align-items:center;gap:12px}.zl .pic,.zl>img,.zl svg{width:46px;height:46px;flex:none;object-fit:contain}.k-line.opj.on{box-shadow:inset 0 0 0 2px #f3b561}.dpzb{position:relative;margin:0 auto}

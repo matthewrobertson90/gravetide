@@ -83,6 +83,13 @@ const IT = (() => {
     if (!it || it.cor || it.gr || it.r > 3 || it.r < 2) return false; fix(it);
     switch (c) { case 'flux': return it.r === 3 ? ranges(it) : loose(it).length > 0; case 'graft': return it.r === 2 && it.mods.length < maxLines(it) && entries(it, craftFor(o.h)).length > 0; case 'zenith': return it.r === 2 && (o.i != null ? !!it.mods[o.i] && better(it, it.mods[o.i]) > 0 : raisable(it).length > 0); case 'hollow': return true; } return false;
   };
+  // the Cold Chisel of the way down: line i of a Found item is cut and another kind of line takes its place, once an item. From the embers' own table, so a find can still beat it
+  const cutTo = (it, i, h) => { const c = JSON.parse(JSON.stringify(it)); c.mods.splice(i, 1); const f = AFX[it.mods[i].a].fam; return entries(c, craftFor(h)).filter(e => e.a.fam !== f); };
+  X.whyChisel = (it, i, h) => !it ? 'Choose an item.' : it.r > 3 ? 'A Kept item cannot be changed.' : it.r !== 2 ? 'Only a line of a Found item can be cut.' : it.cor ? 'A Drowned Ember was used on this. It cannot be changed again.' : it.gr ? 'Finish the graft on it first.' : it.chis ? 'This item has been cut once already.' : i == null ? '' : !it.mods?.[i] || !AFX[it.mods[i].a] ? 'That line cannot be cut.' : cutTo(it, i, h).length ? '' : 'Nothing else could take its place.';
+  X.chisel = (it, i, h) => { if (X.whyChisel(it, i, h) || i == null) return false; it.sv ??= X.salt(it); const e = roll(cutTo(it, i, h)); it.mods.splice(i, 1, mkMod(e.a.id, e.t)); it.chis = 1; if (it.salt === i) delete it.salt; return true; };
+  // the Keel Nail: the item is as strong as the floor the nail came from, never past the best tier you have won
+  X.nailTo = (h, n) => dropLvl(Math.min(16, n, EG.topTier(h)), 2); X.whyNail = (it, h, n) => !it ? 'Choose an item.' : it.r > 3 ? 'A Kept item cannot be changed.' : it.r < 2 ? 'Only Found and Named items are worth a nail.' : it.cor ? 'A Drowned Ember was used on this. It cannot be changed again.' : it.gr ? 'Finish the graft on it first.' : it.il >= X.nailTo(h, n) ? 'It is already as strong as this nail can make it.' : '';
+  X.nail = (it, h, n) => { if (X.whyNail(it, h, n)) return false; if (it.r < 3) it.sv ??= X.salt(it); it.il = X.nailTo(h, n); return true; };
   // Flux rolls again, Graft lays three lines out (item.gr) for takeLine to choose from, Rising raises line o.i (or the lowest), Drowned is the gamble
   X.craft = (it, c, o = {}) => {
     if (!X.canCraft(it, c, o)) return null; const x = craftFor(o.h); let out = 'ok'; if (it.r < 3) it.sv ??= X.salt(it); const lock = it.salt != null ? it.mods[it.salt] : null;
