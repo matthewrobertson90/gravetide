@@ -83,3 +83,15 @@
 .opi{display:flex;flex-direction:column;align-self:stretch}.opp2{flex:1;min-height:0;display:grid;place-items:center;margin-top:10px}.opp2 .pic{width:min(210px,100%);height:210px;object-fit:contain;filter:drop-shadow(0 10px 14px #000)}.opp2.sea .pic{filter:brightness(.2) saturate(.4) drop-shadow(0 0 1px #6fb7ae) drop-shadow(0 0 12px #2f7f7a88)}
 body.upback #gnext{display:none}
 @media(max-width:480px){#trip .tgo .go{min-height:70px;border-image-width:13px 14px!important;padding:9px 20px!important}}
+#pow .mgt{min-height:44px!important;min-width:52px!important;margin:-5px 0!important;padding:0!important;display:flex!important;flex-direction:column;align-items:flex-end;justify-content:center}
+/* lying down: the places on the left, the buttons on the right */
+@media(max-height:650px) and (min-width:560px){
+ .hb .oslip{position:absolute;inset:0;display:grid!important;grid-template:auto minmax(0,1fr)/minmax(0,1fr) 330px}.hb .oslip>.flags{grid-column:1/-1}.hb .oslip>.flow{display:contents!important}
+ .hb .oslip .wsw{position:static!important;transform:none!important;grid-area:2/2;align-self:start!important;justify-self:center;margin:6px 0 0!important}
+ .hb .oslip .hero{display:none!important}.hb .oslip .opk.big{grid-area:2/1;align-self:start;margin:4px auto 0}.hb .opk.big button{font-size:24px;min-height:44px}
+ .hb .oslip .opw{grid-area:2/1;align-self:end;margin:0 auto 58px;width:96%}.hb .oslip:not(:has(.lthree)) .opw{margin-bottom:12px}.hb .oslip .opg{min-height:84px;padding:6px 60px 6px 8px}.hb .oslip .lthree{grid-area:2/1;align-self:end;margin:0 auto 4px;min-height:48px}.hb .oslip .omi{display:none}
+ .hb .oslip .haul{grid-area:2/2;align-self:end;padding:0 14px 8px!important;margin:0!important;position:static}
+}
+@media(max-height:520px) and (min-width:560px){
+ .oplan .pmk:not(.on)>span{display:none}.oplan .pmk b.mw{font-size:15px}.oplan .pmk.ld i,.oplan .pmk.st:not(.sea) i{width:20px;height:20px}.oplan .pmk{scale:.9}.hb.at-slip:not(.pre) .hero>.lthree{display:none}
+}
