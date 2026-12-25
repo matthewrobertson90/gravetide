@@ -7,7 +7,7 @@ Why: the owner said the board and the monsters look great while everything round
 - **New type and one quiet interface.** Viaoda Libre for names, Hanken Grotesk for the rest. Near-black depth and light in place of slate, borders and red paint. One bone-coloured button a screen.
 - **A real sea chart**: an archipelago seen from the air, with lit towns, made from the game's own chart points. The passive tree and Soundings are glass beads in deep water, lit from inside when you own them. Both are sharp at any zoom.
 - **The fight fills the screen.** The shore runs on under your cards. The boss has his name over one thin line of life. Flat, clean numbers. No painted outlines round figures.
-- **Laid out for each screen**: phone, tablet, ROG Ally X, desktop, and a phone on its side.
+- **Laid out for each screen**: phone, tablet, ROG Ally X, desktop, and a phone on its side. On the wide ones every screen shares one left and one right edge, and the picture runs up behind the header.
 - **A score**: title, harbour, three shores, bosses, victory and defeat, all in one key.
 - **Real recorded sound** in place of the synthesiser: 102 sounds in 273 versions, a voice for every boss, ambience for each place.
 - **New renders** of ten bosses and the five class portraits, with studio light and finer materials. The rest of the cast and the items follow as they finish.
