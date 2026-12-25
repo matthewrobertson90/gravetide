@@ -21,7 +21,8 @@ const AIMS = (() => {
   // xp, salt: how much of a boss's experience and salt the whole of it is worth, so that a map pays the same as one with a boss, whose packs are longer (tests/aims.js measures it)
   X.INFO = { strip: { n: 'Strip the wreck' }, run: { n: 'The runner' }, hold: { n: 'Hold the winch' } }; X.IDS = Object.keys(X.INFO); X.ok = a => X.IDS.includes(a);
   X.fits = c => !!c && !!ATL[c.cid] && !ATL[c.cid].g && c.cid !== 'tide' && !c.sp && !c.free && c.t > 1;
-  X.whoOf = c => c.who && SALVOR[c.who] ? c.who /* a mission may name him */ : SALVORS[Math.abs(Math.floor(+c.id || 0)) % SALVORS.length].id;
+  const RUN1 = SALVORS.filter(s => !s.n2), /* one body: the Misses Tarn are two */ HER = { he: 'she', He: 'She', him: 'her', his: 'her', His: 'Her' }; X.her = (s, who) => who === 'r_widow' ? s.replace(/\b(he|He|him|his|His)\b/g, w => HER[w]) : s;
+  X.whoOf = c => c.who && SALVOR[c.who] ? c.who /* a mission may name him */ : RUN1[Math.abs(Math.floor(+c.id || 0)) % RUN1.length].id;
   const st = C => C.map.aim && C.W ? C.W.aimS || null : null, is = (C, k) => C.map.aim === k && !!st(C);
   X.is = is;
 
@@ -205,19 +206,20 @@ const AIMS = (() => {
 
   // ================= saying it =================
   // what you are doing and how far you are: { s the line, sub, hot }
-  X.line = C => {
+  X.line = C => { const q = line0(C), w = C.W?.aimS?.m?.ty; return q && w ? { ...q, s: X.her(q.s, w), sub: X.her(q.sub, w) } : q; };
+  const line0 = C => {
     const S = st(C); if (!S || C.over) return null; const W = C.W, pl = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`; if (S.k === 'strip') { const left = W.things.filter(t => t.k === 'crate' && !t.used).length, d = C.me.y + W.oy - 1, dry = W.h - W.flood - 1 - C.me.y - W.oy; return { s: `${S.n} of ${S.of} crates`, sub: `jetty ${pl(d, 'row')} ahead${W.flood ? dry >= 0 ? `, water ${dry} behind` : ', in the water' : ''}`, left }; }
     if (S.k === 'hold') { const q = X.winds(C); return { s: `${S.wound} of ${S.need}, +${q.n} this turn`, sub: !q.at ? 'Stand beside the winch' : q.foes ? `${q.foes === 1 ? 'One of them is' : q.foes + ' of them are'} at the winch` : '', hot: q.n < 1 }; }
     const e = X.runner(C), n = X.pieces(C).length, w = SALVOR[S.m.ty].n, R = S.run; if (R) return { s: R.wait ? 'He runs in 1 turn: block, shove or freeze him' : 'He runs this turn: block, shove or freeze him', sub: '', hot: 1 }; if (e && !e.slp) return { s: S.last ? `${w} stands and fights` : `${w} has ${pl(n, 'piece')}`, sub: S.last ? '' : e.floor ? `He runs at ${Math.round(e.floor * 100)}% life` : 'Now he can be killed' }; return { s: `${w} has ${pl(n, 'piece')}`, sub: S.away ? 'He is with the next pack' : `He is with the second pack` };
   };
   // the rule in one line, before you go
-  X.say = (k, who) => ({ strip: 'No boss. Open crates, then reach the jetty. Each crate brings the water up.', run: `No boss. Catch ${who ? SALVOR[who].n : 'the runner'}, who wears three pieces of gear.`, hold: 'No boss. Wind the winch 12 times while they come at you.' }[k] || '');
+  X.say = (k, who) => ({ strip: 'No boss. Open crates, then reach the jetty. Each crate brings the water up.', run: `No boss. Catch ${who ? SALVOR[who].n : 'the runner'}, who wears three pieces of gear.`, hold: 'No boss. Wind the winch ' + K.hold.need + ' times while they come at you.' }[k] || '');
   X.brief = (k, who) => ({ strip: 'Strip the wreck: open crates, then reach the jetty', run: `The runner: catch ${who ? SALVOR[who].n : 'him'}, who wears three pieces`, hold: `Hold the winch: wind it ${K.hold.need} times while they come` }[k] || '');
   X.more = (k, who) => ({
     strip: [`A crate lies in each of the ${K.strip.packs} stretches. Each one you open pays more than the last, and brings the water up ${K.strip.cost} rows.`, 'The first holds a chart. The chest at the end holds more for each one you open.', 'You win when you reach the jetty, even in the middle of a fight.'],
     run: [`${who ? SALVOR[who].n : 'He'} leads the second pack. At 70% and at 35% of his life he runs for the far end, and shows his way first.`, 'Stand in his way, shove him or freeze him, and he stays with all he has.', 'If he gets over the line, he throws one piece into the sea and joins the next pack.'],
     hold: [`One place, and no walking on. End your turn beside the winch and it winds once, or twice if none of them stands beside it.`, 'They come four at a time. The side is marked a turn ahead.', 'It pays the same however long you take.'],
-  }[k] || []);
+  }[k] || []).map(s => X.her(s, who));
 
   // ================= for the bots =================
   const sq = C => [...C.steps().values()], pool = C => Math.max(1, C.life + C.ward), risk = (C, y, c) => IT.danger(C, y, c) / pool(C);
