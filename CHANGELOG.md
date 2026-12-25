@@ -1,6 +1,20 @@
 # Changelog
 Newest first. Every session that changes the game adds an entry here before it releases: what changed for the player, anything a later session must know, and what is still open.
 
+## 7.0 (25 Dec 2026): clear at a glance
+Why: the owner, on his Fold, could not move the view and make it stay, notes covered the monsters they were about, and the Skills screen did not show what could be changed. Then: make the player's options, his breath, his crew and the enemies' blows plain in the interface itself, not through Dot. The rules: `studio/feel/CLEAR.md`.
+- **The view stays where you put it.** Drag up or down, tap or drag the strip, wheel or arrow keys, the whole length of the shore. Taps work from there. "Back to you" brings it back, and so does anything you do. It leans ahead by itself when a pack sleeps in sight.
+- **Notes keep off the fight**, and shrink when there is no room. Dot steps back while one is open.
+- **A sign on everybody who threatens you**: what he does, for how much, what comes with it, and a thread from him to you. The signs add up to the total.
+- **Ways out as buttons**: step clear, shove, the card or crew that helps most, with the price and what you would still take. Free strikes and idle crew are offered too.
+- **Breath** shows how much it braces you, before and after the card in your hand; a tap shows the table. **Second Wind** shows what it gives and how near it is, and is a moment when it comes.
+- **Dark cards say why.** Crew cards say what each is for. The note on a monster says what to do about him.
+- **Skills is one screen**: the whole build on one side, what you are changing on the other. On a phone the list comes first.
+- **Fold and small tablets** have their own layout of every town screen. One lit button a screen; badges beside their words; "You give up" above the figures.
+- **Fixed: The Rod stopped the fight.** With a Steeplejack's Rod on the shore the monsters' turn threw an error in every browser (`globalThis.STORM` is not there for a `const`), since 5.0. The rule tests run in node, where it is.
+No rules, numbers or saves changed. A later session must know: `clear.js` is a new part of `ui.js`; `F.pk0` is now any number of rows; `FORE.threat` also gives `by`, `FORE.after(C, key, f)` is what a turn would cost after f; never write `globalThis.X` for something declared with `const`. New checks: `tests/ways.js`, `tests/clear_ui.py` (six minutes), `studio/ui/fit.py`.
+Open: not felt on a real Fold. Many signs at once can still cover the heads of a crowd at the top of the field. Long gem lists scroll.
+
 ## 6.1 (25 Dec 2026): Auto goes no deeper than you have won
 Why: Auto was opened by the place alone, so one win at a low tier let it play that place at tier 16 with dangers, for full pay. The owner asked for the rule below.
 - **Auto plays a place up to the highest tier you have won there yourself.** Win there at a higher tier and the end of the map says "Auto can now play X up to tier N".

@@ -36,6 +36,8 @@ bash studio/setup.sh      # links /home/claude/gravetide and /home/claude/studio
 | What a turn or a card will do, before you press | `fore.js` | itself |
 | The board: reach, moves, shoves, monsters' turns, where blows land, threat, autopilot | `board.js` | itself |
 | **Feel: the order and weight of what happens in a fight** | `studio/fx/src/6_feel.js` (timings in `FEEL`), `HOLD` in `engine.js`, `fight.css`, the feel part of `studio/ui/work/c.js`; why in `studio/feel/DESIGN.md` | themselves, then build |
+| **Clear at a glance: camera, notes, signs, ways out, breath, Second Wind** | `studio/ui/work/clear.js`, end of `fight.css`; rules in `studio/feel/CLEAR.md` | themselves, then build |
+| Skills screen; Fold and small tablet layouts | `studio/ui/work/b.js` and `skills.css`; `layout.css` (both linked last) | themselves |
 | Moments: a level, what opened, the ascendancy | `moments.js`, `moments.css`; what a level opens is `opensAt()` in `engine.js` | itself |
 | Feedback on gear, gems and the tree | `build.css`, `studio/ui/work/a.js`, `b.js`, `tree.js` | themselves |
 | Who may use the Auto button | `autoTier`, `autoOk` in `engine.js` (best tier won is kept in `h.done[id]`) | itself |
@@ -44,7 +46,7 @@ bash studio/setup.sh      # links /home/claude/gravetide and /home/claude/studio
 | Harbour screens (Slipway, sea chart, Letters, Market, Ledger, bench) | `harbour.js`, `harbour.css` | itself |
 | Title, salvors, creation, menu, settings, account sheets, Salvor tab | `front.js`, `front.css`, `chron.js` (journal, play time) | itself |
 | Accounts and cloud saves | `account.js`, `account_config.js`, `lib/firebase.js` (made by `studio/front/emu/build_lib.sh`) | itself |
-| **Town, gear, skills, hand, fight interface** | `ui.js`, `index.html` | **`studio/ui/work/`** (a, b, c, d.js; kit.css, ui.css; index.tpl.html), then `python3 studio/ui/build.py --go` |
+| **Town, gear, skills, hand, fight interface** | `ui.js`, `index.html` | **`studio/ui/work/`** (a, b, c, clear, d.js; kit.css, ui.css; index.tpl.html), then `python3 studio/ui/build.py --go` |
 | **Battlefield (WebGL2) and animation** | `battle.js` | **`studio/fx/src/`**, then `studio/fx/build.sh go` |
 | First session, lessons, Next line | `guide.js`, `guide.css` | itself |
 | **The look since 5.2** | `bronze.css`, linked last; layouts and the rest in `skin.css` before it | themselves; the bronze parts (`assets/ui/bronze`) come from `studio/art/bronze/` |
@@ -66,7 +68,8 @@ Character (the word salvor is only for story). Class (Wrecklight `pyre`, Steeple
 - `node tests/rules.js items.js board.js world.js clear.js shore.js storm.js cls_pyre.js cls_stalker.js binder.js tree.js endgame.js endgame_data.js fuzz.js fuzz2.js` (one at a time) must all pass.
 - Playing it as text, turn by turn, with no screen: `node studio/lab/lab.js 7011`, then `curl -s localhost:7011 --data-binary 'help'`. Give every player his own port and folder. This is how the class experts work.
 - Difficulty by tier and class, careless and thinking: `node studio/balance/tune.js 5,8,12,16 12 1 1` (tiers, maps a class, times life, times blows; `K=pyre` for one class).
-- `python3 tests/play.py` plays through a real browser.
+- `python3 tests/play.py` plays through a real browser. `python3 tests/clear_ui.py` tries the fight's controls at four sizes (six minutes), `node tests/ways.js` whether the ways out keep their word, `python3 studio/ui/fit.py` whether every town screen fits.
+- The tests in node do not see everything: there `globalThis.X` exists for every module, in a browser it does not for a `const`.
 - Balance: `tests/farm.js 120 16` (pay by strategy), `tests/career.js`, `tests/cls.js`, `tests/value.js`, `tests/careful.js`. Hero caches in `/tmp/gt_heroes*.json` must be deleted after any change to rules or items.
 - After changing item odds or modifiers: `node items.js ref` rebuilds the appraisal table.
 - Everything on one sheet: `python3 studio/audit_sheet.py out.jpg`. Creatures in a row: `python3 studio/art/lineup.py out.jpg id id`.

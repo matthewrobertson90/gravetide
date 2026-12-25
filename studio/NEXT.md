@@ -1,3 +1,8 @@
+# After 7.0: handover (25 Dec 2026)
+**7.0 is about being clear: `studio/feel/CLEAR.md`.** The question from 6.0 still stands (are the fights fun now?), and there is a new one: on his Fold, does he always know who threatens him and what he can do? Ask which sign or button he ignores, and cut it.
+**What he asked for next (25 Dec, late):** "Currently it feels like you do the same thing over and over: kill a bunch of monsters, go forward, kill some more, forward again, boss. How can we create more variety?" He wants ideas first.
+Open from 7.0: not felt on a real Fold or by thumb; a crowd at the top of the field can wear signs over each other's heads; long gem lists scroll; Soundings' plan buttons are 36px wide on phones; whether the ways out make it too easy.
+
 # After 6.0: handover (25 Dec 2026)
 **6.0 is about how the fight feels, on the 5.0 rules and the 5.2 look.** Read its entry in `CHANGELOG.md` and `studio/feel/DESIGN.md`.
 **The question that decides what comes next:** does the owner enjoy the fights now? He said that if they still are not fun after this pass, the design of play itself is to be rethought. Ask him first, and ask which: is it not clear, not tense, or not satisfying? Do not start on a redesign without his word.
