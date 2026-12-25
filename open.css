@@ -1,6 +1,6 @@
 /* Open shores (8.0): the walk panel, the bar at the foot, the plan, the way back. Linked after everything else. Parts are the same bronze as everywhere. */
 #fight #plan{position:absolute;right:7px;top:52px;z-index:3;padding:5px;min-height:0;background:#05090bb8;border:0 solid;border-image:url(assets/ui/bronze/chip.webp) 22 fill/9px stretch;border-radius:3px;line-height:0}
-#fight #plan canvas{display:block}#fight.open #shoreb,#fight.open #strip,#fight.open #prog{display:none!important}#fight.open #lootn{right:88px;top:2px}#fight.open #cmd{padding-right:92px!important}
+#fight #plan canvas{display:block}#fight.open #shoreb,#fight.open #strip,#fight.open #prog{display:none!important}#fight.open #lootn{right:88px;top:2px}
 #fight.open.calm #cmd{display:none}
 #way{position:absolute;left:-13px;top:-13px;width:26px;height:26px;z-index:2;pointer-events:none}#way svg{width:26px;height:26px;fill:#f3b561;stroke:#05090b;stroke-width:1.2;filter:drop-shadow(0 0 7px #ff9a36aa)}
 #cmd .wcall .ic{color:#ff9a6a}
@@ -33,3 +33,20 @@ body.upback #main{margin-top:46px}
 .wsw{display:flex;justify-content:center;gap:0;margin:0 auto 6px;position:relative;z-index:2}.hb .wsw button{min-height:44px;padding:0 22px;background:none!important;border:0!important;border-image:none!important;box-shadow:none!important;color:var(--ink2,#b3ad9c);font:700 16px/1 "Gravetide Text",sans-serif;position:relative}.hb .wsw button[aria-selected=true]{color:var(--ink)}.wsw button[aria-selected=true]::after{content:"";position:absolute;left:18px;right:18px;bottom:6px;height:2px;background:linear-gradient(90deg,#f3b56100,#f3b561,#f3b56100)}.wsw .bdg{position:absolute;right:8px;top:8px}
 .oslip .hero{margin-top:auto}.otr{display:flex;align-items:center;justify-content:center;gap:16px;margin:10px auto 14px}.otr button{width:52px;height:48px;font-size:24px}.otr span{min-width:150px;text-align:center}.otr b{font:400 24px/1.1 "Gravetide Display",serif;display:block}.otr small{font-size:14px;color:var(--ink2,#b3ad9c)}
 .oms{max-width:560px;margin:0 auto;padding:12px 16px;text-align:center;background:linear-gradient(#05090bb8,#05090b99);border-radius:4px}.oms>small{color:#f3b561;font-size:14px;font-weight:600}.oms>b{display:block;font:400 24px/1.2 "Gravetide Display",serif}.oms p{margin:4px 0 8px;text-wrap:balance}.mrws{display:flex;justify-content:center;gap:14px}.owsh{text-align:center;color:#ffd9a0;margin:10px 0 0}
+
+.tgo .go,.tgo .go *,#fight .tgo .go small b{color:#241206!important;text-shadow:none!important}
+#trip{justify-content:space-between}
+#sheet.oplan{max-width:min(720px,97vw)!important;width:97vw}
+.wsw{width:max-content;padding:0 8px;background:#05090bb3;border-radius:4px}
+#fight #plan canvas{position:static!important;inset:auto!important}
+#wrap:has(>.oplan){max-width:none!important;width:min(760px,98vw)!important}
+.opl .opi{text-align:left}
+@media(min-width:600px){.opl{flex-wrap:nowrap}}
+.hb .oslip .hero h1{font-size:clamp(34px,8.4vw,56px)}.oslip .oms{display:grid;grid-template-columns:1fr auto;gap:0 18px;align-items:center;text-align:left;width:min(560px,94%)}.oslip .oms>:not(.mrws){grid-column:1}.oslip .mrws{grid-column:2;grid-row:1/4;gap:10px}.oslip .oms p{text-wrap:pretty;margin-bottom:0}.oslip .mrw{width:64px}.oslip .mrw small{display:none}
+@media(max-width:480px){.oslip .oms{grid-template-columns:1fr;text-align:center}.oslip .mrws{grid-column:1;grid-row:auto;margin-top:8px}}
+#trip>*{flex:none}#trip .tgo button{min-height:66px;height:auto}#trip{background:linear-gradient(#05090b00,#05090bf2 16%)}
+body.upback #toast{top:118px}
+
+.tms{align-items:flex-start!important;text-align:left!important}
+#trip .tgo .go{border-image-width:13px 14px;padding:8px 6px}
+@media(max-width:480px){#trip .tgo button{min-height:78px}.tgo button small{font-size:13px}.ofo .go,.ofo button{font-size:16px!important;padding-left:8px!important;padding-right:8px!important}}

@@ -100,7 +100,7 @@ const WORLD = (() => {
   X.quiet = C => !!C.W && !C.over && !X.awake(C);
   // somebody hurt a sleeper, came too close, or made a noise: the whole pack is up
   X.rouse = (C, p, how) => {
-    if (!p || p.st !== 'sleep') return; const W = C.W; p.st = 'up'; const ids = []; for (const m of p.mem) { if (m.dead) continue; const e = m.e; if (e && C.ents.has(e.id)) { e.slp = 0; e.tel = null; e.fresh = how === 'near' ? 1 : 0; ids.push(e.id); } else W.comers.push({ p, m, n: how === 'noise' ? (W.comers.length % 2 ? 3 : 2) : 1 }); }
+    if (!p || p.st !== 'sleep') return; const W = C.W; p.st = 'up'; if (W.fmt === 'open' && how !== 'noise' && !W.fight) OPEN.face(C, p); const ids = []; for (const m of p.mem) { if (m.dead) continue; const e = m.e; if (e && C.ents.has(e.id)) { e.slp = 0; e.tel = null; e.fresh = how === 'near' ? 1 : 0; ids.push(e.id); } else W.comers.push({ p, m, n: how === 'noise' ? (W.comers.length % 2 ? 3 : 2) : 1 }); }
     if (!W.fight) { W.fight = 1; C.waveTurn = 0; if (!C.map.gd) BOARD.pocket(C); /* one air pocket for each fight */ } C.wi = Math.max(0, C.waves.indexOf(p.w)); C.emit({ t: 'wake', ids, how, k: p.w.k }); C.openWave(p.w); if (how !== 'noise') X.rush(C, ids); IT.plan(C);
   };
   // they get up and come at once, and show what they are about to do. What they show lands when you end the turn
