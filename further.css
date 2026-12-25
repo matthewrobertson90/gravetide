@@ -1,0 +1,9 @@
+/* 9.0, further out, further down: strength and its words, the ladder, the shores with fixed strengths, the way down. Linked last. Layouts: phone, Fold (690x735), tablet, handheld, desktop. Look: studio/creative/BRAND.md */
+.mw{font-style:normal;font-weight:700;white-space:nowrap;letter-spacing:0}
+.mw.m0{color:#8f9a97}.mw.m1{color:#8fd3cb}.mw.m2{color:#eee3cd}.mw.m3{color:#f3b561}.mw.m4{color:#ff7d63}
+.mwl{display:block;font-size:19px;line-height:1.25;margin:2px 0 4px;text-shadow:0 1px 6px #000,0 0 14px #000}
+#pow .mgt{display:block;text-align:right;color:inherit;font:inherit;padding:0;margin:0;min-height:0;min-width:0;background:none;border:0;box-shadow:none;line-height:inherit}
+#pow .mgt strong{display:block;color:var(--lantern,#f3b561);font-weight:700}
+.whyf{margin:10px 0 12px;text-align:left}.whyf .tp{margin:4px 0}
+.endw1{margin:8px auto 0;max-width:560px}.endw1>p{color:#eee3cd}
+@media(max-width:430px){#pow{gap:8px!important}#pow strong{font-size:17px!important}#pow>*{font-size:13px!important}#top #xp{display:none}#top .lv{min-width:0}}

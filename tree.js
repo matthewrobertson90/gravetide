@@ -35,7 +35,7 @@ const UT = (() => {
   function measure(fn, undo) { const a = hit(), w = whatIf(fn, undo); fn(); let b = null; try { b = hit(); } finally { undo(); } return { ...w, a, b }; }
   const withPath = p => measure(() => h.tree.push(...p), () => h.tree.splice(h.tree.length - p.length));
   // what one stone would add now, by what is written on it
-  let vals = null; const worthOf = (n, g) => { if (!vals) vals = new Map(); const k = JSON.stringify(n.m) + (n.t === 'socket' ? 's' : ''); let w = vals.get(k); if (!w) { h.tree.push(n.id); const p = power(h); h.tree.pop(); w = { d: Math.log(p.dmg / P0.dmg), t: Math.log(p.tough / P0.tough) }; if (n.t === 'socket' && socketCount(h) < 4) { w.d += .06; w.t += .06; } vals.set(k, w); } return w.d * g[0] + w.t * g[1]; };
+  let vals = null; const worthOf = (n, g) => { if (!vals) vals = new Map(); const k = JSON.stringify(n.m) + (n.t === 'socket' ? 's' : ''); let w = vals.get(k); if (!w) { h.tree.push(n.id); const p = power(h); h.tree.pop(); w = { d: Math.log(p.raw / P0.raw), t: Math.log(p.tough / P0.tough) }; if (n.t === 'socket' && socketCount(h) < 4) { w.d += .06; w.t += .06; } vals.set(k, w); } return w.d * g[0] + w.t * g[1]; };
   const EVEN = [1, .75];
   // the shortest way to a stone from what is already held; of equal ways, the one worth most
   function route(t, g = EVEN) {

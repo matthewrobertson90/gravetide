@@ -8,7 +8,7 @@ const by = s => TREE.find(x => x.n === s && x.t !== 'small'), cl = s => TREE_CL.
 const mode = process.argv[2];
 
 if (mode === 'builds') {
-  const V = require('./value.js'), str = h => { const p = E.power(h); return (Math.log(p.dmg) + .8 * Math.log(p.tough)) / 1.8; }, MAINS = { pyre: ['emberlob', 'cindernova', 'starfall'], storm: ['stormleash', 'thunderhead', 'glacierspike'], reaver: ['reapersarc', 'gravequake', 'bonecyclone'], stalker: ['venomfang', 'splitvolley'], binder: ['raisehusk', 'pyrehound', 'bonechoir'] };
+  const V = require('./value.js'), str = h => { const p = E.power(h); return (Math.log(p.raw) + .8 * Math.log(p.tough)) / 1.8; }, MAINS = { pyre: ['emberlob', 'cindernova', 'starfall'], storm: ['stormleash', 'thunderhead', 'glacierspike'], reaver: ['reapersarc', 'gravequake', 'bonecyclone'], stalker: ['venomfang', 'splitvolley'], binder: ['raisehusk', 'pyrehound', 'bonechoir'] };
   const same = (a, b) => { let c = 0; for (const i of a) if (b.has(i)) c++; return c / (a.size + b.size - c); };
   for (const cls of process.argv[3] ? [process.argv[3]] : Object.keys(CLASSES)) {
     const out = []; for (const main of MAINS[cls]) { const base = V.par(cls, 16, 0, { main }), fresh = () => { const h = JSON.parse(JSON.stringify(base)); h.lvl = 80; h.bonusPts = 18; h.tree = [TREE_START[cls]]; h.moor = {}; S.seedRng(9); return h; }, add = (w, h) => { S.gems(h); out.push({ main, w, v: str(h), t: new Set(h.tree), k: h.tree.filter(i => TREE[i].t === 'key').map(i => TREE[i].n).join(' + ') }); };
