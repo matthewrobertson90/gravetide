@@ -134,7 +134,7 @@ function cmp(it) { if (cache.has(it.id)) return cache.get(it.id); let b = null; 
 // ---------- artwork: painted files when they exist, the drawn icons until then ----------
 const uImg = p => `<img class="pic" src="${ART.src(uAl(p))}" alt="" draggable="false">`;
 // Some things go by one name in the rules and another on disk. Everything that asks for a picture comes through here, so no name is asked for that has no file
-const U_XK = { rip: 'x_ripkey', g0: 'x_seal0', g1: 'x_seal1', g2: 'x_seal2', inv: 'x_invite', harbour: 'x_invite' }, U_NOFILE = /^(item\/(b(\d|1[0-6])|x_fathom)|chart\/case|ui\/(key_(rip|inv|g\d)|glass))$/;
+const U_XK = { rip: 'x_ripkey', g0: 'x_seal0', g1: 'x_seal1', g2: 'x_seal2', inv: 'x_invite', harbour: 'x_invite' }, U_NOFILE = /^(item\/b(\d|1[0-6])|chart\/case|ui\/(key_(rip|inv|g\d)|glass))$/;
 const uHsl = c => { const v = [1, 3, 5].map(i => parseInt(c.substr(i, 2), 16) / 255), a = Math.max(...v), b = Math.min(...v), d = a - b, l = (a + b) / 2; let u = 0; if (d) u = a === v[0] ? (v[1] - v[2]) / d % 6 : a === v[1] ? (v[2] - v[0]) / d + 2 : (v[0] - v[1]) / d + 4; return [(u * 60 + 360) % 360, d ? d / (1 - Math.abs(2 * l - 1)) : 0, l]; };
 // an ink takes the painted bottle nearest its own colour, and is then turned the rest of the way
 const U_POT = [12, 205, 42, 35, 255], uPotOf = c => { const [u, s, l] = uHsl(c); if (s < .3 || l > .86) return [l > .7 ? 5 : 3, 0]; let b = 0, m = 999; for (const i of [0, 1, 2, 4]) { const d = (u - U_POT[i] + 540) % 360 - 180; if (Math.abs(d) < Math.abs(m)) { m = d; b = i; } } return [b, Math.round(m)]; };
