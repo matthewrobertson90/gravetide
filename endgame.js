@@ -208,7 +208,7 @@ const EG = (() => {
     const G = C.got, at = { y: e?.y ?? 0, c: e?.c ?? 2 }, out = o => C.emit({ t: 'drop', ...o, ...at });
     if (c.k === 'letter') { addN(G.letters, c.id, c.n || 1); const L = LETTER[c.id]; out({ k: 'letter', id: c.id, n: c.n || 1, name: L.n, have: (C.h.letters[c.id] || 0) + G.letters[c.id], need: L.need }); }
     if (c.k === 'lure') { addN(G.lures, c.id, c.n || 1); out({ k: 'lure', id: c.id, n: c.n || 1, name: LURE[c.id].n, grade: LURE[c.id].grade }); }
-    if (c.k === 'chart') { const x = c.chart || E.dropChart(C.h, C.map, C.map.tier + (rng() < .25 ? -1 : 0) + (hit(C.map.eg.sum.chartup || 0) ? 1 : 0)); if (G.charts.length >= 2) { C.salt += E.saltOf(x); return; } /* two new ones a map: the rest come as salt */ G.charts.push(x); out({ k: 'chart', id: x.cid, tier: x.t, r: x.r, name: E.chartName(x) }); }
+    if (c.k === 'chart') { const x = c.chart || E.dropChart(C.h, C.map, C.map.tier + (rng() < .25 ? -1 : 0) + (hit(C.map.eg.sum.chartup || 0) ? 1 : 0)); if (!C.map.open && G.charts.length >= 2) { C.salt += E.saltOf(x); return; } /* two new ones a map: the rest come as salt */ G.charts.push(x); out({ k: 'chart', id: x.cid, tier: x.t, r: x.r, name: E.chartName(x) }); }
     if (c.k === 'ink' || c.k === 'tinct') { if (c.id == null) return; const o = c.k === 'ink' ? (G.inks = G.inks || {}) : (G.tinct = G.tinct || {}); addN(o, c.id, c.n || 1); out({ k: c.k, id: c.id, n: c.n || 1, name: E.extraName(c.k, c.id), grade: c.k === 'ink' ? gradeOf(inkRow(c.id)) : 1 }); }
     if (c.k === 'glass') { G.glass += c.n; out({ k: 'glass', n: c.n }); } if (c.k === 'key') { addN(G.keys, c.id, c.n || 1); out({ k: 'key', id: c.id, n: c.n || 1, name: keyName(c.id) }); }
     if (c.k === 'kept') { const it = E.makeKept(c.i, C.map.tier); G.kept.push(c.i); C.loot.push(it); out({ k: 'kept', i: c.i, r: 4, name: it.n, line: pick(KEPTLINE) }); }
@@ -275,7 +275,7 @@ const EG = (() => {
     if (res.won && c && c.r === 2 && c.t >= ROUGH_T && ATL[c.cid] && !ATL[c.cid].g && !g.nocap && !h.rough[c.cid]) { h.rough[c.cid] = 1; res.rough = 1; note('Rough mark earned, and a Soundings point with it.'); if (!h.invd && Object.keys(h.rough).length >= INVITE.need) { h.invd = 1; h.keys.inv++; res.keys = { ...res.keys, inv: (res.keys.inv || 0) + 1 }; note('You have an Invitation to the Harbourmaster.'); } }
     if (res.first) { const i = res.notes.findIndex(n => /chart point/.test(n)); if (i >= 0) res.notes[i] = 'You earned a Soundings point, for chart passives.'; } if (res.won) for (const p of h.plans) trim(h, p);
     const total = V.reduce((a, x) => a + x.v, 0), cost = g ? Math.round(g.cost.reduce((a, x) => a + x.v, 0)) : 0; V.sort((a, b) => b.v - a.v); res.haul = { total, cost, profit: total - cost, best: V[0] || null, lines: V, spent: g?.cost || [] };
-    if (g) { const e = { cid: C.map.id, n: C.map.n, t: C.map.tier, won: res.won ? 1 : 0, total, cost, profit: total - cost, turns: C.turn, best: V[0] ? { n: V[0].n, v: V[0].v } : null, course: g.course, at: h.st.maps }; h.log.unshift(e); h.log.length = Math.min(40, h.log.length); const K = g.course != null ? h.courses[g.course] : null; if (K) { const s = K.st = K.st || { runs: 0, won: 0, profit: 0, turns: 0, best: null }; s.runs++; s.won += e.won; s.profit += e.profit; s.turns += e.turns; if (e.best && (!s.best || e.best.v > s.best.v)) s.best = e.best; } }
+    if (g && !C.map.open) { const e = { cid: C.map.id, n: C.map.n, t: C.map.tier, won: res.won ? 1 : 0, total, cost, profit: total - cost, turns: C.turn, best: V[0] ? { n: V[0].n, v: V[0].v } : null, course: g.course, at: h.st.maps }; h.log.unshift(e); h.log.length = Math.min(40, h.log.length); const K = g.course != null ? h.courses[g.course] : null; if (K) { const s = K.st = K.st || { runs: 0, won: 0, profit: 0, turns: 0, best: null }; s.runs++; s.won += e.won; s.profit += e.profit; s.turns += e.turns; if (e.best && (!s.best || e.best.v > s.best.v)) s.best = e.best; } }
     if (res.won && C.ringing) res.bell = E.bellOpen(h, C); res.nearly = E.nearly(h).slice(0, 3); return res;
   };
 
@@ -381,3 +381,4 @@ const EG = (() => {
   return E;
 })();
 if (typeof module !== 'undefined') { globalThis.EG = EG; module.exports = EG; }
+if (typeof module !== 'undefined') globalThis.OPEN = require('./open.js').OPEN; // open shores, after everything they are made of
