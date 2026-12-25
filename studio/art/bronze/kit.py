@@ -1,10 +1,18 @@
-"""forge.py A|B|C : one atlas of interface parts in one material. heights and masks here (numpy/cv2), lit and shaded in Cycles"""
+"""kit.py K1|K2|K3|K4 (K4: words cast in our own letters, the figures of a level and the names of the ascendancies; cut by `cut.py DIR K4`) : one atlas of interface parts in one material. heights and masks here (numpy/cv2), lit and shaded in Cycles"""
 import sys,os,numpy as np,cv2,json,math
 M=sys.argv[1]; Z=float(os.environ.get('Z',2)); SMP=int(os.environ.get('SMP',48)); R=np.random.default_rng(5)
 # parts in css px: name,x,y,w,h
 K=M; M='B'
 if K=='K1': P=dict(panel=(10,10,300,300),thin=(320,10,150,150),go=(480,10,300,64),go_h=(480,84,300,64),quiet=(480,158,180,52),lit=(670,158,180,52),s0=(320,170,72,72),s1=(396,170,72,72),s2=(480,220,72,72),s3=(556,220,72,72),s4=(632,220,72,72),card=(10,320,150,210),nav=(170,320,300,62),div=(170,392,300,20),track=(170,422,200,18),tab=(380,422,100,16),head=(170,450,300,56),crest=(480,302,180,44),plate=(480,356,180,60),chip=(480,426,90,34),slot=(580,426,90,60),tog=(680,302,64,34)); SZ=(860,540)
 elif K=='K3': P=dict(iron=(0,0,320,320)); SZ=(320,320)
+elif K=='K4':
+    from PIL import Image,ImageDraw,ImageFont; from fontTools.ttLib import TTFont; import re
+    RT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../..'); _f=TTFont(RT+'/assets/ui/bronze-700.woff2'); _f.flavor=None; _f.save('/tmp/kit/bronze700.ttf'); _s=open(RT+'/data.js').read(); _s=_s[_s.index('const ASC'):]; P={}; TX={}; _x=6
+    def _w(t,px): b=ImageFont.truetype('/tmp/kit/bronze700.ttf',px*4).getbbox(t); return (b[2]-b[0])/4
+    for c in '0123456789': w=int(_w(c,132)+14); P['d'+c]=(_x,6,w,124); TX['d'+c]=(c,132,96); _x+=w+4
+    _k=[(c,n) for c in('pyre','storm','reaver','stalker','binder') for n in re.findall(r"\{ n: ['\"]([^'\"]+)",_s[_s.index(c+':'):])[:2]]
+    for i,(c,n) in enumerate(_k): P[f'w_{c}{i%2}']=(6+i%2*430,136+i//2*78,int(_w(n,64)+14),74); TX[f'w_{c}{i%2}']=(n,64,50)
+    SZ=(860,530); print(P,_k)
 else: P=dict(orb=(10,10,150,150),k0=(170,10,120,120),k1=(300,10,120,120),n0=(430,10,84,84),n1=(524,10,84,84),j0=(430,104,84,84),j1=(524,104,84,84),a0=(618,10,46,46),a1=(674,10,46,46),cost=(618,66,56,56),cost1=(684,66,56,56),rnd=(618,132,56,56),bead=(684,132,34,34),med=(170,140,96,96),gate=(276,140,120,120),flask=(10,170,64,64),flask1=(84,170,64,64)); SZ=(750,270)
 W,H=int(SZ[0]*Z),int(SZ[1]*Z)
 yy,xx=np.mgrid[0:H,0:W].astype(np.float32)
@@ -133,6 +141,11 @@ if K=='K1':
     def dr(m): swell(m,x+20*Z,x+w-20*Z,y+h*.74,19,28,3.4)
     a=cv2.GaussianBlur(np.clip(lines(dr,.9)*1.35,0,1),(0,0),.5*Z); cast(np.where(a>.25,(a-.25)*4,0),a*6.5+F3*.05,'bronze',.22)
     d=fr('tog',5,5,12,'cut','bronze',False,0,'iron')
+elif K=='K4':   # letters: a worn bright edge, a shallow hollow where the green sits
+    m=Image.new('L',(W,H),0); dr=ImageDraw.Draw(m)
+    for n,(t,px_,base) in TX.items(): x,y,w,h=P[n]; f=ImageFont.truetype('/tmp/kit/bronze700.ttf',int(px_*Z)); dr.text(((x+7)*Z-f.getbbox(t)[0],(y+base+8)*Z),t,font=f,fill=255,anchor='ls')
+    m=cv2.remap(np.array(m),xx+wx*.12*Z,yy+wy*.12*Z,cv2.INTER_LINEAR); d=cv2.distanceTransform((m>127).astype(np.uint8),cv2.DIST_L2,5)/Z; big=(yy<134*Z); e=np.where(big,4.2,2.3); top=np.where(big,8.2,4.6)
+    t=np.clip(d/e,0,3); h=top*np.where(t<1,np.sqrt(np.clip(1-(1-t)**2,0,1)),1-np.where(big,.30,.13)*ss(1,2.1,t)); h=np.where(d>0,cv2.GaussianBlur(h.astype(np.float32),(0,0),.55*Z),0)+F2*.22+F3*.08; cast(np.where(d>0,d+.35,0),h.astype(np.float32),'bronze',np.where(big,.10,.42).astype(np.float32),np.where(big,1.15,.8).astype(np.float32)); os.environ.setdefault('EXP','.55')
 elif K=='K3':
     d=np.full((H,W),50,np.float32); dark(d,2.4+HAM*.55+F2*.22+F3*.05)
 else:

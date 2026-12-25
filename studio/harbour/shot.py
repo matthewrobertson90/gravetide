@@ -2,7 +2,7 @@ import asyncio,json,sys,subprocess,random
 from playwright.async_api import async_playwright
 from PIL import Image
 # shot.py out.png save WxH "js||wait_ms" ...   each step is run then shot; a step starting with ! runs without a shot
-out,save,wh=sys.argv[1:4]; W,H=map(int,wh.split('x')); steps=sys.argv[4:]; port=8700+random.randrange(200)
+out,save,wh=sys.argv[1:4]; W,H=map(int,wh.split('x')); steps=sys.argv[4:]; port=int(__import__("os").environ.get("PORT",0)) or 8700+random.randrange(200)
 async def main():
     sv=subprocess.Popen(['python3','-m','http.server',str(port),'-d','/home/claude/gravetide'],stdout=-3,stderr=-3); I=[]
     try:

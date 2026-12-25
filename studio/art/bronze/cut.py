@@ -4,6 +4,11 @@ from PIL import Image
 import cv2
 O=sys.argv[1]; os.makedirs(O,exist_ok=True); SH=[]
 AM=[(0,(44,12,3)),(.24,(150,54,10)),(.48,(226,126,34)),(.74,(252,186,88)),(1,(255,232,172))]; HOT=[(0,(70,22,5)),(.22,(190,82,18)),(.44,(246,160,56)),(.7,(255,216,132)),(1,(255,248,218))]; DIM=[(0,(12,6,4)),(.5,(58,26,10)),(1,(150,82,30))]; OFF=[(0,(5,10,13)),(.5,(13,30,34)),(1,(42,84,86))]; SEA=[(0,(4,22,26)),(.5,(20,84,88)),(1,(130,220,208))]
+if sys.argv[2:]==['K4']:   # the cast words: no glass in them, each cut to its own edges
+    im=Image.open('/tmp/kit/out/K4.png').convert('RGBA'); P=json.load(open('/tmp/kit/out/K4.json')); Z=im.width/860
+    T={n:im.crop([round(v*Z) for v in(x,y,x+w,y+h)]) for n,(x,y,w,h) in P.items()}
+    for n,t in T.items(): V=[q.getbbox() for m,q in T.items() if m[0]==n[0]]; b=t.getbbox(); t=t.crop((b[0],min(v[1] for v in V),b[2],max(v[3] for v in V))); t.save(f'{O}/{n}.webp',quality=90,method=6); print(n,t.size)
+    sys.exit()
 RMP={1:AM,2:HOT,3:DIM,4:OFF,5:SEA}
 def ramp(t,k): p=[a for a,_ in RMP[k]]; return np.stack([np.interp(t,p,[c[i] for _,c in RMP[k]]) for i in range(3)],-1)
 for A in('K1','K2'):

@@ -104,7 +104,7 @@ const WORLD = (() => {
     if (!W.fight) { W.fight = 1; C.waveTurn = 0; if (!C.map.gd) BOARD.pocket(C); /* one air pocket for each fight */ } C.wi = C.waves.indexOf(p.w); C.emit({ t: 'wake', ids, how, k: p.w.k }); C.openWave(p.w); if (how !== 'noise') X.rush(C, ids); IT.plan(C);
   };
   // they get up and come at once, and show what they are about to do. What they show lands when you end the turn
-  X.rush = (C, ids) => { if (C.map.gd && C.map.gd < 3 || C.fell) return; const L = ids.map(i => C.ents.get(i)).filter(e => e && e.hp > 0 && !e.frz && !e.boss).sort((a, b) => BOARD.gap(a, C.me.y, C.me.c) - BOARD.gap(b, C.me.y, C.me.c)); for (const e of L) BOARD.walk(C, e); for (const e of L) BOARD.ready(C, e); };
+  X.rush = (C, ids) => { if (C.map.gd && C.map.gd < 3 || C.fell) return; const L = ids.map(i => C.ents.get(i)).filter(e => e && e.hp > 0 && !e.frz && !e.boss).sort((a, b) => BOARD.gap(a, C.me.y, C.me.c) - BOARD.gap(b, C.me.y, C.me.c)); for (const e of L) BOARD.walk(C, e); for (const e of L) BOARD.ready(C, e); BOARD.queue(C); };
   // can somebody lying at e hear you at y, c: that many squares away, walking round rock
   const hears = (C, e, y, c, n) => { if (cheb(e.y, e.c, y, c) > n) return false; const seen = new Set([y * COLS + c]); let q = [[y, c]]; for (let s = 0; s < n; s++) { const o = []; for (const [a, b] of q) for (const [vy, vx] of DIR) { const Y = a + vy, X_ = b + vx, k = Y * COLS + X_; if (!on(Y, X_) || seen.has(k)) continue; seen.add(k); if (Y === e.y && X_ === e.c) return true; if (C.grid[Y][X_] !== ROCK) o.push([Y, X_]); } q = o; } return false; };
   const range = (C, e) => e.boss ? K.boss : e.duped ? 0 : C.S.f_moth ? 1 : e.pk != null && C.W.packs[e.pk].watch && e.lead ? K.watch : K.wake;

@@ -35,6 +35,9 @@ bash studio/setup.sh      # links /home/claude/gravetide and /home/claude/studio
 | The five classes' own rules, buttons and bot | `cls_pyre.js`, `cls_storm.js`, `cls_reaver.js`, `cls_stalker.js`, `cls_binder.js` | itself |
 | What a turn or a card will do, before you press | `fore.js` | itself |
 | The board: reach, moves, shoves, monsters' turns, where blows land, threat, autopilot | `board.js` | itself |
+| **Feel: the order and weight of what happens in a fight** | `studio/fx/src/6_feel.js` (timings in `FEEL`), `HOLD` in `engine.js`, `fight.css`, the feel part of `studio/ui/work/c.js`; why in `studio/feel/DESIGN.md` | themselves, then build |
+| Moments: a level, what opened, the ascendancy | `moments.js`, `moments.css`; what a level opens is `opensAt()` in `engine.js` | itself |
+| Feedback on gear, gems and the tree | `build.css`, `studio/ui/work/a.js`, `b.js`, `tree.js` | themselves |
 | Crew, commands, knacks | `crew.js`; tables CREW, KNACKS, KIT in `data.js` | itself |
 | Rules of a fight, heroes, drops | `engine.js` | itself |
 | Harbour screens (Slipway, sea chart, Letters, Market, Ledger, bench) | `harbour.js`, `harbour.css` | itself |
@@ -67,6 +70,7 @@ Character (the word salvor is only for story). Class (Wrecklight `pyre`, Steeple
 - After changing item odds or modifiers: `node items.js ref` rebuilds the appraisal table.
 - Everything on one sheet: `python3 studio/audit_sheet.py out.jpg`. Creatures in a row: `python3 studio/art/lineup.py out.jpg id id`.
 - Pictures: `python3 studio/look.py out.png 390 844 pyre 0 5 5000,12000` (a fight: class, biome, tier, times in ms). `python3 studio/harbour/shot.py out.png mid 390x844 "acts.tab('gear')@@900" ...` (any screen; saves new, early, mid, late; `!` before a step takes no picture). ALWAYS look at the pictures after an interface change, at 390x844 and 1280x800.
+- **A fight filmed on its own clock**, a frame every so many ms of game time: `python3 studio/feel/film.py out.jpg 390x844 pyre 5 0 120x24 "cmd:Walk on" card:0 card:0 +end`. For anything about order, speed or what covers what.
 - A fight by touch, a picture after each step: `python3 studio/fight/play.py out.jpg 390x844 pyre 5 0 card:0 card:0 sq:4,3 end`.
 - First session: `studio/front/gk/play.py class size follow|wrong|reload|skip`; `gk/sim.js` for its odds.
 - Old characters (the reset, `studio/front/RESET.md`): `python3 tests/migrate.py` (5 to 10 minutes, before every release). `--old DIR` also runs a copy of 4.0 beside today's page.

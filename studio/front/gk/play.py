@@ -6,7 +6,7 @@ import asyncio,sys,json,time,random,subprocess,atexit,signal,os
 from playwright.async_api import async_playwright
 cls=sys.argv[1]; wh=(sys.argv[2] if len(sys.argv)>2 else '390x780').split(','); mode=sys.argv[3] if len(sys.argv)>3 else 'follow'; stop=float(sys.argv[4]) if len(sys.argv)>4 else 1500; most=int(sys.argv[5]) if len(sys.argv)>5 else 99
 W,H=map(int,wh[0].split('x')); S=os.environ.get('SHOTS','/tmp/e_guide/shots/'); os.makedirs(S,exist_ok=True); tag=f'{mode}_{cls}_{wh[0]}'; port=int(os.environ.get('PORT',0)) or 8851+random.randrange(9); fast='fast' in wh
-HOLD=('feel','braced','rope','boss','worn2','noise','water','stag','air','auto','paid','graze','firm')
+HOLD=('feel','braced','rope','boss','worn2','noise','water','stag','air','auto','paid','firm')
 INFO="""(()=>{const g=h&&h.gd,r=document.querySelector('.gd-gr').getBoundingClientRect(),on=!$('gd').hidden,ok=document.querySelector('[data-a=gdok]'),R=e=>{const r=e.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]};return {k:on?GUIDE.cur():null,r:on&&!document.querySelector('.gd-gr').hidden?[r.left+r.width/2,r.top+r.height/2,r.width,r.height]:null,ok:on&&ok.offsetWidth&&ok.textContent==='Got it'?R(ok):null,ft:F?F.t:0,fight:!!C&&!$('fight').hidden,busy:!$('load').hidden||!!document.querySelector('.lau,#gopen')||(!!C&&!$('fight').hidden&&(F.busy()||C.ev.length>0||!!C.over)),s:g&&g.s,lvl:h&&h.lvl,maps:h&&h.st.maps,kills:h&&h.st.kills,turn:C?C.turn:0,boss:!!(C&&C.boss&&!C.boss.slp),worn:h?Object.values(h.gear).some(i=>i&&i.gd):0,sheet:$('ov').hidden?'':$('sheet').className||'sheet',tab,uni:!!document.querySelector('#uni,#keptm'),boons:!$('boons').hidden,
  sig:JSON.stringify([C?[C.turn,C.played,C.me,C.W&&C.W.oy,sel,aimC,armed,!!aimS,aimS&&aimS.at,pickU,lookM,C.mana,C.ents.size,C.stash.length,C.portals]:0,tab,$('ov').hidden,$('sheet').innerHTML.length,GUIDE.cur(),h?[h.charts.length,h.tree.length,h.bag.length,h.st.maps,JSON.stringify(h.skills).length]:0,document.querySelector('#hdr')?.innerHTML.length])}})()"""
 # an ordinary turn, as somebody plays it who has understood the lessons: walk up and stop short of them, best card first, off the red, then end the turn
@@ -55,6 +55,7 @@ async def main():
             if s['worn']: once('first item worn')
             while (s['maps'] or 0)>won: won+=1; wt[won]=round(A['adj']); mark(f'map {won} won, level {s["lvl"]}'); print('      found',await ev("JSON.stringify([h.bag.map(i=>i.n+(i.gd?' (the first find)':'')),h.gd.gift||0,C?C.map.given||0:'no C',C?C.loot.length:0,Object.keys(h.gd.d).join(' ')])"),flush=True); await snap('won')
             if won>=most and 'uhaul' in s['sheet']: break
+            if ' grw' in s['sheet'] and await ev("$('hnx')&&!$('hnx').hidden"): await pg.wait_for_timeout(500 if fast else 2500); await snap('opened'); await pg.click('#hnx'); await pg.wait_for_timeout(300); continue
             if s['busy'] or s['k']: calm0=now
             if await ev("!!document.querySelector('.hbx')"): await pg.wait_for_timeout(900); await ev("acts.hbbx?.()"); await pg.wait_for_timeout(700); continue
             if s['busy']: continue

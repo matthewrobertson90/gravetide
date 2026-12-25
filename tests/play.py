@@ -9,7 +9,7 @@ async def main():
         async def idle():
             for _ in range(150):
                 await pg.wait_for_timeout(50)
-                if await ev("!C||!F.busy()&&!C.ev.length"): return
+                if await ev("!C||!F.busy()&&!C.ev.length||!!document.querySelector('#fellv:not(.off)')"): return
         await pg.goto('file://'+G+'/index.html',wait_until='domcontentloaded'); await up(); await pg.click('[data-a=begin]'); await ev("acts.sdot(2)"); await pg.wait_for_function("$('start').dataset.i=='2'"); await pg.wait_for_timeout(400); await pg.click('.go[data-v=reaver]'); await pg.fill('#fnm','Old Tester'); await pg.click('form[data-f=name] .go')
         # the opening pages, then out to the slipway as somebody who knows the game; the taught first map has its own test
         await pg.wait_for_function("!!document.querySelector('#gopen')||!$('town').hidden",timeout=20000)
@@ -22,6 +22,7 @@ async def main():
         await pg.mouse.move(*bx); await pg.mouse.down(); await pg.mouse.move(bx[0],bx[1]-80,steps=4); await pg.mouse.move(200,190,steps=6); await pg.wait_for_timeout(80); await pg.mouse.up(); await idle(); print('drag played',n0,await ev("C?C.played:'map over'"))
         await ev("DB.spd=3;if(F)F.speed=3")
         for t in range(500):
+            if await ev("!!document.querySelector('#fellv button')&&(document.querySelector('#fellv button').click(),true)"): await pg.wait_for_timeout(300) # a fall waits for you to get up
             await idle()
             if await ev("!C"): break
             if await ev("!$('ov').hidden&&!!C?.offerFog"): await ev("acts.fogno()"); continue

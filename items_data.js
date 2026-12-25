@@ -163,7 +163,7 @@ const CURVE = { pool: { 1: 110, 2: 190, 3: 400, 5: 670, 8: 920, 12: 1450, 16: 18
 // ---------- bracing: breath kept back when the turn ends. Percent off every blow until your next turn, by breath kept ----------
 const BRACE = [0, 30, 50, 65];
 // the same skill again with nothing in between: each time it hits this much weaker, down to the floor. Any other card, a strike, a shove or an order to your crew makes it fresh
-const REPEAT = { cut: 25, floor: 40 };
+const REPEAT = { cut: 25, floor: 55 };
 
 // ---------- ordinary monsters and the question each one asks ----------
 const INTENT = {

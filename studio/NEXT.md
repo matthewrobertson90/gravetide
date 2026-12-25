@@ -1,3 +1,14 @@
+# After 6.0: handover (25 Dec 2026)
+**6.0 is about how the fight feels, on the 5.0 rules and the 5.2 look.** Read its entry in `CHANGELOG.md` and `studio/feel/DESIGN.md`.
+**The question that decides what comes next:** does the owner enjoy the fights now? He said that if they still are not fun after this pass, the design of play itself is to be rethought. Ask him first, and ask which: is it not clear, not tense, or not satisfying? Do not start on a redesign without his word.
+Known and open from 6.0:
+- A cold playtester who bashed still won maps 1 to 3; the bots say a basher wins map 3 about 3 times in 4 and tier 3 9 in 10. Whether early maps should bite sooner is the owner's call (`EASE` in guide.js).
+- The figure on your square is the worst case (no luck counted), so it can say "you fall" when you would have lived.
+- A burning monster with an hourglass over it still strikes before it dies.
+- Dot's lessons can cover monsters or the boss's bar.
+- Not felt on a real phone, by ear, or on Safari. Timings are in `FEEL` (`studio/fx/src/6_feel.js`).
+Balance with 6.0 (`tough.js`, careful lost and median lowest life / careless lost): tier 3 0 of 60, 100% / 4 of 40. Tier 5 1 of 60, 87% / 13. Tier 8 3 of 60, 81% / 26. Tier 12 0 of 60, 79% / 28. Tier 16 5 of 60, 73% / 33.
+
 # After 5.2: handover for a fresh session (25 Dec 2026)
 **5.2 is the look the owner chose: drowned bronze and our own typeface.** Do not go back to plain or to faked materials.
 **5.1 changed how the game looks and sounds, not how it plays.** Read its entry in `CHANGELOG.md` and `studio/creative/BRAND.md`. Everything below about play is as 5.0 left it and still open.

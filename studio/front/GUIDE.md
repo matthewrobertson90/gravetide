@@ -12,6 +12,7 @@ Laid by hand as text in `GD.LAND`, who lies there in `GD.SHORE` (guide.js); `WOR
 | Map | Shore | Taught, in this order (lesson ids) |
 |---|---|---|
 | 1 | 20 rows: three asleep that one card kills, a Brute in a gap with two behind him, the boss | walk, near, strike, on, aim (what a card costs), raise (Wakekeeper), breath (end the turn), step (red squares), boss. Then the weapon he drops: wear, go, pull |
+| any, when first of use | | `slip` (you dodged: the next card hits harder), `graze` (amber squares), `firm` (you braced and held) |
 | 2 | 26 rows: three that only the new weapon kills in one, a Brute with deep water behind him, a leader who wears something with a chest beside him, two who hear a long fight, the boss | feel, push (walk up, shove, shove again), worn, noise, chest, swing, stag. Your class's own: sig |
 | 3 | 32 rows: two packs, the split, the boss | water, split, crew, order, brace |
 

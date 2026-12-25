@@ -1,6 +1,24 @@
 # Changelog
 Newest first. Every session that changes the game adds an entry here before it releases: what changed for the player, anything a later session must know, and what is still open.
 
+## 6.0 (25 Dec 2026): every blow counts
+Why: the owner, after 5.2: "I just don't quite enjoy the actual game play enough ... i currently just bash my way through and soak damage without realising how it happened." He asked for an expert's pass on how it feels to give and avoid damage, level up, get gear, build and choose an ascendancy, before any rethink of the rules. What was found and the rules of feel: `studio/feel/DESIGN.md`.
+- **The monsters strike one at a time.** Whoever is about to hit you is lit, the rest go dark, only his squares stay red. The figure is as big as the hurt and has his name under it. What does not concern you is over at once. The next hand is dealt when they are done. A tap hurries them.
+- **Dodging pays.** Every blow that was meant for you and lands where you no longer stand makes your next card hit 25% harder, up to 75%. You see it the moment you step clear ("safe, +50% next card"). Taking one with breath kept to brace gives 30%, once a turn. Taking one without gives nothing (it used to). The Tallyman gets his either way.
+- **Red hurts and nothing beside it does**, except round the blows of bosses, rivals and rares: they shake the ground, drawn in amber, and softer than before.
+- **Far fewer numbers.** Figures stand only on squares where a blow lands, and over each monster a card would hit. The card's note is one or two lines; "Why" has the rest.
+- **After their turn, one line**: what it cost, who did it, what you dodged. **A fall stops the game** and says what did it.
+- **Hits have weight** by how much of him they take. Two or more killed with one card is called out.
+- **You level up on the shore**, the moment you earn it: life and ward are full again. A line of experience runs along the top of a fight.
+- **A level is a moment**, with what it opened as things with pictures. The end of a map answers one question at a time: the bar fills, what opened, your ascendancy, the loot.
+- **The ascendancy opens by itself** when you earn it, full screen: two ways to compare, the choice, the change in your portrait, and the first upgrade at once. It was a line of text and a list on the fourth tab. The Class tab shows both from the start.
+- **Gear lands.** Each piece flies to its place and Damage and Toughness count up. An item that costs more than 8% of the other figure is "a trade", and "Wear upgrades" leaves it for you to decide. The tree lights stone by stone and names three directions. A gem shows the card before and after.
+- **Fewer, bigger blows.** At most two ordinary monsters swing at you in one turn (three from tier 9), each 45% harder; the others wait, and go first next time (`BOARD.T.turnsAt`, `lean`).
+- A staggered boss no longer shrugs off a big turn. Playing one skill over and over stops getting weaker at 55%, not 40%.
+- Found by a cold playtest and fixed: **you could be drawn on a square you were not standing on** after Walk on (very likely part of why blows made no sense); a boss drawing back read as "safe"; the last stretch to a boss had no Walk on; first gems on offer now always help; no boss twice running in the first maps.
+A later session must know: `tell`, `slip`, `tale`, `sum`, `xp` and `level` are new events (engine.js, board.js), staged in `studio/fx/src/6_feel.js` (`FEEL` holds the timings). `HOLD` in engine.js has the percentages. `h.xp` is paid during the map (`C.xpPaid`), so `settle()` pays only the rest. `opensAt()` is the one list of what a level opens. Levels on the shore are off in tests unless `Combat.live` is set, and on the taught maps. `studio/feel/film.py` films a fight on its own clock, a frame every so many ms: use it for anything that is about time.
+Open: whether it is fun is for the owner to say. Not felt on a real phone. The damage compression and the honest damage figure are still to do (`studio/NEXT.md`).
+
 ## 5.2 (25 Dec 2026): drowned bronze
 Why: the owner liked 5.1's pictures and layouts but found its menus "clean" and plain, "full circle". Shown three materials on one screen, he chose drowned bronze, and asked for a typeface of our own.
 - **Every part of the interface is cast bronze**, modelled and lit like the monsters: sheets, buttons, sockets, cards, the life and breath portholes, badges, switches, the rail along the foot of the town.
