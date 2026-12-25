@@ -104,7 +104,7 @@ $('moms').addEventListener('click', () => { if (C) acts.wind(); });
 function uWindHit(e) { const m = $('moms'), [b, c] = uWindGives(); uKick(m, 'full'); setTimeout(() => m.classList.remove('full'), 900); uKick($('om'), 'gain'); const p = F.meAt(), n = F.pop(clamp(p.x, 90, F.W - 110), p.y - F.geo.cw * 1.7, 'Second Wind', '#a9f0e6', 24); n.vx = 0; n.d = 1.6; n.sub = `+${b} breath, +${c} card${c > 1 ? 's' : ''}`; buzz('good'); }
 
 // ---------- why a card is dark, and what each of the crew is for ----------
-const uCardNo = c => !C || C.over || auto ? '' : c.cage ? '' : !C.canPay(c) ? `Needs ${C.costOf(c)}` : uFar(c) ? uQuiet() ? 'No target' : 'Too far' : '';
+const uCardNo = c => !C || C.over || auto ? '' : c.cage ? '' : !C.canPay(c) ? C.costOf(c) <= C.mana ? 'In a fight' : `Needs ${C.costOf(c)}` : uFar(c) ? uQuiet() ? 'No target' : 'Too far' : '';
 const U_ROLE = { deckhand: 'Guards you', bell: 'Draws a card', dog: 'Finishes them', powder: 'Blows up', lamp: 'Your hits +{a}%', gunner: 'Shoots a line', net: 'Holds them fast', diver: 'Pushes away', decoy: 'Draws them off', captain: 'Crew hits +{a}%', rod: 'Carries storm', echo: 'Repeats a skill' };
 const uRole = I => (U_ROLE[I.id] || 'Crew').replace('{a}', Math.round(I.a || 0));
 

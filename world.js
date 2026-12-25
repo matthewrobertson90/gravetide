@@ -84,7 +84,7 @@ const WORLD = (() => {
     const units = []; for (const m of C.units()) { m.y -= dy; m.c -= dx; const ok = on(m.y, m.c) && !C.grid[m.y][m.c], p = ok ? [m.y, m.c] : near(C, C.me.y, C.me.c); if (!p) continue; m.y = p[0]; m.c = p[1]; C.grid[p[0]][p[1]] = m.eid; units.push([m.eid, ...p]); }
     for (const e of late) { const p = near(C, clamp(e.y, 0, ROWS - 1), clamp(e.c, 0, COLS - 1)); if (!p) continue; [e.y, e.c] = p; e.tel = null; C.put(e, 1); moved.push([e.id, e.y, e.c]); }
     C.air = C.air.map(a => [a[0] - dy, a[1] - dx]).filter(a => on(...a) && !C.grid[a[0]][a[1]]); if (C.light) { C.light.y -= dy; C.light.c -= dx; if (!on(C.light.y, C.light.c)) C.light = null; }
-    C.emit({ t: 'road', scroll: 1, first: W.first ? 1 : undefined, dy, dx, L: X.view(C), me: [C.me.y, C.me.c], units, ents: moved });
+    C.emit({ t: 'road', scroll: 1, first: W.first ? 1 : undefined, leap: W.leap ? 1 : undefined, dy, dx, L: X.view(C), me: [C.me.y, C.me.c], units, ents: moved });
     for (const p of W.packs) if (p.st !== 'done') for (const m of p.mem) if (!m.dead && inside(W, m.wy, m.wc) && !(m.e && C.ents.has(m.e.id)) && !W.comers.some(x => x.m === m)) X.wakeUp(C, p, m, m.wy - oy, m.wc - ox);
     X.watch(C); X.sight(C);
   };
