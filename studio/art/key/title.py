@@ -5,10 +5,10 @@ sc.render.resolution_x,sc.render.resolution_y=W,H; sc.view_settings.view_transfo
 def mat(name,fn):
     m=bpy.data.materials.new(name); m.use_nodes=True; n=m.node_tree.nodes; l=m.node_tree.links; fn(n,l,n.get('Principled BSDF')); return m
 def iron(n,l,b):
-    tc=n.new('ShaderNodeTexCoord'); a=n.new('ShaderNodeTexNoise'); a.inputs['Scale'].default_value=2.2; a.inputs['Detail'].default_value=12; a.inputs['Roughness'].default_value=.68; l.new(tc.outputs['Object'],a.inputs['Vector'])
+    tc=n.new('ShaderNodeTexCoord'); a=n.new('ShaderNodeTexNoise'); a.inputs['Scale'].default_value=4.6; a.inputs['Detail'].default_value=14; a.inputs['Roughness'].default_value=.68; l.new(tc.outputs['Object'],a.inputs['Vector'])
     f=n.new('ShaderNodeTexNoise'); f.inputs['Scale'].default_value=26; f.inputs['Detail'].default_value=8; l.new(tc.outputs['Object'],f.inputs['Vector'])
-    r=n.new('ShaderNodeValToRGB'); r.color_ramp.elements[0].position=.38; r.color_ramp.elements[1].position=.66; r.color_ramp.elements[0].color=(.012,.014,.016,1); r.color_ramp.elements[1].color=(.060,.050,.042,1); l.new(a.outputs['Fac'],r.inputs['Fac']); l.new(r.outputs['Color'],b.inputs['Base Color'])
-    q=n.new('ShaderNodeMapRange'); q.inputs['From Min'].default_value=.35; q.inputs['From Max'].default_value=.7; q.inputs['To Min'].default_value=.16; q.inputs['To Max'].default_value=.62; l.new(a.outputs['Fac'],q.inputs['Value']); l.new(q.outputs['Result'],b.inputs['Roughness']); b.inputs['Metallic'].default_value=.55
+    r=n.new('ShaderNodeValToRGB'); r.color_ramp.elements[0].position=.38; r.color_ramp.elements[1].position=.66; r.color_ramp.elements[0].color=(.010,.042,.038,1); r.color_ramp.elements[1].color=(.25,.125,.045,1); l.new(a.outputs['Fac'],r.inputs['Fac']); l.new(r.outputs['Color'],b.inputs['Base Color'])
+    q=n.new('ShaderNodeMapRange'); q.inputs['From Min'].default_value=.35; q.inputs['From Max'].default_value=.7; q.inputs['To Min'].default_value=.16; q.inputs['To Max'].default_value=.62; l.new(a.outputs['Fac'],q.inputs['Value']); l.new(q.outputs['Result'],b.inputs['Roughness']); b.inputs['Metallic'].default_value=.86
     m1=n.new('ShaderNodeMath'); m1.operation='MULTIPLY_ADD'; m1.inputs[1].default_value=.25; l.new(f.outputs['Fac'],m1.inputs[0]); l.new(a.outputs['Fac'],m1.inputs[2]); bp=n.new('ShaderNodeBump'); bp.inputs['Strength'].default_value=.55; bp.inputs['Distance'].default_value=.10; l.new(m1.outputs['Value'],bp.inputs['Height']); l.new(bp.outputs['Normal'],b.inputs['Normal'])
 def water(n,l,b):
     b.inputs['Base Color'].default_value=(.004,.010,.013,1); b.inputs['Roughness'].default_value=.035; b.inputs['Metallic'].default_value=.0; b.inputs['IOR'].default_value=1.9; b.inputs['Specular IOR Level'].default_value=.9
@@ -27,7 +27,7 @@ def text(t,width,h,depth,flip=False,sp=1.04):
 def glow():
     m=bpy.data.materials.new('g'); m.use_nodes=True; n=m.node_tree.nodes; l=m.node_tree.links; n.clear(); g=n.new('ShaderNodeNewGeometry'); sx=n.new('ShaderNodeSeparateXYZ'); l.new(g.outputs['Position'],sx.inputs[0]); mr=n.new('ShaderNodeMapRange'); mr.inputs['From Min'].default_value=.1; mr.inputs['From Max'].default_value=2.8; l.new(sx.outputs['Z'],mr.inputs['Value']); r=n.new('ShaderNodeValToRGB'); r.color_ramp.elements[0].color=(.95,.78,.52,1); r.color_ramp.elements[1].color=(.055,.24,.26,1); e2=r.color_ramp.elements.new(.45); e2.color=(.20,.50,.50,1); l.new(mr.outputs[0],r.inputs[0]); no=n.new('ShaderNodeTexNoise'); no.inputs['Scale'].default_value=1.1; no.inputs['Detail'].default_value=6; l.new(g.outputs['Position'],no.inputs['Vector']); mu=n.new('ShaderNodeMapRange'); mu.inputs['From Min'].default_value=.3; mu.inputs['From Max'].default_value=.7; mu.inputs['To Min'].default_value=.45; mu.inputs['To Max'].default_value=1.25; l.new(no.outputs['Fac'],mu.inputs['Value']); e=n.new('ShaderNodeEmission'); l.new(r.outputs[0],e.inputs[0]); l.new(mu.outputs[0],e.inputs[1]); o=n.new('ShaderNodeOutputMaterial'); l.new(e.outputs[0],o.inputs[0]); return m
 GL=glow()
-WD=8.0; HT=2.75
+WD=8.0; HT=2.35 # the letters are Gravetide Bronze Bold, cast in the interface's own bronze
 g=text('GRAVE',WD,HT+.12,.16); g.location.z=-.12
 t=text('TIDE',WD,HT*1.0,.55,flip=True,sp=1.10); t.location.z=.10; t.data.materials.clear(); t.data.materials.append(GL); t.visible_camera=False; t.visible_shadow=False; t.visible_diffuse=False
 g.visible_glossy=False
@@ -49,6 +49,7 @@ L=bpy.data.lights.new('l','POINT'); L.energy=26; L.color=(1,.56,.22); L.shadow_s
 # cold edge from behind right, faint face light
 def area(loc,rot,size,en,col): A=bpy.data.lights.new('a','AREA'); A.size=size; A.energy=en; A.color=col; o=bpy.data.objects.new('a',A); o.location=loc; o.rotation_euler=[math.radians(x) for x in rot]; o.visible_glossy=False; sc.collection.objects.link(o)
 area((7,5,6),(-55,0,125),5,900,(.55,.85,1)); area((-6,-8,5),(62,0,-35),6,95,(.6,.8,1))
+area((-7,-7,1.6),(82,0,-45),3,420,(1,.62,.30)); area((0,-9,6),(58,0,0),8,150,(.70,.85,1))
 cam=bpy.data.cameras.new('c'); co=bpy.data.objects.new('c',cam); sc.collection.objects.link(co); sc.camera=co
 asp=W/H
 if asp<1: cam.lens=50; cam.sensor_fit='HORIZONTAL'; cam.sensor_width=36; D=WD*1.13*cam.lens/36; co.location=(0,-D,1.02); tgt=mathutils.Vector((0,0,.12))

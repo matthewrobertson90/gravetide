@@ -1,5 +1,6 @@
 /* ===== KIT: tokens, layers, controls. Documented in studio/ui/KIT.md. Shared by every screen. ===== */
-@font-face{font-family:"Gravetide Display";font-weight:100 900;font-display:block;src:url(assets/ui/title.woff2) format("woff2")}
+@font-face{font-family:"Gravetide Display";font-weight:100 500;font-display:block;src:url(assets/ui/bronze-400.woff2) format("woff2")}
+@font-face{font-family:"Gravetide Display";font-weight:600 900;font-display:block;src:url(assets/ui/bronze-700.woff2) format("woff2")}
 @font-face{font-family:"Gravetide Text";font-weight:400 500;font-display:block;src:url(assets/ui/text-500.woff2) format("woff2")}
 @font-face{font-family:"Gravetide Text";font-weight:600;font-display:block;src:url(assets/ui/text-600.woff2) format("woff2")}
 @font-face{font-family:"Gravetide Text";font-weight:700 900;font-display:block;src:url(assets/ui/text-700.woff2) format("woff2")}

@@ -74,11 +74,11 @@ const UT = (() => {
   // one stone, in world units. st: 0 far, 1 in reach, 2 on the path being shown, 3 held
   // a glass bead: dark until it is yours, then there is an ember in it
   function stone(g, n, st, k, a = 1, s = 1) {
-    const r = R0(n) * s, big1 = n.t !== 'small', key = n.t === 'key', B = img('ui/' + (key ? 'bead_key' : 'bead') + (st === 3 || START(n.id) ? key ? '_on' : '_on' : key ? '' : '_off')), q = r * (key ? 1.62 : 1.18);
+    const r = R0(n) * s, big1 = n.t !== 'small', key = n.t === 'key', B = img('ui/node_' + (key ? 'key' : n.t === 'socket' ? 'socket' : big1 ? 'notable' : 'small') + (st === 3 || START(n.id) ? '_on' : '')), q = r * (key ? 1.72 : big1 ? 1.42 : 1.5); // a porthole: dark sea in it until it is yours, then your lantern
     if (a < 1) { g.globalAlpha = 1; g.fillStyle = GND; disc(g, n.x, n.y, r); g.fill(); } g.globalAlpha = a * (st || big1 ? 1 : .8);
-    g.fillStyle = st === 3 ? '#1b1006' : '#0a1417'; disc(g, n.x, n.y, r); g.fill(); g.strokeStyle = st === 3 ? '#ffca86' : '#a9c4c8'; g.globalAlpha = a * (st === 3 ? .5 : big1 ? .42 : .3); g.lineWidth = Math.max(1, .8 / k); g.stroke(); g.globalAlpha = a * (st || big1 ? 1 : .8);
+    g.fillStyle = '#05090b'; disc(g, n.x, n.y, r); g.fill(); g.globalAlpha = a * (st || big1 ? 1 : .8);
     if (B) g.drawImage(B, n.x - q, n.y - q, 2 * q, 2 * q); else { disc(g, n.x, n.y, r); g.fillStyle = st === 3 ? LIT : '#141d20'; g.fill(); }
-    if (st === 1 || st === 2) { g.strokeStyle = st === 2 ? PALE : '#f2ede2'; g.globalAlpha = a * (st === 2 ? 1 : .8); g.lineWidth = Math.max(1.4, 1 / k); disc(g, n.x, n.y, r + 1.5); g.stroke(); }
+    if (st === 1 || st === 2) { g.strokeStyle = st === 2 ? PALE : '#f2ede2'; g.globalAlpha = a * (st === 2 ? 1 : .8); g.lineWidth = Math.max(1.4, 1 / k); disc(g, n.x, n.y, q + 1.5); g.stroke(); }
     if (!START(n.id) && (big1 || k > 1.1 || st === 1 && k > .7)) mark(g, n, r * (key ? .46 : big1 ? .56 : .66), st === 3 ? DEEP : st ? SALT : c0(n), a * (st ? 1 : big1 ? .9 : .6)); g.globalAlpha = 1;
   }
   const c0 = n => COL[n.s].far;
@@ -96,7 +96,7 @@ const UT = (() => {
     const F = ground(); if (F) { const q = F.width / (2 * K0), sx = Math.max(0, (x0 + K0) * q), sy = Math.max(0, (y0 + K0) * q), ex = Math.min(F.width, (x1 + K0) * q), ey = Math.min(F.height, (y1 + K0) * q); g.globalAlpha = clamp(1.05 - k * .5, .4, 1); if (ex > sx && ey > sy) g.drawImage(F, sx, sy, ex - sx, ey - sy, sx / q - K0, sy / q - K0, (ex - sx) / q, (ey - sy) / q); g.globalAlpha = 1; }
     // the rim, ticked like a chart
     g.strokeStyle = '#1b262a'; g.lineWidth = 1 / k; disc(g, 0, 0, 1352); g.stroke(); g.beginPath(); for (let i = 0; i < 120; i++) { const u = i * Math.PI / 60, q = i % 15 ? i % 5 ? 1362 : 1370 : 1384; g.moveTo(Math.cos(u) * 1352, Math.sin(u) * 1352); g.lineTo(Math.cos(u) * q, Math.sin(u) * q); } g.stroke();
-    const dim = !!find || back; g.lineCap = 'butt'; g.strokeStyle = '#4c5b60'; g.globalAlpha = (k < DOTS ? .55 : .8) * (dim ? .6 : 1); g.lineWidth = Math.max(1.8, .7 / k); g.stroke(ALL); g.globalAlpha = 1;
+    const dim = !!find || back; g.lineCap = 'butt'; g.globalAlpha = dim ? .5 : 1; /* cast rods between the portholes */ if (k > .3) { g.strokeStyle = '#020405'; g.lineWidth = 7.5; g.stroke(ALL); g.strokeStyle = '#4a3216'; g.lineWidth = 5; g.stroke(ALL); g.strokeStyle = '#17403a'; g.lineWidth = 2.4; g.stroke(ALL); g.save(); g.translate(-.5, -1.3); g.strokeStyle = '#b98544'; g.lineWidth = .9; g.stroke(ALL); g.restore(); } else { g.strokeStyle = '#6b4d26'; g.lineWidth = Math.max(3, .9 / k); g.stroke(ALL); } g.globalAlpha = 1;
     for (const i of own) { const n = TREE[i]; if (n.t === 'small' && k > .25 && !START(i) || inAnim(i) || !see(n, 200)) continue; const r = { small: 60, notable: 74, key: 120, socket: 74 }[n.t]; g.globalAlpha = dim ? .2 : n.t === 'small' && !START(i) ? .22 : .5; g.drawImage(glowOf(LIT), n.x - r, n.y - r, 2 * r, 2 * r); } g.globalAlpha = 1;
     const P = treePoints(h) > 0 && !dim; if (P) { const p = new Path2D(); for (const i of own) for (const b of TREE[i].adj) if (reach.has(b)) trace(p, TREE_E[edgeOf(i, b)], i); g.strokeStyle = LIT; g.globalAlpha = .55; g.lineWidth = Math.max(2.2, 1 / k); g.stroke(p); g.globalAlpha = 1; }
     if (dim) g.globalAlpha = .45; waters(g, k); g.globalAlpha = 1;

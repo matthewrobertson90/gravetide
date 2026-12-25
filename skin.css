@@ -165,7 +165,6 @@ button.on:not(.card):not(.it):not(.k-tabs *):not(#nav *):not(.flags *):is(#main 
 .hb .flags [aria-current=true]{background:linear-gradient(var(--bone),var(--bone)) 50% calc(100% - 9px)/24px 2px no-repeat,url(assets/ui/water/tab.webp) 50% 100%/30px 9px no-repeat!important}
 #nav [aria-current=true]::before{top:0;height:13px;width:30px;margin-left:-15px;box-shadow:none;border-radius:0;background:linear-gradient(var(--bone),var(--bone)) 50% 0/24px 2px no-repeat,url(assets/ui/water/tab.webp) 50% 2px/30px 11px no-repeat}
 /* names of places stand over water too */
-.hb .hero h1,.uhd h1,.mt0 h1,.stand h1,.nmx{-webkit-box-reflect:below -.30em linear-gradient(#0000 38%,#0008 100%)}
 .hb .hero h1{margin-bottom:.2em}.stand h1,.uhd h1,.mt0 h1{margin-bottom:.16em}
 /* bars: a light that has reached so far */
 .k-track,.bar{overflow:visible}.k-track i,.bar i{background:linear-gradient(90deg,color-mix(in srgb,var(--k,var(--bone)) 45%,#0000),var(--k,var(--bone)));box-shadow:14px 0 14px -8px color-mix(in srgb,var(--k,#f0c283) 70%,#0000)}

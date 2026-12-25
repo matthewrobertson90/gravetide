@@ -1,6 +1,8 @@
-title.woff2 is Viaoda Libre. Copyright 2020 The Viaodalibre Project Authors (https://github.com/bettergui/ViaodaLibre)
-text-500.woff2, text-600.woff2 and text-700.woff2 are cuts of Hanken Grotesk. Copyright 2021 The Hanken Grotesk Project Authors (https://github.com/marcologous/hanken-grotesk)
-In the game's CSS they go by the family names "Gravetide Display" and "Gravetide Text", which are only names in the page; the font files are not renamed.
+Gravetide Bronze (bronze-400.woff2, bronze-700.woff2) is original, copyright 2026 Matt Robertson, and is not covered by the licence below. The licence below is for Gravetide Text (text-500, text-600, text-700).
+
+Gravetide Text is a modified version of Commissioner.
+
+Copyright 2019 The Commissioner Project Authors (github.com/kosbarts/Commissioner)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
