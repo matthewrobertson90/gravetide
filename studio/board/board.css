@@ -1,7 +1,7 @@
 /* Gravetide combat prototype. Drowned bronze (studio/creative/BRAND.md): every frame is a rendered part from assets/ui/bronze */
 @font-face{font-family:Disp;src:url(art/bronze-400.woff2);font-weight:400}@font-face{font-family:Disp;src:url(art/bronze-700.woff2);font-weight:700}
 @font-face{font-family:Txt;src:url(art/text-500.woff2);font-weight:500}@font-face{font-family:Txt;src:url(art/text-600.woff2);font-weight:600}@font-face{font-family:Txt;src:url(art/text-700.woff2);font-weight:700}
-:root{color-scheme:dark;--ink:#eee3cd;--ink2:#b3ad9c;--ink3:#8b8676;--lamp:#f3b561;--sea:#8fd3cb;--red:#e0503a;--disp:Disp,Georgia,serif;--sans:Txt,system-ui,sans-serif;--foot:86px;--hand:160px;--top:46px;--inf:36px}
+:root{color-scheme:dark;--ink:#eee3cd;--ink2:#b3ad9c;--ink3:#8b8676;--lamp:#f3b561;--sea:#8fd3cb;--red:#e0503a;--disp:Disp,Georgia,serif;--sans:Txt,system-ui,sans-serif;--foot:86px;--hand:160px;--top:46px;--inf:46px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;background:#05090b;color:var(--ink);font:500 15px/1.35 var(--sans);user-select:none;-webkit-user-select:none;touch-action:none;overscroll-behavior:none}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:2px solid var(--lamp);outline-offset:2px}[hidden]{display:none!important}
 #bg{position:fixed;inset:0;background:#05090b 50% 0/cover;transition:opacity .4s}#bg::after{content:"";position:absolute;inset:0;background:linear-gradient(#05090b88,#05090b22 16%,#05090b66 46%,#05090bd9 72%,#05090b)}
@@ -43,3 +43,5 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .int.mu{color:#a9a18f;box-shadow:none;background:#0b0d0eb8;height:21px;font-size:13px;padding:0 6px 0 4px}.int.mu svg{fill:#8b8676;width:14px;height:14px}.lab{transition:transform .17s ease-out}
 #endt{min-height:70px;padding:4px 18px;line-height:1}#endt small{line-height:1.1;margin-top:4px}
 #endt small{white-space:normal;text-wrap:balance}
+.fig.thin .im{opacity:.72}.cls{position:sticky;top:10px;float:right;z-index:3;min-height:44px;background:#0b1113}.onq{border-image-source:url(art/u_lit.webp)}#sheet{-webkit-overflow-scrolling:touch}#sheet .in{touch-action:pan-y}#info span{max-width:560px;text-wrap:balance}
+@media(max-width:560px){:root{--inf:74px}#info{font-size:14px}}

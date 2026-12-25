@@ -27,7 +27,7 @@ async def main():
                 elif k=='end':await pg.click('#endt')
                 elif k=='wait':await pg.wait_for_timeout(int(v))
                 elif k=='ok':
-                    while await pg.locator('#say button:visible').count():await pg.click('#say button');await pg.wait_for_timeout(60)
+                    while await pg.locator('#info [data-a=ok]').count():await pg.click('#info [data-a=ok]');await pg.wait_for_timeout(60)
                 if k!='wait':await idle()
                 if not q:await pg.screenshot(path=f'/tmp/idea/s{PORT}_{len(pics)}.png');pics.append(f'/tmp/idea/s{PORT}_{len(pics)}.png')
             await b.close()
