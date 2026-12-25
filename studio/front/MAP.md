@@ -48,8 +48,8 @@ Back (Android, browser, Escape) undoes one thing: sheet, drawer, harbour page, t
 ```
 HAUL  what fell, least to best > THE BOSS'S CHEST (open, look, keep one) > A NAMED ITEM (once, tier 4) > reward > harbour
 ITEM  verdict, side by side, Details | BENCH: lines, four embers, one sentence, one button
-SKILLS  the whole build and Coming up > Main, Second, Rite, Vow, Crew, Knacks (Build goes back)
+SKILLS  from 600 px: the build as rows on the left, the chosen part on the right, main card first | phone: the rows, each opens its own page (Back to your build)
 SET OUT  place, shore in one line, danger, reward | tap the name: the shore in words, his shelf, dangers | Prepare: roll with salt
 ```
-The build page opens the Skills tab from map 3 on (`uBuildOn()`); before that it opens on the main card, because the lessons point there.
-Handles: finds `[data-a=peek][data-v=ITEM ID]`; `#hgo` (`tochest`, `tonamed`); `#sheet.chest3` with `chopen`, `chpick`, `chtake`; `#sheet.named3` with `nmpick`, `nmtake`; reward `.pick [data-a=gp]`; bench `cpick`, `bln`, `craft`, `bsalt`, `grtake`; build page `.ubuild [data-a=gemsl]`, `[data-a=supsl]`.
+On a phone the rows open the Skills tab from map 3 on (`uBuildOn()`); before that, and always from 600 px, it opens on the main card, because the lessons point there. Coming up is hidden until then.
+Handles: finds `[data-a=peek][data-v=ITEM ID]`; `#hgo` (`tochest`, `tonamed`); `#sheet.chest3` with `chopen`, `chpick`, `chtake`; `#sheet.named3` with `nmpick`, `nmtake`; reward `.pick [data-a=gp]`; bench `cpick`, `bln`, `craft`, `bsalt`, `grtake`; Skills (7.0): the rows and a phone's steps are `.mini[data-a=gemsl]` (`data-v` main, second, rite, aura, crew, kn, next), inside `.ubuild` only when a phone shows the list alone; sockets `.sk1[data-a=supsl]` on a card's own part; gems `.pg[data-g]`; places `.tms`, what you own `.tmp`; `skuse`, `tkset`, `setsup`, `sugsup`, `inkset` in `.skft`.
