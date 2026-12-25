@@ -38,7 +38,7 @@ class Field {
   // everything that follows from where the horizon is
   geom() {
     this.lie(); const G = this.geo, D = this.dol || (this.dol = { k: 1, dy: 0, hz: 0 }); D.hz = H0_(this.H); G.ye = t => G.yr(t * ROWS); G.sc = t => G.sr(t * ROWS); G.xe = (c, t) => G.xr(c, t * ROWS);
-    G.quad = (r, c, i) => [[c + i, r + i], [c + 1 - i, r + i], [c + 1 - i, r + 1 - i], [c + i, r + 1 - i]].map(([a, b]) => [G.xr(a, b + this.off), G.yr(b + this.off)]);
+    G.quad = (r, c, i) => [[c + i, r + i], [c + 1 - i, r + i], [c + 1 - i, r + 1 - i], [c + i, r + 1 - i]].map(([a, b]) => [G.xr(a + this.ofx, b + this.off), G.yr(b + this.off)]);
     if (this.g) this.g.grid(G);
   }
   // bring up WebGL once the effect sheets are in; any trouble means the flat path for good. False while it is still being built: the fight holds its breath
@@ -53,7 +53,7 @@ class Field {
   // how the 1600x1500 picture sits: its width fills the field, its horizon lies on ours. The sky is pressed a little so that the skyline fits its band (ky);
   // the ground is drawn out towards the near edge where the picture is too short (st pixels over T). Only the edges show the painted ground as it is
   frame(a) { const W = this.W, H = this.H, w = a ? a.naturalWidth || a.w : 1600, h = a ? a.naturalHeight || a.h : 1500, hz = this.sky(), s = Math.max((W + 34) / w, (hz + 8) / (h * .3)), ih = h * s, T = H - hz + 8; return { w: w * s, h: ih, y: hz - ih * .3, hz, ky: clamp(300 * s / hz, 1, W > H ? 1.7 : 1.35), T, st: Math.max(0, T - ih * .7) }; }
-  at(y, c) { const G = this.geo, r = y + .62 + this.off, k = G.cw * G.sr(r); return { x: G.mx + (c + .5 - COLS / 2) * k, y: G.yr(r), s: k }; }
+  at(y, c) { const G = this.geo, r = y + .62 + this.off, k = G.cw * G.sr(r); return { x: G.mx + (c + this.ofx + .5 - COLS / 2) * k, y: G.yr(r), s: k }; }
   rowAt(py) { return 1 + clamp(Math.floor(this.geo.ry(py)), 0, ROWS - 1); }
   cellAt(px, py) { py -= this.by; let b = null, m = 1e9; for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) { const p = this.at(r, c), d = Math.hypot(p.x - px, (p.y - p.s * .25 - py) * 1.1); if (d < m) { m = d; b = [r, c]; } } return m < this.geo.cw * 1.3 ? b : null; }
   pull() { if (this.C.ev.length) { this.q.push(...this.C.ev); this.C.ev = []; } }
@@ -61,7 +61,7 @@ class Field {
   kick(k) { this.shake = Math.max(this.shake, k); if (k > 7) this.ca = Math.max(this.ca, Math.min(16, k) * .0007); }
   flashK(c, k) { this.fc = c; this.flash = Math.max(this.flash, k); }
   // where a creature really stands: bosses tower over the field, small ones step aside to leave them clear
-  foot(v) { if (v.boss) { const S = this.bossS(), y = this.geo.yr(v.Y + 1.02 + this.off) + this.H * .8 * (({ b_harbour: .085, b_saint: .042, b_witch: .022, b_moth: .022, b_isolde: .045, b_dredge: .02, b_furnace: .02, b_council: .016, b_wheel: .02 }[v.ty] || 0)); return { x: this.geo.mx + (v.X - 3) * this.geo.cw * .8, y, s: this.geo.cw, S }; } const p = this.at(v.Y, v.X); if (v.nx) p.x += v.nx * p.s; const side = this.bk * (v.Y < 1.8 && v.X > 1.2 && v.X < 4.8 ? 1 : 0); p.x = clamp(p.x + (v.X < 3 ? -1 : 1) * side * p.s * .32, p.s * .34, this.W - p.s * .34); p.S = p.s * BIG(v) * (1 - side * .1); return p; }
+  foot(v) { if (v.boss) { const S = this.bossS(), y = this.geo.yr(v.Y + 1.02 + this.off) + this.H * .8 * (({ b_harbour: .085, b_saint: .042, b_witch: .022, b_moth: .022, b_isolde: .045, b_dredge: .02, b_furnace: .02, b_council: .016, b_wheel: .02 }[v.ty] || 0)); return { x: this.geo.mx + (v.X + this.ofx - 3) * this.geo.cw * .8, y, s: this.geo.cw, S }; } const p = this.at(v.Y, v.X); if (v.nx) p.x += v.nx * p.s; const side = this.bk * (v.Y < 1.8 && v.X > 1.2 && v.X < 4.8 ? 1 : 0); p.x += (v.X < 3 ? -1 : 1) * side * p.s * .32; if (v.X + this.ofx > -.45 && v.X + this.ofx < COLS - .55) p.x = clamp(p.x, p.s * .34, this.W - p.s * .34); p.S = p.s * BIG(v) * (1 - side * .1); return p; }
   bossS() { return Math.min(this.W * .64, this.H * .49, this.geo.cw * 5.2) * (this.C?.map.spring ? 1.08 : 1); }
   head(v) { const p = this.foot(v); if (v.boss) p.s = p.S * .62; return p; }
   minPos(i, n = Math.max(1, this.mins.length)) { const m = this.C?.minions[i], v = m && this.V.get(m.eid); if (v) { const p = this.foot(v); return { x: p.x, y: p.y - p.S * .3 }; } const g = Math.min(this.geo.cw * .72, this.W * .92 / n); return { x: this.W / 2 + (i - (n - 1) / 2) * g, y: this.H - this.geo.cw * .28 }; }
@@ -141,7 +141,7 @@ class Field {
   // send up the pictures this map will need, one a frame, before they are called for
   ahead(G) { const L = this.pre; if (!L.length) return; for (let i = 0; i < 3 && i < L.length; i++) if (!G.T.has(L[i])) artPx(L[i]); const k = L[0], im = k.startsWith('mon/') && !G.T.has(k) && artPx(k); if (im && !G.bite(k, im, this.open ? 12 : 3.5)) return; if (G.T.has(k) || G.pic(k, () => artPx(k), k === this.floorKey() ? { rep: true } : undefined)) L.shift(); else if (ART.m.get(k)?.bad) L.shift(); else if (!ART.get(k) && L.length > 1) L.push(L.shift()); }
   drawGrid(G, gl, B) {
-    this.lay(G); const u = G.use(G.P.grid, [G.fx.noise, G.fx.atlas, G.li.t, G.sheets[0], G.sheets[1]]); const V = G.view, D = this.dol; gl.uniform4f(u.uV, 1 / G.W, 1 / G.H, V.z * D.k, 0); gl.uniform4f(u.uW, 0, 0, V.x * (1 - V.z) + V.sx + V.z * this.W / 2 * (1 - D.k), V.y * (1 - V.z) + V.sy + V.z * (D.hz * (1 - D.k) + D.dy)); gl.uniform4fv(u.uS, this.sq); gl.uniform1f(u.uOf, this.off); gl.uniform1f(u.uOy, ((this.oy % WR) + WR) % WR); gl.uniform1f(u.uSea, this.sea - this.oy + ((this.oy % WR) + WR) % WR); gl.uniform1f(u.uFree, this.free); gl.uniform3fv(u.uAC, this.aimC); gl.uniform1f(u.uAim, this.aimK); gl.uniform1f(u.uPx, 1 / this.geo.cw / (G.w / G.W)); gl.uniform3f(u.uInk, .55 + B.fog[0], .55 + B.fog[1], .5 + B.fog[2]); gl.bindVertexArray(G.gva); gl.drawArrays(gl.TRIANGLES, 0, G.gn);
+    this.lay(G); const u = G.use(G.P.grid, [G.fx.noise, G.fx.atlas, G.li.t, G.sheets[0], G.sheets[1]]); const V = G.view, D = this.dol; gl.uniform4f(u.uV, 1 / G.W, 1 / G.H, V.z * D.k, 0); gl.uniform4f(u.uW, 0, 0, V.x * (1 - V.z) + V.sx + V.z * this.W / 2 * (1 - D.k), V.y * (1 - V.z) + V.sy + V.z * (D.hz * (1 - D.k) + D.dy)); gl.uniform4fv(u.uS, this.sq); gl.uniform1f(u.uOf, this.off); gl.uniform3f(u.uX, this.ofx, this.ox, this.wd); gl.uniform1f(u.uOy, ((this.oy % WR) + WR) % WR); gl.uniform1f(u.uSea, this.sea - this.oy + ((this.oy % WR) + WR) % WR); gl.uniform1f(u.uFree, this.free); gl.uniform3fv(u.uAC, this.aimC); gl.uniform1f(u.uAim, this.aimK); gl.uniform1f(u.uPx, 1 / this.geo.cw / (G.w / G.W)); gl.uniform3f(u.uInk, .55 + B.fog[0], .55 + B.fog[1], .5 + B.fog[2]); gl.bindVertexArray(G.gva); gl.drawArrays(gl.TRIANGLES, 0, G.gn);
   }
   // which picture, and how it sits: rendered art when it has arrived, the drawn stand-in until then
   look(G, ty, atk) { const id = 'mon/' + ty, k = atk ? id + '_a' : id; let t = G.pic(k, () => artPx(k)); if (t) return { t, m: G.M.get(k), k: ty[1] === '_' && ty[0] === 'b' ? 1 : 1.06 }; if (atk || this.t - this.t0 < 5 || this.slowArt(ty)) return null; const b = this.C.map.bio, w = 'v:' + ty + b; t = G.pic(w, () => standin(ty, b)); return t ? { t, m: G.M.get(w), k: 1.1 } : null; }

@@ -30,7 +30,7 @@ const BFX = [ // per biome: fog colour, wetness, light shafts, ambient kinds, gr
 const M = { ATLAS: 0, PROP: 1, BOOM: 2, SMOKE: 3, FLAME: 4, BOLT: 5, SLASH: 6, RING: 7, FWALL: 8, ICEW: 9, BEAM: 10, DECAL: 11, FROST: 12, TENDRIL: 13, LOOT: 14, SHAFT: 15, MIST: 16, DOME: 17, UNDER: 18, FORE: 19 };
 const A = { GLOW: 0, CORE: 1, STREAK: 2, FLARE: 3, ANA: 4, EMBER: 5, PUFF: 6, DROP: 7, FLAKE: 8, SPORE: 9, BUBBLE: 10, ASH: 11, RING: 12, RING2: 13, SHARD: 14, SHAFT: 15, RUNE: 16, EYE: 24, STAR: 25, SPIKY: 26, CURL: 27, CLAW: 28, RAIN: 29, BEAD: 30, WISP: 31, FOG: 32 };
 const D = { CRACK: 0, SCORCH: 1, FROST: 2, ROT: 3, SIGIL: 4, EYE: 5, WARD: 6, ELEC: 7, FOAM: 8 };
-const LG = 0, LF = ROWS + 1, LN = ROWS + 3, NSQ = ROWS * COLS, WR = 80, CX = 6; // layers: ground, one for every row, front. NSQ squares. WR rows of the place the ground sheet holds, CX points to a square on it
+const LG = 0, LF = ROWS + 1, LN = ROWS + 3, NSQ = ROWS * COLS, WR = 80, CX = 6, WC = 30; // layers: ground, one for every row, front. NSQ squares. WR rows of the place the ground sheet holds, CX points to a square on it
 
 // ---------- shaders ----------
 const VS = `#version 300 es
@@ -123,14 +123,15 @@ out vec2 vS; void main(){ vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1
 const FS_BG = HEAD + `in vec2 vS; uniform sampler2D tX,tN,tL,tG; uniform vec4 uV,uW; uniform vec2 uR; uniform vec4 uI; uniform vec4 uCam; uniform float uT,uWet,uHz,uFl,uFk; uniform vec3 uFog; uniform vec3 uGr;
 // the shore under everybody's feet. uP: far edge, near edge, how much narrower the far edge is, where the board's plane meets the sky. uS: the row of the place that lies at the far edge, width of a square, half the screen, drop a row at the far edge
 // uK: squares in one piece of the ground picture, 1 when a square is one flagstone, how much of the painting's own ground stays, how far the skyline has come nearer
-uniform vec4 uP,uS,uK; uniform float uHi; uniform vec3 uG; // uG: how much the sky is pressed, how far the near ground is drawn out, over what height
+uniform vec4 uP,uS,uK; uniform vec2 uX; uniform float uHi; // uX: the column of the place at the window's left edge, how many columns the place has
+ uniform vec3 uG; // uG: how much the sky is pressed, how far the near ground is drawn out, over what height
 void main(){ vec2 s=vec2(vS.x*uR.x,(1.-vS.y)*uR.y); vec2 p=(s-uW.xy-uW.zw)/uV.z+uW.xy; float v=(p.y-uHz)/(uR.y-uHz); float dp=v>0.?.22+.78*v:.22+.12*v; float ey=p.y-uHz; ey=ey<0.?ey*uG.x:ey-uG.y*pow(min(1.,ey/uG.z),1.5); vec2 uv=(vec2(p.x,uHz+ey)+uCam.xy*mix(dp,.22,uHi))*uI.zw+uI.xy; float uh=(uHz+uCam.y*.22)*uI.w+uI.y; uv=vec2(.5,uh)+(uv-vec2(.5,uh))*(1.-uK.w);
  float a=1.-uP.z,q=1.,sc,row; if(p.y>uP.x){ sc=uP.z+a*(p.y-uP.x)/(uP.y-uP.x); row=8.*(1.-uP.z/sc)/a; } else { float g=uP.x-uP.w; q=clamp((p.y-uP.w)/g,.004,1.); sc=uP.z*(1.-.5*(1.-q)*(1.-q)); row=g/uS.w*log(q); }
- vec2 w=vec2((p.x-uS.z)/(uS.y*sc)+3.5,row+uS.x); vec4 n=texture(tN,w*vec2(.052,.047)+vec2(uT*.004,uT*.006)); vec4 n2=texture(tN,w*vec2(.13,.115)+vec2(-uT*.013,uT*.010)); float gd=smoothstep(0.,.05,v);
+ vec2 w=vec2((p.x-uS.z)/(uS.y*sc)+3.5+uX.x,row+uS.x); vec4 n=texture(tN,w*vec2(.052,.047)+vec2(uT*.004,uT*.006)); vec4 n2=texture(tN,w*vec2(.13,.115)+vec2(-uT*.013,uT*.010)); float gd=smoothstep(0.,.05,v);
  vec3 c=texture(tX,uv,-.6).rgb; float lum=dot(c,vec3(.3,.55,.15)); float mxc=max(c.r,max(c.g,c.b)),hot=smoothstep(.5,.85,mxc)*smoothstep(.25,.6,mxc-min(c.r,min(c.g,c.b))); c=mix(vec3(lum),c,mix(uGr.z,1.,hot));
- float side=smoothstep(-1.9,-.35,w.x)*smoothstep(8.9,7.35,w.x),m=smoothstep(.02,.85,q)*side*uHi*step(uP.w,p.y); float sh=lum;
+ float side=smoothstep(-1.9,-.35,w.x)*smoothstep(uX.y+1.9,uX.y+.35,w.x),m=smoothstep(.02,.85,q)*side*uHi*step(uP.w,p.y); float sh=lum;
  if(m>.002){ // the painting keeps its light, the ground moves under it
-  vec3 lp=texture(tX,uv,5.).rgb*.7+texture(tX,uv,6.2).rgb*.3; float ll=dot(lp,vec3(.3,.55,.15)); lp=mix(vec3(ll),lp,mix(uGr.y,1.,.35)); float mid=1.-smoothstep(2.3,4.3,abs(w.x-3.5)),bs=mid*.8; vec2 t=w/uK.x; vec3 d=texture(tG,t,bs).rgb; vec2 nk=uK.y>.5?(floor(w)+.5)*.137:w*.047; float k=smoothstep(.44,.56,texture(tN,nk+.31).r); vec3 d2=texture(tG,(vec2(-w.x,w.y)+vec2(1.,2.))/uK.x,bs).rgb; d=mix(d,d2,k)*2.5; float dl=dot(d,vec3(.3,.55,.15)); d=mix(vec3(1.),d,smoothstep(.05,.95,q)*uK.z*(1.-.42*mid));
+  vec3 lp=texture(tX,uv,5.).rgb*.7+texture(tX,uv,6.2).rgb*.3; float ll=dot(lp,vec3(.3,.55,.15)); lp=mix(vec3(ll),lp,mix(uGr.y,1.,.35)); float mid=1.-smoothstep(2.3,4.3,abs(w.x-uX.x-3.5)),bs=mid*.8; vec2 t=w/uK.x; vec3 d=texture(tG,t,bs).rgb; vec2 nk=uK.y>.5?(floor(w)+.5)*.137:w*.047; float k=smoothstep(.44,.56,texture(tN,nk+.31).r); vec3 d2=texture(tG,(vec2(-w.x,w.y)+vec2(1.,2.))/uK.x,bs).rgb; d=mix(d,d2,k)*2.5; float dl=dot(d,vec3(.3,.55,.15)); d=mix(vec3(1.),d,smoothstep(.05,.95,q)*uK.z*(1.-.42*mid));
   vec3 g=(lp*.80+uFog*.026)*d*(1.-.14*mid)*(.86+.30*texture(tN,w*.021+.6).r); float pud=smoothstep(.50,.72,texture(tN,w*vec2(.085,.10)+.17).r+(1.-dl)*.16)*uWet; // standing wet: it is darker, and the sky lies in it
   vec2 ru=vec2(uv.x+(n2.r-.5)*.02,uh-(uv.y-uh)*.40-(n2.b-.5)*.03); vec3 rf=texture(tX,ru,2.6).rgb; g=mix(g,g*.42+rf*(.30+.34*exp(-max(v,0.)*2.2)),pud*.82); g+=rf*pow(clamp(dl-.95,0.,1.),1.4)*.5*uWet*(1.-.6*mid); c=mix(c,g,m); sh=mix(lum,dot(g,vec3(.3,.55,.15)),m); }
  c*=mix(1.,.62,(1.-side)*uHi*smoothstep(-.02,.22,v)); float pl=smoothstep(-.04,.10,v)*smoothstep(uGr.x*1.18,uGr.x*.72,abs(p.x/uR.x-.5)); c=mix(c,c*.9,pl);
@@ -141,12 +142,12 @@ void main(){ vec2 s=vec2(vS.x*uR.x,(1.-vS.y)*uR.y); vec2 p=(s-uW.xy-uW.zw)/uV.z+
 const VS_GRID = `#version 300 es
 precision highp float;
 layout(location=0) in vec4 aG; uniform vec4 uV,uW; out vec2 vG; out vec2 vS; void main(){ vec2 p=(aG.xy-uW.xy)*uV.z+uW.xy+uW.zw; gl_Position=vec4(p.x*uV.x*2.-1.,1.-p.y*uV.y*2.,0,1); vS=gl_Position.xy*.5+.5; vG=aG.zw; }`;
-const FS_GRID = HEAD + `in vec2 vG; in vec2 vS; uniform sampler2D tN,tA,tL,tC,tE; uniform vec4 uS[NSQ]; uniform vec3 uAC; uniform float uT,uAim,uPx,uOf,uOy,uSea,uFree; uniform vec3 uInk;
+const FS_GRID = HEAD + `in vec2 vG; in vec2 vS; uniform sampler2D tN,tA,tL,tC,tE; uniform vec4 uS[NSQ]; uniform vec3 uAC; uniform float uT,uAim,uPx,uOf,uOy,uSea,uFree; uniform vec3 uX; uniform vec3 uInk;
 // uS, for every square: aimed at, about to be hit, you can go there, going there wakes somebody. tC, tE: what lies on the ground, six points to a square, smooth
 vec4 st(vec2 q){ if(q.x<0.||q.y<0.||q.x>6.||q.y>7.) return vec4(0.); return uS[int(q.y)*7+int(q.x)]; }
-vec2 cu(vec2 w){ return vec2((w.x+1.)/9.,w.y/WRF); }
+vec2 cu(vec2 w){ return vec2((w.x+1.)/WCF,w.y/WRF); }
 float rim(float v,float a,float b,float c,float d){ return smoothstep(a,b,v)*(1.-smoothstep(c,d,v)); }
-void main(){ vec2 g=vec2(vG.x,vG.y-uOf),w=vec2(vG.x,g.y+uOy),i=floor(g),f=g-i; bool in_=g.x>0.&&g.x<7.&&g.y>0.&&g.y<8.; vec4 n=texture(tN,w*.19),n2=texture(tN,w*.61+.3); vec2 e=min(f,1.-f); float wd=.022+uPx*.5; float fx=smoothstep(-.30,.25,g.x)*smoothstep(7.30,6.75,g.x),fade=fx*smoothstep(-.6,.5,vG.y)*smoothstep(8.3,7.7,vG.y); float wear=smoothstep(.34,.66,n.r+(n2.r-.5)*.5);
+void main(){ vec2 g=vec2(vG.x-uX.x,vG.y-uOf),w=vec2(g.x+uX.y,g.y+uOy),i=floor(g),f=g-i; bool in_=g.x>0.&&g.x<7.&&g.y>0.&&g.y<8.; vec4 n=texture(tN,w*.19),n2=texture(tN,w*.61+.3); vec2 e=min(f,1.-f); float wd=.022+uPx*.5; float fx=smoothstep(-.30,.25,w.x)*smoothstep(uX.z+.30,uX.z-.25,w.x)*(uX.z>7.5?mix(.55,1.,smoothstep(-.12,.02,g.x)*smoothstep(7.12,6.98,g.x)):1.),fade=fx*smoothstep(-.6,.5,vG.y)*smoothstep(8.3,7.7,vG.y); float wear=smoothstep(.34,.66,n.r+(n2.r-.5)*.5);
  vec3 L=lit(texture(tL,vS).rgb); vec3 c=vec3(0.); float al=0.;
 #define OVER(col,a) { float A_=a; c=c*(1.-A_)+(col)*A_; al=al*(1.-A_)+A_; }
  vec2 dz=w+(n2.rb-.5)*.20+(n.rb-.5)*.16; vec4 K=texture(tC,cu(dz)); vec2 ds=w+(n2.rb-.5)*.07+(n.rb-.5)*.12; float oil=texture(tC,cu(ds)).b,hot=texture(tE,cu(ds)).r; float wet=0.;
@@ -173,7 +174,7 @@ void main(){ vec2 g=vec2(vG.x,vG.y-uOf),w=vec2(vG.x,g.y+uOy),i=floor(g),f=g-i; b
   if(uAim>.003){ float a=s0.x; float d=9.; if(st(i+vec2(-1,0)).x<.5)d=min(d,f.x); if(st(i+vec2(1,0)).x<.5)d=min(d,1.-f.x); if(st(i+vec2(0,-1)).x<.5)d=min(d,f.y); if(st(i+vec2(0,1)).x<.5)d=min(d,1.-f.y); d=min(d,1.); float inner=min(e.x,e.y);
    float line=smoothstep(wd*1.5,wd*.4,abs(d-.055))*1.5+exp(-d*8.)*.62*(.7+n2.r*.6); float thin=smoothstep(wd*.9,wd*.2,abs(inner-.05))*.28; float id=i.y*7.+i.x; float pu=.5+.5*sin(uT*4.2-length(g-vec2(3.5,3.5))*1.6); vec2 ru=(f-.5)*vec2(1.75,1.75)+.5; float gl=0.; if(ru.x>0.&&ru.y>0.&&ru.x<1.&&ru.y<1.){ float k=mod(id*5.+3.,8.); gl=texture(tA,vec2((k+ru.x*.96+.02)/8.,(2.+ru.y*.96+.02)/8.)).r; }
    float fl=.10+.09*pu+.12*pow(n.b,2.); c=c*(1.-a*.4)+uAC*a*(line+thin+fl+gl*(.42+.4*pu))+vec3(1.)*a*smoothstep(wd,0.,abs(d-.055))*.35; al=max(al,a*(.16+line*.12)); } }
- o=vec4(c,al)*smoothstep(-1.1,-.1,vG.y); }`.replace('NSQ', NSQ).replace('WRF', WR + '.');
+ o=vec4(c,al)*smoothstep(-1.1,-.1,vG.y); }`.replace('NSQ', NSQ).replace('WRF', WR + '.').replace('WCF', (WC + 2) + '.');
 const FS_DOWN = HEAD + `in vec2 vS; uniform sampler2D tX; uniform vec2 uR; uniform float uK; void main(){ vec2 d=uR; vec3 c=texture(tX,vS+d*vec2(-1,-1)).rgb+texture(tX,vS+d*vec2(1,-1)).rgb+texture(tX,vS+d*vec2(-1,1)).rgb+texture(tX,vS+d*vec2(1,1)).rgb; c=clamp(c*.25,0.,64.); if(uK>0.){ float l=max(c.r,max(c.g,c.b)); c*=smoothstep(uK,uK+.75,l); c=min(c,vec3(2.2)); } o=vec4(c,1.); }`;
 const FS_UP = HEAD + `in vec2 vS; uniform sampler2D tX; uniform vec2 uR; uniform float uK; void main(){ vec2 d=uR; vec3 c=texture(tX,vS).rgb*4.; c+=(texture(tX,vS+vec2(d.x,0)).rgb+texture(tX,vS-vec2(d.x,0)).rgb+texture(tX,vS+vec2(0,d.y)).rgb+texture(tX,vS-vec2(0,d.y)).rgb)*2.; c+=texture(tX,vS+d).rgb+texture(tX,vS-d).rgb+texture(tX,vS+vec2(d.x,-d.y)).rgb+texture(tX,vS+vec2(-d.x,d.y)).rgb; o=vec4(c/16.*uK,1.); }`;
 const FS_COMP = HEAD + `in vec2 vS; uniform sampler2D tX,tG,tZ,tN; uniform float uT,uBl,uDs,uHurt,uFlash,uVig,uSat,uCA,uFocus; uniform vec3 uGain,uLift,uFlC; uniform vec2 uR,uFp; uniform vec3 uVc;
@@ -208,7 +209,7 @@ class Gfx {
     this.va = g.createVertexArray(); g.bindVertexArray(this.va); g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, this.ib); g.bufferData(g.ELEMENT_ARRAY_BUFFER, ix, g.STATIC_DRAW); g.bindBuffer(g.ARRAY_BUFFER, this.vb); for (let i = 0; i < 4; i++) g.enableVertexAttribArray(i);
     // the pose table: one row for each creature drawn
     this.PN = 96; this.pa = new Float32Array(RW * 4 * this.PN); this.pt = g.createTexture(); g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, this.pt); for (const [k, v] of [[g.TEXTURE_MIN_FILTER, g.NEAREST], [g.TEXTURE_MAG_FILTER, g.NEAREST], [g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE]]) g.texParameteri(g.TEXTURE_2D, k, v); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA32F, RW, this.PN, 0, g.RGBA, g.FLOAT, null); this.pn = 0; this.M = new Map();
-    this.sheets = [0, 1].map(() => { const t = this.tex(1, 1, false, false); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.REPEAT); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, (COLS + 2) * CX, WR * CX, 0, g.RGBA, g.UNSIGNED_BYTE, new Uint8Array((COLS + 2) * CX * WR * CX * 4)); return t; }); this.gva = g.createVertexArray(); this.gb = g.createBuffer(); this.eva = g.createVertexArray(); g.bindVertexArray(null); g.disable(g.DEPTH_TEST); g.disable(g.CULL_FACE);
+    this.sheets = [0, 1].map(() => { const t = this.tex(1, 1, false, false); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.REPEAT); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, (WC + 2) * CX, WR * CX, 0, g.RGBA, g.UNSIGNED_BYTE, new Uint8Array((WC + 2) * CX * WR * CX * 4)); return t; }); this.gva = g.createVertexArray(); this.gb = g.createBuffer(); this.eva = g.createVertexArray(); g.bindVertexArray(null); g.disable(g.DEPTH_TEST); g.disable(g.CULL_FACE);
   }
   // builds the engine in small steps: shaders compile side by side while the sheets go up one at a time, so the page never stops
   static async make(cv) {
@@ -252,7 +253,7 @@ class Gfx {
   // a thing that only stands there is one flat picture on one bone that never moves
   card(k) { if (this.M.has(k)) return; const g = this.g, va = g.createVertexArray(), vb = g.createBuffer(), ib = g.createBuffer(), buf = new ArrayBuffer(96), f = new Float32Array(buf), u = new Uint8Array(buf); [[0, 0], [1, 0], [1, 1], [0, 1]].forEach((q, i) => { f[i * 6] = q[0]; f[i * 6 + 1] = q[1]; u[i * 24 + 20] = 255; }); g.bindVertexArray(va); g.bindBuffer(g.ARRAY_BUFFER, vb); g.bufferData(g.ARRAY_BUFFER, buf, g.STATIC_DRAW); g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 4, g.FLOAT, false, 24, 0); g.enableVertexAttribArray(1); g.vertexAttribIPointer(1, 4, g.UNSIGNED_BYTE, 24, 16); g.enableVertexAttribArray(2); g.vertexAttribPointer(2, 4, g.UNSIGNED_BYTE, true, 24, 20); g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, ib); g.bufferData(g.ELEMENT_ARRAY_BUFFER, new Uint16Array([0, 1, 2, 0, 2, 3]), g.STATIC_DRAW); g.bindVertexArray(null); this.M.set(k, { va, vb, ib, n: 6, disc: null, wh: null }); }
   // what lies on the ground, sent up whole: it is small
-  sheet(i, a) { const g = this.g; g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, this.sheets[i]); g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); g.texSubImage2D(g.TEXTURE_2D, 0, 0, 0, (COLS + 2) * CX, WR * CX, g.RGBA, g.UNSIGNED_BYTE, a); }
+  sheet(i, a) { const g = this.g; g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, this.sheets[i]); g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); g.texSubImage2D(g.TEXTURE_2D, 0, 0, 0, (WC + 2) * CX, WR * CX, g.RGBA, g.UNSIGNED_BYTE, a); }
   poses() { if (!this.pn) return; const g = this.g; g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, this.pt); g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); g.texSubImage2D(g.TEXTURE_2D, 0, 0, 0, RW, this.pn, g.RGBA, g.FLOAT, this.pa); }
   bodies(u, m, t, i, n) { const g = this.g; g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, t); g.uniform1i(u.uI0, i); if (u.uWn !== undefined) { g.uniform1i(u.uWn, m.disc ? -1 : m.wh ? m.wh.length / 4 : 0); if (m.disc) { g.uniform4fv(u.uPc, m.disc.c); g.uniform4fv(u.uPa, m.disc.a); g.uniform4fv(u.uPf, m.disc.f); } if (m.wh) g.uniform4fv(u.uWh, m.wh); } g.bindVertexArray(m.va); g.drawElementsInstanced(g.TRIANGLES, m.n, g.UNSIGNED_SHORT, 0, n); }
 }
