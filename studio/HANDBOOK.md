@@ -31,6 +31,7 @@ bash studio/setup.sh      # links /home/claude/gravetide and /home/claude/studio
 | Endgame: charts, lures, letters, Kept, rivals, Soundings | `endgame_data.js`, `endgame.js` | itself |
 | **The fight: rules in plain words** | `studio/fight/DECISION5.md` (why the shore), `studio/fight/WORLD.md` (its rules), `studio/fight/DESIGN.md` (4.0: squares, blows, crew) | itself |
 | The shore: packs, waking, the window, the tide, chests, the boss's seat | `world.js` | itself |
+| What a map asks of you other than its boss: Strip the wreck, The runner, Hold the winch | `aims.js` (numbers in `K`), marked `map.aim` elsewhere; checks in `tests/aims.js` | itself |
 | Ground and what it does | `ground.js` | itself |
 | The five classes' own rules, buttons and bot | `cls_pyre.js`, `cls_storm.js`, `cls_reaver.js`, `cls_stalker.js`, `cls_binder.js` | itself |
 | What a turn or a card will do, before you press | `fore.js` | itself |
@@ -65,7 +66,7 @@ Script order in `index.html` matters: data files, engine, items, board, crew, gr
 Character (the word salvor is only for story). Class (Wrecklight `pyre`, Steeplejack `storm`, Tallyman `reaver`, Smuggler `stalker`, Wakekeeper `binder`). Breath: mana. Rite: a utility card. Prepare: the drawer on Set out with embers, lures, saved setups and keys. Chart: a map item. Lure: like a scarab. Letters: like divination cards. Kept: the chase uniques. Salt: money. Embers: crafting currency. Soundings: atlas passives. Fathoms: endless depth. Brace: breath kept at end of turn cuts blows by 30, 50 or 65%. Reach, move, strike, shove, red squares, air pocket, crew, knack: see the fight document.
 
 ## Tests and looking at it
-- `node tests/rules.js items.js board.js world.js clear.js shore.js storm.js cls_pyre.js cls_stalker.js binder.js tree.js endgame.js endgame_data.js fuzz.js fuzz2.js` (one at a time) must all pass.
+- `node tests/rules.js items.js board.js world.js aims.js clear.js shore.js storm.js cls_pyre.js cls_stalker.js binder.js tree.js endgame.js endgame_data.js fuzz.js fuzz2.js` (one at a time) must all pass.
 - Playing it as text, turn by turn, with no screen: `node studio/lab/lab.js 7011`, then `curl -s localhost:7011 --data-binary 'help'`. Give every player his own port and folder. This is how the class experts work.
 - Difficulty by tier and class, careless and thinking: `node studio/balance/tune.js 5,8,12,16 12 1 1` (tiers, maps a class, times life, times blows; `K=pyre` for one class).
 - `python3 tests/play.py` plays through a real browser. `python3 tests/clear_ui.py` tries the fight's controls at four sizes (six minutes), `node tests/ways.js` whether the ways out keep their word, `python3 studio/ui/fit.py` whether every town screen fits.

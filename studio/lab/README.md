@@ -7,3 +7,5 @@ Rows count from the far edge (0) to yours. eval <js> runs code with h (character
 
 With nobody awake you walk for free with `move`, as far as you can see, or with `walk`: one go to the last safe square before the next pack, chest, shrine or split. `act` lists and does what is your class's own (the light, the crate, the dead).
 Open shore: shore [tier] | plan | to <place letter, landing number, P for the burial party, or row col of the plan> | call | land <n> | leave (costs a rope) | town, then change things, then back | home | mission [weir|widow|hunt] | claim <n>. Rows and columns of `plan` are the place's; those of `look` and `move` are the window's.
+
+`aimgo <strip|run|hold> [tier]` starts a map that asks for something other than the boss; `look` then says how far you are.
