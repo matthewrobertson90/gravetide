@@ -219,7 +219,7 @@ const FRONT = (() => {
       return `<div class="lvb"><div class="fhd"><b>Level ${h.lvl}</b><span>${h.lvl < 100 ? `${xp}% of the way to ${h.lvl + 1}` : 'Highest level'}</span></div>${trk(h.lvl < 100 ? xp : 100, 100)}</div>
       <div class="figr">${f('Highest tier', t || '-')}${f('Maps cleared', h.st.maps)}${f('Kills', num(h.st.kills))}${f('Played', CHRON.short(h.played))}</div>
       ${spare() > 0 ? `<button class="go wide" data-a="toasc">${h.asc ? 'Spend an ascendancy point' : 'Choose your ascendancy'}</button>` : ''}${G ? `<section class="hsc"><h3>Next goal</h3>${goalRow(G)}</section>` : ''}
-      <section class="hsc lately"><h3>Recent maps</h3>${R.length ? R.map(r => `<div class="k-line"><span>${esc(r.n)}<small>Tier ${r.t}, ${many(r.turns, 'turn')}</small></span><b class="${r.won ? '' : 'dn'}">${r.won ? num(r.total) + ' salt' : 'Lost'}</b></div>`).join('') : `<p class="dim">${h.st.maps ? 'Your next maps will be listed here.' : 'You have not cleared a map yet.'}</p>${spare() > 0 ? '' : '<button class="wide" data-a="fgo" data-v="slip">Set out</button>'}`}</section>
+      ${typeof uKnown === 'function' && h.st.maps > 6 ? uKnown() : ''}<section class="hsc lately"><h3>Recent maps</h3>${R.length ? R.map(r => `<div class="k-line"><span>${esc(r.n)}<small>Tier ${r.t}, ${many(r.turns, 'turn')}</small></span><b class="${r.won ? '' : 'dn'}">${r.won ? num(r.total) + ' salt' : 'Lost'}</b></div>`).join('') : `<p class="dim">${h.st.maps ? 'Your next maps will be listed here.' : 'You have not cleared a map yet.'}</p>${spare() > 0 ? '' : '<button class="wide" data-a="fgo" data-v="slip">Set out</button>'}`}</section>
       <div class="signed"><span class="dim">${h.born && !h.jr0 ? 'Created ' + CHRON.date(h.born) : ''}</span><button class="k-text" data-a="slotn">Change name</button></div>`;
     },
     prog: () => {
@@ -257,7 +257,7 @@ const FRONT = (() => {
   acts.asc = i => { h.asc = { id: +i, nodes: [] }; changed(); save(); town(); }; acts.unasc = () => { h.asc = null; changed(); save(); town(); }; acts.ascn = i => { i = +i; const k = h.asc.nodes.indexOf(i); if (k >= 0) h.asc.nodes.splice(k, 1); else if (h.asc.nodes.length < h.ascPts) { h.asc.nodes.push(i); sfx('craft'); buzz('good'); } changed(); save(); town(); };
 
   // any way into the town closes the front screens, whoever calls it
-  const t0 = town; town = t => { at = null; been = 1; return t0(t); }; const f0 = fight; fight = M => { at = null; been = 1; return f0(M); };
+  const t0 = town; town = t => { at = null; been = 1; return t0(t); }; const f0 = fight; fight = (M, C0) => { at = null; been = 1; return f0(M, C0); };
   addEventListener('resize', () => { for (const [s, a, b] of [['.tcard .nm', 26, 15], ['.slot .nm', 23, 14], ['#top .nm', 21, 14]]) for (const e of qa(s)) uShrink(e, a, b); });
   U_BASE.push(innerWidth > innerHeight * 1.15 ? 'bio/title_l' : 'bio/title_p');
   return { play, title, salvors, create, at: () => at, step, goals, clean, depth };

@@ -24,6 +24,8 @@ const SNAP = (() => {
       }; go(s.c); C.ev = []; C.tm = null; const life = C.life, ward = C.ward; C.D = null; C.rebuild(); C.life = Math.min(life, C.D.life); C.ward = ward; if (C.W && !C.W.P && C.map.open) C.W.P = P; if (!C.grid || !C.W || !(C.ents instanceof Map)) return null; return C;
     } catch (e) { X.why = e; return null; }
   };
+  // what the screen has to be told to draw a fight that was read back: the ground, everybody on it, and whose turn it is
+  X.show = C => { const W = C.W; C.ev = []; C.emit({ t: 'road', scroll: 1, first: 1, dy: 0, dx: 0, L: WORLD.view(C), me: [C.me.y, C.me.c], units: [], ents: [] }); for (const e of C.ents.values()) if (e.hp > 0) C.emit({ t: 'spawn', e: C.view(e), still: 1, ...(e.boss ? { boss: 1 } : {}) }); for (const m of C.minions) if (!m.down) C.emit({ t: 'mup', eid: m.eid, id: m.id, y: m.y, c: m.c, n: m.n, as: m.as, hp: m.hp, max: m.max, king: m.king, rare: m.rare }); for (const m of C.crew) C.emit({ t: 'mup', eid: m.eid, id: 'c_' + m.id, y: m.y, c: m.c, crew: 1, hp: m.hp, max: m.max }); if (W.flood) C.emit({ t: 'flood', n: W.flood, L: WORLD.view(C) }); C.emit({ t: 'state', ...C.snap() }); return C; };
   return X;
 })();
 if (typeof module !== 'undefined') module.exports = { ...require('./open.js'), SNAP };

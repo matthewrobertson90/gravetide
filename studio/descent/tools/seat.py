@@ -10,7 +10,7 @@ if sys.argv[1]!='serve':
 from playwright.async_api import async_playwright
 PORT=int(sys.argv[2]); SAVE=sys.argv[3]; W,H=map(int,(sys.argv[4] if len(sys.argv)>4 else '690x735').split('x')); errs=[]
 async def main():
-    sv=subprocess.Popen(['python3','-m','http.server',str(PORT+1000),'-d',ROOT],stdout=-3,stderr=-3); p=await async_playwright().start()
+    sv=subprocess.Popen(['python3','-c',"import http.server as H,functools,sys\nclass Q(H.SimpleHTTPRequestHandler):\n def end_headers(s): s.send_header('Cache-Control','no-store'); super().end_headers()\nH.ThreadingHTTPServer(('',int(sys.argv[1])),functools.partial(Q,directory=sys.argv[2])).serve_forever()",str(PORT+1000),ROOT],stdout=-3,stderr=-3); p=await async_playwright().start()
     b=await p.chromium.launch(args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']); cx=await b.new_context(viewport={'width':W,'height':H},has_touch=True)
     if SAVE!='-': await cx.add_init_script("if(!localStorage['gravetide.save.v5'])localStorage['gravetide.save.v5']="+json.dumps(open(SAVE).read()))
     await cx.add_init_script("localStorage['gravetide.emu']='{}'")
