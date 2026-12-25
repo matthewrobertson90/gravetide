@@ -4,21 +4,6 @@ Every picture is being rendered again from its old sculpture with `studio/aaa.py
 ## Art still to render
 One line a job, in order; run from the repository after `studio/setup.sh`.
 ```
-export AAA_FACE=1; cd /home/claude/studio/heroes && python3 p2_crew.py gunner i a post final
-export AAA_FACE=1; cd /home/claude/studio/heroes && python3 p2_crew.py diver i a post final
-export AAA_FACE=1; cd /home/claude/studio/heroes && python3 p2_crew.py powder i a post final
-export AAA_FACE=1; cd /home/claude/studio/heroes && python3 p2_crew.py dog i a post final
-export AAA_FACE=1; cd /home/claude/studio/heroes && python3 p2_crew.py echo i a post final
-export AAA_FACE=1; cd /home/claude/studio/v5 && python3 decoy.py decoy i final; python3 decoy.py decoy a final; python3 post5.py fig c_decoy final
-cd /home/claude/studio/v5 && python3 rodfig.py i a 2 1 final; python3 post5.py fig c_rod final
-cd /home/claude/studio/heroes && python3 p2_choir.py i a post final
-cd /home/claude/studio/heroes && for n in hound husk; do python3 p2_$n.py i final; python3 p2_$n.py a final; done
-cd /home/claude/studio/cards && python3 run.py coal gauntlet icicle scythe hammer grid sweep trident
-cd /home/claude/studio/cards && python3 run.py railbolt icewave choir flower deadhead crown cyclone arrows
-cd /home/claude/studio/cards && python3 run.py bonehand horn eyestone petrel shield dagger mine hound
-cd /home/claude/studio/cards && python3 run.py pyrehound howl witch water maelstrom tidewall helm
-mkdir -p /tmp/v5/hero /tmp/v5/out; cd /home/claude/studio/v5 && python3 cards5.py tar boathook thunderclap callin rod fuse roundback
-export AAA_KW='{"fill":28,"exp":0.52,"sat":1.18,"rim":130}'; cd /home/claude/studio/roster2 && python3 run.py bearer ia final
 export AAA_KW='{"fill":28,"exp":0.52,"sat":1.18,"rim":130}'; cd /home/claude/studio/roster1 && python3 eels.py i final; python3 eels.py a final
 export AAA_KW='{"fill":28,"exp":0.52,"sat":1.18,"rim":130}'; cd /home/claude/studio/creB && python3 crab.py i final; python3 crab.py a final; python3 post.py crab final
 cd /home/claude/studio/items && python3 go.py f items1,items2,items3,items4 sword,axe,shield,ring,bow,wand,staff,sceptre
@@ -40,4 +25,14 @@ cd /home/claude/studio/letters && python3 lures2.py f rip1,rip2,rip3,hold1,hold2
 cd /home/claude/studio/letters && python3 lures2.py f bell1,bell2,bell3,fog1,fog2,fog3,post1,post2,post3,chart1,chart2,chart3
 cd /home/claude/studio/letters && python3 lures2.py f chandler1,chandler2,chandler3,magpie1,magpie2,magpie3,crown1,crown2,crown3,gem1,gem2,gem3
 cd /home/claude/studio/items && python3 go.py f sups all
+cd /home/claude/studio/heroes && python3 p1_knack.py final
+cd /home/claude/studio/v5 && python3 knack5.py blind graveside final
+cd /home/claude/studio/letters && python3 ctex.py; python3 charts.py f 0,1,2,3,4,5
+cd /home/claude/studio/letters && python3 let.py f l0,l1,l2,l3,l4,l5,l6,l7,l8,l9,l10
+cd /home/claude/studio/letters && python3 let.py f l11,l12,l13,l14,l15,l16,l17,l18,l19,l20,l21
+cd /home/claude/studio/letters && python3 let.py f l22,l23,l24,l25,l26,l27,l28,l29,l30,l31,l32
+cd /home/claude/studio/letters && python3 let.py f l33,l34,l35,l36,l37,l38,l39,l40,l41,l42
+cd /home/claude/studio/props && for n in 0_rock1 0_rock2 0_rock3 1_rock1 1_rock2 1_rock3 2_rock1 2_rock2 2_rock3; do python3 props.py $n final; done
+cd /home/claude/studio/props && for n in 3_rock1 3_rock2 3_rock3 4_rock1 4_rock2 4_rock3 5_rock1 5_rock2 5_rock3; do python3 props.py $n final; done
+cd /home/claude/studio/props && for n in chest chest_open keg lantern shrine signal spore vent; do python3 props.py $n final; done
 ```
