@@ -34,3 +34,17 @@ kills a turn at least 1.6 times a map's; at least five different things met; two
 
 ## How it was argued
 Three papers, one merged design, one round of attack on it. What the attack changed: 4 (Call capped, its pay narrowed), 7 (no free way out of a fight), 8 (lanterns heal once in five fights, screens never open by themselves), 14 (one number), the runner (two squares, not three, and he cannot be killed before he runs).
+
+## What playing it changed (26 Dec, two cold players in the browser, one expert with all five classes, and the bots)
+- Braddock had sixteen times the life of a boss of the tier; now about six. He could be pulled off his pier and reset for ever; he now wakes only for somebody on it.
+- Calling was always right. It now pays only while four still stand, and more, with harder blows, the more you chain.
+- Places filled by fights, so three packs in one fight counted once and the marsh emptied. Now by packs cleared, and going home does not refill it.
+- The burial party walked six places and always reached full size. Now four places by one of three roads, two joining at a time: waiting costs.
+- Crowds below tier 9 hardly threatened. Five or more on their feet now give one more swing a turn.
+- Leaving a fight was worse than falling. Now the same.
+- The bar at the foot took the tap meant for End turn when the last one died. It now waits two thirds of a second.
+- The shore did not say that a mission's chart is taken in the harbour. "Take the chart" is now the lit button.
+- Looking ahead at a killing card moved a mission on. The copy now has its own.
+
+## Why a second shore, and why this one
+The Marsh passed (kills and variety against a map, every class), so it was grown by one place, not by copies. The Ribs is open ground with few walls where the Marsh is causeways, and its event is the opposite: the coffin walks and you choose when to meet it, the bell stands still and you choose how much to bring down on yourself.

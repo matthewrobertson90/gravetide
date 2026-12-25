@@ -1,6 +1,22 @@
 # Changelog
 Newest first. Every session that changes the game adds an entry here before it releases: what changed for the player, anything a later session must know, and what is still open.
 
+## 8.0 (26 Dec 2026): open shores
+Why: the owner: maps feel like "kill, forward, kill, forward, boss". He wanted maps to be like strikes in Destiny, one thing among others, and beside them bigger open areas that loop, where a build can be let loose, with events, much harder enemies and missions, all one picture with the endgame. The design, who argued what, and why: `studio/open/DESIGN.md`.
+- **Two open shores**, under Set out beside your charts. No chart, no cost, no end, no water behind you. You choose the tier, up to the best you have won. **The Long Marsh** opens after 7 won maps, **the Ribs** after 18 (and after a visit to the Marsh).
+- **Crowds** of 7 to 9 weak monsters, guards where the loops meet, and a plan that shows who sleeps where and what they carry. Places fill up again as you clear others.
+- **Call**: in a fight, one button brings the next pack to you. Called while four or more still stand it is worth 25% more, and 50 and 75% for a second and third in the same fight, which also hit harder. One more monster swings each turn while they live.
+- **The burial party** (Marsh) carries a coffin from place to place and grows. **The bell** (Ribs) brings a crowd from every side, up to three times, for more each time. Fall, and it is empty.
+- **Hard corners**: Coll Braddock at the Ferry and Silas Oake at the Skull, four tiers above you, each a tier more after every win.
+- **Gear, Skills and Tree are landings** you can jump to, with a lantern that heals. **The bar at the foot works from anywhere** and brings you back to the same square. In a fight the menu opens the same five to look at, with the fight frozen. Leaving a fight costs a rope, like a fall.
+- **Missions**, one at a time, no expiry: shore, then a chart that is given to you, then the shore again, changed for good. Four told once, one that goes on for ever. You see the three rewards first and choose one.
+- **Every won chart feeds the shore**: something washes up there.
+- **Three things a chart can ask for instead of a boss** (about one in three, from 7 won maps): **Strip the wreck** (crates that pay more and bring the water up; get to the jetty), **The runner** (a rival with three pieces of gear who makes for the far end twice), **Hold the winch** (one place, wind it 15 times while they come).
+A later session must know: `open.js` holds the shores (numbers in `K`, places in `PLACES`), `aims.js` the three aims, `studio/ui/work/wide.js` and `open.css` the screens. `C.W.fmt === 'open'` is an open shore, and the window slides sideways too (`W.ox`). What a character has done there is `h.open`, mended in `OPEN.mend`; a chart may carry `aim`, `who`, `ms`. Old saves need nothing. Tests: `tests/open.js`, `tests/aims.js`. Tools: `studio/open/compare.js` (shore against maps), `studio/open/shot.py`.
+Measured with the careful bot, all classes, tiers 5 and 10: kills a turn 2.0 to 2.8 times a plain map, three or more at once 4 to 6 times as often, experience about the same, pay about the same as a plain chart. A rolled chart pays more.
+The live version before it is kept as the branch `release-7.0`.
+Open: see `studio/NEXT.md`.
+
 ## 7.0 (25 Dec 2026): clear at a glance
 Why: the owner, on his Fold, could not move the view and make it stay, notes covered the monsters they were about, and the Skills screen did not show what could be changed. Then: make the player's options, his breath, his crew and the enemies' blows plain in the interface itself, not through Dot. The rules: `studio/feel/CLEAR.md`.
 - **The view stays where you put it.** Drag up or down, tap or drag the strip, wheel or arrow keys, the whole length of the shore. Taps work from there. "Back to you" brings it back, and so does anything you do. It leans ahead by itself when a pack sleeps in sight.

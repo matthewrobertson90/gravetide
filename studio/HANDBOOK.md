@@ -31,6 +31,8 @@ bash studio/setup.sh      # links /home/claude/gravetide and /home/claude/studio
 | Endgame: charts, lures, letters, Kept, rivals, Soundings | `endgame_data.js`, `endgame.js` | itself |
 | **The fight: rules in plain words** | `studio/fight/DECISION5.md` (why the shore), `studio/fight/WORLD.md` (its rules), `studio/fight/DESIGN.md` (4.0: squares, blows, crew) | itself |
 | The shore: packs, waking, the window, the tide, chests, the boss's seat | `world.js` | itself |
+| **Open shores: the places, crowds, calling, the burial party, the bell, landings, falling, missions** | `open.js` (numbers in `K`, places drawn as text in `PLACES`, missions in `MISSIONS`); why in `studio/open/DESIGN.md`; checks in `tests/open.js` | itself |
+| Their screens: the walk, the plan, in and out of town with a fight frozen, missions | `studio/ui/work/wide.js` (joined last), `open.css` (linked last); the choice under Set out is `shore()` in `harbour.js` | themselves, then build |
 | What a map asks of you other than its boss: Strip the wreck, The runner, Hold the winch | `aims.js` (numbers in `K`), marked `map.aim` elsewhere; checks in `tests/aims.js` | itself |
 | Ground and what it does | `ground.js` | itself |
 | The five classes' own rules, buttons and bot | `cls_pyre.js`, `cls_storm.js`, `cls_reaver.js`, `cls_stalker.js`, `cls_binder.js` | itself |
@@ -47,7 +49,7 @@ bash studio/setup.sh      # links /home/claude/gravetide and /home/claude/studio
 | Harbour screens (Slipway, sea chart, Letters, Market, Ledger, bench) | `harbour.js`, `harbour.css` | itself |
 | Title, salvors, creation, menu, settings, account sheets, Salvor tab | `front.js`, `front.css`, `chron.js` (journal, play time) | itself |
 | Accounts and cloud saves | `account.js`, `account_config.js`, `lib/firebase.js` (made by `studio/front/emu/build_lib.sh`) | itself |
-| **Town, gear, skills, hand, fight interface** | `ui.js`, `index.html` | **`studio/ui/work/`** (a, b, c, clear, d.js; kit.css, ui.css; index.tpl.html), then `python3 studio/ui/build.py --go` |
+| **Town, gear, skills, hand, fight interface** | `ui.js`, `index.html` | **`studio/ui/work/`** (a, b, c, clear, d, wide.js; kit.css, ui.css; index.tpl.html), then `python3 studio/ui/build.py --go` |
 | **Battlefield (WebGL2) and animation** | `battle.js` | **`studio/fx/src/`**, then `studio/fx/build.sh go` |
 | First session, lessons, Next line | `guide.js`, `guide.css` | itself |
 | **The look since 5.2** | `bronze.css`, linked last; layouts and the rest in `skin.css` before it | themselves; the bronze parts (`assets/ui/bronze`) come from `studio/art/bronze/` |
@@ -63,10 +65,12 @@ Script order in `index.html` matters: data files, engine, items, board, crew, gr
 **`studio/creative/BRAND.md` first, before any visual or written change: idea, colour, type, tone, words, one world.** `studio/creative/ROSTER.md` enemies, formations, bosses. `studio/creative/BIBLE.md` world, voice, names. `studio/endgame/DESIGN.md` endgame systems. `ITEMS.md` itemisation. `KNOBS.md` every balance dial and where it is. `studio/ui/KIT.md` interface parts and tokens. `studio/front/MAP.md` screens and stable handles. `studio/front/GUIDE.md` the first session beat by beat. `studio/front/SETUP.md` Firebase and how to look after it. `studio/BRIEF.md` art direction and asset sizes (its machine rules are from the first build).
 
 ## Words the player sees
-Character (the word salvor is only for story). Class (Wrecklight `pyre`, Steeplejack `storm`, Tallyman `reaver`, Smuggler `stalker`, Wakekeeper `binder`). Breath: mana. Rite: a utility card. Prepare: the drawer on Set out with embers, lures, saved setups and keys. Chart: a map item. Lure: like a scarab. Letters: like divination cards. Kept: the chase uniques. Salt: money. Embers: crafting currency. Soundings: atlas passives. Fathoms: endless depth. Brace: breath kept at end of turn cuts blows by 30, 50 or 65%. Reach, move, strike, shove, red squares, air pocket, crew, knack: see the fight document.
+Character (the word salvor is only for story). Class (Wrecklight `pyre`, Steeplejack `storm`, Tallyman `reaver`, Smuggler `stalker`, Wakekeeper `binder`). Breath: mana. Rite: a utility card. Prepare: the drawer on Set out with embers, lures, saved setups and keys. Chart: a map item. Open shore: a lasting place to roam. Landing: a place there that opens Gear, Skills or the Tree. Trip: from setting out to coming home. Rope: a life. Lure: like a scarab. Letters: like divination cards. Kept: the chase uniques. Salt: money. Embers: crafting currency. Soundings: atlas passives. Fathoms: endless depth. Brace: breath kept at end of turn cuts blows by 30, 50 or 65%. Reach, move, strike, shove, red squares, air pocket, crew, knack: see the fight document.
 
 ## Tests and looking at it
-- `node tests/rules.js items.js board.js world.js aims.js clear.js shore.js storm.js cls_pyre.js cls_stalker.js binder.js tree.js endgame.js endgame_data.js fuzz.js fuzz2.js` (one at a time) must all pass.
+- `node tests/rules.js items.js board.js world.js open.js aims.js clear.js shore.js storm.js cls_pyre.js cls_stalker.js binder.js tree.js endgame.js endgame_data.js fuzz.js fuzz2.js` (one at a time) must all pass.
+- Open shore against plain maps, class by class: `node studio/open/compare.js 5,10 3` (`P=ribs`, `K=pyre`, `CALL=0`, `BRAVE=1`). Pictures of it: `python3 studio/open/shot.py out.jpg 690x735 pyre 5 go walk end`. In the text lab: `shore`, `plan`, `to A`, `call`, `mission weir`, `aimgo strip`.
+- To add an open shore: draw it in `PLACES` (loops, no dead ends: `tests/open.js` checks that no single square cuts it in two), give it a biome, spots, three landings, a boss, `from`, and one event of its own. Everything else follows. Props: `studio/art/props/places.py "names" final`.
 - Playing it as text, turn by turn, with no screen: `node studio/lab/lab.js 7011`, then `curl -s localhost:7011 --data-binary 'help'`. Give every player his own port and folder. This is how the class experts work.
 - Difficulty by tier and class, careless and thinking: `node studio/balance/tune.js 5,8,12,16 12 1 1` (tiers, maps a class, times life, times blows; `K=pyre` for one class).
 - `python3 tests/play.py` plays through a real browser. `python3 tests/clear_ui.py` tries the fight's controls at four sizes (six minutes), `node tests/ways.js` whether the ways out keep their word, `python3 studio/ui/fit.py` whether every town screen fits.
