@@ -1,0 +1,43 @@
+# The board: a different fight (prototype, 26 Dec 2026)
+Branch `idea/board`, folder `studio/board`. **Not part of the live game.** Nothing outside this folder was changed, and nothing in the game loads it.
+
+## His words
+"Fights are very messy and there is a lot of noise ... more like they are playing a board game where positioning matters and less just moving out of a damage square and then lobbing damage at the enemies ... crew a bit clunky and taking up even more squares ... a single mercenary that you also gear ... you just get so many cards easily giving you your whole combo ... like in Slay the Spire you have a mix of defensive and offensive options and you have to feel the natural push and pull." Then: buffs and debuffs, "mindful of complexity creep".
+
+## What was measured in 8.0 (bots, tiers 3, 8 and 14, all classes)
+- You start a fighting turn on red about half the time. A free step gets you off it 92 to 100% of the time, and you can still attack from there 75 to 98% of the time.
+- Your main attack is in the opening hand 80 to 100% of turns, from a deck of 14 to 18 cards that are only 5 or 6 different cards.
+- Without crew, losses and turns a map hardly change. Making every step cost a breath takes losses at tiers 5 and 12 from 3 of 160 to 30 of 160: the free step is the biggest single dial in the game.
+
+## The rules that make the difference
+1. **Two kinds of blow.** A *strike* is aimed at a person: it walks up, then hits if it can reach. A *slam* is aimed at the ground: red squares, monsters are hit too. The first version had only red squares and a bot that steps off and attacks won 140 of 160 runs, almost unhurt: it was 8.0 again. Strikes are what makes Guard, gaps, cover, shoves and kill order matter.
+2. **One pool of breath** (3) for attack, guard and footwork. One free square a turn, not two.
+3. **Guard belongs to the square.** Half of it stays each turn, all of it goes when you move or are moved.
+4. **Holding pays**: finish a turn where you began it and have 1 more breath next turn.
+5. **Twelve cards, few copies, draw four, keep one.** A combo is put together over two or three turns.
+6. **From behind: half as much again.** Monsters turn when they act, so shoves, hooks, lures and the hired hand make openings.
+7. **Nine words**, the same on you as on them: Guard, Might, Burn, Poison, Bleed, Chill, Shock, Exposed, Weakened. Whole numbers, never a chance.
+8. **One hired hand** with a job, three gear slots, their own plan shown before you end the turn, and one order a turn.
+9. **Nothing is rolled** after the deal, so End turn says exactly what gets through, and there is Undo until you see a new card.
+
+## How we would know it is wrong
+- He plays it and still steps back and lobs. Then strikes are too weak or too avoidable.
+- He never plays Guard except when he has nothing else. Then Guard is a tax.
+- He stops reading the hired hand. Then it is crew again, with a name.
+- The third run feels like the first.
+
+## What it would mean for the game (only if he wants it)
+| Part | What happens |
+|---|---|
+| Shore, charts, open shores, ladder, art, sound, tree shape, item ranks | Kept |
+| Every class's cards, monster blows, bosses | Rewritten to strikes and slams |
+| Life, armour, evasion, ward | Need a job again: how much Guard you make, keep and start with |
+| Ailments and the five pay-offs | Become the nine words. Chances become amounts. |
+| Crew cards, 6 crew knacks, 15 crew modifiers | Become the hired hand and their gear. Old characters get theirs converted. |
+| Wakekeeper | The dead are the class: 2 or 3 strong ones, no hired hand, or the hired hand is one of them |
+| Numbers | The prototype uses small whole numbers. The tiers can multiply them, but a blow should stay countable in cards. |
+| Bots, honest Damage figure of 9.0, first session | Refitted |
+| Length | A fight here is 4 to 15 turns. A map cannot have six of these: two or three real fights and quick ones between, and a build far above its ground must still blast through. **The biggest risk, not tested here.** |
+
+## Files
+`rules.js` (all rules, no screen), `board.js`, `board.css`, `index.html`, `sound.js`, `art/` and `snd/` (copies of the game's own). `node bots.js 40 bash|wall|dodge|think`, `python3 smoke.py` (whole runs in the browser), `shot.py` (pictures), `seat.py` (a seat for a playtester).

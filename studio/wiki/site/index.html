@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Gravetide encyclopaedia</title>
+<meta name="claude:search" content="The complete reference to Gravetide, a card game with deep builds and an endless chart to sail. Every skill, item, modifier, monster, boss, passive stone, place and letter has a page, and everything that touches it is linked from there. Drawn guides show how a turn, a hit, a build, loot and the endgame fit together. A workshop section holds balance tables for the designers.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#05090b">
+<link rel="stylesheet" href="wiki.css">
+</head>
+<body>
+<a class="skip" href="#view">Skip to the page</a>
+<header id="bar">
+  <button class="ic" id="back" aria-label="Back" hidden></button>
+  <a class="mark" href="#home"><b>Gravetide</b><span>encyclopaedia</span></a>
+  <button class="find" id="find"><span class="gl" data-g="eye"></span><span>Search everything</span><kbd>/</kbd></button>
+</header>
+<nav id="side" aria-label="Contents"></nav>
+<main id="view" tabindex="-1"><p class="wait">Opening the book.</p></main>
+<nav id="foot" aria-label="Sections"></nav>
+<div id="seek" hidden role="dialog" aria-modal="true" aria-label="Search">
+  <div class="sbox"><input id="q" type="search" placeholder="A name, a word, a status" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Search everything" aria-controls="hits"><button class="ic" id="seekx" aria-label="Close search"></button></div>
+  <div id="hits" role="listbox" aria-label="Results"></div>
+</div>
+<div id="tip" hidden></div>
+<script src="calc.js"></script>
+<script src="map.js"></script>
+<script src="charts.js"></script>
+<script src="guides.js"></script>
+<script src="wiki.js"></script>
+</body>
+</html>
