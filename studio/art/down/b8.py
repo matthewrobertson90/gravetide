@@ -50,7 +50,7 @@ if not NB:
 def comp(q,save=False):
     import down as D
     k=OUT_+'/b8_'; A,L,X=[np.nan_to_num(exr(k+n+'.exr')) for n in 'alx']; h,w=A.shape[:2]; q=w/F['W']; al=np.clip(A[...,3:],0,1); A=np.clip(A[...,:3],0,20); A=A*np.where((abs(X[...,1]/np.maximum(X[...,3],1e-4)-524.5)<.9)&(X[...,2]/np.maximum(X[...,3],1e-4)>506.6),.5,1.)[...,None].astype(np.float32) # the washing stays quiet
-   ; L=np.clip(L[...,:3],0,30); xa=X[...,3]; P=X[...,:3]/np.maximum(xa,1e-4)[...,None]-500; f=F['f']*q
+    L=np.clip(L[...,:3],0,30); xa=X[...,3]; P=X[...,:3]/np.maximum(xa,1e-4)[...,None]-500; f=F['f']*q
     U,V=np.meshgrid(np.arange(w,dtype=np.float32)+.5,np.arange(h,dtype=np.float32)+.5); dx=(U-F['cx']*q)/f; dz=-(V-F['hz']*q)/f; rl=np.sqrt(1+dx*dx+dz*dz); y=np.where(xa>.02,P[...,1],160).astype(np.float32); d=y*rl
     e3=lambda d,c:np.exp(-d[...,None]*np.array(c,np.float32))
     # overhead: the underside of the surface, a long way up, with a little daylight wandering in it
