@@ -1,4 +1,4 @@
-# Interface kit (v3, 5.1). CSS: ui/work/kit.css, inlined first in index.html. **`/skin.css`, linked last, is the 5.1 look and wins over everything here.**
+# Interface kit (v4, 5.2: `bronze.css` hangs cast bronze parts over all of this; see BRAND.md). CSS: ui/work/kit.css, inlined first in index.html. **`/skin.css`, linked last, is the 5.1 look and wins over everything here.**
 Read `../creative/BRAND.md` first. New looks and all layouts for phone, tablet, handheld and desktop go into `skin.css` (edited directly, raise its `?v=`); structure stays in the older files. Where this page says slate, red button or Gravetide Display's drawn capitals, the new look has replaced it: near-black, one bone button, Viaoda Libre and Hanken Grotesk under the old family names.
 Type: `assets/ui/title.woff2` (Viaoda Libre) and `text-500/600/700.woff2` (Hanken Grotesk). `type/` still holds the scripts of the 3.0 typefaces, no longer used.
 ## Tokens (custom properties on :root)

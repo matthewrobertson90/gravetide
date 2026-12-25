@@ -1,6 +1,6 @@
 # Credits
 
-Sounds and ambience are made from CC0 recordings: every source is listed in `studio/art/audio/SOURCES.md`. The score was made for the game with Suno. Typefaces: Viaoda Libre and Hanken Grotesk, both under the SIL Open Font License (`assets/ui/FONTS-OFL.txt`).
+Sounds and ambience are made from CC0 recordings: every source is listed in `studio/art/audio/SOURCES.md`. The score was made for the game with Suno. Typefaces: Gravetide Bronze, drawn for the game, and Gravetide Text, a recut of Commissioner under the SIL Open Font License (`assets/ui/FONTS-OFL.txt`).
 
 The engraved sigils on the support gems are adapted from icons by the artists of [game-icons.net](https://game-icons.net), used under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). They were turned into engraved, lit relief on rendered gemstones. All other art is original to Gravetide.
 

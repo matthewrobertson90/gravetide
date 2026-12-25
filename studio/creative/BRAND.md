@@ -1,7 +1,7 @@
-# GRAVETIDE brand and tone (v5, 25 Dec 2026, game 5.1). This outranks BIBLE.md, KIT.md and BRIEF.md where they differ.
+# GRAVETIDE brand and tone (v6, 25 Dec 2026, game 5.2). This outranks BIBLE.md, KIT.md and BRIEF.md where they differ.
 
-## Why the look changed in 5.1
-The owner: the board and the monsters "have awesome design and feel", but the rest was "a good game trapped in a basic border". A first answer with bronze, rope and parchment was turned down: "it looks like it was made in the 90s. The font, the borders, the textures, it's a bit word art." The measure he set is the interface of a modern AAA game. So: **light, scale, depth and air do the work.** No textures on chrome, no bevels, no ornate borders, no outlined or gradient lettering, no painted buttons.
+## How the look was found
+Three tries in one day, and the reasons matter more than the results. **1.** Bronze, rope and parchment faked with gradients: "looks like it was made in the 90s, a bit word art". **2.** 5.1, no materials at all, only light and good type: "clean", but "full circle", plain, not ours. **3.** Real materials, sculpted and lit like the monsters. The owner was shown bone and slate, drowned bronze and boat paint on the same screen and chose **drowned bronze**, because it carries across everything, the passive tree above all. So: *materials yes, but only ones that were modelled and rendered; never a CSS bevel, a flat texture or an ornate outline.*
 
 ## Why the words changed (3.0, still true)
 Paari, first ten minutes: loved the spatial combat and the cards; "lots of other stuff going on that felt complex". The owner: scattered, complex from the get go, needs its own type and brand, less cringe. Diagnosis:
@@ -10,35 +10,37 @@ Paari, first ten minutes: loved the spatial combat and the cards; "lots of other
 3. **Everything opened at once.** Eight systems taught between maps 2 and 3.
 4. **The look was borrowed.** Blackletter, wood planks with nails, gold filigree, green fog. It could be any dark fantasy game.
 
-## The idea: ONE LANTERN, DEEP WATER
-The player is one small warm light on a very large, very dark sea. Every screen is that picture again.
-- **The title** says it: GRAVE stands over the water, its reflection reads TIDE, and one figure with a lantern stands between them. The wordmark is that render (`assets/bio/title_p|title_l.webp`, made by `studio/art/key/title.py`); `logo.svg` is the flat form for small sizes.
-- **Pictures are places, words lie on them.** The harbour is a real sea chart seen from the air, with lit towns (`assets/harbour/seachart.webp`, built from the game's own chart points by `studio/art/key/chart.py`). The passive tree is glass beads in deep water; a bead you own has an ember inside and its thread glows.
-- **Depth instead of boxes.** Something in front is lighter and has a soft shadow. Something behind is darker and hazier. If a panel needs an outline to be seen, the picture behind it is wrong.
-- **Whatever is lit has a broken reflection under it**, as the title has. The one solid button, the chosen tab and the names of places stand over water (`assets/ui/water/`, drawn by `studio/art/key/reflect.py`; rules under "light over water" in `skin.css`). Quiet buttons are dark glass with a fine waterline along the foot. A thing's worth is the light it lies in, not a frame. This is our signature: use it on what is chosen or lit, never as decoration on everything.
-- **The device** is still the water: it rises over the screen when you go out and drains when you come home.
-- If something can be removed, remove it.
+## The idea: DROWNED BRONZE, ONE LANTERN
+The interface is made of the fittings of a sunk ship: heavy cast bronze, green in the hollows, worn bright where hands touched it, over dark hammered iron. Behind its glass there is either deep water or your lantern.
+- **Amber glass is lit**: the one thing to do, a passive you own, a switch that is on. **Sea glass is dark or teal**: not yours yet, or breath. One amber button a screen.
+- **Frames**: a corded casting with rivets for sheets and class pictures; a plain moulding for small plates, buttons and cards; portholes with bolts for life, breath, portraits, tree nodes and places on the chart; a ship's wheel for keystones and gates; a corded rail along the foot of every town screen.
+- **Worth is the metal a thing is set in**: iron, pewter, brass (Found), copper (Named), pearl (Kept).
+- **The title**: GRAVE cast in this bronze and in our own letters, standing in black water; its reflection reads TIDE.
+- Pictures stay places: the sea chart, the harbour and the shore have no frame round them. Words lie on them.
+- Everything is made by `studio/art/bronze/kit.py K1|K2|K3` (heights and masks in numpy, light in Cycles) and `cut.py` (colours the glass, cuts the files into `assets/ui/bronze`). `bronze.css` hangs them. A new part is a new entry in that kit, never drawn in CSS.
 
 ## Colour
 | Name | Value | Only for |
 |---|---|---|
-| Deep | `#05090b`, panels a breath lighter | everything the interface sits on. Near black, neutral, never slate blue or green |
-| Bone | `#efe7d6`, second `#b9c3c0`, faint `#8a9997` | words, and the ONE solid button a screen (dark words on bone, a warm glow round it) |
-| Lantern | `#f0c283` | something new, chosen, yours; money |
-| Breath | `#8fd3cb` | breath, focus and where you can walk, nothing else |
-| Blow | `#d2402c` | red squares, boss life, danger. Never a button |
-Damage and rarity colours stay as they are.
+| Deep | `#05090b` | behind everything |
+| Iron | `bronze/iron.webp` | the ground of plates and sheets |
+| Bone | `#eee3cd`, second `#b3ad9c`, faint `#8b8676` | words |
+| Lantern | `#f3b561`, glass `#7a3208` to `#ffe2a0` | lit, new, chosen, yours, money |
+| Verdigris | `#173f38` | hollows of the bronze only |
+| Breath | `#8fd3cb` | breath and where you can walk |
+| Blow | `#d2402c` | red squares, boss life |
 
-## Type
-- **Viaoda Libre** (OFL, `assets/ui/title.woff2`; family name in CSS stays "Gravetide Display"): names of places, people and bosses, and screen titles. 22px and up, one weight, never capitals only, never numbers, never a button or a sentence.
-- **Hanken Grotesk** (OFL, 500, 600, 700; family name in CSS stays "Gravetide Text"): everything else, numbers and buttons too.
-- Hierarchy comes from size and air. Sentence case everywhere. No tracked-out small capitals. On the battlefield numbers are flat with one soft shadow (`5_text.js`).
+## Type: our own
+- **Gravetide Bronze** (400, 700), drawn for this game: letters as they are cut in bronze plates, hollowed stems that flare to wedges, barbed heads, fishhook endings on J, g, y, Q, 3 and 5. Names, titles, buttons, the figure on a card. 18px and up; Bold below 24.
+- **Gravetide Text** (500, 600, 700), a recut of Commissioner (OFL) with full flare and the same hook in g, j and y. Everything else. `font-variant-numeric: tabular-nums` for columns.
+- In the CSS their family names are "Gravetide Display" and "Gravetide Text". Source and one-command build: `studio/type/src`. Specimen: `studio/type/specimen.png`.
+- Sentence case everywhere. No tracked small capitals, no outlined or gradient lettering.
 
 ## Sound
 One room, one key. The score is in D minor: a lone cello and low choir over water, a little warmth in the harbour, drums only for bosses. Effects are real recordings, never beeps: rope, wood, wet stone, bell, breath. The interface makes small, dry, close sounds; the sea makes large, distant ones. Sources: `studio/art/audio/SOURCES.md`.
 
 ## Sizes
-Phone, tablet, handheld (ROG Ally X, 1280 to 1920 wide by 720 to 1080) and desktop each have their own layout at the end of `skin.css`. On a wide screen the fight fills the window: hand in the middle, life and breath to its left, End turn to its right.
+Phone, tablet, handheld (ROG Ally X, 1280 to 1920 wide by 720 to 1080) and desktop each have their own layout at the end of `skin.css`, corrected in `bronze.css`. On a wide screen the fight fills the window: hand in the middle, life and breath to its left, End turn to its right.
 
 ## Tone
 A working harbour with something badly wrong with the sea. People here are competent, a bit tired, kind to each other. The game trusts the picture to be eerie and lets the words be normal.
@@ -73,5 +75,5 @@ The owner, 24 Dec: "NOT something where a new brand has been bolted on ... a con
 - **One light** (`studio/aaa.py`, used by every render through `kit.py`: camera-fixed studio rig, fine grain, uneven gloss, quieter colour). A warm lantern (`#f3c677` to `#e08a3c`) from upper left, a cold blue-white rim (`#9fd8e6`) from behind right, shadows that fall to ink `#0a1417`, never to green, brown or pure black. A place may have ONE colour of its own, in the air and the light, not in the shadows.
 - **One horizon.** Every place has the level line and wet ground that mirrors it. The title picture is the reference.
 - **Nothing flat that stands in the world.** Dot, the wordmark on the title, the app icon and the marks are rendered objects in this light. Flat versions (logo.svg, mark.svg) are only for tiny sizes, loading and print.
-- **The interface has no material.** It is light on deep water. Icons are single-colour signs.
+- **The interface is one casting** (above). Icons are single-colour signs.
 - `python3 studio/audit_sheet.py out.jpg` puts every family on one sheet. Look at it after any art change; anything that looks as if it came from another game goes back.

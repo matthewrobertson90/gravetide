@@ -43,9 +43,10 @@ bash studio/setup.sh      # links /home/claude/gravetide and /home/claude/studio
 | **Town, gear, skills, hand, fight interface** | `ui.js`, `index.html` | **`studio/ui/work/`** (a, b, c, d.js; kit.css, ui.css; index.tpl.html), then `python3 studio/ui/build.py --go` |
 | **Battlefield (WebGL2) and animation** | `battle.js` | **`studio/fx/src/`**, then `studio/fx/build.sh go` |
 | First session, lessons, Next line | `guide.js`, `guide.css` | itself |
-| **The look and all layouts since 5.1** | `skin.css`, linked last, wins over the other stylesheets | itself |
+| **The look since 5.2** | `bronze.css`, linked last; layouts and the rest in `skin.css` before it | themselves; the bronze parts (`assets/ui/bronze`) come from `studio/art/bronze/` |
 | Sound and score (files, no synthesiser) | `audio.js`, `assets/snd`, `assets/mus` | itself; sounds are made by `studio/art/audio/` (`SOURCES.md`), the score is in `studio/art/key/MUSIC.md` |
-| Type, title picture, sea chart, beads, icon | `assets/ui/title.woff2`, `text-*.woff2`, `assets/bio/title_*`, `sea_*`, `assets/harbour/seachart.webp`, `sound.webp`, `assets/ui/bead_*`, `node_*` | `studio/art/key/` (title, chart, parts) |
+| Typefaces | `assets/ui/bronze-*.woff2`, `text-*.woff2` | `studio/type/src` (`sh build.sh`) |
+| Title picture, sea chart, icon | `assets/bio/title_*`, `sea_*`, `assets/harbour/seachart.webp`, `sound.webp` | `studio/art/key/` (title, chart, parts) |
 | Pictures | `assets/`, loaded by `assets.js`; `art.js` is the old vector fallback | made in Blender: `studio/art/`, `studio/kit.py`, and the render pass `studio/aaa.py` (since 5.1) |
 
 The two bold rows are generated files. Editing them directly loses the change at the next build.

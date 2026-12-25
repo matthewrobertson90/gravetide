@@ -46,7 +46,7 @@ button.x:not(.card),button.k-x{background:url(assets/ui/bronze/rnd.webp) 50%/100
 .fl,.fl:disabled{background:url(assets/ui/bronze/flask.webp) 50%/contain no-repeat!important;border:0!important;box-shadow:none!important}
 #strip{background:linear-gradient(90deg,#05090b66,#05090bcc)}
 /* --- Dot --- */
-#gd .gd-b,.gdb,#gdbox{border-radius:10px}
+#gd .gd-gc{background:var(--iron) 50%/360px!important;box-shadow:0 16px 40px #000d!important;border:1px solid #0000;border-image:url(assets/ui/bronze/thin.webp) 32/14px stretch;border-radius:12px}
 @media(min-width:1000px) and (min-height:521px){#top .lv .k-track{display:none}}
 #top .k-track{height:9px;min-width:60px}
 h1{-webkit-box-reflect:none!important}
@@ -72,3 +72,12 @@ h1{-webkit-box-reflect:none!important}
 #top .face .pic,#start .slot .face .pic,.uhd .face .pic{border-radius:50%!important;overflow:hidden}#top .face::after,#start .slot .face::after{z-index:2;pointer-events:none}
 .uhd .face,.tcard .face{overflow:visible!important;position:relative}.uhd .face::after,.tcard .face::after{content:"";display:block!important;position:absolute;inset:-8px;z-index:2;background:url(assets/ui/bronze/med.webp) 50%/100% 100% no-repeat;border:0;box-shadow:none;border-radius:0}
 #start article::before{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;border:1px solid #0000;border-image:url(assets/ui/bronze/panel.webp) 56/22px stretch}#start article{border:0!important;border-image:none}
+#start article>*:not(.pic):not(.fan):not(.pics){padding-inline:10px}#endt{min-width:104px}
+#tip,#note:not([hidden])>span,#toast{border:1px solid #0000;border-image:url(assets/ui/bronze/chip.webp) 22 fill/10px stretch;background:none!important;box-shadow:none!important;padding-inline:14px}
+.hb .wares>*,.hbx .wares>*,.hb .wr.wr,.hbx .wr.wr,.hb .desk [data-a=hbuq],.hb .nic{background:var(--iron) 50%/320px!important;border:1px solid #0000!important;border-image:url(assets/ui/bronze/slot.webp) 22/9px stretch!important}
+@media(max-width:699px){.hb .flags .bdg{translate:3px -7px}#nav .bdg{translate:5px 0}}
+@media(orientation:landscape) and (max-height:520px){button.go,button.k-prime{min-height:46px;font-size:18px}}
+@media(max-width:699px){#sheet.uhaul button:not(.go):not(.it):not(.k-well):not(.bare):not(.x){padding-block:14px!important}}
+#top .face::after,.uhd .face::after,.tcard .face::after,#start .slot .face::after{width:auto!important;height:auto!important;transform:none!important;margin:0!important;opacity:1!important;-webkit-mask:none!important;mask:none!important;background:url(assets/ui/bronze/med.webp) 50%/100% 100% no-repeat!important}
+@media(max-width:699px){#endt{min-width:0}}
+#start .slot .face{width:112px!important;height:112px!important;aspect-ratio:1!important;margin:6px auto 12px!important}

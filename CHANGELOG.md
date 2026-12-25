@@ -1,6 +1,15 @@
 # Changelog
 Newest first. Every session that changes the game adds an entry here before it releases: what changed for the player, anything a later session must know, and what is still open.
 
+## 5.2 (25 Dec 2026): drowned bronze
+Why: the owner liked 5.1's pictures and layouts but found its menus "clean" and plain, "full circle". Shown three materials on one screen, he chose drowned bronze, and asked for a typeface of our own.
+- **Every part of the interface is cast bronze**, modelled and lit like the monsters: sheets, buttons, sockets, cards, the life and breath portholes, badges, switches, the rail along the foot of the town.
+- **The passive tree and Soundings are portholes** joined by bronze rods: dark sea in them until they are yours, then your lantern. Keystones are ship's wheels.
+- **What a thing is worth is the metal it is set in**: iron, pewter, brass, copper, pearl.
+- **Gravetide Bronze**, a display typeface drawn for the game, and Gravetide Text to read by.
+- **A new title picture** in those letters.
+No rules, numbers or saves changed. A later session must know: `bronze.css` is linked last and wins over `skin.css`. The parts are made by `studio/art/bronze`, the type by `studio/type/src`. Read `studio/creative/BRAND.md` first: it says what was turned down and why.
+
 ## 5.1 (25 Dec 2026): one lantern, deep water
 Why: the owner said the board and the monsters look great while everything round them was "super bland", "a good game trapped in a basic border". A first redesign was turned down as "made in the 90s, a bit word art". He asked for the standard of a modern AAA game on every screen, then for the same from the pictures, the sounds and the music. No rules, numbers or saves changed.
 - **A new face.** The title is a rendered scene: GRAVE over black water, TIDE in its reflection, one lantern between them. New icon, loading screen, link picture and opening story.

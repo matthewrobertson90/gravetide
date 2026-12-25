@@ -1,4 +1,5 @@
-# After 5.1: handover for a fresh session (25 Dec 2026)
+# After 5.2: handover for a fresh session (25 Dec 2026)
+**5.2 is the look the owner chose: drowned bronze and our own typeface.** Do not go back to plain or to faked materials.
 **5.1 changed how the game looks and sounds, not how it plays.** Read its entry in `CHANGELOG.md` and `studio/creative/BRAND.md`. Everything below about play is as 5.0 left it and still open.
 Open from 5.1: the owner's ear on the music and sounds (a second take of each cue is in his Suno workspace "Gravetide 5.1 score"); speed on a real phone, since the canvas is larger; Safari; controller support, which the game has never had, for the ROG Ally X. The art queue: see "Art still to render" in `studio/art/key/ART51.md`.
 
