@@ -13,11 +13,12 @@ const AIMS = (() => {
   const K = X.K = {
     strip: { packs: 5, rise: 1.75, wait: 4, cost: 4, pay: [10, 15, 20, 25, 30], gift: t => [null, t > 5 ? 'cur' : null, t > 5 ? 'item' : null, 'cur', 'item'], show: [0, 1, 2, 3, 3, 4], xp: t => 1 + .36 * t, salt: 2 },
     run: { packs: 5, at: [.7, .35], leap: 2, legs: 2, step: 2, mend: .1, pieces: 3, hp: .5, dmg: .75, xp: t => 1 + .36 * t, salt: 2 },
-    hold: { need: 12, four: 4, every: 3, few: 3, most: 10, drop: 28, rare: 8, boon: 6, y: 4, c: 3, goers: 2, hpx: t => t < 5 ? 1 : 1.3, xp: t => Math.max(1, .41 * t - .1), salt: 1.5 },
+    hold: { need: 12, four: 4, every: 3, few: 3, most: 10, drop: 28, rare: 8, boon: 6, y: 4, c: 3, goers: 3, hpx: t => t < 5 ? 1.15 : 1.55, dmg: t => t < 5 ? 1 : 1.2, xp: t => Math.max(.4, .41 * t - .9), salt: 1.5 },
   };
   // strip. rise: rows the water comes up for each turn of a fight, wait: for a turn ended with nobody awake, cost: for a crate. pay: what the first, second... crate you open holds, in percent of the boss's pay. gift: what lies on top of that. show: how many pieces lie in his chest at the jetty, by crates opened
   // run. at: shares of his life at which he makes for the far end, legs: turns he runs, step: squares a turn, mend: what he gets back when he is away
-  // hold. need: winds, four: how many come at once, every: turns between them, few: so few left and the next are called, most: on the ground at once, drop: how many of them carry anything, rare: the wind at which a rare one joins, boon: the wind that brings a blessing, y, c: where the winch stands
+  // hold. need: winds, four: how many come at once, every: turns between them, few: so few left and the next are called, most: on the ground at once, drop: how many of them carry anything, rare: the wind at which a rare one joins, boon: the wind that brings a blessing, y, c: where the winch stands, goers: how many of each four make for the winch, hpx, dmg: their life and blows, as there is no boss
+  // xp, salt: how much of a boss's experience and salt the whole of it is worth, so that a map pays the same as one with a boss, whose packs are longer (tests/aims.js measures it)
   X.INFO = { strip: { n: 'Strip the wreck' }, run: { n: 'The runner' }, hold: { n: 'Hold the winch' } }; X.IDS = Object.keys(X.INFO); X.ok = a => X.IDS.includes(a);
   X.fits = c => !!c && !!ATL[c.cid] && !ATL[c.cid].g && c.cid !== 'tide' && !c.sp && !c.free && c.t > 1;
   X.whoOf = c => SALVORS[Math.abs(Math.floor(+c.id || 0)) % SALVORS.length].id;
@@ -51,7 +52,7 @@ const AIMS = (() => {
   }
   function runner(C, W) {
     const who = C.map.who || X.whoOf(C.map.eg?.chart || {}), s = SALVOR[who], p = W.packs[1]; for (const q of W.packs) if (q.w.who === who) q.w.who = pick(SALVORS.filter(x => x.id !== who)).id;
-    const f = 1 + ((C.map.m.boss || 0) + (C.ap.boss || 0)) / 100, m = { ty: who, r: 2, o: { rival: 1, runner: 1, name: s.n, us: s.us, sure: s.mods, el: s.el, lead: 1, floor: K.run.at[0], M: { hp: 2 * Math.max(1, s.hp) * f * K.run.hp, dmg: 1.7 * s.dmg * f * K.run.dmg, sp: s.sp, rng: s.rng || 0 } }, wy: p.y, wc: p.c };
+    const f = 1 + ((C.map.m.boss || 0) + (C.ap.boss || 0)) / 100, m = { ty: who, r: 2, o: { rival: 1, runner: 1, name: s.n, us: s.us, sure: s.mods.filter(k => k !== 'mend') /* a chase is long enough without him healing */, el: s.el, lead: 1, floor: K.run.at[0], M: { hp: 2 * [1.1, .9, .75][s.mods.filter(k => k === 'stone' || k === 'warded').length] /* those with a shell need less behind it: each of the six is about as long a chase */ * f * K.run.hp, dmg: 1.7 * s.dmg * f * K.run.dmg, sp: s.sp, rng: s.rng || 0 } }, wy: p.y, wc: p.c };
     for (const x of p.mem) delete x.o.lead; const b = spot(W, p.y, p.c); if (p.mem[0]) [p.mem[0].wy, p.mem[0].wc] = b; p.mem.unshift(m); p.opt = 0; W.aimS = { k: 'run', pk: p.i, run: null, held: 0, away: 0, last: 0, m };
   }
   const spot = (W, y, c) => { let b = [y, c], bd = 1e9; for (let a = Math.max(1, y - 3); a <= Math.min(W.h - 6, y + 3); a++) for (let d = 0; d < W.w; d++) { const v = Math.hypot(a - y, d - c); if (v < bd && !solid(W.g[a][d]) && !taken(W, a, d)) { bd = v; b = [a, d]; } } return b; };
@@ -83,7 +84,7 @@ const AIMS = (() => {
   X.due = C => { const S = st(C), n = awake(C).length; return n <= K.hold.most - 2 && (!S.came || n <= K.hold.few || S.t >= K.hold.every); };
   function arrive(C) {
     const S = st(C), W = C.W, n = Math.min(K.hold.four, K.hold.most - awake(C).length), ids = [], open = new Set(); S.t = 0; const at = S.spots; S.side = null; S.spots = [];
-    const come = (ty, r, o, p, i) => { const e = C.add(ty, r, { ...o, hpx: (o.hpx || 1) * K.hold.hpx(C.map.tier) }, at[i % at.length]); if (!e) return null; if (i < K.hold.goers && !INTENT[ty]?.rng && !e.rng) e.goer = 1; e.tel = null; if (p) { e.pk = p.i; if (p.st === 'wait') { p.st = 'up'; open.add(p); } } ids.push(e.id); return e; };
+    const come = (ty, r, o, p, i) => { const e = C.add(ty, r, { ...o, hpx: (o.hpx || 1) * K.hold.hpx(C.map.tier) }, at[i % at.length]); if (!e) return null; e.dmg *= K.hold.dmg(C.map.tier); if (i < K.hold.goers && !INTENT[ty]?.rng && !e.rng) e.goer = 1; e.tel = null; if (p) { e.pk = p.i; if (p.st === 'wait') { p.st = 'up'; open.add(p); } } ids.push(e.id); return e; };
     for (let i = 0; i < n; i++) {
       if (!i && S.wound >= K.hold.rare && !S.rare) { S.rare = 1; come(wpick(monHere(C.map.bio, C.map.tier), k => MON[k].w), 2, { lead: 1 }, null, 1); continue; }
       const q = S.roll.shift(), m = q && q[1]; if (q) { m.e = come(m.ty, m.r, m.o, W.packs[q[0]], i); if (!m.e) { S.roll.unshift(q); break; } S.came++; } else come(wpick(monHere(C.map.bio, C.map.tier), k => MON[k].w), 0, { noloot: 1, extra: 1 }, null, i);
@@ -167,7 +168,7 @@ const AIMS = (() => {
     f(C);
   });
   const end0 = P.endTurn; P.endTurn = function () { if (is(this, 'hold') && !this.over && !this.halt) { X.wind(this); if (this.over) return; } return end0.call(this); };
-  // two of each four go for the winch and stay there: while one of them stands at it, it winds at half the pace
+  // most of each four go for the winch and stay there: while one of them stands at it, it winds at half the pace
   const toWinch = (C, e) => {
     if (by(e.y, e.c)) return true; const D = new Map(); let q = []; for (let y = 0; y < ROWS; y++) for (let c = 0; c < COLS; c++) if (by(y, c) && !C.grid[y][c]) { D.set(y * COLS + c, 0); q.push([y, c]); } if (!q.length) return false; C.put(e, 0);
     while (q.length) { const o = []; for (const [y, c] of q) for (let i = 0; i < 8; i += 2) { const a = y + DIR[i][0], b = c + DIR[i][1], k = a * COLS + b; if (!on(a, b) || D.has(k) || C.grid[a][b]) continue; D.set(k, D.get(y * COLS + c) + 1); o.push([a, b]); } q = o; }
@@ -175,6 +176,8 @@ const AIMS = (() => {
   };
   wrap(BOARD, 'walk', (f, C, e) => e.run ? flee(C, e) : e.goer && is(C, 'hold') && toWinch(C, e) ? undefined : f(C, e));
   wrap(BOARD, 'ready', (f, C, e) => { if (e.run) { e.tel = null; return; } f(C, e); });
+  // at the winch one more of them swings in a turn
+  wrap(BOARD, 'queue', (f, C) => { if (!is(C, 'hold')) return f(C); const T = BOARD.T, was = T.turnsAt; T.turnsAt = was.map(n => n + 1); try { f(C); } finally { T.turnsAt = was; } });
   wrap(IT, 'pushed', (f, C, e) => { f(C, e); if (e.run && e.hp > 0) X.stop(C, e, 'shove'); });
   wrap(IT, 'plan', (f, C) => { f(C); const S = st(C), e = S?.run && X.runner(C); if (e?.intent && e.run) e.intent = { k: 'walk', n: S.run.wait ? 'runs for the far end next turn' : 'runs for the far end', dmg: 0, off: e.frz ? 1 : undefined }; });
   wrap(IT, 'care', (f, C, e, k) => f(C, e, k) * (!is(C, 'run') || !e.runner ? 1 : e.floor && e.hp <= e.floor * e.max + 1 ? .05 : 1.5));
@@ -205,7 +208,7 @@ const AIMS = (() => {
   X.line = C => {
     const S = st(C); if (!S || C.over) return null; const W = C.W, pl = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`; if (S.k === 'strip') { const left = W.things.filter(t => t.k === 'crate' && !t.used).length, d = C.me.y + W.oy - 1, dry = W.h - W.flood - 1 - C.me.y - W.oy; return { s: `${S.n} of ${S.of} crates`, sub: `jetty ${pl(d, 'row')} ahead${W.flood ? dry >= 0 ? `, water ${dry} behind` : ', in the water' : ''}`, left }; }
     if (S.k === 'hold') { const q = X.winds(C); return { s: `${S.wound} of ${S.need}, +${q.n} this turn`, sub: !q.at ? 'Stand beside the winch' : q.foes ? `${q.foes === 1 ? 'One of them is' : q.foes + ' of them are'} at the winch` : '', hot: q.n < 1 }; }
-    const e = X.runner(C), n = X.pieces(C).length, w = SALVOR[S.m.ty].n, R = S.run; if (R) return { s: R.wait ? 'He runs in 1 turn: block, shove or freeze him' : 'He runs this turn: block, shove or freeze him', sub: R.n < 2 && !R.wait ? 'He is away if he reaches the line' : '', hot: 1 }; if (e && !e.slp) return { s: S.last ? `${w} stands and fights` : `${w} has ${pl(n, 'piece')}`, sub: S.last ? '' : e.floor ? `He runs at ${Math.round(e.floor * 100)}% life` : 'Now he can be killed' }; return { s: `${w} has ${pl(n, 'piece')}`, sub: S.away ? 'He is with the next pack' : `He is with the second pack` };
+    const e = X.runner(C), n = X.pieces(C).length, w = SALVOR[S.m.ty].n, R = S.run; if (R) return { s: R.wait ? 'He runs in 1 turn: block, shove or freeze him' : 'He runs this turn: block, shove or freeze him', sub: '', hot: 1 }; if (e && !e.slp) return { s: S.last ? `${w} stands and fights` : `${w} has ${pl(n, 'piece')}`, sub: S.last ? '' : e.floor ? `He runs at ${Math.round(e.floor * 100)}% life` : 'Now he can be killed' }; return { s: `${w} has ${pl(n, 'piece')}`, sub: S.away ? 'He is with the next pack' : `He is with the second pack` };
   };
   // the rule in one line, before you go
   X.say = (k, who) => ({ strip: 'No boss. Open crates, then reach the jetty. Each crate brings the water up.', run: `No boss. Catch ${who ? SALVOR[who].n : 'the runner'}, who wears three pieces of gear.`, hold: 'No boss. Wind the winch 12 times while they come at you.' }[k] || '');
