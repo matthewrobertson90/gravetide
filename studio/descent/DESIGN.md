@@ -1,0 +1,42 @@
+# Further out, further down: the design of 9.0 (26 Dec 2026)
+**One sentence: charts make you strong enough to go further out, and going further out leads to the way down.**
+Made from three separate papers (`papers/P1_WORLD.md`, `P2_RUN.md`, `P3_WORTH.md`), a story (`STORY.md`), one round of attack (`papers/ATTACK_*.md`) and what playing it showed. The owner's words are `BRIEF.md`.
+
+## 1. One scale
+Everything has a **strength** on the scale of the chart tiers: you, a chart, a named place, a boss, a floor below. It never moves to suit you.
+- **You** have one figure with a decimal ("Strength 6.4"), worked out from what you really deal and what you can really take, fitted to who won and who fell in 1,600 measured fights (`studio/balance/might.js`, `mightfit.py`). Damage is honest: about what you deal in a turn, within a third.
+- **A place** has a whole number and one of five words: *Far too easy* (3 or more below you), *Easy*, *A fair match* (within 1), *Hard* (2 above), *It would kill you* (3 or more above). The same words everywhere. They never lock anything.
+- **A fall** says who did it and what with, then the one or two things that would have helped most, worked out by the rules: a free step to a safe square, breath kept, a resistance, or simply how far beneath the place you were.
+
+## 2. The shores
+- Strengths are fixed. **Marsh**: Cockle Bank 2, Eel Beds 3, Sluice 4, Tern Hide 4, Withy Cut 5, Wreck 6, Long Hide 7, Sheep Wash 8, Reed Gate 8, Tar House 9, Black Pool 10, Coll Braddock 12. **Ribs**: Cooper's Hut 7, Slipway 8, Tail Bank 9, Harpoon Row 10, Try Pots 11, Knuckles 12, the Bell 13, Kelp Racks 13, Flensing Yard 14, Salt Pans 15, Gull Flat 16, Silas Oake 17.
+- **The link: win a chart of a tier you have never won, and the sea goes back.** A place of strength S lies under water until you have won tier S-3. You see it on the plan and on the shore: a lamp burning under the water, its name, "Under water. Win a tier 5 chart." After the win you are shown the place rising, once. The Ribs open with tier 6, the way down with tier 4.
+- **The first time you beat a place** it gives one prize that was named beforehand, and one line of the story. After that it pays about 85% of a chart of its strength, falling with your best tier won, not with your gear: within 2 of it all, 3 or 4 below a third, further down nothing but the walk.
+- **Landings** are lanterns only: they heal once in five fights and you can travel to them. Gear, Skills and Tree live in the bar.
+- **The ladder**: one upright list, strongest on top: places, bosses, gates, the floors where a prize waits, you between them. What is beaten, what is next, what is far beyond and still named; its strength, its word, what it pays, and what opens it. It opens from your Strength, from the line "Next", and from Set out.
+
+## 3. The way down
+A drowned street goes down under the marsh with its lamps lit. It stands near where you first come ashore, under water, and can be seen on the first visit. Tier 4 opens it.
+- **Floor N is strength N.** A floor is one room of the street, everybody awake, three to five turns.
+- **One life, your whole build, no Auto.** Life carries over. Dot's rope reaches the landings at 1, 4, 7, 10 and so on: any you have stood on, or up to two below your best chart. You choose where to start.
+- **Powers bend rules, never plain numbers.** One of three at the start; after every floor two doors, each saying who waits behind it and what it gives: a power by name, a third of your life, or a second prize for the bag. The better the gift, the worse the company. Five powers at most.
+- **Every third floor (4, 7, 10...) is a keeper**, a boss made shorter. Behind him is a landing with a rope: **go up with what is in the bag, or go on and stake it.** A fall loses the bag, never your mark.
+- **Prizes charts cannot give**, one more at each landing the first time: 4 *Keepsake* (one power from this run, for one chart), 7 *Pilot's Pen* (write one danger or one aim on a chart), 10 *Cold Chisel* (cut one line you choose from an item and roll another in its place), 13 *Second Sailing* (a chart comes back once after you win it), 16 *Keel Nail* (raise an item you love to the level of the floor it came from, 16 at most), 19 *Clear Water* (an item closed by a Drowned Ember can be changed again). Afterwards a landing gives one of those you have opened, if it is within 2 of your best tier. No gear, salt or gems below, and nothing that is stronger than a tier 16 chart can drop.
+- **Your mark** is your deepest floor, on the street as lit lamps, on the ladder, and beside it the next prize. A Fathom n of before is floor 16+n; `h.depth` stays.
+- **Losing**: what did it, how near it was ("The Kilnwife had 11% left"), what waits next, and one lit button: go down again.
+
+## 4. No free way out
+Leaving a fight or closing the page: on a chart it ends the map as before; on the shore it costs a rope; below, the floor begins again with everybody whole and you a third of your life poorer, and if you have not got it, that is a fall.
+
+## 5. The story
+`STORY.md`. The sea goes back because somebody has been let go. Nine-year-old Hob is lighting the lamps, waiting for the last person off the sand, and that is you. Told in one line a place, one line a floor, and seven short cards from Dot. Nothing during a fight; everything can be skipped and is kept under "What you know so far".
+
+## 6. Cut
+The choice of tier; Gear, Skills and Tree as places; what washed ashore; corners that climb; the endless mission; the second and third bonus for calling; the Fathoms as charts, their Auto and their rising pay; the old Damage figure; the shore's opening lecture.
+
+## 7. How we would know we are wrong
+1. Fair fights lost by more than 3 in 10 cold players, or "It would kill you" won by more than 1 in 4: the words are wrong.
+2. Fewer than 4 of 5 cold players can name something beyond them and what opens it: the sea is not doing its work.
+3. More than 8 in 10, or fewer than 2 in 10, go up at the first landing: the stake is not a decision.
+4. Fewer than 6 in 10 can say what a power made them do differently: cut to those they name.
+5. Most would not go down again at once after a fall: change it, try again with new players, and if it still fails leave the descent out.

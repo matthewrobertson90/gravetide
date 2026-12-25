@@ -1,0 +1,9 @@
+// node studio/balance/might.js out.json [classes] [tiers=3..16] [fights=3] : what is really dealt a turn, how low life gets and how often he falls, for heroes below, at and above par, at their own tier and further out.
+// The honest Damage figure (HONEST in engine.js) and the words for a place (MIGHT in might.js) are fitted to this: studio/balance/mightfit.py
+const G = require('path').resolve(__dirname, '../..') + '/', V = require(G + 'tests/value.js'), E = require(G + 'engine.js'), fs = require('fs'), [, , out, ks, ts, n = 3] = process.argv, P = E.Combat.prototype, h0 = P.hurt; let dealt = 0, over = 0;
+P.hurt = function (e, d, ...a) { const b = Math.max(0, e.hp), r = h0.call(this, e, d, ...a); if (!this.fore) { dealt += Math.max(0, d); over += Math.min(b, Math.max(0, b - Math.max(0, e.hp))); } return r; };
+const rows = [], raw = h => { const p = E.power(h); return { dmg: p.raw || p.dmg, tough: p.tough, single: p.single, clear: p.clear, life: p.D.life, ward: p.D.ward }; };
+for (const c of ks ? ks.split(',') : Object.keys(CLASSES)) for (const t of (ts || '3,4,5,6,7,8,10,12,14,16').split(',').map(Number)) for (const s of [-2, 0, 2]) for (const v of [0, 1, 2]) {
+  const h = V.par(c, t, s, { v }), p = raw(h); for (const up of [-3, 0, 2, 4]) { const T = t + up; if (T < 1 || T > 16) continue; const h2 = h; dealt = over = 0; let turn = 0, lost = 0, falls = 0, low = 0, act = 0;
+    for (let i = 0; i < +n; i++) { let lo = 1, p0; const C = V.fight(h2, T, C => { p0 ??= C.portals; lo = C.portals < p0 ? 0 : Math.min(lo, Math.max(0, C.life + C.ward) / (C.D.life + C.D.ward)); V.think(C); }, 1000 + i * 37 + T * 3 + v); if (C.over === 'lost') { lost++; lo = 0; } turn += C.turn; falls += (p0 || 0) - C.portals; low += lo; }
+    rows.push({ c, t, s, v, T, ...p, dealt: dealt / turn, over: over / turn, lost: lost / n, falls: falls / n, low: low / n, turns: turn / n }); } fs.writeFileSync(out, JSON.stringify(rows)); }
