@@ -20,7 +20,7 @@ Made from the owner's words (`BRIEF.md`) and three papers that disagreed (`paper
 15. **Map aims.** About a third of charts from tier 2 ask for something else. The aim is on the chart and on Set out in one line, and takes the boss's pay.
     - **Strip the wreck**: no boss. Crates along the way, a jetty at the end. Each crate brings the water up four rows and pays more than the last. How greedy are you?
     - **The runner**: a rival wearing three pieces. No one turn takes him past 70% or 35% of his life. At each he shows his way, then runs for two turns at two squares a turn. Block, shove or freeze him and he keeps the piece for you; if he reaches the far row he throws it into the sea and joins the next pack.
-    - **Hold the winch**: one place, no walking. Wind twelve times while they come from every side. Close to the winch it goes faster, and that is where they strike.
+    - **Hold the winch**: one place, no walking. Wind fifteen times while they come from every side. Close to the winch it goes faster, and that is where they strike.
 
 ## The first event and the hard corner
 - **The burial party.** Seven of them carry a coffin round the marsh, one place further after every fight of yours. Where a pack still sleeps, some join. The coffin holds more the bigger they are. Take them early, let them grow, or clear the road ahead of them.

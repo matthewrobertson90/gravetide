@@ -13,7 +13,7 @@ const AIMS = (() => {
   const K = X.K = {
     strip: { packs: 5, rise: 1.75, wait: 4, cost: 4, pay: [10, 15, 20, 25, 30], gift: t => [null, t > 5 ? 'cur' : null, t > 5 ? 'item' : null, 'cur', 'item'], show: [0, 1, 2, 3, 3, 4], xp: t => 1 + .36 * t, salt: 2 },
     run: { packs: 5, at: [.7, .35], leap: 2, legs: 2, step: 2, mend: .1, pieces: 3, hp: .5, dmg: .75, xp: t => 1 + .36 * t, salt: 2 },
-    hold: { need: 12, four: 4, every: 3, few: 3, most: 10, drop: 28, rare: 8, boon: 6, y: 4, c: 3, goers: 3, hpx: t => t < 5 ? 1.15 : 1.55, dmg: t => t < 5 ? 1 : 1.2, xp: t => Math.max(.4, .41 * t - .9), salt: 1.5 },
+    hold: { need: 15, four: 4, every: 3, few: 3, most: 10, drop: 28, rare: 8, boon: 6, y: 4, c: 3, goers: 3, hpx: t => t < 5 ? 1.15 : 1.55, dmg: t => t < 5 ? 1 : 1.2, xp: t => Math.max(.4, .41 * t - .9), salt: 1.5 },
   };
   // strip. rise: rows the water comes up for each turn of a fight, wait: for a turn ended with nobody awake, cost: for a crate. pay: what the first, second... crate you open holds, in percent of the boss's pay. gift: what lies on top of that. show: how many pieces lie in his chest at the jetty, by crates opened
   // run. at: shares of his life at which he makes for the far end, legs: turns he runs, step: squares a turn, mend: what he gets back when he is away
