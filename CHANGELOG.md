@@ -20,7 +20,7 @@ Why: the owner said the board and the monsters look great while everything round
 - **Laid out for each screen**: phone, tablet, ROG Ally X, desktop, and a phone on its side. On the wide ones every screen shares one left and one right edge, and the picture runs up behind the header.
 - **A score**: title, harbour, three shores, bosses, victory and defeat, all in one key.
 - **Real recorded sound** in place of the synthesiser: 102 sounds in 273 versions, a voice for every boss, ambience for each place.
-- **New renders of the whole cast**: bosses, rivals, monsters, heroes, crew, class portraits, crew and skill cards, items and Named items, with studio light and finer materials.
+- **New renders of the whole cast**: bosses, rivals, monsters, heroes, crew, crew and skill cards, items and Named items, with studio light and finer materials. The five class portraits, the inks, tinctures and keys were only regraded, because their scenes are missing.
 - Fixed: the drop-target outline leaked on to notes; the first lessons' boss marker.
 A later session must know: `skin.css` is linked last and holds the 5.1 look and every layout; edit it directly. The canvas now runs on under the hand (`Hc` in `4_field.js` is the canvas height, `H` the field's). `audio.js` plays files only (`assets/snd`, `assets/mus`, `loops.json`); sources and rebuild steps in `studio/art/audio/SOURCES.md`, the score in `studio/art/key/MUSIC.md`. `studio/aaa.py` is the render pass for all art, switched on in `kit.py`.
 Open: nobody has listened to it but by measurement; not run on a real phone or on Safari; the canvas is larger than in 5.0, so watch speed on phones.
