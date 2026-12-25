@@ -49,3 +49,4 @@
 @media(max-width:559px){.dps{display:grid!important;grid-template-columns:1fr 1fr;gap:7px}}
 
 .des .whyf{background:#070d10d9;border-radius:8px;padding:10px 16px}.des>.endw1>p{display:inline-block;background:#070d10b0;border-radius:6px;padding:4px 12px}#deep .go:disabled small{color:#eee3cd!important}.dgf>span>small:first-child{color:#b3ad9c}
+.dplt,.dplt *{white-space:normal!important}.dplt>span{min-width:0;flex:1}
