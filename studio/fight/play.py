@@ -24,7 +24,7 @@ async def main():
                     y,c=v.split(','); r=await pg.evaluate(f"(()=>{{const p=F.at({y},{c}),r=$('cv').getBoundingClientRect();return [r.x+p.x,r.y+p.y-2]}})()"); await tap(*r)
                 elif k=='card':
                     r=await pg.evaluate(f"(()=>{{const L=[...new Set(uFront)].sort((a,b)=>U_CS.get(String(C.hand[a].u)).tx-U_CS.get(String(C.hand[b].u)).tx),b=U_CS.get(String(C.hand[L[{v}]].u)).el.getBoundingClientRect();return [b.x+b.width*.3,b.y+b.height*.6]}})()"); await tap(*r)
-                elif k=='cmd': await pg.click(f"#cmd button:has-text('{v}')",timeout=4000)
+                elif k=='cmd': await pg.click(f"#cmd button:has-text('{v}')",timeout=15000)
                 elif k=='end': await pg.click('#endt')
                 elif k=='wait': await pg.wait_for_timeout(int(v))
                 elif k=='js': print(await pg.evaluate(v))

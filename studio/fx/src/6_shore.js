@@ -33,7 +33,7 @@ Object.assign(Field.prototype, {
   // ----- the slide -----
   sliding() { return Math.abs(this.oy - this.pk0 - this.cy) > .02; },
   // look up the shore by so many rows; 0 lets go
-  peek(n) { const top = this.C?.W?.g && this.C.W.w === COLS ? this.oy : 0; this.pk0 = clamp(+n || 0, 0, Math.min(8, Math.max(0, top))); this.kin(); return this.pk0; },
+  peek(n) { const top = this.C?.W?.g && this.C.W.w === COLS ? this.oy : 0; this.pk0 = clamp(+n || 0, 0, Math.max(0, top)); this.kin(); return this.pk0; },
   roll(dt) {
     const to = this.oy - this.pk0, c0 = this.cy, x = c0 - to; if (this.cm || Math.abs(x) < .002 && Math.abs(this.cv_) < .01) { this.cy = to; this.cv_ = 0; } else { const w = this.pk0 ? 24 : 17, e = Math.exp(-w * dt), t = (this.cv_ + w * x) * dt; this.cy = to + (x + t) * e; this.cv_ = (this.cv_ - w * t) * e; }
     const d = c0 - this.cy; this.cum += d; this.off = this.oy - this.cy; if (d > 1e-5 || d < -1e-5) this.ride(d); this.sea += clamp(this.seaT - this.sea, -dt * 1.5, dt * 1.5);

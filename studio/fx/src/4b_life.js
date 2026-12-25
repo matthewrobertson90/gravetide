@@ -39,8 +39,10 @@ Object.assign(Field.prototype, {
   scr(v, x, y, out) { const o = this.place(v), k = v.boss ? 1 : 1.06, S = o.S * k; out[0] = o.p.x + (x - .5) * this.face(v) * o.sx * S; out[1] = o.y - ((.94 - y) * o.sy - o.sink) * S; return out; },
   part(v, i, u, out) { v.B.tip(i, u, out); return this.scr(v, out[0], out[1], out); },
   // ----- the pose table -----
+  // while somebody looks far up the shore, those left behind are under the hand, not on it
+  below(v) { return !v.boss && this.pk0 > .3 && v.Y + this.off > ROWS + .1; },
   pack(G, B) {
-    const L = this.ord; L.length = 0; const put = v => { v.lay = this.layerOf(v); v.key = (v.boss ? 0 : v.lay * 100) + (v.kid ?? (v.kid = v.boss ? 0 : 1 + [...v.ty].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 89, 7))) + v.Y * .01; L.push(v); }; for (const v of this.V.values()) put(v); for (const v of this.gh.values()) if (this.offAt(v) > -3.4) put(v); for (const v of this.bd.values()) if (this.offAt(v) > -2 && this.offAt(v) < ROWS + 1) put(v); this.standing(L); for (let i = 1; i < L.length; i++) { const v = L[i]; let j = i - 1; while (j >= 0 && L[j].key > v.key) { L[j + 1] = L[j]; j--; } L[j + 1] = v; }
+    const L = this.ord; L.length = 0; const put = v => { v.lay = this.layerOf(v); v.key = (v.boss ? 0 : v.lay * 100) + (v.kid ?? (v.kid = v.boss ? 0 : 1 + [...v.ty].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 89, 7))) + v.Y * .01; L.push(v); }; for (const v of this.V.values()) if (!this.below(v)) put(v); for (const v of this.gh.values()) if (this.offAt(v) > -3.4) put(v); for (const v of this.bd.values()) if (this.offAt(v) > -2 && this.offAt(v) < ROWS + 1) put(v); this.standing(L); for (let i = 1; i < L.length; i++) { const v = L[i]; let j = i - 1; while (j >= 0 && L[j].key > v.key) { L[j + 1] = L[j]; j--; } L[j + 1] = v; }
     this.rn = 0; for (const v of L) if (v.thing) this.still(G, v, B); else this.rows(G, v, B); this.rs = this.rn; G.pn = this.rn;
   },
   row(G, pic, r, body, k) { const q = this.rw[this.rn]; if (this.rn >= G.PN) return 0; q.t = pic.t; q.m = pic.m; q.r = r; const o = this.rn++ * RW * 4; body.write(G.pa, o + RH * 4, k); G.pa.set(HD, o); return 1; },

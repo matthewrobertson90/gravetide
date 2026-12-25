@@ -10,3 +10,28 @@
 #fname small{display:block;font:500 13px/1.1 "Gravetide Text",sans-serif;color:#f3b561;margin-top:1px}#fname{line-height:1.05}
 #fellv .go{min-height:78px;display:grid;align-content:center;gap:3px;width:100%}#fellv .go small{margin:0}
 #endt{line-height:1.02}#endt.glow small,#endt small{white-space:nowrap}#endt.risk{color:#ffd2c8;text-shadow:0 0 12px #ff5a4a88}#endt.risk small{color:#ff9a82!important;font-weight:700}
+/* ---------- 7.0, clear at a glance: signs over whoever threatens you, the ways out, breath and Second Wind, why a card is dark. studio/feel/CLEAR.md ---------- */
+#labs .sgn{padding:3px 9px 4px;border-radius:5px;font:600 14px/1.15 "Gravetide Text",sans-serif;text-align:center;box-shadow:0 2px 8px #000a}#labs .sgn b{font-weight:700;font-size:17px}#labs .sgn small{font:600 13px/1.15 "Gravetide Text",sans-serif;color:inherit;opacity:.92}
+#labs .sgn.hot{background:#a3241a;color:#fff1ea}#labs .sgn.hot::after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid #0000;border-bottom:0;border-top-color:#a3241a}
+#labs .sgn.on{background:#3a2a12ee;color:#ffd98a}#labs .sgn.ok{background:#0f332fe6;color:#a9f0e6}
+#cmd button{gap:1px;position:relative}#cmd.ways{flex-wrap:wrap-reverse;gap:6px}#cmd .way{display:grid;grid-template-columns:auto auto;column-gap:7px;row-gap:0;align-content:center;justify-items:start;text-align:left;padding:3px 10px 3px 8px;min-height:50px}#cmd .way .ic{grid-row:1/4;width:22px;height:22px;font-size:22px;align-self:center;color:#8fd3cb}#cmd .way>span{white-space:nowrap}#cmd .way small{white-space:nowrap;line-height:1.1}#cmd .way small b{display:block;color:#f3b561;font-weight:700}
+#cmd .way.tool .ic{color:#c9c0aa}#cmd .way.tool small{color:#b3ad9c}
+#cmd .home{margin-right:auto}
+#tip.mini{pointer-events:auto;cursor:pointer;max-height:58px;overflow:hidden;padding-right:62px!important;text-align:left!important}#tip.mini br{display:none}#tip.mini .t{display:block}#tip.mini::after{content:"More";position:absolute;right:0;top:0;bottom:0;display:grid;place-items:center;padding:0 12px 0 18px;font-size:14px;font-weight:700;color:#f3b561;background:linear-gradient(90deg,#0b111300,#0b1113 30%)}
+#tip .ans{color:#a9f0e6;font-weight:600}
+#shoreb{position:absolute;right:32px;top:84px;width:44px;height:44px;min-height:44px;padding:0;z-index:3;display:grid;place-items:center;background:none!important;border:0!important;box-shadow:none!important;color:#d9cfb9;border-image:none!important}#shoreb::before{content:"";position:absolute;inset:2px;border:0 solid;border-image:url(assets/ui/bronze/chip.webp) 22 fill/9px stretch;z-index:-1}#shoreb{isolation:isolate}#shoreb .ic{width:24px;height:24px;font-size:24px}#fight.g-nostrip #shoreb{display:none}#strip[hidden]~#shoreb{display:none}#strip{cursor:pointer}
+#om b small{color:#bfe6e0;font:600 13px/1 "Gravetide Text",sans-serif;margin-top:1px}
+#brc{position:absolute;left:50%;top:-11px;transform:translateX(-50%);z-index:4;padding:1px 8px;border-radius:6px;background:#0f3d3a;color:#b9f3ea;font:700 14px/1.35 "Gravetide Text",sans-serif;white-space:nowrap}#brc[hidden]{display:none}#brc.dn{background:#4a3310;color:#ffd98a}#brc.no{background:#4a1210;color:#ffc2b0}
+#endt .sf{color:#a9f0e6!important}
+#moms{height:18px!important;cursor:pointer;gap:6px!important;position:relative}#moms::after{content:"";position:absolute;inset:-8px 0}#moms .wg{font:700 13px/1 "Gravetide Text",sans-serif;color:#8fd3cb;display:inline-flex;align-items:center;gap:1px}#moms .wg svg{width:13px;height:13px}#moms .wg.c{color:#eee3cd}#moms u{height:5px!important}
+#moms.near>span,#moms.near .wg{color:#f3b561}#moms.near u:not(.on){background:#f3b561;animation:k-glow 1s infinite}#moms.full{animation:wfull .8s ease-out}@keyframes wfull{0%{filter:brightness(2.4);transform:scale(1.06)}}#moms.full u{background:#a9f0e6!important}.orb.gain{animation:ogain .6s ease-out}@keyframes ogain{25%{transform:scale(1.12);filter:brightness(1.5)}}
+.card .cno{position:absolute;left:max(27px,24%);top:5px;z-index:4;white-space:nowrap;padding:3px 8px;border-radius:5px;background:#05090be0;color:#eee3cd;font:600 13px/1.1 "Gravetide Text",sans-serif}.card.x .cno{color:#ffc2b0}#hand.tiny .cno{padding:2px 4px;letter-spacing:-.02em}.card.fly .cno,.card.back .cno{display:none}
+#sigb .sb.on:not(.cur){animation:sgon 2.4s ease-in-out infinite}@keyframes sgon{50%{filter:brightness(1.28) drop-shadow(0 0 9px #f3b56188)}}
+.brt{display:grid;gap:6px;margin:12px 0}.brt div{display:grid;grid-template-columns:44px 1fr auto;align-items:center;min-height:42px;padding:0 12px;background:#05090b88;border-radius:5px}.brt b{font-size:21px;color:#8fd3cb}.brt em{font-style:normal;color:#ff8d78;font-weight:700}.brt .on{box-shadow:inset 0 0 0 2px #8fd3cb}
+@media(max-width:480px){#cmd .way{padding:3px 7px 3px 6px;column-gap:5px}#cmd .way .ic{width:18px;height:18px}#cmd button.way{font-size:14px}}
+@media(prefers-reduced-motion:reduce){#moms *,#moms,.orb.gain,#sigb .sb.on{animation:none!important}}
+
+.poised #hand .card.atk:not(.x):not(.far):not(.fly) .tx::before{content:var(--poise);position:absolute;right:0;top:-2px;font:700 14px/1 "Gravetide Text",sans-serif;color:#f3b561;text-shadow:0 1px 3px #000}
+@media(max-width:480px) and (min-height:640px){#hud{height:120px}#mid{top:7px}}
+@media(min-width:1000px) and (min-height:521px){#mid{height:146px!important}}
+@media(max-width:480px) and (min-height:640px),(min-width:1000px) and (min-height:521px){#moms{height:30px!important;flex-wrap:wrap;row-gap:5px!important}#moms>span{flex:1}#moms em{order:3;flex:0 0 100%!important}}
