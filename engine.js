@@ -544,7 +544,7 @@ class Combat {
   kill(e, I, over) {
     if (!this.ents.has(e.id)) return;
     e.hp = 0; this.put(e, 0); this.ents.delete(e.id); if (e.pk != null) { const m = this.W.packs[e.pk].mem.find(m => m.e === e); if (m) m.dead = 1; } if (e.boss) this.say(e.boss.n, e.boss.say[2], 'dead'); this.slateKill(e); const S = this.S, iS = I ? I.S : S; this.kills++; this.h.st.kills++; this.emit({ t: 'die', id: e.id, y: e.y, c: e.c, r: e.r, boss: !!e.boss });
-    const lt = this.map.open ? OPEN.of(this, e) : this.map.tier, xp = (e.extra ? 0 : 1) /* map.aim: who comes after the last of them gives nothing */ * killXp(lt) * [1, 2.5, 7, 30][e.r] * (e.r < 3 && !e.risen && !e.gen ? SHARE : 1) * (1 + S.xp / 100) * xpFade(this.h.lvl, lt) * (this.map.open ? OPEN.worth(this, e) : 1); this.xp += xp; if (xp || !this.map.open) this.emit({ t: 'xp', v: xp, id: e.id, y: e.y, c: e.c, f: this.xpF() });
+    const lt = this.map.open ? OPEN.of(this, e) : this.map.tier, xp = (e.extra ? 0 : 1) /* map.aim: who comes after the last of them gives nothing */ * killXp(lt) * [1, 2.5, 7, 30][e.r] * (e.r < 3 && !e.risen && !e.gen ? SHARE : 1) * (1 + S.xp / 100) * xpFade(this.h.lvl, lt) * (this.map.open ? OPEN.worth(this, e) : this.map.down ? DOWN.K.xp : 1); this.xp += xp; if (xp || !this.map.open) this.emit({ t: 'xp', v: xp, id: e.id, y: e.y, c: e.c, f: this.xpF() });
     if (iS.lok) this.heal(iS.lok); if (S.wok) this.ward = Math.max(this.ward, Math.min(this.D.ward, this.ward + S.wok));
     this.gainMom(); CREWB.fire(this, 'kill', { e }); if (!this.killedThisTurn && S.f_killmana) this.gainMana(1); this.killedThisTurn++;
     const fg = (1 + S.flask / 100) * (1 - (this.map.m.p_flask || 0) / 100); for (const f of this.flasks) f.c = Math.min(f.max, f.c + [1, 3, 8, 20][e.r] * fg);

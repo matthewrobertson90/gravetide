@@ -48,7 +48,7 @@ const uDPz = z => { const p = DOWN.PRIZES[z.id]; return `<div class="dpz"><b>${p
 function uRope(A, R) {
   const h0 = h, bag = R.bag, more = R.ropes + 1, n = A.n, first = n > R.best, nx = n + DOWN.K.step; sfx('a_bell');
   uDeep().className = 'rope'; uDeep().innerHTML = `${uStreet(uDeepLit(n), {})}<header><p class="k-lab">${first ? 'Your deepest yet' : 'A landing'}</p><h1>Landing ${n}</h1><p class="dl">Dot\u2019s rope hangs here.</p></header><section class="dbg"><h2>${bag.length ? 'In your bag' : 'Nothing in your bag'}</h2>${bag.map(uDPz).join('')}</section>
-  <section class="dch"><button class="side" data-a="dup"><span>Go up</span><small>${bag.length ? `keep ${bag.length === 1 ? 'it' : `all ${bag.length}`}` : 'end the run'}</small></button><button class="go" data-a="dstay"><span>Go on down</span><small>${more} more at floor ${nx}. Fall, and you lose ${bag.length ? 'the bag' : 'it'}</small></button></section><footer>${uLifeB()}${uPowRow(R.pw)}</footer>`; uDeepBind();
+  <section class="dch"><button class="side" data-a="dup"><span>Go up</span><small>${bag.length ? `keep ${bag.length === 1 ? 'it' : `all ${bag.length}`}` : 'end the run'}</small></button><button class="side" data-a="dstay"><span>Go on down</span><small>${more} more at floor ${nx}. Fall, and you lose ${bag.length ? 'the bag' : 'it'}</small></button></section><footer>${uLifeB()}${uPowRow(R.pw)}</footer>`; uDeepBind();
 }
 acts.dup = () => { if (!DOWN.up(C)) return; uAskK = ''; sfx('a_chain'); $('fight').classList.remove('asking'); ended = true; C.ev = []; uDownEnd(); };
 acts.dstay = () => { if (!DOWN.stay(C)) return; uAskK = ''; buzz('good'); C.ev = []; uAsk(); pend(); };
