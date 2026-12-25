@@ -313,7 +313,7 @@ const OPEN = (() => {
   // everything that stands there from the start, for the picture: [y, c, kind] in squares of the place
   X.standing = W => [...W.lands.filter(l => !l.wet).map(l => [l.y, l.c, 'land_' + l.art + (X.lampOn(W.o, l.k) ? '' : '_off')])];
   // rocks that are something else: the bow of a wreck, the ferry's post
-  X.scene = W => { if (W.sc) return W.sc; const M = new Map(), P = W.P; for (const [y, c, k] of P.scene || []) M.set(y * W.w + c, k); return W.sc = M; };
+  X.scene = W => { if (W.sc) return W.sc; const M = new Map(), P = W.P; for (const [y, c, k] of P.scene || []) M.set(y * W.w + c, k); if (P.stair) for (let i = 0; i < 6; i++) M.set((P.stair[0] + (i / 3 | 0)) * W.w + P.stair[1] + i % 3, 'stairbed'); /* the thing 'stair' is drawn over these six, so no rock of their own */ return W.sc = M; };
   // the end of a monsters' turn. True when the turn has been dealt with here
   X.turnOver = C => { const W = C.W; if (C.fell) { W0(C); X.haul(C); return true; } const z = W.packs.find(p => p.kind === 3 && p.st === 'up'); if (z && !W.P.boss.keep(C.me.c + W.ox, C.me.y + W.oy)) { for (const m of z.mem) if (m.e && C.ents.has(m.e.id)) { C.put(m.e, 0); C.ents.delete(m.e.id); C.emit({ t: 'gone', id: m.e.id, off: 1 }); } W.comers = W.comers.filter(x => x.p !== z); lieDown(C, z); C.emit({ t: 'kept', n: SALVOR[W.P.boss.id].n }); if (!WORLD.awake(C)) { W.fight = 0; C.waveTurn = 0; C.emit({ t: 'lull' }); } } goRound(C); X.mood(C); return false; };
   // whoever is cut off from you by water inside the window goes round by the place itself, out of sight for a turn or two, and comes in where the way leads
