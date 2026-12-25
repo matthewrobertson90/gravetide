@@ -1,6 +1,6 @@
 """Inline kit.css + ui.css into index.html, join the script parts into ui.js, check, and with --go install. Script tags always come from the LIVE index.html, because other people add theirs there."""
 import re,subprocess,sys,os
-W='/home/claude/studio/ui/work/'; G='/home/claude/gravetide/'
+G=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))+'/'; W=G+'studio/ui/work/'  # whichever copy this file is in
 def put(p,s):
     t=p+'.tmp'; open(t,'w').write(s); os.replace(t,p)
 js=''.join(open(W+f).read() for f in ('a.js','b.js','c.js','d.js')); put(W+'ui.js',js)

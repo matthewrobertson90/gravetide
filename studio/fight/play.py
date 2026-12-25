@@ -3,12 +3,13 @@ steps: sq:y,c tap a square | card:i tap card i (order on screen) | cmd:text tap 
 import asyncio,json,sys,subprocess
 from playwright.async_api import async_playwright
 o,sz,cls,tier,bio,*st=sys.argv[1:]; W,H=map(int,sz.split('x'))
+ROOT=__import__('os').path.dirname(__import__('os').path.dirname(__import__('os').path.dirname(__import__('os').path.abspath(__file__)))); PORT=__import__('os').environ.get('PORT','8767'); T=f'/tmp/pl{PORT}_'
 async def main():
-    sv=subprocess.Popen(['python3','-m','http.server','8767','-d','/home/claude/gravetide'],stdout=-3,stderr=-3); pics=[]
+    sv=subprocess.Popen(['python3','-m','http.server',PORT,'-d',ROOT],stdout=-3,stderr=-3); pics=[]
     try:
         async with async_playwright() as p:
-            b=await p.chromium.launch(args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']); cx=await b.new_context(viewport={'width':W,'height':H},has_touch=W<700); await cx.add_init_script("if(!localStorage['gravetide.save.v5'])localStorage['gravetide.save.v5']="+json.dumps(open(f'/home/claude/studio/s_{cls}.json').read().replace('"cls"','"gen":5,"cls"')))
-            pg=await cx.new_page(); pg.on('pageerror',lambda e:print('ERR',e.stack[:500])); await pg.goto('http://localhost:8767/index.html',wait_until='domcontentloaded'); await pg.wait_for_timeout(2500)
+            b=await p.chromium.launch(args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']); cx=await b.new_context(viewport={'width':W,'height':H},has_touch=W<700); await cx.add_init_script("if(!localStorage['gravetide.save.v5'])localStorage['gravetide.save.v5']="+json.dumps(open(f'{ROOT}/studio/s_{cls}.json').read().replace('"cls"','"gen":5,"cls"')))
+            pg=await cx.new_page(); pg.on('pageerror',lambda e:print('ERR',e.stack[:500])); await pg.goto('http://localhost:'+PORT+'/index.html',wait_until='domcontentloaded'); await pg.wait_for_timeout(2500)
             await pg.evaluate(f"(()=>{{let q=(+'{tier}')*77+5;setRng&&setRng(()=>{{q=(q*16807)%2147483647;return q/2147483647}});const n=ATLAS.filter(n=>n.bio=={bio}).sort((a,b)=>Math.abs(a.tier-{tier})-Math.abs(b.tier-{tier}))[0];fight(mapInfo(h,n.id,0,[]));auto=false}})()")
             idle="!F.busy()&&!C.ev.length&&!handRaf"
             async def settle():
@@ -28,7 +29,7 @@ async def main():
                 elif k=='wait': await pg.wait_for_timeout(int(v))
                 elif k=='js': print(await pg.evaluate(v))
                 await settle()
-                if not q: await pg.screenshot(path=f'/tmp/pl{len(pics)}.png'); pics.append(f'/tmp/pl{len(pics)}.png')
+                if not q: await pg.screenshot(path=f'{T}{len(pics)}.png'); pics.append(f'{T}{len(pics)}.png')
             await b.close()
         from PIL import Image
         I=[Image.open(x).convert('RGB') for x in pics]; n=len(I); per=min(n,5 if W<700 else 2); s=Image.new('RGB',(W*per,H*((n+per-1)//per))); [s.paste(x,(W*(i%per),H*(i//per))) for i,x in enumerate(I)]; s.save(o,quality=86)

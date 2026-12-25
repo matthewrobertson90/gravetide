@@ -3,15 +3,16 @@ from playwright.async_api import async_playwright
 from PIL import Image
 # shot.py out.png save WxH "js||wait_ms" ...   each step is run then shot; a step starting with ! runs without a shot
 out,save,wh=sys.argv[1:4]; W,H=map(int,wh.split('x')); steps=sys.argv[4:]; port=int(__import__("os").environ.get("PORT",0)) or 8700+random.randrange(200)
+ROOT=__import__('os').path.dirname(__import__('os').path.dirname(__import__('os').path.dirname(__import__('os').path.abspath(__file__))))
 async def main():
-    sv=subprocess.Popen(['python3','-m','http.server',str(port),'-d','/home/claude/gravetide'],stdout=-3,stderr=-3); I=[]
+    sv=subprocess.Popen(['python3','-m','http.server',str(port),'-d',ROOT],stdout=-3,stderr=-3); I=[]
     try:
         async with async_playwright() as p:
             b=await p.chromium.launch(args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']); cx=await b.new_context(viewport={'width':W,'height':H},has_touch=W<700,device_scale_factor=2 if "x2" in out else 1,reduced_motion='reduce' if '-r' in out else 'no-preference')
-            await cx.add_init_script("if(!localStorage['gravetide.save.v5'])localStorage['gravetide.save.v5']="+json.dumps(open(f'/home/claude/studio/harbour/{save}.json').read().replace('"cls"','"gen":5,"cls"')))
+            await cx.add_init_script("if(!localStorage['gravetide.save.v5'])localStorage['gravetide.save.v5']="+json.dumps(open(f'{ROOT}/studio/harbour/{save}.json').read().replace('"cls"','"gen":5,"cls"')))
             pg=await cx.new_page(); pg.on('pageerror',lambda e:print('PAGEERR',(e.stack or str(e))[:500])); pg.on('console',lambda m:print('CON',m.text[:300]) if m.type=='error' and '404' not in m.text else None)
             async def idx(r):
-                t=open('/home/claude/gravetide/index.html').read()
+                t=open(ROOT+'/index.html').read()
                 if 'items.js' not in t: t=t.replace('<script src="endgame_data.js">','<script src="items_data.js"></script><script src="endgame_data.js">').replace('<script src="art.js">','<script src="items.js"></script><script src="art.js">')
                 await r.fulfill(body=t,content_type='text/html')
             await pg.route('**/index.html',idx)
