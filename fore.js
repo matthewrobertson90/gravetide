@@ -17,7 +17,7 @@ const FORE = (() => {
   // ================= a copy of the fight =================
   // skills, items, the map and the character's sheet are never changed by a turn, so the copy shares them
   const dup = C => {
-    const op = C.h.open && C.map.open ? structuredClone(C.h.open) : C.h.open; /* what a mission has come to is told on the copy only */
+    const op = C.h.open && C.map.open ? structuredClone({ ...C.h.open, snap: null }) : C.h.open; /* what a mission has come to is told on the copy only */
     const seen = new Map([[C.h.open || {}, op], [C.D, C.D], [C.S, C.S], [C.K, C.K], [C.map, C.map], [C.lp, C.lp], [C.h, { ...C.h, st: { ...C.h.st }, open: op }], [C.ev, []], [C.loot, []], [C.bossLoot, []], [C.newGems, []], [C.tm, null]]);
     const go = v => {
       if (v === null || typeof v !== 'object') return v; const s = seen.get(v); if (s !== undefined) return s; if (Array.isArray(v)) { const o = new Array(v.length); seen.set(v, o); for (let i = 0; i < v.length; i++) o[i] = go(v[i]); return o; }
