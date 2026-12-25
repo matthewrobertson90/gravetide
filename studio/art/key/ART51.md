@@ -4,12 +4,6 @@ Every picture is being rendered again from its old sculpture with `studio/aaa.py
 ## Art still to render
 One line a job, in order; run from the repository after `studio/setup.sh`.
 ```
-cd /home/claude/studio/uniqB && python3 go.py f base
-cd /home/claude/studio/uniqB && python3 go.py f kept
-cd /home/claude/studio/v5 && python3 uniq5.py u56 u58 u59 u60 u61 u62 u63 u64 u65 u66 final
-cd /home/claude/studio/v5 && python3 uniq5.py u67 u68 u69 u70 u71 u72 u73 u74 u75 u76 final
-cd /home/claude/studio/letters && python3 lures2.py f rip1,rip2,rip3,hold1,hold2,hold3,rival1,rival2,rival3,shrine1,shrine2,shrine3
-cd /home/claude/studio/letters && python3 lures2.py f bell1,bell2,bell3,fog1,fog2,fog3,post1,post2,post3,chart1,chart2,chart3
 cd /home/claude/studio/letters && python3 lures2.py f chandler1,chandler2,chandler3,magpie1,magpie2,magpie3,crown1,crown2,crown3,gem1,gem2,gem3
 cd /home/claude/studio/items && python3 go.py f sups all
 cd /home/claude/studio/heroes && python3 p1_knack.py final
@@ -21,8 +15,8 @@ cd /home/claude/studio/letters && python3 let.py f l22,l23,l24,l25,l26,l27,l28,l
 cd /home/claude/studio/letters && python3 let.py f l33,l34,l35,l36,l37,l38,l39,l40,l41,l42
 cd /home/claude/studio/props && for n in 0_rock1 0_rock2 0_rock3 1_rock1 1_rock2 1_rock3 2_rock1 2_rock2 2_rock3; do python3 props.py $n final; done
 cd /home/claude/studio/props && for n in 3_rock1 3_rock2 3_rock3 4_rock1 4_rock2 4_rock3 5_rock1 5_rock2 5_rock3; do python3 props.py $n final; done
-cd /home/claude/studio/props && for n in chest chest_open keg lantern shrine signal spore vent; do python3 props.py $n final; done
 cd /home/claude/studio/items && python3 go.py f items1,items2,items3,items4 axe,shield,bow,staff,sword,sceptre,knife
 cd /home/claude/studio/items && python3 go.py f items2,items3,items4 quiver,idol,helm,hood,plate,leather,wand
 cd /home/claude/studio/items && python3 go.py f items3,items4 robe,glove,boot,belt,amulet
+cd /home/claude/studio/props && for n in keg lantern shrine signal spore vent; do python3 props.py $n final; done
 ```
