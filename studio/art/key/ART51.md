@@ -4,18 +4,6 @@ Every picture is being rendered again from its old sculpture with `studio/aaa.py
 ## Art still to render
 One line a job, in order; run from the repository after `studio/setup.sh`.
 ```
-export AAA_KW='{"fill":28,"exp":0.52,"sat":1.18,"rim":130}'; cd /home/claude/studio/roster1 && python3 eels.py i final; python3 eels.py a final
-export AAA_KW='{"fill":28,"exp":0.52,"sat":1.18,"rim":130}'; cd /home/claude/studio/creB && python3 crab.py i final; python3 crab.py a final; python3 post.py crab final
-cd /home/claude/studio/items && python3 go.py f items1,items2,items3,items4 sword,axe,shield,ring,bow,wand,staff,sceptre
-cd /home/claude/studio/items && python3 go.py f items2,items3,items4 knife,orb,quiver,idol,helm,hood,crown,plate
-cd /home/claude/studio/items && python3 go.py f items3,items4 leather,robe,glove,boot,belt,amulet,gem
-cd /home/claude/studio/items && python3 go.py f embers all
-cd /home/claude/studio/letters && python3 things.py f cur_tallow,x_glass,x_invite,x_ripkey,x_salt,x_seal0,x_seal1,x_seal2
-cd /home/claude/studio/uniqA && python3 go2.py u0,u1,u2,u3,u4,u5,u6,u7
-cd /home/claude/studio/uniqA && python3 go2.py u8,u9,u10,u11,u12,u34,u35,u36
-cd /home/claude/studio/uniqA && python3 go2.py u37,u38,u39,u40,u41,u42,u43,b32,b33,b34
-cd /home/claude/studio/uniqB && python3 go.py f uniq1
-cd /home/claude/studio/uniqB && python3 go.py f uniq2
 cd /home/claude/studio/uniqB && python3 go.py f uniq3
 cd /home/claude/studio/uniqB && python3 go.py f base
 cd /home/claude/studio/uniqB && python3 go.py f kept
@@ -35,4 +23,7 @@ cd /home/claude/studio/letters && python3 let.py f l33,l34,l35,l36,l37,l38,l39,l
 cd /home/claude/studio/props && for n in 0_rock1 0_rock2 0_rock3 1_rock1 1_rock2 1_rock3 2_rock1 2_rock2 2_rock3; do python3 props.py $n final; done
 cd /home/claude/studio/props && for n in 3_rock1 3_rock2 3_rock3 4_rock1 4_rock2 4_rock3 5_rock1 5_rock2 5_rock3; do python3 props.py $n final; done
 cd /home/claude/studio/props && for n in chest chest_open keg lantern shrine signal spore vent; do python3 props.py $n final; done
+cd /home/claude/studio/items && python3 go.py f items1,items2,items3,items4 axe,shield,bow,staff,sword,sceptre,knife
+cd /home/claude/studio/items && python3 go.py f items2,items3,items4 quiver,idol,helm,hood,plate,leather,wand
+cd /home/claude/studio/items && python3 go.py f items3,items4 robe,glove,boot,belt,amulet
 ```
