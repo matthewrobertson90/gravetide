@@ -31,11 +31,11 @@ def paint(name,fog=None,exp=1.,bloom=.5,thr=.9,tint=None,sat=1.08,con=1.06,vig=.
     if dof: # painted softness away from the subject
         k=np.clip(np.abs(1/dof[0]-1/np.maximum(d,.1))*dof[0]*dof[1],0,1); k=blur(k.astype(np.float32),2)[...,None]; b1,b2=blur(c,2.2),blur(c,5); c=np.where(k<.5,c*(1-k*2)+b1*k*2,b1*(2-k*2)+b2*(k*2-1))
     if fx: c=np.float32(fx(c,d))
-    b=np.minimum(np.maximum(c-thr,0),12); g=sum(blur(b,s)*w for s,w in((3,.32),(9,.26),(26,.24),(70,.2))); c=c+g*bloom
+    b=np.minimum(np.maximum(c-thr,0),12); g=sum(blur(b,s)*w for s,w in((3,.32),(9,.26),(26,.24),(70,.2))); c=c+g*bloom*.6
     v=np.hypot((X-vc[0])*1.05,(Y-vc[1])*1.0); c=c*(1-vig*sm(.28,.78,v))[...,None]; l=c.mean(-1); c=c+lin('#0b2f33')*black*(1-sm(0,.12,l))[...,None]*.55
     s=film(c); l=(s@np.float32([.3,.59,.11]))[...,None]
     if tint: t=film(lin(tint[0]))*(1-l)+film(lin(tint[1])*1.6)*l; t=t/(t@np.float32([.3,.59,.11]))[...,None]*l; s=s*(1-tint[2])+t*tint[2]
-    l=(s@np.float32([.3,.59,.11]))[...,None]; s=np.clip(l+(s-l)*sat,0,1); s=s+(s*s*(3-2*s)-s)*(con-1)*4
-    p=painterly(np.clip(s,0,1),R); s=p*.82+s*.18; l=l[...,0]
-    br=fbm(X*190,Y*142,.2,3,seed+9)*.45+fbm(X*26+Y*9,Y*92,.7,4,seed+3)*1.1; pap=fbm(X*85,Y*64,3.1,4,77); s=s+((br*.05+pap*.03)*(1-np.abs(l*2-1)*.7))[...,None]   # brush grain and the tooth of one shared paper
-    s=np.clip(s+.35*(s-blur(s,1.4)),0,1); s=cv2.resize(s,(480,360),interpolation=cv2.INTER_AREA); s=np.clip(s+.22*(s-blur(s,1.)),0,1); u=(s*255+.5).astype(np.uint8)[...,::-1]; cv2.imwrite(S+'out/'+name+'.png',u); out and cv2.imwrite(DST+name+'.webp',u,[cv2.IMWRITE_WEBP_QUALITY,88]); return u
+    l=(s@np.float32([.3,.59,.11]))[...,None]; s=np.clip(l+(s-l)*sat*.9,0,1); s=s+(s*s*(3-2*s)-s)*(con-1+.04)*4
+    p=painterly(np.clip(s,0,1),R); s=p*.35+s*.65; l=l[...,0]
+    br=fbm(X*190,Y*142,.2,3,seed+9)*.45+fbm(X*26+Y*9,Y*92,.7,4,seed+3)*1.1; pap=fbm(X*85,Y*64,3.1,4,77); s=s+((br*.022+pap*.018)*(1-np.abs(l*2-1)*.7))[...,None]   # brush grain and the tooth of one shared paper
+    s=np.clip(s+.2*(s-blur(s,1.4)),0,1); s=cv2.resize(s,(480,360),interpolation=cv2.INTER_AREA); s=np.clip(s+.12*(s-blur(s,1.)),0,1); u=(s*255+.5).astype(np.uint8)[...,::-1]; cv2.imwrite(S+'out/'+name+'.png',u); out and cv2.imwrite(DST+name+'.webp',u,[cv2.IMWRITE_WEBP_QUALITY,88]); return u

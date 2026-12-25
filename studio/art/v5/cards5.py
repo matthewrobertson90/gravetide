@@ -28,7 +28,7 @@ def tar():
     d=Y_@V3((0,1,0)); s=Y_@V3((1,0,0)); B=[]; rn=random.Random(5)
     for i in range(56): t=-.15+i*.12; k=.66+.16*math.sin(i*.9)+rn.uniform(-.14,.14); [B.append(ball(c+d*t+s*(k*q),rn.uniform(.15,.26),None,s=(1.4,1.4,.20),seg=16)) for q in (-1,-.55,0,.5,1)]
     skin(B,ta,.035,6); [ball(c-d*rn.uniform(.75,1.5)+s*rn.uniform(-1.1,1.1),rn.uniform(.03,.10),ta,s=(1.3,1.3,.35),seg=20) for i in range(14)]
-    e=c+d*4.2; pt(e+V3((0,0,.7)),330,'#ff7a20',.3); pt(c+d*2.3+V3((-.9,0,1.0)),60,'#ff8a30',.3); lamp((-3.4,-2.0,3.2),520,'#ffcf90',1.1,(.3,-.3,.7)); lamp((3.0,2.8,2.0),330,'#58c8e0',.9,(.3,-.3,1.0)); lamp((.4,-4,1.4),50,'#d8b8a0',2,(.3,0,.6)); cam0(4.55,el=30,at=(-.38,.25,.75)); print('fire',onscreen(e),onscreen(c+d*3),onscreen(c+d*5.5),'hor',onscreen((0,8,0))); shootc('tar')
+    e=c+d*4.2; pt(e+V3((0,0,.7)),330,'#ff7a20',.3); pt(c+d*2.3+V3((-.9,0,1.0)),60,'#ff8a30',.3); lamp((-3.4,-2.0,3.2),520,'#ffcf90',1.1,(.3,-.3,.7)); lamp((3.0,2.8,2.0),330,'#c4d2d8',.9,(.3,-.3,1.0)); lamp((.4,-4,1.4),50,'#d8b8a0',2,(.3,0,.6)); cam0(4.55,el=30,at=(-.38,.25,.75)); print('fire',onscreen(e),onscreen(c+d*3),onscreen(c+d*5.5),'hor',onscreen((0,8,0))); shootc('tar')
 def boathook():
     L=start(); L['kelp']=M('kelp2','#2f5a34','#0c2016',0,.25,'#8fbf6a',.6,cav='#04100a',bump=.4,scale=7,wet=1); ir=M('hook','#8c9aa0','#34424a',1,.30,'#ffffff',1,cav='#05090b',grime='#7a3c1c',gamt=.42,kind='hammer',bump=.4,scale=8,wet=.4); ash=M('ash','#dcc090','#8a6a42',0,.45,'#fff0cc',.9,cav='#1c1208',kind='wood',bump=.7,scale=4,wet=.5); rp=L['rope']
     # pole up +Z, spike on top, the hook curling back
@@ -49,7 +49,7 @@ def thunderclap():
     L=start(); st=M('gl','#aebcc4','#4c5c68',1,.26,'#ffffff',1,cav='#04070c',grime='#6a4028',gamt=.35,kind='hammer',bump=.3,scale=4); br=L['bronze']; 
     for k in (-1,1):
         with group(Matrix.Scale(k,4,(1,0,0))@T_((.70,-.0,.10),(0,0,0))@Matrix.Rotation(math.radians(-30),4,'Y')@Matrix.Rotation(math.radians(-58),4,'Z')): gaunt(st,L['dark'],br,L['dleather'],[.10,.06,.08,.14])
-    e=lum('#fff2b0',3,'#ffffff'); pt((0,-.35,.38),95,'#fff0b0',.12); pt((0,.6,.5),60,'#ffe066',.2); lamp((-2.6,-3,2.6),170,'#ffe2b8',1.2); lamp((2.4,2.6,2),500,'#7a9aff',.9); lamp((-2.6,2.4,1.4),400,'#7a9aff',.8); cam0(3.7,el=4,at=(0,0,.12)); print('mid',onscreen((0,0,.35))); shootc('thunderclap')
+    e=lum('#fff2b0',3,'#ffffff'); pt((0,-.35,.38),95,'#fff0b0',.12); pt((0,.6,.5),60,'#ffe066',.2); lamp((-2.6,-3,2.6),170,'#ffe2b8',1.2); lamp((2.4,2.6,2),500,'#b8c4e0',.9); lamp((-2.6,2.4,1.4),400,'#b8c4e0',.8); cam0(3.7,el=4,at=(0,0,.12)); print('mid',onscreen((0,0,.35))); shootc('thunderclap')
 def callin():
     L=start(); bpy.context.scene.world.node_tree.nodes['Background'].inputs[1].default_value=.35; sk=M('skin','#c98f6c','#7a4632',0,.38,'#f4cfae',.5,cav='#2a120c',camt=.7,bump=.25,scale=6,sss=.18,wet=.6); sl=clothm('sl','#33505a','#101e24','#a8d0d4',rough=.5,scale=5,wet=.5)
     # the hand comes down from the upper right and shuts
@@ -64,7 +64,7 @@ def callin():
         for i in range(n): x=(i/(n-1)-.5)*9; y=(j/(n-1)-.42)*9; d=math.hypot(x-c[0],(y-c[1])); V.append((x,y,.070*math.sin(d*10.5)*math.exp(-d*.75)*min(1,d*1.6)+.030*noise.fractal(V3((x*1.2,y*1.8,1)),1,2,3)))
     F=[(j*n+i,j*n+i+1,(j+1)*n+i+1,(j+1)*n+i) for j in range(n-1) for i in range(n-1)]; m=bpy.data.materials.new('w'); m.use_nodes=True; N,K,p=nodes(m); N.clear(); o=N.new('ShaderNodeOutputMaterial'); t=N.new('ShaderNodeBsdfRefraction'); t.inputs[0].default_value=(.55,.95,.80,1); t.inputs['IOR'].default_value=1.15; t.inputs['Roughness'].default_value=.03; gl=N.new('ShaderNodeBsdfGlossy'); gl.inputs['Roughness'].default_value=.06; fr=N.new('ShaderNodeFresnel'); fr.inputs[0].default_value=1.45; x=N.new('ShaderNodeMixShader'); K.new(fr.outputs[0],x.inputs[0]); K.new(t.outputs[0],x.inputs[1]); K.new(gl.outputs[0],x.inputs[2]); K.new(x.outputs[0],o.inputs[0]); obj(V,F,m,180)
     ball((0,0,0),.01); plate([(-6,-4),(6,-4),(6,7),(-6,7)],M('bed','#2a7a78','#08302f',0,.8,scale=1.5,bump=.6),.05,.02,p=(0,0,-1.5),rot=(-pi/2,0,0))
-    pt((0,-.05,-.30),26,'#8aff50',.25); pt((0,-.5,-.18),10,'#8aff50',.2); lamp((-2.4,-2.6,3.4),260,'#ffe2b8',1.,(0,0,.3)); lamp((2.8,2.6,2.4),420,'#58d6e6',1.,(0,0,.3)).visible_glossy=False; lamp((-1.6,5.5,2.6),150,'#7fd8d0',2.2,(0,.5,0)); cam0(3.0,el=32,at=(.08,.0,.20)); print('glow',onscreen((0,0,0))); shootc('callin',True)
+    pt((0,-.05,-.30),26,'#8aff50',.25); pt((0,-.5,-.18),10,'#8aff50',.2); lamp((-2.4,-2.6,3.4),260,'#ffe2b8',1.,(0,0,.3)); lamp((2.8,2.6,2.4),420,'#c4d2d8',1.,(0,0,.3)).visible_glossy=False; lamp((-1.6,5.5,2.6),150,'#c4d2d8',2.2,(0,.5,0)); cam0(3.0,el=32,at=(.08,.0,.20)); print('glow',onscreen((0,0,0))); shootc('callin',True)
 def rod():
     L=start(); ir=M('rodi','#74848c','#2c383e',1,.34,'#e8f6f8',1,cav='#04080a',grime='#8a4420',gamt=.55,kind='hammer',bump=.4,scale=6,wet=.3); co=M('cop','#e08a4a','#7a3a18',1,.26,'#ffe0b0',1,cav='#1a0a04',grime='#3fae94',gamt=.35,bump=.2,scale=6); st=M('stone','#8a9ca0','#36474e',0,.45,'#d0e0e0',.9,cav='#060c0f',bump=.8,scale=4,wet=.8); po=M('por','#f2efe4','#c8c4b4',0,.15,None,0,wet=1,bump=.05)
     rodbody(L,ir,co,st,po); pt((0,-.4,3.3),50,'#ffe070',.1); pt((-.6,-1,2.0),16,'#ffe070',.3); three(('#ffe2b8',1.5),('#7aa4ff',1.6),None,1.6,(0,0,1.2)); cam0(4.25,el=-2,at=(.06,0,1.68)); print('tip',onscreen((0,0,3.46))); shootc('rod')
@@ -107,7 +107,7 @@ def fuse():
     rn=random.Random(2)
     for i in range(26): t=rn.uniform(-.6,6); x,y=fline(t); s=rn.choice((-1,1)); r=rn.uniform(.03,.09); o=hull([V3((rn.gauss(0,1),rn.gauss(0,1),rn.gauss(0,1))).normalized()*r for _ in range(16)],ta if i%3 else L['stone']); xf(o,(x+s*rn.uniform(.24,1.4),y,.05))
     for t in np.linspace(.1,6.5,13): x,y=fline(t); pt((x,y,.42),30,'#ff7a20',.12)
-    lamp((-3,-3,3.4),120,'#ffd9a0',1.2,(0,0,0)); lamp((3,5,2.4),420,'#58c8e0',1.4,(0,1,0)); cam0(3.5,el=25,at=(.0,.35,.55)); print('LINE',[onscreen((*fline(t),.0)) for t in (0,.5,1,1.6,2.3,3.1,4,5,6.2,7.5)]); shootc('fuse')
+    lamp((-3,-3,3.4),120,'#ffd9a0',1.2,(0,0,0)); lamp((3,5,2.4),420,'#c4d2d8',1.4,(0,1,0)); cam0(3.5,el=25,at=(.0,.35,.55)); print('LINE',[onscreen((*fline(t),.0)) for t in (0,.5,1,1.6,2.3,3.1,4,5,6.2,7.5)]); shootc('fuse')
 def roundback():
     L=start(); R.seed(4); bd=grain(M('bd','#5a6a6a','#1a282c',0,.40,'#b0c8c4',.7,cav='#030708',kind='wood',bump=1,scale=4,wet=.3),(3,3,.25)); w=water('#3fae9c','#eafff4',.22,.03)
     for i in range(-10,12):
@@ -116,7 +116,7 @@ def roundback():
     for k,(x,y,a,s) in enumerate(((-1.25,-1.35,-52,1.0),(-.42,-1.02,-66,1.0),(.42,-.55,-30,1.0),(.62,.62,16,1.0),(.30,1.55,24,1.0))):
         f=1 if k%2 else -1
         with group(T_((x,y,.02),(0,0,a),s*.62)): skin([ball((0,-.50,0),.21,s=(1,1.1,.16)),ball((.10*f,-.12,0),.15,s=(.75,1.5,.14)),ball((.01*f,.30,0),.27,s=(1,.8,.16)),*[ball((f*(-.20+.115*i),.62-.045*abs(i-.6)**1.5,0),.082-.010*i,s=(1,1.25,.32)) for i in range(5)]],w,.018,3); [ball((R.uniform(-.5,.5),R.uniform(-.8,.9),0),R.uniform(.02,.06),w,s=(1,1,.35),seg=14) for _ in range(7)]
-    lamp((-3,-1.5,3.2),200,'#ffd9a0',1.2,(0,0,0)); lamp((2.8,3.6,2.2),420,'#58d6e6',1.2,(0,0,0)); pt((-.35,3.3,1.2),170,'#ffb050',.2); cam0(3.7,el=30,at=(-.05,.30,.55)); print('MAN',onscreen((-.35,1.8,0)),onscreen((-.35,1.8,1.9))); shootc('roundback')
+    lamp((-3,-1.5,3.2),200,'#ffd9a0',1.2,(0,0,0)); lamp((2.8,3.6,2.2),420,'#c4d2d8',1.2,(0,0,0)); pt((-.35,3.3,1.2),170,'#ffb050',.2); cam0(3.7,el=30,at=(-.05,.30,.55)); print('MAN',onscreen((-.35,1.8,0)),onscreen((-.35,1.8,1.9))); shootc('roundback')
 if __name__=='__main__':
     a=sys.argv[1:]
     if '-q' in a: a.remove('-q'); Q.update(px=256,s=10)

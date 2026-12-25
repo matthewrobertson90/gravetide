@@ -64,7 +64,7 @@ def shoot2(name,W=2.3,H=1.9,turn=20,el=16,k=1.0,cx=0,ground='#1a2c2e',fill=0,rim
     for p,r,col,st in GL:
         w=w2c(bpy.context.scene,c,R@V(p)); d=np.hypot(X-w.x*px,Y-(1-w.y)*px)/(r*s); C=np.array([int(PAL.get(col,col).lstrip('#')[i:i+2],16)/255 for i in (0,2,4)]); q=np.exp(-(d*1.9)**2)*.7+np.exp(-(d*4.5)**2)*.2; h=1-(1-h)*(1-np.clip(q[...,None]*C*st,0,1))
     Image.fromarray((h*255).astype(np.uint8)).save(f[:-4]+'_h.png'); print('ok',name,flush=True)
-def grade(name,Q=384,maxw=.95,maxh=.8,sat=1.18,con=.45,amber=1,base=.88,lock=None):
+def grade(name,Q=384,maxw=.95,maxh=.8,sat=1.02,con=.24,amber=1,base=.88,lock=None):
     """creB grade; the base stands at 88% of the height. lock=(scale,cx,ft) keeps two states of one thing aligned"""
     r=Image.open(f'{OP}{name}.png').convert('RGBA'); px=r.width; g=Image.open(f'{OP}{name}_h.png').resize((px,px),3); a=np.asarray(r.getchannel('A')); y=np.where((a>60).sum(1)>2)[0]; x=np.where((a>60).sum(0)>2)[0]; L,T,Rr,B=x.min(),y.min(),x.max(),y.max()
     if min(L,T)<2 or max(Rr,B)>px-3: print('CLIPPED',name,L,T,Rr,B)
@@ -73,7 +73,7 @@ def grade(name,Q=384,maxw=.95,maxh=.8,sat=1.18,con=.45,amber=1,base=.88,lock=Non
     W=Q/S; x0=cx-W/2; y0=ft-base*W; t=np.arange(Q); e=np.clip(np.minimum(t,Q-1-t)/30,0,1); e=e*e*(3-2*e); ed=np.minimum.outer(e,e)
     A=np.asarray(r).astype(np.float32)/255; h=np.asarray(g.convert('RGB')).astype(np.float32)/255; pm=np.concatenate([A[...,:3]*A[...,3:],A[...,3:],h],-1); ch=[np.asarray(Image.fromarray(pm[...,i]).transform((Q*3,Q*3),Image.AFFINE,(W/Q/3,0,x0,0,W/Q/3,y0),Image.BICUBIC).resize((Q,Q),Image.LANCZOS)) for i in range(7)]; q=np.clip(np.stack(ch,-1),0,1); a=q[...,3:4]; col=np.clip(q[...,:3]/np.maximum(a,1e-3),0,1); h=q[...,4:]*ed[...,None]
     k=np.clip((col[...,0]-.74)/.2,0,1)*np.clip((col[...,0]-col[...,2])/.1-.3,0,1)*amber; col[...,2]*=1-k*.45; col[...,1]*=1-k*.1
-    col=1-(1-col)*(1-h*.45); col=col**.95; col=col+(col*col*(3-2*col)-col)*con; m=col.mean(-1,keepdims=True); col=np.clip(m+(col-m)*sat,0,1); fl=np.array([.025,.06,.07]); col=fl+col*(1-fl); col=np.asarray(Image.fromarray((np.clip(col,0,1)*255).astype(np.uint8)).filter(ImageFilter.UnsharpMask(12,28,0)).filter(ImageFilter.UnsharpMask(.9,70,1))).astype(np.float32)/255
+    col=1-(1-col)*(1-h*.45); col=col**.95; col=col+(col*col*(3-2*col)-col)*con; m=col.mean(-1,keepdims=True); col=np.clip(m+(col-m)*sat,0,1); fl=np.array([.012,.014,.017],np.float32); col=fl+col*(1-fl); col=np.asarray(Image.fromarray((np.clip(col,0,1)*255).astype(np.uint8)).filter(ImageFilter.UnsharpMask(12,14,0)).filter(ImageFilter.UnsharpMask(.9,40,1))).astype(np.float32)/255
     ha=h.max(-1,keepdims=True)*.9*(1-a); na=1-(1-a)*(1-ha); c=np.clip((col*a+h*(1-a)*.95)/np.maximum(na,1e-3),0,1); c[na[...,0]<.004]=0; im=Image.fromarray((np.concatenate([c,na],-1)*255+.5).astype(np.uint8)); im.save(f'{OP}{name}_g.png')
     if FIN: im.save(f'/home/claude/gravetide/assets/prop/{name}.webp',quality=86,method=6,alpha_quality=92)
     return S*px,cx/px,ft/px

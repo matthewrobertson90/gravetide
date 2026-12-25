@@ -29,10 +29,10 @@ def grain(m,sc):
     for n in m.node_tree.nodes:
         if n.type=='MAPPING': k=max(n.inputs['Scale'].default_value)/3; n.inputs['Scale'].default_value=tuple(x*k for x in sc)
     return m
-Q=dict(px=432,s=48)
+Q=dict(px=576,s=48)
 def shootc(name,opaque=False):
     """linear plate for the card painter"""
-    sc=bpy.context.scene; r=sc.render; sc.cycles.samples=Q['s']; r.resolution_x=r.resolution_y=Q['px']; r.resolution_percentage=100; r.film_transparent=not opaque; i=r.image_settings; i.file_format='OPEN_EXR'; i.color_mode='RGBA'; i.color_depth='16'; f=r.filepath=HERO+name+'.exr'; sc.cycles.max_bounces=8; sc.cycles.transmission_bounces=8
+    sc=bpy.context.scene; r=sc.render; sc.cycles.samples=Q['s']; r.resolution_x=r.resolution_y=Q['px']; r.resolution_percentage=100; r.film_transparent=not opaque; i=r.image_settings; i.file_format='OPEN_EXR'; i.color_mode='RGBA'; i.color_depth='16'; f=r.filepath=HERO+name+'.exr'; sc.cycles.max_bounces=8; import aaa; aaa._mats(2.2); sc.cycles.samples=min(Q['s'],int(os.environ.get('AAA_SMP',999))+8); sc.cycles.transmission_bounces=8
     from bpy_extras.object_utils import world_to_camera_view as w2c
     with open('/tmp/render.lock','w') as l: fcntl.flock(l,fcntl.LOCK_EX); t=time.time(); bpy.ops.render.render(write_still=True)
     a=bpy.data.images.load(f); w,h=a.size; b=np.empty(w*h*4,np.float32); a.pixels.foreach_get(b); np.save(HERO+name+'.npy',b.reshape(h,w,4)[::-1].astype(np.float16)); print('HERO',name,round(time.time()-t,1),flush=True)
@@ -40,7 +40,7 @@ def onscreen(p):
     upd()
     from bpy_extras.object_utils import world_to_camera_view as w2c
     w=w2c(bpy.context.scene,bpy.context.scene.camera,V3(p)); return round(w.x,3),round(1-w.y,3)
-def three(key=('#ffe2b8',1),rim=('#58d6e6',1),kick=('#ff7a55',1),s=1.,at=(0,0,0)):
+def three(key=('#ffe2b8',.72),rim=('#d6dde0',.5),kick=('#e0906a',.35),s=1.,at=(0,0,0)):
     at=V3(at); L=lambda p,e,c,z:lamp(at+V3(p)*s,e*s*s,c,z*s,at)
     if key: L((-2.6,-3,2.6),260*key[1],key[0],1.2)
     if rim: L((2.4,2.6,2),700*rim[1],rim[0],.9); L((-2.6,2.4,.4),300*rim[1],rim[0],.8)

@@ -54,13 +54,13 @@ def one(key,f,h,rot):
     reset(); m=mats(); f(m,random.Random(3)); 
     for o in list(bpy.context.scene.objects):
         if o.type=='MESH' and not o.parent: o.matrix_world=Euler(rot).to_matrix().to_4x4()@o.matrix_world
-    bpy.context.view_layer.update(); P=np.vstack([np.array([o.matrix_world@Vector(c) for c in o.bound_box]) for o in bpy.context.scene.objects if o.type=='MESH']); a,b=P.min(0),P.max(0); H=max(b[2]-a[2],(b[0]-a[0]))+.42; rig(H,k=.8); cam(H,None,el=12,cx=(a[0]+b[0])/2,cz=(a[2]+b[2])/2); kit.OUT=PO; render('i_'+key,448,samples=40); Image.open(f'{PO}/i_{key}.png').resize((224,224),Image.LANCZOS).save(f'{PO}/i_{key}_s.png')
+    bpy.context.view_layer.update(); P=np.vstack([np.array([o.matrix_world@Vector(c) for c in o.bound_box]) for o in bpy.context.scene.objects if o.type=='MESH']); a,b=P.min(0),P.max(0); H=max(b[2]-a[2],(b[0]-a[0]))+.42; rig(H,k=.8); cam(H,None,el=12,cx=(a[0]+b[0])/2,cz=(a[2]+b[2])/2); kit.OUT=PO; render('i_'+key,448,samples=40); Image.open(f'{PO}/i_{key}.png').resize((384,384),Image.LANCZOS).save(f'{PO}/i_{key}_s.png')
 W=sys.argv[1:]
 JOBS={**{f'lure/ink_{i}':(lambda m,R,i=i:ink(i,m,R),2.95,(0,.10 if i==2 else 0,.35 if i==3 else .2)) for i in range(6)},**{f'item/tinct_{f}':(lambda m,R,f=f:vial(f,m,R),2.8,(0,-.16,.1)) for f in('fire','cold','light','phys','void','life','card')}}
 for k,(f,h,r) in JOBS.items():
     q=k.split('/')[1]
     if W and q not in W and 'all' not in W: continue
     dst=f'{AS}/{k}.webp'; mine=f'{PO}/i_{q}_s.png'
-    if os.path.exists(dst) and not os.path.exists(mine): print('exists, not mine',k); continue
+    if os.path.exists(dst) and not os.path.exists(mine) and not W: print('exists, not mine',k); continue
     try: one(q,f,h,r); Image.open(mine).save(dst,quality=88,method=6); print('ok',k,flush=True)
     except Exception: import traceback; traceback.print_exc()

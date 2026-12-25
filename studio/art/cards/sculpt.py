@@ -3,16 +3,16 @@ import sys; sys.path.insert(0,'/home/claude/studio')
 from kit import *
 from mathutils import Matrix
 import numpy as np
-V=Vector; HERO='/home/claude/studio/cards/hero/'; Q=dict(px=432,s=72)
-def begin(seed=1,world=('#0b2f38',.6)):
+V=Vector; HERO='/home/claude/studio/cards/hero/'; Q=dict(px=576,s=48)
+def begin(seed=1,world=('#171c20',.45)):
     sc=reset(); random.seed(seed); b=sc.world.node_tree.nodes.get('Background') or [n for n in sc.world.node_tree.nodes if n.type=='BACKGROUND'][0]; b.inputs[0].default_value=rgb(world[0]); b.inputs[1].default_value=world[1]; return random.Random(seed)
 def cam0(size=2.6,el=0,az=0,lens=85,at=(0,0,0),roll=0):
     c=bpy.data.cameras.new('c'); c.lens=lens; o=bpy.data.objects.new('c',c); bpy.context.collection.objects.link(o); bpy.context.scene.camera=o; d=size/(2*math.tan(c.angle/2)); e,a=math.radians(el),math.radians(az); at=V(at); o.location=at+V((math.sin(a)*math.cos(e)*d,-math.cos(a)*math.cos(e)*d,math.sin(e)*d)); q=(at-o.location).to_track_quat('-Z','Y').to_matrix()@Matrix.Rotation(math.radians(roll),3,'Z'); o.rotation_euler=q.to_euler(); return o
 def shoot(name,opaque=False):
-    sc=bpy.context.scene; sc.cycles.samples=Q['s']; r=sc.render; r.resolution_x=r.resolution_y=Q['px']; r.film_transparent=not opaque; i=r.image_settings; i.file_format='OPEN_EXR'; i.color_mode='RGBA'; i.color_depth='16'; r.filepath=HERO+name+'.exr'; sc.cycles.adaptive_threshold=.03; sc.cycles.max_bounces=8; sc.cycles.transmission_bounces=8
+    sc=bpy.context.scene; sc.cycles.samples=Q['s']; r=sc.render; r.resolution_x=r.resolution_y=Q['px']; r.film_transparent=not opaque; i=r.image_settings; i.file_format='OPEN_EXR'; i.color_mode='RGBA'; i.color_depth='16'; import aaa; aaa._mats(2.2); sc.cycles.samples=min(Q['s'],int(os.environ.get('AAA_SMP',999))+8); r.filepath=HERO+name+'.exr'; sc.cycles.adaptive_threshold=.03; sc.cycles.max_bounces=8; sc.cycles.transmission_bounces=8
     with open('/tmp/render.lock','w') as l: fcntl.flock(l,fcntl.LOCK_EX); bpy.ops.render.render(write_still=True)
     import exr2npy; exr2npy.conv(r.filepath)
-def three(key=('#ffe2b8',1),rim=('#58d6e6',1),kick=('#ff7a55',1),s=1.):
+def three(key=('#ffe2b8',.72),rim=('#d6dde0',.5),kick=('#e0906a',.35),s=1.):
     """house light around the origin for a subject about 2 units across"""
     if key: lamp((-2.6*s,-3*s,2.6*s),260*key[1]*s*s,key[0],1.2*s,(0,0,0))
     if rim: lamp((2.4*s,2.6*s,2*s),700*rim[1]*s*s,rim[0],.9*s,(0,0,0)); lamp((-2.6*s,2.4*s,.4*s),300*rim[1]*s*s,rim[0],.8*s,(0,0,0))

@@ -1,7 +1,7 @@
 """the five crew: living harbour people. p1_crew.py deckhand|bell|lamp|net|captain i|a|c [final]   c = card picture, from the front"""
 from p1_lib import *
 def FACE(hc):
-    k=dict(deckhand=dict(s=1.26,wide=1.12,iris='#40220f',brow='#241410',lip='#a8483a',nose=1.1,smile=.7),bell=dict(s=1.34,kid=1,wide=1.04,iris='#3a86a0',brow='#8a4c22',lip='#c0604e',nose=.75,smile=1.3,look=(.12,.0)),lamp=dict(s=1.34,kid=1,wide=1.0,iris='#3e2210',brow='#1c100c',lip='#b05a4c',nose=.8,smile=1.1,look=(-.15,.05)),net=dict(s=1.24,old=.7,wide=1.0,iris='#5a7a5a',brow='#cfc8b8',lip='#a85a48',nose=1.15,smile=1.0),captain=dict(s=1.24,old=.55,wide=1.02,iris='#4f86a8',brow='#efe9dc',lip='#a05a4c',nose=1.25,smile=.2))[who]; face2(hc,skin,**k); pt(hc+V((-.35,-.85,.02)),9,'#ffc890',.12); pt(hc+V((.3,-.8,-.15)),5 if who=='lamp' else 2.5,'#ffd8b8',.15)
+    k=dict(deckhand=dict(s=1.26,wide=1.12,iris='#40220f',brow='#241410',lip='#a8483a',nose=1.1,smile=.7),bell=dict(s=1.34,kid=1,wide=1.04,iris='#3a86a0',brow='#8a4c22',lip='#c0604e',nose=.75,smile=1.3,look=(.12,.0)),lamp=dict(s=1.34,kid=1,wide=1.0,iris='#3e2210',brow='#1c100c',lip='#b05a4c',nose=.8,smile=1.1,look=(-.15,.05)),net=dict(s=1.24,old=.7,wide=1.0,iris='#5a7a5a',brow='#cfc8b8',lip='#a85a48',nose=1.15,smile=1.0),captain=dict(s=1.24,old=.55,wide=1.02,iris='#4f86a8',brow='#efe9dc',lip='#a05a4c',nose=1.25,smile=.2))[who]; face2(hc,skin,**k); pt(hc+V((-.45,-.75,-.75)),6,'#ffb068',.12)
 who,pose=sys.argv[1:3]; at=pose=='a'; card=pose=='c'; start(); R_=random.Random(4); HX=0
 SK=dict(deckhand=('#a86a44','#5a2f1e'),bell=('#e0a07c','#8a4c38'),lamp=('#96603f','#4c2a1c'),net=('#c98a62','#6e402c'),captain=('#d8987a','#8a4a3a'))[who]
 skin=M('skin',*SK,None,0,.45,0,6,.2,wet=.2,sss=.15,edge=.25,grime=.55); lea=M('lea','#7a4a2c','#2e1a10',None,0,.42,0,8,.45,wet=.35,edge=.8,edgec='#ffd9a0'); wood=M('wood','#b8854e','#50331d',None,0,.55,0,5,.7,st=(3,3,.4),edge=.7,wet=.2); rp=M('rope','#d2b47a','#6c5230',None,0,.8,0,20,.6); iron=M('iron','#6a767a','#262d31','#8a4a2a',.45,.38,.8,8,.4,edge=.9); brass=M('brass','#e2a648','#70481a',None,0,.25,.8,9,.35,edge=1,edgec='#ffe9b0'); gold=M('gold','#f0bc58','#8a5c1e',None,0,.25,.75,9,.2,edge=1,edgec='#fff0c0')
@@ -164,5 +164,5 @@ elif who=='captain':
     dr=U(g-eR); wR=g-dr*.16; gl=cl('gl','#efe6d0','#a89a7c'); sk0=skin; 
     limb(-1,eR,wR,navy,.72,.125,cuff_=lin); grip(wR,dr,d,gl,1.3,None,1.1,1.15,1); limb(1,eL,wL,navy,.72,.125,cuff_=lin); hand(wL,(-1,.1,-.1) if not card else (-.3,-.6,-1),(0,-1,0) if card else (0,.3,1),gl,1.15,.95,None,.2,1,r=1.1)
     lampb(X((.4,.2,1.16)),.42); H=3.5; CZ=2.17; CH=1.5
-if card: pt(V((-.9,-1.6,CZ+.35)),30,'#ffb060',.15); finish(NAME,'c',CH,CZ,el=4,k=1.05,turn=14,fpx=620,fs=64)
+if card: pt(V((-1.15,-.75,CZ-.62)),{'lamp':0,'decoy':0}.get(who,150),'#ffb068',.12); finish(NAME,'c',CH,CZ,el=4,k=1.05,turn=14,fpx=620,fs=64)
 else: finish(NAME,pose,H,H*.45,cx=dict(bell=.34,lamp=.25,net=.34).get(who,.15),k=1.0,fpx=640,fs=40)

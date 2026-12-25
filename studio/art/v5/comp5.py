@@ -10,7 +10,7 @@ rn=np.random.default_rng
 def mon(name,x,y,sc,ang,dark=1.,rimc='#fff0b0',flip=False,src=(0,0)):
     """one of the game's own creatures, thrown about in the light of the card: premultiplied linear and alpha"""
     a=np.asarray(Image.open(f'/home/claude/gravetide/assets/mon/{name}.webp').convert('RGBA')).astype(np.float32)/255; a=a[:,::-1].copy() if flip else a; al=a[...,3]; c=np.where(a[...,:3]<=.04045,a[...,:3]/12.92,((a[...,:3]+.055)/1.055)**2.4)*al[...,None]; h=a.shape[0]; M=cv2.getRotationMatrix2D((h/2,h/2),ang,sc*W/h); M[0,2]+=x*W-h/2; M[1,2]+=y*W-h/2; q=cv2.warpAffine(np.dstack([c,al]),M,(W,W),flags=cv2.INTER_AREA); c,al=np.maximum(q[...,:3],0),np.clip(q[...,3],0,1)
-    dx,dy=src[0]-x,src[1]-y; l=math.hypot(dx,dy)+1e-6; e=np.clip(al-cv2.warpAffine(blur(al,3),np.float32([[1,0,-dx/l*5],[0,1,-dy/l*5]]),(W,W)),0,1); return c*dark+e[...,None]*lin(rimc)*3.2,al
+    dx,dy=src[0]-x,src[1]-y; l=math.hypot(dx,dy)+1e-6; e=np.clip(al-cv2.warpAffine(blur(al,3),np.float32([[1,0,-dx/l*5],[0,1,-dy/l*5]]),(W,W)),0,1); return c*dark+e[...,None]*lin(rimc)*1.1,al
 @card
 def tar():
     c=murk('#050d12','#163038','#5a4a3a',.30,.16,.5,303); c=halo(c,.14,.20,.34,'#ff7a2a',1.1); h,a=hero('tar'); fa=sm(-.06,.24,Y+X*.12); c=over(c,h*fa[...,None]*1.05,a*fa)
@@ -19,7 +19,7 @@ def tar():
     s=sparks(170,drift(.3,-1,(.05,.0,.7,.55)),6,(.6,2.6),(5,26)); c=add(c,s,'fire',1.1); finish(c,'tar',1.18,.5,vc=(.5,.52),vig=.5)
 @card
 def boathook():
-    c=murk('#04161a','#13424a','#4f8a86',.35,.35,.6,311); u,v=rot(X,Y,-38,.5,.5); st=np.clip(fbm(v*20,u*1.2,0,4,3)*1.9,0,1)*np.exp(-(v/.34)**2); c=c+(st*.42)[...,None]*lin('#bfe6dc'); c=halo(c,.32,.34,.36,'#ffb870',.35); h,a=hero('boathook',0,0,1.04)
+    c=murk('#04161a','#13424a','#4f8a86',.35,.35,.6,311); u,v=rot(X,Y,-38,.5,.5); st=np.clip(fbm(v*20,u*1.2,0,4,3)*1.9,0,1)*np.exp(-(v/.34)**2); c=c+(st*.10)[...,None]*lin('#bfe6dc'); c=halo(c,.32,.34,.36,'#ffb870',.35); h,a=hero('boathook',0,0,1.04)
     T,D=sim(disk(.50,.93,.09,3.6,.4),steps=70,lift=.8,cool=.008,smoke=.06,vort=.42,init=((X-.5)*12,-9*disk(.45,.9,.2)),turb=.12,seed=14); c=lay(c,np.clip(blur(D,2)*.55,0,.7),lin('#cfeeea')*.75); c=over(c,h*1.12,a)
     s=sparks(300,lambda r,n:((lambda t,e:(.18+t*.8,.95-t*.75+e*.22,-.62+r.normal(0,.35,n),-.78+r.normal(0,.35,n)))(r.random(n),r.normal(0,1,n))),4,(.6,3),(3,26)); c=c+tint(np.clip(s,0,1.2),'bone',.8)*np.float32([.75,1,1.05]); finish(c,'boathook',1.05,.45,vc=(.45,.45))
 @card
@@ -30,7 +30,7 @@ def callin():
 @card
 def thunderclap():
     c=murk('#070b20','#16244c','#4a5a94',.5,.42,.55,321,con=1.2); k=MID; r=np.hypot(X-k[0],(Y-k[1])/.86); th=np.arctan2(Y-k[1],X-k[0]); im=np.zeros((W,W),np.float32)
-    ry=np.clip(fbm(np.cos(th)*8,np.sin(th)*8,0,4,5)*1.9+.2,0,1); c=c+(ry*np.exp(-(r/.34)**2)*.8)[...,None]*lin('#ffe07a'); c=halo(c,*k,.30,'#ffd84a',.8)
+    ry=np.clip(fbm(np.cos(th)*8,np.sin(th)*8,0,4,5)*1.9+.2,0,1); c=c+(ry*np.exp(-(r/.34)**2)*.08)[...,None]*lin('#ffe07a'); c=halo(c,*k,.30,'#ffd84a',.8)
     for R_,w,q in ((.375,.009,2.6),(.33,.05,.40),(.24,.006,.5)): c=c+(np.exp(-((r-R_-.010*fbm(X*9,Y*9,0,4,5))/w)**2)*q*(.6+.8*fbm(X*13,Y*13,2,4,7)).clip(.1,1.6)*sm(1.,.62,Y))[...,None]*lin('#fff4d0')
     [bolt(k,(k[0]+math.cos(A)*.46,k[1]+math.sin(A)*.40),3.2,40+i,.2,.3,6,im,.8) for i,A in enumerate((-2.5,-1.95,-1.15,-.5))]; c=c+glowbolt(im,'light',3,.5)
     for m_,x,y,s,g,f in (('husk_a',.125,.235,.44,52,False),('archer_a',.88,.21,.42,-50,True),('hound_a',.50,.10,.34,178,False)):

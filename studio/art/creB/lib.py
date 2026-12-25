@@ -180,7 +180,7 @@ def M(name,a,b,c=None,camt=.5,rough=.55,metal=0,scale=5,bump=.5,st=(1,1,1),uv=Fa
         ms=nd('Mapping'); ms.inputs['Scale'].default_value=(9,9,.9); L.new(obj,ms.inputs[0]); col=mix(mul(rmp(noi(1.6,5,.65,ms.outputs[0]),.55,.72),streak),col,rgb(streakc))
     if top:
         sp=nd('SeparateXYZ'); L.new(geo.outputs['Normal'],sp.inputs[0]); ad=nd('Math',operation='ADD'); L.new(sp.outputs[2],ad.inputs[0]); s2=nd('Math',operation='MULTIPLY_ADD'); L.new(noi(scale*1.7,6,.7,obj),s2.inputs[0]); s2.inputs[1].default_value=1.6; s2.inputs[2].default_value=-.8; L.new(s2.outputs[0],ad.inputs[1]); col=mix(rmp(ad.outputs[0],1.05-topamt,1.3-topamt),col,rgb(top))
-    pr=geo.outputs['Pointiness']; col=mix(mul(rmp(pr,.52,.6),edge),col,mix(.5,col,rgb(edgec)),'MIX') if edge else col
+    pr=geo.outputs['Pointiness']; col=mix(mul(mul(rmp(pr,.52,.6),rmp(noi(scale*2.6,7,.68,obj),.44,.6)),edge*.8),col,mix(.5,col,rgb(edgec)),'MIX') if edge else col
     col=mix(grime,col,rmp(pr,.4,.5,(.12,.17,.19,1)),'MULTIPLY')
     ao=nd('AmbientOcclusion',samples=4); ao.inputs['Distance'].default_value=.22; col=mix(grime,col,rmp(ao.outputs['AO'],.25,.85,(.1,.17,.2,1)),'MULTIPLY')
     L.new(col,p.inputs['Base Color']); p.inputs['Metallic'].default_value=metal
@@ -224,7 +224,7 @@ def finish(name,pose,H,cz,turn=20,cx=0,el=14,px=None,samples=None,k=1.0,extra=No
     root.rotation_euler=(0,0,a); rig(2.2,k=k); lamp((-.5,-4,2.2),14*k,'#cfe6e8',3,(0,0,1.0)); 
     if extra: extra()
     c=cam(H,el=el,cx=cx,cz=cz); bpy.context.view_layer.update(); R=root.matrix_world; q=f'creB/{name}_{pose}'; f=render(q,px,samples=samples)
-    im=Image.open(f).convert('RGBA'); A=np.asarray(im).astype(np.float32)/255; h=np.zeros(A.shape[:2]+(3,),np.float32); Y,X=np.mgrid[0:px,0:px].astype(np.float32); s=px/(H*1.06)
+    im=Image.open(f).convert('RGBA'); px=im.width; A=np.asarray(im).astype(np.float32)/255; h=np.zeros(A.shape[:2]+(3,),np.float32); Y,X=np.mgrid[0:px,0:px].astype(np.float32); s=px/(H*1.06)
     for p,r,col,st in GL:
         w=w2c(bpy.context.scene,c,R@V(p)); d=np.hypot(X-w.x*px,Y-(1-w.y)*px)/(r*s); C=np.array([int(PAL.get(col,col).lstrip('#')[i:i+2],16)/255 for i in (0,2,4)]); g=np.exp(-(d*1.9)**2)*.7+np.exp(-(d*4.5)**2)*.2; h=1-(1-h)*(1-np.clip(g[...,None]*C*st,0,1))
     # screen the halo over the figure, and let it carry its own alpha outside it

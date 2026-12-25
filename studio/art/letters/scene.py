@@ -109,7 +109,7 @@ def snap(name,px=(W_,H_),samples=20):
         if m.node_tree:
             for n in m.node_tree.nodes:
                 if n.type in("BEVEL","AMBIENT_OCCLUSION"): n.samples=1
-    sc=bpy.context.scene; r=sc.render; r.resolution_x,r.resolution_y=px; r.resolution_percentage=100; r.film_transparent=False; i=r.image_settings; i.file_format='OPEN_EXR'; i.color_mode='RGB'; i.color_depth='16'; sc.cycles.samples=samples; sc.cycles.max_bounces=4; sc.cycles.transparent_max_bounces=12; sc.cycles.adaptive_threshold=.05; vl=bpy.context.view_layer
+    import aaa; aaa._mats(2.6); sc=bpy.context.scene; r=sc.render; r.resolution_x,r.resolution_y=px; r.resolution_percentage=100; r.film_transparent=False; i=r.image_settings; i.file_format='OPEN_EXR'; i.color_mode='RGB'; i.color_depth='16'; sc.cycles.samples=samples; sc.cycles.max_bounces=4; sc.cycles.transparent_max_bounces=12; sc.cycles.adaptive_threshold=.05; vl=bpy.context.view_layer
     r.filepath=f'/tmp/{name}_c.exr'; d=bpy.data.materials.new('depth'); d.use_nodes=True; N=d.node_tree.nodes; N.clear(); o=N.new('ShaderNodeOutputMaterial'); e=N.new('ShaderNodeEmission'); c=N.new('ShaderNodeCameraData'); d.node_tree.links.new(c.outputs['View Distance'],e.inputs[0]); d.node_tree.links.new(e.outputs[0],o.inputs[0]); bpy.ops.render.render(write_still=True); vl.material_override=d; w=sc.world.node_tree.nodes
     for n in [n for n in w if n.type=='BACKGROUND']:
         for k in list(n.inputs[0].links)+list(n.inputs[1].links): sc.world.node_tree.links.remove(k)

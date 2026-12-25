@@ -22,6 +22,7 @@ def flush(B):
                 k,b,sat=B.pop(0); t=time.time(); bpy.ops.wm.open_mainfile(filepath=f'{D}/blend/{k}.blend'); (os.environ.get('AAA','1')=='1' and __import__('aaa').go()); bpy.ops.render.render(write_still=True); done.append((k,b,sat,time.time()-t))
         for k,b,sat,t in done:
             w=post.finish(f'{kit.OUT}/{k}.png',f'{D}/{"prev" if mode=="p" else "final"}/{k}.webp',512 if k[0]=='k' else 384,bloom=b,fill=.885 if b else .9,sat=1.0,rim=0)
+            if k[0]=='k': grade.kept(w)
             if mode!='p' or not os.path.exists(f'{A}/{k}.webp'): shutil.copy(w,f'{A}/{k}.webp')
             os.remove(f'{D}/blend/{k}.blend'); print('OK',k,round(t,1),flush=True)
 W=expand(sys.argv[2:]); B=[]; idle=time.time()

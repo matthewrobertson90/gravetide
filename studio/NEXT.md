@@ -1,7 +1,7 @@
 # After 5.2: handover for a fresh session (25 Dec 2026)
 **5.2 is the look the owner chose: drowned bronze and our own typeface.** Do not go back to plain or to faked materials.
 **5.1 changed how the game looks and sounds, not how it plays.** Read its entry in `CHANGELOG.md` and `studio/creative/BRAND.md`. Everything below about play is as 5.0 left it and still open.
-Open from 5.1: the owner's ear on the music and sounds (a second take of each cue is in his Suno workspace "Gravetide 5.1 score"); speed on a real phone, since the canvas is larger; Safari; controller support, which the game has never had, for the ROG Ally X. The art queue: see "Art still to render" in `studio/art/key/ART51.md`.
+Open from 5.1: the owner's ear on the music and sounds (a second take of each cue is in his Suno workspace "Gravetide 5.1 score"); speed on a real phone, since the canvas is larger; Safari; controller support, which the game has never had, for the ROG Ally X.
 
 5.0 went live on `main` and `gh-pages` (the two are kept the same). `next` is where new work starts. **To go back to 4.0.2:** branch `release-4.0.2` on GitHub holds it: `git push -f origin release-4.0.2:gh-pages` (and `:main`). Characters made in 5.0 would then not be seen by the old version, so do it soon or not at all. (GitHub refused the tag `v4.0.2`, so the branch stands in for it.)
 Read `studio/HANDBOOK.md`, the 5.0 entry in `CHANGELOG.md`, `studio/fight/DECISION5.md` and `WORLD.md`. Papers of every expert and playtester: `studio/balance/` (`B2_*` are the latest class verdicts, `COLD5.md` the playtester who had read nothing).

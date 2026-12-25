@@ -198,7 +198,8 @@ def cardcam(name,h,cz,face):
     px=800 if FIN else 420; root=bpy.data.objects.new('root',None); bpy.context.collection.objects.link(root)
     for o in list(bpy.data.objects):
         if o is not root and o.parent is None: o.parent=root
-    root.rotation_euler=(0,0,math.radians(face)); root.location=(0,0,0); lamp((-2.2,-2.6,cz+1.4),190,'#ffd9a0',1.2,(0,0,cz)); lamp((2.2,2.2,cz+1.2),700,'#58c6e6',.9,(0,0,cz)); lamp((-2.2,2.0,cz+.4),330,'#58c6e6',.8,(0,0,cz)); lamp((1.6,-2.6,cz-.4),22,'#ff9a60',1.4,(0,0,cz))
+    root.rotation_euler=(0,0,math.radians(face)); root.location=(0,0,0); lamp((-2.2,-2.6,cz+1.4),190,'#ffd9a0',1.2,(0,0,cz)); lamp((2.2,2.2,cz+1.2),700,'#a9cfdc',.9,(0,0,cz)); lamp((-2.2,2.0,cz+.4),330,'#a9cfdc',.8,(0,0,cz)); lamp((1.6,-2.6,cz-.4),22,'#ff9a60',1.4,(0,0,cz))
+    pt((-.52*h,-.44*h,cz-(.12 if name in ('dog','diver') else .40)*h),dict(diver=20,powder=32,echo=60,dog=190).get(name,44)*(h/1.95)**2,'#ff9a48',.1)   # a lamp or a match just out of the picture
     c=cam(h,el=4,cz=cz,cx=dict(gunner=-.26,dog=-.1,echo=-.2,powder=-.1).get(name,0)); bpy.context.view_layer.update(); R=root.matrix_world; f=render('cr_'+name,px,samples=60 if FIN else 14); L=[]
     for p,r,col,st in GL: w=w2c(bpy.context.scene,c,R@V(p)); L.append((w.x,1-w.y,r/(h*1.06),*[int(col[i:i+2],16)/255 for i in (1,3,5)],st))
     np.savez(f[:-4]+'.npz',L=np.array(L).reshape(-1,7))
@@ -210,7 +211,7 @@ def card(name):
     for i in range(9): # lamps along the far quay, and the level line that mirrors them
         x=rs.rand(); s=rs.uniform(.004,.009); q=np.exp(-(((X-x)**2+(Y-.63-rs.uniform(-.02,.0))**2)/s**2)); bg+=H('#ffb860')*(q*.9+np.exp(-((X-x)/(s*1.1))**2)*np.exp(-np.maximum(Y-.66,0)/.09)*(Y>.66)*.35*(.6+.4*np.sin(Y*190+i)))[...,None]
     bg*=(1-.35*ss(.66,.655,Y)*ss(.62,.655,Y))[...,None]; bg=np.clip(bg,0,1)
-    col=A[...,:3]; g=col.mean(-1,keepdims=True); col=np.clip(g+(col-g)*1.12,0,1); out=bg*(1-a)+col*a; hz=np.zeros((n,n,3),np.float32)
+    col=A[...,:3]; g=col.mean(-1,keepdims=True); col=np.clip(g+(col-g)*1.0,0,1); out=bg*(1-a)+col*a; hz=np.zeros((n,n,3),np.float32)
     for x,y,r,R,G_,B,st in L: dd=np.hypot(X-x,Y-y)/r; hz=1-(1-hz)*(1-np.clip((np.exp(-(dd*1.7)**2)*.75+np.exp(-(dd*5)**2)*.3)[...,None]*np.array([R,G_,B],np.float32)*st*.75,0,1))
     out=1-(1-out)*(1-hz); im=Image.fromarray((np.clip(out,0,1)*255).astype(np.uint8)); from PIL import ImageDraw; sp=Image.new('RGB',(n,n)); D=ImageDraw.Draw(sp)
     for i in range(46): x=(lx+rs.normal(0,.3))*n; y=(ly+rs.normal(-.05,.28))*n; l=rs.uniform(1,9); c=tuple((H(hot)*255*rs.uniform(.5,1)).astype(int)); D.line([x,y,x+l*rs.uniform(-.6,.6),y-l],fill=c,width=int(rs.choice([1,2,2,3])))

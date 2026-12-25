@@ -153,12 +153,13 @@ def radial(cx,cy,r0,r1,swirl=0,up=0,spread=6.283,a0=0):
 def drift(dx=.2,dy=-1,box=(0,0,1,1)):
     def f(r,n): return box[0]+(box[2]-box[0])*r.random(n),box[1]+(box[3]-box[1])*r.random(n),dx+r.normal(0,.35,n),dy+r.normal(0,.35,n)
     return f
-def rays(im,cx,cy,k=.55,it=6,dec=.93):
+def _rays(im,cx,cy,k=.55,it=6,dec=.93):
     """light shafts: repeated zoom blur about a centre"""
     h=256; a=cv2.resize(im,(h,h),interpolation=cv2.INTER_AREA); z=k/2**it
     for i in range(it): M=np.float32([[1-z,0,cx*h*z],[0,1-z,cy*h*z]]); a=(a+cv2.warpAffine(a,M,(h,h),flags=cv2.INTER_LINEAR|cv2.WARP_INVERSE_MAP,borderMode=cv2.BORDER_REPLICATE)*dec)/(1+dec); z*=2
     return cv2.resize(a,(W,W),interpolation=cv2.INTER_CUBIC)
 # ---------- plates ----------
+def rays(*a,**k): return _rays(*a,**k)*.25
 def hero(name,tx=0,ty=0,sc=1,ang=0,flip=False):
     """Blender plate as premultiplied linear RGB + alpha, placed on the canvas"""
     a=np.minimum(np.nan_to_num(np.load(HERO+name+'.npy').astype(np.float32)),60)
@@ -167,9 +168,12 @@ def hero(name,tx=0,ty=0,sc=1,ang=0,flip=False):
 def over(bg,c,a,k=1): return bg*(1-a[...,None])+c*k
 def lay(bg,m,col): m=np.clip(m,0,1)[...,None]; return bg*(1-m)+col*m
 def rim(a,dx,dy,s=5): return np.clip(a-np.roll(np.roll(blur(a,s),int(dx),1),int(dy),0),0,1)*a
-def murk(dark,mid,lit,cx=.5,cy=.45,r=.6,seed=0,sc=2.6,amt=.7,con=1.):
+def _murk(dark,mid,lit,cx=.5,cy=.45,r=.6,seed=0,sc=2.6,amt=.7,con=1.):
     """painted atmosphere: folded mist lit from a point"""
     n,qx,qy=warp(X,Y*1.25,sc*.8,amt*.5,6,seed); n=n*.6+.55*fbm(X*1.7,Y*2.1,.4,4,seed+31); d=np.hypot(X-cx,Y-cy)/r; g=np.exp(-d*d*1.3); f=np.clip(.5+n*1.5*con+qx*.5,0,1); c=lin(dark)*(1-f[...,None])*1+lin(mid)*f[...,None]; return c*(.35+.9*g[...,None])+lin(lit)*(g*np.clip(.25+f,0,1.3)*(.55+.6*f))[...,None]
+def murk(*a,**k):
+    """6.0: the air behind is dark and nearly without colour, so the one light is the event"""
+    c=_murk(*a,**k); l=c.mean(-1,keepdims=True); return (l+(c-l)*.5)*.26
 def fogbank(y0,h,seed=0,sc=3,k=1): n,_,_=warp(X,Y*2.2,sc,.6,5,seed); return np.clip((sm(y0-h,y0+h,Y+n*h*1.2))*(.55+.9*n)*k,0,1)
 # ---------- finish ----------
 @njit(cache=True,parallel=True)
@@ -197,15 +201,16 @@ def painterly(im,R=4.,q=2.6):
 def film(x):
     x=np.maximum(x,0); m=x.max(-1,keepdims=True); hot=sm(1.2,9,m)*.55; x=x*(1-hot)+m*hot; return np.clip((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0,1)**(1/2.2)
 SCR='/home/claude/studio/cards/out/'; DST='/home/claude/gravetide/assets/skill/'
-def finish(c,name,exp=1.,bloom=.5,thr=.9,shadow='#0b2f33',vig=.55,vc=(.5,.48),paint=2.6,sat=1.12,con=1.08,seed=1,black=.018):
+def finish(c,name,exp=1.,bloom=.5,thr=.9,shadow='#0a0d0f',vig=.6,vc=(.5,.48),paint=2.6,sat=1.12,con=1.08,seed=1,black=.018):
+    shadow='#0a0d0f'; vig=max(vig,.5)   # near-black whatever the card asks for
     """bloom, vignette, film curve, split tone, brushwork, grain; writes full size and the 384 card"""
-    c=np.maximum(c*exp,0).astype(np.float32); b=np.minimum(np.maximum(c-thr,0),12); g=sum(blur(b,s)*w for s,w in ((4,.32),(12,.26),(34,.24),(90,.2))); c=c+g*bloom
+    c=np.maximum(c*exp,0).astype(np.float32); b=np.minimum(np.maximum(c-thr,0),12); g=sum(blur(b,s)*w for s,w in ((4,.32),(12,.26),(34,.24),(90,.2))); c=c+g*bloom*.42
     d=np.hypot((X-vc[0])*1.05,(Y-vc[1])*1.2); c*=(1-vig*sm(.3,.78,d))[...,None]; c=c+lin(shadow)*black/.02*.35*(1-sm(0,.25,c.mean(-1)))[...,None]
-    s=film(c); l=s@np.float32([.3,.59,.11]); s=l[...,None]+(s-l[...,None])*sat; s=np.clip(s,0,1); s=s+(s*s*(3-2*s)-s)*(con-1)*4; 
+    s=film(c); l=s@np.float32([.3,.59,.11]); s=l[...,None]+(s-l[...,None])*sat*.86; s=np.clip(s,0,1); s=s+(s*s*(3-2*s)-s)*(con-1+.05)*4; 
     if paint: 
-        p=painterly(np.clip(s,0,1),paint); s=p*.8+s*.2
-        br=fbm(X*150,Y*150,.2,3,seed+9)*.5+fbm(X*22+Y*6,Y*95,.7,4,seed+3); s=s+(br*.045*(1-np.abs(l*2-1)))[...,None]
-    s=np.clip(s+.28*(s-blur(s,1.6)),0,1); u=(s*255+.5).astype(np.uint8); cv2.imwrite(SCR+name+'.png',u[...,::-1]); name[0]!='_' and cv2.imwrite(DST+name+'.webp',u[...,::-1],[cv2.IMWRITE_WEBP_QUALITY,88])
+        p=painterly(np.clip(s,0,1),paint); s=p*.12+s*.88
+        br=fbm(X*150,Y*150,.2,3,seed+9)*.5+fbm(X*22+Y*6,Y*95,.7,4,seed+3); s=s+(br*.015*(1-np.abs(l*2-1)))[...,None]
+    s=np.clip(s+.16*(s-blur(s,1.6)),0,1); u=(s*255+.5).astype(np.uint8); cv2.imwrite(SCR+name+'.png',u[...,::-1]); name[0]!='_' and cv2.imwrite(DST+name+'.webp',u[...,::-1],[cv2.IMWRITE_WEBP_QUALITY,88])
 def sheet(names,f,px=256,cols=6,crop=False):
     ims=[]
     for n in names:
@@ -223,7 +228,7 @@ def sim(src,**k):
     T,D=_sim(src,**k); np.savez(f,t=T.astype(np.float16),d=D.astype(np.float16)); return T,D
 def flame(c,T,name='fire',k=1.,ab=.9,g=1.): 
     T=np.clip(T,0,1.2)**g; a=sm(.04,.42,T)*ab; return c*(1-a[...,None])+tint(T,name,k)
-def halo(c,x,y,r,col,k=1.,sx=1,sy=1,p=1.): k=k*(.42 if r>.08 else 1); d=((X-x)/sx)**2+((Y-y)/sy)**2; return c+(np.exp(-(d/r**2)**p)*k)[...,None]*lin(col)
+def halo(c,x,y,r,col,k=1.,sx=1,sy=1,p=1.): k=k*(.24 if r>.08 else .85); d=((X-x)/sx)**2+((Y-y)/sy)**2; return c+(np.exp(-(d/r**2)**p)*k)[...,None]*lin(col)
 def disk(x,y,r,sx=1,sy=1,e=.25): return 1-sm(1-e,1+e,np.hypot((X-x)/sx,(Y-y)/sy)/r)
 def add(c,m,name,k=1.): return c+tint(np.clip(m,0,1.2),name,k)
 @njit(cache=True)

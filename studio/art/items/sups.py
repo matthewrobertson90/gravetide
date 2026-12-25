@@ -8,7 +8,7 @@ IC=json.load(open('/home/claude/studio/items/gi/package/icons.json'))['icons']; 
 def tex(n):
     f=f'{SG}/{n}.png'
     if os.path.exists(f): return f
-    os.makedirs(SG,exist_ok=True); b=IC[n]['body'].replace('currentColor','#fff'); open(f[:-4]+'.svg','w').write(f'<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="-26 -26 564 564"><rect x="-26" y="-26" width="564" height="564" fill="#000"/>{b}</svg>'); subprocess.run(['rsvg-convert',f[:-4]+'.svg','-o',f],check=True); m=Image.open(f).convert('L'); g=m.filter(ImageFilter.MaxFilter(23)).filter(ImageFilter.GaussianBlur(3)); h=m.filter(ImageFilter.GaussianBlur(7)); Image.merge('RGB',(m,g,h)).save(f); return f
+    os.makedirs(SG,exist_ok=True); b=IC[n]['body'].replace('currentColor','#fff'); open(f[:-4]+'.svg','w').write(f'<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="-26 -26 564 564"><rect x="-26" y="-26" width="564" height="564" fill="#000"/>{b}</svg>'); __import__('cairosvg').svg2png(url=f[:-4]+'.svg',write_to=f); m=Image.open(f).convert('L'); g=m.filter(ImageFilter.MaxFilter(23)).filter(ImageFilter.GaussianBlur(3)); h=m.filter(ImageFilter.GaussianBlur(7)); Image.merge('RGB',(m,g,h)).save(f); return f
 def make(cut_,cols,sig,sc,dy):
     start(); hi,mid,lo=cols; m=gemmat(hi,mid,lo,g=1.5,rough=.04,cell=2.4); r=1.0; tb=.80
     o=gemcut(cut_,m,r,.5,tb,{'hex':6,'trillion':9}.get(cut_,8),rand=.6,seed=sum(map(ord,sig)))

@@ -17,7 +17,7 @@ def card(n,fin):
     st=fog(sd+3,5,.5,10); b+=((Y>hz)*np.clip(st-.55,0,1)*.45)[...,None]*air
     im=Image.open(f'{O}c_{n}_c.png').convert('RGBA').resize((Z,Z),Image.LANCZOS); A=np.asarray(im).astype(np.float32)/255; h=np.asarray(Image.fromarray(np.load(f'{O}c_{n}_c.npz')['h']).resize((Z,Z),Image.BICUBIC)).astype(np.float32)/255; a=A[...,3:]; c=A[...,:3]
     k=np.clip((c[...,0]-.74)/.2,0,1)*np.clip((c[...,0]-c[...,2])/.1-.3,0,1); c[...,2]*=1-k*.55; c[...,1]*=1-k*.12
-    c=c**.82; c=c+(c*c*(3-2*c)-c)*.35; m=c.mean(-1,keepdims=True); c=np.clip(m+(c-m)*1.12,0,1); c=c*(1-.55*np.clip((Y-.78)/.22,0,1))[...,None]+ink*(.55*np.clip((Y-.78)/.22,0,1))[...,None]
+    c=c**.9; c=c+(c*c*(3-2*c)-c)*.35; m=c.mean(-1,keepdims=True); c=np.clip(m+(c-m)*1.0,0,1); c=c*(1-.55*np.clip((Y-.78)/.22,0,1))[...,None]+ink*(.55*np.clip((Y-.78)/.22,0,1))[...,None]
     b=1-(1-np.clip(b,0,1))*(1-h*.95); o=b*(1-a)+(1-(1-c)*(1-h*.4))*a; br=np.clip(o-.68,0,1)*2.2; o=1-(1-np.clip(o,0,1))*(1-bl(br,14)*.4)*(1-bl(br,46)*.45)
     for i in range(34): # embers and spray
         x,y=r.rand(2); s=r.uniform(.0012,.0032); g=np.exp(-((X-x)**2+(Y-y)**2)/s**2)+.25*np.exp(-((X-x)**2+(Y-y)**2)/(s*4)**2); o=1-(1-o)*(1-g[...,None]*hx('#ffc27a')*r.uniform(.25,.9))

@@ -1,22 +1,4 @@
 # Art in 5.1
 Every picture is being rendered again from its old sculpture with `studio/aaa.py` (switched on in `studio/kit.py`): camera-fixed studio light, fine grain, uneven gloss, quieter colour. `AAA_SMP=18 AAA_PX=1040` are the settings used. Creatures use `aaa.CREA`.
 
-## Art still to render
-One line a job, in order; run from the repository after `studio/setup.sh`.
-```
-cd /home/claude/studio/letters && python3 lures2.py f chandler1,chandler2,chandler3,magpie1,magpie2,magpie3,crown1,crown2,crown3,gem1,gem2,gem3
-cd /home/claude/studio/items && python3 go.py f sups all
-cd /home/claude/studio/heroes && python3 p1_knack.py final
-cd /home/claude/studio/v5 && python3 knack5.py blind graveside final
-cd /home/claude/studio/letters && python3 ctex.py; python3 charts.py f 0,1,2,3,4,5
-cd /home/claude/studio/letters && python3 let.py f l0,l1,l2,l3,l4,l5,l6,l7,l8,l9,l10
-cd /home/claude/studio/letters && python3 let.py f l11,l12,l13,l14,l15,l16,l17,l18,l19,l20,l21
-cd /home/claude/studio/letters && python3 let.py f l22,l23,l24,l25,l26,l27,l28,l29,l30,l31,l32
-cd /home/claude/studio/letters && python3 let.py f l33,l34,l35,l36,l37,l38,l39,l40,l41,l42
-cd /home/claude/studio/props && for n in 0_rock1 0_rock2 0_rock3 1_rock1 1_rock2 1_rock3 2_rock1 2_rock2 2_rock3; do python3 props.py $n final; done
-cd /home/claude/studio/props && for n in 3_rock1 3_rock2 3_rock3 4_rock1 4_rock2 4_rock3 5_rock1 5_rock2 5_rock3; do python3 props.py $n final; done
-cd /home/claude/studio/items && python3 go.py f items1,items2,items3,items4 axe,shield,bow,staff,sword,sceptre,knife
-cd /home/claude/studio/items && python3 go.py f items2,items3,items4 quiver,idol,helm,hood,plate,leather,wand
-cd /home/claude/studio/items && python3 go.py f items3,items4 robe,glove,boot,belt,amulet
-cd /home/claude/studio/props && for n in keg lantern shrine signal spore vent; do python3 props.py $n final; done
-```
+All of it was finished on 25 December 2026. Only graded, not rendered again, because no scene exists: inks, tinctures, keys, u57.

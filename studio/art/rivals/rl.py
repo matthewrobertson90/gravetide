@@ -100,7 +100,7 @@ def finish(name,pose,H,cz,turn=18,cx=0,el=13,size=600,k=1.0,extra=None,final_px=
     root.rotation_euler=(0,0,math.radians(-turn)); s=H/2.8; rig(2.2*s,k=k); lamp((-.5*s,-4*s,2.2*s),16*k*s*s,'#cfe6e8',3*s,(0,0,1.0*s))
     if extra: extra(root)
     c=cam(H,el=el,cx=cx,cz=cz); bpy.context.view_layer.update(); R=root.matrix_world; f=render(f'rivals/{name}_{pose}',px,samples=samples)
-    im=Image.open(f).convert('RGBA'); A=np.asarray(im).astype(np.float32)/255; h=np.zeros(A.shape[:2]+(3,),np.float32); Y,X=np.mgrid[0:px,0:px].astype(np.float32); sc=px/(H*1.06)
+    im=Image.open(f).convert('RGBA'); px=im.width; A=np.asarray(im).astype(np.float32)/255; h=np.zeros(A.shape[:2]+(3,),np.float32); Y,X=np.mgrid[0:px,0:px].astype(np.float32); sc=px/(H*1.06)
     for p,r,col,st in GL:
         w=w2c(bpy.context.scene,c,R@V(p)); d=np.hypot(X-w.x*px,Y-(1-w.y)*px)/(r*sc); C=np.array([int(PAL.get(col,col).lstrip('#')[i:i+2],16)/255 for i in (0,2,4)]); g=np.exp(-(d*1.9)**2)*.7+np.exp(-(d*4.5)**2)*.2; h=1-(1-h)*(1-np.clip(g[...,None]*C*st,0,1))
     np.savez_compressed(f[:-4]+'.npz',h=(h*255).astype(np.uint8)); g=w2c(bpy.context.scene,c,V((0,0,0))); print('ok',name,pose,'ground y',round(1-g.y,3),flush=True)

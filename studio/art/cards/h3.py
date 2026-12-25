@@ -12,7 +12,7 @@ def horn():
     for i in range(10): a=i/10*6.28; ball(tuple(P[118]+(P[119]-P[117]).to_track_quat('Z','Y').to_matrix()@V((math.cos(a),math.sin(a),0))*rr[118]*1.12),.025,g,seg=12)
     sweep([tuple(P[46]+V((0,-.1,0))),(-.6,-.3,-1.05),(.1,-.4,-1.2),(.45,-.35,-.85),tuple(P[118]+V((0,0,-.25)))],[.03,.035,.035,.035,.03],lea,60,10)
     barnacles(o,40,barn_(),3,(.02,.05),lambda p,n:n.z<.2 and p.x>-.7 and p.x<.3)
-    three(('#ffe2b0',1.3),('#58d6e6',1.8),('#ff7a55',1.4)); cam0(3.35,el=3,at=(-.02,0,-.05)); shoot('horn')
+    three(('#ffe2b0',1.3),('#c4d2d8',1.8),('#ff7a55',1.4)); cam0(3.35,el=3,at=(-.02,0,-.05)); shoot('horn')
 def eyestone():
     r=begin(32); st=attrglow(mat('st','#8fa39a','#26383a',rough=.6,scale=3.5,bump=.9,wet=.5),'#ff3a2a',9,hot='#ffb08a'); n=420
     def f(u,v):
@@ -33,7 +33,7 @@ def eyestone():
     def e(u,v):
         a=u*6.28318; t=v; R_=.62; ph=t*1.35; x=math.sin(ph)*math.cos(a)*R_; z=math.sin(ph)*math.sin(a)*R_; d=math.hypot(x,z)/R_; sl=abs(x)/(.095*max(.001,1-(abs(z)/.40)**2)**.6+1e-4) if abs(z)<.4 else 9; fib=.55+.75*noise.noise(V((math.cos(a)*7,math.sin(a)*7,d*1.5)))+.3*noise.noise(V((math.cos(a)*20,math.sin(a)*20,d*2))); ir=max(0,1-(d/.72)**5); g=max(0,min(1,ir*fib*(.55+.5*math.exp(-((d-.28)/.2)**2))))*min(1,max(0,(sl-1)*2.5)); return V((x,-math.cos(ph)*R_*.55+.12,z)),g
     grid(e,360,150,ey,True); barnacles(o,70,barn_(),4,(.025,.06),lambda p,n:math.hypot(p.x,p.z)>.95 and p.z<-.1 and p.y<0)
-    three(('#ffe2b8',1.1),('#58d6e6',1.8),('#ff5a40',1)); pt((0,-.75,0),14,'#ff4a28',.2); cam0(3.0); turn(allobj(),R(0,0,-10)); shoot('eyestone')
+    three(('#ffe2b8',1.1),('#c4d2d8',1.8),('#ff5a40',1)); pt((0,-.75,0),14,'#ff4a28',.2); cam0(3.0); turn(allobj(),R(0,0,-10)); shoot('eyestone')
 def petrel():
     r=begin(33); dk=mat('dk','#41565e','#101b20',rough=.55,scale=6,bump=.4,ao=False); wh=mat('wh','#f3ecd8','#8fb0ac',rough=.6,scale=6,bump=.3,ao=False); bk=mat('bk','#d9a552','#4a2a16',rough=.3,scale=8)
     b=fuse([tube([(-1.0,0,.0),(-.55,0,.0),(0,0,.02),(.5,0,.08),(.78,0,.16)],[.04,.17,.24,.19,.14]),ball((.88,0,.2),.165,s=(1.15,.9,.92))],wh,.02,5); 
@@ -77,7 +77,7 @@ def lantern():
     for i in range(5): bpy.ops.mesh.primitive_torus_add(major_radius=.1,minor_radius=.03,location=(0,0,1.62+i*.17),rotation=(1.57,0,.5+(i%2)*1.57)); o=_add(bpy.context.object,ir); 
     barnacles(bpy.context.scene.objects[0],50,barn_(),2,(.02,.05),lambda p,n:p.z<-.75 and n.y<.4); 
     for i in range(3): tube([(-.4+.25*i,-.38,-.86),(-.48+.3*i,-.46,-1.2),(-.36+.25*i,-.4,-1.55-.1*i)],[.02,.045,.004],mat('k','#4f7a4a','#142a1e',rough=.35,scale=6,wet=.8))
-    pt((0,0,0),130,'#ffb84a',.12); three(('#ffe6b8',.6),('#58d6e6',1.8),None); turn(allobj(),R(0,9,0)); cam0(2.9,el=-4,at=(0,0,.12)); shoot('lantern')
+    pt((0,0,0),130,'#ffb84a',.12); three(('#ffe6b8',.6),('#c4d2d8',1.8),None); turn(allobj(),R(0,9,0)); cam0(2.9,el=-4,at=(0,0,.12)); shoot('lantern')
 def cuirass():
     r=begin(36); st=polish(); dk=steel(.8,True); g=gold_(); 
     def f(u,v):
@@ -100,7 +100,7 @@ def cuirass():
     M=Matrix.Translation((.02,-.75,.42))@R(0,52,0)@R(0,0,14); ob=[blade([(-.09,.12),(-.09,.8),(-.09,1.9)],[(.09,.0),(.09,.8),(.09,1.9)],.05,st,30,.01,2,True)]
     for i in range(18): d=V((r.gauss(0,1),-abs(r.gauss(.2,.5)),r.gauss(.1,.9))).normalized(); chunk(V((.02,-.82,.4))+d*r.uniform(.18,.95),r.uniform(.03,.08),st,8,i,(1.6,.25,.8))
     turn(ob,M); lamp((-1.6,-2.6,2.0),200,'#ffe6b8',.6); pt((.02,-1.0,.42),30,'#ffd08a',.1); barnacles(o,40,barn_(),3,(.02,.05),lambda p,n:n.y<-.1 and p.z<-.35 and p.x>.1)
-    three(('#ffe6b8',1.2),('#58d6e6',2.2),('#ff7a55',1.3)); cam0(2.75,az=-10,el=2,at=(0,0,.1)); shoot('cuirass')
+    three(('#ffe6b8',1.2),('#c4d2d8',2.2),('#ff7a55',1.3)); cam0(2.75,az=-10,el=2,at=(0,0,.1)); shoot('cuirass')
 def dagger():
     r=begin(37); st=polish(); g=gold_(); wrap=mat('w','#7a1f24','#1d0608',rough=.6,scale=12); red=mat('red','#ff1a22','#8a0410',rough=.03,bump=0,ao=False,emit='#ff0a18',estr=.9); p=red.node_tree.nodes.get('Principled BSDF'); p.inputs['Transmission Weight'].default_value=.6; p.inputs['Coat Weight'].default_value=1; 
     n=50; pts=[]; L=lambda z:.17*(1-(z/1.55)**2.2)+.05*math.sin(z*8.5)
@@ -109,7 +109,7 @@ def dagger():
     fuse([tube([(.03,-.04,-.9),(-.03,-.05,-1.2),(.0,-.02,-1.5),(0,0,-1.62)],[.01,.045,.05,.05]),tube([(-.05,-.045,-.65),(.05,-.05,-.95),(.02,-.05,-1.3)],[.008,.03,.035])],red,.012,3)
     lathe([(0,.36),(.03,.27),(.08,.14),(.17,-.02),(.24,-.17),(.255,-.29),(.215,-.41),(.12,-.495),(0,-.52)],red,64,(0,0,-1.9))
     for x,z,s in ((.02,-3.0,.35),(-.25,-2.95,.18),(.3,-3.05,.14)): lathe([(0,.3*s),(.09*s,.1*s),(.17*s,-.1*s),(.12*s,-.26*s),(0,-.3*s)],red,24,(x,0,z))
-    three(('#ffe2c0',1.6),('#58d6e6',2),('#ff3a3a',1),1.1) ; pt((-.6,-1,-1.7),24,'#ffd0c0',.15); lamp((.9,1.4,-2.1),120,'#ff5a50',.5,(0,0,-2.1)); cam0(3.3,at=(0,0,-1.2)); shoot('dagger')
+    three(('#ffe2c0',1.6),('#c4d2d8',2),('#ff3a3a',1),1.1) ; pt((-.6,-1,-1.7),24,'#ffd0c0',.15); lamp((.9,1.4,-2.1),120,'#ff5a50',.5,(0,0,-2.1)); cam0(3.3,at=(0,0,-1.2)); shoot('dagger')
 def mine():
     r=begin(38); ir=attrglow(mat('ir','#6f7672','#33201a',rough=.5,metal=.55,scale=5,bump=.8,wet=.4),'#ff5a20',16,hot='#ffd890'); dk=steel(.8,True); o=ball((0,0,0),.85,seg=64); mod(o,'SUBSURF',levels=2); crust(o,1.55,.09,.1,6,1.6); _add(o,ir)
     for i in range(16):
@@ -118,7 +118,7 @@ def mine():
     barnacles(o,70,barn_(),3,(.03,.07),lambda p,n:p.z<.2)
     for i in range(5): bpy.ops.mesh.primitive_torus_add(major_radius=.1,minor_radius=.035,location=(0,0,-1.2-i*.17),rotation=(1.57,0,.4+(i%2)*1.57)); _add(bpy.context.object,dk)
     for i in range(26): d=V((r.gauss(0,1),r.gauss(0,1),r.gauss(0,1))).normalized(); chunk(d*r.uniform(1.15,1.75),r.uniform(.04,.12),ir,10,i,(1.3,.5,1))
-    three(('#ffe2b8',1.1),('#58d6e6',2),('#ff7a55',1.5)); cam0(3.3,el=6); shoot('mine')
+    three(('#ffe2b8',1.1),('#c4d2d8',2),('#ff7a55',1.5)); cam0(3.3,el=6); shoot('mine')
 def hound_head(m,teeth,gum,eye='#ffd040'):
     """snarling hound facing -X"""
     o=fuse([ball((.25,0,.2),.42,s=(1.05,.8,.92)),tube([(.05,0,.2),(-.4,0,.1),(-.85,0,.06),(-1.02,0,.03)],[.33,.225,.165,.13]),ball((-1.02,0,.1),.105,s=(1,1,.8)),ball((-.02,.2,.34),.13,s=(1.4,.8,.7)),ball((-.02,-.2,.34),.13,s=(1.4,.8,.7)),tube([(.4,0,.1),(.8,0,-.15),(1.4,0,-.7)],[.42,.5,.6]),ball((.2,-.22,-.02),.2),ball((.2,.22,-.02),.2)],None,.022,4,.03,4,3)
@@ -165,7 +165,7 @@ def maelstrom():
     # a wreck going down the throat
     ob=[]; h=grid(lambda u,v:V(((u-.5)*1.5,(v-.5)*2*.27*max(0,1-abs(2*u-1.0)**2.4)**.6,.3*abs(2*v-1)**2.2+.16*abs(2*u-1)**2.5-.16)),50,24,wood); mod(h,'SOLIDIFY',thickness=.03); ob.append(h); ob.append(grid(lambda u,v:V(((u-.5)*1.3,(v-.5)*.44*max(0,1-abs(2*u-1.0)**2.4)**.6,.06)),30,6,wood))
     for x,hh in ((-.25,.85),(.25,.7)): ob.append(tube([(x,0,0),(x+.03,0,hh)],[.03,.018],wood)); ob.append(tube([(x,-.3,hh*.8),(x,.3,hh*.8)],[.015,.015],wood)); ob.append(grid(lambda u,v:V((x-.02-.13*math.sin(v*3),(u-.5)*.56,hh*.8-v*hh*.5+.05*noise.noise(V((u*4,v*4,x)))*3)),14,12,sail))
-    turn(ob,Matrix.Translation((.92,-.28,-.42))@R(18,42,68)@Matrix.Scale(.98,4)); pt((0,0,-.75),120,'#5fffd0',.25); lamp((-3,-2,4),700,'#ffe6c0',1.5); lamp((2.5,4.5,2.5),1500,'#7ff0f0',1.5); cam0(3.7,el=40,at=(.05,0,-.35)); shoot('maelstrom',True)
+    turn(ob,Matrix.Translation((.92,-.28,-.42))@R(18,42,68)@Matrix.Scale(.98,4)); pt((0,0,-.75),120,'#5fffd0',.25); lamp((-3,-2,4),700,'#ffe6c0',1.5); lamp((2.5,4.5,2.5),1500,'#cfe0e2',1.5); cam0(3.7,el=40,at=(.05,0,-.35)); shoot('maelstrom',True)
 def tidewall():
     r=begin(43,('#12444c',.7)); m=water('#25a09a','#053038'); rk=mat('rk','#4f5f5c','#10191b',rough=.6,scale=4,bump=.9,wet=.6); wh=mat('wh','#efe3c8','#8a7a62',rough=.6,scale=6); prof=interp([(0,3.5,-1.2),(0,2.2,-1.05),(0,1.75,-.6),(0,1.72,.15),(0,1.5,.85),(0,1.02,1.32),(0,.42,1.42),(0,.12,1.18),(0,.05,.98)],200)
     def f(u,v):
@@ -173,7 +173,7 @@ def tidewall():
     grid(f,420,300,m,True); grid(lambda u,v:(V(((u-.5)*8,(v-.5)*6-.8,-1.17+.09*noise.fractal(V((u*14,v*20,3)),1,2,5))),min(1,max(0,noise.fractal(V((u*18,v*34,5)),1,2,5)*1.3-.35))),240,240,m,True)
     for i in range(16): a=i*2.4; d=.5*(i/16)**.5; chunk((math.cos(a)*d,-.9+math.sin(a)*d*.7,-1.1+.12*(1-d)),.24,rk,14,i,(1,1,.9))
     M=Matrix.Translation((0,-.95,-.98)); ob=[lathe([(.17,0),(.155,.08),(.12,.65),(.115,.72),(.16,.74),(.16,.78),(.1,.78)],wh,32),lathe([(.13,.98),(.15,1.0),(.08,1.1),(.0,1.2)],mat('roof','#a83a30','#3a1210',rough=.5),32),lathe([(.075,.78),(.085,.88),(.075,.98)],glow('#ffc860',60),24)]; ob+=[tube([(math.cos(a)*.1,math.sin(a)*.1,.78),(math.cos(a)*.1,math.sin(a)*.1,1)],[.012,.012],rk) for a in (0,1.05,2.1,3.14,4.2,5.2)]; ob+=[lathe([(.146,.25),(.15,.3),(.135,.42),(.13,.42)],mat('band','#b8402f','#4a1510',rough=.5),32)]; turn(ob,M)
-    pt((0,-1.2,.0),55,'#ffc060',.1); pt((-.9,1.0,.1),130,'#5fffd0',.4); pt((1.1,1.0,.1),130,'#5fffd0',.4); lamp((-3,-3.5,3.2),420,'#ffe2b8',1.2); lamp((1.5,3.8,3.6),1900,'#7ff5ea',1.2,(0,1,.6)); cam0(2.9,el=3,lens=50,at=(0,0,.12)); shoot('tidewall',True)
+    pt((0,-1.2,.0),55,'#ffc060',.1); pt((-.9,1.0,.1),130,'#5fffd0',.4); pt((1.1,1.0,.1),130,'#5fffd0',.4); lamp((-3,-3.5,3.2),420,'#ffe2b8',1.2); lamp((1.5,3.8,3.6),1900,'#cfe0e2',1.2,(0,1,.6)); cam0(2.9,el=3,lens=50,at=(0,0,.12)); shoot('tidewall',True)
 def helm():
     r=begin(44); ir=attrglow(mat('ir','#6b6662','#1c1515',rough=.42,metal=.8,scale=5,bump=.6,wet=.3),'#ff4a10',12,hot='#ffc060'); g=gold_(); hn=mat('hn','#c9b48a','#2f2018',rough=.4,scale=5,bump=.6,wet=.4)
     o=fuse([ball((0,.05,.3),.6,s=(.88,1.02,1)),tube([(0,.05,.2),(0,-.02,-.5)],[.55,.46]),tube([(0,-.55,.75),(0,-.72,.1),(0,-.62,-.6)],[.05,.1,.12]),tube([(-.4,-.42,.27),(0,-.66,.2),(.4,-.42,.27)],[.07,.09,.07])],None,.022,3); 

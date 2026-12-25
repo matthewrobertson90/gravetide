@@ -111,7 +111,7 @@ def cyclone():
         t=(i/150)**.8; a=i*.61+r.uniform(-.3,.3); z=-1.35+2.75*t; q=.12+1.25*t**1.35+r.uniform(-.1,.12); put(P[r.choice((0,1,1,2,2,3))],(math.cos(a)*q,math.sin(a)*q,z+r.uniform(-.1,.1)),(r.uniform(1.0,2.0),r.uniform(-.5,.5),a),(.42+.55*t)*r.uniform(.8,1.1))
     for (a,t,s) in ((-1.75,.72,.52),(-.9,.47,.4),(-2.5,.42,.36),(-.55,.9,.5),(-2.75,.95,.46),(-1.5,.2,.27)): q=.2+1.25*t**1.35; put(sk,(math.cos(a)*q,math.sin(a)*q,-1.35+2.75*t),(r.uniform(-.3,.3),r.uniform(-.5,.5),a+math.pi/2+.3),s)
     for o in P+[sk]: bpy.data.objects.remove(o)
-    three(('#ffe6c0',1.5),('#58d6e6',1.3),('#ff7a55',.25)); cam0(3.5,el=9,at=(0,0,.03)); shoot('cyclone')
+    three(('#ffe6c0',1.5),('#c4d2d8',1.3),('#ff7a55',.25)); cam0(3.5,el=9,at=(0,0,.03)); shoot('cyclone')
 def arrows():
     r=begin(20); st=mat('st','#dfe6e2','#7d8a8c',rough=.42,metal=.55,scale=4,bump=.08,wet=.4,ao=False); wood=mat('wood','#8a6a44','#2e2015',rough=.5,scale=8); fe=mat('fe','#e9dcc0','#6a4a3a',rough=.8,scale=8); fr=mat('fr','#c2473a','#4a1412',rough=.8,scale=8); si=mat('si','#cdbb95','#5b4a33',rough=.8,scale=20); hot=glow('#ffd9a0',3)
     for i,(y,z,d) in enumerate(((-.0,.85,.0),(-.55,.28,.0),(-.75,-.3,.0),(-.2,-.88,.0))):
@@ -120,7 +120,7 @@ def arrows():
         ob+=[lathe([(.036,-.06),(.055,0),(.036,.06)],si,20,(-.1,0,0),(1,0,0)),lathe([(.036,-.12),(.046,0),(.036,.12)],si,20,(-.32,0,0),(1,0,0))]
         for k in range(3): a=k*2.094+.4; dd=V((0,math.cos(a),math.sin(a))); ob.append(grid(lambda u,v,dd=dd:V((-3.1+u*.8-v*.12,0,0))+dd*(.03+v*.2*math.sin(min(1,u*1.05)*math.pi)**.5),20,5,fr if k==0 else fe))
         src=V((-4.6,2.6,-.05)); tip=V((.45-abs(z)*.35,y,z)); q=(tip-src).normalized().to_track_quat('X','Z').to_matrix().to_4x4(); turn(ob,Matrix.Translation(tip)@q@R((-14,8,-6,16)[i],0,0))
-    three(('#ffe6c0',1.3),('#58d6e6',2),('#ff7a55',1.3)); cam0(2.7,lens=42,at=(-.15,0,0)); shoot('arrows')
+    three(('#ffe6c0',1.3),('#c4d2d8',2),('#ff7a55',1.3)); cam0(2.7,lens=42,at=(-.15,0,0)); shoot('arrows')
 def bonehand():
     r=begin(21); bn=mat('bn','#efe0bd','#6e5a3c',rough=.42,scale=5,bump=.4,wet=.4,sss=.1); soil=mat('soil','#5b4a3a','#15120f',rough=.7,scale=5,bump=1,wet=.35); st=mat('st','#8c9a93','#2c3a3a',rough=.8,scale=4,bump=.8); kelp=mat('kelp','#4f7a4a','#142a1e',rough=.4,scale=6,wet=.7)
     F=fingers(1.35,(.25,.55,.5),.34,.3,5,1.15); rr=(.062,.054,.047)

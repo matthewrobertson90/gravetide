@@ -48,7 +48,7 @@ def M(name,col,col2=None,metal=0,rough=.5,edge=None,eamt=1,cav='#0a1a1c',camt=.8
     g=N.new('ShaderNodeNewGeometry'); dt=N.new('ShaderNodeVectorMath'); dt.operation='DOT_PRODUCT'; L.new(bv.outputs[0],dt.inputs[0]); L.new(g.outputs['Normal'],dt.inputs[1])
     ao=N.new('ShaderNodeAmbientOcclusion'); ao.samples=6; ao.inputs['Distance'].default_value=aod
     cavm=ramp(ao.outputs['AO'],.75,.25)
-    ed=ma('MULTIPLY',ramp(ma('SUBTRACT',1,dt.outputs['Value']),.015,.09),ma('SUBTRACT',1,cavm)); ed=ma('MULTIPLY',ed,ramp(fine,.3,.55)); ed=ma('MULTIPLY',ed,eamt,cl=True)
+    ed=ma('MULTIPLY',ramp(ma('SUBTRACT',1,dt.outputs['Value']),.015,.09),ma('SUBTRACT',1,cavm)); ed=ma('MULTIPLY',ed,ramp(fine,.3,.55)); ed=ma('MULTIPLY',ed,eamt*.7,cl=True)
     ro=ma('ADD',rough,ma('MULTIPLY',ma('SUBTRACT',fine,.5),.35)); me=metal
     if grime:
         gm=ma('MULTIPLY',ma('ADD',ramp(big,.52,.40),ma('MULTIPLY',cavm,.9),cl=True),gamt); gm=ma('MULTIPLY',gm,ramp(fine,.35,.5)); c=mix(gm,c,grime); me=ma('MULTIPLY',metal,ma('SUBTRACT',1,gm)); ro=mixf=ma('ADD',ro,ma('MULTIPLY',gm,.3),cl=True)

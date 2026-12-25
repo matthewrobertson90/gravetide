@@ -69,12 +69,13 @@ def lantern(p,s,metal,col='#ffae4a',e=8):
 lantern(LP,1.55,brass); chain([LP+V((0,0,.02)),LP+V((0,0,1.6))],.07,iron); LC=LP+V((0,0,-.65)); pt(LC+V((0,-.42,0)),60,'#ffb052',.12)
 BG=[o for o in bpy.data.objects if o not in BG0 and o.type!='LIGHT']
 # ---- light: the lantern does the work, cold dawn from behind right
-lamp((-3.1,-2.7,1.0),250,'#ffc682',1.3,(0,-.2,-.4)); lamp((2.7,1.9,1.9),1500,'#9fd8e6',.8,(0,0,-.3)); lamp((3.1,-.55,.2),210,'#9fd8e6',.6,(0,0,-.5)); lamp((1.8,-4,.4),26,'#7fa9bd',3,(0,0,-.6))
+lamp((-3.1,-2.7,1.0),250,'#ffc682',1.3,(0,-.2,-.4)); lamp((2.7,1.9,1.9),1100,'#c4dce4',.8,(0,0,-.3)); lamp((3.1,-.55,.2),170,'#c4dce4',.6,(0,0,-.5)); lamp((1.8,-4,.4),26,'#7fa9bd',3,(0,0,-.6))
 c=cam(4.3,el=3,cx=-.02,cz=-.62,lens=85); c.data.sensor_fit='VERTICAL'; c.data.angle_y; H=4.35; d=H/(2*math.tan(c.data.angle_y/2)); a=math.radians(3); t=V((-.02,0,-.55)); c.location=t+V((0,-math.cos(a)*d,math.sin(a)*d)); c.rotation_euler=(t-c.location).to_track_quat('-Z','Y').to_euler()
 bpy.context.view_layer.update(); q=w2c(bpy.context.scene,c,LC); print('lantern',q.x,1-q.y)
 bpy.context.scene.cycles.max_bounces=6
 if 'zoom' in sys.argv: r=bpy.context.scene.render; r.use_border=r.use_crop_to_border=True; r.border_min_x,r.border_max_x,r.border_min_y,r.border_max_y=.20,.76,.42,.78
 Z=1.8 if 'zoom' in sys.argv else 1
+import aaa; aaa._mats(3.); bpy.context.scene['aaa']=1; bpy.context.scene.view_settings.look='AgX - High Contrast'
 render('dot/final' if FIN else 'dot/prev',720 if FIN else int(320*Z),810 if FIN else int(360*Z),36 if FIN else 14,False)
 if 'zoom' not in sys.argv:                                                                            # the small one: only her, tight, on plain dark
     for o in BG: o.hide_render=True

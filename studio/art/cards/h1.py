@@ -52,7 +52,7 @@ def scythe():
     for z in (.62,.7,.78,.9,.98,1.06): lathe([(.07,-.035),(.095,0),(.07,.035)],rope if z<.85 else gold,24,(.17,0,z),(.1,0,1))
     skull(bn,at=(0,0,0),M=Matrix.Translation((.2,-.14,.86))@R(0,-8,-14)@Matrix.Scale(.34,4),voxel=.02)
     for i in range(0): tube([(.12,.0,-.1-i*.02),(.3+.1*i,-.05,-.35-.1*i),(.24+.16*i,.02,-.8-.12*i)],[.012,.03,.005],mat('cl','#7a2f3a','#1c0c14',rough=.9,scale=8))
-    lamp((-2.6,-2.2,-.6),160,'#ffe0b0',1.2,(-.7,0,.5)); three(('#ffe6c0',1.3),('#58d6e6',2),('#ff7a55',.4)); cam0(2.75,el=4,at=(-.42,0,.28)); shoot('scythe')
+    lamp((-2.6,-2.2,-.6),160,'#ffe0b0',1.2,(-.7,0,.5)); three(('#ffe6c0',1.3),('#c4d2d8',2),('#ff7a55',.4)); cam0(2.75,el=4,at=(-.42,0,.28)); shoot('scythe')
 def hammer():
     r=begin(8); st=steel(.7,True); wood=mat('wood','#6b4a30','#20140d',rough=.6,scale=6,bump=.7); rock=mat('rock','#5f5a4e','#161b1c',rough=.85,scale=4,bump=.9); barn=mat('barn','#d8d5bd','#48605a',rough=.8,scale=14); gold=mat('gold','#c7a15a','#40503e',rough=.4,metal=.9,scale=7)
     st=mat('hs','#8f9a9a','#3a3f3f',rough=.42,metal=.75,scale=4,bump=.3,wet=.4); B=lambda x0,x1,h,m,bv: (lambda b:(mod(b,'BEVEL',width=bv,segments=3),_add(b,m,False),b)[-1])(mesh([(x,y*h,.42+z*h) for x in (x0,x1) for y,z in ((-1,-1),(1,-1),(1,1),(-1,1))],[(0,1,2,3),(4,7,6,5),(0,4,5,1),(1,5,6,2),(2,6,7,3),(3,7,4,0)],m,False))
@@ -67,7 +67,7 @@ def hammer():
             x=(i/(n-1)-.5)*7; y=(j/(n-1)-.5)*7; d=math.hypot(x,y); a=math.atan2(y,x); q=V((a*1.5+math.cos(a)*1.2,d*.75,math.sin(a)*1.5)); w=V((x,y,0))*1.15; w+=V((noise.noise(w*1.7),noise.noise(w*1.7+V((7,0,0))),0))*.35; f,_=noise.voronoi(w); e=f[1]-f[0]; k=max(0,1-e/.085)*max(0,1-d/2.9); h=noise.cell(w)*.0; vs.append((x,y,(noise.fractal(V((x,y,0))*2.5,1,2,5)*.05+min(e/.13,1)*.1+math.sin(f[0]*3)*.05-.1+max(0,.32*math.exp(-(d-1.05)**2/.12)*(1+noise.noise(w*3)))-.35*math.exp(-d*d/.4)))); gl.append(k**1.4)
     G=mesh(vs,[(j*n+i,j*n+i+1,(j+1)*n+i+1,(j+1)*n+i) for j in range(n-1) for i in range(n-1)],attrglow(rock,'#ff7a2a',4.5,hot='#ffb050')); a=G.data.attributes.new('glow','FLOAT','POINT'); a.data.foreach_set('value',gl); _add(G,rock)
     for i in range(34): a=r.random()*6.28; d=r.uniform(.75,1.7); k=r.uniform(.04,.2); c=chunk((math.cos(a)*d,math.sin(a)*d*.8,r.uniform(.05,1.0)*(.4+k*3)),k,None,13,i,bev=.08); mod(c,'SUBSURF',levels=2,subdivision_type='SIMPLE'); rough(c,.02,8,i); _add(c,rock,False)
-    pt((-.1,-1.1,.3),34,'#ffb060',.2); three(('#ffe2b8',1.5),('#58d6e6',.75),None,1.2); cam0(3.5,el=13,at=(.12,0,.85)); shoot('hammer')
+    pt((-.1,-1.1,.3),34,'#ffb060',.2); three(('#ffe2b8',1.5),('#c4d2d8',.75),None,1.2); cam0(3.5,el=13,at=(.12,0,.85)); shoot('hammer')
 if __name__=='__main__':
     import time; a=sys.argv[1:]
     if '-q' in a: a.remove('-q'); Q.update(px=300,s=12)

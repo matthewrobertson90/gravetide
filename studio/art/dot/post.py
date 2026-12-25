@@ -8,7 +8,7 @@ def blob(w,h,cx,cy,r,sq=1): Y,X=np.mgrid[0:h,0:w].astype(np.float32); return np.
 def grade(im,small=False):
     a=np.asarray(im.convert('RGB')).astype(np.float32)/255; h,w=a.shape[:2]
     k=np.clip((a[...,0]-.7)/.25,0,1)*blob(w,h,.095,.285,.085)[...,0]; a[...,2]*=1-k*.55; a[...,1]*=1-k*.12           # flame back to amber
-    a=a*.94; a=a+(a*a*(3-2*a)-a)*.55; l=a.mean(-1,keepdims=True); a=a+(1-ss(0,.35,l))*l*np.array([-.22,.02,.16])               # shade goes to ink blue
+    a=a*.94; a=a+(a*a*(3-2*a)-a)*.3; l=a.mean(-1,keepdims=True); a=a+(1-ss(0,.35,l))*l*np.array([-.22,.02,.16])               # shade goes to ink blue
     a=scr(a,blob(w,h,.095,.285,.10)*np.array([.75,.42,.14])*(0 if small else .55)); a=scr(a,blob(w,h,.095,.30,.34)*np.array([.50,.27,.11])*(0 if small else .20))  # lantern bloom
     a=a*(1+.75*blob(w,h,.425,.365,.085)+.12*blob(w,h,.42,.44,.2))*(1-.30*ss(.66,.95,np.mgrid[0:h,0:w][1]/w)[...,None]*(1-ss(.60,.75,np.mgrid[0:h,0:w][0]/h))[...,None])                                                                                     # the eye goes to her face
     g=a.mean(-1,keepdims=True); a=g+(a-g)*.92

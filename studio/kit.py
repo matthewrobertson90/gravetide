@@ -76,7 +76,7 @@ def cloth(profile,m=None,folds=11,depth=.08,tatter=.25,seed=1,seg=160,sx=1,sy=.8
     me=bpy.data.meshes.new('cloth'); bm.to_mesh(me); o=bpy.data.objects.new('cloth',me); bpy.context.collection.objects.link(o); s=o.modifiers.new('s','SOLIDIFY'); s.thickness=.02; return _add(o,m)
 def lamp(p,e,col,size=1.5,at=(0,0,1)): l=bpy.data.lights.new('l','AREA'); l.energy=e; l.color=rgb(col)[:3]; l.size=size; o=bpy.data.objects.new('l',l); bpy.context.collection.objects.link(o); o.location=p; o.rotation_euler=(Vector(at)-Vector(p)).to_track_quat('-Z','Y').to_euler(); return o
 def pt(p,e,col,r=.05): l=bpy.data.lights.new('p','POINT'); l.energy=e; l.color=rgb(col)[:3]; l.shadow_soft_size=r; o=bpy.data.objects.new('p',l); o.location=p; bpy.context.collection.objects.link(o); return o
-def rig(h=2.2,key='#ffe2b8',rim='#58d6e6',kick='#ff7a55',k=1):
+def rig(h=2.2,key='#ffe2b8',rim='#a9cfdc',kick='#e0906a',k=1):
     """house lighting: warm key from upper left, hard cold rim from behind right, low coral kick. Keep it for every creature and item"""
     s=h/2.2; q=s*s*k; lamp((-2.6*s,-3*s,3.6*s),300*q,key,1.4*s,(0,0,h*.55)); lamp((2.4*s,2.6*s,3*s),900*q,rim,.9*s,(0,0,h*.6)); lamp((-2.6*s,2.2*s,1.6*s),380*q,rim,.8*s,(0,0,h*.5)); lamp((1.8*s,-2.2*s,.3*s),45*q,kick,1*s,(0,0,h*.4))
 def cam(h=2.4,w=None,el=16,lens=70,cx=0,cz=None):
@@ -85,6 +85,6 @@ def cam(h=2.4,w=None,el=16,lens=70,cx=0,cz=None):
 def render(name,px=512,py=None,samples=48,transparent=True,ext='PNG'):
     """serialised through a lock because the machine has two cores; wait your turn, never bypass it"""
     sc=bpy.context.scene; q=min(1,int(os.environ.get('AAA_PX',9999))/px); px,py=round(px*q),round((py or px)*q); sc.cycles.samples=min(samples,int(os.environ.get('AAA_SMP',9999))); sc.render.resolution_x=px; sc.render.resolution_y=py; sc.render.resolution_percentage=100; sc.render.film_transparent=transparent; sc.render.image_settings.file_format=ext; sc.render.image_settings.color_mode='RGBA' if transparent else 'RGB'; f=f'{OUT}/{name}.png'; sc.render.filepath=f; os.makedirs(os.path.dirname(f),exist_ok=True)
-    if os.environ.get('AAA','1')=='1' and transparent: import aaa; aaa.go(**aaa.CREA)
+    if os.environ.get('AAA','1')=='1' and transparent: import aaa; aaa.go(**getattr(aaa,os.environ.get('AAA_SET','CREA')))
     with open('/tmp/render.lock','w') as l: fcntl.flock(l,fcntl.LOCK_EX); bpy.ops.render.render(write_still=True)
     return f
