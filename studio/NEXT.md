@@ -1,6 +1,15 @@
-# START HERE: 7.0 is built, committed on `next`, NOT yet live (25 Dec 2026, 23:45)
-1. **Finish 7.0.** The owner has said yes to releasing it. The release run was stopped half way so that this session could end. Passed: build, all node rule tests to `fuzz`, `tests/clear_ui.py` (165 checks, before the last small edits to clear.js), first session for four classes or more (errors 0, dead rings 0). Still to run: `python3 studio/release.py` from the start (it now takes about 25 minutes: run it in the background with its output in a file), the first session for the Wakekeeper if no RESULT is noted, a look at every screen at 690x735 and 390x844. Then push to `main` and `gh-pages`.
-2. **Then the next piece of work: `studio/open/BRIEF.md`** (open waters and variety in maps). Same evening, his own idea.
+# START HERE: after 8.0 (26 Dec 2026)
+**8.0 is live if `main` and `gh-pages` say so; 7.0 is the branch `release-7.0`.** Read its entry in `CHANGELOG.md` and `studio/open/DESIGN.md`.
+**Ask the owner first:** does the open shore feel like a place he wants to go back to, and do the three new chart kinds break up "kill, forward, boss"? Which of the two shores does he like more, and why? Grow the one he names.
+Known and open from 8.0:
+- Everything about it was judged by bots, one expert through the text lab (all five classes) and two cold players in a browser (Wrecklight, Tallyman, a little Smuggler). Nobody has felt it on a real Fold, by thumb, or listened to it.
+- No person has beaten Coll Braddock or Silas Oake in the browser, or played The runner to its end there. The bots beat both corners with every class in most tries at tier 10; at tier 5 a Wakekeeper bot never beat Braddock, and Wrecklight and Steeplejack bots take 30 to 45 turns (`brave` bots step off his pier and he mends).
+- The Marsh is the less varied of the two: away from the burial party and the Ferry it is "walk, wake, burn". Give its places different jobs next, rather than adding a third shore.
+- Hold the winch is the easiest of the three aims. The runner and the winch take half the turns of a boss map for the same pay.
+- Closing the page in the middle of a fight on the shore puts you back at the square where you last stood quietly, for nothing.
+- With a full company, the Wakekeeper's walk to a far place wakes a pack about twice in a thousand.
+- Notes at the top left can still cover a threat sign at the edge.
+Next jobs, in order: 1. what he says after playing. 2. Jobs for the Marsh's places. 3. The honest damage figure and the classes closer (below, still not done). 4. Controller support for the ROG Ally X.
 
 # After 7.0: handover (25 Dec 2026)
 **7.0 is about being clear: `studio/feel/CLEAR.md`.** The question from 6.0 still stands (are the fights fun now?), and there is a new one: on his Fold, does he always know who threatens him and what he can do? Ask which sign or button he ignores, and cut it.
