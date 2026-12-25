@@ -14,7 +14,7 @@ Why: the owner: maps feel like "kill, forward, kill, forward, boss". He wanted m
 - **Three things a chart can ask for instead of a boss** (about one in three, from 7 won maps): **Strip the wreck** (crates that pay more and bring the water up; get to the jetty), **The runner** (a rival with three pieces of gear who makes for the far end twice), **Hold the winch** (one place, wind it 13 times while they come).
 A later session must know: `open.js` holds the shores (numbers in `K`, places in `PLACES`), `aims.js` the three aims, `studio/ui/work/wide.js` and `open.css` the screens. `C.W.fmt === 'open'` is an open shore, and the window slides sideways too (`W.ox`). What a character has done there is `h.open`, mended in `OPEN.mend`; a chart may carry `aim`, `who`, `ms`. Old saves need nothing. Tests: `tests/open.js`, `tests/aims.js`. Tools: `studio/open/compare.js` (shore against maps), `studio/open/shot.py`.
 Measured with the careful bot, all classes, tiers 5 and 10: kills a turn 2.0 to 2.8 times a plain map, three or more at once 4 to 6 times as often, experience about the same, pay about the same as a plain chart. A rolled chart pays more.
-The live version before it is kept as the branch `release-7.0`.
+Released 26 Dec 2026 after the full checks. The live version before it is kept as the branch `release-7.0`.
 Open: see `studio/NEXT.md`.
 
 ## 7.0 (25 Dec 2026): clear at a glance
