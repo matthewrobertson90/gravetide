@@ -7,10 +7,10 @@ if (typeof module !== 'undefined') Object.assign(globalThis, require('./endgame.
 const OPEN = (() => {
   const endMap = typeof module !== 'undefined' ? require('./engine.js').settle : settle; // in node endgame.js puts its own settle() in the global place
   const X = {}, K = X.K = { back: 5, far: 8, call: 14, most: 14, more: 1.25, crowd: 4, body: .34, blow: 1, lamp: 5, wash: 3, start: 1, party: 2, rings: 3 };
-  // from (on a place): maps won before it opens. back: fights until a place fills up again, far: never nearer to you than this. call: how far a pack hears you, in steps. most: bodies on the ground when you call. more: what a called pack is worth, crowd: if so many were still standing when you called. body, blow: life and blow of one of a crowd. lamp: fights until a landing's lantern is lit again. wash: how much can wait to be washed up
+  // from (on a place): maps won before it opens, sea: the best tier won that opens it. base: places up to this strength are always dry there. stair: where the way down stands (row, first column, tier that opens it), ring: the bell's name, kind and strength. back: fights until a place fills up again, far: never nearer to you than this. call: how far a pack hears you, in steps. most: bodies on the ground when you call. more: what a called pack is worth, crowd: if so many were still standing when you called. body, blow: life and blow of one of a crowd. lamp: fights until a landing's lantern is lit again. wash: how much can wait to be washed up
   const P0 = {
     marsh: {
-      id: 'marsh', n: 'The Long Marsh', bio: 0, say: 'The tide has not been in here for eleven years. Nobody has told the marsh.',
+      id: 'marsh', n: 'The Long Marsh', bio: 0, say: 'This was the low end of town. It sank when the sea came back, and reeds grew over the roofs.',
       d: 'Three loops of causeway through the reed beds. Crowds sleep on the long banks, guards hold the crossings.',
       rows: `
 ~~~~~~~#######~~~~~~~
@@ -51,14 +51,14 @@ const OPEN = (() => {
 ~~~~.....g......~~~~~
 ~~~~~~#...1...#~~~~~~
 ~~~~~~~#.....#~~~~~~~`.trim().split('\n'),
-      spots: { A: ['Cockle Bank', 1], B: ['Eel Beds', 1], C: ['The Sluice', 2], D: ['Tern Hide', 1], E: ['Withy Cut', 1], F: ['The Wreck', 2], G: ['Long Hide', 1], H: ['Tar House', 2], I: ['Reed Gate', 1], J: ['Sheep Wash', 1], K: ['Black Pool', 1], Z: ['The Ferry', 3] }, // 1 a crowd, 2 guards, 3 the hard corner
+      spots: { A: ['Cockle Bank', 1, 2], B: ['Eel Beds', 1, 3], C: ['The Sluice', 2, 4], D: ['Tern Hide', 1, 4], E: ['Withy Cut', 1, 5], F: ['The Wreck', 2, 6], G: ['Long Hide', 1, 7], H: ['Tar House', 2, 9], I: ['Reed Gate', 1, 8], J: ['Sheep Wash', 1, 8], K: ['Black Pool', 1, 10], Z: ['The Ferry', 3, 12] }, // name, kind (1 a crowd, 2 guards, 3 the hard corner), strength on the scale of the chart tiers. It never changes
       land: { 1: ['The Landing', 'gear'], 2: ['The Old Weir', 'skills'], 3: ['The North Stair', 'tree'] }, party: [['A', 'D', 'G', 'F'], ['B', 'E', 'J', 'K'], ['D', 'H', 'I', 'F']],
       boss: { id: 'r_ferryman', guard: ['crab', 'crab', 'crab', 'crab'], up: 4, wake: 3, keep: c => c >= 14, line: 'keeps the Ferry' },
       scene: [[18, 14, 'wreck'], [3, 13, 'ferry']],
-      gate: { x: 'the lower causeway', y: 'the ferry steps' }, chest: 'the Wreck', wet: .6, from: 7,
+      gate: { x: 'the lower causeway', y: 'the ferry steps' }, chest: 'the Wreck', wet: .6, from: 7, base: 5, stair: [31, 7, 4],
     },
     ribs: {
-      id: 'ribs', n: 'The Ribs', bio: 4, say: 'Forty whales came ashore in one night. The whalers hung a bell in the biggest, and never said why.',
+      id: 'ribs', n: 'The Ribs', bio: 4, say: 'Forty whales came ashore the night before the flood. The whalers hung a bell in the biggest.',
       d: 'Wide flats between the bones, and few places to hide. In the middle hangs a bell that brings everybody.',
       rows: `
 ~~~~~~~~~~~~~~~~~~~~~~~
@@ -98,18 +98,72 @@ const OPEN = (() => {
 ~~~~.............1.~~~~
 ~~~~~~~~......~~~~~~~~~
 ~~~~~~~~~~~~~~~~~~~~~~~`.trim().split('\n'),
-      spots: { A: ['Gull Flat', 1], B: ['The Salt Pans', 1], C: ['Flensing Yard', 2], D: ['The Knuckles', 1], E: ['Kelp Racks', 1], F: ['Tail Bank', 1], G: ['The Try Pots', 1], H: ['Harpoon Row', 2], I: ['The Slipway', 2], J: ['Cooper\u2019s Hut', 1], Z: ['The Skull', 3] },
+      spots: { A: ['Gull Flat', 1, 16], B: ['The Salt Pans', 1, 15], C: ['Flensing Yard', 2, 14], D: ['The Knuckles', 1, 12], E: ['Kelp Racks', 1, 13], F: ['Tail Bank', 1, 9], G: ['The Try Pots', 1, 11], H: ['Harpoon Row', 2, 10], I: ['The Slipway', 2, 8], J: ['Cooper\u2019s Hut', 1, 7], Z: ['The Skull', 3, 17] },
       land: { 1: ['The Jawbone', 'gear'], 2: ['The Oil Store', 'skills'], 3: ['The Spine', 'tree'] }, party: null, bell: 'N',
       boss: { id: 'r_diver', guard: ['brute', 'crab', 'crab', 'hound'], up: 4, wake: 3, keep: (c, y) => c >= 14 && y <= 8, line: 'keeps the Skull' },
       scene: [[18, 9, 'ribbell'], [3, 15, 'skull'], [16, 4, 'ribs'], [18, 14, 'ribs'], [15, 14, 'ribs'], [9, 6, 'ribs'], [25, 12, 'ribs']],
-      gate: { x: 'the way through the ribs', y: 'the back of the Skull' }, chest: 'Harpoon Row', wet: .15, from: 18,
+      gate: { x: 'the way through the ribs', y: 'the back of the Skull' }, chest: 'Harpoon Row', wet: .15, from: 7, sea: 6, base: 8, ring: ['The Bell', 5, 13],
     },
   };
   X.PLACES = P0; const TABN = X.TABN = { gear: 'Gear', skills: 'Skills', tree: 'Tree' };
   const key = (W, y, c) => y * W.w + c, solid = g => g === ROCK || g === DEEP, cheb = (a, b, c, d) => Math.max(Math.abs(a - c), Math.abs(b - d)), D8 = BOARD.DIR;
   for (const k in P0) { const P = P0[k]; P.rows = P.rows.map((r, y) => [...r].map((ch, c) => ch === '#' && (y * 7 + c * 13) % 20 < P.wet * 20 && !(P.scene || []).some(q => q[0] === y && q[1] === c) ? '~' : ch).join('')); /* a marsh: most of what is in the way is water, and a wreck stands here and there */ P.at = {}; P.h = P.rows.length; P.w = P.rows[0].length; P.rows.forEach((r, y) => [...r].forEach((ch, c) => { if (/[A-Z1-9xy$*]/.test(ch)) P.at[ch] = [y, c]; })); const N = P.at[P.bell]; if (N) P.rows[N[0]] = P.rows[N[0]].slice(0, N[1]) + '#' + P.rows[N[0]].slice(N[1] + 1); }
+  for (const k in P0) { const P = P0[k]; if (P.stair) for (let i = 0; i < 6; i++) { const y = P.stair[0] + (i / 3 | 0), c = P.stair[1] + i % 3; P.rows[y] = P.rows[y].slice(0, c) + '#' + P.rows[y].slice(c + 1); } }
+
+  // ================= the sea, and what a place is worth (9.0) =================
+  // For the screens. p: 'marsh' or 'ribs'. k: a place's letter (Z the corner, N the bell in the Ribs), a landing's number, '$' the chest, '*' the shrine, or 'stair' the way down
+  //   OPEN.S(p, k) its strength.  OPEN.need(p, k) the tier to win before it is dry, 0 if it always is.  OPEN.dry(h, p, k).  OPEN.sea(h) the best tier really won
+  //   OPEN.rise(h, was) what rose when the sea fell from was to now: [{ p, k, n, S }], weakest first; settle() gives the same as res.rise
+  //   OPEN.prize(p, k, h) { k, n } what the first win there gives.  OPEN.met(h, p, k) true once that is done.  OPEN.line(p, k) its line of the story, OPEN.LINES.first the one said the very first time
+  //   OPEN.pay(h, S) 1, 1/3 or 0: what is still paid at strength S.  OPEN.rungs(h) the ladder.  OPEN.stair(C) { y, c, near, open, at }: y, c the square you go in from, at: top left of the 3 by 2 it stands on. y, c are squares of the place
+  // the best tier of a chart really won. Before 9.0 nobody wrote it down: then it is what he has won since the beginning, 16 at most
+  const seaOf = h => Math.min(16, Math.max(0, ...Object.entries(h?.done || {}).filter(([k, v]) => v && ATL[k]).map(([k, v]) => Math.max(ATL[k].tier, +v || 0)), (h?.maxTier || 1) > 1 ? h.maxTier : 0));
+  X.sea = h => Number.isFinite(h?.sea) ? h.sea : seaOf(h);
+  const ribs0 = h => h?.ribs ? 1 : h && !Number.isFinite(h.sea) && (h.st?.maps || 0) >= 18 ? 1 : 0; // he had the Ribs open before the sea came into it
+  X.all = p => ({ ...P0[p].spots, ...(P0[p].ring ? { N: P0[p].ring } : {}) }); X.S = (p, k) => X.all(p)[k]?.[2] ?? (k === 'stair' ? 1 : P0[p].zone[P0[p].at[k][0]][P0[p].at[k][1]]);
+  // places of strength S rise with tier S - 2. The first ones of a shore are dry as soon as the shore is open
+  const needS = (P, S) => S <= P.base ? P.sea || 0 : S - 2, level = (h, p) => Math.max(X.sea(h), P0[p].sea && X.opens(h, p) ? P0[p].sea : 0);
+  X.need = (p, k) => k === 'stair' ? P0[p].stair[2] : X.all(p)[k] ? needS(P0[p], X.all(p)[k][2]) : P0[p].deep[P0[p].at[k][0]][P0[p].at[k][1]];
+  X.dry = (h, p, k) => level(h, p) >= X.need(p, k);
+  // every square belongs to the place it is nearest to by walking and lies as deep as that place does; the first landing never drowns. Then the shortest way to each place is lifted out of the water with it, so that whatever is dry can always be reached from the first landing
+  for (const id in P0) {
+    const P = P0[id], open = (y, c) => y >= 0 && c >= 0 && y < P.h && c < P.w && !/[~#xy]/.test(P.rows[y][c]), four = (y, c) => [0, 2, 4, 6].map(d => [y + BOARD.DIR[d][0], c + BOARD.DIR[d][1]]).filter(q => open(...q)), nil = () => Array.from({ length: P.h }, () => Array(P.w).fill(null)), zone = P.zone = nil(), deep = P.deep = nil(); let q = []; const src = (y, c, S, n) => { if (open(y, c) && zone[y][c] == null) { zone[y][c] = S; deep[y][c] = n; q.push([y, c]); } };
+    src(...P.at[1], Math.min(...Object.values(P.spots).map(s => s[2])), P.sea || 0); for (const k in P.spots) src(...P.at[k], P.spots[k][2], needS(P, P.spots[k][2])); if (P.ring) for (const [y, c] of four(...P.at.N)) src(y, c, P.ring[2], needS(P, P.ring[2]));
+    while (q.length) { const n = []; for (const [y, c] of q) for (const [a, b] of four(y, c)) if (zone[a][b] == null) { zone[a][b] = zone[y][c]; deep[a][b] = deep[y][c]; n.push([a, b]); } q = n; }
+    for (const [k, need] of [...Object.keys(P.spots), ...Object.keys(P.land), ...(P.ring ? ['N'] : [])].map(k => k === 'N' ? [four(...P.at.N)[0], needS(P, P.ring[2])] : [P.at[k], deep[P.at[k][0]][P.at[k][1]]]).sort((a, b) => a[1] - b[1])) { // as few drowned squares as can be, then as short as can be
+      const D = new Map([[P.at[1] + '', 0]]), F = new Map(), L = [P.at[1]]; while (L.length) { L.sort((a, b) => D.get(b + '') - D.get(a + '')); const s = L.pop(); if (s + '' === k + '') break; for (const t of four(...s)) { const v = D.get(s + '') + (deep[t[0]][t[1]] > need ? 100 : 1); if (v < (D.get(t + '') ?? 1e9)) { D.set(t + '', v); F.set(t + '', s); L.push(t); } } } for (let s = k; s; s = F.get(s + '')) deep[s[0]][s[1]] = Math.min(deep[s[0]][s[1]], need); }
+    { const W = new Map([[P.at[1] + '', deep[P.at[1][0]][P.at[1][1]]]]); let L = [P.at[1]]; while (L.length) { const n = []; for (const s of L) for (const t of four(...s)) { const v = Math.max(W.get(s + ''), deep[t[0]][t[1]]); if (v < (W.get(t + '') ?? 1e9)) { W.set(t + '', v); n.push(t); } } L = n; } for (let y = 0; y < P.h; y++) for (let c = 0; c < P.w; c++) if (deep[y][c] != null) deep[y][c] = W.get([y, c] + '') ?? 99; }
+    for (const g of 'xy') if (P.at[g]) { const [y, c] = P.at[g], L = four(y, c); deep[y][c] = Math.max(...L.map(t => deep[t[0]][t[1]])); zone[y][c] = Math.max(...L.map(t => zone[t[0]][t[1]])); }
+  }
+  X.rise = (h, was) => { const o = []; for (const p of X.list(h)) { const P = P0[p], a = P.sea && ribs0(h) ? Math.max(was, P.sea) : was, b = level(h, p), all = X.all(p); for (const k in all) { const n = X.need(p, k); if (n > a && n <= b) o.push({ p, k, n: all[k][0], S: all[k][2] }); } if (P.stair && P.stair[2] > a && P.stair[2] <= b) o.push({ p, k: 'stair', n: 'The way down', S: 1 }); } return o.sort((a, b) => a.S - b.S); };
+  // what is still paid at strength S: all of it within two of your best tier, a third within four, nothing further down. Never by what you wear
+  X.pay = (h, S) => { const d = X.sea(h) - S; return d <= 2 ? 1 : d <= 4 ? 1 / 3 : 0; };
+  // the first win at a place: one prize each, the same for everybody and named beforehand. chart and found take the strength of the place; own: by class, from his own shelf
+  const PRIZE = X.PRIZE = {
+    marsh: { A: ['cur', 'flux'], B: ['found', 'boots'], C: ['chart'], D: ['lure', 'rip1'], E: ['letter', 'l8'], F: ['found', 'ring'], G: ['cur', 'zenith'], J: ['lure', 'hold2'], I: ['chart'], H: ['found', 'chest'], K: ['letter', 'l17'], Z: ['named', { pyre: 44, storm: 37, reaver: 7, stalker: 23, binder: 33 }] },
+    ribs: { J: ['cur', 'graft'], I: ['found', 'weapon'], F: ['lure', 'chart2'], H: ['chart'], G: ['cur', 'hollow'], D: ['found', 'helm'], N: ['letter', 'l25'], E: ['found', 'amulet'], C: ['cur', 'zenith'], B: ['lure', 'rip3'], A: ['chart'], Z: ['named', 34] },
+  };
+  const named = (x, h) => typeof x === 'number' ? x : x[h?.cls];
+  X.prize = (p, k, h) => { const q = PRIZE[p]?.[k]; if (!q) return null; const [t, x] = q, S = X.S(p, k); return { k: t, n: t === 'chart' ? `A tier ${S} chart` : t === 'cur' ? CUR[x].n : t === 'lure' ? `${LURE[x].n}, a ${GRADE[LURE[x].grade].n.toLowerCase()} lure` : t === 'letter' ? `A letter from ${LETTER[x].n.split(',')[0].replace(/^The /, 'the ')}` : t === 'found' ? `${{ boots: 'Boots', ring: 'A ring', chest: 'A chest piece', weapon: 'A weapon', helm: 'A helm', amulet: 'An amulet' }[x]} made for you` : UNIQ[named(x, h)]?.n || SALVOR[P0[p].boss.id].n + '\u2019s Named item' }; };
+  X.met = (h, p, k) => { const o = h?.open; return !!(o && (o.p === p ? o.met : o.els?.[p]?.met)?.[k]); };
+  // the story, one line a place (studio/descent/STORY.md C). won: said when the corner is beaten
+  const LINES = X.LINES = { first: 'Lift a stone out of a bucket and the water drops. You got somebody out, and that did it.',
+    marsh: { A: 'Baskets, half full. People were still picking up fish when the water turned.', B: 'Shoes, dozens of pairs, taken off to walk on the sand.', C: 'The gate is shut and sound. The water never came through here. It came up from below.', D: 'The warden\u2019s log for that night: \u201cSea running out fast. No wind.\u201d', E: 'A row of chimney pots in the mud. The houses are still under them.', F: 'The silver ship. The padlock on her hold belongs to the town council.', G: 'The bottom street comes up here.', J: 'Small boot prints, down to the street and back. They are fresh.', I: 'A wooden box under the gate lamp, for somebody short to stand on.', H: 'Shelves for twelve oil cans. Two have been taken, and one brought back.', K: 'Chalk on the post, in the town clerk\u2019s writing: \u201cSearched. Not here.\u201d', Z: 'Coll Braddock\u2019s slate: two hundred and seven rowed out, none rowed back.' },
+    ribs: { J: 'The cooper counted the whales on his wall. All forty came in the night before.', I: 'Silas Oake\u2019s boat, with twelve pairs of dry boots in it.', F: 'Heaps of cut stone, dug out from under the harbour.', H: 'Empty beds, neatly made. The whalers saw the whales and took their children up the hill.', G: 'Clean lamp oil in the smallest pot, and a can about the size for a child.', D: 'A council notice, nailed to the bone: \u201cDigging will continue as normal.\u201d', N: 'Scratched inside it by the whalers: \u201cSo the boy knows we heard him.\u201d', E: 'Lamp wicks, hung to dry on the lowest rail.', C: 'Eleven tea cans on a plank. Nobody came back up for them.', B: 'A stair, cut straight down through the rock. This is where the sea went.', A: 'Footprints, set hard. They all turn back at the bell, except one set.', Z: 'Oake lives on the top step of his own stairs, and sends everyone back up.' },
+    won: { marsh: 'He rowed people out that morning at two pence a head. He robs them now so they\u2019ll turn round and go home.', ribs: 'Eleven pay packets, never opened. The last one says T. Pellow.' } };
+  X.line = (p, k) => LINES[p]?.[k] || '';
+  // the ladder: everything worth reaching, strongest first. st: beaten, open (you can go there now) or sea (not yet); need: the tier to win first; say: what opens it, empty when it is open
+  X.rungs = h => {
+    const o = [], put = q => o.push({ p: null, need: 0, prize: null, say: '', ...q }), left = P0.marsh.from - (h.st?.maps || 0), win = t => `Win a tier ${t} chart`, D = h.done || {};
+    for (const p in P0) { const on = X.opens(h, p), all = X.all(p); for (const k in all) { const need = X.need(p, k), met = X.met(h, p, k), dry = on && X.dry(h, p, k), old = all[k][1] === 3 && ((h.open?.p === p ? h.open : h.open?.els?.[p])?.gate?.y ? 1 : 0); put({ k: all[k][1] === 3 ? 'corner' : 'place', p, key: k, n: all[k][0], S: all[k][2], st: met || old ? 'beaten' : dry ? 'open' : 'sea', need, prize: met ? null : X.prize(p, k, h), say: dry ? '' : left > 0 && X.sea(h) >= need ? `Win ${left} more chart${left > 1 ? 's' : ''}` : win(need) }); } }
+    for (const g of ['g0', 'g1', 'g2']) put({ k: 'gate', key: g, n: ATL[g].n, S: ATL[g].tier, st: D[g] ? 'beaten' : isOpen(h, g) ? 'open' : 'sea', need: 16, say: D[g] || isOpen(h, g) ? '' : 'Win the tier 16 place beside it' });
+    const T = ['g0', 'g1', 'g2'].every(g => D[g]); put({ k: 'tide', key: 'tide', n: ATL.tide.n, S: ATL.tide.tier, st: D.tide ? 'beaten' : T ? 'open' : 'sea', need: 17, say: T || D.tide ? '' : 'Beat the three gates' }); if (h.invd) put({ k: 'gate', key: 'harbour', n: HARBOURMASTER.n, S: HARBOURMASTER.tier, st: h.ledger?.b?.[9] ? 'beaten' : 'open', need: 17 });
+    put({ k: 'down', p: 'marsh', key: 'stair', n: 'The way down', S: 1, st: left <= 0 && X.dry(h, 'marsh', 'stair') ? 'open' : 'sea', need: 4, say: X.sea(h) < 4 ? win(4) : left > 0 ? `Win ${left} more chart${left > 1 ? 's' : ''}` : '' }); return o.sort((a, b) => b.S - a.S || (a.k === 'corner' ? -1 : 0) - (b.k === 'corner' ? -1 : 0));
+  };
+  // the way down in the Marsh. Going in is not done here
+  X.stair = C => { const P = C?.W?.P; if (!X.is(C) || !P.stair) return null; const [y, c, n] = P.stair, me = [C.me.y + C.W.oy, C.me.c + C.W.ox]; return { y: y + 2, c: c + 1, near: me[0] === y + 2 && me[1] === c + 1, open: X.sea(C.h) >= n, at: [y, c] }; };
   X.is = C => !!C?.W && C.W.fmt === 'open';
-  X.opens = (h, p = 'marsh') => (h?.st?.maps || 0) >= P0[p].from; X.list = h => Object.keys(P0).filter(k => X.opens(h, k));
+  X.opens = (h, p = 'marsh') => (h?.st?.maps || 0) >= P0[p].from && (!P0[p].sea || X.sea(h) >= P0[p].sea || !!ribs0(h)); X.list = h => Object.keys(P0).filter(k => X.opens(h, k));
   X.place = h => P0[h?.open?.p] || P0.marsh;
 
   // ================= what is remembered =================
