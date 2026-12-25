@@ -27,7 +27,7 @@ def lamp_(p,s,lit=True,metal=None,col='#ffae4a',halo=.8,light=20,hs=1.1):
         q=m.node_tree.nodes['Principled BSDF']
         if not lit and m.name.split('.')[0] in('gl','glow'):
             q.inputs['Emission Strength'].default_value=0; q.inputs['Base Color'].default_value=rgb('#3f6f76' if m.name[:3]=='gl.' or m.name=='gl' else '#0c1a1e'); q.inputs['Roughness'].default_value=.1; q.inputs['Coat Weight'].default_value=1
-        elif lit and col!='#ffae4a' and m.name.split('.')[0]=='gl': q.inputs['Base Color'].default_value=rgb(col)
+        elif lit and col!='#ffae4a' and m.name.split('.')[0] in('gl','glow'): q.inputs['Base Color'].default_value=rgb(col); q.inputs['Emission Color'].default_value=rgb('#ff1c08' if m.name[:4]!='glow' else '#ff5a20'); q.inputs['Emission Strength'].default_value*=.5 if m.name[:4]!='glow' else .22
 def landpost(x,y,h,lit,s=1.45,seed=3):
     """a landing: one stout pile, bronze collar and cradle, the lantern standing on it"""
     pil,bz,rope_,barn,iron=g_('pil bz rope barn iron'); r=.2; o=post_(x,y,r,h,pil,seed); barnacles(o,40,.055,barn,lambda p,n:p[2]<.6 and n[1]<.4,3,2.2,-.1)
@@ -165,29 +165,29 @@ def jetty():
     torus((-.42,-.3,Z+.08),.14,.034,rope_,(0,.05,1),n=30); torus((-.42,-.3,Z+.14),.12,.034,rope_,(.05,0,1),n=30)
     weeds([(-.7,-.8,.5),(-.55,-.82,.52),(.3,-.82,.52),(.62,-.82,.5),(-.86,-.8,.8)],klp,5,(.22,.42),.036); rock((-1.0,-.45,.05),(.24,.22,.17),mst,4,sub=5); rock((1.02,-.5,.05),(.22,.2,.15),mst,5,sub=5); pebbles(8,[mst,barn],1.0,.95,.06,33)
 # ---------- grave things and warnings ----------
-@piece(W=2.7,H=1.45,turn=20,el=24)
+@piece(W=2.8,H=1.45,turn=30,el=28)
 def coffin():
     bz,iron,pil,pl2,rope_,barn,klp,mst,rust=g_('bz iron pil pl2 rope barn klp mst rust'); w=M('cof','#6b5544','#211815','#4a6a60',.45,.5,0,6,.75,st=(6,.8,1),uv=True,edge=1,edgec='#ecd2a6',wet=.5,streak=.25)
     # set down for a moment on two low trestles, on its bearers' poles; the bell is at the head
-    Z=.5; out=[(-1.0,.2),(-.42,.36),(1.0,.2)]
+    Z=.5; out=[(-1.0,.25),(-.5,.47),(1.05,.21)]
     def prism(k,z0,z1,m,b=.02,seed=0,sm=0):
         q=[(x*(1+(k-1)*.45),y*k) for x,y in out]; q=q+[(x,-y) for x,y in q[::-1]]; bm=bmesh.new(); f=bm.faces.new([bm.verts.new((x,y,z0)) for x,y in q]); ex=bmesh.ops.extrude_face_region(bm,geom=[f]); vs=[v for v in ex['geom'] if isinstance(v,bmesh.types.BMVert)]; [setattr(v,'co',V((v.co.x*(1-sm*.4),v.co.y*(1-sm),z1))) for v in vs]; bmesh.ops.recalc_face_normals(bm,faces=bm.faces); bmesh.ops.triangulate(bm,faces=bm.faces[:]); me=bpy.data.meshes.new('pr'); bm.to_mesh(me); o=bpy.data.objects.new('pr',me); bpy.context.collection.objects.link(o); return fuse([o],None,.022,2)
     b=prism(1,Z,Z+.42,None); disp(b,.02,.1); 
     # planked sides: grain by hand, since the block has no uv
     wd=M('cofb','#6b5544','#211815','#4a6a60',.45,.5,0,3.2,.8,st=(.7,5,5),edge=1,edgec='#ecd2a6',wet=.5,streak=.2); paint(b,wd)
-    l=prism(1.1,Z+.42,Z+.5,None); disp(l,.012,.08); paint(l,wd); l2=prism(1.02,Z+.49,Z+.63,None,sm=.42); disp(l2,.015,.1); paint(l2,wd)
-    for z,k in ((Z+.06,1.03),(Z+.4,1.03)): q=[(x*(1+(k-1)*.45),y*k,z) for x,y in out]; q=q+[(x,-y,z) for x,y,z in q[::-1]]; [sweep([q[i],q[(i+1)%6]],.026,bz,n=12,k=8,flat=(1,.8)) for i in range(6)]
-    for x,yy in ((-.42,.36),(.35,.275)): sweep([(x,-yy-.02,Z),(x,-yy-.035,Z+.42),(x,-yy*.62,Z+.64),(x,0,Z+.655),(x,yy*.62,Z+.64),(x,yy+.035,Z+.42)],.05,bz,flat=(.35,1.3),up=(0,0,1),k=10,n=60); rivets([(x,-yy-.055,Z+z) for z in (.1,.3)],.026,iron)
+    l=prism(1.1,Z+.42,Z+.5,None); disp(l,.012,.08); paint(l,wd); l2=prism(.9,Z+.49,Z+.57,None,sm=.2); disp(l2,.015,.1); paint(l2,wd)
+    for z,k in ((Z+.06,1.03),(Z+.47,1.12),(Z+.565,.76)): q=[(x*(1+(k-1)*.45),y*k,z) for x,y in out]; q=q+[(x,-y,z) for x,y,z in q[::-1]]; [sweep([q[i],q[(i+1)%6]],.026,bz,n=12,k=8,flat=(1,.8)) for i in range(6)]
+    for x,yy in ((-.5,.47),(.42,.31)): sweep([(x,-yy-.02,Z),(x,-yy-.035,Z+.42),(x,-yy*.72,Z+.585),(x,0,Z+.59),(x,yy*.72,Z+.585),(x,yy+.035,Z+.42)],.05,bz,flat=(.35,1.3),up=(0,0,1),k=10,n=60); rivets([(x,-yy-.055,Z+z) for z in (.1,.3)],.026,iron)
     # a lamp-ring boss, nothing written
-    with grp(Matrix.Translation((-.03,0,Z+.64))): torus((0,0,.02),.13,.026,bz,n=40); [sweep([(math.cos(a)*.13,math.sin(a)*.13,.02),(math.cos(a)*.05,math.sin(a)*.05,.035)],.017,bz,k=7) for a in np.linspace(0,6.283,7)[:-1]]
+    with grp(Matrix.Translation((-.03,0,Z+.575))): torus((0,0,.02),.13,.026,bz,n=40); [sweep([(math.cos(a)*.13,math.sin(a)*.13,.02),(math.cos(a)*.05,math.sin(a)*.05,.035)],.017,bz,k=7) for a in np.linspace(0,6.283,7)[:-1]]
     # poles and lashings
-    for s in (-1,1): sweep([(-1.62,s*.4,Z-.03),(0,s*.41,Z-.06),(1.62,s*.4,Z-.03)],[.05,.062,.05],pl2,n=60,k=14,lump=.1,seed=s+3); [torus((x*1.56,s*.4,Z-.03),.058,.018,bz,(1,0,0),k=7) for x in (-1,1)]; [wrap((x,s*.4,Z-.05),(1,0,0),.085,.027,rope_,3,up=(0,0,1)) for x in (-.72,.7)]
-    for x in (-.78,.78): box((x,0,Z-.15),(.15,1.06,.12),pil,(0,0,0),.014,.018,int(x*9)+30,cuts=8); [sweep([(x+t*.03,s*.4,Z-.14),(x+t*.2,s*.5,-.03)],[.055,.05],pil,k=9,lump=.1,n=18) for s in (-1,1) for t in (-1,1)]
+    for s in (-1,1): sweep([(-1.5,s*.5,Z-.03),(0,s*.5,Z-.06),(1.5,s*.5,Z-.03)],[.05,.062,.05],pl2,n=60,k=14,lump=.1,seed=s+3); [torus((x*1.44,s*.5,Z-.03),.058,.018,bz,(1,0,0),k=7) for x in (-1,1)]; [wrap((x,s*.5,Z-.05),(1,0,0),.085,.027,rope_,3,up=(0,0,1)) for x in (-.72,.7)]
+    for x in (-.78,.78): box((x,0,Z-.15),(.15,1.26,.12),pil,(0,0,0),.014,.018,int(x*9)+30,cuts=8); [sweep([(x+t*.03,s*.5,Z-.14),(x+t*.2,s*.6,-.03)],[.055,.05],pil,k=9,lump=.1,n=18) for s in (-1,1) for t in (-1,1)]
     # the bell, on a small bronze yoke
-    c=V((-.72,0,Z+1.16)); sweep([(-.72,-.25,Z+.5),(-.72,-.25,Z+.98),(-.72,-.15,Z+1.17),(-.72,0,Z+1.22),(-.72,.15,Z+1.17),(-.72,.25,Z+.98),(-.72,.25,Z+.5)],.034,iron,n=70,k=9)
-    bl=M('bell','#e0ae52','#6a481c','#3f8f7c',.42,.3,.7,5,.4,edge=1,edgec='#ffefc0',wet=.2); lathe(rotM(c,0,0,0),[(.03,.02),(.0,.06),(-.05,.105),(-.17,.13),(-.3,.165),(-.38,.215),(-.41,.22),(-.4,.19),(-.25,.13)],bl,80,60,.018); [torus(c+V((0,0,z)),r,.012,bl,k=7,n=44) for z,r in ((-.07,.118),(-.31,.178))]; sweep([c+V((0,0,-.2)),c+V((.0,0,-.43))],.014,iron,k=7); ell(c+V((0,0,-.46)),.045,iron,seg=14); GL.append((c+V((-.05,-.2,-.2)),.26,'#ffd890',.25))
-    for o,n,sd in ((b,60,3),(l,36,5),(l2,20,7)): barnacles(o,n,.06,barn,lambda p,n:(p[0]>.25 or p[0]<-.75) and n[1]<.5,sd,2.2,-.1)
-    weeds([(-.95,-.24,Z+.46),(-.2,-.36,Z+.46),(-.1,-.36,Z+.46),(.55,-.3,Z+.46),(.62,-.28,Z+.46),(.9,-.26,Z+.46),(1.0,-.1,Z+.5)],klp,6,(.25,.5),.038); rope([(1.3,-.42,Z-.05),(1.34,-.46,.25),(1.2,-.55,.03),(.95,-.6,.03)],.026,rope_); pebbles(10,[mst,barn],1.15,.62,.06,41); grass(4,klp,1.15,.55,.26,9)
+    c=V((-.8,0,Z+1.4)); sweep([(-.8,-.3,Z+.5),(-.8,-.3,Z+1.2),(-.8,-.15,Z+1.42),(-.8,0,Z+1.48),(-.8,.15,Z+1.42),(-.8,.3,Z+1.2),(-.8,.3,Z+.5)],.034,iron,n=70,k=9)
+    bl=M('bell','#e0ae52','#6a481c','#3f8f7c',.42,.3,.7,5,.4,edge=1,edgec='#ffefc0',wet=.2); lathe(rotM(c,0,0,0,1.35),[(.03,.02),(.0,.06),(-.05,.105),(-.17,.13),(-.3,.165),(-.38,.215),(-.41,.22),(-.4,.19),(-.25,.13)],bl,80,60,.018); [torus(c+V((0,0,z*1.35)),r*1.35,.015,bl,k=7,n=44) for z,r in ((-.07,.118),(-.31,.178))]; sweep([c+V((0,0,-.2)),c+V((.0,0,-.6))],.014,iron,k=7); ell(c+V((0,0,-.63)),.06,iron,seg=14); GL.append((c+V((-.05,-.2,-.2)),.26,'#ffd890',.25))
+    for o,n,sd in ((b,130,3),(l,110,5),(l2,60,9)): barnacles(o,n,.06,barn,lambda p,n:(p[0]>.42 or p[0]<-.6) and n[1]<.5,sd,2.0,-.3)
+    weeds([(-.9,-.36,Z+.46),(-.2,-.47,Z+.46),(-.1,-.46,Z+.46),(.6,-.33,Z+.46),(.68,-.32,Z+.46),(1.1,-.1,Z+.46)],klp,6,(.25,.5),.038); rope([(1.2,-.52,Z-.05),(1.22,-.55,.25),(1.1,-.64,.03),(.85,-.7,.03)],.026,rope_); pebbles(10,[mst,barn],1.15,.62,.06,41); grass(4,klp,1.15,.55,.26,9)
 @piece(W=2.9,H=1.6,turn=26,el=18)
 def wreck():
     wood,wood2,rope_,iron,rust,barn,klp,sea,red,mst,mud,bz,pil=g_('wood wood2 rope iron rust barn klp sea red mst mud bz pil')
@@ -202,11 +202,11 @@ def wreck():
     sweep([(-.28,.1,.1),(-.44,.12,.8),(-.56,.14,1.3)],[.1,.09,.075],wood,k=16,lump=.14,n=40); [sweep([(-.56+a,.14+b,1.26),(-.58+a*1.6,.14+b*1.6,1.26+h)],[.03,.003],wood,k=6,n=8) for a,b,h in ((.03,.0,.2),(-.03,.02,.13),(0,-.04,.16))]; wrap((-.5,.13,1.02),(-.18,0,1),.098,.026,rope_,4)
     rope([(-.52,.13,1.05),(-.1,-.0,.96),(.5,-.1,1.2),(1.2,0,1.7)],.02,rope_)
     # what still burns inside
-    c=V((-.42,-.2,.42)); lamp_((c.x,c.y,c.z+.36),.72,True,light=22,halo=.0); GL.append((c,.85,'#ffae4a',.85)); GL.append((c,.32,'#ffd890',.5)); pt(c+V((.45,.05,.15)),14,'#ff9a3a',.12); pt(c+V((-.1,-.4,.1)),5,'#ffa040',.1)
+    c=V((-.3,-.16,.46)); lamp_((c.x,c.y,c.z+.36),.72,True,light=22,halo=.0); GL.append((c,.85,'#ffae4a',.85)); GL.append((c,.32,'#ffd890',.5)); pt(c+V((.45,.05,.15)),14,'#ff9a3a',.12); pt(c+V((-.1,-.4,.1)),5,'#ffa040',.1)
     rock((.1,.15,-.05),(1.15,.6,.24),mud,9,10,.08); rock((-.95,.2,.08),(.36,.3,.24),mst,4); rock((.95,.2,.1),(.42,.3,.3),mst,7); rock((.35,-.52,.04),(.28,.2,.16),mst,8,sub=5)
     box((-1.05,-.3,.07),(.8,.17,.06),wood2,(.1,.1,.35),.012,.02,41,cuts=9); box((-.7,-.58,.05),(.62,.14,.05),pt_,(0,.05,-.25),.012,.02,42,cuts=9)
     torus((.78,-.5,.06),.15,.036,rope_,(.1,-.2,1),n=30); weeds([(.35,-.5,1.0),(.45,-.48,1.05),(.7,-.42,1.2),(.15,-.52,.9),(.8,-.38,1.25)],klp,7,(.3,.55),.04); pebbles(10,[mst,barn,mud],1.15,.62,.07,44); grass(6,klp,1.1,.5,.36,3)
-@piece(W=2.1,H=2.35,turn=12)
+@piece(W=2.75,H=2.35,turn=12)
 def ferry():
     bz,iron,pil,pl2,rope_,barn,klp,mst,rust,red=g_('bz iron pil pl2 rope barn klp mst rust red'); ch=M('chn','#8c8f8c','#2c2624','#a5572b',.5,.42,.65,8,.5,edge=1,edgec='#ffe6cc',wet=.3)
     # the chain ferry's post: three piles bolted into one, a chain as thick as a leg, and a red lamp nobody lit
