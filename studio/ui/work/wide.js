@@ -91,7 +91,7 @@ function uStowAll(r) {
 const uSigOf = () => JSON.stringify([h.gear, h.skills, h.tree, h.asc, h.lvl, h.gems]);
 function uAway(t) {
   if (!C || !uWide() || C.over) return; if (F.busy()) { if (!ending) buf = () => uAway(t); return; } uDrop(); const ro = !uQuiet(); auto = false; if (!ro) { const n = C.loot.length; OPEN.keep(C); const r = OPEN.bank(h, C); uStowAll(r); h.pending = null; changed(); save(1); if (n) setTimeout(() => toast(n === 1 ? 'One find is in your bag' : `${n} finds are in your bag`), 350); $('lootn').lastChild.textContent = gotN = 0; }
-  shut(); HELD = { C, V, ro, h, sig: ro ? '' : uSigOf(), n: C.map.n }; C = null; uCoachHide(); sfx(ro ? 'open' : 'a_chain'); if (tab !== t) tab = t; town(t); if (!ro) uOwed();
+  if (ro) pend(); shut(); HELD = { C, V, ro, h, sig: ro ? '' : uSigOf(), n: C.map.n }; C = null; uCoachHide(); sfx(ro ? 'open' : 'a_chain'); if (tab !== t) tab = t; town(t); if (!ro) uOwed();
 }
 acts.uaway = t => { if (!uIdle()) { if (F?.busy() && !ending) buf = () => uAway(t); return; } if (t === 'skills') h.newG = 0; uAway(t); };
 // the line under the header in town: the way back, always there while something waits

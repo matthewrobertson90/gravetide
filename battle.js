@@ -1314,6 +1314,7 @@ const AIRS = {
   harbour: { fog: [.17, .25, .25], wet: .8, shaft: [1, .75, .4, .34], amb: ['mote', 'mote'], gain: [1.06, 1.03, 1], lift: [.004, .012, .018], sat: 1, gr: [.95, 1], imm: .02, st: 'wet', sun: [.12, .34] },
   under: { fog: [.22, .38, .40], wet: .8, shaft: [.6, 1, .95, .4], amb: ['rise', 'bub'], gain: [1, 1, 1.03], lift: [.0, .010, .020], sat: 1, gr: [.95, 1], imm: .02, st: 'wet', sun: [.4, .2] },
 };
+AIRS.street = { fog: [.05, .13, .17], wet: .9, shaft: [1, .72, .36, .22], amb: ['bub', 'mote'], gain: [1, 1, 1.02], lift: [0, .008, .016], sat: 1, gr: [.95, 1], imm: .02, st: 'wet', sun: [.5, .3] };
 const g0 = new Map(); // little pictures drawn once, for anything whose art has not come
 function glyph(k) {
   let c = g0.get(k); if (c) return c; c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); x.translate(64, 64); x.lineJoin = x.lineCap = 'round'; const gr = (a, b, y0 = -50, y1 = 50) => { const g = x.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, a); g.addColorStop(1, b); return g; };
@@ -1327,7 +1328,7 @@ function glyph(k) {
 const has = n => { try { return n(); } catch (e) { return null; } };
 Object.assign(Field.prototype, {
   air() { return this.airO || BFX[this.C.map.bio]; },
-  newReset(C) { this.gifts = []; this.fogT = this.fogK = 0; this.bell = null; this.kept = null; this.hushT = 0; this.cb = this.ink = null; this.arena = C.map.eg?.clock || C.map.clock ? 'under' : BOSSES[C.map.boss]?.art === 'b_harbour' && !C.map.eg?.nocap ? 'harbour' : null; this.airO = AIRS[this.arena] || null; this.scene = this.arena === 'harbour' ? 6 : this.arena === 'under' ? 7 : C.map.bio; if (!C.map.spring && C.map.eg?.spring) C.map.spring = 1; },
+  newReset(C) { this.gifts = []; this.fogT = this.fogK = 0; this.bell = null; this.kept = null; this.hushT = 0; this.cb = this.ink = null; this.arena = C.map.eg?.clock || C.map.clock ? 'under' : BOSSES[C.map.boss]?.art === 'b_harbour' && !C.map.eg?.nocap ? 'harbour' : null; this.airO = AIRS[this.arena] || (C.map.look === 8 ? AIRS.street : null); this.scene = this.arena === 'harbour' ? 6 : this.arena === 'under' ? 7 : C.map.look ?? C.map.bio; if (!C.map.spring && C.map.eg?.spring) C.map.spring = 1; },
   // ----- things given up by the water -----
   prize(e) {
     if (e.k === 'kept') return this.keep(e); const k = e.k, W = this.W, H = this.H, U = this.geo.cw, p = this.at(e.y, e.c), same = this.gifts.find(q => q.k === k && q.id === e.id && q.t < .5 && k !== 'chart'); if (same) { same.n += e.n || 1; same.have = e.have ?? same.have; return; }
@@ -1431,6 +1432,7 @@ const WINGS = [
   [[1, 0, .0, .80, 1.8, 0, 4], [3, 1, .45, -.05, 2.8, 1, 6], [3, 0, .2, -.12, 2.4, 1, 6], [1, 1, .0, 1.12, 3.2, 0, 6]],
   [[0, 0, .1, .66, 1.6, 0, 3], [10, 1, .1, .82, 1.6, 0, 4], [0, 1, .1, 1.06, 3.2, 0, 6], [6, 0, .0, 1.08, 3.0, 0, 6]],
 ];
+WINGS.push(WINGS[6]); // 8: the drowned street (down.js)
 const ALIAS = { dues: 'volley', moor: 'slam', closing: 'blast', berth: 'hush' };
 
 // ================= the five great ones of 3.0: what goes on about them, and the blows that are theirs alone =================
@@ -1701,7 +1703,7 @@ const standin = (ty, b, r = 0) => { if (ty === 'c_rod') return rodArt(); try { r
 const SHX = (WC + 2) * CX, SHY = WR * CX, KIND_ = { pool: 1, deep: 2, oil: 3, ice: 4, fire: 5 }, THING = { rock: 1, chest: 1, shrine: 1, vent: 1, spore: 1, land_gear: 1, land_skills: 1, land_tree: 1, land_gear_off: 1, land_skills_off: 1, land_tree_off: 1, coffin: 1, wreck: 1, ferry: 1, ribbell: 1, ribs: 1, skull: 1, crate: 1, jetty: 1, winch: 1 }, LANDS = /^land_/, SPARE = { coffin: 'chest', wreck: 'keg', ferry: 'signal', ribbell: 'signal' }, wrap_ = r => ((r % WR) + WR) % WR, on_ = y => y >= 0 && y < ROWS, h01 = (a, b = 0) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
 // how wide each stands, in squares, by its picture; the picture carries its foot at 88% of its height
 const WIDE = { rock: 1.42, chest: 1.12, shrine: 1.5, vent: 1.12, spore: .86, coffin: 1.55, wreck: 2.3, ferry: 1.9, ribbell: 2.3, ribs: 2.1, skull: 2.6, crate: 1.2, jetty: 2.1, winch: 1.6 }, THK = { rock: 1, chest: 2, shrine: 3, vent: 4, spore: 5, coffin: 2, wreck: 1, ferry: 1, ribbell: 1, ribs: 1, skull: 1, crate: 2, jetty: 1, winch: 3 }; for (const k of ['land_gear', 'land_skills', 'land_tree']) for (const q of ['', '_off']) { WIDE[k + q] = k === 'land_tree' ? 2.1 : 1.75; THK[k + q] = 0; } // a landing stands behind whoever is on it
-const FLOOR = [[6, 0, .50], [5.5, 0, .85], [5, 1, .75], [6, 0, .62], [6.5, 0, .72], [5, 0, .62], [5, 1, .75], [6, 0, .5]], FLOORK = [0, 1, 2, 3, 4, 5, 2, 0]; // squares in one piece of ground, whether one square is one flagstone, how strongly it shows
+const FLOOR = [[6, 0, .50], [5.5, 0, .85], [5, 1, .75], [6, 0, .62], [6.5, 0, .72], [5, 0, .62], [5, 1, .75], [6, 0, .5], [5, 1, .8]], FLOORK = [0, 1, 2, 3, 4, 5, 2, 0, 2]; // squares in one piece of ground, whether one square is one flagstone, how strongly it shows
 const SLEEPC = [.42, .70, .80], SIGN = { chart: 'map', lure: 'fang', letter: 'cards', cur: 'flame', wash: 'bag', weapon: 'sword', off: 'shield', helm: 'helm', chest: 'plate', gloves: 'glove', boots: 'boot', belt: 'belt', amulet: 'amulet', ring: 'ring', jewel: 'gem' }, SIGNP = {};
 Object.assign(Field.prototype, {
   shoreInit() { this.off = this.ofx = this.ox = this.cx = this.cw_ = this.pkx = this.oy = this.cy = this.cv_ = this.cum = this.pk0 = this.free = this.aimK = 0; this.gh = new Map(); this.gp = []; this.sea = this.seaT = 999; this.wd = COLS; this.gk = new Uint8Array(WR * WC); this.sh = [0, 1].map(() => ({ want: new Uint8Array(SHX * SHY * 4), cur: new Uint8Array(SHX * SHY * 4) })); this.shT = 0; this.shOn = null; this.cq = [0, 0]; this.rp = null; this.r0 = 0; this.r1 = -1; },
