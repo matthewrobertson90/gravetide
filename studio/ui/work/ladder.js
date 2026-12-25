@@ -1,6 +1,6 @@
 // ================= further out (9.0): the ladder, the next goal, the plan of a shore as a picture, the sea going back. Rules: open.js. Why: studio/descent/DESIGN.md. Styles: further.css =================
 // ---------- words ----------
-const U_THE = new Set(['Long Hide', 'Tar House', 'Eel Beds', 'Reed Gate', 'Kelp Racks', 'Flensing Yard']), uThe = n => U_THE.has(n) ? 'the ' + n : String(n).replace(/^The /, 'the ');
+const U_THE = new Set(['Long Hide', 'Tar House', 'Eel Beds', 'Reed Gate', 'Kelp Racks', 'Flensing Yard', 'First Gate', 'Second Gate', 'Third Gate']), uThe = n => U_THE.has(n) ? 'the ' + n : String(n).replace(/^The /, 'the ');
 const uAnd = L => L.length < 2 ? L[0] || '' : L.slice(0, -1).join(', ') + ' and ' + L[L.length - 1], uLow = s => String(s || '').replace(/^(A|An|Boots) /, m => m.toLowerCase());
 const uPz = z => (z.k === 'cur' ? /^[AEIOU]/.test(z.n) ? 'an ' : 'a ' : '') + uLow(z.n), uFirst = r => r?.prize ? `First time: ${uPz(r.prize)}` : '', uOutOn = () => typeof OPEN !== 'undefined' && !!h && OPEN.opens(h);
 // what stands in each place: a prop where it has one, or whoever is known to live there
