@@ -41,3 +41,15 @@ Branch `idea/board`, folder `studio/board`. **Not part of the live game.** Nothi
 
 ## Files
 `rules.js` (all rules, no screen), `board.js`, `board.css`, `index.html`, `sound.js`, `art/` and `snd/` (copies of the game's own). `node bots.js 40 bash|wall|dodge|think`, `python3 smoke.py` (whole runs in the browser), `shot.py` (pictures), `seat.py` (a seat for a playtester).
+
+## Private pages (claude.ai, only the owner sees them)
+The board: see `slug` in the handover. The encyclopaedia: `3c9d74c9-ad53-4b90-87f5-5439305f12ba` (rebuild with `node studio/wiki/build.js`, copy the result under /home/claude and publish those files).
+
+## First cold player (won both runs first try, wanted one more, "not a third: I was never in danger")
+Best moments: False Light dragging the Deacon into the Brute's swing; choosing Guard over leaving a red 26. Worst: Burn far too strong, a boss who never moved, taps that did something else, a rules page with no way out. All fixed after the test and checked by script, not by a second cold player. Exposed, Chill and Shock went unnoticed; Guard beside Keep the Count is the attack, so it is not a choice there.
+
+## Bots after the fixes (40 runs a cell, 160 in all)
+Attack only 3 won, guard first 70, step off and attack 43, looking one turn ahead 80 of 80 (72 of 80 in harder water).
+
+## Faults found in the live game by the encyclopaedia (8.0, not fixed here)
+Vow of Rime is never offered. Threefold Knot cannot drop. Block is shown up to 60% but only 40 counts (engine.js 161 and 612). The glossary says poison is 12% and stacks to 30: the code uses 20% and no limit. A warning says 60 charts, the limit is 24. "In a Hurry" still speaks of rows. Stoneclad's text leaves out its 1.5% off every hit. 17 written rules are given by nothing.
