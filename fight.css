@@ -35,3 +35,7 @@
 @media(max-width:480px) and (min-height:640px){#hud{height:120px}#mid{top:7px}}
 @media(min-width:1000px) and (min-height:521px){#mid{height:146px!important}}
 @media(max-width:480px) and (min-height:640px),(min-width:1000px) and (min-height:521px){#moms{height:30px!important;flex-wrap:wrap;row-gap:5px!important}#moms>span{flex:1}#moms em{order:3;flex:0 0 100%!important}}
+
+/* what the map asks of you (aims.js) */
+#fname .aml{font-size:14px;line-height:1.15;color:#f3c677}#fname .aml.now{color:#ffb27a}#fight.aimed #fname{white-space:normal;max-width:min(62vw,420px)}#strip .th.crate{background:var(--lamp)}#strip .th.jetty{width:14px;height:4px;border-radius:1px;background:var(--mint)}#shoreb[hidden]{display:none}
+@media(max-width:480px){#fight.aimed #fname{font-size:16px;max-width:222px}#fname .aml{font-size:14px}#fname .amt:has(+.now){display:none}}

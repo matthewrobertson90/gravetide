@@ -6,3 +6,5 @@ Rows count from the far edge (0) to yours. eval <js> runs code with h (character
 `see strike A`, `see shove A`, `see order c1 A`, `see act <id> r c`, `see play <card> r c` and `see move r c` say what would happen before you do it, played out by the rules: damage, KILL (dead whatever the luck), what it does to you and whom it wakes. `aim` says the same for a card's best squares, and why the number is what it is.
 
 With nobody awake you walk for free with `move`, as far as you can see, or with `walk`: one go to the last safe square before the next pack, chest, shrine or split. `act` lists and does what is your class's own (the light, the crate, the dead).
+
+`aimgo <strip|run|hold> [tier]` starts a map that asks for something other than the boss; `look` then says how far you are.

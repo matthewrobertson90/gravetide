@@ -6,13 +6,14 @@ from playwright.async_api import async_playwright
 o,sz,cls,tier,bio,ev,*st=sys.argv[1:]; W,H=map(int,sz.split('x')); ev,mx=(list(map(int,ev.split('x')))+[24])[:2]; port=os.environ.get('PORT','8791'); tmp=os.environ.get('TMPD','/tmp/film%s'%port); os.makedirs(tmp,exist_ok=True)
 root=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sv=json.dumps(open(cls if os.path.exists(cls) else f'{root}/studio/s_{cls}.json').read().replace('"cls"','"gen":5,"cls"',1) if not os.path.exists(cls) else open(cls).read())
+AIM=os.environ.get('AIM',''); START=f"const c=EG.aimChart(h,n.id,{tier},'{AIM}');h.charts=[c];fight(EG.launch(h,{{chart:c,lures:[]}}));" if AIM else 'fight(mapInfo(h,n.id,0,[]));'  # AIM=strip, run or hold: a chart that asks for that
 async def main():
     srv=subprocess.Popen(['python3','-m','http.server',port,'-d',root],stdout=-3,stderr=-3); pics=[]
     try:
         async with async_playwright() as p:
             b=await p.chromium.launch(args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']); cx=await b.new_context(viewport={'width':W,'height':H},has_touch=W<700); await cx.add_init_script("if(!localStorage['gravetide.save.v5'])localStorage['gravetide.save.v5']="+sv+";globalThis.FXQ=2")
             pg=await cx.new_page(); pg.on('pageerror',lambda e:print('ERR',(e.stack or str(e))[:600])); await pg.goto(f'http://localhost:{port}/index.html',wait_until='domcontentloaded'); await pg.wait_for_timeout(2500)
-            await pg.evaluate(f"(()=>{{let q=(+'{tier}')*77+{os.environ.get('SEED','5')};setRng&&setRng(()=>{{q=(q*16807)%2147483647;return q/2147483647}});const n=ATLAS.filter(n=>n.bio=={bio}).sort((a,b)=>Math.abs(a.tier-{tier})-Math.abs(b.tier-{tier}))[0];fight(mapInfo(h,n.id,0,[]));auto=false}})()")
+            await pg.evaluate(f"(()=>{{let q=(+'{tier}')*77+{os.environ.get('SEED','5')};setRng&&setRng(()=>{{q=(q*16807)%2147483647;return q/2147483647}});const n=ATLAS.filter(n=>n.bio=={bio}).sort((a,b)=>Math.abs(a.tier-{tier})-Math.abs(b.tier-{tier}))[0];{START}auto=false}})()")
             await pg.wait_for_function("F.g&&!F.open",timeout=60000); await pg.wait_for_timeout(int(os.environ.get('WARM','3500')))
             # take the clock: rAF, timers and CSS animations all move only when told to
             await pg.evaluate("""(()=>{let T=performance.now();const R=new Map(),K=new Map();let id=1e6;performance.now=()=>T;const oc=clearTimeout;window.requestAnimationFrame=f=>{R.set(++id,f);return id};window.cancelAnimationFrame=i=>R.delete(i);window.setTimeout=(f,ms=0,...a)=>{K.set(++id,{at:T+ms,f:()=>f(...a)});return id};window.clearTimeout=i=>{K.delete(i);oc(i)};

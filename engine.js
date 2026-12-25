@@ -531,7 +531,7 @@ class Combat {
   hurt(e, d, ty, crit, I, quiet) {
     if (e.hp <= 0) return; if (e.boss) { if (e.turnT !== this.turn) { e.turnT = this.turn; e.turnL = 0; } const d0 = d; d = this.bossTakes(e, d); e.turnL += d; if (d < d0 * .99 && !e.steel) { e.steel = 1; this.say('He steels himself', 'Past 30% of his life in one turn, only a quarter gets through.', 'big'); } } if (e.slp) WORLD.stirred(this, e); d = Math.max(1, d); if (!this.whole && !this.sharing) { const L = IT.spread(this, e, d); if (L.length > 1) { this.emit({ t: 'share', id: e.id, to: L.map(x => x[0].id), k: L.some(x => INTENT[x[0].ty]?.take) ? 'buoy' : 'choir' }); this.sharing = 1; for (const [x, v] of L) this.hurt(x, v, ty, crit && x === e, I, quiet || x !== e); this.sharing = 0; return; } }
     const cu = (I ? I.S : this.S).cull; if (cu && !e.boss && e.hp > d && (e.hp - d) / e.max < cu / 100) { d = e.hp; this.emit({ t: 'cull', id: e.id }); }
-    e.hp -= d; if (d > this.h.st.best) this.h.st.best = Math.round(d); this.emit({ t: 'hit', id: e.id, d, ty, crit, hp: Math.max(0, e.hp), q: quiet });
+    if (e.floor) d = AIMS.cut(this, e, d); /* map.aim: no one turn takes the runner past his mark */ e.hp -= d; if (d > this.h.st.best) this.h.st.best = Math.round(d); this.emit({ t: 'hit', id: e.id, d, ty, crit, hp: Math.max(0, e.hp), q: quiet });
     if (e.boss) { e.stag += d / e.max; if (e.stag >= (e.bar || STAG.bar) && !e.staggered && !e.slp && (e.acted || e.half)) { e.staggered = 1; this.slateKill(e, 1); this.emit({ t: 'stagger', id: e.id }); } }
     if (e.boss && !e.said && e.hp > 0 && e.hp <= e.max / 2) { e.said = 1; this.say(e.boss.n, e.boss.say[1], 'half'); }
     if (this.pend) { const p = this.pend; this.pend = null; for (const [x, t, J] of p) if (x.hp > 0) this.hurt(x, t * this.theirs(x), 'dot', false, J, true); }
@@ -540,7 +540,7 @@ class Combat {
   kill(e, I, over) {
     if (!this.ents.has(e.id)) return;
     e.hp = 0; this.put(e, 0); this.ents.delete(e.id); if (e.pk != null) { const m = this.W.packs[e.pk].mem.find(m => m.e === e); if (m) m.dead = 1; } if (e.boss) this.say(e.boss.n, e.boss.say[2], 'dead'); this.slateKill(e); const S = this.S, iS = I ? I.S : S; this.kills++; this.h.st.kills++; this.emit({ t: 'die', id: e.id, y: e.y, c: e.c, r: e.r, boss: !!e.boss });
-    const xp = killXp(this.map.tier) * [1, 2.5, 7, 30][e.r] * (e.r < 3 && !e.risen && !e.gen ? SHARE : 1) * (1 + S.xp / 100) * xpFade(this.h.lvl, this.map.tier); this.xp += xp; this.emit({ t: 'xp', v: xp, id: e.id, y: e.y, c: e.c, f: this.xpF() });
+    const xp = (e.extra ? 0 : 1) /* map.aim: who comes after the last of them gives nothing */ * killXp(this.map.tier) * [1, 2.5, 7, 30][e.r] * (e.r < 3 && !e.risen && !e.gen ? SHARE : 1) * (1 + S.xp / 100) * xpFade(this.h.lvl, this.map.tier); this.xp += xp; this.emit({ t: 'xp', v: xp, id: e.id, y: e.y, c: e.c, f: this.xpF() });
     if (iS.lok) this.heal(iS.lok); if (S.wok) this.ward = Math.max(this.ward, Math.min(this.D.ward, this.ward + S.wok));
     this.gainMom(); CREWB.fire(this, 'kill', { e }); if (!this.killedThisTurn && S.f_killmana) this.gainMana(1); this.killedThisTurn++;
     const fg = (1 + S.flask / 100) * (1 - (this.map.m.p_flask || 0) / 100); for (const f of this.flasks) f.c = Math.min(f.max, f.c + [1, 3, 8, 20][e.r] * fg);
@@ -660,7 +660,7 @@ class Combat {
   // who has what, settled when the map is built, so that you can see it before you fight for it: worn by a leader, in a chest off the path, on the boss, or on one of a pack
   dress() {
     const W = this.W, P = this.lp, t = this.map.tier, ap = this.ap, some = n => Math.floor(n) + (R() < n % 1 ? 1 : 0), all = W.packs.flatMap(p => p.mem), lead = W.packs.filter(p => !p.bare).map(p => p.mem[0]).filter(Boolean); for (const m of all) { delete m.o.wears; delete m.o.wtell; } if (this.map.gd === 1) return;
-    const load = (m, c) => { (m.o.loot = m.o.loot || []).push(c); }, any = () => R() < .5 && W.boss ? null : pick(all.filter(m => !m.o.wears)) || null, put = c => { const m = any(); m ? load(m, c) : this.bossLoot.push(c); };
+    const load = (m, c) => { (m.o.loot = m.o.loot || []).push(c); }, any = () => R() < .5 && (W.boss || this.map.aim) ? null : pick(all.filter(m => !m.o.wears)) || null, put = c => { const m = any(); m ? load(m, c) : this.bossLoot.push(c); };
     // the hard side of a fork first, then the packs on the way, then those off it
     const L = shuffle(lead.slice()).sort((a, b) => (b.hard || 0) - (a.hard || 0)), n = Math.min(L.length, LOOT.wornMax, some(P.worn));
     for (const m of L.slice(0, n)) { const it = R() < P.named / 2 / Math.max(1, P.worn) ? makeUnique(dropLvl(t, 2), null, 0, this.h) : ap.nogear ? null : this.wanted(dropLvl(t, m.hard ? 2 : 1), m.hard); if (!it) continue; if (m.r < 1) m.r = 1; m.o.wears = it; m.o.wtell = IT.tell(this.h, it)?.t; if (m.o.carry && W.packs.length) { const c = m.o.carry; delete m.o.carry; const q = pick(all.filter(x => x !== m && !x.o.wears)); if (q) q.o.carry = [...(q.o.carry || []), ...c]; else this.bossLoot.push(...c); } }
@@ -722,10 +722,10 @@ function uniqOdds(il, from, all, h) {
 function makeUnique(il, from, all, h) { const P = uniqOdds(il, from, all, h); return makeItem(il, 3, { u: wpick(UNIQ, u => P[u.i]).i }); }
 // the boss's chest: one piece for damage, one for staying alive, and an odd one, which is a Named find, a gold line, or a line at its very best
 function bossChest(h, C) {
-  const P = lootPlan(C.S, C.map, C.ap), il = dropLvl(C.map.tier, 3), n = LOOT.chest.of, at = { boss: C.boss?.boss }, best = (kinds, by) => { let b = null, bv = -1e9; for (let i = 0; i < n; i++) { const it = C.find(il, { kind: pick(kinds), luck: P.luck }, at), v = IT.compare(h, it)?.[by] ?? -99; if (v > bv) { bv = v; b = it; } } return b; }, out = [], base = P.named / 2;
+  const P = lootPlan(C.S, C.map, C.ap), il = dropLvl(C.map.tier, 3), n = LOOT.chest.of, at = { boss: C.boss?.boss || C.map.aim && BOSSES[C.map.boss] || undefined }, best = (kinds, by) => { let b = null, bv = -1e9; for (let i = 0; i < n; i++) { const it = C.find(il, { kind: pick(kinds), luck: P.luck }, at), v = IT.compare(h, it)?.[by] ?? -99; if (v > bv) { bv = v; b = it; } } return b; }, out = [], base = P.named / 2;
   h.dry = (h.dry || 0) + 1; if (C.loot.some(i => i.r === 3)) h.dry = 0; let N = Math.floor(base) + (R() < base % 1 ? 1 : 0); if (!N && h.dry >= LOOT.dry) N = 1; if (N) h.dry = 0;
   const odd = () => { const it = C.find(il, { luck: P.luck, kind: R() < LOOT.chest.trade && il >= LOOT.trade.il ? pick(['gloves', 'boots', 'off', 'amulet']) : undefined }, at); if (it.il >= LOOT.trade.il && ['gloves', 'boots', 'off', 'amulet'].includes(kindOf(it))) IT.tradeOn(it, h.cls); else bestMod(it); return it; }, Y = socketCount(h) ? ['jewel'] : [];
-  for (let i = 0; i < P.show; i++) { const it = i === 0 ? best(['weapon', 'gloves', 'amulet', 'ring', 'off', ...Y], 'dmg') : i === 1 ? best(['helm', 'chest', 'gloves', 'boots', 'belt', 'off'], 'tough') : N-- > 0 ? makeUnique(il, at.boss?.u, 0, h) : odd(); if (it.r === 3 || !C.ap.nogear) out.push(it); }
+  if (C.map.aim) P.show = AIMS.show(C, P.show); for (let i = 0; i < P.show; i++) { const it = i === 0 ? best(['weapon', 'gloves', 'amulet', 'ring', 'off', ...Y], 'dmg') : i === 1 ? best(['helm', 'chest', 'gloves', 'boots', 'belt', 'off'], 'tough') : N-- > 0 ? makeUnique(il, at.boss?.u, 0, h) : odd(); if (it.r === 3 || !C.ap.nogear) out.push(it); }
   if (C.ap.nogear && N-- > 0) out.push(makeUnique(il, at.boss?.u, 0, h)); return { items: out, keep: P.keep };
 }
 // what a gem is good for. A gem of another class never turns up, and neither does a support, a rite or a vow that does nothing for the skills in use
@@ -768,7 +768,7 @@ function settle(h, C) {
     if (first && ATL[C.map.id].g) { h.bonusPts++; res.notes.push('You earned a passive point for clearing a gate.'); } if (TR.page(h, C.map.tier)) { res.page = 1; res.notes.push(`You found a page of the street plan, ${h.pages} of ${PAGES.n}. It gives you a passive point.`); }
     if (first) res.notes.push('You earned a chart point. Spend it in Soundings, the chart passives.'); if (C.map.id === 'tide' && first) res.notes.push('You beat the Gravetide and opened the Fathoms. Each one is harder than the last and pays more.');
     res.choice = gemChoice(h);
-    if (C.boss && C.map.gd !== 1 && !C.map.eg?.nocap && !C.map.eg?.clock) {
+    if ((C.boss || C.map.aim && AIMS.chest(C)) && C.map.gd !== 1 && !C.map.eg?.nocap && !C.map.eg?.clock) {
       if (h.chest) while (h.chest) IT.takeChest(h, IT.bestOf(h, h.chest.items)); const Q = bossChest(h, C); if (Q.items.length) { h.chest = Q; res.chest = Q.items.slice(); res.chestKeep = Q.keep; }
       if (C.map.tier >= LOOT.first && !h.named1) { h.named1 = 1; h.dry = 0; const L = firstNamed(h, dropLvl(C.map.tier, 3)); h.named = L; res.named = L.slice(); }
     }
@@ -780,4 +780,4 @@ const DUST = [1, 3, 10, 40, 3000];
 Combat.live = typeof document !== 'undefined';
 if (typeof module !== 'undefined') module.exports = { SAVE_GEN, softBlow, HOLD, usualLife, STAG, ROWS, COLS, ROCK, DEEP, liveRng: () => R, DEEPBOSS, Combat, autoTier, autoOk, newHero, power, buildAll, settle, makeItem, itemMods, canAlloc, canUnalloc, treePoints, supSlots, supFits, gemOf, gemArt, gemLevel, ATLAS, ATL, isOpen, mapInfo, rollMapMods, craft, canCraft, setRng, KIND, atlasPts, socketCount, lines, lastLine, fmt, xpNeed, opensAt, monLvl, kindOf, derive, gemRank, monLife, monDmg, lootPlan, bossChest, uniqOdds, estAil, estHit, dropLvl, makeUnique, heartNodes, atlasSum, addM, collect, DUST, gemPool, gemFits, gemChoice, firstNamed, bestMod, rollRare, rollMod, rollVal, socketCount, gainXp, clamp, nextId, rng, ri, pick, wpick, shuffle, ROWS, COLS, SHARE, SHARE, packSize, crewSlots, knackSlots, RN1, RN2, armourRed, evaC };
 // items.js needs everything above, so it is the last thing node loads here; a page loads it with its own tag
-if (typeof module !== 'undefined') { globalThis.IT = require('./items.js'); require('./board.js'); require('./crew.js'); globalThis.GROUND = require('./ground.js').GROUND; globalThis.WORLD = require('./world.js').WORLD; for (const c of ['pyre', 'storm', 'reaver', 'stalker', 'binder']) require('./cls_' + c + '.js'); require('./fore.js'); }
+if (typeof module !== 'undefined') { globalThis.IT = require('./items.js'); require('./board.js'); require('./crew.js'); globalThis.GROUND = require('./ground.js').GROUND; globalThis.WORLD = require('./world.js').WORLD; globalThis.AIMS = require('./aims.js').AIMS; for (const c of ['pyre', 'storm', 'reaver', 'stalker', 'binder']) require('./cls_' + c + '.js'); require('./fore.js'); }
