@@ -95,3 +95,5 @@ body.upback #gnext{display:none}
 @media(max-height:520px) and (min-width:560px){
  .oplan .pmk:not(.on)>span{display:none}.oplan .pmk b.mw{font-size:15px}.oplan .pmk.ld i,.oplan .pmk.st:not(.sea) i{width:20px;height:20px}.oplan .pmk{scale:.9}.hb.at-slip:not(.pre) .hero>.lthree{display:none}
 }
+@media(max-width:999px){.rse[style*="--n:2"] .rmp .pmk.up>span{display:none}}
+@media(max-width:999px) and (max-aspect-ratio:11/10){.rse[style*="--n:2"]{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr)}.rse[style*="--n:2"] .rtx{overflow:visible;gap:10px}.rse[style*="--n:2"] .rmp{gap:40px}}
