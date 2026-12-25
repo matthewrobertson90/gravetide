@@ -163,6 +163,9 @@ const DOWN = (() => {
     if (!X.state(h).prz.includes(z) || X.whyNot(h, z, t)) return false; let ok = true;
     if (z.id === 'keep') { if (!z.pw.includes(o.pw)) return false; t.kp = o.pw; } else if (z.id === 'sail') t.sail = 1; else if (z.id === 'pen') { if (!t.m.includes(o.out) || !X.penCan(t).some(M => M.i === o.to)) return false; t.m[t.m.indexOf(o.out)] = o.to; if (t.mt) delete t.mt[o.out]; t.salt = o.to; IT.chartRoll(t); } else if (z.id === 'nail') ok = IT.nail(t, h, z.n); else ok = IT.chisel(t, o.i, h); if (ok) spend(h, z); return ok;
   };
+  // ================= on the ladder =================
+  // one rung for every floor where something you have never had is waiting, and when there is nothing left, for your next landing
+  { const r0 = OPEN.rungs; OPEN.rungs = h => { const L = r0(h), i = L.findIndex(r => r.k === 'down'); if (i < 0 || L[i].st === 'sea' || !X.opens(h)) return L; const [d] = L.splice(i, 1), m = X.mark(h), H0 = h.down?.had || {}, o = PR.filter(id => !H0[id]).map((id, j) => ({ ...d, key: 'f' + X.PRIZES[id].at, S: X.PRIZES[id].at, n: `Floor ${X.PRIZES[id].at}`, mark: m, first: !j, st: 'open', prize: { k: 'down', n: 'a ' + X.PRIZES[id].n } })); if (!o.length) { const n = X.stood(h) + K.step; o.push({ ...d, key: 'f' + n, S: n, n: `Floor ${n}`, mark: m, first: 1, st: 'open', prize: null, pays: 'More of what comes up by the rope' }); } return [...L, ...o].sort((a, b) => b.S - a.S); }; }
   // for the bots: takes the first two powers, the door with the better gift, and goes on while his life allows
   X.auto = (C, o = {}) => { const A = C.ask; if (!A) return false; if (A.k === 'power') return X.take(C, A.L.find(id => !A.got.includes(id))); if (A.k === 'rope') return o.up && o.up(C) ? X.up(C) : X.stay(C); const v = q => (q.gift?.k === 'power' ? 2 : q.gift?.k === 'life' ? (1 - C.life / C.D.life) * 6 : 1) - (q.hard ? 1 : 0); return X.enter(C, A.L.length > 1 && v(A.L[1]) > v(A.L[0]) ? 1 : 0); };
   return X;

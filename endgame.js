@@ -101,7 +101,7 @@ const EG = (() => {
     const K = h.keys, S3 = ['g0', 'g1', 'g2'], L = [], sealed = Math.min(...S3.map(g => K[g]));
     L.push({ cid: 'rip', t: UNDER.tier, key: 'rip', have: K.rip, need: 1, ok: K.rip > 0, why: K.rip ? '' : 'You need a Rip Key.' }); L.push({ cid: 'tide', t: 19, key: 'seals', have: S3.filter(g => K[g]).length, need: 3, ok: sealed > 0, why: sealed ? '' : 'You need a Seal from each of the three gates.' });
     if (h.st.maps) for (const g of [...S3, 'tide']) if (h.done[g]) { const crown = h.lures.crown3 > 0; L.push({ cid: g, sp: 1, t: ATL[g].tier, key: 'spring', have: S3.filter(g => K[g]).length, need: 3, pay: crown ? 'crown' : 'seals', ok: crown || sealed > 0, why: crown || sealed ? '' : 'You need three different Seals, or a gold crown lure.' }); }
-    L.push({ cid: 'harbour', t: HARBOURMASTER.tier, key: 'inv', have: K.inv, need: 1, ok: K.inv > 0, why: K.inv ? '' : h.invd ? 'You need an Invitation.' : `Clear ${INVITE.need} locations Rough to be invited.` }); if (h.done.tide) L.push({ cid: 'abyss', t: 17 + h.depth, key: '', have: 1, need: 1, ok: true, why: '' });
+    L.push({ cid: 'harbour', t: HARBOURMASTER.tier, key: 'inv', have: K.inv, need: 1, ok: K.inv > 0, why: K.inv ? '' : h.invd ? 'You need an Invitation.' : `Clear ${INVITE.need} locations Rough to be invited.` }); /* the Fathoms went into the way down in 9.0 (down.js) */
     return L.map(x => ({ id: 0, r: 0, m: [], q: 0, cor: 0, ...x, n: E.chartName(x) }));
   };
   const keyCost = (h, c) => c.cid === 'rip' ? { rip: 1 } : c.cid === 'harbour' ? { inv: 1 } : c.sp ? (h.lures.crown3 > 0 && c.pay !== 'seals' ? { crown3: 1 } : { g0: 1, g1: 1, g2: 1 }) : c.cid === 'tide' && !c.free ? { g0: 1, g1: 1, g2: 1 } : {};
