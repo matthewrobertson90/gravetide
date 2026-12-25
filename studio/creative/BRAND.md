@@ -1,32 +1,43 @@
-# GRAVETIDE brand and tone (v3, 24 Dec 2026). This outranks BIBLE.md, KIT.md and BRIEF.md where they differ.
+# GRAVETIDE brand and tone (v5, 25 Dec 2026, game 5.1). This outranks BIBLE.md, KIT.md and BRIEF.md where they differ.
 
-## Why it changed
+## Why the look changed in 5.1
+The owner: the board and the monsters "have awesome design and feel", but the rest was "a good game trapped in a basic border". A first answer with bronze, rope and parchment was turned down: "it looks like it was made in the 90s. The font, the borders, the textures, it's a bit word art." The measure he set is the interface of a modern AAA game. So: **light, scale, depth and air do the work.** No textures on chrome, no bevels, no ornate borders, no outlined or gradient lettering, no painted buttons.
+
+## Why the words changed (3.0, still true)
 Paari, first ten minutes: loved the spatial combat and the cards; "lots of other stuff going on that felt complex". The owner: scattered, complex from the get go, needs its own type and brand, less cringe. Diagnosis:
 1. **Everything had a costume.** Every ordinary thing had a sea-word (salvor, trade, slipway, case, cradle, hooks, slate). Twenty new nouns is not a world, it is homework.
 2. **Every instruction had a quip.** "It wanted 47. It got 16. That is what breath is for." One is charming. Thirty is a voice doing a voice.
 3. **Everything opened at once.** Eight systems taught between maps 2 and 3.
 4. **The look was borrowed.** Blackletter, wood planks with nails, gold filigree, green fog. It could be any dark fantasy game.
 
-## The idea: THE TIDELINE
-One line. Above it is ours, below it is the sea's. The game is about crossing it and getting back.
-- **The mark:** an arch standing in water. It is a headstone, a doorway, a chapel window and a card. The line cuts it; what is below the line has slipped sideways.
-- **The wordmark:** GRAVETIDE in our own capitals, cut by the same line. The part under water is shifted and colder. No kelp, no gold, no bevel.
-- **The device:** a single thin level line is the only ornament the interface has. It is where a screen changes from place to content, and it moves: it rises over the screen when you go out and drains when you come home.
-- Quiet confidence. Big painted pictures, plain panels, strong type, a lot of empty dark. If something can be removed, remove it.
+## The idea: ONE LANTERN, DEEP WATER
+The player is one small warm light on a very large, very dark sea. Every screen is that picture again.
+- **The title** says it: GRAVE stands over the water, its reflection reads TIDE, and one figure with a lantern stands between them. The wordmark is that render (`assets/bio/title_p|title_l.webp`, made by `studio/art/key/title.py`); `logo.svg` is the flat form for small sizes.
+- **Pictures are places, words lie on them.** The harbour is a real sea chart seen from the air, with lit towns (`assets/harbour/seachart.webp`, built from the game's own chart points by `studio/art/key/chart.py`). The passive tree is glass beads in deep water; a bead you own has an ember inside and its thread glows.
+- **Depth instead of boxes.** Something in front is lighter and has a soft shadow. Something behind is darker and hazier. If a panel needs an outline to be seen, the picture behind it is wrong.
+- **The device** is still the water: it rises over the screen when you go out and drains when you come home.
+- If something can be removed, remove it.
 
 ## Colour
 | Name | Value | Only for |
 |---|---|---|
-| Ink | `#0a1417`, panels `#101d21`, raised `#1a2a2f` | everything the interface sits on. Blue-black, not green |
-| Salt | `#f4ecdc`, second `#b9c3c0`, faint `#8a9997` | words |
-| Buoy | `#e9553b` | the ONE thing to do now. One a screen |
-| Lamp | `#f3c677` | something new, warm highlight, money |
-| Shallows | `#78cfc4` | breath, focus, the line itself |
-Damage and rarity colours stay as they are. No wood, nails, rope borders or gold trim on interface chrome. Painted rooms, items, monsters and cards stay as painted objects: they are the game's best asset and should be the only textured things on screen.
+| Deep | `#05090b`, panels a breath lighter | everything the interface sits on. Near black, neutral, never slate blue or green |
+| Bone | `#efe7d6`, second `#b9c3c0`, faint `#8a9997` | words, and the ONE solid button a screen (dark words on bone, a warm glow round it) |
+| Lantern | `#f0c283` | something new, chosen, yours; money |
+| Breath | `#8fd3cb` | breath, focus and where you can walk, nothing else |
+| Blow | `#d2402c` | red squares, boss life, danger. Never a button |
+Damage and rarity colours stay as they are.
 
 ## Type
-- **Gravetide Display**, drawn for this game: flared capitals from boat names and headstones. Capitals only (small letters are smaller capitals). Titles, place names, big numbers, buttons that matter. 18px and up, never for sentences.
-- **Gravetide Text**, everything else: a slightly flared sans that shares its bones. Clear numbers.
+- **Viaoda Libre** (OFL, `assets/ui/title.woff2`; family name in CSS stays "Gravetide Display"): names of places, people and bosses, and screen titles. 22px and up, one weight, never capitals only, never numbers, never a button or a sentence.
+- **Hanken Grotesk** (OFL, 500, 600, 700; family name in CSS stays "Gravetide Text"): everything else, numbers and buttons too.
+- Hierarchy comes from size and air. Sentence case everywhere. No tracked-out small capitals. On the battlefield numbers are flat with one soft shadow (`5_text.js`).
+
+## Sound
+One room, one key. The score is in D minor: a lone cello and low choir over water, a little warmth in the harbour, drums only for bosses. Effects are real recordings, never beeps: rope, wood, wet stone, bell, breath. The interface makes small, dry, close sounds; the sea makes large, distant ones. Sources: `studio/art/audio/SOURCES.md`.
+
+## Sizes
+Phone, tablet, handheld (ROG Ally X, 1280 to 1920 wide by 720 to 1080) and desktop each have their own layout at the end of `skin.css`. On a wide screen the fight fills the window: hand in the middle, life and breath to its left, End turn to its right.
 
 ## Tone
 A working harbour with something badly wrong with the sea. People here are competent, a bit tired, kind to each other. The game trusts the picture to be eerie and lets the words be normal.
@@ -58,8 +69,8 @@ After map 1 gear. 2 skills. 3 the tree. 4 choose your chart, and the sea chart. 
 ## One world: how every picture, object and panel belongs together
 The owner, 24 Dec: "NOT something where a new brand has been bolted on ... a consistent feel across every single element of the game." So:
 - **The anchor is the creature and item art** (assets/mon, item, skill, lure, letter): sculpted in 3D, painterly, tactile, wet; barnacle, bone, bronze, rope, oilskin, old paint. Everything else is brought to it, never the other way round.
-- **One light.** A warm lantern (`#f3c677` to `#e08a3c`) from upper left, a cold blue-white rim (`#9fd8e6`) from behind right, shadows that fall to ink `#0a1417`, never to green, brown or pure black. A place may have ONE colour of its own, in the air and the light, not in the shadows.
-- **One horizon.** Every place has the level line and wet ground that mirrors it. The key art (`assets/bio/title.webp`) is the reference.
+- **One light** (`studio/aaa.py`, used by every render through `kit.py`: camera-fixed studio rig, fine grain, uneven gloss, quieter colour). A warm lantern (`#f3c677` to `#e08a3c`) from upper left, a cold blue-white rim (`#9fd8e6`) from behind right, shadows that fall to ink `#0a1417`, never to green, brown or pure black. A place may have ONE colour of its own, in the air and the light, not in the shadows.
+- **One horizon.** Every place has the level line and wet ground that mirrors it. The title picture is the reference.
 - **Nothing flat that stands in the world.** Dot, the wordmark on the title, the app icon and the marks are rendered objects in this light. Flat versions (logo.svg, mark.svg) are only for tiny sizes, loading and print.
-- **The interface is made of two quiet materials from that world**: dark wet slate for panels and red boat paint for the one button, so faint you feel them more than see them. Icons are single-colour signs, as if painted on the slate.
+- **The interface has no material.** It is light on deep water. Icons are single-colour signs.
 - `python3 studio/audit_sheet.py out.jpg` puts every family on one sheet. Look at it after any art change; anything that looks as if it came from another game goes back.

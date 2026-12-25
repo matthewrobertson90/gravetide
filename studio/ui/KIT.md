@@ -1,6 +1,6 @@
-# Interface kit (v2, 3.0). CSS: ui/work/kit.css, inlined first in index.html.
-Read `../creative/BRAND.md` first: plain blue-black panels, one flat red button a screen, one thin line. Textured things are objects (rooms, items, cards, monsters, letters), never chrome.
-Type is ours: `../ui/type/display.py` draws Gravetide Display (capitals, one weight, 400, 18px and up, never sentences); `text.py` cuts Gravetide Text from Commissioner (OFL). `logo.py` makes logo.svg, mark.svg and the icons. Rebuild with `python3 display.py && python3 logo.py`; look with `proof.py`.
+# Interface kit (v3, 5.1). CSS: ui/work/kit.css, inlined first in index.html. **`/skin.css`, linked last, is the 5.1 look and wins over everything here.**
+Read `../creative/BRAND.md` first. New looks and all layouts for phone, tablet, handheld and desktop go into `skin.css` (edited directly, raise its `?v=`); structure stays in the older files. Where this page says slate, red button or Gravetide Display's drawn capitals, the new look has replaced it: near-black, one bone button, Viaoda Libre and Hanken Grotesk under the old family names.
+Type: `assets/ui/title.woff2` (Viaoda Libre) and `text-500/600/700.woff2` (Hanken Grotesk). `type/` still holds the scripts of the 3.0 typefaces, no longer used.
 ## Tokens (custom properties on :root)
 - Type `--t1` 13 labels, `--t2` 15 secondary, `--t3` 17 body and buttons, `--t4` 21 titles, `--t5` 28 screen heading, `--t6` 40 one moment a screen. `--disp` (Gravetide Display) only at 18 and above; everything else `--sans`. Numbers: class `k-num`.
 - Space `--s1` 4, `--s2` 8, `--s3` 16, `--s4` 24, `--s5` 32, `--s6` 48. Screen margin `--side`. Safe areas `--sat`, `--sab`. Touch targets 44 or more.

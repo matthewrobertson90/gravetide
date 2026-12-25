@@ -104,7 +104,7 @@ def finish(name,pose,H,cz,turn=18,cx=0,el=13,size=600,k=1.0,extra=None,final_px=
     for p,r,col,st in GL:
         w=w2c(bpy.context.scene,c,R@V(p)); d=np.hypot(X-w.x*px,Y-(1-w.y)*px)/(r*sc); C=np.array([int(PAL.get(col,col).lstrip('#')[i:i+2],16)/255 for i in (0,2,4)]); g=np.exp(-(d*1.9)**2)*.7+np.exp(-(d*4.5)**2)*.2; h=1-(1-h)*(1-np.clip(g[...,None]*C*st,0,1))
     np.savez_compressed(f[:-4]+'.npz',h=(h*255).astype(np.uint8)); g=w2c(bpy.context.scene,c,V((0,0,0))); print('ok',name,pose,'ground y',round(1-g.y,3),flush=True)
-def post(name,size=600,topfade=0,foot=None,maxw=.95,maxh=.9,sat=1.16,con=.45):
+def post(name,size=600,topfade=0,foot=None,maxw=.95,maxh=.9,sat=1.02,con=.22):
     """one scale and shift for both poses. topfade: fraction of the frame over which ropes dissolve at the top edge"""
     D='/home/claude/gravetide/assets/mon/'; ims=[]; al=[]; H_=[]
     for p in 'ia': A=np.asarray(Image.open(f'{OD}{name}_{p}.png').convert('RGBA')).astype(np.float32)/255; ims.append(A); al.append(A[...,3]); H_.append(np.load(f'{OD}{name}_{p}.npz')['h'].astype(np.float32)/255)
@@ -115,7 +115,7 @@ def post(name,size=600,topfade=0,foot=None,maxw=.95,maxh=.9,sat=1.16,con=.45):
         a=A[...,3:]; pm=np.concatenate([A[...,:3]*a,a,h],-1); ss_=3 if W<px*1.0 else 2; ch=[np.asarray(Image.fromarray(pm[...,i]).transform((size*2,size*2),Image.AFFINE,(W/size/2,0,x0,0,W/size/2,y0),Image.BICUBIC).resize((size,size),Image.LANCZOS)) for i in range(7)]; q=np.clip(np.stack(ch,-1),0,1); a=q[...,3:4]; col=np.clip(q[...,:3]/np.maximum(a,1e-3),0,1); h=q[...,4:]
         k=np.clip((col[...,0]-.74)/.2,0,1)*np.clip((col[...,0]-col[...,2])/.1-.3,0,1); col[...,2]*=1-k*.5; col[...,1]*=1-k*{'r_twins':0,'r_magistrate':.24}.get(name,.12)  # AgX bleaches lamplight; pull it back to amber
         if name=='r_widow': k=np.clip((col[...,2]-.72)/.2,0,1)*np.clip((col[...,2]-col[...,1])/.06,0,1); col[...,1]*=1-.42*k; col[...,0]*=1-.16*k
-        col=col**.93; col=col+(col*col*(3-2*col)-col)*con; g=col.mean(-1,keepdims=True); col=np.clip(g+(col-g)*sat,0,1); fl=np.array([.025,.06,.07]); col=fl+col*(1-fl); q8=Image.fromarray((np.clip(col,0,1)*255).astype(np.uint8)).filter(ImageFilter.UnsharpMask(size/37,28,0)).filter(ImageFilter.UnsharpMask(1.0,70,1)); col=np.asarray(q8).astype(np.float32)/255
+        col=col**.93; col=col+(col*col*(3-2*col)-col)*con; g=col.mean(-1,keepdims=True); col=np.clip(g+(col-g)*sat,0,1); fl=np.array([.012,.014,.017],np.float32); col=fl+col*(1-fl); q8=Image.fromarray((np.clip(col,0,1)*255).astype(np.uint8)).filter(ImageFilter.UnsharpMask(size/37,14,0)).filter(ImageFilter.UnsharpMask(1.0,40,1)); col=np.asarray(q8).astype(np.float32)/255
         if topfade: f=ss(.012,topfade,(np.arange(size)/size))[:,None,None]; a=a*f
         h=h*ed[...,None]; pm=1-(1-col*a)*(1-h*(.85-.5*a)); ha=h.max(-1,keepdims=True)*.85; na=1-(1-a)*(1-ha); c=np.clip(pm/np.maximum(na,1e-3),0,1); out.append(Image.fromarray((np.concatenate([c,na],-1)*255+.5).astype(np.uint8)))
     if FIN:

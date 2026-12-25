@@ -43,9 +43,10 @@ bash studio/setup.sh      # links /home/claude/gravetide and /home/claude/studio
 | **Town, gear, skills, hand, fight interface** | `ui.js`, `index.html` | **`studio/ui/work/`** (a, b, c, d.js; kit.css, ui.css; index.tpl.html), then `python3 studio/ui/build.py --go` |
 | **Battlefield (WebGL2) and animation** | `battle.js` | **`studio/fx/src/`**, then `studio/fx/build.sh go` |
 | First session, lessons, Next line | `guide.js`, `guide.css` | itself |
-| Sound (synthesised) | `audio.js` | itself |
-| Type, wordmark, link preview | `assets/ui/gt-*.woff2`, `logo.webp`, `share.jpg` | `studio/ui/type/`, `studio/art/logo/` |
-| Pictures | `assets/`, loaded by `assets.js`; `art.js` is the old vector fallback | made in Blender: `studio/art/` and `studio/kit.py` |
+| **The look and all layouts since 5.1** | `skin.css`, linked last, wins over the other stylesheets | itself |
+| Sound and score (files, no synthesiser) | `audio.js`, `assets/snd`, `assets/mus` | itself; sounds are made by `studio/art/audio/` (`SOURCES.md`), the score is in `studio/art/key/MUSIC.md` |
+| Type, title picture, sea chart, beads, icon | `assets/ui/title.woff2`, `text-*.woff2`, `assets/bio/title_*`, `sea_*`, `assets/harbour/seachart.webp`, `sound.webp`, `assets/ui/bead_*`, `node_*` | `studio/art/key/` (title, chart, parts) |
+| Pictures | `assets/`, loaded by `assets.js`; `art.js` is the old vector fallback | made in Blender: `studio/art/`, `studio/kit.py`, and the render pass `studio/aaa.py` (since 5.1) |
 
 The two bold rows are generated files. Editing them directly loses the change at the next build.
 Script order in `index.html` matters: data files, engine, items, board, crew, ground, world, the classes, endgame, art, battle, ui, then the screens: see the file itself. All of them share one global scope, so a top-level name may be declared only once.
@@ -91,7 +92,7 @@ There is also a copy inside Claude (artifact `ae4db0ac-9690-4162-96c2-0521b22f9f
 Usually 2 cores and 8 GB. No more than 4 Blender jobs at once, or the machine runs out of memory and restarts; `kit.py` enforces it. Commands are limited to about ten minutes. Blender needs `pip install bpy`.
 
 ## Next
-`studio/NEXT.md`: what is open after 5.0 and what the owner asked for in his own words.
+`studio/NEXT.md`: what is open after 5.0 and 5.1 and what the owner asked for in his own words.
 
 Balance numbers, known faults and the next jobs are in `studio/NEXT.md`.
 - `node studio/balance/tough.js 5,8,12,16 16 1` (life x1 or .5, `spam` for the careless bot): losses and how low life gets. `node studio/balance/dps.js 9,13,16 8`: true damage a turn beside the sheet's. `node tests/graze.js`: the figure shown is right and something can always be done.

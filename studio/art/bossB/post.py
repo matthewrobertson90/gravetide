@@ -1,6 +1,6 @@
 import cv2,numpy as np,sys
 OUT='/home/claude/studio/out'
-def post(name,out,size=960,lift=0.,bloom=.9,sat=1.12,con=1.1,sharp=.5,gain=1.,dy=0,dx=0,sc=1.,thr=.8):
+def post(name,out,size=960,lift=0.,bloom=.45,sat=1.0,con=1.08,sharp=.25,gain=1.,dy=0,dx=0,sc=1.,thr=.8):
     """grade: gentle s-curve, saturation, unsharp, and glow that spills past the silhouette; saves webp"""
     im=cv2.imread(OUT+'/../bossB/r/'+name+'.png',cv2.IMREAD_UNCHANGED).astype(np.float32)/(65535. if False else 255.); 
     if sc!=1 or dx or dy or im.shape[0]!=size: n=im.shape[0]; k=size/n*sc; im[...,:3]*=im[...,3:]; im=cv2.warpAffine(im,np.float32([[k,0,size*(1-sc)/2+dx*size],[0,k,size*(1-sc)/2+dy*size]]),(size,size),flags=cv2.INTER_AREA if k<1 else cv2.INTER_CUBIC); im[...,:3]/=np.maximum(im[...,3:],1e-4); im=np.clip(im,0,1)

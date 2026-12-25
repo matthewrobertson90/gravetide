@@ -262,6 +262,6 @@ const FRONT = (() => {
   // any way into the town closes the front screens, whoever calls it
   const t0 = town; town = t => { at = null; been = 1; return t0(t); }; const f0 = fight; fight = M => { at = null; been = 1; return f0(M); };
   addEventListener('resize', () => { for (const [s, a, b] of [['.tcard .nm', 26, 15], ['.slot .nm', 23, 14], ['#top .nm', 21, 14]]) for (const e of qa(s)) uShrink(e, a, b); });
-  U_BASE.push('bio/title');
+  U_BASE.push(innerWidth > innerHeight * 1.15 ? 'bio/title_l' : 'bio/title_p');
   return { play, title, salvors, create, at: () => at, step, goals, clean, depth };
 })();

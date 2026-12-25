@@ -1,6 +1,6 @@
-Gravetide Text (gt-text-500.woff2, gt-text-700.woff2) is a renamed, changed cut of Commissioner. Gravetide Display (gt-display.woff2) was drawn for this game and is not covered by the licence below.
-
-Copyright 2019 The Commissioner Project Authors (github.com/kosbarts/Commissioner)
+title.woff2 is Viaoda Libre. Copyright 2020 The Viaodalibre Project Authors (https://github.com/bettergui/ViaodaLibre)
+text-500.woff2, text-600.woff2 and text-700.woff2 are cuts of Hanken Grotesk. Copyright 2021 The Hanken Grotesk Project Authors (https://github.com/marcologous/hanken-grotesk)
+In the game's CSS they go by the family names "Gravetide Display" and "Gravetide Text", which are only names in the page; the font files are not renamed.
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

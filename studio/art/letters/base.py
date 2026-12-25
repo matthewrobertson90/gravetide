@@ -56,10 +56,10 @@ def go(ALL,dst,px,OPT={}):
     mode=sys.argv[1]; names=sys.argv[2].split(',') if len(sys.argv)>2 and sys.argv[2] else list(ALL); J=[]
     for k in names:
         t=time.time(); R.seed(5)
-        try: r=ALL[k](); o=dict(OPT.get(k,{})); b=o.pop('bloom',.3); sat=o.pop('sat',1.12); shoot(k,r,px=240 if mode=='p' else int(px*1.75),samples=10 if mode=='p' else 28,**o); save(k); J.append((k,b,sat)); print('built',k,round(time.time()-t,1),flush=True)
+        try: r=ALL[k](); o=dict(OPT.get(k,{})); b=o.pop('bloom',.3); sat=o.pop('sat',1.12); shoot(k,r,px=240 if mode=='p' else 500,samples=10 if mode=='p' else 24,**o); save(k); J.append((k,b,sat)); print('built',k,round(time.time()-t,1),flush=True)
         except Exception: traceback.print_exc(); print('FAIL',k,flush=True)
-    def after(j): k,b,sat=j; post.finish(f'{kit.OUT}/{k}.png',(f'/home/claude/studio/letters/prev/{k}.webp' if mode=='p' else f'/home/claude/gravetide/assets/{dst}/{k}.webp'),px,bloom=b,fill=.94 if b else .97,sat=sat); print('ok',k,flush=True)
-    burst(J,lambda j:bpy.ops.render.render(write_still=True),after)
+    def after(j): k,b,sat=j; post.finish(f'{kit.OUT}/{k}.png',(f'/home/claude/studio/letters/prev/{k}.webp' if mode=='p' else f'/home/claude/gravetide/assets/{dst}/{k}.webp'),384 if mode!='p' and dst!='letter' else px,bloom=b,fill=.94 if b else .97,sat=1.12 if k[:4]=='cur_' else 1.0,rim=0); print('ok',k,flush=True)
+    burst(J,lambda j:(os.environ.get('AAA','1')=='1' and __import__('aaa').go()) or bpy.ops.render.render(write_still=True),after)
 def box(c,s,m,b=.03,rot=(0,0,0),seg=2):
     x,y,z=[a/2 for a in s]; o=obj([(i*x,j*y,k*z) for i in(-1,1) for j in(-1,1) for k in(-1,1)],[(0,1,3,2),(4,6,7,5),(0,4,5,1),(2,3,7,6),(0,2,6,4),(1,5,7,3)],m)
     if b: q=o.modifiers.new('b','BEVEL'); q.width=b; q.segments=seg; act(o); bpy.ops.object.modifier_apply(modifier='b'); sharp(o,40)

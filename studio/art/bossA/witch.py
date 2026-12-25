@@ -105,5 +105,5 @@ def build(at):
     for i in range(12): a=rn.uniform(-1.3,1.3); r=rn.uniform(1.35,1.8); ball((math.sin(a)*r,-math.cos(a)*r*.75,.06),.05+rn.random()*.04,coals,seg=8)
     motes((0,-.4,4.4),(2.6,.8,1.8),40 if not at else 90,.018,em,1,2.2); motes(K+V(0,-.7,.5),(1.1,.4,1.3),26,.014,em,2,2)
     turn(-12); rig(5,k=.85); lamp((-1.5,-8,3.5),260,'#bfe0dc',4,(0,0,2)); shot(6.2,12,80,.0,.1)
-    return dict(sat=1.12,bloom=.8,fire=1.0)
+    return dict(sat=1.02,bloom=0.4,fire=1.0)
 go('b_witch',build)

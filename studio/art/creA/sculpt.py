@@ -235,7 +235,7 @@ def finish(im,E,px,name,dest,halo=1):
     if s>1: im=im.reshape(px,s,px,s,4).mean((1,3))
     al=im[...,3:]; rgb_=im[...,:3]/np.maximum(al,1e-4)
     # local contrast then a gentle S curve
-    q=Image.fromarray((np.clip(im,0,1)*255).astype(np.uint8)); bl=np.asarray(q.filter(ImageFilter.GaussianBlur(px*.02))).astype(np.float32)/255; lum=im[...,:3].mean(-1,keepdims=True); bm=bl[...,:3].mean(-1,keepdims=True)/np.maximum(bl[...,3:],.05); rgb_=rgb_*(1+.35*np.clip(lum/np.maximum(al,1e-3)-bm,-.3,.3)); bs=np.asarray(q.filter(ImageFilter.GaussianBlur(.9))).astype(np.float32)/255; rgb_=rgb_+.55*(im[...,:3]-bs[...,:3])*(al>.95); g=rgb_.mean(-1,keepdims=True); rgb_=np.clip(g+(rgb_-g)*1.12,0,1)
+    q=Image.fromarray((np.clip(im,0,1)*255).astype(np.uint8)); bl=np.asarray(q.filter(ImageFilter.GaussianBlur(px*.02))).astype(np.float32)/255; lum=im[...,:3].mean(-1,keepdims=True); bm=bl[...,:3].mean(-1,keepdims=True)/np.maximum(bl[...,3:],.05); rgb_=rgb_*(1+.18*np.clip(lum/np.maximum(al,1e-3)-bm,-.3,.3)); bs=np.asarray(q.filter(ImageFilter.GaussianBlur(.9))).astype(np.float32)/255; rgb_=rgb_+.28*(im[...,:3]-bs[...,:3])*(al>.95); g=rgb_.mean(-1,keepdims=True); rgb_=np.clip(g+(rgb_-g)*1.0,0,1)
     out=np.concatenate([rgb_*al,al],-1); yy,xx=np.mgrid[0:px,0:px]
     for w,c,r in E:
         x=w.x*px; y=(1-w.y)*px; r=r*px/448; d=np.hypot(xx+.5-x,yy+.5-y); col=np.array([int(c[i:i+2],16)/255 for i in (1,3,5)]); g=np.clip(np.exp(-(d/r)**2)*.55+np.exp(-d/(r*2.2))*.32,0,1)*halo; g=np.where(d>r*8,0,g)[...,None]; out[...,:3]=out[...,:3]+col*g*(1-out[...,:3]*.6); out[...,3:]=np.maximum(out[...,3:],1-(1-out[...,3:])*(1-g*.9))

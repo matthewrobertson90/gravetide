@@ -26,7 +26,7 @@ def finish2(name,pose,H,cz,face=157,el=13,k=1.0,cx=0,extra=None,samples=None,px=
     c=cam(H,el=el,cx=cx,cz=cz); bpy.context.view_layer.update(); R=root.matrix_world; f=render(f'{name}_{pose}',px,samples=samples or (60 if FIN else 14)); sc=px/(H*1.06); g=w2c(bpy.context.scene,c,V((0,0,0))); L=[]
     for p,r,col,st in GL: w=w2c(bpy.context.scene,c,R@V(p)); L.append((w.x,1-w.y,r/(H*1.06),*[int(PAL.get(col,col).lstrip('#')[i:i+2],16)/255 for i in (0,2,4)],st))
     np.savez(f[:-4]+'.npz',L=np.array(L).reshape(-1,7),g=np.array([g.x,1-g.y])); print('ok',name,pose,flush=True)
-def post2(name,size=448,h=.85,foot=.012,sat=1.14,con=.42,save=True,scale=None,shift=0,amber=.12):
+def post2(name,size=448,h=.85,foot=.012,sat=1.02,con=.22,save=True,scale=None,shift=0,amber=.12):
     """one scale and one anchor (the feet) for both poses. foot: how far the soles fall below the ground origin, in frames"""
     Q=[Image.open(f'{OUT_}/{name}_{p}.png').convert('RGBA') for p in 'ia']; Z=[np.load(f'{OUT_}/{name}_{p}.npz') for p in 'ia']; out=[]; px=Q[0].width; a=np.asarray(Q[0])[...,3]; ys=np.where((a>60).sum(1)>1)[0]; top,bot=ys.min(),ys.max(); S=scale or h*size/(bot-top); fy=bot/px-Z[0]['g'][1]
     for im,z in zip(Q,Z):
@@ -34,7 +34,7 @@ def post2(name,size=448,h=.85,foot=.012,sat=1.14,con=.42,save=True,scale=None,sh
         if min(b[1].min(),b[0].min())<2 or max(b[1].max(),b[0].max())>q-3: print('  CLIPPED IN RENDER')
         t=np.clip(np.stack([np.asarray(Image.fromarray(pm[...,i]).transform((size*3,size*3),Image.AFFINE,(W/size/3,0,x0,0,W/size/3,y0),Image.BICUBIC).resize((size,size),Image.LANCZOS)) for i in range(4)],-1),0,1); a=t[...,3:]; col=np.clip(t[...,:3]/np.maximum(a,1e-3),0,1)
         k=np.clip((col[...,0]-.74)/.2,0,1)*np.clip((col[...,0]-col[...,2])/.1-.3,0,1); col[...,2]*=1-k*.5; col[...,1]*=1-k*amber
-        col=col**.93; col=col+(col*col*(3-2*col)-col)*con; g=col.mean(-1,keepdims=True); col=np.clip(g+(col-g)*sat,0,1); fl=np.array([.03,.055,.065]); col=fl+col*(1-fl); col=np.asarray(Image.fromarray((np.clip(col,0,1)*255).astype(np.uint8)).filter(ImageFilter.UnsharpMask(size/37,28,0)).filter(ImageFilter.UnsharpMask(1.0,70,1))).astype(np.float32)/255
+        col=col**.93; col=col+(col*col*(3-2*col)-col)*con; g=col.mean(-1,keepdims=True); col=np.clip(g+(col-g)*sat,0,1); fl=np.array([.012,.014,.017],np.float32); col=fl+col*(1-fl); col=np.asarray(Image.fromarray((np.clip(col,0,1)*255).astype(np.uint8)).filter(ImageFilter.UnsharpMask(size/37,14,0)).filter(ImageFilter.UnsharpMask(1.0,40,1))).astype(np.float32)/255
         if name=='h_reaver': # the tone curve greys the cut tally; bring it back to live coral
             Y,X=np.mgrid[0:size,0:size].astype(np.float32); x,y,r=z['L'][0][:3]; near=np.clip(1.3-np.hypot(X-(x*q-x0)*s,Y-(y*q-y0)*s)/(r*q*s*.62),0,1)**.4; sat_=(col[...,0]-col[...,2])/np.maximum(col[...,0],.05); m_=(ss(.56,.70,sat_)*ss(.38,.55,col[...,0])*near)[...,None]; col=col*(1-m_)+np.clip(np.array([1.0,.33,.20])*(.62+.5*col[...,:1]),0,1)*m_
         Y,X=np.mgrid[0:size,0:size].astype(np.float32); h_=np.zeros((size,size,3),np.float32)

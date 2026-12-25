@@ -7,7 +7,7 @@ _s=open(ART+'/rivals/rl.py').read().replace('/home/claude/studio/creB/lib.py',AR
 exec(compile(_s,'rl.py','exec'),globals())
 FIN='final' in sys.argv
 PX=int(next((a[2:] for a in sys.argv if a.startswith('px')),320)); SM=int(next((a[1:] for a in sys.argv if a[0]=='s' and a[1:].isdigit()),12))
-def shoot(name,pose,H,cz,turn=14,cx=0,el=11,k=.95,extra=None,FPX=1240):
+def shoot(name,pose,H,cz,turn=14,cx=0,el=11,k=.95,extra=None,FPX=int(os.environ.get('AAA_PX',1240))):
     """the house finish (rl.finish) with the render split from the build"""
     s=H/2.8; root=bpy.data.objects.new('root',None); bpy.context.collection.objects.link(root)
     for o in list(bpy.data.objects):

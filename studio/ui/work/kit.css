@@ -1,7 +1,8 @@
 /* ===== KIT: tokens, layers, controls. Documented in studio/ui/KIT.md. Shared by every screen. ===== */
-@font-face{font-family:"Gravetide Display";font-weight:100 900;font-display:block;src:url(assets/ui/gt-display.woff2) format("woff2")}
-@font-face{font-family:"Gravetide Text";font-weight:400 600;font-display:block;src:url(assets/ui/gt-text-500.woff2) format("woff2")}
-@font-face{font-family:"Gravetide Text";font-weight:700 900;font-display:block;src:url(assets/ui/gt-text-700.woff2) format("woff2")}
+@font-face{font-family:"Gravetide Display";font-weight:100 900;font-display:block;src:url(assets/ui/title.woff2) format("woff2")}
+@font-face{font-family:"Gravetide Text";font-weight:400 500;font-display:block;src:url(assets/ui/text-500.woff2) format("woff2")}
+@font-face{font-family:"Gravetide Text";font-weight:600;font-display:block;src:url(assets/ui/text-600.woff2) format("woff2")}
+@font-face{font-family:"Gravetide Text";font-weight:700 900;font-display:block;src:url(assets/ui/text-700.woff2) format("woff2")}
 :root{color-scheme:dark;
  /* type: six sizes and no others */
  --t1:13px;--t2:15px;--t3:17px;--t4:21px;--t5:28px;--t6:40px;--sans:"Gravetide Text",system-ui,sans-serif;--disp:"Gravetide Display","Gravetide Text",Georgia,serif;
@@ -14,7 +15,7 @@
  --fire:#ff7a45;--cold:#7fdcff;--light:#ffe066;--phys:#e9d8bd;--void:#b57bff;
  --r0:#cfc8b6;--r1:#8fbcff;--r2:#ffd968;--r3:#ff9d4d;--r4:#dffcff;--thread:#e23b3b;
  /* panels are wet slate, colour plus one see-through grain (studio/ui/slate.py). They are whole backgrounds, not colours: in a shadow or gradient write the hex. --wood, --cloth, --felt and --stone are old names for them */
- --p0:#0a1417;--grain0:url(assets/ui/m_slate.webp);--grain:url(assets/ui/m_slate.webp) 0 0/256px;--p1:radial-gradient(130% 420px at 0 0,#9fd8e60d,#9fd8e600 70%),var(--grain) #101d21;--p2:linear-gradient(150deg,#9fd8e60f,#9fd8e600 60%),var(--grain) #18282d;--p3:linear-gradient(150deg,#9fd8e612,#9fd8e600 60%),var(--grain) #22353b;--lip:inset 0 1px 0 #cfe9ee24,inset 0 0 0 1px #cfe9ee14;--raise:inset 0 1px 0 #cfe9ee3d,inset 0 -1.5px 1px #0008,inset 0 0 0 1px #cfe9ee1a,0 2px 4px #0006;--sunk:inset 2px 3px 6px #000a,inset 0 0 0 1px #0006,inset -1px -1px 0 1px #cfe9ee1f;--wood:linear-gradient(#101d21,#101d21);--cloth:linear-gradient(#101d21,#101d21);--felt:linear-gradient(#0a1417,#0a1417);--stone:linear-gradient(#0d191d,#0d191d);--paper:url(assets/ui/m_paper.webp);--line1:linear-gradient(90deg,#78cfc400,#78cfc4 18% 82%,#78cfc400);
+ --p0:#05090b;--grain0:url(assets/ui/m_slate.webp);--grain:url(assets/ui/m_slate.webp) 0 0/256px;--p1:radial-gradient(130% 420px at 0 0,#9fd8e60d,#9fd8e600 70%),var(--grain) #0b1215;--p2:linear-gradient(150deg,#9fd8e60f,#9fd8e600 60%),var(--grain) #141a1d;--p3:linear-gradient(150deg,#9fd8e612,#9fd8e600 60%),var(--grain) #1c2326;--lip:inset 0 1px 0 #cfe9ee24,inset 0 0 0 1px #cfe9ee14;--raise:inset 0 1px 0 #cfe9ee3d,inset 0 -1.5px 1px #0008,inset 0 0 0 1px #cfe9ee1a,0 2px 4px #0006;--sunk:inset 2px 3px 6px #000a,inset 0 0 0 1px #0006,inset -1px -1px 0 1px #cfe9ee1f;--wood:linear-gradient(#0b1215,#0b1215);--cloth:linear-gradient(#0b1215,#0b1215);--felt:linear-gradient(#05090b,#05090b);--stone:linear-gradient(#0d191d,#0d191d);--paper:url(assets/ui/m_paper.webp);--line1:linear-gradient(90deg,#78cfc400,#78cfc4 18% 82%,#78cfc400);
  /* light: one lantern, upper left. Shadows fall down and to the right */
  --lift1:1px 2px 2px #0009,2px 5px 9px #0007;--lift2:2px 4px 4px #0009,6px 14px 22px #0009;--lift3:4px 8px 8px #0008,14px 30px 44px #000b;--hair:#f4ecdc1a;--hair2:#f4ecdc30;
  /* motion */
@@ -46,7 +47,7 @@ h1,h2,h3,p{margin:0}h1,h2{font-family:var(--disp);font-weight:400;line-height:1.
 
 /* ---- buttons: three kinds. prime (one a screen), quiet, text ---- */
 button{font:700 var(--t3)/1.15 var(--sans);color:var(--ink);min-height:44px;padding:8px 16px;cursor:pointer;border:0;border-radius:8px;background:var(--p2);box-shadow:var(--raise);transition:transform var(--d2) var(--spring),filter var(--d2),box-shadow var(--d1),background-color var(--d2);text-wrap:balance}
-button:active:not(:disabled){transform:translateY(1px) scale(.985);filter:brightness(.84);transition-duration:var(--d1)}button:disabled{cursor:default;color:var(--ink3);background:#1a2a2f80;box-shadow:inset 0 0 0 1px var(--hair)}@media(hover:hover){button:not(:disabled):hover{filter:brightness(1.14)}}
+button:active:not(:disabled){transform:translateY(1px) scale(.985);filter:brightness(.84);transition-duration:var(--d1)}button:disabled{cursor:default;color:var(--ink3);background:#141b1e80;box-shadow:inset 0 0 0 1px var(--hair)}@media(hover:hover){button:not(:disabled):hover{filter:brightness(1.14)}}
 /* THE button: old red boat paint on metal, a 9-slice (studio/ui/slate.py), with the tideline a third of the way up: below it the colour is under water. The flat red behind it shows until the picture arrives */
 button.go,button.k-prime{min-height:56px;padding:8px 22px;color:#fff8ec;font:400 21px/1.05 var(--disp);letter-spacing:.045em;border-radius:8px;background:#c9442d;border:0 solid #0000;border-image:url(assets/ui/btn_buoy.webp) 24 fill/12px round stretch;box-shadow:0 2px 2px #000a,0 7px 16px #0008;text-shadow:0 1px 2px #5a140a}button.go:active:not(:disabled),button.k-prime:active:not(:disabled){transform:translateY(2px);box-shadow:0 0 1px #000c,0 1px 3px #0009}button.go:disabled,button.k-prime:disabled{border-image:none;background:var(--p2);color:var(--ink3);text-shadow:none;box-shadow:inset 0 0 0 1px var(--hair)}button.go small,button.k-prime small{font:600 14px/1.2 var(--sans);letter-spacing:0}
 button.k-text,button.bare{background:none;box-shadow:none;border-image:none;padding:8px 10px;color:var(--lamp);font-weight:700}button.bare{padding:0;color:inherit}button.k-text:active,button.bare:active{box-shadow:none!important}
@@ -61,9 +62,9 @@ button.x:not(.card),button.k-x{width:44px;min-width:44px;height:44px;padding:0;b
 .k-track,.bar{display:block;height:5px;border-radius:3px;background:#f4ecdc1f;overflow:hidden}.k-track i,.bar i{display:block;height:100%;border-radius:3px;background:var(--k,var(--mint));transition:width var(--d4) var(--out)}
 .k-line{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s2);padding:7px 0;border-bottom:1px solid var(--hair)}.k-line:last-child{border-bottom:0}
 .kw,.kw.kw{border-radius:0}button.kw{color:inherit;text-decoration:underline dotted color-mix(in srgb,currentColor 55%,#0000);text-underline-offset:3px;cursor:help;border:0;background:none;box-shadow:none;padding:0;min-height:0;font:inherit;display:inline;transform:none;text-wrap:inherit}button.kw:active{box-shadow:none!important}
-.bdg{position:absolute;top:0;left:calc(50% + 9px);background:var(--lamp);color:#1c1408;font:800 var(--t1)/18px var(--sans);min-width:18px;border-radius:9px;padding:0 5px;box-shadow:0 0 0 2px #101d21;font-style:normal}
+.bdg{position:absolute;top:0;left:calc(50% + 9px);background:var(--lamp);color:#1c1408;font:800 var(--t1)/18px var(--sans);min-width:18px;border-radius:9px;padding:0 5px;box-shadow:0 0 0 2px #0b1215;font-style:normal}
 /* ---- the same slate under parts other sheets colour by hand. Longer selectors, because those sheets come later ---- */
-#insp{--p1:#101d21}body #nav,body #fbar{background:var(--grain) var(--p0)}body #hud{background:var(--line1) 0 0/100% 1px no-repeat,var(--grain) var(--p0)}
+#insp{--p1:#0b1215}body #nav,body #fbar{background:var(--grain) var(--p0)}body #hud{background:var(--line1) 0 0/100% 1px no-repeat,var(--grain) var(--p0)}
 body :is(.plank,.ripk,.cg,.wi,.fig,.set,.wr,.fogm):is(.hb *,.hbx *){background-image:var(--grain0);background-size:256px}body :is(.plank,.ripk,.cg,.fig,.set,.wr):is(.hb *,.hbx *){box-shadow:var(--lip)}
 /* ---- motion helpers ---- */
 @keyframes k-rise{from{opacity:0;transform:translateY(24px)}}@keyframes k-pop{0%{transform:scale(.6);opacity:0}60%{opacity:1}}@keyframes k-land{0%{transform:translateY(-26px) scale(1.25) rotate(-5deg);opacity:0}55%{opacity:1}}@keyframes k-glow{50%{opacity:.35}}@keyframes k-spin{to{transform:rotate(1turn)}}

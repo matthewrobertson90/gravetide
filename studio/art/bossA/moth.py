@@ -25,7 +25,7 @@ def paint(name,TH,LN,eyes,seed,n=1024):
         A=np.clip(A,0,1); A=np.where(A<=.0031308,A*12.92,1.055*A**(1/2.4)-.055); q=np.ones((n,n,4),np.float32); q[...,:3]=A if A.ndim==3 else A[...,None]; im=bpy.data.images.new(name+nm,n,n); im.pixels.foreach_set(q[::-1].ravel()); im.pack(); return im
     return img('c',C),img('g',G)
 def wingmat(imc,img_,g):
-    m=mat('wing','#ffffff','#b8b0a8',rough=.85,scale=9,bump=.3); N,L,p=_nl(m); t=N.new('ShaderNodeTexImage'); t.image=imc; uv=N.new('ShaderNodeTexCoord'); L.new(uv.outputs['UV'],t.inputs[0]); from lib import _mixin; _mixin(m,1.0,t.outputs[0],'MULTIPLY'); e=N.new('ShaderNodeTexImage'); e.image=img_; L.new(uv.outputs['UV'],e.inputs[0]); p.inputs['Emission Color'].default_value=rgb('#8a3cff'); L.new(_math(N,L,'MULTIPLY',e.outputs[0],g),p.inputs['Emission Strength']); return sheer(m,.05,'#c0605a')
+    m=mat('wing','#ffffff','#b8b0a8',rough=.85,scale=9,bump=.3); N,L,p=_nl(m); t=N.new('ShaderNodeTexImage'); t.image=imc; uv=N.new('ShaderNodeTexCoord'); L.new(uv.outputs['UV'],t.inputs[0]); from lib import _mixin; _mixin(m,1.0,t.outputs[0],'MULTIPLY'); e=N.new('ShaderNodeTexImage'); e.image=img_; L.new(uv.outputs['UV'],e.inputs[0]); p.inputs['Emission Color'].default_value=rgb('#8a3cff'); L.new(_math(N,L,'MULTIPLY',e.outputs[0],g),p.inputs['Emission Strength']); return sheer(m,.035,'#7f8a50')
 def build(at):
     rn=random.Random(11)
     furm=tint(mat('fur','#b9a68e','#6d5560',rough=.8,scale=3,bump=0),.45,1.4,.08); furd=tint(mat('furd','#5d4152','#2a1a28',rough=.8,scale=3,bump=0),.45,1.5,.05); chit=layer(mat('chit','#5a3344','#1d1019',rough=.3,scale=4,bump=.5,wet=.6),'#7d9a78','spots',.6,.72,4,.7,.8); leg=layer(mat('leg','#4a2c38','#170d14',rough=.35,scale=5,bump=.5,wet=.5),'#b9a68e','spots',.62,.74,7,.6); boneM=mat('boneM','#e2d6b8','#8f7a5c',rough=.42,scale=6,bump=.35,wet=.2); layer(boneM,'#4c5a48','spots',.58,.72,3.5,.65)
@@ -128,5 +128,5 @@ def build(at):
         pt(cc+V(0,-.7,0),45,'#9a50ff',.2); motes(cc,(2.7,1.4,2.5),130,.03,gl,6,1.3)
     motes((0,-.6,3.0),(3.8,1.4,3.4),60,.018,gl,2,1.2); motes((0,-.9,1.2),(3,1.4,2),40,.022,sac,3,1.2)
     turn(-9); rig(5.4,k=.8); lamp((-1.5,-8,4),230,'#e8dcd0',4,(0,0,2.8)); shot(6.9,8,85,0,.1)
-    return dict(sat=1.2,bloom=.75,violet=1.0)
+    return dict(sat=1.02,bloom=0.375,violet=1.0)
 go('b_moth',build)

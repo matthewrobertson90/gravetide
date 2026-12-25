@@ -84,6 +84,7 @@ def cam(h=2.4,w=None,el=16,lens=70,cx=0,cz=None):
     c=bpy.data.cameras.new('c'); c.lens=lens; o=bpy.data.objects.new('c',c); bpy.context.collection.objects.link(o); bpy.context.scene.camera=o; cz=h*.47 if cz is None else cz; H=max(h,w or 0)*1.06; d=H/(2*math.tan(c.angle/2)); a=math.radians(el); t=Vector((cx,0,cz)); o.location=t+Vector((0,-math.cos(a)*d,math.sin(a)*d)); o.rotation_euler=(t-o.location).to_track_quat('-Z','Y').to_euler(); return o
 def render(name,px=512,py=None,samples=48,transparent=True,ext='PNG'):
     """serialised through a lock because the machine has two cores; wait your turn, never bypass it"""
-    sc=bpy.context.scene; sc.cycles.samples=samples; sc.render.resolution_x=px; sc.render.resolution_y=py or px; sc.render.resolution_percentage=100; sc.render.film_transparent=transparent; sc.render.image_settings.file_format=ext; sc.render.image_settings.color_mode='RGBA' if transparent else 'RGB'; f=f'{OUT}/{name}.png'; sc.render.filepath=f; os.makedirs(os.path.dirname(f),exist_ok=True)
+    sc=bpy.context.scene; q=min(1,int(os.environ.get('AAA_PX',9999))/px); px,py=round(px*q),round((py or px)*q); sc.cycles.samples=min(samples,int(os.environ.get('AAA_SMP',9999))); sc.render.resolution_x=px; sc.render.resolution_y=py; sc.render.resolution_percentage=100; sc.render.film_transparent=transparent; sc.render.image_settings.file_format=ext; sc.render.image_settings.color_mode='RGBA' if transparent else 'RGB'; f=f'{OUT}/{name}.png'; sc.render.filepath=f; os.makedirs(os.path.dirname(f),exist_ok=True)
+    if os.environ.get('AAA','1')=='1' and transparent: import aaa; aaa.go(**aaa.CREA)
     with open('/tmp/render.lock','w') as l: fcntl.flock(l,fcntl.LOCK_EX); bpy.ops.render.render(write_still=True)
     return f

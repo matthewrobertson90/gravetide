@@ -41,7 +41,7 @@ def beam_mat(col,p,d,L,s=3,dens=.5,core='#fff2cc'):
     for x in list(N):
         if x.type=='MAP_RANGE': x.inputs['From Min'].default_value=0; x.inputs['From Max'].default_value=L; x.interpolation_type='SMOOTHSTEP'; Lk.new(dt.outputs['Value'],x.inputs[0])
     return m
-def post(name,maxh=.88,maxw=.94,con=.45,sat=1.16,warm=.12,q=86):
+def post(name,maxh=.88,maxw=.94,con=.22,sat=1.02,warm=.12,q=86):
     """one scale and shift for both poses, 448 px, graded as the rest of the cast; sheet beside the nine at 70 px"""
     S0=448; D='/home/claude/gravetide/assets/mon/'; ims=[];H_=[]
     for p in 'ia':
@@ -54,13 +54,13 @@ def post(name,maxh=.88,maxw=.94,con=.45,sat=1.16,warm=.12,q=86):
     for A,h in zip(ims,H_):
         a=A[...,3:]; pm=np.concatenate([A[...,:3]*a,a,h],-1); ch=[np.asarray(Image.fromarray(pm[...,i]).transform((S0*3,S0*3),Image.AFFINE,(W/S0/3,0,x0,0,W/S0/3,y0),Image.BICUBIC).resize((S0,S0),Image.LANCZOS)) for i in range(7)]; z=np.clip(np.stack(ch,-1),0,1); a=z[...,3:4]; col=np.clip(z[...,:3]/np.maximum(a,1e-3),0,1); h=z[...,4:]
         k=np.clip((col[...,0]-.74)/.2,0,1)*np.clip((col[...,0]-col[...,2])/.1-.3,0,1); col[...,2]*=1-k*.5; col[...,1]*=1-k*warm
-        col=col**.95; col=col+(col*col*(3-2*col)-col)*con; g=col.mean(-1,keepdims=True); col=np.clip(g+(col-g)*sat,0,1); fl=np.array([.025,.055,.065]); col=fl+col*(1-fl); q8=Image.fromarray((np.clip(col,0,1)*255).astype(np.uint8)).filter(ImageFilter.UnsharpMask(12,28,0)).filter(ImageFilter.UnsharpMask(.9,70,1)); col=np.asarray(q8).astype(np.float32)/255
+        col=col**.95; col=col+(col*col*(3-2*col)-col)*con; g=col.mean(-1,keepdims=True); col=np.clip(g+(col-g)*sat,0,1); fl=np.array([.012,.014,.017],np.float32); col=fl+col*(1-fl); q8=Image.fromarray((np.clip(col,0,1)*255).astype(np.uint8)).filter(ImageFilter.UnsharpMask(12,14,0)).filter(ImageFilter.UnsharpMask(.9,40,1)); col=np.asarray(q8).astype(np.float32)/255
         h=h*ed[...,None]; pm=1-(1-col*a)*(1-h*(.92-.45*a)); ha=h.max(-1,keepdims=True)*.85; na=1-(1-a)*(1-ha); c=np.clip(pm/np.maximum(na,1e-3),0,1); out.append(Image.fromarray((np.concatenate([c,na],-1)*255+.5).astype(np.uint8)))
     if FIN or 'save' in sys.argv:
         for im,s in zip(out,('','_a')):
             for qq in (q,82,77,72,66,60):
                 im.save(f'{D}{name}{s}.webp',quality=qq,method=6)
-                if os.path.getsize(f'{D}{name}{s}.webp')<59500: break
+                if os.path.getsize(f'{D}{name}{s}.webp')<95000: break
             print('saved',name+s,qq,os.path.getsize(f'{D}{name}{s}.webp'))
     G=(74,92,104); Z=560; sh=Image.new('RGB',(Z*2,Z+82),G)
     for i,im in enumerate(out): t=im.resize((Z,Z),Image.LANCZOS); sh.paste(t,(Z*i,0),t)

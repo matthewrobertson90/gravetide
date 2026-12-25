@@ -260,7 +260,7 @@ def shot(F,el=14,lens=75,cx=0,foot=.06):
     c=bpy.data.cameras.new('c'); c.lens=lens; o=bpy.data.objects.new('c',c); bpy.context.collection.objects.link(o); sc=bpy.context.scene; sc.camera=o; sc.render.resolution_x=sc.render.resolution_y=960; cz=F*.45; a=math.radians(el); d=F/(2*math.tan(c.angle/2))
     for _ in range(8): t=V(cx,0,cz); o.location=t+V(0,-math.cos(a)*d,math.sin(a)*d); o.rotation_euler=(t-o.location).to_track_quat('-Z','Y').to_euler(); upd(); y=world_to_camera_view(sc,o,V(cx,0,0)).y; cz+=(y-foot)*F
     return o
-def finish(name,png,bloom=.8,sat=1.15,sharp=.7,gain=1.0,fire=0,violet=0,preview=False):
+def finish(name,png,bloom=.4,sat=1.0,sharp=.35,gain=1.0,fire=0,violet=0,preview=False):
     """grade: saturation, micro contrast, bloom that also lifts alpha so glows bleed softly outside the silhouette"""
     from PIL import Image, ImageFilter
     im=Image.open(png).convert('RGBA'); a=np.asarray(im).astype(np.float32)/255; A=a[...,3:]; C=a[...,:3]*A; w=im.size[0]

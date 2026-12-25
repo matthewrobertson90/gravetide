@@ -3,7 +3,7 @@ import sys,numpy as np; from PIL import Image,ImageFilter
 D='/home/claude/gravetide/assets/mon/'; O='/tmp/p1out/'; Z=448; WARM=dict(h_pyre=.24,h_storm=.2,h_binder=.24)
 def ss(a,b,x): t=np.clip((x-a)/(b-a),0,1); return t*t*(3-2*t)
 SZ=dict(c_deckhand=.71,c_bell=.62,c_lamp=.7,c_net=.69,c_captain=.76)
-def post(name,fin,idleh=.86,sat=1.16,con=.42,gam=.92):
+def post(name,fin,idleh=.86,sat=1.02,con=.22,gam=.92):
     idleh=SZ.get(name,idleh)
     A_=[np.asarray(Image.open(f'{O}{name}_{p}.png').convert('RGBA')).astype(np.float32)/255 for p in 'ia']; N=[np.load(f'{O}{name}_{p}.npz') for p in 'ia']; H_=[n['h'].astype(np.float32)/255 for n in N]; px=max(a.shape[0] for a in A_)
     up=lambda x:np.stack([np.asarray(Image.fromarray(x[...,i]).resize((px,px),Image.BICUBIC)) for i in range(x.shape[-1])],-1); A_=[a if len(a)==px else up(a) for a in A_]; H_=[h if len(h)==px else up(h) for h in H_]; bb=[]
@@ -13,7 +13,7 @@ def post(name,fin,idleh=.86,sat=1.16,con=.42,gam=.92):
     for A,h in zip(A_,H_):
         a=A[...,3:]; pm=np.concatenate([A[...,:3]*a,a,h],-1); q=np.clip(np.stack([np.asarray(Image.fromarray(pm[...,i]).transform((Z*3,Z*3),Image.AFFINE,(W/Z/3,0,x0,0,W/Z/3,y0),Image.BICUBIC).resize((Z,Z),Image.LANCZOS)) for i in range(7)],-1),0,1); a=q[...,3:4]; col=np.clip(q[...,:3]/np.maximum(a,1e-3),0,1); h=q[...,4:]
         k=np.clip((col[...,0]-.74)/.2,0,1)*np.clip((col[...,0]-col[...,2])/.1-.3,0,1); col[...,2]*=1-k*(.8 if name=='h_pyre' else .55); col[...,1]*=1-k*WARM.get(name,.12)
-        col=col**gam; col=col+(col*col*(3-2*col)-col)*con; g=col.mean(-1,keepdims=True); col=np.clip(g+(col-g)*sat,0,1); fl=np.array([.03,.055,.065]); col=fl+col*(1-fl); col=np.asarray(Image.fromarray((np.clip(col,0,1)*255).astype(np.uint8)).filter(ImageFilter.UnsharpMask(12,28,0)).filter(ImageFilter.UnsharpMask(1.0,70,1))).astype(np.float32)/255
+        col=col**gam; col=col+(col*col*(3-2*col)-col)*con; g=col.mean(-1,keepdims=True); col=np.clip(g+(col-g)*sat,0,1); fl=np.array([.012,.014,.017],np.float32); col=fl+col*(1-fl); col=np.asarray(Image.fromarray((np.clip(col,0,1)*255).astype(np.uint8)).filter(ImageFilter.UnsharpMask(12,14,0)).filter(ImageFilter.UnsharpMask(1.0,40,1))).astype(np.float32)/255
         h=h*ed[...,None]; pm=1-(1-col*a)*(1-h*(.85-.5*a)); ha=h.max(-1,keepdims=True)*.85; na=1-(1-a)*(1-ha); out.append(Image.fromarray((np.concatenate([np.clip(pm/np.maximum(na,1e-3),0,1),na],-1)*255+.5).astype(np.uint8)))
     if fin:
         for im,s in zip(out,('','_a')): im.save(f'{D}{name}{s}.webp',quality=88,method=6)

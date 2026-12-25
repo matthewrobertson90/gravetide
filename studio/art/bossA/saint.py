@@ -115,5 +115,5 @@ def build(at):
             for x,y,z,r in ((1.62,-.75,3.02,.17),(1.8,-.1,4.12,.15)): ball((s*x,y,z),r,water,seg=32); ball((s*x,y,z),r*.45,gl,seg=16); pt((s*x,y-.3,z),6,'#6ff0ee',.08)
         ball((0,-1.35,3.45),.24,water,seg=32); ball((0,-1.35,3.45),.11,gl,seg=16); pt((0,-1.7,3.5),14,'#6ff0ee',.1)
     turn(-11); rig(5.4,k=.62); lamp((0,-8,3),270,'#e6ece2',4,(0,0,2.4)); shot(6.85,9,85,0,.1)
-    return dict(sat=1.15,bloom=.7)
+    return dict(sat=1.02,bloom=0.35)
 go('b_saint',build)

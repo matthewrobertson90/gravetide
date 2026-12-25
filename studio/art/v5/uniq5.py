@@ -259,8 +259,8 @@ if __name__=='__main__':
         t=time.time()
         try:
             R.seed(5); _l.FILL=1; r=globals()[k](); o=dict(OPT.get(k,{})); b=o.pop('bloom',.32); sat=o.pop('sat',1.12); o.setdefault('k',.95); _l.shoot(k,r,px=300 if q else 448,samples=12 if q else 32,**o)
-            with open('/tmp/render.lock','w') as l: fcntl.flock(l,fcntl.LOCK_EX); bpy.ops.render.render(write_still=True)
-            post.finish(f'{kit.OUT}/{k}.png',f'/tmp/v5/item/{k}.webp',320,bloom=b,fill=.885 if b else .9,sat=sat)
+            with open('/tmp/render.lock','w') as l: fcntl.flock(l,fcntl.LOCK_EX); (os.environ.get('AAA','1')=='1' and __import__('aaa').go()); bpy.ops.render.render(write_still=True)
+            post.finish(f'{kit.OUT}/{k}.png',f'/tmp/v5/item/{k}.webp',384,bloom=b,fill=.885 if b else .9,sat=1.0,rim=0)
             if fin: import shutil; shutil.copy(f'/tmp/v5/item/{k}.webp',f'{A}/{k}.webp')
             print('OK',k,round(time.time()-t),flush=True)
         except Exception: print('FAIL',k,traceback.format_exc()[-700:],flush=True)

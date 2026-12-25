@@ -10,13 +10,13 @@ S=min(.91*Q/(ft-T),.95*Q/(Rr-L),(.045*Q/(B-ft) if B>ft else 9)); ix=(bb[0][0]+bb
 for r,g in zip(R,G):
     A=np.asarray(r).astype(np.float32)/255; h=np.asarray(g.convert('RGB')).astype(np.float32)/255; pm=np.concatenate([A[...,:3]*A[...,3:],A[...,3:],h],-1); ch=[np.asarray(Image.fromarray(pm[...,i]).transform((Q*3,Q*3),Image.AFFINE,(W/Q/3,0,x0,0,W/Q/3,y0),Image.BICUBIC).resize((Q,Q),Image.LANCZOS)) for i in range(7)]; q=np.clip(np.stack(ch,-1),0,1); a=q[...,3:4]; col=np.clip(q[...,:3]/np.maximum(a,1e-3),0,1); h=q[...,4:]*ed[...,None]
     k=np.clip((col[...,0]-.74)/.2,0,1)*np.clip((col[...,0]-col[...,2])/.1-.3,0,1); col[...,2]*=1-k*.45; col[...,1]*=1-k*.1
-    col=1-(1-col)*(1-h*.45); col=col**.95; col=col+(col*col*(3-2*col)-col)*.45; m=col.mean(-1,keepdims=True); col=np.clip(m+(col-m)*1.18,0,1); fl=np.array([.025,.06,.07]); col=fl+col*(1-fl); col=np.asarray(Image.fromarray((np.clip(col,0,1)*255).astype(np.uint8)).filter(ImageFilter.UnsharpMask(12,28,0)).filter(ImageFilter.UnsharpMask(.9,70,1))).astype(np.float32)/255
+    col=1-(1-col)*(1-h*.45); col=col**.95; col=col+(col*col*(3-2*col)-col)*.22; m=col.mean(-1,keepdims=True); col=np.clip(m+(col-m)*1.02,0,1); fl=np.array([.012,.014,.017],np.float32); col=fl+col*(1-fl); col=np.asarray(Image.fromarray((np.clip(col,0,1)*255).astype(np.uint8)).filter(ImageFilter.UnsharpMask(12,14,0)).filter(ImageFilter.UnsharpMask(.9,40,1))).astype(np.float32)/255
     ha=h.max(-1,keepdims=True)*.9*(1-a); na=1-(1-a)*(1-ha); c=np.clip((col*a+h*(1-a)*.95)/np.maximum(na,1e-3),0,1); c[na[...,0]<.004]=0; out.append(Image.fromarray((np.concatenate([c,na],-1)*255+.5).astype(np.uint8)))
 if fin and len(out)==2:
     for im,s in zip(out,('','_a')):
         for ql in range(88,60,-3):
             b=io.BytesIO(); im.save(b,'WEBP',quality=ql,method=6,alpha_quality=90)
-            if b.tell()<60000: break
+            if b.tell()<95000: break
         open(f'{D}{n}{s}.webp','wb').write(b.getvalue()); print(n+s,ql,b.tell())
 N=['husk','hound','skitter','archer','acolyte','brute','wisp','crab','bloater']; K=2*Q; Wd=Image.new('RGB',(K,Q+86),'#566874')
 for i,im in enumerate(out): Wd.paste(im,(Q*i,0),im)

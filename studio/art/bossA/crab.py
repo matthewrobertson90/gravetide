@@ -144,5 +144,5 @@ def build(at):
             l=fuse([sweep([o,o.lerp(kn,.6)+V(0,0,.08),kn],[.15,.19,.13],None,flat=.8),sweep([kn,kn.lerp(an,.5)+V(s*.05,0,0),an],[.14,.15,.1],None),sweep([kn,kn+V(s*.06,-.04,.2)],[.09,.01],None,sub=3)]+[sweep([o.lerp(kn,t)+V(0,0,.12),o.lerp(kn,t)+V(0,-.03,.3)],[.06,.01],None,sub=3) for t in (.35,.65)],limb,.028,3,.025,6,k+s); sweep([an,an.lerp(ft,.45)+V(s*.06,0,0),ft],[.1,.075,.012],tip); barnacles(l,22,.05,barn,k+7,None,2,.1)
             for t in (.4,.75): p=o.lerp(kn,t)+V(0,-.1,-.02); ribbon([p,p+V(0,-.05,-.25),p+V(.03,-.02,-.55)],[.03,.045,.005],kelp,.5,k)
     turn(-13); rig(4.6,k=.8); lamp((0,-7,2.5),170,'#bfe0dc',4,(0,0,1.6)); lamp((-1,3.5,6),900,'#58d6e6',1.6,(0,0,3)); shot(6.45,13,75,-.12,.11)
-    return dict(sat=1.18,fire=.8)
+    return dict(sat=1.02,fire=.8)
 go('b_crab',build)

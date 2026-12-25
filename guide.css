@@ -24,7 +24,7 @@ html.g-on #fight #tip{display:none}
 #gnext.gnu{animation:gline .7s var(--out)}@keyframes gline{0%{filter:brightness(2.2)}}
 #sheet.g-plain .near,#sheet.g-one .endw,#sheet.g-plain .tot small{display:none}
 /* what this win has opened */
-.gd-un{display:flex;align-items:baseline;justify-content:center;gap:10px;margin:14px 0 6px!important;font:500 var(--t2)/1.2 var(--sans);color:var(--ink2)}.gd-un b{font:400 21px/1.1 var(--disp);letter-spacing:.03em;color:var(--lamp)}
+.gd-un{display:flex;align-items:baseline;justify-content:center;gap:10px;margin:14px 0 6px!important;font:500 var(--t2)/1.2 var(--sans);color:var(--ink2)}.gd-un b{font:400 21px/1.1 var(--disp);letter-spacing:0;color:var(--lamp)}
 /* the opening: four pictures, one line each. The water comes up behind the words */
 #gopen{position:fixed;inset:0;z-index:290;background:var(--p0);overflow:hidden;outline:none;cursor:pointer;color:var(--ink)}#gopen.off{opacity:0;transition:opacity .4s;pointer-events:none}
 #gopen .gd-p{position:absolute;inset:0;background:center/cover no-repeat;opacity:0;transition:opacity 1s}#gopen .a{animation:gdrift 16s linear both}#gopen .b{animation:gdrift 16s linear both}@keyframes gdrift{from{transform:scale(1.02)}to{transform:scale(1.12)}}
