@@ -10,3 +10,6 @@ Made in the owner's Suno account (model v6.1), workspace "Gravetide 5.1 score", 
 | boss | Boss | every boss |
 | win, lose | cut from the cues | the end of a map |
 To change a cue: download the other take from Suno, run `master.py` on it, replace the MP3 and its line in `assets/mus/loops.json`.
+
+## Next: one theme (the owner's idea, 25 Dec)
+Settle one piece as the theme (start from Title, take 1, unless he prefers another). In Suno use it as the audio prompt (Cover, or Upload/Reuse audio) with written guidance for each place: harbour (warm, small, resting), three shores (sparse, walking), boss (the same tune, low drums, much more intense), win (four bars resolved), lose (two bars, unresolved). Keep D minor and the tempo so that tracks can cross-fade. His Edge has to be awake.

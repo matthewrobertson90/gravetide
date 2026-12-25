@@ -4,20 +4,11 @@ Every picture is being rendered again from its old sculpture with `studio/aaa.py
 ## Art still to render
 One line a job, in order; run from the repository after `studio/setup.sh`.
 ```
-cd /home/claude/studio/roster_b1 && for p in i a; do python3 dredge.py $p final; python3 bands.py b_dredge $p 0 n1 s16; done; python3 post.py b_dredge save bands1
-cd /home/claude/studio/rivals && for p in i a post; do python3 b_harbour.py $p final; done
-cd /home/claude/studio/rivals && for p in i a post; do python3 r_boy.py $p final; done
-cd /home/claude/studio/rivals && for p in i a post; do python3 r_diver.py $p final; done
-cd /home/claude/studio/rivals && for p in i a post; do python3 r_ferryman.py $p final; done
-cd /home/claude/studio/rivals && for p in i a post; do python3 r_magistrate.py $p final; done
-cd /home/claude/studio/rivals && for p in i a post; do python3 r_twins.py $p final; done
-cd /home/claude/studio/rivals && for p in i a post; do python3 r_widow.py $p final; done
-cd /home/claude/studio/heroes && python3 p2_reaver.py i a post final
-cd /home/claude/studio/heroes && python3 p2_stalker.py i a post final
-cd /home/claude/studio/heroes && for h in binder pyre storm; do python3 p1_$h.py i final; python3 p1_$h.py a final; python3 p1_post.py h_$h final; done
-cd /home/claude/studio/creA && python3 husk.py i final; python3 husk.py a final
-cd /home/claude/studio/creA && python3 hound.py i final; python3 hound.py a final
-cd /home/claude/studio/creA && python3 skitter.py i final; python3 skitter.py a final
+export AAA_SET=CARD AAA_SMP=28; cd /home/claude/studio/heroes; python3 p2_crew.py diver c final; python3 p2_crew.py dog c final; python3 card6.py diver dog
+export AAA_SET=CARD AAA_SMP=28; cd /home/claude/studio/heroes; python3 p1_crew.py deckhand c final; python3 p1_crew.py lamp c final; python3 p1_crew.py net c final; python3 card6.py deckhand lamp net
+export AAA_SET=CARD AAA_SMP=28; cd /home/claude/studio/heroes; python3 p2_crew.py powder c final; python3 p2_crew.py echo c final; python3 p2_crew.py gunner c final; python3 card6.py powder echo gunner
+export AAA_SET=CARD AAA_SMP=28; cd /home/claude/studio/v5; python3 decoy.py decoy c final; cd ../heroes; python3 card6.py decoy
+cd /home/claude/studio/cards && python3 run.py cuirass lantern
 cd /home/claude/studio/creA && python3 bloater.py i final; python3 bloater.py a final
 cd /home/claude/studio/creB && python3 archer.py i final; python3 archer.py a final; python3 post.py archer final
 cd /home/claude/studio/creB && python3 acolyte.py i final; python3 acolyte.py a final; python3 post.py acolyte final
