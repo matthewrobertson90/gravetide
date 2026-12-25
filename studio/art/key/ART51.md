@@ -4,21 +4,6 @@ Every picture is being rendered again from its old sculpture with `studio/aaa.py
 ## Art still to render
 One line a job, in order; run from the repository after `studio/setup.sh`.
 ```
-export AAA_SET=CARD AAA_SMP=28; cd /home/claude/studio/heroes; python3 p2_crew.py diver c final; python3 p2_crew.py dog c final; python3 card6.py diver dog
-export AAA_SET=CARD AAA_SMP=28; cd /home/claude/studio/heroes; python3 p1_crew.py deckhand c final; python3 p1_crew.py lamp c final; python3 p1_crew.py net c final; python3 card6.py deckhand lamp net
-export AAA_SET=CARD AAA_SMP=28; cd /home/claude/studio/heroes; python3 p2_crew.py powder c final; python3 p2_crew.py echo c final; python3 p2_crew.py gunner c final; python3 card6.py powder echo gunner
-export AAA_SET=CARD AAA_SMP=28; cd /home/claude/studio/v5; python3 decoy.py decoy c final; cd ../heroes; python3 card6.py decoy
-cd /home/claude/studio/cards && python3 run.py cuirass lantern
-cd /home/claude/studio/creA && python3 bloater.py i final; python3 bloater.py a final
-cd /home/claude/studio/creB && python3 archer.py i final; python3 archer.py a final; python3 post.py archer final
-cd /home/claude/studio/creB && python3 acolyte.py i final; python3 acolyte.py a final; python3 post.py acolyte final
-cd /home/claude/studio/creB && python3 brute.py i final; python3 brute.py a final; python3 post.py brute final
-cd /home/claude/studio/creB && python3 wisp.py i final; python3 wisp.py a final; python3 post.py wisp final
-cd /home/claude/studio/creB && python3 crab.py i final; python3 crab.py a final; python3 post.py crab final
-cd /home/claude/studio/roster1 && python3 eels.py i final; python3 eels.py a final
-cd /home/claude/studio/roster1 && python3 lamplighter.py i final; python3 lamplighter.py a final
-cd /home/claude/studio/roster1 && python3 potter.py i final; python3 potter.py a final
-cd /home/claude/studio/roster1 && python3 stoker.py i final; python3 stoker.py a final
 cd /home/claude/studio/roster2 && python3 run.py bearer ia final
 cd /home/claude/studio/roster2 && python3 run.py chorister ia final
 cd /home/claude/studio/roster2 && python3 run.py leech ia final
@@ -27,20 +12,25 @@ cd /home/claude/studio/roster3 && python3 buoy.py i final; python3 buoy.py a fin
 cd /home/claude/studio/roster3 && python3 cart.py i final; python3 cart.py a final; python3 post.py cart final
 cd /home/claude/studio/roster3 && python3 ray.py i final; python3 ray.py a final; python3 post.py ray final
 cd /home/claude/studio/roster3 && python3 whaler.py i final; python3 whaler.py a final; python3 post.py whaler final
-cd /home/claude/studio/heroes && python3 p1_crew.py deckhand i final; python3 p1_crew.py deckhand a final; python3 p1_post.py c_deckhand final
-cd /home/claude/studio/heroes && python3 p1_crew.py bell i final; python3 p1_crew.py bell a final; python3 p1_post.py c_bell final
-cd /home/claude/studio/heroes && python3 p1_crew.py lamp i final; python3 p1_crew.py lamp a final; python3 p1_post.py c_lamp final
-cd /home/claude/studio/heroes && python3 p1_crew.py net i final; python3 p1_crew.py net a final; python3 p1_post.py c_net final
-cd /home/claude/studio/heroes && python3 p1_crew.py captain i final; python3 p1_crew.py captain a final; python3 p1_post.py c_captain final
-cd /home/claude/studio/heroes && python3 p2_crew.py gunner i a post final
-cd /home/claude/studio/heroes && python3 p2_crew.py diver i a post final
-cd /home/claude/studio/heroes && python3 p2_crew.py powder i a post final
-cd /home/claude/studio/heroes && python3 p2_crew.py dog i a post final
-cd /home/claude/studio/heroes && python3 p2_crew.py echo i a post final
-cd /home/claude/studio/v5 && python3 decoy.py decoy i final; python3 decoy.py decoy a final; python3 post5.py fig c_decoy final
+cd /home/claude/studio/heroes && export AAA_FACE=1; python3 p1_crew.py deckhand i final; python3 p1_crew.py deckhand a final; python3 p1_post.py c_deckhand final
+cd /home/claude/studio/heroes && export AAA_FACE=1; python3 p1_crew.py bell i final; python3 p1_crew.py bell a final; python3 p1_post.py c_bell final
+cd /home/claude/studio/heroes && export AAA_FACE=1; python3 p1_crew.py lamp i final; python3 p1_crew.py lamp a final; python3 p1_post.py c_lamp final
+cd /home/claude/studio/heroes && export AAA_FACE=1; python3 p1_crew.py net i final; python3 p1_crew.py net a final; python3 p1_post.py c_net final
+cd /home/claude/studio/heroes && export AAA_FACE=1; python3 p1_crew.py captain i final; python3 p1_crew.py captain a final; python3 p1_post.py c_captain final
+export AAA_FACE=1; cd /home/claude/studio/heroes && python3 p2_crew.py gunner i a post final
+export AAA_FACE=1; cd /home/claude/studio/heroes && python3 p2_crew.py diver i a post final
+export AAA_FACE=1; cd /home/claude/studio/heroes && python3 p2_crew.py powder i a post final
+export AAA_FACE=1; cd /home/claude/studio/heroes && python3 p2_crew.py dog i a post final
+export AAA_FACE=1; cd /home/claude/studio/heroes && python3 p2_crew.py echo i a post final
+export AAA_FACE=1; cd /home/claude/studio/v5 && python3 decoy.py decoy i final; python3 decoy.py decoy a final; python3 post5.py fig c_decoy final
 cd /home/claude/studio/v5 && python3 rodfig.py i a 2 1 final; python3 post5.py fig c_rod final
 cd /home/claude/studio/heroes && python3 p2_choir.py i a post final
 cd /home/claude/studio/heroes && for n in hound husk; do python3 p2_$n.py i final; python3 p2_$n.py a final; done
+cd /home/claude/studio/cards && python3 run.py coal gauntlet icicle scythe hammer grid sweep trident
+cd /home/claude/studio/cards && python3 run.py railbolt icewave choir flower deadhead crown cyclone arrows
+cd /home/claude/studio/cards && python3 run.py bonehand horn eyestone petrel shield dagger mine hound
+cd /home/claude/studio/cards && python3 run.py pyrehound howl witch water maelstrom tidewall helm
+mkdir -p /tmp/v5/hero /tmp/v5/out; cd /home/claude/studio/v5 && python3 cards5.py tar boathook thunderclap callin rod fuse roundback
 cd /home/claude/studio/items && python3 go.py f items1,items2,items3,items4 sword,axe,shield,ring,bow,wand,staff,sceptre
 cd /home/claude/studio/items && python3 go.py f items2,items3,items4 knife,orb,quiver,idol,helm,hood,crown,plate
 cd /home/claude/studio/items && python3 go.py f items3,items4 leather,robe,glove,boot,belt,amulet,gem
