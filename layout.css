@@ -1,1 +1,83 @@
-/* Fold and small tablet layouts of the town screens (7.0), 600 to 999 px wide, both ways up. Linked after everything else. */
+/* Fold and small tablet layouts of the town screens (7.0), 600 to 999 px wide, both ways up. Linked after everything else.
+   One rule for light: one amber button a screen, the best thing to do now. Bronze plates for every other button; ordinary labels are bone. */
+
+/* ===== faults at every size ===== */
+/* a badge stands beside its word, inside the row of tabs */
+.hb .flags .bdg{left:calc(100% + 1px)!important;right:auto;top:-9px;translate:none!important}.hb .flags .bdg.dot{left:calc(100% + 5px)!important;top:0}
+/* letters: every full set has a button, only the first is lit */
+.hb .set.full:not(.best) .hv{border-image:url(assets/ui/bronze/quiet.webp) 28 28 fill/14px stretch!important;color:var(--ink)!important;padding:14px 18px!important;font:700 15px/1 var(--sans)!important}
+/* a drawer's handle is a button */
+.bgt .k-text.udrw,.icard .k-text.udrw,.hb .dh .k-text,.signed .k-text{min-height:44px;padding:6px 16px;border:0 solid;border-image:url(assets/ui/bronze/quiet.webp) 28 28 fill/14px stretch;color:var(--ink);filter:drop-shadow(0 4px 6px #000a)}.icard .k-text.udrw{margin:10px 0 4px}
+/* what you give up is read before the figures */
+#sheet .vgive{margin:10px 0 0!important;padding:9px 14px;border-radius:6px;background:#0000004d;color:var(--ink);text-align:center;text-wrap:balance}
+/* the lit button is never squeezed into its own frame */
+.hb.pre .haul .go{min-height:60px}
+.slot .k-x{display:grid;place-items:center;padding:0;width:44px;height:44px;color:var(--ink)}
+.cwells button{padding:10px 4px 12px}.cwells b{right:12px;top:9px;text-shadow:0 0 3px #000,0 0 5px #000}
+.hb .avr .tk,#sheet .avr .tk{background:none;box-shadow:none;border:0 solid;border-radius:0;border-image:url(assets/ui/bronze/chip.webp) 22 fill/10px stretch;min-height:44px;display:grid;place-items:center;color:var(--ink)}#sheet .avr.on .tk{color:var(--bad);background:none;box-shadow:none}
+.hb .plans button{min-width:44px}
+/* a word you can look up has room for a finger round it */
+.kw{position:relative}.kw::after{content:"";position:absolute;inset:-9px -5px}
+
+@media(min-width:600px){.hb .flags .bdg{left:calc(100% + 7px)!important;top:50%;translate:0 -50%!important}.hb .flags .bdg.dot{left:calc(100% + 8px)!important;top:50%}}
+
+@media(min-width:600px) and (max-width:999px) and (min-height:521px){
+ /* two lines on a plate need the height for it */
+ .gtl button,.hb .bar2 button,.hb .desk>button,.hb .lu,.hb .tgl button{min-height:58px!important}
+ #sheet button.k-line,#sheet .swr{min-height:62px}
+
+ /* --- gear: worn on the left, the bag on the right, the lit button under it --- */
+ .lock{flex-direction:row;gap:20px;align-items:stretch;padding:14px var(--side) 16px}.worn{flex:0 0 46%;padding:0;margin:0}.uhaul:not(#sheet){padding:0;background:none}.lock .uhaul::before{display:none}
+ .doll{--u:clamp(70px,min(14.5vh,13.5vw),124px)}
+
+ /* --- one item: the picture beside the name, so the decision is in view --- */
+ #sheet.item:has(.vtb) .stage{float:left;width:112px;height:112px;margin:2px 14px 0 0}#sheet.item:has(.vtb) .hart{width:112px}#sheet.item:has(.vtb) .plate{text-align:left;margin:20px 52px 0 0}#sheet.item:has(.vtb) .hply{text-align:left;margin:8px 0 12px!important;max-width:none;padding:0;overflow:hidden}
+ #sheet.item .vdt{clear:both}#sheet .vtb{max-width:none}#sheet .stage .rays{width:300px;height:300px;margin:-150px}
+
+ /* --- character: the portrait is a column, the next goal is beside it --- */
+ .hero2{display:grid!important;grid-template:auto 1fr/clamp(210px,31vw,260px) minmax(0,1fr)!important;column-gap:26px;max-width:none;margin:0}
+ .hero2 .hsec{grid-column:1/-1;margin:0;padding:0!important}.hero2 .stand,.hero2:not([data-s=over]) .stand{display:block;grid-area:2/1;position:sticky;top:52px;align-self:start;aspect-ratio:auto!important;margin:0;padding:0!important}.hbody,.hero2:not([data-s=over]) .hbody{grid-area:2/2;padding:18px 0 24px}
+ .harc{height:min(48vh,400px);width:100%;margin:0}.harc .pic{object-position:50% 20%;-webkit-mask:radial-gradient(66% 62% at 50% 44%,#000 52%,#0000 100%);mask:radial-gradient(66% 62% at 50% 44%,#000 52%,#0000 100%)}.hero2 .stand h1{margin-top:-74px}#town[data-tab=hero]::before{display:none}
+ .hsc{margin-top:22px}.figr{gap:6px 10px}.figr b{font-size:26px}.pair2{grid-template-columns:1fr}.tabl{columns:1}
+
+ /* --- set out: words on a shaded side of the picture, never on the trees --- */
+ .hb .hero .dg,.hb .rwd small,.hb .prep h3 span{color:var(--ink)}
+ .hb .rwd .fi,.hb .rwd .fnd>span{filter:drop-shadow(0 0 5px #000)}
+
+ /* --- the sea chart: its title is read over plain water --- */
+ .hb.at-sea .table::after{background:linear-gradient(#05090bfa,#05090bf0 96px,#05090b99 128px,#05090b00 176px,#05090b00 calc(100% - 110px),#05090bd9)}
+ .hb.at-sea:has(#locd) .head2{opacity:0}.hb .locd{max-height:calc(100cqh - 62px)}
+ .hb .srch{border:1px solid #0000!important;border-image:url(assets/ui/bronze/chip.webp) 22 fill/10px stretch!important}.hb .srch input{background:none!important}
+
+ /* --- letters, market, collection --- */
+ .hb .set{gap:12px;padding-right:12px}.hb .set .fi{width:64px;height:64px}
+ .hb .wares:not(.sm):not(.w2){grid-template-columns:repeat(4,minmax(0,1fr))}.hb .wares:not(.sm):not(.w2) .wr>:is(.fi,.pic,.cp,.k-well){width:78px!important;height:78px!important}
+ .hb .wr{padding-inline:10px}.hb .envq .pic:empty{display:none}.hb .wr>.fi>.fi{width:100%;height:100%}
+ .hb .shr{grid-template-columns:repeat(5,minmax(0,1fr));max-width:min(680px,calc((100cqh - 200px)*2))}
+
+ /* --- the tree: the line at the foot stands on shade --- */
+ #main .tvs.dockd p{text-shadow:0 0 4px #05090b,0 0 9px #05090b,0 0 14px #05090b;color:var(--ink)}
+
+ /* --- end of a map: the picture is behind the title, not behind the list --- */
+ #sheet .hw{background:linear-gradient(#05090b80,#05090bb3 70px,#05090bf5 150px,#05090b 210px),var(--bio) 50% 0/max(100%,560px) auto no-repeat}
+}
+/* a tall tablet: the lit button stays with the bag */
+@media(min-width:600px) and (max-width:999px) and (min-height:900px){.lock .bagt{flex:0 1 auto}}
+/* upright: the bag is five across */
+@media(min-width:600px) and (max-width:759px) and (min-height:521px){.bagt .bag{--n:5;grid-auto-rows:calc((100cqw - 4*6px)/5)}.s-weapon>img.pic,.s-off>img.pic{scale:1}.lock .worn{flex-basis:45%}.gtl{gap:4px}.gtl button{padding:6px 2px!important}}
+
+/* prepare: the place and its dangers on the left, what you can change on the right */
+@container hb (min-width:600px) and (max-width:999px) and (min-height:380px){
+ .hb.pre .flow{max-width:none;padding:0 20px;display:grid;grid-template:1fr auto auto auto/minmax(0,1fr) minmax(320px,46%);column-gap:22px;align-items:end}
+ .hb.pre .hero{grid-area:1/1/4/2;padding:0 0 10px;min-height:0;align-self:end}.hb.pre .rwd.rwd{grid-area:4/1;margin:0;padding:0 0 14px;background:none!important;box-shadow:none;align-self:end}.hb.pre .rwd::before{display:none}
+ .hb.pre .prep{grid-area:1/2/3/3;margin:0;padding:12px 0 6px;border:0;gap:8px;background:none!important;align-self:end}.hb.pre .pair{grid-area:3/2;position:static;padding:4px 0 0}.hb.pre .haul{grid-area:4/2;position:static;margin:0;padding:8px 0 14px}.hb.pre .pair::before{display:none}
+ .hb .pair button{padding:6px 4px!important}.hb.pre .ems .emb,.hb.pre .ems .safe{gap:6px;padding:6px 8px!important}.hb.pre .ems{grid-template-columns:1.2fr 1fr}.hb.pre .ems .pic{width:28px;height:28px}.hb.pre .ems .cp{width:28px;height:28px}.hb.pre .ems .sp{min-width:0}.hb.pre .ems .emb{padding-right:14px!important}
+ .hb.pre .pair,.hb.pre .haul{background:none!important}.hb.pre .hero h1{font-size:min(38px,calc(46cqw/var(--n,9)*1.6))}.hb.pre .hero .ht{height:auto}.hb.pre .dl{width:100%;gap:0 12px;font-size:var(--t2)}
+ .hb.pre .scene::after{background:linear-gradient(#05090bb3,#05090b00 80px),linear-gradient(270deg,#05090bf5,#05090bdb 48%,#05090b00 64%),linear-gradient(#05090b00 24%,#05090be6 58%,#05090b 80%)}
+ .hb.pre .pic1{height:100%;-webkit-mask:none;mask:none}.hb.pre .who{left:24%;right:auto;translate:-50% 0;top:52px;bottom:auto;width:min(44cqw,46cqh)}
+}
+@container hb (min-width:760px) and (max-width:999px) and (min-height:380px){
+ .hb .flow{padding:0 24px;grid-template-columns:minmax(0,1fr) 350px;column-gap:24px}.hb:not(.pre) .hero{padding-bottom:22px}.hb:not(.pre) .hero h1{font-size:min(56px,calc(48cqw/var(--n,9)*1.38))}.hb .dl.dl{justify-content:flex-start}
+ .hb:not(.pre) .who{left:47%}.hb:not(.pre) .haul{margin-bottom:12px}
+ .hb:not(.pre) .scene::after{background:linear-gradient(#05090bb3,#05090b00 90px),radial-gradient(440px 330px at 100% 100%,#05090bfa 30%,#05090bcc 62%,#05090b00),radial-gradient(400px 400px at 0 100%,#05090be6 20%,#05090b99 60%,#05090b00),linear-gradient(#05090b00 60%,#05090b)}
+}
