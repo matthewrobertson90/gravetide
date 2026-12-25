@@ -38,6 +38,7 @@ bash studio/setup.sh      # links /home/claude/gravetide and /home/claude/studio
 | **Feel: the order and weight of what happens in a fight** | `studio/fx/src/6_feel.js` (timings in `FEEL`), `HOLD` in `engine.js`, `fight.css`, the feel part of `studio/ui/work/c.js`; why in `studio/feel/DESIGN.md` | themselves, then build |
 | Moments: a level, what opened, the ascendancy | `moments.js`, `moments.css`; what a level opens is `opensAt()` in `engine.js` | itself |
 | Feedback on gear, gems and the tree | `build.css`, `studio/ui/work/a.js`, `b.js`, `tree.js` | themselves |
+| Who may use the Auto button | `autoTier`, `autoOk` in `engine.js` (best tier won is kept in `h.done[id]`) | itself |
 | Crew, commands, knacks | `crew.js`; tables CREW, KNACKS, KIT in `data.js` | itself |
 | Rules of a fight, heroes, drops | `engine.js` | itself |
 | Harbour screens (Slipway, sea chart, Letters, Market, Ledger, bench) | `harbour.js`, `harbour.css` | itself |

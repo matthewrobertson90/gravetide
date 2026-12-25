@@ -1,6 +1,14 @@
 # Changelog
 Newest first. Every session that changes the game adds an entry here before it releases: what changed for the player, anything a later session must know, and what is still open.
 
+## 6.1 (25 Dec 2026): Auto goes no deeper than you have won
+Why: Auto was opened by the place alone, so one win at a low tier let it play that place at tier 16 with dangers, for full pay. The owner asked for the rule below.
+- **Auto plays a place up to the highest tier you have won there yourself.** Win there at a higher tier and the end of the map says "Auto can now play X up to tier N".
+- **Gates, the Gravetide and their Spring Tides are always played by hand.** The Fathoms keep Auto.
+- Characters from before start at each place's own tier: the tier of past wins was never kept.
+A later session must know: `h.done[id]` now holds the best tier won (an old 1 means the place's own tier); it is still only ever tested as true or false elsewhere. `autoTier` and `autoOk` in engine.js are the one rule. Dangers are not looked at, a run with no boss does not raise the tier, and pay under Auto is unchanged.
+Open: Auto wins about 3 plain tier 16 maps in 4 or better (12 runs a cell, `tests/value.js high`), so whether hands-off farming pays too well is still to be judged. Whether the Fathoms should keep it is the owner's call.
+
 ## 6.0 (25 Dec 2026): every blow counts
 Why: the owner, after 5.2: "I just don't quite enjoy the actual game play enough ... i currently just bash my way through and soak damage without realising how it happened." He asked for an expert's pass on how it feels to give and avoid damage, level up, get gear, build and choose an ascendancy, before any rethink of the rules. What was found and the rules of feel: `studio/feel/DESIGN.md`.
 - **The monsters strike one at a time.** Whoever is about to hit you is lit, the rest go dark, only his squares stay red. The figure is as big as the hurt and has his name under it. What does not concern you is over at once. The next hand is dealt when they are done. A tap hurries them.

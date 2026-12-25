@@ -7,6 +7,7 @@ Known and open from 6.0:
 - A burning monster with an hourglass over it still strikes before it dies.
 - Dot's lessons can cover monsters or the boss's bar.
 - Not felt on a real phone, by ear, or on Safari. Timings are in `FEEL` (`studio/fx/src/6_feel.js`).
+- 6.1: Auto is held to the best tier won by hand at each place, never at gates. Its pay is untouched and the Fathoms still have it: ask the owner if either feels wrong.
 Balance with 6.0 (`tough.js`, careful lost and median lowest life / careless lost): tier 3 0 of 60, 100% / 4 of 40. Tier 5 1 of 60, 87% / 13. Tier 8 3 of 60, 81% / 26. Tier 12 0 of 60, 79% / 28. Tier 16 5 of 60, 73% / 33.
 
 # After 5.2: handover for a fresh session (25 Dec 2026)
