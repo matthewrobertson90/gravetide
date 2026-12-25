@@ -221,6 +221,6 @@ for (const k of Object.keys(D.STAT)) { const m = /^(sp|sr|kp|cp|rp)_(.+)$/.exec(
   if (w === 'rp') { const f = um => get(um, s => s.rite = id).K.rite.a; ok(f({}) > 0); near(f(um) / f({}), 1.3); }
 }); }
 const others = ['cls_pyre', 'cls_stalker', 'cls_reaver', 'binder', 'storm', 'shore'].filter(f => require('fs').existsSync(`${__dirname}/${f}.js`)).map(f => require('fs').readFileSync(`${__dirname}/${f}.js`, 'utf8')).join(); for (const k of others.match(/\b(?:f|t|k)_\w+|\b[a-z]+[A-Z]?\w*(?=: )/g)) seen.add(k); // a class's own rules are checked in its own file
-for (const k in D.STAT) if (!seen.has(k) && !/^(c|cd|dr|g)_/.test(k) && !D.TREE_RULES[k]) { // those four belong to items.js, and the rules of the tree to tests/tree.js
+for (const k in D.STAT) if (!seen.has(k) && !/^(c|cd|dr|g|d)_/.test(k) && !D.TREE_RULES[k]) { // those four belong to items.js, d_ to tests/down.js, and the rules of the tree to tests/tree.js
   bad++; console.log('NO CHECK for stat', k); }
 console.log(`rules: ${n} checks, ${bad} failed`); if (bad) process.exitCode = 1;

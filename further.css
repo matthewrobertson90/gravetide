@@ -99,3 +99,6 @@ body.upback #gnext{display:none}
 @media(max-width:999px) and (max-aspect-ratio:11/10){.rse[style*="--n:2"]{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr)}.rse[style*="--n:2"] .rtx{overflow:visible;gap:10px}.rse[style*="--n:2"] .rmp{gap:40px}}
 .lrg.down .lrb{min-height:min(520px,92vw);padding-right:20px}.lrg.down::before{background:linear-gradient(#05090b,#05090b00 24%,#05090b00 62%,#05090be6 88%),var(--b) 50% 40%/cover;opacity:1}.lrg.down.sea::before{filter:brightness(.62) saturate(.8) hue-rotate(8deg)}.lrg.down .lnm{font-size:30px;color:#ffe6bd}.lrg.down .ltx{padding-bottom:6px}
 .lin{padding-bottom:0}.lrg.down .lrb{padding-bottom:34px}
+
+/* the question all of it is for */
+.ask{display:block;font:italic 500 15px/1.3 var(--sans);color:#e9c98a;margin-top:4px}.lhd .ask{font-size:16px}

@@ -27,7 +27,7 @@ const DOWN = (() => {
     hands: { n: 'Full Hands', d: 'Draw 2 more, 1 less breath. Cards you do not play fly at enemies.', art: 'skill/splitvolley', m: { draw: 2, mana: -1, cd_throw: 60 }, fits: D => skill(D, 'main') && !D.K.main.minion && D.mana > 3 },
     knock: { n: 'Knock Back', d: 'Whatever your cards hit is thrown back two squares.', art: 'skill/tidewall', m: { d_knock: 2 }, fits: D => [D.K.main, D.K.second].some(I => I && !I.minion && I.kind === 'skill') },
     run: { n: 'Hit and Run', d: 'Every skill card you play gives you a free move.', art: 'skill/slipstream', m: { d_run: 1 }, fits: () => true },
-    back: { n: 'Comes Back', d: 'Once a turn, a card that kills returns to your hand and costs nothing.', art: 'skill/boathook', m: { d_back: 1 }, fits: D => skill(D, 'main') && !D.K.main.minion },
+    back: { n: 'Comes Back', d: 'Once a turn, a skill card that kills outright comes back to your hand, free.', art: 'skill/boathook', m: { d_back: 1 }, fits: D => skill(D, 'main') && !D.K.main.minion },
     crew: { n: 'All Hands', d: 'Crew cost no breath, and strike the moment they arrive.', art: 'skill/cr_captain', m: { d_crew: 1 }, fits: D => Object.values(D.K).filter(I => I.kind === 'crew' && I.copies).length > 1 },
     bell: { n: 'Loud Bell', d: 'Every floor opens with double breath and twice the cards.', art: 'skill/cr_bell', m: { d_bell: 1 }, fits: () => true, here: 1 },
     swell: { n: 'Long Swell', d: 'Enemies strike only every second turn, but half again as hard.', art: 'skill/undertow', m: { k_berth: 1, more_taken: 50 }, fits: D => !D.S.k_berth },
@@ -58,8 +58,8 @@ const DOWN = (() => {
   // the deepest landing you have stood on
   X.stood = h => { const m = X.mark(h); return m < 1 ? 1 : 1 + Math.floor((m - 1) / K.step) * K.step; };
   X.opens = h => (h?.sea ?? 0) >= 4 || X.mark(h) > 0;
-  // where a run begins if you do not say: the last landing that is not above your strength
-  X.from = h => { const L = X.landings(h), s = MIGHT.s(h); return L.filter(n => n <= Math.max(1, s)).pop() || 1; };
+  // where a run begins if you do not say: the deepest landing whose first floor is no worse than a fair match
+  X.from = h => X.landings(h).filter(n => X.word(h, n + 1).k <= 2).pop() || 1;
   // the word for a floor: what you wear, and the powers you have on top of it, which is what carries a run beyond your own number
   X.word = (h, n, C) => MIGHT.word(h, n, { risen: -(1 + .4 * (C ? dn(C).pw.length : K.first)) });
   // the powers dealt for the next run. They stay until a floor is won, so nobody goes in and out for better ones

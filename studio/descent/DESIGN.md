@@ -5,7 +5,7 @@ Made from three separate papers (`papers/P1_WORLD.md`, `P2_RUN.md`, `P3_WORTH.md
 ## 1. One scale
 Everything has a **strength** on the scale of the chart tiers: you, a chart, a named place, a boss, a floor below. It never moves to suit you.
 - **You** have one figure with a decimal ("Strength 6.4"), worked out from what you really deal and what you can really take, fitted to who won and who fell in 1,600 measured fights (`studio/balance/might.js`, `mightfit.py`). Damage is honest: about what you deal in a turn, within a third.
-- **A place** has a whole number and one of five words, by how often a careful player like you fell there: *Far too easy* (under 1 in 300), *Easy* (under 1 in 33), *A fair match* (under 1 in 3), *Hard* (under 4 in 5), *It would kill you*. The same words everywhere. They never lock anything, and what you have beaten with your own hands is never called worse than Hard.
+- **A place** has a whole number and one of five words, by how often a careful player like you fell there: *Below you* (under 1 in 300), *Easy* (under 1 in 33), *A fair match* (under 1 in 3), *Hard* (under 4 in 5), *It would kill you*. The same words everywhere. They never lock anything, and what you have beaten with your own hands is never called worse than Hard.
 - **A fall** says who did it and what with, then the one or two things that would have helped most, worked out by the rules: a free step to a safe square, breath kept, a resistance, or simply how far beneath the place you were.
 
 ## 2. The shores
