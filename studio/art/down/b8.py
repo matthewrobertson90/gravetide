@@ -49,7 +49,8 @@ if not NB:
         m=bpy.data.materials.new('aux'); m.use_nodes=True; N=m.node_tree.nodes; L=m.node_tree.links; N.clear(); g=N.new('ShaderNodeNewGeometry'); a=N.new('ShaderNodeVectorMath'); a.inputs[1].default_value=(500,500,500); L.new(g.outputs['Position'],a.inputs[0]); e=N.new('ShaderNodeEmission'); L.new(a.outputs[0],e.inputs[0]); L.new(e.outputs[0],N.new('ShaderNodeOutputMaterial').inputs[0]); bpy.context.view_layer.material_override=m; D.shot(k+'x.exr',4,0)
 def comp(q,save=False):
     import down as D
-    k=OUT_+'/b8_'; A,L,X=[np.nan_to_num(exr(k+n+'.exr')) for n in 'alx']; h,w=A.shape[:2]; q=w/F['W']; al=np.clip(A[...,3:],0,1); A=np.clip(A[...,:3],0,20); L=np.clip(L[...,:3],0,30); xa=X[...,3]; P=X[...,:3]/np.maximum(xa,1e-4)[...,None]-500; f=F['f']*q
+    k=OUT_+'/b8_'; A,L,X=[np.nan_to_num(exr(k+n+'.exr')) for n in 'alx']; h,w=A.shape[:2]; q=w/F['W']; al=np.clip(A[...,3:],0,1); A=np.clip(A[...,:3],0,20); A=A*np.where((abs(X[...,1]/np.maximum(X[...,3],1e-4)-524.5)<.9)&(X[...,2]/np.maximum(X[...,3],1e-4)>506.6),.5,1.)[...,None].astype(np.float32) # the washing stays quiet
+   ; L=np.clip(L[...,:3],0,30); xa=X[...,3]; P=X[...,:3]/np.maximum(xa,1e-4)[...,None]-500; f=F['f']*q
     U,V=np.meshgrid(np.arange(w,dtype=np.float32)+.5,np.arange(h,dtype=np.float32)+.5); dx=(U-F['cx']*q)/f; dz=-(V-F['hz']*q)/f; rl=np.sqrt(1+dx*dx+dz*dz); y=np.where(xa>.02,P[...,1],160).astype(np.float32); d=y*rl
     e3=lambda d,c:np.exp(-d[...,None]*np.array(c,np.float32))
     # overhead: the underside of the surface, a long way up, with a little daylight wandering in it
@@ -65,7 +66,7 @@ def comp(q,save=False):
         px=F['cx']*q+f*x/yy; py=F['hz']*q+f*(EYE-z)/yy; r=np.hypot(U-px,V-py); s=f/yy; a_=1/(1+yy/75)**1.3; occ=cv2.GaussianBlur((ss(yy-2,yy-.4,y)*.75+.25).astype(np.float32),(0,0),max(1,.05*s))[...,None]; warm=C('#ffb765')*math.exp(-i/6)+C('#f08a34')*(1-math.exp(-i/6)); G_+=((.42*np.exp(-(r/(s*.36+1.8*q))**1.35)+.10*np.exp(-(r/(s*1.3+5*q))**1.1))*a_)[...,None]*occ*warm+(np.exp(-(r/(s*.055+1.05*q))**2)*2.2*a_)[...,None]*C('#ffd79a')
     c=amb+lit*np.array([1,.93,.82],np.float32)+G_; Q=V/h
     # the board lies here: keep the ground even and low, the way the others do
-    c=c*(1-.18*ss(.33,.45,Q)-.30*ss(.50,1.,Q))[...,None]*np.array([1.05,.93,.98],np.float32); rs=np.random.default_rng(6); mo=np.zeros((h,w),np.float32)
+    c=c*(1-.18*ss(.33,.45,Q)-.42*ss(.50,1.,Q))[...,None]*np.array([1.05,.93,.98],np.float32); rs=np.random.default_rng(6); mo=np.zeros((h,w),np.float32)
     for i in range(110): cv2.circle(mo,(int(rs.random()*w),int(rs.random()**1.1*h)),max(1,int(rs.uniform(.5,1.9)*q)),float(rs.uniform(.1,.7)),-1,cv2.LINE_AA)
     c=c+cv2.GaussianBlur(mo,(0,0),.7*q+.2)[...,None]*C('#a8ccd4')*.20; u=D.finish(c*1.12,q,U/w,Q,F,'b8'); im=Image.fromarray(u); im.save(OUT_+'/b8.png'); g=u.mean(-1)[int(h*.4):]/255; print('ground mean %.3f p95 %.3f'%(g.mean(),np.percentile(g,95)))
     if save: im.resize((1600,1500),Image.LANCZOS).save(GT+'/assets/bio/8.webp',quality=82,method=6)
