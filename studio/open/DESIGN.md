@@ -20,7 +20,7 @@ Made from the owner's words (`BRIEF.md`) and three papers that disagreed (`paper
 15. **Map aims.** About a third of charts from tier 2 ask for something else. The aim is on the chart and on Set out in one line, and takes the boss's pay.
     - **Strip the wreck**: no boss. Crates along the way, a jetty at the end. Each crate brings the water up four rows and pays more than the last. How greedy are you?
     - **The runner**: a rival wearing three pieces. No one turn takes him past 70% or 35% of his life. At each he shows his way, then runs for two turns at two squares a turn. Block, shove or freeze him and he keeps the piece for you; if he reaches the far row he throws it into the sea and joins the next pack.
-    - **Hold the winch**: one place, no walking. Wind fifteen times while they come from every side. Close to the winch it goes faster, and that is where they strike.
+    - **Hold the winch**: one place, no walking. Wind thirteen times while they come from every side. Close to the winch it goes faster, and that is where they strike.
 
 ## The first event and the hard corner
 - **The burial party.** Seven of them carry a coffin round the marsh, one place further after every fight of yours. Where a pack still sleeps, some join. The coffin holds more the bigger they are. Take them early, let them grow, or clear the road ahead of them.
@@ -36,7 +36,7 @@ kills a turn at least 1.6 times a map's; at least five different things met; two
 Three papers, one merged design, one round of attack on it. What the attack changed: 4 (Call capped, its pay narrowed), 7 (no free way out of a fight), 8 (lanterns heal once in five fights, screens never open by themselves), 14 (one number), the runner (two squares, not three, and he cannot be killed before he runs).
 
 ## What playing it changed (26 Dec, two cold players in the browser, one expert with all five classes, and the bots)
-- Braddock had sixteen times the life of a boss of the tier; now about six. He could be pulled off his pier and reset for ever; he now wakes only for somebody on it.
+- Braddock had sixteen times the life of a boss of the tier; now about four. He could be pulled off his pier and reset for ever; he now wakes only for somebody on it.
 - Calling was always right. It now pays only while four still stand, and more, with harder blows, the more you chain.
 - Places filled by fights, so three packs in one fight counted once and the marsh emptied. Now by packs cleared, and going home does not refill it.
 - The burial party walked six places and always reached full size. Now four places by one of three roads, two joining at a time: waiting costs.

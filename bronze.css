@@ -5,7 +5,7 @@ body{letter-spacing:0;font-variant-numeric:lining-nums}h1,h2,h3,.k-disp,.nmx{fon
 .hb .hero h1,.uhd h1,.mt0 h1,.stand h1,.nmx{-webkit-box-reflect:none;margin-bottom:.06em}
 /* --- the one thing to do: amber lantern glass in a cast frame --- */
 button.go,button.k-prime,#endt.glow{background:none!important;border:solid transparent;border-width:0;border-image:url(assets/ui/bronze/go.webp) 44 46 fill/22px 23px stretch!important;box-shadow:none!important;filter:drop-shadow(0 8px 12px #000c) drop-shadow(0 0 22px #f08a2c40);color:#260c02;font:700 22px/1.05 var(--disp);letter-spacing:.005em;text-shadow:0 1px 0 #ffd99a99;min-height:62px;padding:8px 30px;border-style:solid}
-button.go small,button.k-prime small,#endt.glow small{color:#3a1604d9!important;font:600 14px/1.1 var(--sans);text-shadow:none}
+button.go small,button.k-prime small,#endt.glow small{color:#241003!important;font:600 14px/1.1 var(--sans);text-shadow:none}
 button.go:active:not(:disabled),button.k-prime:active:not(:disabled){border-image-source:url(assets/ui/bronze/go_h.webp)!important;filter:drop-shadow(0 3px 5px #000c) drop-shadow(0 0 34px #ff9d3a88);transform:translateY(1px) scale(.992);box-shadow:none}
 @media(hover:hover){button.go:hover:not(:disabled),button.k-prime:hover:not(:disabled){border-image-source:url(assets/ui/bronze/go_h.webp)!important}}
 button.go:disabled,button.k-prime:disabled{border-image-source:url(assets/ui/bronze/quiet.webp)!important;border-image-slice:28 28 fill!important;border-image-width:14px!important;color:var(--ink3);text-shadow:none;filter:none}

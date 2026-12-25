@@ -11,9 +11,9 @@ if (typeof module !== 'undefined') Object.assign(globalThis, require('./engine.j
 const AIMS = (() => {
   const X = {}, { DIR, on } = BOARD, P = Combat.prototype, cheb = (a, b, c, d) => Math.max(Math.abs(a - c), Math.abs(b - d)), solid = g => g === ROCK || g === DEEP;
   const K = X.K = {
-    strip: { packs: 5, rise: 1.75, wait: 4, cost: 4, pay: [10, 15, 20, 25, 30], gift: t => [null, t > 5 ? 'cur' : null, t > 5 ? 'item' : null, 'cur', 'item'], show: [0, 1, 2, 3, 3, 4], xp: t => 1 + .36 * t, salt: 2 },
+    strip: { packs: 5, bite: .5, rise: 1.75, wait: 4, cost: 4, pay: [10, 15, 20, 25, 30], gift: t => [null, t > 5 ? 'cur' : null, t > 5 ? 'item' : null, 'cur', 'item'], show: [0, 1, 2, 3, 3, 4], xp: t => 1 + .36 * t, salt: 2 },
     run: { packs: 5, at: [.7, .35], leap: 2, legs: 2, step: 2, mend: .1, pieces: 3, hp: .5, dmg: .75, xp: t => 1 + .36 * t, salt: 2 },
-    hold: { need: 15, four: 4, every: 3, few: 3, most: 10, drop: 28, rare: 8, boon: 6, y: 4, c: 3, goers: 3, hpx: t => t < 5 ? 1.15 : 1.55, dmg: t => t < 5 ? 1 : 1.2, xp: t => Math.max(.4, .41 * t - .9), salt: 1.5 },
+    hold: { need: 13, four: 4, every: 3, few: 3, most: 10, drop: 28, rare: 8, boon: 6, y: 4, c: 3, goers: 3, hpx: t => t < 5 ? 1.15 : 1.55, dmg: t => t < 5 ? 1 : 1.2, xp: t => Math.max(.4, .41 * t - .9), salt: 1.5 },
   };
   // strip. rise: rows the water comes up for each turn of a fight, wait: for a turn ended with nobody awake, cost: for a crate. pay: what the first, second... crate you open holds, in percent of the boss's pay. gift: what lies on top of that. show: how many pieces lie in his chest at the jetty, by crates opened
   // run. at: shares of his life at which he makes for the far end, legs: turns he runs, step: squares a turn, mend: what he gets back when he is away
@@ -99,7 +99,7 @@ const AIMS = (() => {
   // a crate the water has reached is gone
   const sunk = C => { const S = st(C), W = C.W; for (const t of W.things) if (t.k === 'crate' && !t.used && t.y >= W.h - W.flood) { t.used = 2; S.lost++; C.emit({ t: 'crate', y: t.y - W.oy, c: t.c - W.ox, lost: 1 }); } };
   X.open = (C, t) => {
-    const S = st(C), at = { y: C.me.y, c: C.me.c }, i = Math.min(S.n, K.strip.pay.length - 1), share = K.strip.pay[i] / 100, was = S.cum; t.used = 1; S.n++; S.cum += share; C.emit({ t: 'crate', y: at.y, c: at.c, n: S.n, of: S.of, share: K.strip.pay[i] }); X.pay(C, share, at);
+    const S = st(C), at = { y: C.me.y, c: C.me.c }, i = Math.min(S.n, K.strip.pay.length - 1), share = K.strip.pay[i] / 100, was = S.cum; t.used = 1; C.back = null; /* no taking back the step that opened it */ S.n++; S.cum += share; C.emit({ t: 'crate', y: at.y, c: at.c, n: S.n, of: S.of, share: K.strip.pay[i] }); X.pay(C, share, at);
     if (!i) C.map.eg ? EG.bossChart(C, at) : 0; if (S.ex >= was && S.ex < S.cum) X.extras(C, at, { nochart: 1 }); const B = C.bossLoot, n = Math.round(B.length * Math.min(1, S.cum)) - Math.round(B.length * was); for (const c of B.slice(Math.round(B.length * was), Math.round(B.length * was) + n)) C.fall(c, at);
     const G = K.strip.gift(C.map.tier)[i]; if (G === 'item' && !C.ap.nogear) C.give(C.wanted(dropLvl(C.map.tier, 2)), at); if (G === 'cur') C.fall({ k: 'cur' }, at); X.raise(C, K.strip.cost);
   };
@@ -159,6 +159,8 @@ const AIMS = (() => {
   wrap(WORLD, 'tide', (f, C) => { f(C); if (is(C, 'strip')) sunk(C); });
   wrap(WORLD, 'follow', (f, C, late) => is(C, 'hold') || is(C, 'run') && st(C).run && !WORLD.quiet(C) ? undefined : f(C, late));
   wrap(WORLD, 'view', (f, C) => { const o = f(C); return is(C, 'hold') ? o.filter(q => !(q[2] === 'rock' && q[0] === K.hold.y && q[1] === K.hold.c)) : o; });
+  // the wreck: each crate you have opened makes the water cost half as much again, so that the last ones are a choice
+  wrap(WORLD, 'wetCost', (f, C, ...a) => f(C, ...a) * (is(C, 'strip') ? 1 + K.strip.bite * st(C).n : 1));
   wrap(WORLD, 'pick', (f, C) => { const S = st(C); if (S?.k !== 'strip') return f(C); if (X.atJetty(C, C.me.y, C.me.c)) return void C.win(); const t = C.W.things.find(t => !t.used && t.k === 'crate' && t.y === C.me.y + C.W.oy && t.c === C.me.c + C.W.ox); return t ? X.open(C, t) : f(C); });
   // after anything you do
   wrap(WORLD, 'after', (f, C) => { if (is(C, 'run') && !C.over) { if (caught(C)) return; const e = X.runner(C); if (e?.trig) trigger(C, e); } f(C); });
@@ -216,7 +218,7 @@ const AIMS = (() => {
   X.say = (k, who) => ({ strip: 'No boss. Open crates, then reach the jetty. Each crate brings the water up.', run: `No boss. Catch ${who ? SALVOR[who].n : 'the runner'}, who wears three pieces of gear.`, hold: 'No boss. Wind the winch ' + K.hold.need + ' times while they come at you.' }[k] || '');
   X.brief = (k, who) => ({ strip: 'Strip the wreck: open crates, then reach the jetty', run: `The runner: catch ${who ? SALVOR[who].n : 'him'}, who wears three pieces`, hold: `Hold the winch: wind it ${K.hold.need} times while they come` }[k] || '');
   X.more = (k, who) => ({
-    strip: [`A crate lies in each of the ${K.strip.packs} stretches. Each one you open pays more than the last, and brings the water up ${K.strip.cost} rows.`, 'The first holds a chart. The chest at the end holds more for each one you open.', 'You win when you reach the jetty, even in the middle of a fight.'],
+    strip: [`A crate lies in each of the ${K.strip.packs} stretches. Each one you open pays more than the last, brings the water up ${K.strip.cost} rows, and makes it hurt more.`, 'The first holds a chart. The chest at the end holds more for each one you open.', 'You win when you reach the jetty, even in the middle of a fight.'],
     run: [`${who ? SALVOR[who].n : 'He'} leads the second pack. At 70% and at 35% of his life he runs for the far end, and shows his way first.`, 'Stand in his way, shove him or freeze him, and he stays with all he has.', 'If he gets over the line, he throws one piece into the sea and joins the next pack.'],
     hold: [`One place, and no walking on. End your turn beside the winch and it winds once, or twice if none of them stands beside it.`, 'They come four at a time. The side is marked a turn ahead.', 'It pays the same however long you take.'],
   }[k] || []).map(s => X.her(s, who));
