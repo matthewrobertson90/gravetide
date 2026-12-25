@@ -57,3 +57,6 @@ body.upback #toast{top:118px}
 @media(min-width:1000px){.oslip .oms{grid-template-columns:1fr;width:auto}.oslip .mrws{grid-column:1;grid-row:auto;justify-content:flex-start;margin-top:10px}}
 
 .onew{height:190px;margin:-8px -6px 12px;background:linear-gradient(#0000 55%,#0b1114),var(--bio) 50% 42%/cover;display:flex;justify-content:center;align-items:flex-end;gap:6px}.onew img{width:30%;max-width:150px;margin-bottom:-6px;filter:drop-shadow(0 8px 10px #000)}
+
+/* which open shore */
+.opk{display:flex;justify-content:center;gap:6px;margin:2px auto 4px;position:relative;z-index:2}.hb .opk button{position:relative;min-height:44px;padding:0 16px;background:#05090b99!important;border:0!important;border-image:none!important;box-shadow:none!important;color:var(--ink2,#b3ad9c);font-size:16px}.hb .opk button[aria-selected=true]{color:var(--ink);box-shadow:inset 0 -2px 0 #f3b561!important}.opk button:disabled{opacity:.45}

@@ -222,6 +222,42 @@ def ferry():
     # iron staple and a warning board, painted out
     box((-.1,-.24,.56),(.02,.02,.02),iron)
     rock((-.62,.1,.07),(.36,.3,.24),mst,4); rock((.62,.2,.07),(.38,.3,.24),mst,5); rock((-.15,-.3,.02),(.3,.22,.13),mst,6,sub=5); weeds([(-.28,-.16,.95),(.05,-.17,1.1),(.3,.14,1.05),(-.45,.12,1.0)],klp,4,(.28,.5),.038); foot(12,1.0,.6,9)
+def bone_(): return M('bone','#efe2c4','#6b5238','#7d8a70',.55,.35,0,4.5,.6,st=(1,1,3),edge=1,edgec='#fff6dc',wet=.25,streak=.3)
+def rib(a,b,top,r,m,seed=0,n=60):
+    """one rib: thick at the foot, thinning as it bends over"""
+    sweep([a,(a[0]*1.08+b[0]*-.08,a[1],top*.45),(a[0]*.86+b[0]*.14,a[1]*.8+b[1]*.2,top*.84),b],[r,r*.95,r*.8,r*.42],m,flat=(1,.72),n=n,k=16,lump=.1,seed=seed)
+@piece(W=2.7,H=2.5,turn=14)
+def ribbell():
+    bz,iron,rope_,barn,klp,mst=g_('bz iron rope barn klp mst'); bn=bone_()
+    # two ribs of a whale lashed at the top, and the whalers' bell hung between them
+    for s in (-1,1): rib((s*1.02,.02,-.1),(s*-.14,0,2.18),2.2,.17,bn,s+4)
+    rib((-.78,.42,-.1),(-.5,.36,1.35),1.35,.12,bn,9); rib((.8,.42,-.1),(.62,.36,1.0),1.0,.12,bn,12)
+    wrap((0,0,2.04),(1,0,0),.17,.034,rope_,5,up=(0,0,1)); wrap((0,0,2.0),(0,0,1),.2,.03,rope_,3)
+    bl=M('bell','#e0ae52','#6a481c','#3f8f7c',.42,.3,.7,5,.4,edge=1,edgec='#ffefc0',wet=.2); c=V((0,0,1.78)); k=2.55
+    lathe(rotM(c,0,0,0,k),[(.03,.02),(.0,.07),(-.05,.115),(-.17,.14),(-.3,.175),(-.38,.225),(-.41,.23),(-.4,.2),(-.25,.13)],bl,110,90,.014); [torus(c+V((0,0,z*k)),r_*k,.026,bl,k=8,n=60) for z,r_ in ((-.07,.127),(-.24,.158),(-.33,.196))]
+    torus(c+V((0,0,.12)),.1,.035,iron,(0,1,0),k=9); sweep([c+V((0,0,-.5)),c+V((.02,0,-1.12))],.03,iron,k=8); ell(c+V((.02,0,-1.16)),.115,iron,seg=16)
+    rope([c+V((.02,0,-1.24)),c+V((.06,-.12,-1.5)),(.34,-.42,.05),(.6,-.5,.03)],.03,rope_)
+    GL.append((c+V((0,-.1,-.6)),.9,'#ffae4a',.35)); pt(c+V((.3,-.9,-.3)),16,'#ffb45a',.2)
+    rock((-1.0,.12,.05),(.36,.3,.24),mst,4); rock((1.02,.12,.05),(.36,.3,.22),mst,6); pebbles(10,[mst,barn,bn],1.1,.6,.07,14); grass(4,klp,1.1,.5,.26,3)
+@piece(W=2.8,H=2.1,turn=18)
+def ribs():
+    barn,klp,mst,rope_=g_('barn klp mst rope'); bn=bone_()
+    # a run of the spine with its ribs still standing
+    for i in range(5):
+        x=-1.0+.5*i; h=(1.15,1.7,1.9,1.55,.8)[i]; rib((x,-.42,-.1),(x+.1,.0,h),h,.1,bn,i); rib((x+.04,.5,-.1),(x+.1,.1,h*.96),h*.96,.1,bn,i+9)
+        ell((x+.1,.28,.16),(.17,.15,.14),bn,seg=20); box((x+.1,.28,.36),(.07,.07,.26),bn,(0,.12,0),.02,.02,i,cuts=4)
+    pebbles(12,[mst,barn,bn],1.2,.6,.07,21); weeds([(-.5,-.38,.9),(.0,-.36,1.1),(.5,-.36,.9)],klp,4,(.25,.45),.036); grass(6,klp,1.2,.5,.3,7)
+@piece(W=2.7,H=1.9,turn=-24)
+def skull():
+    barn,klp,mst,iron,rust=g_('barn klp mst iron rust'); bn=bone_()
+    # a whale's skull, chin on the flats: a long flat beak, a low broad brow, and a diver's red lamp set down inside
+    o=ell((.62,.12,.46),(.56,.62,.44),bn,seg=48); disp(o,.05,.5)
+    sweep([(.95,.05,.62),(.3,.03,.66),(-.4,.0,.5),(-1.0,-.02,.3),(-1.42,-.03,.16)],[.36,.36,.27,.17,.07],bn,flat=(1.25,.62),up=(0,0,1),k=28,n=90,lump=.09,seed=3)
+    for s in (-1,1): sweep([(.95,s*.5,.16),(.2,s*.56,.07),(-.7,s*.32,.05),(-1.5,s*.04,.08)],[.13,.12,.09,.05],bn,k=14,n=60,lump=.08,seed=s+3); sweep([(.62,s*.56,.18),(.46,s*.6,.44),(.12,s*.42,.62)],[.09,.075,.09],bn,k=12,n=40,lump=.08,seed=s+7)
+    for i in range(4): ell((1.12+.13*i,.12+.03*i,.3-.05*i),(.1,.17-.02*i,.17-.025*i),bn,seg=20)
+    dk=G['drk']; ell((.34,-.36,.36),(.2,.2,.14),dk,seg=24); c=V((.32,-.5,.3)); lamp_((c.x,c.y,c.z+.2),.42,True,rust,'#ff2a12',.0,10); GL.append((c,.55,'#ff3a1a',.7)); pt(c+V((-.1,-.35,.1)),9,'#ff4a20',.12)
+    rock((.0,.4,.0),(1.2,.45,.14),mst,9); rock((1.0,-.35,.03),(.34,.28,.18),mst,5); pebbles(10,[mst,barn,bn],1.25,.6,.07,33); weeds([(-.1,-.3,.6),(.75,-.45,.7)],klp,5,(.25,.45),.036); grass(5,klp,1.2,.5,.3,5)
+
 if __name__=='__main__':
     import json,time as _t
     lk_f=OP+'locks.json'
