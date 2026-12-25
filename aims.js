@@ -21,7 +21,7 @@ const AIMS = (() => {
   // xp, salt: how much of a boss's experience and salt the whole of it is worth, so that a map pays the same as one with a boss, whose packs are longer (tests/aims.js measures it)
   X.INFO = { strip: { n: 'Strip the wreck' }, run: { n: 'The runner' }, hold: { n: 'Hold the winch' } }; X.IDS = Object.keys(X.INFO); X.ok = a => X.IDS.includes(a);
   X.fits = c => !!c && !!ATL[c.cid] && !ATL[c.cid].g && c.cid !== 'tide' && !c.sp && !c.free && c.t > 1;
-  X.whoOf = c => SALVORS[Math.abs(Math.floor(+c.id || 0)) % SALVORS.length].id;
+  X.whoOf = c => c.who && SALVOR[c.who] ? c.who /* a mission may name him */ : SALVORS[Math.abs(Math.floor(+c.id || 0)) % SALVORS.length].id;
   const st = C => C.map.aim && C.W ? C.W.aimS || null : null, is = (C, k) => C.map.aim === k && !!st(C);
   X.is = is;
 

@@ -54,7 +54,7 @@ const EG = (() => {
   // drop anything a damaged save holds that the game does not know. Call after the old loader has done its own part
   E.mend = h => {
     E.migrate(h); if (!D) return h; const Ob = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {}, Ar = v => Array.isArray(v) ? v : [], num = (v, a, b) => Number.isFinite(v) ? Math.max(a, Math.min(b, v)) : a, N = S0();
-    h.charts = Ar(h.charts).filter(chartOK).map(c => ({ ...c, id: c.id ?? nextId(), t: num(c.t, 1, 300) | 0, r: num(c.r, 0, 2) | 0, m: Ar(c.m).filter(i => CHARTMODS[i]), q: num(c.q, 0, 20), cor: c.cor ? 1 : 0 })).slice(0, CAPC); for (const c of h.charts) { if ('aim' in c && !(AIMS.ok(c.aim) && AIMS.fits(c))) delete c.aim; if (c.mt && !(typeof c.mt === 'object' && c.m.every(i => Array.isArray(c.mt[i]) && c.mt[i][0] >= 1 && c.mt[i][0] <= 8 && Number.isFinite(c.mt[i][1])))) delete c.mt; if (c.salt != null && !c.m.includes(c.salt)) delete c.salt; }
+    h.charts = Ar(h.charts).filter(chartOK).map(c => ({ ...c, id: c.id ?? nextId(), t: num(c.t, 1, 300) | 0, r: num(c.r, 0, 2) | 0, m: Ar(c.m).filter(i => CHARTMODS[i]), q: num(c.q, 0, 20), cor: c.cor ? 1 : 0 })).slice(0, CAPC); for (const c of h.charts) { if ('aim' in c && !(AIMS.ok(c.aim) && AIMS.fits(c))) delete c.aim; if ('who' in c && !(c.aim === 'run' && SALVOR[c.who])) delete c.who; if (c.mt && !(typeof c.mt === 'object' && c.m.every(i => Array.isArray(c.mt[i]) && c.mt[i][0] >= 1 && c.mt[i][0] <= 8 && Number.isFinite(c.mt[i][1])))) delete c.mt; if (c.salt != null && !c.m.includes(c.salt)) delete c.salt; }
     for (const [k, ok] of [['lures', LURE], ['letters', LETTER]]) { h[k] = Ob(h[k]); for (const i in h[k]) if (!has(ok, i) || !(h[k][i] >= 1)) delete h[k][i]; else h[k][i] = Math.floor(h[k][i]); }
     for (const [k, f] of [['inks', inkRow], ['tinct', tinRow]]) { h[k] = Ob(h[k]); for (const i in h[k]) if (!(h[k][i] >= 1) || (k === 'inks' ? inks() : tincts()).length && !f(i)) delete h[k][i]; }
     h.keys = Object.assign(N.keys, Ob(h.keys)); for (const k in h.keys) h.keys[k] = num(h.keys[k], 0, 9999) | 0; h.glass = num(h.glass, 0, 1e6); h.fav = Ar(h.fav).filter(k => ATL[k] && !ATL[k].g).slice(0, 3); h.avoid = Ar(h.avoid).filter(i => CHARTMODS[i]); h.rough = Ob(h.rough); for (const k in h.rough) if (!ATL[k]) delete h.rough[k]; h.late = Ob(h.late); h.ledger = Object.assign(N.ledger, Ob(h.ledger)); for (const k in N.ledger) h.ledger[k] = Ob(h.ledger[k]); h.log = Ar(h.log).filter(Boolean); h.courses = Ar(h.courses).filter(c => c && c.cid && Array.isArray(c.lures)); h.plan = num(h.plan, 0, 2) | 0; if (!LETTER[h.pin]) h.pin = null;
@@ -114,7 +114,7 @@ const EG = (() => {
   };
 
   // a chart that asks for one thing, for a mission. at: the place, or nothing for one near there
-  E.aimChart = (h, cid, t, aim) => { const c = { ...mk(cid, Math.max(t, ATL[cid].tier, 2)), aim: AIMS.ok(aim) ? aim : undefined }; if (!c.aim || !AIMS.fits(c)) delete c.aim; return c; };
+  E.aimChart = (h, cid, t, aim, who) => { const c = { ...mk(cid, Math.max(t, ATL[cid].tier, 2)), aim: AIMS.ok(aim) ? aim : undefined }; if (!c.aim || !AIMS.fits(c)) delete c.aim; if (c.aim === 'run' && SALVOR[who]) c.who = who; return c; };
 
   // ================= Soundings =================
   E.sNodes = D ? SOUNDINGS : []; E.sLinks = []; for (const n of E.sNodes) { n.t = n.type; n.adj = n.links; for (const k of n.links) if (n.id < k) E.sLinks.push([n.id, k]); }
