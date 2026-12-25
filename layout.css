@@ -3,23 +3,25 @@
 
 /* ===== faults at every size ===== */
 /* a badge stands beside its word, inside the row of tabs */
-.hb .flags .bdg{left:calc(100% + 1px)!important;right:auto;top:-9px;translate:none!important}.hb .flags .bdg.dot{left:calc(100% + 5px)!important;top:0}
+.hb .flags .bdg{left:calc(100% + 1px)!important;right:auto;top:-9px;translate:none!important}.hb .flags .bdg.dot{left:calc(100% + 1px)!important;top:-6px}
 /* letters: every full set has a button, only the first is lit */
 .hb .set.full:not(.best) .hv{border-image:url(assets/ui/bronze/quiet.webp) 28 28 fill/14px stretch!important;color:var(--ink)!important;padding:14px 18px!important;font:700 15px/1 var(--sans)!important}
 /* a drawer's handle is a button */
 .bgt .k-text.udrw,.icard .k-text.udrw,.hb .dh .k-text,.signed .k-text{min-height:44px;padding:6px 16px;border:0 solid;border-image:url(assets/ui/bronze/quiet.webp) 28 28 fill/14px stretch;color:var(--ink);filter:drop-shadow(0 4px 6px #000a)}.icard .k-text.udrw{margin:10px 0 4px}
 /* what you give up is read before the figures */
 #sheet .vgive{margin:10px 0 0!important;padding:9px 14px;border-radius:6px;background:#0000004d;color:var(--ink);text-align:center;text-wrap:balance}
+/* Danger keeps its place in the column when no warning follows it */
+.hb .hero .dg{margin:0}
 /* the lit button is never squeezed into its own frame */
 .hb.pre .haul .go{min-height:60px}
 .slot .k-x{display:grid;place-items:center;padding:0;width:44px;height:44px;color:var(--ink)}
 .cwells button{padding:10px 4px 12px}.cwells b{right:12px;top:9px;text-shadow:0 0 3px #000,0 0 5px #000}
+@media(max-width:599px){.cwells .pic{width:38px;height:38px;margin-top:5px}.cwells button{font-size:13px}.cwells b{right:9px;top:7px}}
 .hb .avr .tk,#sheet .avr .tk{background:none;box-shadow:none;border:0 solid;border-radius:0;border-image:url(assets/ui/bronze/chip.webp) 22 fill/10px stretch;min-height:44px;display:grid;place-items:center;color:var(--ink)}#sheet .avr.on .tk{color:var(--bad);background:none;box-shadow:none}
-.hb .plans button{min-width:44px}
 /* a word you can look up has room for a finger round it */
 .kw{position:relative}.kw::after{content:"";position:absolute;inset:-9px -5px}
 
-@media(min-width:600px){.hb .flags .bdg{left:calc(100% + 7px)!important;top:50%;translate:0 -50%!important}.hb .flags .bdg.dot{left:calc(100% + 8px)!important;top:50%}}
+@media(min-width:600px){.hb .plans button{min-width:44px}.hb .flags .bdg{left:calc(100% + 7px)!important;top:50%;translate:0 -50%!important}.hb .flags .bdg.dot{left:calc(100% + 8px)!important;top:50%}}
 
 @media(min-width:600px) and (max-width:999px) and (min-height:521px){
  /* two lines on a plate need the height for it */
@@ -29,10 +31,6 @@
  /* --- gear: worn on the left, the bag on the right, the lit button under it --- */
  .lock{flex-direction:row;gap:20px;align-items:stretch;padding:14px var(--side) 16px}.worn{flex:0 0 46%;padding:0;margin:0}.uhaul:not(#sheet){padding:0;background:none}.lock .uhaul::before{display:none}
  .doll{--u:clamp(70px,min(14.5vh,13.5vw),124px)}
-
- /* --- one item: the picture beside the name, so the decision is in view --- */
- #sheet.item:has(.vtb) .stage{float:left;width:112px;height:112px;margin:2px 14px 0 0}#sheet.item:has(.vtb) .hart{width:112px}#sheet.item:has(.vtb) .plate{text-align:left;margin:20px 52px 0 0}#sheet.item:has(.vtb) .hply{text-align:left;margin:8px 0 12px!important;max-width:none;padding:0;overflow:hidden}
- #sheet.item .vdt{clear:both}#sheet .vtb{max-width:none}#sheet .stage .rays{width:300px;height:300px;margin:-150px}
 
  /* --- character: the portrait is a column, the next goal is beside it --- */
  .hero2{display:grid!important;grid-template:auto 1fr/clamp(210px,31vw,260px) minmax(0,1fr)!important;column-gap:26px;max-width:none;margin:0}
@@ -60,6 +58,11 @@
 
  /* --- end of a map: the picture is behind the title, not behind the list --- */
  #sheet .hw{background:linear-gradient(#05090b80,#05090bb3 70px,#05090bf5 150px,#05090b 210px),var(--bio) 50% 0/max(100%,560px) auto no-repeat}
+}
+@media(min-width:600px) and (max-width:999px) and (min-height:521px),(min-width:1000px) and (min-height:521px) and (max-height:800px){
+ /* --- one item: the picture beside the name, so the decision is in view --- */
+ #sheet.item:has(.vtb) .stage{float:left;width:112px;height:112px;margin:2px 14px 0 0}#sheet.item:has(.vtb) .hart{width:112px}#sheet.item:has(.vtb) .plate{text-align:left;margin:20px 52px 0 0}#sheet.item:has(.vtb) .hply{text-align:left;margin:8px 0 12px!important;max-width:none;padding:0;overflow:hidden}
+ #sheet.item .vdt{clear:both}#sheet .vtb{max-width:none}#sheet .stage .rays{width:300px;height:300px;margin:-150px}
 }
 /* a tall tablet: the lit button stays with the bag */
 @media(min-width:600px) and (max-width:999px) and (min-height:900px){.lock .bagt{flex:0 1 auto}}
