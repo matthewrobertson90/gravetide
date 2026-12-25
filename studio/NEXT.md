@@ -1,3 +1,7 @@
+# START HERE: 7.0 is built, committed on `next`, NOT yet live (25 Dec 2026, 23:45)
+1. **Finish 7.0.** The owner has said yes to releasing it. The release run was stopped half way so that this session could end. Passed: build, all node rule tests to `fuzz`, `tests/clear_ui.py` (165 checks, before the last small edits to clear.js), first session for four classes or more (errors 0, dead rings 0). Still to run: `python3 studio/release.py` from the start (it now takes about 25 minutes: run it in the background with its output in a file), the first session for the Wakekeeper if no RESULT is noted, a look at every screen at 690x735 and 390x844. Then push to `main` and `gh-pages`.
+2. **Then the next piece of work: `studio/open/BRIEF.md`** (open waters and variety in maps). Same evening, his own idea.
+
 # After 7.0: handover (25 Dec 2026)
 **7.0 is about being clear: `studio/feel/CLEAR.md`.** The question from 6.0 still stands (are the fights fun now?), and there is a new one: on his Fold, does he always know who threatens him and what he can do? Ask which sign or button he ignores, and cut it.
 **What he asked for next (25 Dec, late):** "Currently it feels like you do the same thing over and over: kill a bunch of monsters, go forward, kill some more, forward again, boss. How can we create more variety?" He wants ideas first.
