@@ -15,6 +15,7 @@ The player is one small warm light on a very large, very dark sea. Every screen 
 - **The title** says it: GRAVE stands over the water, its reflection reads TIDE, and one figure with a lantern stands between them. The wordmark is that render (`assets/bio/title_p|title_l.webp`, made by `studio/art/key/title.py`); `logo.svg` is the flat form for small sizes.
 - **Pictures are places, words lie on them.** The harbour is a real sea chart seen from the air, with lit towns (`assets/harbour/seachart.webp`, built from the game's own chart points by `studio/art/key/chart.py`). The passive tree is glass beads in deep water; a bead you own has an ember inside and its thread glows.
 - **Depth instead of boxes.** Something in front is lighter and has a soft shadow. Something behind is darker and hazier. If a panel needs an outline to be seen, the picture behind it is wrong.
+- **Whatever is lit has a broken reflection under it**, as the title has. The one solid button, the chosen tab and the names of places stand over water (`assets/ui/water/`, drawn by `studio/art/key/reflect.py`; rules under "light over water" in `skin.css`). Quiet buttons are dark glass with a fine waterline along the foot. A thing's worth is the light it lies in, not a frame. This is our signature: use it on what is chosen or lit, never as decoration on everything.
 - **The device** is still the water: it rises over the screen when you go out and drains when you come home.
 - If something can be removed, remove it.
 

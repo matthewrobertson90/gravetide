@@ -4,7 +4,6 @@ Every picture is being rendered again from its old sculpture with `studio/aaa.py
 ## Art still to render
 One line a job, in order; run from the repository after `studio/setup.sh`.
 ```
-cd /home/claude/studio/uniqB && python3 go.py f uniq3
 cd /home/claude/studio/uniqB && python3 go.py f base
 cd /home/claude/studio/uniqB && python3 go.py f kept
 cd /home/claude/studio/v5 && python3 uniq5.py u56 u58 u59 u60 u61 u62 u63 u64 u65 u66 final

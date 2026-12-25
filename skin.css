@@ -148,3 +148,31 @@ body #hud{background:none}#hand{background:none}#hand::before{display:none}#figh
  .hb.at-slip.pre .flow{background:linear-gradient(270deg,#05090bf2,#05090be0 calc(var(--g) + 400px),#05090b00 calc(var(--g) + 620px));margin-top:-104px!important;padding-top:104px!important}
 }
 @media(min-width:700px) and (max-width:999px) and (min-height:521px){.hero2{grid-template-columns:320px minmax(0,1fr)!important}.hero2 .stand{height:auto!important;max-height:none!important;aspect-ratio:4/5;align-self:start;padding-top:0!important}}
+
+/* ===== light over water: whatever is lit has a broken reflection under it, as the title has ===== */
+@property --rip{syntax:'<length>';inherits:true;initial-value:0px}
+:root{--line:linear-gradient(90deg,#0000,#f2ede266 18%,#f2ede266 82%,#0000);--linew:linear-gradient(90deg,#0000,#f0c283d9 22%,#f0c283d9 78%,#0000)}
+button.go,button.k-prime,#endt.glow{position:relative;overflow:visible!important;background:var(--bone)}
+button.go:disabled,button.k-prime:disabled{background:#ffffff12}
+button.go:not(:disabled)::after,button.k-prime:not(:disabled)::after,#endt.glow::after{content:"";position:absolute;inset:auto;left:0;right:0;top:calc(100% + 1px);height:22px;border-radius:0;pointer-events:none;background:url(assets/ui/water/btn.webp) 50% 0/calc(100% + var(--rip)) 100% no-repeat;opacity:.8}
+@media(prefers-reduced-motion:no-preference){button.go:not(:disabled)::after,button.k-prime:not(:disabled)::after{animation:rip 5.2s ease-in-out infinite}@keyframes rip{0%,100%{transform:none;opacity:.8}30%{transform:scale(.992,1.12) translateX(1px);opacity:.62}62%{transform:scale(1.006,.93) translateX(-1px);opacity:.9}}}
+button.go:active:not(:disabled)::after,button.k-prime:active:not(:disabled)::after{animation:none;transform:scale(1.02,1.7);transform-origin:50% 0;opacity:1;transition:transform .16s,opacity .16s}
+/* quiet buttons: dark glass, with the waterline along the foot */
+button:not(.go):not(.k-prime):not(.bare):not(.k-text):not(.card):not(.it):not(.k-well):not(.loc):not(.n):not(.x):not(.k-x):not(.orb):not(.k-tabs *):not(#nav *):not(.flags *):not(:disabled):is(#main *,#sheet *,.hbx *,#start *,#fight *){background-image:var(--line),linear-gradient(#ffffff0f,#ffffff0f);background-size:100% 1px,100% 100%;background-position:0 100%,0 0;background-repeat:no-repeat}
+button.on:not(.card):not(.it):not(.k-tabs *):not(#nav *):not(.flags *):is(#main *,#sheet *,.hbx *){background-image:var(--linew),radial-gradient(80% 90% at 50% 100%,#f0c2833d,#0000)!important;background-size:100% 1.5px,100% 100%!important;background-position:0 100%,0 0!important;background-repeat:no-repeat!important;box-shadow:none!important}
+/* the chosen tab is a small light with its reflection */
+.k-tabs .on,.seg .on,.k-tabs [aria-pressed=true],.k-tabs [aria-selected=true]{background:linear-gradient(var(--bone),var(--bone)) 50% calc(100% - 11px)/24px 2px no-repeat,url(assets/ui/water/tab.webp) 50% 100%/30px 11px no-repeat!important}
+.hb .flags [aria-current=true]{background:linear-gradient(var(--bone),var(--bone)) 50% calc(100% - 9px)/24px 2px no-repeat,url(assets/ui/water/tab.webp) 50% 100%/30px 9px no-repeat!important}
+#nav [aria-current=true]::before{top:0;height:13px;width:30px;margin-left:-15px;box-shadow:none;border-radius:0;background:linear-gradient(var(--bone),var(--bone)) 50% 0/24px 2px no-repeat,url(assets/ui/water/tab.webp) 50% 2px/30px 11px no-repeat}
+/* names of places stand over water too */
+.hb .hero h1,.uhd h1,.mt0 h1,.stand h1,.nmx{-webkit-box-reflect:below -.30em linear-gradient(#0000 38%,#0008 100%)}
+.hb .hero h1{margin-bottom:.2em}.stand h1,.uhd h1,.mt0 h1{margin-bottom:.16em}
+/* bars: a light that has reached so far */
+.k-track,.bar{overflow:visible}.k-track i,.bar i{background:linear-gradient(90deg,color-mix(in srgb,var(--k,var(--bone)) 45%,#0000),var(--k,var(--bone)));box-shadow:14px 0 14px -8px color-mix(in srgb,var(--k,#f0c283) 70%,#0000)}
+/* worth is the light a thing lies in, not a frame */
+.r1.it,.r1.k-well,.r2.it,.r2.k-well,.r3.it,.r3.k-well,.r4.it,.r4.k-well{background:linear-gradient(90deg,#0000,var(--r) 24%,var(--r) 76%,#0000) 0 100%/100% 2px no-repeat,radial-gradient(60% 26% at 50% 100%,color-mix(in srgb,var(--rl) 70%,#0000),#0000 100%),radial-gradient(78% 70% at 50% 66%,color-mix(in srgb,var(--rl) 34%,#0000),#0000 100%),linear-gradient(#ffffff05,#ffffff0d)}
+/* sheets come up out of the water */
+#sheet{background:var(--linew) 0 0/100% 1.5px no-repeat,radial-gradient(70% 90px at 50% 0,#f0c28326,#0000),linear-gradient(#101a1ef5,#080e11fc)}
+#sheet.item{background:linear-gradient(90deg,#0000,var(--r,#f0c283) 22%,var(--r,#f0c283) 78%,#0000) 0 0/100% 1.5px no-repeat,radial-gradient(120% 340px at 50% 40px,color-mix(in srgb,var(--rl,#55686c) 42%,#0000),#0000 76%),linear-gradient(#10181cf5,#080e11fc)}
+.hb .set.full{background:var(--linew) 0 100%/100% 1.5px no-repeat,linear-gradient(90deg,#f0c2831f,#f0c28308)!important}
+#start .tcol .two .plank{background-image:var(--line)!important}

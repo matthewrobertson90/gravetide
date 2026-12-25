@@ -5,12 +5,13 @@ Newest first. Every session that changes the game adds an entry here before it r
 Why: the owner said the board and the monsters look great while everything round them was "super bland", "a good game trapped in a basic border". A first redesign was turned down as "made in the 90s, a bit word art". He asked for the standard of a modern AAA game on every screen, then for the same from the pictures, the sounds and the music. No rules, numbers or saves changed.
 - **A new face.** The title is a rendered scene: GRAVE over black water, TIDE in its reflection, one lantern between them. New icon, loading screen, link picture and opening story.
 - **New type and one quiet interface.** Viaoda Libre for names, Hanken Grotesk for the rest. Near-black depth and light in place of slate, borders and red paint. One bone-coloured button a screen.
+- **Light over water**: the main button, the chosen tab and place names carry the title's broken reflection, and it ripples when you press.
 - **A real sea chart**: an archipelago seen from the air, with lit towns, made from the game's own chart points. The passive tree and Soundings are glass beads in deep water, lit from inside when you own them. Both are sharp at any zoom.
 - **The fight fills the screen.** The shore runs on under your cards. The boss has his name over one thin line of life. Flat, clean numbers. No painted outlines round figures.
 - **Laid out for each screen**: phone, tablet, ROG Ally X, desktop, and a phone on its side. On the wide ones every screen shares one left and one right edge, and the picture runs up behind the header.
 - **A score**: title, harbour, three shores, bosses, victory and defeat, all in one key.
 - **Real recorded sound** in place of the synthesiser: 102 sounds in 273 versions, a voice for every boss, ambience for each place.
-- **New renders** of ten bosses and the five class portraits, with studio light and finer materials. The rest of the cast and the items follow as they finish.
+- **New renders of the whole cast**: bosses, rivals, monsters, heroes, crew, class portraits, crew and skill cards, items and Named items, with studio light and finer materials.
 - Fixed: the drop-target outline leaked on to notes; the first lessons' boss marker.
 A later session must know: `skin.css` is linked last and holds the 5.1 look and every layout; edit it directly. The canvas now runs on under the hand (`Hc` in `4_field.js` is the canvas height, `H` the field's). `audio.js` plays files only (`assets/snd`, `assets/mus`, `loops.json`); sources and rebuild steps in `studio/art/audio/SOURCES.md`, the score in `studio/art/key/MUSIC.md`. `studio/aaa.py` is the render pass for all art, switched on in `kit.py`.
 Open: nobody has listened to it but by measurement; not run on a real phone or on Safari; the canvas is larger than in 5.0, so watch speed on phones.
