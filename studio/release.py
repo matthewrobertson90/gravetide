@@ -6,6 +6,7 @@ def run(c,t=900):
 ok=run(['python3','studio/ui/build.py','--go'])
 for t in ['rules','items','board','tree','endgame','endgame_data','cls_pyre','cls_stalker','storm','binder','shore','world','aims','clear','graze','feel','open','down','snap','ways']+([] if '--fast' in sys.argv else ['fuzz','fuzz2']): ok=run(['node',f'tests/{t}.js']) and ok
 ok=run(['python3','tests/play.py']) and ok
+if '--fast' not in sys.argv: ok=run(['python3','studio/descent/tools/resume.py']) and ok   # closing the page in a fight is no way out
 if '--fast' not in sys.argv: ok=run(['python3','tests/clear_ui.py'],1500) and ok
 if '--fast' not in sys.argv: ok=run(['python3','tests/migrate.py']) and ok   # characters from every older version
 if not ok: sys.exit('Not released: fix the failures above.')
