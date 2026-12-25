@@ -85,7 +85,21 @@ const HB = (() => {
 
   // ================= SET OUT: where next? =================
   // the place, one line about what it pays, and one button. Everything that changes the chart is behind Prepare
-  V.slip = r => { arrive(); r.innerHTML = `<div class="scene" id="hsc" aria-hidden="true"></div><div class="slip">${flags()}<div class="flow"><div class="hero" id="hcr"></div><button class="n rwd" id="hsl" data-a="hbodds"></button><div class="hooks" id="hhk"></div><div class="haul" id="hhl"></div></div></div><div id="hdr"></div>`; paintSlip(S.laid ? 'lay' : ''); S.laid = 0; drawer(); };
+  // two ways out: a chart, or the open shore. One lit button either way
+  const shoreOn = () => typeof OPEN !== 'undefined' && OPEN.opens(h), sw = on => shoreOn() ? `<div class="wsw" role="tablist"><button class="n" role="tab" data-a="hbway" data-v="0" aria-selected="${!on}">Chart</button><button class="n" role="tab" data-a="hbway" data-v="1" aria-selected="${!!on}">Open shore${!h.open?.visits ? '<i class="bdg dot"></i>' : ''}</button></div>` : '';
+  acts.hbway = v => { (h.hb = h.hb || {}).way = +v; save(); sfx('tab'); S.at === 'slip' ? draw() : go('slip'); };
+  acts.hbtier = d => { const o = OPEN.state(h); if (o.on) return toast('Come home first to change the tier'); o.t = clamp(o.t + +d, 1, OPEN.top(h)); save(); sfx('card'); draw(); };
+  acts.hbsail = () => { sfx('slam'); bz('rare'); uSetSail(); };
+  acts.hbmsc = () => { const c = OPEN.msChart(h); if (!c) return; save(); (h.hb = h.hb || {}).way = 0; S.crs = null; put(c); S.dr = null; sfx('play'); draw(); };
+  const shore = r => {
+    const o = OPEN.state(h), P = OPEN.place(h), ms = o.ms, M = ms && OPEN.MISSIONS[ms.id], step = ms && M.steps[ms.st], chart = step?.k === 'chart', ready = OPEN.ready(h), top = OPEN.top(h), held = HELD && HELD.h === h || o.on;
+    r.innerHTML = `<div class="scene" aria-hidden="true"><div class="pic1" style="background-image:url(assets/bio/${P.bio}.webp)"></div></div><div class="slip oslip">${flags()}<div class="flow">${sw(1)}<div class="hero"><div class="n ht"><h1 style="--n:${P.n.length}">${esc(P.n)}</h1><span class="su">Open shore${DOT}${esc(BIOMES[P.bio].n)}</span></div></div>
+      <div class="otr"><button data-a="hbtier" data-v="-1" ${o.on || o.t <= 1 ? 'disabled' : ''} aria-label="One tier lower">&minus;</button><span><b>Tier ${o.t}</b><small>${o.on ? 'set for this trip' : o.t < top ? `you have won tier ${top}` : 'the best you have won'}</small></span><button data-a="hbtier" data-v="1" ${o.on || o.t >= top ? 'disabled' : ''} aria-label="One tier higher">+</button></div>
+      <div class="oms">${ms ? `<small>Mission</small><b>${esc(M.n)}</b><p>${esc(OPEN.stepText(h))}</p><div class="mrws">${uRwRow()}</div>` : `<small>Mission</small><b>None chosen</b><p>A mission takes you across the shore and to a chart, and pays when it is done.</p>`}</div>
+      ${o.wash ? `<p class="owsh">${o.wash === 1 ? 'Something has' : o.wash + ' things have'} washed up since you were there.</p>` : ''}</div>
+      <div class="haul"><div class="pair"><button class="side" data-a="mspick">${ms ? 'Change mission' : 'Choose a mission'}</button>${chart || ready ? `<button class="side" data-a="${held ? 'uback' : 'hbsail'}">${held ? 'Back to the shore' : 'Go to the shore'}</button>` : ''}</div><button class="go hd2" data-a="${ready ? 'msclaim' : chart ? 'hbmsc' : held ? 'uback' : 'hbsail'}">${ready ? 'Choose your reward' : chart ? 'Take the mission\u2019s chart' : held ? 'Back to ' + esc(P.n.replace(/^The /, 'the ')) : 'Set out'}</button></div></div>`;
+  };
+  V.slip = r => { arrive(); if (shoreOn() && h.hb?.way) return shore(r); r.innerHTML = `<div class="scene" id="hsc" aria-hidden="true"></div><div class="slip">${flags()}<div class="flow">${sw(0)}<div class="hero" id="hcr"></div><button class="n rwd" id="hsl" data-a="hbodds"></button><div class="hooks" id="hhk"></div><div class="haul" id="hhl"></div></div></div><div id="hdr"></div>`; paintSlip(S.laid ? 'lay' : ''); S.laid = 0; drawer(); };
   let last = null; // the numbers last shown, so a change can be seen changing
   function paintSlip(fx) { chartFace(fx); slate(); hooks(); haul(); }
   const DOT = ' <i class="sep">&middot;</i> ', bossN = (c, D) => D.bossN || BOSSES[D.boss]?.n || (D.boss === 9 && typeof HARBOURMASTER !== 'undefined' ? HARBOURMASTER.n : '');

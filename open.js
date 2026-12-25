@@ -54,6 +54,7 @@ const OPEN = (() => {
       spots: { A: ['Cockle Bank', 1], B: ['Eel Beds', 1], C: ['The Sluice', 2], D: ['Tern Hide', 1], E: ['Withy Cut', 1], F: ['The Wreck', 2], G: ['Long Hide', 1], H: ['Tar House', 2], I: ['Reed Gate', 1], J: ['Sheep Wash', 1], K: ['Black Pool', 1], Z: ['The Ferry', 3] }, // 1 a crowd, 2 guards, 3 the hard corner
       land: { 1: ['The Landing', 'gear'], 2: ['The Old Weir', 'skills'], 3: ['The North Stair', 'tree'] }, party: ['A', 'D', 'G', 'F', 'J', 'K'],
       boss: { id: 'r_ferryman', guard: ['crab', 'crab', 'crab', 'crab'], up: 4, wake: 3, keep: c => c >= 14, line: 'keeps the Ferry' },
+      scene: [[18, 14, 'wreck'], [3, 13, 'ferry']],
       gate: { x: 'the lower causeway', y: 'the ferry steps' },
     },
   };
@@ -169,6 +170,8 @@ const OPEN = (() => {
   X.view = C => { const W = C.W, o = [], inn = (y, c) => y >= W.oy && y < W.oy + ROWS && c >= W.ox && c < W.ox + COLS; for (const l of W.lands) if (inn(l.y, l.c)) o.push([l.y - W.oy, l.c - W.ox, 'land_' + l.tab + (X.lampOn(W.o, l.k) ? '' : '_off')]); return o; };
   // everything that stands there from the start, for the picture: [y, c, kind] in squares of the place
   X.standing = W => [...W.lands.map(l => [l.y, l.c, 'land_' + l.tab + (X.lampOn(W.o, l.k) ? '' : '_off')])];
+  // rocks that are something else: the bow of a wreck, the ferry's post
+  X.scene = W => { if (W.sc) return W.sc; const M = new Map(), P = W.P; for (const [y, c, k] of P.scene || []) M.set(y * W.w + c, k); return W.sc = M; };
   // the end of a monsters' turn. True when the turn has been dealt with here
   X.turnOver = C => { const W = C.W; if (C.fell) { W0(C); X.haul(C); return true; } const z = W.packs.find(p => p.kind === 3 && p.st === 'up'); if (z && !W.P.boss.keep(C.me.c + W.ox)) { for (const m of z.mem) if (m.e && C.ents.has(m.e.id)) { C.put(m.e, 0); C.ents.delete(m.e.id); C.emit({ t: 'gone', id: m.e.id, off: 1 }); } W.comers = W.comers.filter(x => x.p !== z); lieDown(C, z); C.emit({ t: 'kept', n: SALVOR[W.P.boss.id].n }); if (!WORLD.awake(C)) { W.fight = 0; C.waveTurn = 0; C.emit({ t: 'lull' }); } } return false; };
 

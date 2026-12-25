@@ -1,15 +1,15 @@
 // ================= clear at a glance (7.0): who threatens you and how, what you can do about it, what your breath and kills buy, and notes that keep off the fight. Why and rules: studio/feel/CLEAR.md =================
 // ---------- the camera: it stays where it is put. pkU: put there by hand. Otherwise it leans ahead a little by itself while a pack sleeps in sight ----------
 let pkU = 0;
-const uPeek = (n, by = 1) => { const p = F.peek ? F.peek(n) : 0, was = pkU, row = Math.round(peekN); pkU = by && p > .25 ? 1 : 0; peekN = p; if (was !== pkU) uCmd(); if (was !== pkU || row !== Math.round(p)) uTags(); uTipSoon(); return p; };
+const uPeek = (n, by = 1, nx = 0) => { const p = F.peek ? F.peek(n, nx) : 0, was = pkU, row = Math.round(peekN); pkU = by && (Math.abs(p) > .25 || Math.abs(F.pkx) > .25) ? 1 : 0; peekN = p; if (was !== pkU) uCmd(); if (was !== pkU || row !== Math.round(p)) uTags(); uTipSoon(); return p; };
 const uHome = () => uPeek(uLean(), 0);
 // how far to lean: only while all is quiet, and never so far that the ground behind you is hidden
-function uLean() { const W = uW(); if (!W || !uQuiet() || C.over || auto || C.map.gd === 1) return 0; let y = 9; for (const e of C.ents.values()) if (e.slp && e.hp > 0) y = Math.min(y, e.y); return y > 2 ? 0 : clamp(6 - C.me.y, 0, 2 - y * .5); }
-function uSettle() { if (!pkU && F && C && !C.over && Math.abs(peekN - uLean()) > .05) uHome(); }
+function uLean() { const W = uW(); if (!W || W.fmt === 'open' || !uQuiet() || C.over || auto || C.map.gd === 1) return 0; let y = 9; for (const e of C.ents.values()) if (e.slp && e.hp > 0) y = Math.min(y, e.y); return y > 2 ? 0 : clamp(6 - C.me.y, 0, 2 - y * .5); }
+function uSettle() { if (!pkU && F && C && !C.over && (Math.abs(peekN - uLean()) > .05 || F.pkx)) uHome(); }
 // a tap on somebody who is still further up the shore than the rules have looked says who he is
 function uFarTap(px, py) {
-  const W = uW(); if (!W || !peekN) return 0; let b = null, bd = 1e9; for (const [m, v] of F.gh) { if (m.dead) continue; const p = F.foot(v), d = Math.hypot(px - p.x, (py - (p.y - p.S * .35)) * .8); if (d < p.S * .62 && d < bd) { bd = d; b = m; } } if (!b) return 0;
-  const i = W.packs.findIndex(p => p.mem.includes(b)), q = uPack(i); if (!q) return 0; uDrop(); const n = W.oy + C.me.y - b.wy, M = MON[b.ty]; sfx('ui'); uTip(`<span class="t">${esc(b === q.mem.find(m => m.o.lead) && q.name ? q.name : M?.n || 'Rival')}</span>Asleep, <b>${n}</b> rows ahead of you.${q.n > 1 ? `<br>${uCap(uWhom([i]).replace(/<\/?b>/g, ''))}.` : ''}${INTENT[b.ty]?.q ? `<br><span class="dim">${INTENT[b.ty].q}</span>` : ''}`); return 1;
+  const W = uW(); if (!W || !peekN && !uWide()) return 0; let b = null, bd = 1e9; for (const [m, v] of F.gh) { if (m.dead) continue; const p = F.foot(v), d = Math.hypot(px - p.x, (py - (p.y - p.S * .35)) * .8); if (d < p.S * .62 && d < bd) { bd = d; b = m; } } if (!b) return 0;
+  const i = W.packs.findIndex(p => p.mem.includes(b)), q = uPack(i); if (!q) return 0; uDrop(); const n = W.oy + C.me.y - b.wy, M = MON[b.ty]; sfx('ui'); uTip(`<span class="t">${esc(b === q.mem.find(m => m.o.lead) && q.name ? q.name : M?.n || 'Rival')}</span>${uWide() ? `Asleep, at <b>${esc(W.packs[i].n)}</b>.` : `Asleep, <b>${n}</b> rows ahead of you.`}${q.n > 1 ? `<br>${uCap(uWhom([i]).replace(/<\/?b>/g, ''))}.` : ''}${INTENT[b.ty]?.q ? `<br><span class="dim">${INTENT[b.ty].q}</span>` : ''}`); return 1;
 }
 // the strip is the whole shore: a tap or a drag on it looks there
 { const b = $('strip'); let on = 0; const go = e => { const r = b.firstElementChild.getBoundingClientRect(), W = uW(); if (!W) return; const row = clamp((e.clientY - r.top) / r.height, 0, 1) * W.h; uPeek(W.oy - row + 3); };
