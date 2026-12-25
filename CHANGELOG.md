@@ -13,6 +13,7 @@ Why: the owner, on his Fold, could not move the view and make it stay, notes cov
 - **Fold and small tablets** have their own layout of every town screen. One lit button a screen; badges beside their words; "You give up" above the figures.
 - **Fixed: The Rod stopped the fight.** With a Steeplejack's Rod on the shore the monsters' turn threw an error in every browser (`globalThis.STORM` is not there for a `const`), since 5.0. The rule tests run in node, where it is.
 No rules, numbers or saves changed. A later session must know: `clear.js` is a new part of `ui.js`; `F.pk0` is now any number of rows; `FORE.threat` also gives `by`, `FORE.after(C, key, f)` is what a turn would cost after f; never write `globalThis.X` for something declared with `const`. New checks: `tests/ways.js`, `tests/clear_ui.py` (six minutes), `studio/ui/fit.py`.
+Released 26 Dec 2026 after the full checks. The live version before it is kept as the branch `release-6.1`.
 Open: not felt on a real Fold. Many signs at once can still cover the heads of a crowd at the top of the field. Long gem lists scroll.
 
 ## 6.1 (25 Dec 2026): Auto goes no deeper than you have won
