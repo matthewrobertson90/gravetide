@@ -5,7 +5,8 @@
 if (typeof module !== 'undefined') Object.assign(globalThis, require('./open.js'), require('./might.js'), require('./snap.js'), require('./engine.js'));
 const DOWN = (() => {
   const X = {}, P = Combat.prototype, solid = g => g === ROCK || g === DEEP;
-  const K = X.K = { step: 3, deal: 4, first: 2, most: 5, mend: .3, rest: .25, xp: .6, lift: n => 1 + Math.max(0, n - 10) * .7, bite: n => 1.5 + Math.max(0, n - 10) * .8, mob: .6, keep: { less: 1, hp: .65 }, more: { hp: 1, n: 1 }, near: 2, swings: n => 1 + (n > 7) + (n > 13), lead: 4, heal: .33, reach: 2 };
+  const K = X.K = { step: 3, deal: 4, first: 2, most: 5, mend: .3, rest: .15, toll: .1, xp: .6, lift: n => 1 + Math.max(0, n - 10) * .7, bite: n => 1.5 + Math.max(0, n - 10) * .8, mob: .6, keep: { less: 1, hp: .5 }, more: { hp: 1, n: 1 }, near: 2, swings: n => 1 + (n > 7) + (n > 13), lead: 4, heal: .33, reach: 2 };
+  // toll: the share of your life every floor down takes, whatever you dodge: it is why a run ends, why Rest is worth a door, and why going up is a question
   // lead: the most life a leader has, in lives of an ordinary one of that floor (a rare leader with five times the life, who mends, was a stalemate for a cold player)
   // heal: how much of any healing on your sheet works down here (doors, landings and flasks mend in full). reach: landings below your best chart where the rope will still go
   // swings: how many more of them strike in a turn than on a chart. step: floors from one landing to the next. deal, first: powers dealt before a run, and how many of them you take. most: powers at once. mend: the share of your life a door gives, rest: the same at a landing. xp: experience, as a share of a chart's. lift, bite: tiers added to the life and to the blows of who lives on a floor (mob: how hard one of a crowd hits), so that its number means what the words say with one life, and a room takes four or five turns (studio/descent/tools/floors.js). keep: a keeper is a boss of so many tiers less, with this share of his life
@@ -106,7 +107,8 @@ const DOWN = (() => {
   const wearPow = (C, id) => { const R = dn(C); if (R.pw.length >= K.most) { const old = R.pw.shift(), i = C.temp.findIndex(m => m.pw === old); if (i >= 0) C.temp.splice(i, 1); } R.pw.push(id); C.temp.push({ ...POW[id].m, pw: id }); C.rebuild(); C.emit({ t: 'power', id, n: POW[id].n }); };
   // the answers
   X.take = (C, id) => { const A = C.ask; if (A?.k !== 'power' || !A.L.includes(id) || A.got.includes(id)) return false; A.got.push(id); wearPow(C, id); if (A.got.length >= Math.min(A.take, A.L.length)) nextDoors(C); return true; };
-  X.enter = (C, i) => { const A = C.ask, q = A?.k === 'door' && A.L[i]; if (!q) return false; const R = dn(C); C.ask = null; R.door = q; R.n = q.n; R.at = 'room'; room(C, q); return true; };
+  X.enter = (C, i) => { const A = C.ask, q = A?.k === 'door' && A.L[i]; if (!q) return false; const R = dn(C); C.ask = null; C.life = Math.max(1, C.life - X.toll(C)); R.door = q; R.n = q.n; R.at = 'room'; room(C, q); return true; };
+  X.toll = C => Math.round(C.D.life * K.toll);
   X.stay = C => { const A = C.ask; if (A?.k !== 'rope') return false; nextDoors(C); return true; }; // go on down
   X.up = C => { if (C.ask?.k !== 'rope') return false; C.ask = null; C.over = 'up'; C.emit({ t: 'over', w: 1, up: 1 }); return true; };
 
