@@ -58,3 +58,5 @@ Five more (`report_6` to `_11`) on the second and third builds. The first two pa
 - nobody below has more than four lives of an ordinary one of his floor (a keeper eight, whoever he is: the Council had three times the Dredger's), and none of them mends: a leader with five lives who healed was a stalemate at full life;
 - more of them strike at once from floor 8 and from floor 14;
 - a boss's bar tells the truth (his life was set after the field had been told of it), giving up says that the bag is lost, and the stair answers a tap from any side.
+
+The last two (`report_12`, `_13`) on the fourth build reached an end. Both stood at the rope on floor 10 torn, went up by choice with "relief, a grin" and "glee, then relief", and went on from there: one spent the Keepsake on a chart and set out on it, the other used a nail and went straight down again. After them: only rest mends (the sheet had healed the cold away), a keeper has the life of eight whoever he is, floors are shorter and blows harder, a Keepsake shows on its chart, and "Go down again" starts where you went up.
