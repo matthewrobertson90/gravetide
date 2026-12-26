@@ -1,5 +1,5 @@
 # 10.0: progress
-Read BRIEF.md (section 11 changed: a forced reset, no conversion), DESIGN.md, TABLES.md, CONTRACT.md, then this. Work is on `next`. 9.0 is kept as `release-9.0`. 9.5 is this work, put live early at the owner's request; characters made in it must carry into 10.0, so SAVE_GEN stays 10 and the save only grows.
+Read BRIEF.md (section 11 changed: a forced reset, no conversion), ENDGAME.md, DESIGN.md, TABLES.md, CONTRACT.md, then this. Work is on `next`. 9.0 is kept as `release-9.0`. 9.5 is this work, put live early at the owner's request; characters made in it must carry into 10.0, so SAVE_GEN stays 10 and the save only grows.
 
 ## Where it stands (26 Dec 2026, night)
 | Stage | State |
@@ -10,7 +10,8 @@ Read BRIEF.md (section 11 changed: a forced reset, no conversion), DESIGN.md, TA
 | D, release | 9.5 is live (26 Dec 2026). 10.0 not begun |
 
 ## Next
-1. The gates that fail (below). 2. One cold player for each other class. 3. First session, sound, encyclopaedia links. 4. Dead code out, HANDBOOK.md, NEXT.md. 5. Two last cold players, release, the skill.
+The order is in HANDOVER.md, which is also the prompt that starts the next session: failing gates not about late finds, then the endgame (ENDGAME.md), then what players named, the shell, cold players for four classes, clean-up, release.
+Done in 9.5's last hours: the sea loop back, seeds in every test, all five tabs opened by tests/town.py. `tests/places.py` did not finish within five minutes when last run and is not in release.py. The live pages answered on 26 December, but the live game was not played there: the same files were, on a local server.
 
 ## Numbers against the gates (bots)
 | Gate | Asked | Now |

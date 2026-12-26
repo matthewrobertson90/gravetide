@@ -1,3 +1,6 @@
+# START HERE (26 Dec 2026, night): 9.5 is live, 10.0 is next
+The prompt is `studio/ten/HANDOVER.md`, the state `studio/ten/PROGRESS.md`, the brief `studio/ten/BRIEF.md` with `studio/ten/ENDGAME.md`. Everything below is older.
+
 # NOW: 10.0 (26 Dec 2026)
 **Matt played the board prototype against the old fight and chose the board.** The next job is 10.0: `studio/ten/BRIEF.md`, started with `studio/ten/PROMPT.md`. It outranks everything below about fights, items, crew and economy, the standing order "no new systems" included. It changes nothing about the world, the story or the look.
 
