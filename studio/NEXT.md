@@ -1,3 +1,6 @@
+# NOW: 10.0 (26 Dec 2026)
+**Matt played the board prototype against the old fight and chose the board.** The next job is 10.0: `studio/ten/BRIEF.md`, started with `studio/ten/PROMPT.md`. It outranks everything below about fights, items, crew and economy, the standing order "no new systems" included. It changes nothing about the world, the story or the look.
+
 # START HERE: after 9.0 (26 Dec 2026)
 **9.0 is "further out, further down": `studio/descent/DESIGN.md`, its entry in `CHANGELOG.md`, and what cold players said in `studio/descent/cold/`.** 8.0 is the branch `release-8.0`.
 **Ask the owner first:** does he know, without thinking, what he is working towards? After a fall below, does he press "Go again"? Which powers does he always take, and which never? Does the story pull or get in the way?
