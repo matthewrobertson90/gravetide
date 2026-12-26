@@ -32,4 +32,5 @@
 @media(max-width:480px){#sheet.uhaul .foot .go{font-size:20px;white-space:nowrap;padding-inline:10px}#sheet.uhaul .foot .k-text{padding-inline:8px}}.fst{align-items:flex-start}.fs1 .it{margin:0}
 /* what a thing is: the small card, and the words that open it */
 #kwt p{margin:5px 0 0}.whb.k-text{min-height:44px;padding-inline:4px;font-size:15px;color:#ffd08a;justify-self:start;text-align:left;flex:none}.lrh{display:flex;align-items:center;justify-content:space-between;gap:10px}.rgl{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:4px}.rgl p{color:var(--ink2);font-size:15px}
+.pym{margin:10px 0 2px;padding-top:8px;border-top:1px solid var(--hair)}.pym p{margin:3px 0}.pym p.h2{color:var(--ink)}
 #kwt{background:#0d1315;border:0 solid;border-radius:10px;border-image:url(assets/ui/bronze/thin.webp) 32 fill/12px stretch;padding:14px 18px 15px;max-width:min(340px,calc(100vw - 24px))}#kwt b{color:#ffd08a}

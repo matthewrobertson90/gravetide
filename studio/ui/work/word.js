@@ -12,7 +12,7 @@ const uWhat = (k, label) => `<button class="k-text whb" data-a="what" data-v="${
 const U_LOOT = {
   chart: (k, n) => [n, '<p>It opens this place once. Choose it on Set out.</p>'],
   cur: k => [CUR[k].n, `<p>${esc(GEAR.EMBER[k].d)}</p><p>Open an item in Gear to use it.</p>`],
-  letter: k => { const L = LETTER[k], n = h.letters[k] || 0; return [`From ${esc(L.n)}`, `<p>${L.need} of these can be traded for: ${esc(L.rt)}.</p><p>You have ${n}.</p>`]; },
+  letter: k => { const L = LETTER[k], n = h.letters[k] || 0; return [`From ${esc(L.n)}`, `<p>${L.need} of these can be traded for: ${esc(EG.pays(h, L).n)}.</p><p>You have ${n}.</p>`]; },
   lure: k => [LURE[k].n, `<p>A lure. ${esc(LURE[k].d)}</p><p>${uLureHow()} It works on one map with a chart, and is used up whether you win or fall.</p>`],
   key: k => [EG.keyName(k), k === 'inv' ? '<p>It opens the Harbourmaster\'s office, once. It is under Keys on Set out.</p>' : '<p>One Seal from each of the three gates opens the Gravetide. They are under Keys on Set out.</p>'],
 };

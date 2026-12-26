@@ -150,14 +150,26 @@ const EG = (() => {
   };
 
   // ================= letters handed in =================
+  // What a set pays this character, and nothing else: the page says it with these words and handIn gives it from this list. A Named item made for another class is no use to him, so his class has one of its own for that set, always the same one.
+  // -> { k, us (Named items it is drawn from), i (Kept), slot, lines (lines about cards he plays), id, n (how many), rigs, more (embers in place of rigs he has no use for), n (words), d (what it does) }
+  const OWN = {}, ownPay = cls => { if (OWN[cls]) return OWN[cls]; const o = OWN[cls] = {}, N = GEAR.NAMED, ok = u => GEAR.forWhom(N[u], cls), used = new Set(LETTERS.flatMap(l => l.rw.us || []).filter(ok)); for (const l of LETTERS) { if (l.rw.k !== 'named') continue; const us = l.rw.us.filter(ok); if (us.length) { o[l.id] = us; continue; } const w = N[l.rw.us[0]], kd = n => GEAR.BASE[n.b][1], far = n => Math.abs(n.t - w.t) + (kd(n) === kd(w) ? 0 : 2) + (used.has(n.i) ? 50 : 0), b = Object.values(N).filter(n => ok(n.i) && n.cls).sort((a, b) => far(a) - far(b) || a.i - b.i)[0]; used.add(b.i); o[l.id] = [b.i]; } return o; };
+  E.payFor = (cls, l) => l.rw.k === 'named' ? ownPay(cls)[l.id] : null;
+  E.pays = (h, l) => {
+    const r = l.rw, k = r.k, c = r.n || 1, P = { k, id: r.id, count: c, d: '' }, say = (n, d = '') => Object.assign(P, { n, d });
+    if (k === 'named') { const own = GEAR.owned(h), us = E.payFor(h.cls, l), nw = us.filter(u => !own.has('u' + u)); P.us = nw.length ? nw : us; const s = P.us.map(u => GEAR.NAMED[u].n); return say(s.length > 1 ? `One of ${s.slice(0, -1).join(', ')} or ${s[s.length - 1]}` : s[0]); }
+    if (k === 'kept') { P.i = r.i; return say(rewardText(r)); }
+    if (k === 'found') { P.slot = r.slot; P.lines = GEAR.linePool(h.cls, 'rule').filter(q => h.deck.includes(GEAR.PATCH[q].card)); const s = `${/^(gloves|boots)$/.test(r.slot) ? 'Found' : 'A Found'} ${GEAR.SLOT[r.slot === 'ring' ? 'ring1' : r.slot]?.[0].toLowerCase() || r.slot}`; return say(P.lines.length ? `${s} that changes one of your cards` : s, 'Its amounts are the best a found item can have.'); }
+    if (k === 'rig') { const can = Object.keys(RIGS).filter(q => (h.rigbag[q] || 0) < 2 && h.deck.some(d => d && RIGS[q].ok(CARDS[d]))).length; P.rigs = Math.min(c, can); P.more = c - P.rigs; const L = []; if (P.rigs) L.push(P.rigs > 1 ? `${P.rigs} rigs that fit your cards` : 'A rig that fits your cards'); if (P.more) L.push(P.more > 1 ? `${P.more} Rising Embers` : 'a Rising Ember'); return say(L.join(' and ').replace(/^a /, 'A '), P.rigs ? 'A rig changes how one card lands.' : GEAR.EMBER.zenith.d); }
+    if (k === 'cur') return say(rewardText(r), GEAR.EMBER[r.id].d); if (k === 'lures') return say(rewardText(r), `${c > 1 ? 'Lures, one for each map' : 'A lure, for one map'}. ${LURE[r.id].d}`); return say(rewardText(r), 'Together they open the Gravetide.');
+  };
   E.letterOf = id => LETTER[id] || null; E.pin = (h, id) => { h.pin = h.pin === id || !LETTER[id] ? null : id; for (const o of h.market?.offers || []) if (o.pinned && !o.sold) priceLetter(h, o); return h.pin; };
   E.handIn = (h, id) => {
-    const L = LETTER[id]; if (!L) return { ok: false, why: 'No such letter.' }; if ((h.letters[id] || 0) < L.need) return { ok: false, why: `${L.need - (h.letters[id] || 0)} more to go.` }; const r = L.rw, t = topT(h), gear = ['named', 'found', 'kept'].includes(r.k); if (gear && h.bag.length >= BAG) return { ok: false, why: SAY.warn.bag };
-    addN(h.letters, id, -L.need); addN(h.ledger.l, id); const W = { kind: r.k, n: r.n || 1 }; let it = null;
-    if (r.k === 'named') { const own = GEAR.owned(h), P = r.us.filter(u => !own.has('u' + u)); it = GEAR.named(pick(P.length ? P : r.us), t); addN(h.ledger.u, it.u); h.dry = 0; } if (r.k === 'kept') { it = GEAR.kept(r.i, t); addN(h.ledger.k, r.i); }
-    if (r.k === 'found') { const deck = GEAR.linePool(h.cls, 'rule').filter(k => h.deck.includes(GEAR.PATCH[k].card)); it = GEAR.found(h.cls, Math.max(4, t), { kind: r.slot }); it.roll = 1.12; if (deck.length) it.l = [...it.l.filter(k => !GEAR.PATCH[k]), pick(deck)]; }
-    if (r.k === 'cur') { addN(h.cur, r.id, r.n); W.cur = r.id; } if (r.k === 'lures') { addN(h.lures, r.id, r.n); W.lures = r.id; } if (r.k === 'rig') { W.rigs = GEAR.rigChoice(h).slice(0, r.n); for (const k of W.rigs) h.rigbag[k] = (h.rigbag[k] || 0) + 1; } if (r.k === 'key') { for (const k of SEALS) h.keys[k]++; W.key = 'seals'; }
-    if (it) { it.nw = 1; h.bag.push(it); W.item = it; } return { ok: true, why: '', reward: W, line: pick(SAY.letterIn), text: L.rt };
+    const L = LETTER[id]; if (!L) return { ok: false, why: 'No such letter.' }; if ((h.letters[id] || 0) < L.need) return { ok: false, why: `${L.need - (h.letters[id] || 0)} more to go.` }; const r = E.pays(h, L), t = topT(h), gear = ['named', 'found', 'kept'].includes(r.k), says = r.n; if (gear && h.bag.length >= BAG) return { ok: false, why: SAY.warn.bag };
+    addN(h.letters, id, -L.need); addN(h.ledger.l, id); const W = { kind: r.k, n: r.count }; let it = null;
+    if (r.k === 'named') { it = GEAR.named(pick(r.us), t); addN(h.ledger.u, it.u); h.dry = 0; } if (r.k === 'kept') { it = GEAR.kept(r.i, t); addN(h.ledger.k, r.i); }
+    if (r.k === 'found') { const deck = r.lines; it = GEAR.found(h.cls, Math.max(4, t), { kind: r.slot }); it.roll = 1.12; if (deck.length) it.l = [...it.l.filter(k => !GEAR.PATCH[k]), pick(deck)]; }
+    if (r.k === 'cur') { addN(h.cur, r.id, r.count); W.cur = r.id; } if (r.k === 'lures') { addN(h.lures, r.id, r.count); W.lures = r.id; } if (r.k === 'rig') { W.rigs = GEAR.rigChoice(h).slice(0, r.rigs); for (const k of W.rigs) h.rigbag[k] = (h.rigbag[k] || 0) + 1; if (r.more) { addN(h.cur, 'zenith', r.more); W.more = r.more; } } if (r.k === 'key') { for (const k of SEALS) h.keys[k]++; W.key = 'seals'; }
+    if (it) { it.nw = 1; h.bag.push(it); W.item = it; } return { ok: true, why: '', reward: W, line: pick(SAY.letterIn), text: says };
   };
 
   // ================= saved setups =================
@@ -175,7 +187,7 @@ const EG = (() => {
   E.ledger = h => {
     const L = h.ledger, it = o => ({ got: 0, count: 0, src: [], art: '', ...o }), boss = n => BOSSES.filter(b => b.u?.includes(n)).map(b => b.n), from = f => LETTERS.filter(f).map(l => `${l.need} letters from ${the(l.n)}`);
     return [
-      { k: 'u', n: SAY.ledger.u, items: Object.values(GEAR.NAMED).filter(u => GEAR.forWhom(u, h.cls) || L.u[u.i]).sort((a, b) => a.t - b.t || a.i - b.i).map(u => it({ id: u.i, n: u.n, t: u.t, got: L.u[u.i] ? 1 : 0, count: L.u[u.i] || 0, src: [...boss(u.n), ...from(l => l.rw.us?.includes(u.i)), `Any map from tier ${Math.max(1, u.t - 1)}`], art: 'item/u' + u.i })) },
+      { k: 'u', n: SAY.ledger.u, items: Object.values(GEAR.NAMED).filter(u => GEAR.forWhom(u, h.cls) || L.u[u.i]).sort((a, b) => a.t - b.t || a.i - b.i).map(u => it({ id: u.i, n: u.n, t: u.t, got: L.u[u.i] ? 1 : 0, count: L.u[u.i] || 0, src: [...boss(u.n), ...from(l => E.payFor(h.cls, l)?.includes(u.i)), `Any map from tier ${Math.max(1, u.t - 1)}`], art: 'item/u' + u.i })) },
       { k: 'k', n: SAY.ledger.k, items: GEAR.KEPT_.map((k, i) => it({ id: i, n: k.n, got: L.k[i] ? 1 : 0, count: L.k[i] || 0, src: [...from(l => l.rw.k === 'kept' && l.rw.i === i), `Any map from tier ${GEAR.PAY.keptT}, seldom`], art: 'item/k' + i })) },
       { k: 'l', n: SAY.ledger.l, items: LETTERS.map(l => it({ id: l.id, n: l.n, lost: l.lost, got: L.l[l.id] != null || h.letters[l.id] ? 1 : 0, count: L.l[l.id] || 0, have: h.letters[l.id] || 0, need: l.need, src: l.src.map(k => ATL[k]?.n || k), art: 'letter/' + l.id })) },
       { k: 'b', n: SAY.ledger.b, items: BOSSES.map((b, i) => it({ id: i, n: b.n, got: L.b[i] ? 1 : 0, count: L.b[i] || 0, src: i === 9 ? [HARBOURMASTER.place] : ATLAS.filter(n => n.boss === i).map(n => n.n), art: 'mon/' + b.art })) },
