@@ -488,7 +488,7 @@ class Fx {
   decal(l, i, x, y, r, rot, c, a, rev, heat, dark, m = M.DECAL) { const u = (i % 3) / 3, v = (i / 3 | 0) / 3, e = .002; this.floor(this.g.L[l], x, y, r, rot, u + e, v + e, u + .3333 - e, v + .3333 - e, c, 1, a, m, rev, heat, dark); }
   ring(l, x, y, r, c, a, p, w = .09, tr = 1, flat = GY) { this.g.L[l].q(x - r, y - r * flat, x + r, y - r * flat, x + r, y + r * flat, x - r, y + r * flat, -1, -1, 1, 1, c[0], c[1], c[2], a, M.RING, p, w, tr); }
   dome(l, x, y, w, h, c, a, hit = 9) { this.g.L[l].q(x - w, y - h, x + w, y - h, x + w, y + h, x - w, y + h, -1, -1, 1, 1, c[0], c[1], c[2], a, M.DOME, hit, 0, 0); }
-  light(x, y, r, c, k) { this.g.B?.light.q(x - r, y - r * .8, x + r, y - r * .8, x + r, y + r * .8, x - r, y + r * .8, -1, -1, 1, 1, c[0], c[1], c[2], k, 0, 0, 0, 0); }
+  light(x, y, r, c, k) { this.g?.B?.light.q(x - r, y - r * .8, x + r, y - r * .8, x + r, y + r * .8, x - r, y + r * .8, -1, -1, 1, 1, c[0], c[1], c[2], k, 0, 0, 0, 0); }
   warp(x, y, r, p, w, k) { if (this.f.Q > 1) this.g.B.dist.q(x - r, y - r * .8, x + r, y - r * .8, x + r, y + r * .8, x - r, y + r * .8, -1, -1, 1, 1, 0, 0, 0, k, 0, p, w, 0); }
   heat(x, y, w, h, k) { if (this.f.Q > 1) this.g.B.dist.q(x - w, y - h, x + w, y - h, x + w, y + h, x - w, y + h, -1, -1, 1, 1, 0, 0, 0, k, 1, (x * .01) % 1, 0, 0); }
   // ribbon through points [x,y,...], w(u) half width, al(u) alpha
