@@ -1,5 +1,5 @@
 # START HERE: after 10.0 (27 Dec 2026)
-10.0 is on `next`; what is live stands at the top of `CHANGELOG.md`. How it all works: `studio/HANDBOOK.md`. State and numbers: `studio/ten/PROGRESS.md`. Every balance finding: `studio/ten/BALANCE.md`. To go back: branches `release-9.6`, `release-9.5`, `release-9.0`.
+10.0 is live (05:30, 27 Dec 2026). How it all works: `studio/HANDBOOK.md`. State and numbers: `studio/ten/PROGRESS.md`. Every balance finding: `studio/ten/BALANCE.md`. To go back: branches `release-10.0`, `release-9.6`, `release-9.5`, `release-9.0`.
 **Ask the owner first:** does he choose, or does he look for the red number? Which build did he want next, and did he get it? Did he go back down after a fall?
 
 ## Standing orders

@@ -2,7 +2,7 @@
 Orders for tonight: TONIGHT.md (they replace the order in HANDOVER.md). Then BRIEF.md, CLEAR.md, ENDGAME.md, DESIGN.md, TABLES.md, CONTRACT.md. Kept: `release-9.0`, `release-9.5`, `release-9.6`. SAVE_GEN is still 10: characters of 9.5 carry on, and there was no reset.
 
 ## Where it stands (27 Dec 2026, 05:00)
-9.6 went live at 02:50. 10.0 is built and in test. What was not reached: `studio/NEXT.md`.
+9.6 went live at 02:50 and 10.0 at 05:30 (commit 2408b1f, also `release-10.0`). The live link itself was not opened: no browser was connected and the workspace cannot reach it. A fresh copy of `gh-pages` was played instead, and a 9.5 character opened in it. What was not reached: `studio/NEXT.md`.
 
 ## Numbers against the gates (bots, 24 tries)
 | Gate | Asked | Now |
