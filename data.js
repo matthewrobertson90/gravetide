@@ -5,6 +5,7 @@
 const SLATE = { blow: 6, part: 70, due: 3, kill: 12, lead: 24, bite: 15, more: 1.8, cap: 90, paid: [0, 3, 210], settle: [50, 7, 2], credit: 8, n: 3, neck: [3, 30], grow: 10, bump: 60, kind: 2 };
 // ---------- stats: key -> label. {v} is the signed value ----------
 const STAT = {
+  d_knock: 0, d_run: 0, d_back: 0, d_crew: 0, d_bell: 0, // the powers of the way down (down.js)
   inc_dmg: '{v}% damage', inc_fire: '{v}% cinder damage', inc_cold: '{v}% rime damage', inc_light: '{v}% storm damage',
   inc_phys: '{v}% iron damage', inc_void: '{v}% murk damage', inc_attack: '{v}% attack damage', inc_spell: '{v}% spell damage',
   inc_proj: '{v}% projectile damage', inc_area: '{v}% area damage', inc_minion: '{v}% minion damage', inc_dot: '{v}% damage over time',

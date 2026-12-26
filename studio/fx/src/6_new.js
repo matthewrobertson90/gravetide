@@ -5,6 +5,7 @@ const AIRS = {
   harbour: { fog: [.17, .25, .25], wet: .8, shaft: [1, .75, .4, .34], amb: ['mote', 'mote'], gain: [1.06, 1.03, 1], lift: [.004, .012, .018], sat: 1, gr: [.95, 1], imm: .02, st: 'wet', sun: [.12, .34] },
   under: { fog: [.22, .38, .40], wet: .8, shaft: [.6, 1, .95, .4], amb: ['rise', 'bub'], gain: [1, 1, 1.03], lift: [.0, .010, .020], sat: 1, gr: [.95, 1], imm: .02, st: 'wet', sun: [.4, .2] },
 };
+AIRS.street = { fog: [.05, .13, .17], wet: .9, shaft: [1, .72, .36, .22], amb: ['bub', 'mote'], gain: [1, 1, 1.02], lift: [0, .008, .016], sat: 1, gr: [.95, 1], imm: .02, st: 'wet', sun: [.5, .3] };
 const g0 = new Map(); // little pictures drawn once, for anything whose art has not come
 function glyph(k) {
   let c = g0.get(k); if (c) return c; c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); x.translate(64, 64); x.lineJoin = x.lineCap = 'round'; const gr = (a, b, y0 = -50, y1 = 50) => { const g = x.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, a); g.addColorStop(1, b); return g; };
@@ -18,7 +19,7 @@ function glyph(k) {
 const has = n => { try { return n(); } catch (e) { return null; } };
 Object.assign(Field.prototype, {
   air() { return this.airO || BFX[this.C.map.bio]; },
-  newReset(C) { this.gifts = []; this.fogT = this.fogK = 0; this.bell = null; this.kept = null; this.hushT = 0; this.cb = this.ink = null; this.arena = C.map.eg?.clock || C.map.clock ? 'under' : BOSSES[C.map.boss]?.art === 'b_harbour' && !C.map.eg?.nocap ? 'harbour' : null; this.airO = AIRS[this.arena] || null; this.scene = this.arena === 'harbour' ? 6 : this.arena === 'under' ? 7 : C.map.bio; if (!C.map.spring && C.map.eg?.spring) C.map.spring = 1; },
+  newReset(C) { this.gifts = []; this.fogT = this.fogK = 0; this.bell = null; this.kept = null; this.hushT = 0; this.cb = this.ink = null; this.arena = C.map.eg?.clock || C.map.clock ? 'under' : BOSSES[C.map.boss]?.art === 'b_harbour' && !C.map.eg?.nocap ? 'harbour' : null; this.airO = AIRS[this.arena] || (C.map.look === 8 ? AIRS.street : null); this.scene = this.arena === 'harbour' ? 6 : this.arena === 'under' ? 7 : C.map.look ?? C.map.bio; if (!C.map.spring && C.map.eg?.spring) C.map.spring = 1; },
   // ----- things given up by the water -----
   prize(e) {
     if (e.k === 'kept') return this.keep(e); const k = e.k, W = this.W, H = this.H, U = this.geo.cw, p = this.at(e.y, e.c), same = this.gifts.find(q => q.k === k && q.id === e.id && q.t < .5 && k !== 'chart'); if (same) { same.n += e.n || 1; same.have = e.have ?? same.have; return; }
@@ -122,6 +123,7 @@ const WINGS = [
   [[1, 0, .0, .80, 1.8, 0, 4], [3, 1, .45, -.05, 2.8, 1, 6], [3, 0, .2, -.12, 2.4, 1, 6], [1, 1, .0, 1.12, 3.2, 0, 6]],
   [[0, 0, .1, .66, 1.6, 0, 3], [10, 1, .1, .82, 1.6, 0, 4], [0, 1, .1, 1.06, 3.2, 0, 6], [6, 0, .0, 1.08, 3.0, 0, 6]],
 ];
+WINGS.push(WINGS[6]); // 8: the drowned street (down.js)
 const ALIAS = { dues: 'volley', moor: 'slam', closing: 'blast', berth: 'hush' };
 
 // ================= the five great ones of 3.0: what goes on about them, and the blows that are theirs alone =================

@@ -1,0 +1,3 @@
+// node studio/balance/mightx.js out.json in.json... : adds to every row what the sheet says of that hero at the tier he fought at (x: raw damage, y: toughness there)
+const G = require('path').resolve(__dirname, '../..') + '/', V = require(G + 'tests/value.js'), E = require(G + 'engine.js'), fs = require('fs'), [, , out, ...L] = process.argv, memo = {};
+const R = L.flatMap(f => JSON.parse(fs.readFileSync(f))); for (const r of R) { const k = [r.c, r.t, r.s, r.v].join(), h = memo[k] ??= V.par(r.c, r.t, r.s, { v: r.v }), m = h.maxTier; h.maxTier = r.T; const p = E.power(h); h.maxTier = m; r.x = p.raw || p.dmg; r.y = p.tough; } fs.writeFileSync(out, JSON.stringify(R)); console.log(R.length);

@@ -17,7 +17,7 @@ const FORE = (() => {
   // ================= a copy of the fight =================
   // skills, items, the map and the character's sheet are never changed by a turn, so the copy shares them
   const dup = C => {
-    const op = C.h.open && C.map.open ? structuredClone(C.h.open) : C.h.open; /* what a mission has come to is told on the copy only */
+    const op = C.h.open && C.map.open ? structuredClone({ ...C.h.open, snap: null }) : C.h.open; /* what a mission has come to is told on the copy only */
     const seen = new Map([[C.h.open || {}, op], [C.D, C.D], [C.S, C.S], [C.K, C.K], [C.map, C.map], [C.lp, C.lp], [C.h, { ...C.h, st: { ...C.h.st }, open: op }], [C.ev, []], [C.loot, []], [C.bossLoot, []], [C.newGems, []], [C.tm, null]]);
     const go = v => {
       if (v === null || typeof v !== 'object') return v; const s = seen.get(v); if (s !== undefined) return s; if (Array.isArray(v)) { const o = new Array(v.length); seen.set(v, o); for (let i = 0; i < v.length; i++) o[i] = go(v[i]); return o; }
@@ -73,10 +73,10 @@ const FORE = (() => {
       const weak = g => L.some(s => { if (g < 0) return !s.units().some(m => m.eid === g) || s.ev.some(x => (x.t === 'mhit' || x.t === 'mmove') && x.eid === g); const a = C.ents.get(g), b = s.ents.get(g); return !b || b.hp < a.hp * .4 || s.ev.some(x => x.t === 'move' && x.id === g && x.push); }); if (B.every(weak)) o.push([e.id, B]); } return o;
   };
   const clear = (s, B) => { for (const g of B) { const e = g > 0 ? s.ents.get(g) : null; if (e) { s.put(e, 0); s.ents.delete(g); } else if (g < 0) { const m = s.units().find(m => m.eid === g); if (!m) continue; s.grid[m.y][m.c] = 0; s.minions = s.minions.filter(x => x !== m); s.crew = s.crew.filter(x => x !== m); } } };
-  const ends = (C, H, pre) => { const f = s => { if (pre && pre(s) === false) return false; s.took = new Map(); s.endTurn(); }, L = H.map(h => run(C, h, f)).filter(Boolean); if (!L.length) return null; const t = sum(L); const B = pre ? [] : behind(C, L); for (const [id, G] of B) { const s = run(C, HIGH, s => { clear(s, G); s.endTurn(); }), q = s?.took.get('e' + id); if (q && !t.all.has('e' + id)) { t.dmg += q.d; t.lines.push({ text: q.one + ', if what stands between you falls first', dmg: Math.round(q.d) }); } } t.L = L; return t; };
+  const ends = (C, H, pre) => { const f = s => { if (pre && pre(s) === false) return false; s.own = [...s.took.values()].reduce((a, q) => a + q.d, 0); s.took = new Map(); s.endTurn(); }, L = H.map(h => run(C, h, f)).filter(Boolean); if (!L.length) return null; const t = sum(L); const B = pre ? [] : behind(C, L); for (const [id, G] of B) { const s = run(C, HIGH, s => { clear(s, G); s.endTurn(); }), q = s?.took.get('e' + id); if (q && !t.all.has('e' + id)) { t.dmg += q.d; t.lines.push({ text: q.one + ', if what stands between you falls first', dmg: Math.round(q.d) }); } } t.L = L; return t; };
   X.threat = C => keep(C, 'end', () => { const a = IT.threat(C); if (C.over || C.halt) return a; let t = null; try { t = ends(C, [LOW, HIGH, any(1), any(2)]); } catch (e) { if (typeof process !== 'undefined' && process.env.FORE) throw e; } if (!t) return a; const red = [...new Set(t.L.flatMap(s => [...s.took.values()].filter(q => q.burst && q.at).map(q => q.at.join())))].map(k => k.split(',').map(Number)); return { dmg: Math.round(t.dmg), types: a.types, lines: t.lines, by: t.all, miss: a.miss, red, ...net(C, t.dmg, t.due) }; });
   // what ending the turn would cost if f were done first. k names it, so it is worked out once: FORE.after(C, 's12', s => s.shove(12))
-  X.after = (C, k, f) => keep(C, 'z' + k, () => { const t = ends(C, [LOW, HIGH], f); return t ? { dmg: Math.round(t.dmg), dead: net(C, t.dmg, t.due).dead } : null; });
+  X.after = (C, k, f) => keep(C, 'z' + k, () => { const t = ends(C, [LOW, HIGH], f); if (t) t.dmg += Math.max(...t.L.map(s => s.own || 0)); /* and what doing it costs you there and then: somebody who bursts */ return t ? { dmg: Math.round(t.dmg), dead: net(C, t.dmg, t.due).dead } : null; });
   X.square = (C, y, c) => keep(C, `q${y}.${c}`, () => { const t = ends(C, [LOW, HIGH], s => { if (!s.step(y, c)) return false; }); return t ? Math.round(t.dmg) : Math.round(IT.danger(C, y, c)); }); X.has = (C, y, c) => mem.C === C && mem.k === key(C) && mem.m.has(`q${y}.${c}`);
 
   // ================= why the number is what it is =================

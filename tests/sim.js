@@ -4,7 +4,7 @@
 const E = require('../engine.js'); const D = { ...require('../data.js'), ...require('../tree_data.js') };
 const seedRng = q => E.setRng(() => { q = (q + 0x6D2B79F5) | 0; let t = Math.imul(q ^ q >>> 15, 1 | q); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; });
 let hs = 1; const hr = () => { hs = (hs * 16807) % 2147483647; return hs / 2147483647; }, any = a => a[Math.floor(hr() * a.length)];
-const score = h => { const p = E.power(h); return Math.log(p.dmg) + Math.log(p.tough) * .8; };
+const score = h => { const p = E.power(h); return Math.log(p.raw) + Math.log(p.tough) * .8; };
 function tryEquip(h, H) {
   const slots = Object.keys(D.SLOTS); for (const it of h.bag.splice(0)) { if (H && hr() < .15) continue; const k = E.kindOf(it); let best = score(h) + (H ? .01 : 0), bs = null; for (const sl of slots) if ((D.KIND[sl] || sl) === k) { if (sl[0] === 'j' && +sl[1] > E.socketCount(h)) continue; const o = h.gear[sl]; h.gear[sl] = it; const v = score(h); if (o) h.gear[sl] = o; else delete h.gear[sl]; if (v > best) { best = v; bs = sl; } } if (bs) h.gear[bs] = it; }
 }

@@ -22,7 +22,7 @@
 #shoreb{position:absolute;right:32px;top:84px;width:44px;height:44px;min-height:44px;padding:0;z-index:3;display:grid;place-items:center;background:none!important;border:0!important;box-shadow:none!important;color:#d9cfb9;border-image:none!important}#shoreb::before{content:"";position:absolute;inset:2px;border:0 solid;border-image:url(assets/ui/bronze/chip.webp) 22 fill/9px stretch;z-index:-1}#shoreb{isolation:isolate}#shoreb .ic{width:24px;height:24px;font-size:24px}#fight.g-nostrip #shoreb{display:none}#strip[hidden]~#shoreb{display:none}#strip{cursor:pointer}
 #om b small{color:#bfe6e0;font:600 13px/1 "Gravetide Text",sans-serif;margin-top:1px}
 #brc{position:absolute;left:50%;top:-11px;transform:translateX(-50%);z-index:4;padding:1px 8px;border-radius:6px;background:#0f3d3a;color:#b9f3ea;font:700 14px/1.35 "Gravetide Text",sans-serif;white-space:nowrap}#brc[hidden]{display:none}#brc.dn{background:#4a3310;color:#ffd98a}#brc.no{background:#4a1210;color:#ffc2b0}
-#endt .sf{color:#a9f0e6!important}
+#endt .sf{color:#a9f0e6!important}#endt.glow .sf,#endt.glow.risk small{color:#1c2a10!important;font-weight:700}#endt.glow.risk{color:#241003;text-shadow:none}
 #moms{height:18px!important;cursor:pointer;gap:6px!important;position:relative}#moms::after{content:"";position:absolute;inset:-8px 0}#moms .wg{font:700 13px/1 "Gravetide Text",sans-serif;color:#8fd3cb;display:inline-flex;align-items:center;gap:1px}#moms .wg svg{width:13px;height:13px}#moms .wg.c{color:#eee3cd}#moms u{height:5px!important}
 #moms.near>span,#moms.near .wg{color:#f3b561}#moms.near u:not(.on){background:#f3b561;animation:k-glow 1s infinite}#moms.full{animation:wfull .8s ease-out}@keyframes wfull{0%{filter:brightness(2.4);transform:scale(1.06)}}#moms.full u{background:#a9f0e6!important}.orb.gain{animation:ogain .6s ease-out}@keyframes ogain{25%{transform:scale(1.12);filter:brightness(1.5)}}
 .card .cno{position:absolute;left:max(27px,24%);top:5px;z-index:4;white-space:nowrap;padding:3px 8px;border-radius:5px;background:#05090be0;color:#eee3cd;font:600 13px/1.1 "Gravetide Text",sans-serif}.card.x .cno{color:#ffc2b0}#hand.tiny .cno{padding:2px 4px;letter-spacing:-.02em}.card.fly .cno,.card.back .cno{display:none}
@@ -39,3 +39,7 @@
 /* what the map asks of you (aims.js) */
 #fname .aml{font-size:14px;line-height:1.15;color:#f3c677}#fname .aml.now{color:#ffb27a}#fight.aimed #fname{white-space:normal;max-width:min(62vw,420px)}#strip .th.crate{background:var(--lamp)}#strip .th.jetty{width:14px;height:4px;border-radius:1px;background:var(--mint)}#shoreb[hidden]{display:none}
 @media(max-width:480px){#fight.aimed #fname{font-size:16px;max-width:222px}#fname .aml{font-size:14px}#fname .amt:has(+.now){display:none}}
+
+#endt.glow{color:#241003!important;text-shadow:none!important;border-image-width:12px 14px!important;padding:3px 2px 5px!important;line-height:1!important}#endt.glow small,#endt.glow small b,#endt.glow .sf{color:#241003!important;margin:0!important;line-height:1.05!important;font-weight:700!important}
+
+#tip .tap2{font:600 14px/1 var(--sans);color:#f3b561;margin-left:9px}

@@ -101,7 +101,7 @@ const EG = (() => {
     const K = h.keys, S3 = ['g0', 'g1', 'g2'], L = [], sealed = Math.min(...S3.map(g => K[g]));
     L.push({ cid: 'rip', t: UNDER.tier, key: 'rip', have: K.rip, need: 1, ok: K.rip > 0, why: K.rip ? '' : 'You need a Rip Key.' }); L.push({ cid: 'tide', t: 19, key: 'seals', have: S3.filter(g => K[g]).length, need: 3, ok: sealed > 0, why: sealed ? '' : 'You need a Seal from each of the three gates.' });
     if (h.st.maps) for (const g of [...S3, 'tide']) if (h.done[g]) { const crown = h.lures.crown3 > 0; L.push({ cid: g, sp: 1, t: ATL[g].tier, key: 'spring', have: S3.filter(g => K[g]).length, need: 3, pay: crown ? 'crown' : 'seals', ok: crown || sealed > 0, why: crown || sealed ? '' : 'You need three different Seals, or a gold crown lure.' }); }
-    L.push({ cid: 'harbour', t: HARBOURMASTER.tier, key: 'inv', have: K.inv, need: 1, ok: K.inv > 0, why: K.inv ? '' : h.invd ? 'You need an Invitation.' : `Clear ${INVITE.need} locations Rough to be invited.` }); if (h.done.tide) L.push({ cid: 'abyss', t: 17 + h.depth, key: '', have: 1, need: 1, ok: true, why: '' });
+    L.push({ cid: 'harbour', t: HARBOURMASTER.tier, key: 'inv', have: K.inv, need: 1, ok: K.inv > 0, why: K.inv ? '' : h.invd ? 'You need an Invitation.' : `Clear ${INVITE.need} locations Rough to be invited.` }); /* the Fathoms went into the way down in 9.0 (down.js) */
     return L.map(x => ({ id: 0, r: 0, m: [], q: 0, cor: 0, ...x, n: E.chartName(x) }));
   };
   const keyCost = (h, c) => c.cid === 'rip' ? { rip: 1 } : c.cid === 'harbour' ? { inv: 1 } : c.sp ? (h.lures.crown3 > 0 && c.pay !== 'seals' ? { crown3: 1 } : { g0: 1, g1: 1, g2: 1 }) : c.cid === 'tide' && !c.free ? { g0: 1, g1: 1, g2: 1 } : {};
@@ -309,7 +309,7 @@ const EG = (() => {
     return { ok: true, why: '', item, charts, offer: o };
   }
   // charts that a full case may sell: never a favoured place, a salted line, or one a Course is waiting for
-  const loose = h => { const L = h.charts.filter(c => !(h.fav || []).includes(c.cid) && c.salt == null && c.salted == null && !(h.courses || []).some(k => k && (k.cid || k.setup?.cid) === c.cid)); return L.length ? L : h.charts; };
+  const loose = h => { const L = h.charts.filter(c => !c.sail && !c.kp && !(h.fav || []).includes(c.cid) && c.salt == null && c.salted == null && !(h.courses || []).some(k => k && (k.cid || k.setup?.cid) === c.cid)); return L.length ? L : h.charts; };
   const room = (h, o) => (['unique', 'kept', 'rare'].includes(o.k) && h.bag.filter(x => !x.sec).length >= 72 ? 'Your bag is full.' : o.k === 'chart' && h.charts.length + (o.c ? 1 : o.n) > CAPC ? WORDS.warn.full : '');
   E.bellBuy = (h, res, i) => { const b = res.bell, o = b?.offers[i]; if (!o || o.sold) return { ok: false, why: 'That offer has gone.' }; const price = b.gift ? 0 : o.price; if (b.tolls < price) return { ok: false, why: `You are ${price - b.tolls} tolls short.` }; const w = room(h, o); if (w) return { ok: false, why: w }; b.tolls -= price; b.gift = 0; o.sold = 1; if (o.src) h.held = h.held.filter(x => x !== o.src); b.took.push(o.name); return take(h, o, b.ctx.tier); };
   E.bellReroll = (h, res) => { const b = res.bell; if (!b || b.reroll == null) return { ok: false, why: 'These offers cannot be rerolled.' }; if (b.free > 0) b.free--; else if (b.tolls >= b.reroll) b.tolls -= b.reroll; else return { ok: false, why: `You are ${b.reroll - b.tolls} tolls short.` }; const held = b.offers.filter(o => o.held && !o.sold); b.offers = [...held, ...bellOffers(h, b.ctx, BELL.offers - held.length, held)]; return { ok: true, why: '' }; };

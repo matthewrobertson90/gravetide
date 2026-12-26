@@ -50,7 +50,7 @@ const CHRON = (() => {
   const say = (kind, a, h) => { switch (kind) { // plain text; the page escapes it
     case 'born': return 'Character created'; case 'map': return 'First map cleared'; case 'tier': return `Cleared tier ${a}`; case 'lvl': return `Level ${a}`; case 'uniq': return +a === 1 ? 'First unique' : `${a} different uniques found`;
     case 'kept': return KEPT[a] ? `Kept item found: ${KEPT[a].n}` : ''; case 'rival': return SALVOR[a] ? `Beat ${the(SALVOR[a].n)}, a rival` : ''; case 'boss': { const s = a[0] === 's', b = s ? SPRING[a.slice(1)] : BOSSES[a]; return b ? `Beat ${the(b.n)}` : ''; }
-    case 'gate': return a === 'tide' ? 'Beat the Gravetide and opened the Fathoms' : ATL[a] ? `Cleared the ${ATL[a].n}` : ''; case 'deep': return `Reached Fathom ${a}`; case 'asc': { const x = h && ASC[h.cls]?.[a]; return x ? `Chose the ${x.n}` : ''; }
+    case 'gate': return a === 'tide' ? 'Beat the Gravetide' : ATL[a] ? `Cleared the ${ATL[a].n}` : ''; case 'deep': return `Reached floor ${+a + 16} of the way down`; case 'asc': { const x = h && ASC[h.cls]?.[a]; return x ? `Chose the ${x.n}` : ''; }
     case 'fell': return 'First fall'; case 'pages': return 'Found every page of the street plan'; case 'hit': return `First hit over ${num0(+a)}`; case 'set': return typeof LETTER !== 'undefined' && LETTER[a] ? `Traded in every letter from ${the(LETTER[a].n)}` : ''; } return ''; };
   // what they were doing when last seen
   const doing = h => { const r = Array.isArray(h.log) ? h.log[0] : null; return r?.n ? `${r.won ? 'Cleared' : 'Lost on'} ${r.n}` : h.st?.maps > 0 ? `${h.st.maps} maps cleared` : 'Not played yet'; };

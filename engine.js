@@ -160,8 +160,10 @@ function power(h, extra) {
   const tier = h.maxTier || 1, md = monDmg(tier), red = armourRed(D.armour, md), res = (D.res.fire + D.res.cold + D.res.light + D.res.void) / 400;
   const ev = evaC(D.evasion, tier), phys = 1 - red, el = (1 - res) * (S.f_armourall ? 1 - red : 1), taken = (phys * .55 + el * .45) * (1 - ev) * (1 - Math.min(.6, S.block / 100)) * S.more_taken * (S.f_chill ? .82 : 1) * (D.K.main?.minion ? 1 - Math.min(.48, D.cap * .08) : 1);
   const tough = (D.life * (1 + S.regen * .02 + Math.min(20, (D.K.main?.leech || 0)) * .015 + (S.f_momheal ? .12 : 0) + (S.f_dotlife ? .1 : 0) + (S.f_overleech ? .12 : 0) + (S.f_nohit ? .1 : 0) + (S.k_berth ? 1 : 0) + S.slateP * .005) + D.ward * (1 + S.wardrate / 60 + (S.f_momheal ? .12 : 0) + (S.f_wardlife ? .12 : 0) + (S.f_minward && D.K.main?.minion ? .3 : 0)) + S.lok * 3 + IT.toughAdd(S, D)) / Math.max(.05, taken * IT.tough(S, D) * TR.tough(S));
-  return { single: single * fl, clear: clear * fl, dmg: Math.sqrt(single * clear) * fl, tough, D };
+  const raw = Math.sqrt(single * clear) * fl; return { single: single * fl, clear: clear * fl, raw, dmg: honest(h.cls, raw), tough, D };
 }
+// what the figure above really deals in a turn of a fight, fitted to 405 measured characters of tiers 3 to 16 (studio/balance/might.js, mightfit.py): half of them within 1.23 times, nine in ten within 1.66. Choices between things (items, stones) still use raw, whose order is the same
+const HONEST = { pyre: 10.3, storm: 11.09, reaver: 10.44, stalker: 10.4, binder: 10.16 }, honest = (cls, raw) => { const x = Math.log(Math.max(1, raw)) - 11; return Math.exp((x < 20 ? .876 * x - .0218 * x * x : 0) + (HONEST[cls] ?? 10.4)); };
 const ARMK = 3, armourRed = (a, d) => Math.min(.85, a / (a + ARMK * Math.max(1, d)));
 const evaC = (e, tier) => Math.min(.5, e / (e + 95 * Math.pow(1.2, tier)));
 const steps = (t, a) => { let v = 1, i = 1; for (const [to, g] of a) while (i < Math.min(t, to)) { v *= Math.pow(g, Math.min(1, t - i)); i++; } return v; };
@@ -263,6 +265,7 @@ const FARSIGHT = ['archer', 'acolyte', 'whaler', 'netter', 'potter', 'leech'];
 // a blow that lands beside you still catches you: graze, its share. firm: how much harder your next card hits after a blow has landed on you, touched: after a graze
 const HOLD = { soft: .4, rare: .55, boss: .8, scrape: .22, graze: .35, firm: 30, slip: 25, most: 75 }; /* scrape, graze: what the ground shaking round a big one's blow does, at most and as a share of it. firm: percent on the next card for a blow taken braced. slip: the same for every blow you stepped out of. most: all of it together */
 const STAG = { turn: .3, past: .25, bar: .24, more: 1.45, blow: .5 };
+const D0RES = { fire: 1, cold: 1, light: 1, void: 1 }; // blows a resistance would have softened
 class Combat {
   constructor(h, map) {
     this.h = IT.migrate(h); this.lvl0 = h.lvl; this.xp0 = h.xp / xpNeed(h.lvl); this.map = map; this.ap = eg(map) ? map.eg.sum : atlasSum(h); this.temp = []; this.boons = []; this.ev = []; this.ents = new Map(); this.eid = 0;
@@ -541,7 +544,7 @@ class Combat {
   kill(e, I, over) {
     if (!this.ents.has(e.id)) return;
     e.hp = 0; this.put(e, 0); this.ents.delete(e.id); if (e.pk != null) { const m = this.W.packs[e.pk].mem.find(m => m.e === e); if (m) m.dead = 1; } if (e.boss) this.say(e.boss.n, e.boss.say[2], 'dead'); this.slateKill(e); const S = this.S, iS = I ? I.S : S; this.kills++; this.h.st.kills++; this.emit({ t: 'die', id: e.id, y: e.y, c: e.c, r: e.r, boss: !!e.boss });
-    const xp = (e.extra ? 0 : 1) /* map.aim: who comes after the last of them gives nothing */ * killXp(this.map.tier) * [1, 2.5, 7, 30][e.r] * (e.r < 3 && !e.risen && !e.gen ? SHARE : 1) * (1 + S.xp / 100) * xpFade(this.h.lvl, this.map.tier) * (this.map.open ? OPEN.worth(this, e) : 1); this.xp += xp; this.emit({ t: 'xp', v: xp, id: e.id, y: e.y, c: e.c, f: this.xpF() });
+    const lt = this.map.open ? OPEN.of(this, e) : this.map.tier, xp = (e.extra ? 0 : 1) /* map.aim: who comes after the last of them gives nothing */ * killXp(lt) * [1, 2.5, 7, 30][e.r] * (e.r < 3 && !e.risen && !e.gen ? SHARE : 1) * (1 + S.xp / 100) * xpFade(this.h.lvl, lt) * (this.map.open ? OPEN.worth(this, e) : this.map.down ? DOWN.K.xp : 1); this.xp += xp; if (xp || !this.map.open) this.emit({ t: 'xp', v: xp, id: e.id, y: e.y, c: e.c, f: this.xpF() });
     if (iS.lok) this.heal(iS.lok); if (S.wok) this.ward = Math.max(this.ward, Math.min(this.D.ward, this.ward + S.wok));
     this.gainMom(); CREWB.fire(this, 'kill', { e }); if (!this.killedThisTurn && S.f_killmana) this.gainMana(1); this.killedThisTurn++;
     const fg = (1 + S.flask / 100) * (1 - (this.map.m.p_flask || 0) / 100); for (const f of this.flasks) f.c = Math.min(f.max, f.c + [1, 3, 8, 20][e.r] * fg);
@@ -571,7 +574,7 @@ class Combat {
   // mana earned after you end your turn (dots, minions, evading) waits for the next one
   gainMana(n) { if (this.ending) this.carry += n; else this.mana += n; }
   gainMom() { this.mom++; if (this.mom < this.momNeed()) return; this.mom = 0; this.momT++; this.gainMana(1); this.drawN(1 + this.S.cd_sw); const S = this.S; if (S.f_momx) this.buffs.mom += 8; if (S.f_momheal) { this.heal(this.D.life * .08); this.ward = Math.max(this.ward, Math.min(this.D.ward, this.ward + this.D.ward * .08)); } this.emit({ t: 'mom', mana: this.mana }); }
-  heal(v, leech) { if (this.map.m.p_heal) v *= .5; if (this.rot) v *= .5; const over = this.life + v - this.D.life; this.life = Math.min(this.D.life, this.life + v); if (leech && this.S.f_wardlife) this.ward = Math.max(this.ward, Math.min(this.D.ward, this.ward + v)); if (leech && this.S.f_overleech && over > 0) this.barrier = Math.max(this.barrier, Math.min(this.D.life * .4, this.barrier + over)); }
+  heal(v, leech, all) { if (this.map.m.p_heal) v *= .5; if (this.map.down) v *= all ? DOWN.K.flask : DOWN.K.heal; if (!v) return; if (this.rot) v *= .5; const over = this.life + v - this.D.life; this.life = Math.min(this.D.life, this.life + v); if (leech && this.S.f_wardlife) this.ward = Math.max(this.ward, Math.min(this.D.ward, this.ward + v)); if (leech && this.S.f_overleech && over > 0) this.barrier = Math.max(this.barrier, Math.min(this.D.life * .4, this.barrier + over)); }
   summon(I) {
     this.emit({ t: 'cast', id: I.id, ty: I.sk.ty, shape: 'summon', cells: [] }); const n = 1 + I.echo + (this.S.f_firsttwice && !this.skillN ? 1 : 0) + (this.twin || 0) + IT.echo(this, I), f = this.cardMul(!this.hand.length); let hit = 0;
     for (let k = 0; k < n; k++) if (this.minions.length < this.D.cap) { const m = this.enlist(I); this.minions.push(m); this.raise(m); } else { this.minionAct(.75 * f); hit = 1; } if (hit) this.buffs.war = 0;
@@ -592,7 +595,7 @@ class Combat {
   }
   drink(i) {
     const f = this.flasks[i]; if (this.over || this.halt) return false; const need = f.max / 2; if (f.c < need) return false; f.c -= need; this.back = null;
-    if (i === 0) { if (this.S.f_ci) this.ward = Math.min(this.D.ward, this.ward + this.D.ward * .35 * (this.map.m.p_heal ? .5 : 1)); else this.heal(this.D.life * .45); this.emit({ t: 'heal' }); } else { this.mana += 2; this.drawN(2); this.emit({ t: 'heal', tonic: 1 }); } if (this.S.cd_tonic) this.drawN(this.S.cd_tonic); this.emit({ t: 'state', ...this.snap() }); return true;
+    if (i === 0) { if (this.S.f_ci) this.ward = Math.min(this.D.ward, this.ward + this.D.ward * .35 * (this.map.m.p_heal ? .5 : 1)); else this.heal(this.D.life * .45, 0, 1); this.emit({ t: 'heal' }); } else { this.mana += 2; this.drawN(2); this.emit({ t: 'heal', tonic: 1 }); } if (this.S.cd_tonic) this.drawN(this.S.cd_tonic); this.emit({ t: 'state', ...this.snap() }); return true;
   }
   drawN(n) { for (let i = 0; i < n; i++) { if (this.hand.length >= 10) return; if (!this.deck.length) { this.deck = shuffle(this.disc); this.disc = []; } if (!this.deck.length) return; this.hand.push(this.deck.pop()); } }
   // a played rite rests until your next turn, so free draws can never loop
@@ -615,14 +618,16 @@ class Combat {
     if (e && ty !== 'dot') d = softBlow(this, d, e); if (S.f_nohit) { this.dotsMe.push({ d: d / 3, n: 2 }); d /= 3; } this.src = e; this.lose(d, ty); this.src = null; if (e && !this.fell && !this.over) { if (!e.graze && !this.stood && (S.f_slate || this.ending && IT.braced(this))) { this.stood = 1; this.poise(HOLD.firm, 'firm'); } if (e.graze) this.scraped = 1; } return true;
   }
   // straight: it cannot be written on a slate
-  lose(d, ty, straight) { const b = Math.min(this.barrier, d); this.barrier -= b; d -= b; let owed = 0; if (this.S.f_slate && d > 0 && ty !== 'debt' && !straight) { owed = this.toSlate(d); d -= owed; if (owed) this.owe(owed); } const w = Math.min(this.ward, d); this.ward -= w; d -= w; if (d > 0) this.wound = 1; this.life -= d; const by = this.culprit(ty); if (this.tale) { const q = this.tale.took.find(q => q.n === by); if (q) { q.d += d + w + b; q.k++; } else this.tale.took.push({ n: by, d: d + w + b, k: 1, gz: this.src?.graze ? 1 : 0 }); } this.emit({ t: 'ouch', d: d + w + b, ty, by, id: this.src?.id, gz: this.src?.graze ? 1 : 0, of: this.D.life + this.D.ward, ...(owed ? { owed: Math.round(owed) } : {}), br: this.ending && ty !== 'dot' && ty !== 'debt' ? IT.braced(this) : 0, life: Math.max(0, this.life), ward: this.ward, bar: this.barrier, big: d + w > (this.D.life + this.D.ward) * .2 }); if (this.life <= 0) this.die(); }
+  lose(d, ty, straight) { const b = Math.min(this.barrier, d); this.barrier -= b; d -= b; let owed = 0; if (this.S.f_slate && d > 0 && ty !== 'debt' && !straight) { owed = this.toSlate(d); d -= owed; if (owed) this.owe(owed); } const w = Math.min(this.ward, d); this.ward -= w; d -= w; if (d > 0) this.wound = 1; this.life -= d; const by = this.culprit(ty); if (this.tale) { const q = this.tale.took.find(q => q.n === by); if (q) { q.d += d + w + b; q.k++; } else this.tale.took.push({ n: by, d: d + w + b, k: 1, gz: this.src?.graze ? 1 : 0, ...(ty in D0RES ? { el: ty } : {}) }); } this.emit({ t: 'ouch', d: d + w + b, ty, by, id: this.src?.id, gz: this.src?.graze ? 1 : 0, of: this.D.life + this.D.ward, ...(owed ? { owed: Math.round(owed) } : {}), br: this.ending && ty !== 'dot' && ty !== 'debt' ? IT.braced(this) : 0, life: Math.max(0, this.life), ward: this.ward, bar: this.barrier, big: d + w > (this.D.life + this.D.ward) * .2 }); if (this.life <= 0) this.die(); }
   die() {
     this.portals--; this.h.st.deaths++; if (this.portals <= 0) { this.life = 0; this.over = 'lost'; this.say('', pick(FALLS[2]), 'fall'); this.emit({ t: 'over', w: 0, tale: this.tale }); return; }
     this.life = this.D.life; this.ward = this.D.ward; this.barrier = this.D.life * .5; this.dotsMe = []; this.debt = 0; this.fell = 1; const line = pick(FALLS[this.portals > 1 ? 0 : 1]); this.emit({ t: 'portal', n: this.portals, line, tale: this.tale && { ...this.tale, took: this.tale.took.slice() }, ...this.snap() });
     for (const f of this.flasks) f.c = f.max;
   }
+  // was there a free step left to a square where next to nothing would have landed? Written down before the blows fall, so that a fall can say so
+  missed() { if (!(this.free > 0) || !this.canStep() || this.stepCost()) return 0; const now = IT.danger(this, this.me.y, this.me.c); if (now < this.D.life * .08) return 0; let b = now; for (const s of this.steps().values()) b = Math.min(b, IT.danger(this, s.y, s.c)); return b < now * .35 ? now - b : 0; }
   endTurn() {
-    if (this.over || this.halt) return; this.firm = this.stood = 0; this.tale = { took: [], slip: 0, slipD: 0, ev: 0, bl: 0, br: IT.braced(this, 1) }; this.held = this.hand.length; if (this.S.f_stash) this.hide(); IT.endHand(this); if (!this.S.f_retain) { this.disc.push(...this.hand.filter(c => !c.cage)); this.hand = this.hand.filter(c => c.cage); } this.emit({ t: 'end' }); this.ending = 1; this.carry = 0; this.fell = 0; this.ticked = null;
+    if (this.over || this.halt) return; this.firm = this.stood = 0; this.tale = { took: [], slip: 0, slipD: 0, ev: 0, bl: 0, br: IT.braced(this, 1), ...(this.fore || !this.ents.size ? {} : { step: this.missed() }) }; this.held = this.hand.length; if (this.S.f_stash) this.hide(); IT.endHand(this); if (!this.S.f_retain) { this.disc.push(...this.hand.filter(c => !c.cage)); this.hand = this.hand.filter(c => c.cage); } this.emit({ t: 'end' }); this.ending = 1; this.carry = 0; this.fell = 0; this.ticked = null;
     for (const p of this.dotsMe) { if (this.fell || this.over) break; this.lose(p.d * IT.dotf(this), 'dot'); p.n--; } if (this.over) return; this.dotsMe = this.dotsMe.filter(p => p.n > 0);
     if (this.S.f_slate && this.debt && this.dueIn() === 1 && !this.fell) { const v = this.debt; this.debt = 0; this.emit({ t: 'collect', v }); this.lose(v, 'debt'); if (this.over) return; }
     this.minionAct(1); CREWB.actAll(this); this.tickDots(); if (this.ents.size && this.S.k_berth && this.turn % 2) { this.emit({ t: 'berth' }); if (this.light) this.collapse(); } else if (this.ents.size) this.enemies();
@@ -679,7 +684,7 @@ class Combat {
   openThing(x) { const at = { y: this.me.y, c: this.me.c }; if (x.it) this.give(x.it, at); else this.fall({ k: 'cur' }, at); }
   // twice: a Gilt card, which doubles the small things and never what a leader wears
   drop(e, twice) {
-    if (e.noloot) return; const P = this.lp; this.salt += LOOT.salt[e.r] * (1 + LOOT.saltT * this.map.tier) * P.salt * (this.map.open ? OPEN.worth(this, e) : 1);
+    if (e.noloot) return; const P = this.lp; this.salt += LOOT.salt[e.r] * (1 + LOOT.saltT * (this.map.open ? OPEN.of(this, e) : this.map.tier)) * P.salt * (this.map.open ? OPEN.worth(this, e) : 1);
     if (e.wears && !twice) this.give(e.wears, e); for (const c of (e.boss ? this.bossLoot : e.loot) || []) if (!twice || c.k !== 'item') this.fall(c, e);
   }
   fall(c, e) {
@@ -758,23 +763,24 @@ function gemChoice(h) {
 function firstNamed(h, il) { const L = [], own = u => h.ledger?.u?.[u.i], add = ns => { const P = ns.map(n => UNIQ.find(u => u.n === n)).filter(u => u && u.il <= il && !L.some(x => x.u === u.i)), Y = P.filter(u => !own(u)), u = (Y.length ? Y : P)[0]; if (u) L.push(makeItem(il, 3, { u: u.i })); }; for (const ns of FIRSTNAMED[h.cls]) add(ns); let g = 0; while (L.length < 3 && g++ < 60) { const it = makeUnique(il, null, 0, h); if (IT.ruled(UNIQ[it.u]) && !L.some(x => x.u === it.u)) L.push(it); } return L; }
 
 // Auto may play a place up to the highest tier you have won there yourself. h.done[id] holds that tier; wins from before 6.1 left a 1, which counts as the place's own tier. Never a gate or the Gravetide. The Fathoms always
-const autoTier = (h, id) => { const n = ATL[id]; return n && !n.g && h.done[id] ? Math.max(n.tier, +h.done[id] || 0) : 0; }, autoOk = (h, map) => map.id === 'abyss' || map.tier <= autoTier(h, map.id);
+const autoTier = (h, id) => { const n = ATL[id]; return n && !n.g && h.done[id] ? Math.max(n.tier, +h.done[id] || 0) : 0; }, autoOk = (h, map) => !map.kp && map.tier <= autoTier(h, map.id);
 // settle a finished map into the hero
 function settle(h, C) {
   const won = C.over === 'won', G = eg(C.map), place = !!ATL[C.map.id], first = won && place && !C.map.eg?.nocap && !h.done[C.map.id], res = { won, first, kills: C.kills, turns: C.turn, items: C.loot, cur: C.cur, gems: C.newGems, up: 0, notes: [] };
   const home = C.over === 'home', lose = won || home ? 1 : .6; res.xp = Math.round(C.xp * lose * (won ? 1.15 : 1)); res.lv = { from: C.lvl0 ?? h.lvl, x0: C.xp0 ?? h.xp / xpNeed(h.lvl) }; gainXp(h, Math.max(0, res.xp - (C.xpPaid || 0))) /* what a level gained on the shore has already used is not paid twice, and is never taken back */; res.up = h.lvl - res.lv.from; Object.assign(res.lv, { to: h.lvl, x1: h.xp / xpNeed(h.lvl) }); res.opens = [...(C.opens || []), ...(h.opened || [])]; delete h.opened; for (const k in C.cur) h.cur[k] = (h.cur[k] || 0) + C.cur[k]; for (const g of C.newGems) h.gems[g] = (h.gems[g] || 0) + 1; res.melt = []; res.items = C.loot.filter(it => { const o = IT.gain(h, it); if (o !== it) { res.melt.push(o); res.notes.push(`Your second ${it.n} melted into the first. It keeps the better of each number.`); } return o === it; }); res.salt = Math.round(C.salt * lose); h.dust += res.salt;
-  if (won && typeof OPEN !== 'undefined') { const q = OPEN.chartWon(h, C.map); if (q) res.shore = q; }
+  const sea0 = typeof OPEN !== 'undefined' ? OPEN.mark(h) : 0; if (won && typeof OPEN !== 'undefined') { const q = OPEN.chartWon(h, C.map); if (q) res.shore = q; }
   if (won) {
     h.st.maps++; if (C.map.id === 'abyss') { h.depth++; } else if (place && (!C.map.eg?.nocap || h.done[C.map.id])) { const id = C.map.id, was = autoTier(h, id); /* a run with no boss proves nothing new */ h.done[id] = Math.max(+h.done[id] || 0, C.map.eg?.nocap ? 1 : C.map.tier); if (was && autoTier(h, id) > was) res.notes.push(`Auto can now play ${ATL[id].n} up to tier ${autoTier(h, id)}.`); h.maxTier = Math.max(h.maxTier, Math.min(17, C.map.tier)); }
     const asc = [4, 8, 12, 16].filter(t => h.maxTier >= t || Object.keys(h.done).some(id => ATL[id].tier >= t)).length; if (asc > h.ascPts) { h.ascPts = asc; res.asc = h.asc ? 'point' : 'path'; } /* the moment at the end of the map says so: moments.js */ if (first && ATL[C.map.id].tier % 4 === 0) { h.bonusPts++; res.opens.push({ k: 'point', n: 'A bonus passive point', d: 'For the first map of this depth.' }); }
     if (first && ATL[C.map.id].g) { h.bonusPts++; res.notes.push('You earned a passive point for clearing a gate.'); } if (TR.page(h, C.map.tier)) { res.page = 1; res.notes.push(`You found a page of the street plan, ${h.pages} of ${PAGES.n}. It gives you a passive point.`); }
-    if (first) res.notes.push('You earned a chart point. Spend it in Soundings, the chart passives.'); if (C.map.id === 'tide' && first) res.notes.push('You beat the Gravetide and opened the Fathoms. Each one is harder than the last and pays more.');
+    if (first) res.notes.push('You earned a chart point. Spend it in Soundings, the chart passives.'); if (C.map.id === 'tide' && first) res.notes.push('You beat the Gravetide. The lamps under the marsh are still lit.');
     res.choice = gemChoice(h);
     if ((C.boss || C.map.aim && AIMS.chest(C)) && C.map.gd !== 1 && !C.map.eg?.nocap && !C.map.eg?.clock) {
       if (h.chest) while (h.chest) IT.takeChest(h, IT.bestOf(h, h.chest.items)); const Q = bossChest(h, C); if (Q.items.length) { h.chest = Q; res.chest = Q.items.slice(); res.chestKeep = Q.keep; }
       if (C.map.tier >= LOOT.first && !h.named1) { h.named1 = 1; h.dry = 0; const L = firstNamed(h, dropLvl(C.map.tier, 3)); h.named = L; res.named = L.slice(); }
     }
   }
+  if (won && typeof OPEN !== 'undefined') res.rise = OPEN.won(h, C, sea0); /* the sea goes back: what rose on the shores */
   if (!C.map.open) h.nodes[C.map.id] = null; if (typeof EG !== 'undefined') EG.settle(h, C, res); return res;
 }
 const DUST = [1, 3, 10, 40, 3000];

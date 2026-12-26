@@ -33,7 +33,10 @@ async def main():
                     v=await ev("""(()=>{const o=[];for(const e of [...C.ents.values()]){uDrop();lookM=e.id;uLook(e);uCmd();uTipAt();const T=$('tip');if(T.hidden)continue;const f=$('fld').getBoundingClientRect(),r=T.getBoundingClientRect(),q=e.boss?null:uTopOf(F.V.get(e.id)||F.hero);if(r.left<f.left||r.right>f.right+1||r.top<f.top-1||r.bottom>innerHeight)o.push('off the field');if(q){const x=Math.min(r.right-f.left,q.x+q.S*.28)-Math.max(r.left-f.left,q.x-q.S*.28),y=Math.min(r.bottom-f.top,q.b)-Math.max(r.top-f.top,q.y);if(x>0&&y>0&&x*y>.4*q.S*.56*(q.b-q.y))o.push(e.ty+' is under his own note')}}uDrop();return o})()"""); ok(not v,t+f'notes: {v}')
                     await pg.wait_for_timeout(500); k=await ev('uWyL.length'); 
                     if k:
-                        for i in range(k): ok(await ev(f"(()=>{{uWay({i});const r=armed||lookM!=null||pickU||sel>=0;const w=!!r;select(-1);uDrop();return w}})()"),t+f'way out {i} does nothing')
+                        for i in range(k): 
+                            if await ev(f"!uWyL[{i}]||C.over||!uIdle()"): break
+                            act=await ev(f"['hit','shove','step'].includes(uWyL[{i}].t)"); ok(await ev(f"(()=>{{const k=()=>[C.me.y,C.me.c,C.free,C.mana,C.swung,C.shoves,[...C.ents.values()].map(e=>e.hp+'.'+e.y+'.'+e.c)].join('|'),a=k();uWay({i});const w=!!(armed||lookM!=null||pickU||sel>=0)||k()!==a;select(-1);uDrop();return w}})()"),t+f'way out {i} does nothing')
+                            if act: await still(); break  # it was done, so the others are different now
                     e=await ev("(()=>{const L=[...document.querySelectorAll('#cmd button')].filter(b=>b.offsetWidth).map(b=>b.getBoundingClientRect());return L.some(r=>r.left<0||r.right>innerWidth||r.height<43)})()"); ok(not e,t+'a button is off the screen or too small')
                     await ev('endTurn()'); await still()
                 ok(not er,t+f'errors {er[:2]}'); await cx.close(); print('done',t,flush=True)

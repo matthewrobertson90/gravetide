@@ -1,15 +1,19 @@
-# START HERE: after 8.0 (26 Dec 2026)
-**8.0 is live (`main` and `gh-pages`); 7.0 is the branch `release-7.0`.** Read its entry in `CHANGELOG.md` and `studio/open/DESIGN.md`.
-**Ask the owner first:** does the open shore feel like a place he wants to go back to, and do the three new chart kinds break up "kill, forward, boss"? Which of the two shores does he like more, and why? Grow the one he names.
-Known and open from 8.0:
-- Everything about it was judged by bots, one expert through the text lab (all five classes) and two cold players in a browser (Wrecklight, Tallyman, a little Smuggler). Nobody has felt it on a real Fold, by thumb, or listened to it.
-- No person has beaten Coll Braddock or Silas Oake in the browser, or played The runner to its end there. The bots beat both corners with every class in most tries at tier 10; at tier 5 a Wakekeeper bot never beat Braddock, and Wrecklight and Steeplejack bots take 30 to 45 turns (`brave` bots step off his pier and he mends).
-- The Marsh is the less varied of the two: away from the burial party and the Ferry it is "walk, wake, burn". Give its places different jobs next, rather than adding a third shore.
-- Hold the winch is the easiest of the three aims. The runner and the winch take half the turns of a boss map for the same pay.
-- Closing the page in the middle of a fight on the shore puts you back at the square where you last stood quietly, for nothing.
-- With a full company, the Wakekeeper's walk to a far place wakes a pack about twice in a thousand.
-- Notes at the top left can still cover a threat sign at the edge.
-Next jobs, in order: 1. what he says after playing. 2. Jobs for the Marsh's places. 3. The honest damage figure and the classes closer (below, still not done). 4. Controller support for the ROG Ally X.
+# START HERE: after 9.0 (26 Dec 2026)
+**9.0 is "further out, further down": `studio/descent/DESIGN.md`, its entry in `CHANGELOG.md`, and what cold players said in `studio/descent/cold/`.** 8.0 is the branch `release-8.0`.
+**Ask the owner first:** does he know, without thinking, what he is working towards? After a fall below, does he press "Go again"? Which powers does he always take, and which never? Does the story pull or get in the way?
+Known and open from 9.0:
+- **No cold player fell for real while trying their best.** Of eight who went down, two went up by choice, one gave up in a stalemate, one let himself fall, four ran out of moves alive. So "do you press Go again after a real fall?" rests on two staged losses (both yes) and on what the others guessed (all yes). The last tuning (floors shorter, blows harder, only rest mends, keepers with the life of eight) was measured with bots only. If the owner is never in danger, raise `K.bite`; if he is always dead at the same keeper, lower `K.keep.hp`.
+- What cold players still complained of, and it was not touched: figures and labels pile up in a crowd, above all at a boss who calls others; the way out buttons change places; a raised card tapped again is played and does not go back down; long help is cut behind "More"; who your character is and why he goes is not told before tier 12.
+- The Keel Nail offers items it would hardly help; the figure before and after says so.
+- Nobody has felt it on a real Fold, by thumb, or listened to it. The street's sound is made from sounds the game already had (`studio/art/audio/down.py`).
+- The words are fitted to a careful bot. Guards of strength 10 to 13 are still harder than their word at an even match (about 40 in 100 fall, 9 promised), and weak places kill a bot 3 to 8 times in 100 where the words promise under 1. Measure with `KIND=2 node studio/open/fair.js`, change `K.lift` in open.js.
+- The burial party's strength was set by guess. The bell and the corners were measured on 54 and 79 fights.
+- The marsh pays little gear by design (a tenth to a third of a chart's); its named first prizes carry it.
+- "What the owner may want back": the choice of tier on the shore, and Auto below. Both were cut on purpose.
+Next jobs, in order: 1. what he says after playing. 2. Fights in a crowd: tall figures hide squares and labels pile up (nearly every cold player said so). 3. More floors: rooms with a job other than "kill them" (aims.js could go below). 4. Classes closer. 5. Controller support for the ROG Ally X.
+
+# After 8.0 (26 Dec 2026)
+8.0 was open shores. Of its open points these still stand: nobody has beaten Coll Braddock or Silas Oake in a browser; Hold the winch is the easiest of the three aims, and it and The runner take half the turns of a boss map for the same pay; notes at the top left can cover a threat sign at the edge. Everything about choosing a tier, landings for Gear, Skills and Tree, and closing the page is changed by 9.0.
 
 # After 7.0: handover (25 Dec 2026)
 **7.0 is about being clear: `studio/feel/CLEAR.md`.** The question from 6.0 still stands (are the fights fun now?), and there is a new one: on his Fold, does he always know who threatens him and what he can do? Ask which sign or button he ignores, and cut it.
