@@ -97,7 +97,7 @@ const RIGS = {
   two: { n: 'Double Handful', ic: 'multishot', d: 'Takes one more body.', ok: c => c.stop || c.most || c.area === 'one' && c.aim === 'foe', m: c => { if (c.stop) c.stop++; else if (c.most) c.most++; else c.also = (c.also || 0) + 1; } },
   through: { n: 'Bodkin', ic: 'forking', d: 'Goes through everybody in its line.', ok: c => c.stop, m: c => { c.stop = 0; } },
   narrow: { n: 'The Narrows', ic: 'focus', d: 'Takes only one body, twice as hard.', ok: c => c.v && c.area !== 'one' && !c.stop, m: c => { c.only = 1; c.v *= 2; } },
-  shove: { n: 'Weather Board', ic: 'undertow', d: 'Shoves what it hits a square.', ok: c => (c.v || c.by) && !c.pull, m: c => { c.push = (c.push || 0) + 1; } },
+  shove: { n: 'Weather Board', ic: 'arcane', d: 'Shoves what it hits a square.', ok: c => (c.v || c.by) && !c.pull, m: c => { c.push = (c.push || 0) + 1; } },
   tow: { n: 'Tow Line', ic: 'horde', d: 'Drags what it hits a square towards you.', ok: c => (c.v || c.by) && !c.push && !c.pull && c.aim !== 'near', m: c => { c.pull = 1; } },
   face: { n: 'Tap on the Shoulder', ic: 'frailty', d: 'What it hits turns its back on you.', ok: c => c.v || c.by || c.fx, m: c => { c.face = 1; } },
   echo: { n: 'Echoing', ic: 'echoing', d: 'Lands again at the start of your next turn, on the same ones, for half.', ok: c => c.v, m: c => { c.late = .5; } },
