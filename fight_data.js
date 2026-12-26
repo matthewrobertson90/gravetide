@@ -329,6 +329,8 @@ const WARDS = [
 ];
 WARDS.forEach(w => w.r.forEach((k, i) => { RULES[k].n = w.nm[i]; RULES[k].w = w.id; if (!i) RULES[k].great = 1; }));
 
+// dangers on a chart that are rules on you (CHARTMODS, endgame_data.js). The others are read by name where they work: dng(S, id)
+Object.assign(RULES, { d_numb: { on: 'fight', do: [['guard', 10]] }, d_wet: { f: 1, d: 'No Guard stays overnight.' } });
 // what a rule says, worked out from what it does so that it cannot be wrong. x(k, n): the figure for this character
 const ruleText = (k, x = (s, n) => n) => {
   const R = RULES[k]; if (!R) return ''; if (R.f) return R.d.replace(/\b(3|4|5|10|15)\b(?= Guard| more\.|, not)|(?<=takes )10/g, m => x(/Guard/.test(R.d) ? 'guard' : 'strike', +m)); const [on, w] = R.on.split(':'), W = WORDS;
