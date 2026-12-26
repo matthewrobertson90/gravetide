@@ -19,3 +19,6 @@ Figures always true. Readable on his Fold (690x735, with browser bars 690x600). 
 11. The first stones of the tree are amounts ("1 Strike"): a rule that changes a card within the first two levels.
 12. In a fight nothing says why a card drew nothing, or what burst when it died.
 
+13. A tap that does nothing should say why (a card put down, a figure in the way, somebody still moving).
+14. The Rising Ember on early things changes nothing yet ("Strike 1").
+15. Kept and Keep on cards look alike. Animations drag for a finished build, even at 2x.

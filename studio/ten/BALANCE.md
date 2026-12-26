@@ -1,3 +1,18 @@
+# The ten worst, and what was done (27 Dec 2026)
+| # | What | How bad | Done | After |
+|---|---|---|---|---|
+| 1 | Hooks Outward, an early stone | 51 > 82% at tier 3 for somebody who only guards | Hurts only whom a card of yours hit that turn, half without Rooted | +7 to 8 |
+| 2 | Guard first, then everything (Keep the Count) | wins 51% at tier 3, 64% at tier 2 | Keep the Count spends half of the Guard, unless Rooted | 26% at tiers 3 and 4 |
+| 3 | The Tallyman in the middle game | 59% of his maps, the others 89 to 94 | Dragged or shoved, half of your Guard stays (everybody); Rooted allows a step; Sweep, Last Call; three bosses eased | 82% at fair maps, the others 86 to 97 |
+| 4 | Turncoat | Smuggler 66 > 90 | Works only on one with a friend beside him | not measured alone again |
+| 5 | Kit Marlow | Smuggler 66 > 86 | Half as much and no Burn on one alone | not measured alone again |
+| 6 | Never Heard to Complain | Wakekeeper 56 > 76 | Once a fight for all the dead together | not measured alone again |
+| 7 | Rime Harpoon | 61 > 87 | 1 Chill, not 2 | 63 > 75 |
+| 8 | The wall at map 4 | 96 > 68% in four tiers | Blows start higher and grow slower | 83, 73, 75, 76% over the first 30 maps (before the later changes) |
+| 9 | Ferryman's Coin | 62 > 76 | Half the Might, once a turn | 62 > 67 |
+| 10 | Things not worth taking: Harbourmaster's Chain, Compound Interest, Gull's Eye, Warm Feet, Evil Eye, Plant a Rod, Burial at Sea | 0 or less | Each has a rule or more effect | not measured alone again |
+Not reached: most Named items and rigs one by one, floors for most finds, four that belong together (target 15, only four or five plans pass).
+
 # Balance: what stands out, worst first
 Measured, not changed (`tools/pieces.js`, `tricks.js`, `mixed.js` with `mixed.py`). +-: one standard error. The early stage is below, as it was before its fixes went in.
 

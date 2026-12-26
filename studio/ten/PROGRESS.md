@@ -15,7 +15,8 @@ Orders for tonight: TONIGHT.md (they replace the order in HANDOVER.md). Then BRI
 | Tier 16 first won | map 60 to 80 | 40, 50, 52, 56, 76. **Early** |
 | Something that changes the build, late | 1 in 6 | 17% at maps 76 to 100, 32% after that, but only 3% at maps 26 to 75. **Missed in the middle** |
 | Four that belong together beat four others | 15 points | Only Puppet (middle), Yard, Fleet and Brew (late). **Missed** |
-| End turn says what you lose | always | see the release run |
+| End turn says what you lose | always | 2,000 turns played in a browser, none wrong |
+| Real choice on a deep floor | 60% of turns | 58% (one cold player, 12 turns; 23% before the last changes) |
 
 ## Cold players (each new to the game, a real browser at 690x735)
 | Who | Maps | Real choices / turns | Clarity, tension, choice, reward, one more | Their trick | Worst |
@@ -26,8 +27,9 @@ Orders for tonight: TONIGHT.md (they replace the order in HANDOVER.md). Then BRI
 | Smuggler | 3 won | 16 / 24 | 6 6 8 5 8 | A sneak hit on sleepers, then Collar Up | Taps that walked into a pack |
 | Wakekeeper | 3 won | 15 / 28 | 6 7 8 5 8 | Raise, then Toll the Bell | The dead lost their Guard by walking |
 | Finished Wrecklight, floors 1 to 15 | alive | 5 / 22 | 6 3 3 7 6 | One Emberlob a pack | Eight floors without a decision |
-Everything in the last column has been changed since, except the Steeplejack's, which was only made a little harder.
-<!--LAST-->
+| New Tallyman, 10.0 | 2 won, third begun | 10 / 17 | 6 7 7 6 8 | Boathook, Stand Fast, Keep the Count (map 3's crowd broke it) | Tall figures hide squares; a tap that does nothing says nothing |
+| Finished Wrecklight, floors 10 to 14, 10.0 | alive | 7 / 12 | 6 7 6 8 8 | Emberlob, step up, Stoke | Crowded screen, slow animations |
+Everything in the last column of the first six has been changed since, except the Steeplejack's, which was only made a little harder.
 
 ## Known faults
 - Weak charts and the first two maps are won without thinking, by everyone.

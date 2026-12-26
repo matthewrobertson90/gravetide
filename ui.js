@@ -495,7 +495,8 @@ const FIGHT = (() => {
   // The figures are the blows as the rules played them, so those that find you add up to what your own square says.
   const VERB = { jab: 'Strikes', lunge: 'Springs', arc: 'Swings', shot: 'Shoots', claw: 'Claws', roll: 'Rolls', burst: 'Bursts', cross: 'Curses', net: 'Nets', slam: 'Slams', drop: 'Drops', pot: 'Pots', ring: 'All round', outer: 'Far ground', rows: 'Rows', cols: 'Columns', oars: 'Oars', comb: 'Blades', broad: 'Charges', pull: 'Drags', light: 'Gives Might', howl: 'Might to all', mend: 'Heals', shell: 'Guards', call: 'Calls' }, EVERY = ['ring', 'outer', 'rows', 'cols', 'oars', 'comb', 'broad'];
   const withIt = (e, b) => [...Object.entries(b.fx || {}).map(([k, n]) => `${n} ${WORDS[k].n}`), b.k !== 'pull' && b.pull ? `drags you ${b.pull}` : '', b.cage ? `${b.cage} card${b.cage > 1 ? 's' : ''} less` : '', FT.D(e).latch ? 'heals by it' : ''].filter(Boolean).join(', ');
-  function signs(P, I) {
+  function signs(P, I, B = S) {
+    const amt = (e, d) => { const q = B === S ? e : B.foes.find(x => x.id === e.id) || e; return FT.amount(B, q, B.me, d)[0]; }; // while a card is looked at, B is how things would stand after it: Burn or Weakened it adds counts already
     const o = new Map(); I.links = []; if (!P) return o; const own = new Map(); for (const x of P.N.ev) if (x.t === 'turn') break; else if (x.t === 'hit' && x.id !== x.by && x.id[0] === 'e' && x.by?.[0] === 'e') own.set(x.by, x.id);
     for (const e of FT.awake(S)) {
       const b = e.int; if (!b) continue; if (FT.froze(e)) { o.set(e.id, { k: 'ice', v: 'Frozen', good: 1 }); continue; } if (FT.calm(S)) { o.set(e.id, { k: 'help', v: 'Waits', good: 1 }); continue; }
@@ -539,7 +540,7 @@ const FIGHT = (() => {
     if (!S.quiet && (i < 0 || !A.pre)) for (const p of S.pals) { if (p.hp <= 0 || p.thing) continue; const r = planOf(p, sl?.t === 'pal' && sl.id === p.id && A.hov ? orderAt(p, ...A.hov) : null); if (r && (r.path.length > 1 || r.at)) I.pals.push(r); }
     if (i < 0 && !S.quiet && sl?.t !== 'pal') { const T = FT.steps(S); for (const k in T) if (!T[k].cost) I.walk.push(T[k]); }
     if (S.quiet) { const w = []; for (let y = S.top; y < S.top + 8; y++) for (let c = S.col; c < S.col + 7; c++) if (!FT.wall(S, y, c) && !FT.wet(S, y, c) && Object.keys(FT.wakesAt(S, y, c)).length) w.push([y, c]); I.wake = w; if (S.w.open && !sl) I.names = uShr.names(C); }
-    if (i >= 0 && A.pre?.then) { const keep = I.links; I.sign = signs(A.pre.then, I); if (!I.links) I.links = keep; }
+    if (i >= 0 && A.pre?.then) { const keep = I.links; I.sign = signs(A.pre.then, I, A.aims?.[0]?.self || !A.pre.N?.foes ? S : A.pre.N); if (!I.links) I.links = keep; }
     if (i >= 0 && A.pre?.then) I.mine = { ...mineOf(A.pre.then), then: 1 }; else if (sl?.t === 'sq') I.mine = null;
     { const Q = i >= 0 ? A.pre?.then : sl?.t === 'sq' ? null : P, q = Q && !Q.dead && !Q.won && Q.N.me, f = i >= 0 ? A.pre?.N.me : S.me; if (q && f && (q.y !== f.y || q.c !== f.c)) I.go = [[f.y, f.c], [q.y, q.c]]; }
     if (!sl && kindOn() === 'move' && A.ways) { I.price = A.ways.sq.map(q => ({ y: q.y, c: q.c, n: q.dead ? 'fall' : q.me })); I.walk = []; I.pals = []; I.mine = null; I.red = I.red.map(r => ({ ...r, n: 0 })); }

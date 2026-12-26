@@ -32,3 +32,11 @@ Cards are what you can do (six kinds, two of each; four of three at first, the f
 
 ## What the critic found (26 Dec) and what was done
 Endless Guard from two lines on one card: a card that costs nothing draws once a turn, and a deck always has as many kinds as it has places. Lines no longer depend on the order worn. A stone whose rule you also wear gives its point back, so a Named item is never dead. Named and Kept items rise with the highest tier you have won. The third-stroke Might lasts until your next turn. Whoever thaws cannot be chilled again before he has acted. Long Stride and Slip By draw only if you end in the right place. Open the Book reaches 2 and makes a boss take his Bleed. Rooted also opens Keep the Count to everyone next to you. A boss cannot be shoved, but once a turn he counts as shoved into something. Fine and rare ones climb out of deep water. Isolde keeps only her own rows dry, the Mill Wheel has a gap you walk in step with, the Dredger's bucket is shared out. The Lost Keeper heals his nearest, the Potman can catch his own. Shoulder is there from the first level, the first find changes a card you have. New: Last Entry, Ballast, Open Door. Not taken: Both Hands, Undertaker's Knot, Passed Along (later, if there is room).
+
+## Decided while building (27 Dec 2026), where it differs from the brief
+- The row Hit, Guard, Move, Shove, Order shows price and number of ways, not the best result: with results on it a cold player stopped thinking (`CLEAR.md` asked for the outcome). Touch a kind and every way says its own.
+- Guard belongs to your square, but whoever is dragged or shoved keeps half, once a round (`S.tug`), and those who fight for you carry theirs. Three bosses beat the Tallyman only by moving him.
+- Rooted allows one step a turn (`S.walked1`).
+- The rope lets you down to any landing whose next floor is easy for you, trodden or not: a finished character had eight floors without a decision.
+- Nothing you cannot use yet is dropped (embers before tier 4), and the first boss of every early map carries something.
+- No reset for 10.0: characters of 9.5 only gain fields.
