@@ -6,7 +6,7 @@ if (typeof module !== 'undefined') Object.assign(globalThis, require('./data.js'
 
 const EG = (() => {
   const E = { ready: true }, has = (o, k) => Object.prototype.hasOwnProperty.call(o, k), hit = p => rng() * 100 < p, addN = (o, k, n = 1) => { o[k] = (o[k] || 0) + n; if (o[k] <= 0) delete o[k]; }, put = (o, fx, x = 1) => { for (const k in fx) o[k] = (o[k] || 0) + fx[k] * x; return o; }, the = s => s.replace(/^The /, 'the ');
-  const CAPC = E.CAPC = 24, ROUGH_T = 6, SEALS = ['g0', 'g1', 'g2'];
+  const CAPC = E.CAPC = 24, ROUGH_T = E.ROUGH_T = 6, SEALS = ['g0', 'g1', 'g2'];
   // chances in percent on a map that is won. own: a letter is one of the place's own. up, same: the tier of the chart a boss leaves. two: a second chart. gate: a chart from tier 15 on is for a gate. seal: a gate walked without a chart still leaves its Seal
   const T = E.T = { letter: 50, own: 45, up: 60, same: 25, two: 22, lure: 20, gate: 8, seal: 34, fork: 50, three: 40, slots: [1, 6, 11] };
 
@@ -42,7 +42,7 @@ const EG = (() => {
   E.rollStack = (h, L, avoid = h.avoid) => { const spent = {}; let n = 0, why = ''; for (const c of L) { const r = E.rollSafe(h, c, avoid); put(spent, r.spent); if (r.ok) n++; else { why = r.why; if (/short/.test(why)) break; } } return { ok: n === L.length, n, spent, why }; };
   E.freeRun = (h, id) => ({ id: 0, cid: id, t: ATL[id].tier, r: 0, m: [], free: 1 });
   // what keys open, and what each costs
-  E.keyCharts = h => { const K = h.keys, n = SEALS.filter(g => K[g] > 0).length, L = [{ cid: 'tide', t: ATL.tide.tier, key: 'seals', have: n, need: 3, ok: n > 2, why: n > 2 ? '' : 'You need a Seal from each of the three gates.' }, { cid: 'harbour', t: HARBOURMASTER.tier, key: 'inv', have: K.inv, need: 1, ok: K.inv > 0, why: K.inv ? '' : h.invd ? 'You need an Invitation.' : `Win ${INVITE.need} places Rough to be invited.` }]; return L.map(x => ({ id: 0, r: 0, m: [], ...x, n: E.chartName(x) })); };
+  E.keyCharts = h => { const K = h.keys, n = SEALS.filter(g => K[g] > 0).length, L = [{ cid: 'tide', t: ATL.tide.tier, key: 'seals', have: n, need: 3, ok: n > 2, why: n > 2 ? '' : 'You need a Seal from each of the three gates.' }, { cid: 'harbour', t: HARBOURMASTER.tier, key: 'inv', have: K.inv, need: 1, ok: K.inv > 0, why: K.inv ? '' : h.invd ? 'You need an Invitation.' : `Win ${INVITE.need} places with two dangers or more, from tier ${ROUGH_T}, to be invited.` }]; return L.map(x => ({ id: 0, r: 0, m: [], ...x, n: E.chartName(x) })); };
   const keyCost = c => c.free ? {} : c.cid === 'harbour' ? { inv: 1 } : c.cid === 'tide' ? { g0: 1, g1: 1, g2: 1 } : {}, keyName = E.keyName = k => ({ g0: 'Seal of the First Gate', g1: 'Seal of the Second Gate', g2: 'Seal of the Third Gate', inv: 'Invitation' }[k]);
   // where charts come from: neighbours, favoured places, and anywhere you have opened, redrawn at the tier you are on
   E.dropChart = (h, map, t, o = {}) => {
@@ -118,7 +118,7 @@ const EG = (() => {
       if (rng() < letterP(M)) { const O = lettersOn(M), P = O.length && rng() < ownP(M) ? O : strays(M); if (P.length) { const l = wpick(P, l => l.w), n = hit(S.letterpair || 0) ? 2 : 1, was = h.letters[l.id] || 0; addN(h.letters, l.id, n); addN(h.ledger.n, 'letter', n); h.ledger.l[l.id] ??= 0; res.letters[l.id] = n; if (Math.floor((was + n) / l.need) > Math.floor(was / l.need)) note(`You have every letter from ${the(l.n)}. Trade them in for ${l.rw.k === 'cur' || l.rw.k === 'lures' || l.rw.k === 'rig' ? 'what they are worth' : 'the item'}.`); } }
       if (h.st.maps > 3 && !M.free && hit(T.lure * (1 + (S.lures || 0) / 100))) { const l = anyLure().id; addN(h.lures, l); addN(h.ledger.n, 'lure'); res.lures[l] = 1; }
       if (SEALS.includes(M.id) && (!M.free || hit(T.seal))) { h.keys[M.id]++; res.keys[M.id] = 1; } if (M.tier >= INVITE.minTier && h.invd && !M.free && hit(INVITE.pct)) { h.keys.inv++; res.keys.inv = 1; }
-      if (M.dng?.length > 1 && M.tier >= ROUGH_T && ATL[M.id] && !ATL[M.id].g && !h.rough[M.id]) { h.rough[M.id] = 1; res.rough = 1; const n = Object.keys(h.rough).length; if (n % 2 === 0) note('Two more Rough marks: a Soundings point.'); if (!h.invd && n >= INVITE.need) { h.invd = 1; h.keys.inv++; res.keys.inv = (res.keys.inv || 0) + 1; note('You have an Invitation to the Harbourmaster.'); } }
+      if (M.dng?.length > 1 && M.tier >= ROUGH_T && ATL[M.id] && !ATL[M.id].g && !h.rough[M.id]) { h.rough[M.id] = 1; res.rough = 1; const n = Object.keys(h.rough).length; note(`${n === 1 ? 'Your first Rough mark, for winning' : 'A Rough mark, for winning'} ${the(ATL[M.id].n)} with two dangers or more. ${n % 2 ? 'One more gives a Soundings point.' : 'That makes two more: a Soundings point.'}`); if (!h.invd && n >= INVITE.need) { h.invd = 1; h.keys.inv++; res.keys.inv = (res.keys.inv || 0) + 1; note('You have an Invitation to the Harbourmaster.'); } }
       if (M.chart?.sail && typeof DOWN !== 'undefined') { const s = DOWN.sailed(h, M); if (s) note(s); } if (res.first) note('A new place: a Soundings point.'); if (M.id === 'tide' && res.first) note('You beat the Gravetide. The lamps under the marsh are still lit.'); for (const p of h.plans) trim(h, p);
     }
     // nobody new runs out of paper: a chart lost in the first maps comes back

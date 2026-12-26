@@ -92,7 +92,7 @@ const buzz = k => { if (DB.hap === false) return; try { navigator.vibrate?.(U_BU
 const toast = s => { const t = $('toast'); document.body.classList.remove('wsay'); t.textContent = s; t.hidden = true; void t.offsetWidth; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, 2400); };
 const acts = {};
 acts.drw = k => { (h.ui ??= {})[k] = uOpen(k) ? 0 : 1; save(); if (k === 'gr' || k === 'sk') return town(); $('sheet').classList.toggle('more', uOpen(k)); $('sheet').querySelector(`.udrw[data-v="${k}"]`)?.setAttribute('aria-expanded', uOpen(k)); };
-document.addEventListener('click', e => { if (!e.target.closest('.kw')) uUnkw(); const b = e.target.closest('[data-a]'); if (!b || b.disabled) { if (e.target.id === 'ov' && !$('ov').dataset.lock) shut(); return; } wakeAudio(); buzz('tap'); if (b.dataset.a !== 'tab') sfx('ui'); acts[b.dataset.a]?.(b.dataset.v, b); });
+document.addEventListener('click', e => { if (!e.target.closest('.kw,#kwt,[data-a=what],[data-a=tinfo]')) uUnkw(); const b = e.target.closest('[data-a]'); if (!b || b.disabled) { if (e.target.id === 'ov' && !$('ov').dataset.lock) shut(); return; } wakeAudio(); buzz('tap'); if (b.dataset.a !== 'tab') sfx('ui'); acts[b.dataset.a]?.(b.dataset.v, b); });
 document.addEventListener('pointerdown', wakeAudio);
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') { if (!$('kwt').hidden) return uUnkw(); if (!$('ov').hidden && !$('ov').dataset.lock) shut(); }
@@ -183,7 +183,7 @@ const uKw = s => { // up to three words a line, each explained when it is tapped
   for (const q of L.slice(0, 3)) { const p = s.slice(q.b).match(/^[.,;:)]*/)[0], w = `<button class="kw" data-a="kw" data-v="${q.k}">${q.t}</button>`; o += s.slice(at, q.a) + (p ? `<span style="white-space:nowrap">${w}${p}</span>` : w); at = q.b + p.length; } return o + s.slice(at);
 };
 const uUnkw = () => { $('kwt').hidden = true; };
-acts.kw = (k, el) => { const t = $('kwt'), r = el.getBoundingClientRect(); t.innerHTML = `<b>${U_KW[k][0]}</b>${U_KW[k][2]}`; t.hidden = false; const w = t.offsetWidth, hh = t.offsetHeight; t.style.left = clamp(r.left + r.width / 2 - w / 2, 12, innerWidth - w - 12) + 'px'; t.style.top = (r.top - hh - 8 > 8 ? r.top - hh - 8 : r.bottom + 8) + 'px'; };
+acts.kw = (k, el) => uTip(el, U_KW[k][0], U_KW[k][2]); // word.js
 
 // ---------- numbers that climb ----------
 function uCount(el, to, from = 0, ms = 700, f = num) { if (!el) return; if (calm() || from === to) { el.textContent = f(to); return; } const t0 = performance.now(), go = t => { if (!el.isConnected) return; const p = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - p, 3); el.textContent = f(from + (to - from) * e); if (p < 1) requestAnimationFrame(go); }; el.textContent = f(from); requestAnimationFrame(go); }
