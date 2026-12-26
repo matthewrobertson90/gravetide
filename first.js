@@ -1,0 +1,60 @@
+'use strict';
+// GRAVETIDE - the first maps: how it began, what the harbour shows and when, Dot's lines, and the one line that says what is next.
+// The whole guided session is made in a later stage (guide.js waits for it, not loaded). What each of the first six maps holds is EG.FIRST (endgame.js).
+// The state is h.gd: { v: 10, off: everything open and no lines, r: { part: 1 } what has been shown, d: { line: 1 } what Dot has said }
+var GUIDE = (() => {
+  const q = (s, r = document) => r.querySelector(s), qa = (s, r = document) => [...r.querySelectorAll(s)], maps = () => h.st.maps;
+  const st = (x = h) => { if (!x.gd || x.gd.v !== 10) x.gd = { v: 10, r: {}, d: {} }; const g = x.gd; if (!g.r || typeof g.r !== 'object') g.r = {}; if (!g.d || typeof g.d !== 'object') g.d = {}; return g; };
+  // when each part opens, by maps won and by what the levels open (GEAR.OPENS). Names as the styles know them: rack is dangers and embers, hooks is lures, case is choosing a chart
+  const SHOW = {
+    gear: () => maps() >= 1, tree: () => h.lvl >= 2, skills: () => h.lvl >= 3, case: () => maps() >= 3, sea: () => maps() >= 3, post: () => maps() >= 5, inks: () => maps() >= 6, rack: () => maps() >= 6, slate: () => maps() >= 4,
+    market: () => maps() >= 7, hero: () => maps() >= 4, hooks: () => maps() >= 8 && Object.keys(h.lures).length > 0 || maps() >= 10, sound: () => maps() >= 9, ledger: () => maps() >= 10, courses: () => maps() >= 12
+  }, NAME = { gear: 'Gear', tree: 'The tree', skills: 'Skills', sea: 'The sea chart', post: 'Letters', rack: 'Dangers', market: 'The Market', hooks: 'Lures', sound: 'Soundings', ledger: 'Your collection' };
+  const WHERE = { gear: '#nav [data-v=gear]', skills: '#nav [data-v=skills]', tree: '#nav [data-v=tree]', hero: '#nav [data-v=hero]', case: '.hooks .side[data-a=hbcase]', post: '.flags [data-v=post]', sea: '.flags [data-v=sea]', market: '.flags [data-v=market]', ledger: '.flags [data-v=ledger]' };
+  const shut = k => { if (!h || !SHOW[k]) return false; const g = st(); return !g.off && !g.r[k] && !SHOW[k](); };
+  let sung = 0; const pop = new Set();
+  // opens what is due, and lets each new thing arrive where the eye can follow it. The classes sit on the town and on the body, because sheets live outside the town
+  function reveal() {
+    const g = st(), fresh = []; if (!g.off) for (const k in SHOW) if (!g.r[k] && SHOW[k]()) { g.r[k] = 1; fresh.push(k); } const cl = (k, v) => { for (const e of [$('town'), document.body]) e.classList.toggle(k, v); }; for (const k in SHOW) cl('gh-' + k, shut(k)); cl('gh-flags', ['sea', 'post', 'market', 'ledger'].every(shut)); cl('gh-quiet', !g.off && maps() < 4);
+    if (fresh.length) { save(); if (maps()) for (const k of fresh) pop.add(k); } for (const k of pop) for (const e of qa(WHERE[k] || 'x')) if (e.offsetWidth) { e.classList.add('gnew'); setTimeout(() => pop.delete(k), 1800); if (!sung) { sung = 1; sfx('unlock'); setTimeout(() => sung = 0, 900); } }
+  }
+  // ---------- what is next: one line, always there, always a way to do it ----------
+  function next() {
+    const to = k => () => town(k), hb = k => () => { HB.S.sel = null; HB.S.dr = null; HB.open(k); }, nw = h.bag.filter(i => i.nw).length, tp = treePoints(h), room = uTroom(), full = !shut('post') && LETTERS.find(l => (h.letters[l.id] || 0) >= l.need);
+    if (h.pick?.length) return { t: 'Choose a rig', go: () => uOwed() }; if (nw && !shut('gear')) return { t: nw === 1 ? 'Look at what you found' : `Look at ${nw} new finds`, go: to('gear') }; if (h.lvl >= 3 && !h.hand && h.cls !== 'binder' && !shut('skills')) return { t: 'Hire somebody to come along', go: to('gear') }; if (tp > 0 && !shut('tree')) return { t: `Spend ${tp} point${tp > 1 ? 's' : ''} on the tree`, go: to('tree') }; if (room > 0 && !shut('skills')) return { t: 'There is room in Skills', go: to('skills') }; if (full) return { t: 'Trade in a set of letters', go: hb('post') }; if (!shut('sound') && EG.sNodes.some(n => EG.sCan(h, n.id))) return { t: 'Spend a Soundings point', go: hb('sound') };
+    if (maps() < 3) { const c = HB.cur?.(); return { t: c ? `Set out for ${ATL[c.cid]?.n || 'the shore'}` : 'Set out', go: hb('slip'), pull: 1 }; } const g = uGoal(); return g ? { t: g.short, go: () => acts.ladder() } : { t: 'Set out', go: hb('slip'), pull: 1 };
+  }
+  const bar = document.createElement('button'); bar.id = 'gnext'; bar.className = 'bare'; bar.dataset.a = 'gnext'; let was = '';
+  acts.gnext = () => { if (!$('ov').hidden) return; const n = next(); n.go(); if (n.pull) q('#hhl .hd2')?.animate([{ filter: 'none' }, { filter: 'brightness(1.35)' }, { filter: 'none' }], { duration: 520 }); };
+  function line() { if ($('town').hidden || !h) return; if (!bar.isConnected) { $('top').after(bar); was = ''; } const n = next(); bar.hidden = maps() < 1; if (n.t === was) return; bar.innerHTML = `<span class="gd-l">Next</span><b>${esc(n.t)}</b><svg viewBox="0 0 10 16" aria-hidden="true"><path d="M2 2l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`; bar.setAttribute('aria-label', 'Next: ' + n.t); if (was) { bar.classList.remove('gnu'); void bar.offsetWidth; bar.classList.add('gnu'); } was = n.t; }
+  // called by town() once a tab is drawn
+  let told = 0; const drawn = () => { try { reveal(); line(); } catch (e) { console.error(e); } clearTimeout(told); told = setTimeout(() => { if (typeof uTaleNew === 'function') uTaleNew(); }, 1100); };
+
+  // ---------- Dot's card: salt, one or two short sentences, and Dot. It goes by itself or at Got it ----------
+  const box = document.createElement('div'); box.id = 'gd'; box.hidden = true; box.setAttribute('aria-live', 'polite'); box.innerHTML = '<div class="gd-gc no" role="status"><img class="gd-gk" src="assets/ui/dot_s.webp" alt="Dot"><p></p><div class="gd-gb"><button class="bare" data-a="gdstop">Turn tips off</button><button class="bare" data-a="gdok">Got it</button></div></div>'; document.body.append(box); let T = 0;
+  const hush = () => { clearTimeout(T); box.hidden = true; };
+  function dot(t, ms) { const c = q('.gd-gc', box), f = $('fld')?.getBoundingClientRect(), fight = f && !$('fight').hidden; q('p', c).innerHTML = t; q('[data-a=gdstop]', c).hidden = maps() > 3; box.hidden = false; c.style.left = Math.max(10, (innerWidth - c.offsetWidth) / 2) + 'px'; c.style.top = (fight ? f.top + 56 : innerHeight - c.offsetHeight - 90) + 'px'; c.classList.remove('in'); void c.offsetWidth; c.classList.add('in'); sfx('dot'); clearTimeout(T); T = setTimeout(hush, ms || 5200 + t.length * 45); }
+  acts.gdok = hush; acts.gdstop = () => { hush(); skip(); toast('Tips are off. You can turn them back on in Settings'); }; const skip = (x = h) => { st(x).off = 1; save(); if (x === h && !$('town').hidden) town(); };
+  // Dot's lines on the first maps (M.dot: [when, what]). Called by the fight screen after every act; looks at the fight and says at most one thing at a time, each once a character
+  let on = null; function tick(C) {
+    if (!C || !h || st().off || !C.map.dot) return; if (on !== C) { on = C; hush(); } const S = C.S, g = st(), now = k => k === 'start' ? S.quiet && S.turns + S.turn === 0 : k === 'boss' ? S.foes.some(e => e.boss && !e.slp && e.hp > 0) : k === 'wake' ? !S.quiet : false; if (!box.hidden) return;
+    for (const [k, t] of C.map.dot) { const id = C.map.see + '_' + k; if (g.d[id] || !now(k)) continue; g.d[id] = 1; return dot(t); }
+  }
+
+  // ---------- the opening ----------
+  const OPENING = [['bio/sea_p', 'Eleven years ago the sea came in over this town and stayed.', 'gfar'], ['bio/down_p', 'At low tide you can walk out. Down there the street lamps are still lit.', 'gin'], [null, 'Nobody knows who lights them.', 'gwho'], [null, '<b>I\u2019m Dot.</b> You\u2019re on my rope. Go down and I\u2019ll pull you in.', 'gdot']];
+  function opening(x, then) {
+    q('#gopen')?.remove(); const o = document.createElement('div'); o.id = 'gopen'; o.tabIndex = -1; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'How it began');
+    o.innerHTML = `<div class="gd-p a" style="background-image:url(assets/bio/sea_p.webp)"></div><div class="gd-p b" style="background-image:url(assets/bio/down_p.webp)"></div><i class="gd-w"></i><div class="gd-p c"><img src="assets/ui/portrait_${x.cls}.webp" alt=""></div><div class="gd-p d"><img src="assets/ui/dot.webp" alt=""></div><div class="gd-t" aria-live="polite"></div><div class="gd-f"><span></span><button class="bare" data-a="gdnext">Skip</button></div>`; document.body.append(o); o.focus({ preventScroll: true });
+    let i = -1, t0 = 0, over = 0; const t = q('.gd-t', o), end = () => { if (over) return; over = 1; clearTimeout(t0); o.classList.add('off'); setTimeout(() => o.remove(), calm() ? 0 : 420); then(); }, go = () => { i++; clearTimeout(t0); if (i >= OPENING.length) return end(); o.dataset.i = i; o.className = OPENING[i][2]; t.innerHTML = `<p>${OPENING[i][1]}</p>`; sfx(['a_whale', 'a_bell', 'a_creak', 'step'][i], { v: 1.6 }); t0 = setTimeout(go, [3600, 4000, 3600, 5600][i]); };
+    acts.gdnext = end; o.onclick = e => { if (!e.target.closest('button')) go(); }; o.onkeydown = e => { if (['Enter', ' ', 'ArrowRight'].includes(e.key) && !e.target.closest('button')) { e.preventDefault(); go(); } if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); end(); } }; go(); return o;
+  }
+  // called once by the sign-on screen, with the new character saved and current: how it began, once a browser, then straight out on the first map
+  globalThis.guideStart = x => {
+    st(x); const been = DB.gdone; DB.gdone = 1; DB.seen = 1; save(); for (const k of ['town', 'fight', 'start']) $(k).hidden = true; changed(); const c = x.charts.find(c => c.cid === 'm0') || x.charts[0], art = c ? uOutArt(EG.build(x, { chart: c, lures: [] })) : []; art.forEach(uWant); uWant('bio/sea_p');
+    const go = () => { const M = c && EG.launch(x, { chart: c, lures: [] }); if (!M) return town('atlas'); x.hb = { l: [], last: c.cid, set: { cid: c.cid, t: c.t, r: 0, free: 0 }, crs: null, c: null }; save(); mapGo(M, art); }; been ? go() : opening(x, go); return true;
+  };
+  globalThis.guideReplay = () => { for (const x of DB.heroes) { const g = st(x); delete g.off; g.d = {}; for (const k in SHOW) g.r[k] = 1; } save(); };
+  return { st, shut, shown: k => !shut(k), drawn, reveal, next, tick, dot, hush, skip, NAME };
+})();
+const FIRST = { tick: C => GUIDE.tick(C) };
