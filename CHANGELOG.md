@@ -8,7 +8,11 @@ Why: the owner asked for 9.5 to be finished overnight. Brief: `studio/ten/BRIEF.
 - **Weak pieces have a use.** Evil Eye marks everyone round its target. Plant a Rod and Burial at Sea give more. Compound Interest, Gull's Eye, Warm Feet and the Harbourmaster's Chain each have a rule their builds lacked (nobody can drag or shove whoever wears the Chain).
 - **Named by cold players, one of each class.** The first hand always holds something to hit with. Those on their way are said from the moment a pack wakes, with how many and when. Burn and poison say that they work after the monsters have struck, and a sign says "then dies" over whoever strikes once more. Whoever lies at the far end of charts up to tier 4 always carries something. Embers have one name everywhere, those you cannot use yet are not dropped, and a refusal says the true reason. Skills says which card you know and do not play. Selling asks first.
 A later session must know: `S.tug` (dragged this round), `S.walked1` (one step, for Rooted), `S.psaved`; rules `moor`, `sagain`. Gone: `guide.js`, `studio/board`, `studio/lab`, `studio/front/gk`.
-<!--COLD-->
+- **Taps are safe.** A tap on a square that is not lit puts the card down and never walks; a tap meant for somebody who has just died is not a step. While nobody is awake a walk goes round those who sleep, if there is a way.
+- **Whoever fights for you takes his Guard along** when he moves. Shroud says what each of your dead gets.
+- **The way down begins where it is worth your time**: at any landing whose next floor would be easy for you. A power you turned down is not held out again while there are others. From floor 5 companies stand wider and a third of them comes a turn or two later, from a side that is shown.
+- Embers are introduced when you have found your first.
+What cold players said, good and bad: `studio/ten/PROGRESS.md`.
 
 ## 9.6 (27 Dec 2026): clear at a glance, and a fair start
 Why: the owner played 9.5 as a new Tallyman and was far too strong early, mostly from Hooks Outward; did not know he had to pick tier 3 and then tier 4 charts, or what the shore was for; and missed what 7.0 had shown on the fight screen. Characters of 9.5 carry on.

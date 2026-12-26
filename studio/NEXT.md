@@ -16,4 +16,6 @@ Figures always true. Readable on his Fold (690x735, with browser bars 690x600). 
 8. Levels feel thin ("1 Craft"). After map 4 four things open at once.
 9. Crowds: signs and life bars pile up when five stand together.
 10. Controller for the ROG Ally X; Safari; live Google sign-in; sound by ear; a real phone other than his.
-<!--COLD-->
+11. The first stones of the tree are amounts ("1 Strike"): a rule that changes a card within the first two levels.
+12. In a fight nothing says why a card drew nothing, or what burst when it died.
+

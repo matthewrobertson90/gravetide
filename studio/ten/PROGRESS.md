@@ -1,33 +1,35 @@
 # 10.0: progress
-Orders for tonight: TONIGHT.md (they replace the order in HANDOVER.md). Then BRIEF.md, CLEAR.md, ENDGAME.md, DESIGN.md, TABLES.md, CONTRACT.md. Work is on `next`. Kept: `release-9.0`, `release-9.5`. SAVE_GEN is still 10: characters of 9.5 carry on in 9.6.
+Orders for tonight: TONIGHT.md (they replace the order in HANDOVER.md). Then BRIEF.md, CLEAR.md, ENDGAME.md, DESIGN.md, TABLES.md, CONTRACT.md. Kept: `release-9.0`, `release-9.5`, `release-9.6`. SAVE_GEN is still 10: characters of 9.5 carry on, and there was no reset.
 
-## Where it stands (27 Dec 2026, 01:40)
-| Piece | State |
-|---|---|
-| Clear at a glance | Built. Cold player: who, how much and from where right in all six stopped moments, two options in each. His row of answers gave the solution away ("I stopped thinking and looked for lose 0"), so it was rebuilt: a kind shows every way of doing it, none marked. Not yet judged again |
-| Early balance | Done (BALANCE.md has the agent's table). Tiers 3 and 4: fair 85%, guard first 18%, attack only and Guard only 0%. Careers 83, 73, 75, 76% over maps 1-5, 6-10, 11-20, 21-30 |
-| Guidance | The chart that moves you on is marked and always there; the harbour opens one thing at a time with one card |
-| First session | A lesson a map that stands until it is done |
-| Endgame | Built: floors refitted (finished builds: middle run ends at 19), stacked dangers fixed for each character, Bell Bronze, one of two Named items, blending, deepest floor of each build. Late finds 12 to 14% (asked 17): `tools/late.js` |
-| Encyclopaedia | Opens from anything in town and in a fight; made again from the new data |
-| Sound | Score follows the danger, held Guard and a deadly turn are heard. Nobody has listened to it |
-| Missions, letters, badges, rope screen, accounts | Done, with tests (`tests/mission.js`, `book.py`, `town.py`, `account.mjs`) |
+## Where it stands (27 Dec 2026, 05:00)
+9.6 went live at 02:50. 10.0 is built and in test. What was not reached: `studio/NEXT.md`.
 
-## Numbers against the gates (bots, 24 tries, 180 fair maps unless said)
+## Numbers against the gates (bots, 24 tries)
 | Gate | Asked | Now |
 |---|---|---|
-| Fair, all classes | 85 to 93% | 92 (before the last early changes) |
-| Classes at a fair map | within 8 | 83 to 100: Tallyman low, Steeplejack high |
-| Hard, +2 and +3 | 50 to 70% | 67 and 46 |
-| Leaving out Guard cards | 15 worse | 21 |
-| Tier 16 first won | map 60 to 80 | 40 to 75 (6 careers, late.js) |
-| No finds | stops before tier 6 | 5.8 at map 45 (10 careers) |
-| Something that changes the build, late | 1 in 6 | 12 to 14% |
+| Fair, all classes, tiers 5 to 16 | 85 to 93% | 88 (600 maps) |
+| Classes at a fair map | within 8 | 82 to 97: Tallyman 82, Wakekeeper 86, Smuggler 88, Wrecklight 88, Steeplejack 97. **Missed after three tries** |
+| Hard, +2 and +3 | 50 to 70% | 55 and 38 (7 plans, 224 maps). **+3 missed** |
+| Leaving out Guard cards (Tallyman) | 15 worse | 21 |
+| Guard first, tiers 3 to 4 | under 30% | 26 before the last changes; Guard only 0, attack only 0 to 5% |
+| Tier 16 first won | map 60 to 80 | 40, 50, 52, 56, 76. **Early** |
+| Something that changes the build, late | 1 in 6 | 17% at maps 76 to 100, 32% after that, but only 3% at maps 26 to 75. **Missed in the middle** |
+| Four that belong together beat four others | 15 points | Only Puppet (middle), Yard, Fleet and Brew (late). **Missed** |
+| End turn says what you lose | always | see the release run |
 
-## Next
-1. 9.6 live. 2. The agent's middle and late findings (BALANCE.md). 3. Late finds, classes. 4. Cold players for the other four classes, on the new row of answers. 5. guide.js and other dead code out, HANDBOOK.md, NEXT.md. 6. Release 10.0.
+## Cold players (each new to the game, a real browser at 690x735)
+| Who | Maps | Real choices / turns | Clarity, tension, choice, reward, one more | Their trick | Worst |
+|---|---|---|---|---|---|
+| Tallyman, 9.6 | 5 won | 14 / 56 | 8 4 5 7 7 | Stand Fast, then Keep the Count | "I'm not playing a hand, I'm looking for the red card" |
+| Steeplejack | 4 won | 10 / 29 | 6 4 4 8 8 | Shock, then any third card | "After map 2 nothing touched me" |
+| Wrecklight | 4 won, 3 life left | 23 / 38 | 7 8 8 5 9 | False Light for nothing | A map without a find; burn unexplained |
+| Smuggler | 3 won | 16 / 24 | 6 6 8 5 8 | A sneak hit on sleepers, then Collar Up | Taps that walked into a pack |
+| Wakekeeper | 3 won | 15 / 28 | 6 7 8 5 8 | Raise, then Toll the Bell | The dead lost their Guard by walking |
+| Finished Wrecklight, floors 1 to 15 | alive | 5 / 22 | 6 3 3 7 6 | One Emberlob a pack | Eight floors without a decision |
+Everything in the last column has been changed since, except the Steeplejack's, which was only made a little harder.
+<!--LAST-->
 
 ## Known faults
-- The boss screen of a boss who falls on turn 2 (the Kilnwife, cold player 1): bosses have about a third more life since.
-- `tests/town.py` checks of Skills at 690x600 fail now and then when the machine is busy.
-- Nobody has played it on a real phone but Matt; Safari and live sign-in are not checked.
+- Weak charts and the first two maps are won without thinking, by everyone.
+- Signs and life bars pile up when five stand together.
+- Nobody has played it on a real phone but Matt; Safari, live sign-in and sound by ear are not checked.
