@@ -198,7 +198,7 @@ const OATHS = {
 // do: [what, how much, to whom]. Whom: it (the one it happened to), near (all next to you), by (all next to it), all, far (a random... never: the furthest), me
 const RULES = {
   // the Wall: Guard
-  keep: { f: 1, d: 'Your Guard does not halve while you hold your square, and Keep the Count hits everyone next to you.' },
+  keep: { f: 1, d: 'While you hold your square, Guard up to your full life does not halve. Keep the Count hits everyone next to you.' },
   spike: { f: 1, d: 'Whatever your Guard blocks, the one who struck takes too.' },
   gsharp: { on: 'guard', do: [['hit', 2, 'near']], lim: 3 },
   gfirst: { on: 'fight', do: [['guard', 8]] },
