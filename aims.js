@@ -53,7 +53,7 @@ const AIMS = (() => {
   // what the wreck pays past what was asked: a share of the map's salt a crate, an ember with the second and the fourth
   X.pay = (R, o) => { const a = R.S.aim; if (!a || !o.won) return; if (a.find) { const g = a.find; if (g.k === 'item') o.items.push(g.it); else if (g.k === 'ember') o.embers[g.c] = (o.embers[g.c] || 0) + g.n; } const n = a.k === 'strip' ? a.n - a.need : 0; if (n > 0) { o.salt = Math.round(o.salt * (1 + K.strip.pay * n)); if (n > 1) o.embers.graft = (o.embers.graft || 0) + Math.floor(n / 2); o.more = n; } };
   // for the bots: what an aim is worth to somebody who looks a turn ahead
-  X.worth = S => { const a = S.aim; if (a.k === 'run') { const w = X.way(S); return w ? w.n * 7 - w.e.hp / S.L * 1.4 : 40; } const h = a.k === 'hold' && X.held(S); return a.n * 45 + (a.k === 'strip' ? -Math.min(...a.at.map(p => Math.abs(p.y - S.me.y) + Math.abs(p.c - S.me.c))) * 4 : (h.ours ? 6 : 0) - h.theirs * 6); };
+  X.worth = S => { const a = S.aim; if (!X.ok(a.k)) return 0; if (a.k === 'run') { const w = X.way(S); return w ? w.n * 7 - w.e.hp / S.L * 1.4 : 40; } const h = a.k === 'hold' && X.held(S); return a.n * 45 + (a.k === 'strip' ? -Math.min(...a.at.map(p => Math.abs(p.y - S.me.y) + Math.abs(p.c - S.me.c))) * 4 : (h.ours ? 6 : 0) - h.theirs * 6); };
   return X;
 })();
 if (typeof module !== 'undefined') { module.exports = { ...require('./engine.js'), AIMS }; globalThis.AIMS = AIMS; }

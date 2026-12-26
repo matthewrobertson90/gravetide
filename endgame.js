@@ -119,7 +119,7 @@ const EG = (() => {
       if (h.st.maps > 3 && !M.free && hit(T.lure * (1 + (S.lures || 0) / 100))) { const l = anyLure().id; addN(h.lures, l); addN(h.ledger.n, 'lure'); res.lures[l] = 1; }
       if (SEALS.includes(M.id) && (!M.free || hit(T.seal))) { h.keys[M.id]++; res.keys[M.id] = 1; } if (M.tier >= INVITE.minTier && h.invd && !M.free && hit(INVITE.pct)) { h.keys.inv++; res.keys.inv = 1; }
       if (M.dng?.length > 1 && M.tier >= ROUGH_T && ATL[M.id] && !ATL[M.id].g && !h.rough[M.id]) { h.rough[M.id] = 1; res.rough = 1; const n = Object.keys(h.rough).length; if (n % 2 === 0) note('Two more Rough marks: a Soundings point.'); if (!h.invd && n >= INVITE.need) { h.invd = 1; h.keys.inv++; res.keys.inv = (res.keys.inv || 0) + 1; note('You have an Invitation to the Harbourmaster.'); } }
-      if (res.first) note('A new place: a Soundings point.'); if (M.id === 'tide' && res.first) note('You beat the Gravetide. The lamps under the marsh are still lit.'); for (const p of h.plans) trim(h, p);
+      if (M.chart?.sail && typeof DOWN !== 'undefined') { const s = DOWN.sailed(h, M); if (s) note(s); } if (res.first) note('A new place: a Soundings point.'); if (M.id === 'tide' && res.first) note('You beat the Gravetide. The lamps under the marsh are still lit.'); for (const p of h.plans) trim(h, p);
     }
     // nobody new runs out of paper: a chart lost in the first maps comes back
     if (!res.won && h.st.maps < FIRST.length && !M.free && M.chart?.id && !h.charts.some(c => c.id === M.chart.id)) h.charts.unshift({ ...M.chart });

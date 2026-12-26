@@ -31,6 +31,7 @@ function mendHero(h) {
   { const b = O(h.rigbag), r = O(h.rigs), used = {}; h.rigbag = {}; for (const k in b) if (own(RIGS, k) && b[k] >= 1) h.rigbag[k] = Math.floor(N(b[k], 1, 99, 1)); h.rigs = {}; for (const c in r) if (own(CARDS, c)) { const L = [...new Set(A(r[c]).filter(k => k && own(RIGS, k)))].filter(k => (used[k] || 0) < (h.rigbag[k] || 0)).slice(0, 3); for (const k of L) used[k] = (used[k] || 0) + 1; if (L.length) h.rigs[c] = L; } }
   { const T = new Set(A(h.tree).filter(i => Number.isInteger(i) && GEAR.TREE[i] && GEAR.TREE[i].k !== 'start')), s = GEAR.START[h.cls], L = [s], q = [s]; T.add(s); while (q.length) for (const a of GEAR.TREE[q.shift()].adj) if (T.has(a) && !L.includes(a)) { L.push(a); q.push(a); } const as = A(h.tree); L.sort((a, b) => a === s ? -1 : b === s ? 1 : as.indexOf(a) - as.indexOf(b)); while (L.length > h.lvl + h.bonusPts) { const i = L.findLastIndex(x => GEAR.canDrop({ tree: L }, x)); if (i < 1) break; L.splice(i, 1); } h.tree = L; }
   { const g = O(h.hired), o = O(h.oaths); h.hired = {}; for (const k in g) if (own(HIRES, k) && g[k]) h.hired[k] = 1; if (h.cls === 'binder' || !h.hired[h.hand]) h.hand = null; h.oaths = {}; for (const k in o) if (own(HIRES, k) || k === 'null') h.oaths[k] = [...new Set(A(o[k]).filter(q => own(OATHS, q) && OATHS[q].at <= h.lvl))].slice(0, 2); }
+  for (const p of [typeof OPEN !== 'undefined' && OPEN, typeof DOWN !== 'undefined' && DOWN]) if (p) p.mend(h); // before the fight that waits: it may be on one of them
   h.pick = A(h.pick).filter(k => own(RIGS, k)); if (!h.pick.length) h.pick = null; if (h.news && !(typeof h.news === 'object' && Array.isArray(h.news.opens))) delete h.news;
   if (h.pending) try { const R = new Run(h, h.pending.map, h.pending); R.ahead(); if (!R.S.me || !R.P && !BOSS[h.pending.map.boss]) throw 0; } catch (e) { h.pending = null; }
   EG.mend(h); if (typeof STORY !== 'undefined') STORY.mend(h); return h;
@@ -75,6 +76,7 @@ const isOpen = (h, id) => { const n = ATL[id]; if (id === 'tide') return ['g0', 
 const BAG = 48; // what is carried and not worn. Past it the oldest Found things of the lowest tier are sold
 // h: the character. C: a Run that is over, or one that was left (C.over null counts as lost). Everything it brought home goes into h, and res says what it was
 function settle(h, C) {
+  if (C.map.open) return OPEN.settle(h, C);
   const M = C.map, o = C.spoils(), won = o.won, place = !!ATL[M.id], first = won && place && !h.done[M.id], res = { won, first, kills: o.kills, turns: o.turns, hurt: o.hurt, items: o.items, cur: o.embers, other: o.other, notes: [], sold: 0 };
   res.xp = o.xp; res.lv = { from: h.lvl, x0: h.xp / xpNeed(h.lvl) }; gainXp(h, o.xp); res.up = h.lvl - res.lv.from; Object.assign(res.lv, { to: h.lvl, x1: h.xp / xpNeed(h.lvl) }); res.opens = h.opened || []; delete h.opened;
   for (const k in o.embers) h.cur[k] = (h.cur[k] || 0) + o.embers[k]; res.salt = o.salt; h.dust += o.salt; h.dry++;
@@ -86,7 +88,7 @@ function settle(h, C) {
     // a rig to choose: after every third map from the level that opens them, when they open, and when a lure asked for it
     if (GEAR.rigPlaces(h.lvl) && (h.st.maps % GEAR.PAY.rig === 0 || M.rig || !h.picks && !h.pick)) { const L = GEAR.rigChoice(h); if (L.length) h.pick = L; } res.choice = h.pick;
   }
-  h.last = Date.now(); h.pending = null; if (typeof EG !== 'undefined') EG.settle(h, C, res); return res;
+  h.last = Date.now(); h.pending = null; if (typeof EG !== 'undefined') EG.settle(h, C, res); if (won && typeof OPEN !== 'undefined') { const m = OPEN.chartWon(h, M); if (m) res.notes.push(`${m.n}. ${m.s}.`); } return res;
 }
 
 if (typeof module !== 'undefined') { module.exports = { SAVE_GEN, BAG, ROWS, COLS, ROCK, DEEP, setRng, liveRng: () => R, rng, ri, pick, clamp, wpick, shuffle, nextId, newHero, mendHero, xpNeed, treePoints, hire, hireOk, hirePay, takeRig, opensAt, gainXp, lastLine, ATLAS, ATL, isOpen, settle }; Object.assign(globalThis, module.exports); }
