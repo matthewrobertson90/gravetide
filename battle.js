@@ -757,7 +757,7 @@ class Field {
         // send up the pictures this map will need, one a frame, before they are called for
   ahead(G) { const L = this.pre; if (!L.length) return; for (let i = 0; i < 3 && i < L.length; i++) if (!G.T.has(L[i])) artPx(L[i]); const k = L[0], im = k.startsWith('mon/') && !G.T.has(k) && artPx(k); if (im && !G.bite(k, im, this.open ? 12 : 3.5)) return; if (G.T.has(k) || G.pic(k, () => artPx(k), k === this.floorKey() ? { rep: true } : undefined)) L.shift(); else if (ART.m.get(k)?.bad) L.shift(); else if (!ART.get(k) && L.length > 1) L.push(L.shift()); }
     // which picture, and how it sits: rendered art when it has arrived, the drawn stand-in until then
-  look(G, ty, atk) { const id = 'mon/' + ty, k = atk ? id + '_a' : id; let t = G.pic(k, () => artPx(k)); if (t) return { t, m: G.M.get(k), k: ty[1] === '_' && ty[0] === 'b' ? 1 : 1.06 }; if (atk || this.t - this.t0 < 5 || this.slowArt(ty)) return null; const b = this.C.map.bio, w = 'v:' + ty + b; t = G.pic(w, () => standin(ty, b)); return t ? { t, m: G.M.get(w), k: 1.1 } : null; }
+  look(G, ty, atk) { const id = 'mon/' + ty, k = atk ? id + '_a' : id; let t = G.pic(k, () => artPx(k)); if (t) return { t, m: G.M.get(k), k: ty[1] === '_' && ty[0] === 'b' ? 1 : 1.06 }; if (atk || this.t - this.t0 < 5 || this.slowArt(ty)) return null; const b = this.C.map?.bio ?? this.C.bio ?? 0, w = 'v:' + ty + b; t = G.pic(w, () => standin(ty, b)); return t ? { t, m: G.M.get(w), k: 1.1 } : null; }
     // weather, mist and shafts of light
   ambient(dt, B) {
     const X = this.FX, W = this.W, H = this.H, T = this.t, U = this.geo.cw, q = [.25, .5, .75, 1, 1][this.Q] * (this.cm ? .3 : 1), hz = this.geo.top - H * .012; if (this.flash < .02) this.fc = LC.white;

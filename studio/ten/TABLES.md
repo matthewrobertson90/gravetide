@@ -42,7 +42,7 @@ Made by `node studio/ten/tools/tables.js`. Do not edit. Figures are for level 1:
 | Smuggler | Lamp Out | 1 | guard | Everyone within 2 turns their back on you. 14 Guard. | 16 |
 | Wakekeeper | Raise Husk | 1 | set | One of the dead gets up within 3, where somebody fell. The first in a fight may get up anywhere: 9 life, hits for 4. If three stand, the weakest is healed. | 1 |
 | Wakekeeper | Toll the Bell | 1 | hit | Hit one within 5 for 3. Your dead go and strike it now. | 1 |
-| Wakekeeper | Shroud | 1 | guard | 18 Guard for you, and for each of your dead. | 1 |
+| Wakekeeper | Shroud | 1 | guard | 18 Guard for you, 16 for each of your dead. | 1 |
 | Wakekeeper | Drowned Kiss | 1 | hit | Hit everyone in a line of 4 for 6. Your dead heal 5. | 1 |
 | Wakekeeper | Pyrehound | 1 | set | A burning hound gets up within 3, where somebody fell or, the first in a fight, anywhere: 6 life, bites for 3 and leaves Burn. | 3 |
 | Wakekeeper | Burial at Sea | 1 | hit | One of your dead goes off: 16 to everyone next to them, shoved 1. | 6 |

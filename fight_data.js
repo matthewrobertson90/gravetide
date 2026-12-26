@@ -7,7 +7,7 @@ const T10 = { grow: 1.125, growL: 1.225, growB: 1.206, lifeAt1: .66, lifeAt5: 1.
 const LIFE = { reaver: 84, pyre: 48, storm: 53, stalker: 56, binder: 42 };
 
 const WORDS = {
-  guard: { n: 'Guard', good: 1, d: 'Takes damage before life does. Half of it stays each turn. All of it goes when you leave the square, half of it when somebody drags or shoves you off it.' },
+  guard: { n: 'Guard', good: 1, d: 'Takes damage before life does. Half of it stays each turn. All of it goes when you leave the square, half of it when somebody drags or shoves you off it. Whoever fights for you takes theirs along.' },
   might: { n: 'Might', good: 1, d: 'Every hit does this much more, until the fight is over.' },
   burn: { n: 'Burn', d: 'Burns after they have struck: takes this much, then grows by a quarter, 1 at least. Chill puts it out.' },
   poison: { n: 'Poison', d: 'Works after they have struck, and goes through Guard: takes this much, then falls by a quarter, 1 at least. It adds up.' },
@@ -67,7 +67,7 @@ const CARDS = {
   // the Wakekeeper: up to three named dead
   raise: { n: 'Raise Husk', cls: 'binder', cost: 1, ty: 'set', art: 'raisehusk', look: 'raisehusk', aim: 'far', rng: 3, area: 'spot', rad: 0, empty: 1, raise: 'husk', tx: 'One of the dead gets up within {rng}, where somebody fell. The first in a fight may get up anywhere: {rl} life, hits for {ra}. If three stand, the weakest is healed.' },
   toll: { n: 'Toll the Bell', cls: 'binder', cost: 1, ty: 'hit', art: 'bonechoir', look: 'warhorn', aim: 'foe', rng: 5, area: 'one', v: 3, call: 1, tx: 'Hit one within {rng} for {v}. Your dead go and strike it now.' },
-  shroud: { n: 'Shroud', cls: 'binder', cost: 1, ty: 'guard', art: 'ironskin', look: 'bastion', aim: 'self', guard: 18, palGuard: 16, tx: '{g} Guard for you, and for each of your dead.' },
+  shroud: { n: 'Shroud', cls: 'binder', cost: 1, ty: 'guard', art: 'ironskin', look: 'bastion', aim: 'self', guard: 18, palGuard: 16, tx: '{g} Guard for you, {pg} for each of your dead.' },
   kiss: { n: 'Drowned Kiss', cls: 'binder', cost: 1, ty: 'hit', el: 'void', art: 'soulrend', aim: 'dir', area: 'line', len: 4, v: 6, palHeal: 6, tx: 'Hit everyone in a line of {len} for {v}. Your dead heal {ph}.' },
   hound: { n: 'Pyrehound', cls: 'binder', cost: 1, ty: 'set', el: 'fire', art: 'pyrehound', look: 'pyrehound', aim: 'far', rng: 3, area: 'spot', rad: 0, empty: 1, raise: 'hound', rung: 3, tx: 'A burning hound gets up within {rng}, where somebody fell or, the first in a fight, anywhere: {rl} life, bites for {ra} and leaves Burn.' },
   bury: { n: 'Burial at Sea', cls: 'binder', cost: 1, ty: 'hit', art: 'cindernova', look: 'gravequake', aim: 'pal', rng: 9, area: 'spot', rad: 1, v: 16, push: 1, bury: 1, rung: 6, tx: 'One of your dead goes off: {v} to everyone next to them, shoved {push}.' },
