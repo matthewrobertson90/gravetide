@@ -23,6 +23,7 @@ const MON = {
   potter: { n: 'Potman', pl: 'Potmen', t: 2 }, eels: { n: 'Eel Knot', t: 2 }, stoker: { n: 'Stoker', t: 2 },
   lamplighter: { n: 'Lamplighter', t: 3 }, chorister: { n: 'Chorister', t: 3 }, bearer: { n: 'Pallbearer', t: 4 },
   netter: { n: 'Net Maker', t: 3 }, leech: { n: 'Sick Nurse', t: 4 }, whaler: { n: 'Harpooner', t: 4 },
+  r_ferryman: { n: 'Coll Braddock', t: 99 }, r_widow: { n: 'Dorcas Vine', t: 99 }, r_diver: { n: 'Silas Oake', t: 99 }, r_twins: { n: 'The Misses Tarn', t: 99 }, r_magistrate: { n: 'Magistrate Quill', t: 99 }, r_boy: { n: 'Wilf', t: 99 },
   cart: { n: 'Bone Cart', t: 3 }, ray: { n: 'Glass Ray', t: 4 }, buoy: { n: 'Buoy Maid', t: 5 },
 };
 const MMOD = {

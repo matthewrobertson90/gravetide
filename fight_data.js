@@ -144,6 +144,13 @@ const FOES = {
   cart: { n: 'Bone Cart', hp: 16, mv: 0, w: 1.4, t: 4, blow: { k: 'roll', d: 29, n: 2 }, q: 'Who is standing in its road?', d: 'Waits a turn, then rolls to the far end and crushes whoever is in the way.' },
   ray: { n: 'Glass Ray', hp: 15, mv: 2, w: 1.4, t: 5, learn: 1, blow: { k: 'lunge', d: 12, go: 1 }, q: 'What else can you do?', d: 'A card that has hit it before does 70% less to it.' },
   buoy: { n: 'Buoy Maid', hp: 21, mv: 0, w: 1.6, t: 5, cover: 1, blow: { k: 'light', might: 2 }, q: 'Her first, or move the others away from her?', d: 'Takes half of what is meant for those next to her.' },
+  // the six rivals: they want what you want. Never more than one a map, and always carrying something
+  r_ferryman: { n: 'Coll Braddock', rival: 1, big: 1, hp: 44, mv: 1, w: 3, t: 5, q: 'How far will you let him pull you?', d: 'Hauls you in with his boathook, then swings his oar.', loop: [{ k: 'shot', d: 6, go: 1, pull: 3 }, { k: 'arc', d: 24, n: 1 }] },
+  r_widow: { n: 'Dorcas Vine', rival: 1, hp: 34, mv: 2, w: 3, t: 5, q: 'Can you be quick about it?', d: 'Each of her gifts leaves Poison. She is in no hurry.', loop: [{ k: 'shot', d: 6, go: 1, fx: { poison: 4 } }, { k: 'net', d: 5, fx: { poison: 3, weak: 1 } }] },
+  r_diver: { n: 'Silas Oake', rival: 1, big: 1, hp: 40, mv: 2, w: 3, t: 5, shell: 1, q: 'Who is behind whom?', d: 'His diving dress takes 70% off everything from the front. He holds his breath, then comes up hard.', loop: [{ k: 'jab', d: 14, go: 1 }, { k: 'shell', guard: 12 }, { k: 'slam', d: 20, n: 1 }] },
+  r_twins: { n: 'The Misses Tarn', rival: 1, split: 1, hp: 40, mv: 3, w: 3, t: 5, q: 'What if there were two of her?', d: 'Hurt one and there are two.', loop: [{ k: 'jab', d: 12, go: 1 }, { k: 'lunge', d: 10, go: 1, fx: { bleed: 2 } }] },
+  r_magistrate: { n: 'Magistrate Quill', rival: 1, hp: 36, mv: 1, w: 3, t: 5, q: 'Do you interrupt him?', d: 'Reads the charge, then passes sentence on you. The second is much worse if you are still Exposed.', loop: [{ k: 'cross', d: 5, fx: { exposed: 3 } }, { k: 'howl', might: 2 }, { k: 'shot', d: 18, go: 1 }] },
+  r_boy: { n: 'Wilf', rival: 1, hp: 26, mv: 4, w: 3, t: 5, q: 'Is he worth chasing?', d: 'Throws what he finds, and runs. Tidy him into a corner.', loop: [{ k: 'pot', d: 8, cage: 1, n: 1 }, { k: 'drop', d: 13 }] },
 };
 // ---------- bosses: a loop of shown steps, with a turn in the middle (at half life the loop changes) ----------
 // k: claw (strike, 2 deep), slam (3 by 3 on you), broad (runs his two columns), ring (all next to him), outer (everywhere but next to him), rows, cols (every second one), pull, shell, call, howl (Might for all), mend
@@ -336,7 +343,7 @@ const WARDS = [
 WARDS.forEach(w => w.r.forEach((k, i) => { RULES[k].n = w.nm[i]; RULES[k].w = w.id; if (!i) RULES[k].great = 1; }));
 
 // dangers on a chart that are rules on you (CHARTMODS, endgame_data.js). The others are read by name where they work: dng(S, id)
-Object.assign(RULES, { d_numb: { on: 'fight', do: [['guard', 5]] }, d_wet: { f: 1, d: 'No Guard stays overnight.' } });
+Object.assign(RULES, { d_thin: { f: 1, d: 'You begin every fight Exposed for 2 turns.' }, d_still: { on: 'fight', do: [['breath', 1]] }, d_once: { f: 1, d: 'You cannot play the same card twice in a turn.' }, d_numb: { on: 'fight', do: [['guard', 5]] }, d_wet: { f: 1, d: 'No Guard stays overnight.' } });
 // what a rule says, worked out from what it does so that it cannot be wrong. x(k, n): the figure for this character
 const ruleText = (k, x = (s, n) => n) => {
   const R = RULES[k]; if (!R) return ''; if (R.f) return R.d.replace(/\b(3|4|5|10|15)\b(?= Guard| more\.|, not)|(?<=takes )10/g, m => x(/Guard/.test(R.d) ? 'guard' : 'strike', +m)); const [on, w] = R.on.split(':'), W = WORDS;
