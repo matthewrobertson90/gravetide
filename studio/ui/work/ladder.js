@@ -1,5 +1,4 @@
 // ================= the ladder: everything there is to beat, by strength, and the next goal =================
-// The open shores come back in a later stage: their half of the 9.0 ladder waits in ladder_shore.js, which is not built in.
 const uCap1 = s => String(s || '').replace(/^./, c => c.toUpperCase()), uThe = n => String(n).replace(/^The /, 'the ').replace(/^(First|Second|Third) Gate$/, 'the $1 Gate'), uAnd = L => L.length < 2 ? L[0] || '' : L.slice(0, -1).join(', ') + ' and ' + L[L.length - 1];
 // rungs: one for each tier of charts, the three gates, the Gravetide, the Harbourmaster. st: beaten, open, shut
 function uRungs(H = h) {
