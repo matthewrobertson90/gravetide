@@ -66,7 +66,7 @@ The first time only: "Lift a stone out of a bucket and the water drops. You got 
 **Oake beaten:** "Eleven pay packets, never opened. The last one says T. Pellow."
 
 ## D. The way down, first sight (tier 4 won, below the Sluice)
-> The mud has slipped below the Sluice. A street goes down under the mud, with its lamps lit. Far below, somebody lights another one.
+> The reeds have parted below the Sluice. A street goes down under the mud, with its lamps lit. Far below, somebody lights another one.
 
 "Those hold one night's oil, and they've burned for eleven years. My rope will reach, if you want to look."
 
