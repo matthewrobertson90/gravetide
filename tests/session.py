@@ -18,7 +18,7 @@ with sync_playwright() as pw:
         cx=b.new_context(viewport={'width':690,'height':735},has_touch=True); pg=cx.new_page(); errs=[]; pg.on('pageerror',lambda e:errs.append((e.stack or str(e))[:400])); pg.goto(f'http://localhost:{P}/index.html'); pg.wait_for_function("document.getElementById('load').hidden",timeout=90000); pg.wait_for_timeout(600)
         pg.get_by_text('Play',exact=True).first.click(); pg.wait_for_timeout(700); pg.evaluate("n=>[...document.querySelectorAll('button')].find(b=>b.innerText.trim()==='Choose '+n).click()",NM[c]); pg.wait_for_timeout(700); pg.evaluate("[...document.querySelectorAll('button')].find(b=>b.innerText.trim()==='Begin').click()"); pg.wait_for_timeout(1200)
         t0=time.time(); log=[]; tr=[]; last=None; still=0; maps=0; acts=0; won=[]
-        while time.time()-t0<300 and maps<N and still<60:
+        while time.time()-t0<max(300,150*N) and maps<N and still<60:
             if pg.evaluate("!$('fight').hidden"):
                 pg.evaluate("F&&(F.speed=6)"); r=pg.evaluate(TURN); acts+=1; tr.append(r)
                 if r.startswith('BAD'): bad+=1; log.append(r)

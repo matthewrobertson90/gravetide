@@ -66,3 +66,6 @@
 .g-card .wy{position:absolute;right:8px;bottom:8px;padding:4px 7px;border-radius:4px;background:#05090be6;color:#ffb27a;font-weight:700;font-size:12px;line-height:1;z-index:1}.g-side .g-card .wy{right:6px;bottom:6px}
 .g-breath em{font-size:11.5px!important}
 @media(max-width:480px){#fight .g-op b{font-size:12.5px}#fight .g-op b i{font-size:11.5px;margin-left:3px}#fight .g-op small{font-size:11.5px}.g-opts{gap:3px}.g-card .wy{font-size:11.5px;right:5px;bottom:5px}}
+
+/* the lesson of a first map: said where the place's name stands, and the cards it is about glow until it has been done */
+.g-les .g-name b{color:#f3b561}.g-les .g-name span{color:#fff3dc;font-size:14px}.g-card.teach{box-shadow:0 0 0 2px #f3b56199,0 0 22px #f3b56166,0 6px 16px #000b}@media(max-width:480px){.g-les .g-name{gap:6px}.g-les .g-name b{font-size:15px}.g-les .g-name span{font-size:12.5px}}
