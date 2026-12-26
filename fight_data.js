@@ -46,7 +46,7 @@ const CARDS = {
   barrel: { n: 'Tar Barrel', cls: 'pyre', cost: 1, ty: 'move', art: 'tar', look: 'tar', aim: 'dir', area: 'line', len: 5, stop: 1, v: 4, fx: { exposed: 2 }, push: 2, rung: 16, tx: 'First in a line of {len}: {v}, 2 Exposed, shoved {push}.' },
   // the Steeplejack: Shock, lines, rods. The third card in a turn brings Thunder
   leash: { n: 'Stormleash', cls: 'storm', cost: 1, ty: 'hit', el: 'light', art: 'stormleash', aim: 'foe', rng: 3, area: 'one', v: 5, fx: { shock: 1 }, tx: 'Hit one within {rng} for {v}. {shock} Shock.' },
-  belt: { n: 'Safety Belt', cls: 'storm', cost: 1, ty: 'guard', art: 'tidewall', look: 'bastion', aim: 'self', guard: 22, third: { guard: 14 }, tx: '{g} Guard, {g3} if it is your third card.' },
+  belt: { n: 'Safety Belt', cls: 'storm', cost: 1, ty: 'guard', art: 'tidewall', look: 'bastion', aim: 'self', guard: 22, third: { guard: 14 }, tx: '{g} Guard, {g3} as your third card or later.' },
   rail: { n: 'Live Wire', cls: 'storm', cost: 1, ty: 'hit', el: 'light', art: 'railshot', aim: 'dir', area: 'line', len: 5, v: 4, fx: { shock: 1 }, tx: 'Hit everyone in a line of {len} for {v}. {shock} Shock.' },
   tick: { n: 'Quick Hands', cls: 'storm', cost: 0, ty: 'set', art: 'zeal', look: 'slipstream', aim: 'self', draw: 1, exh: 0, tx: 'Draw a card. It counts towards Thunder.' },
   rod: { n: 'Plant a Rod', cls: 'storm', cost: 1, ty: 'set', art: 'cr_rod', look: 'hex', aim: 'far', rng: 3, area: 'spot', rad: 0, empty: 1, rod: 1, guard: 9, rung: 3, tx: 'Stand a rod within {rng}. Thunder also hits all next to it. {g} Guard. Two rods at most.' },
@@ -198,7 +198,7 @@ const OATHS = {
 // do: [what, how much, to whom]. Whom: it (the one it happened to), near (all next to you), by (all next to it), all, far (a random... never: the furthest), me
 const RULES = {
   // the Wall: Guard
-  keep: { f: 1, d: 'Walk no more than one square in a turn and Guard up to your full life does not halve. Keep the Count spends none of it, and hits everyone next to you.' },
+  keep: { f: 1, d: 'Walk no more than one square in a turn and Guard up to your full life does not halve. Dragged or shoved, you keep half. Keep the Count spends none of it, and hits everyone next to you.' },
   spike: { f: 1, d: 'Whoever a card of yours hit this turn takes half of what your Guard blocks of their blow. With Rooted, all of it.' },
   gsharp: { on: 'guard', do: [['hit', 2, 'near']], lim: 3 },
   gfirst: { on: 'fight', do: [['guard', 8]] },

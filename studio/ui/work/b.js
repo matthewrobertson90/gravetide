@@ -159,7 +159,7 @@ acts.takeoff = () => { const it = uFindIt(iS.id), s = it && uTworn(it); if (!s) 
 acts.sell1 = () => { const it = uFindIt(iS.id); if (!it || uTworn(it)) return; if (!iS.sure) { iS.sure = 1; return uSame(uItem); } const n = uSellIt([it]); sfx('dropc'); buzz('good'); shut(); uHome(); toast(`Sold for ${num(n)} salt. You have ${num(h.dust)}.`); };
 
 // ---------- the bench: four embers, each saying exactly what it will do to this thing ----------
-const uWhyNot = (k, it) => it.h ? 'Embers do nothing to a hired hand\'s things.' : it.cor ? 'A Drowned Ember was used on this. It can never be changed again.' : k === 'zenith' ? 'It is already at the highest tier you have won.' : it.r > 2 ? 'Only a Rising Ember works on something with a name.' : 'From tier 4, when found things begin to change cards.';
+const uWhyNot = (k, it) => it.h ? 'Embers do nothing to a hired hand\'s things.' : it.cor ? 'A Drowned Ember was used on this. It can never be changed again.' : k === 'zenith' ? 'It is already at the highest tier you have won.' : it.r > 2 ? 'Only a Rising Ember works on something with a name.' : it.r < 2 ? 'It works on found things only, and this is a plain one.' : 'It needs a find from tier 4 or above. This one is from tier ' + it.t + '.';
 const uAmLine = A => uJoinN(Object.keys(A).map(k => `${A[k]} ${GEAR.AM[k].n}`));
 function uEmSay(k, it) { // exactly what would happen
   const A = GEAR.amounts(it); if (k === 'zenith') { const B = GEAR.amounts({ ...it, t: it.t + 1 }); return `Tier ${it.t} becomes tier ${it.t + 1}. ${uJoinN(Object.keys(B).map(q => `${GEAR.AM[q].n} ${A[q]} becomes ${B[q]}`))}.`; }
