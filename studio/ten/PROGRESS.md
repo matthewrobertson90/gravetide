@@ -1,42 +1,33 @@
 # 10.0: progress
-Read BRIEF.md (section 11 changed: a forced reset, no conversion), ENDGAME.md, DESIGN.md, TABLES.md, CONTRACT.md, then this. Work is on `next`. 9.0 is kept as `release-9.0`. 9.5 is this work, put live early at the owner's request; characters made in it must carry into 10.0, so SAVE_GEN stays 10 and the save only grows.
+Orders for tonight: TONIGHT.md (they replace the order in HANDOVER.md). Then BRIEF.md, CLEAR.md, ENDGAME.md, DESIGN.md, TABLES.md, CONTRACT.md. Work is on `next`. Kept: `release-9.0`, `release-9.5`. SAVE_GEN is still 10: characters of 9.5 carry on in 9.6.
 
-## Where it stands (26 Dec 2026, night)
-| Stage | State |
+## Where it stands (27 Dec 2026, 01:40)
+| Piece | State |
 |---|---|
-| A, one class to tier 16 | Built. Two cold players. Gates partly met, see below |
-| B, the rest | Built: five classes, 21 monsters, 13 bosses, 6 rivals, 20 dangers, shores, missions, aims, the way down. Not tuned between classes; four classes have had no cold player |
-| C, the shell | Screens and encyclopaedia built. Still to do: the guided first session, sound for the new fight, links from the game into the encyclopaedia |
-| D, release | 9.5 is live (26 Dec 2026). 10.0 not begun |
+| Clear at a glance | Built. Cold player: who, how much and from where right in all six stopped moments, two options in each. His row of answers gave the solution away ("I stopped thinking and looked for lose 0"), so it was rebuilt: a kind shows every way of doing it, none marked. Not yet judged again |
+| Early balance | Done (BALANCE.md has the agent's table). Tiers 3 and 4: fair 85%, guard first 18%, attack only and Guard only 0%. Careers 83, 73, 75, 76% over maps 1-5, 6-10, 11-20, 21-30 |
+| Guidance | The chart that moves you on is marked and always there; the harbour opens one thing at a time with one card |
+| First session | A lesson a map that stands until it is done |
+| Endgame | Built: floors refitted (finished builds: middle run ends at 19), stacked dangers fixed for each character, Bell Bronze, one of two Named items, blending, deepest floor of each build. Late finds 12 to 14% (asked 17): `tools/late.js` |
+| Encyclopaedia | Opens from anything in town and in a fight; made again from the new data |
+| Sound | Score follows the danger, held Guard and a deadly turn are heard. Nobody has listened to it |
+| Missions, letters, badges, rope screen, accounts | Done, with tests (`tests/mission.js`, `book.py`, `town.py`, `account.mjs`) |
 
-## Next
-The order is in HANDOVER.md, which is also the prompt that starts the next session: clear at a glance (CLEAR.md), failing gates not about late finds, then the endgame (ENDGAME.md), then what players named, the shell, cold players for four classes, clean-up, release.
-Done in 9.5's last hours: the sea loop back, seeds in every test, all five tabs opened by tests/town.py. `tests/places.py` did not finish within five minutes when last run and is not in release.py. The live pages answered on 26 December, but the live game was not played there: the same files were, on a local server.
-
-## Numbers against the gates (bots)
+## Numbers against the gates (bots, 24 tries, 180 fair maps unless said)
 | Gate | Asked | Now |
 |---|---|---|
-| Attack only, Guard only, step and attack | under 15% | 0 to 10% |
-| One-turn planner, fair | 85 to 93% | Tallyman 79 to 85, others 87 to 94 |
-| Hard | 50 to 70% | 38 to 40: **low** |
-| Without Guard cards / without walking | 15 points worse | 4 to 10: **fails** / 36 |
-| Classes at a fair map | within 8 points | 79 to 94: **fails** |
-| Shared plays between two builds | under half | 38 to 49% |
-| Five tiers up | 2 inputs a kill, 8 turns | 2.0, 6.7 |
-| Tier 16 | map 60 to 80 | map 48 to 61: **early** |
-| Something better to wear, to map 150 | 1 in 6 | falls below after map 100: **fails** |
-| No finds at all | stops before tier 6 | 6.4: **fails** |
-| End turn is right | 100% of 2,000 | every one so far; the full count not yet run |
+| Fair, all classes | 85 to 93% | 92 (before the last early changes) |
+| Classes at a fair map | within 8 | 83 to 100: Tallyman low, Steeplejack high |
+| Hard, +2 and +3 | 50 to 70% | 67 and 46 |
+| Leaving out Guard cards | 15 worse | 21 |
+| Tier 16 first won | map 60 to 80 | 40 to 75 (6 careers, late.js) |
+| No finds | stops before tier 6 | 5.8 at map 45 (10 careers) |
+| Something that changes the build, late | 1 in 6 | 12 to 14% |
 
-## Cold players
-1. New Tallyman, 8 maps, all won. Half his turns were real choices. "You will feel clever constantly and scared never." Early maps dull, a Shellback that ran away was the worst moment.
-2. A finished Wall, 4 maps. Half at his own strength, nothing on a weak map. "Position mattered more than any card." Worst: mopping up with 581 Guard.
-3. A half-grown Tallyman, 5 outings, asked nothing about the loop. He gave his own reasons every time: the chart because "a tier 4 win uncovers the Wreck", the way down because it was new, the shore because it had just come up, and next "a tier 5 win uncovers the Long Hide". Where to go 7, fights 6 (9 in the best, 3 where Guard and End turn won by themselves), one more go 8. Worst: Skills did not open (two functions had one name; fixed, and tests/town.py now opens every tab), and a mission that promised a Named item four times without saying it was a step of three (fixed).
-What the first two caused is in DESIGN.md at the end.
+## Next
+1. 9.6 live. 2. The agent's middle and late findings (BALANCE.md). 3. Late finds, classes. 4. Cold players for the other four classes, on the new row of answers. 5. guide.js and other dead code out, HANDBOOK.md, NEXT.md. 6. Release 10.0.
 
 ## Known faults
-- The fight screen lost what 7.0 made clear: who attacks whom, what it costs your square, your options, why a card is dark. CLEAR.md.
-- Somebody who shoots can stay behind cover for ever if you do not go to him (seen once, 173 turns, Tar Pier). He should come looking after a few turns.
-- Found by the third player and still open: Stand Fast with Hooks Outward wins easy fights by itself; figures over monsters in one column cover each other.
-- The "never ends" of `tests/aims.js` was the bot giving up before a passage full of sleepers with nothing in reach; a player only has to step. Fixed in `bot.js`.
-- The rope, the doors and the last screen of the way down were looked at with a bot in the player's place at eight sizes, not on a real phone.
+- The boss screen of a boss who falls on turn 2 (the Kilnwife, cold player 1): bosses have about a third more life since.
+- `tests/town.py` checks of Skills at 690x600 fail now and then when the machine is busy.
+- Nobody has played it on a real phone but Matt; Safari and live sign-in are not checked.
