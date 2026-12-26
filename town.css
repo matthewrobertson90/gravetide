@@ -1,0 +1,23 @@
+/* 10.0: parts of the town that are new. What an item would change, the three things to do with it, a rig to choose, the strip at the foot of the Market, a card's line on the Class page */
+.find{padding:14px 0 16px;border-top:1px solid var(--hair2);display:grid;gap:10px}.find:first-child{border-top:0}
+.find>header{display:flex;gap:14px;align-items:center}.find>header .it{width:76px;flex:none}.find>header b{font:400 22px/1.12 var(--disp)}.find>header small{display:block;font:500 var(--t2)/1.3 var(--sans);color:var(--ink2);margin-top:2px}.find .sp,.mkt1 .sp{flex:1;min-width:0}
+.find.rv{display:none}.find.rv.sh{display:grid;animation:k-rise .34s var(--out)}
+.find.sell>header,.find.sell .chg{opacity:.45}
+.chg{display:grid;gap:8px;font:500 var(--t2)/1.36 var(--sans)}.chg p{margin:0}.ams{display:flex;flex-wrap:wrap;gap:4px 20px}.am{white-space:nowrap;font-size:var(--t3)}.am em{font-style:normal;color:var(--ink2);margin-right:2px}.am i{font-style:normal;color:var(--ink3)}.am b{font-weight:800}.am.up b{color:var(--good)}.am.dn b{color:var(--bad)}
+.chg .gn{color:#ffd9a0}.chg .ls{color:var(--bad)}
+.cc{display:grid;grid-template-columns:44px 1fr;gap:10px;align-items:start}.cc .gico{width:44px;height:44px;font-size:22px}.cc>span:last-child{display:grid;gap:1px}.cc b{font-weight:700}.cc small{font-size:var(--t1)}.cc s{color:var(--ink3);text-decoration-color:#8b867688;text-decoration-thickness:1px}
+.ccs summary{cursor:pointer;color:var(--lamp);font-weight:700;padding:8px 0;min-height:40px;list-style:none}.ccs summary::after{content:" +"}.ccs[open] summary::after{content:" \2212"}.ccs .cc+.cc{margin-top:10px}
+.fdo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.fdo:has(>:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}.fdo button{min-height:50px;padding:6px 8px}.fdo button small{display:block;font:500 var(--t1)/1.1 var(--sans);color:var(--ink2);margin-top:2px}
+.pick.rigs button{gap:5px;padding:14px 10px}.pick.rigs span{font:500 var(--t2)/1.3 var(--sans)}.pick.rigs small{color:var(--ink2);font-size:var(--t1);line-height:1.25;white-space:normal}
+@media(max-width:560px){.pick.rigs{grid-template-columns:1fr}.pick.rigs button{grid-template-columns:60px 1fr;justify-items:start;text-align:left;column-gap:14px;align-items:center}.pick.rigs .gico{grid-row:1/4}}
+.nxg{margin:14px 0 0;font:500 var(--t3)/1.36 var(--sans)}.nxg small{display:block;color:var(--lamp);font:700 var(--t1)/1.3 var(--sans)}
+.hw .help{color:var(--ink);font:500 var(--t3)/1.36 var(--sans);margin-top:6px}
+.wares .wr.sel{outline:2px solid var(--lamp);outline-offset:-2px;border-radius:10px}
+.mkt1{display:flex;gap:16px;align-items:end;margin-top:14px;padding:14px 0 6px;border-top:1px solid var(--hair2)}.mkt1 .sp>b{font:400 22px/1.12 var(--disp)}.mkt1 p{margin:4px 0 0}.mkt1 small{color:var(--ink2);display:block}.mkt1 .chg{margin-top:8px}.mkt1 .go{flex:none;min-width:128px;position:sticky;bottom:0}.mkt1 .go small{color:inherit}
+@media(max-width:560px){.mkt1{flex-direction:column;align-items:stretch}}
+.dl li.off{opacity:.5;text-decoration:line-through}
+.crdl{gap:12px;align-items:center;justify-content:flex-start}.crdl .gico{width:46px;height:46px;font-size:22px}.crdl .sp{display:grid;gap:1px;flex:1}.crdl small{color:var(--ink2);font:500 var(--t2)/1.3 var(--sans)}.crdl.nyt{opacity:.55}
+#sheet .k-line span>small,.kq small{display:block;color:var(--ink2);font:500 var(--t2)/1.3 var(--sans)}
+#sheet .foot .go:has(>small),.lhd .go:has(>small),.mkt1 .go{min-height:68px;display:grid;align-content:center;justify-items:center;gap:3px;line-height:1.05}.mkt1 .go small,.lhd .go small{font-size:var(--t1);line-height:1}
+.rwl>span{display:block}.hb .rwl>span b{display:inline}.avr .sp .h2{display:block}.lyou b{white-space:nowrap}
+@media(max-width:560px){.lthree .ch{display:none}.lyou small{max-width:12em}}

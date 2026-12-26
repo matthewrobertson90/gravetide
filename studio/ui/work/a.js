@@ -121,7 +121,7 @@ const changed = () => { cache.clear(); const K = GEAR.kit(h); P0 = { K, might: M
 const uKit = (sl, it, x = h) => { const g = { ...x.gear, [sl]: it }, H = { ...x.hgear, [sl]: it }; if (!it) { delete g[sl]; delete H[sl]; } return GEAR.kit(/^h/.test(sl) && sl !== 'helm' ? { ...x, hgear: H } : { ...x, gear: g }); };
 // where it could go. A ring goes where the other ring is worse
 const uTslots = it => { const k = GEAR.kind(it); return k === 'ring' ? ['ring1', 'ring2'] : [k]; }, uTworn = it => Object.keys(h.gear).find(s => h.gear[s] === it) || Object.keys(h.hgear).find(s => h.hgear[s] === it) || null, uTin = sl => /^h/.test(sl) && sl !== 'helm' ? h.hgear[sl] : h.gear[sl];
-const uCardSay = (K, id, g = 0) => FT.text({ K, me: { g, st: {} } }, K.cards[id]);
+const uCardSay = (K, id, g = 0) => FT.text({ K, me: { g, st: {} } }, K.cards[id]).replace(' (0)', '');
 // { slot, old, amounts: [{ k, n, a, b }], cards: [{ id, n, a, b }], gain: [rule lines that come], lose: [that go] }. K0 and K1 are the kits before and after
 function uTchange(it, sl) {
   sl ??= uTslots(it).sort((a, b) => { const v = s => { const o = uTin(s); return o ? o.t * 4 + o.r : -1; }; return v(a) - v(b); })[0]; const key = it.id + sl; if (cache.has(key)) return cache.get(key); const old = uTin(sl) || null, K0 = P0?.K || GEAR.kit(h), K1 = uKit(sl, it), hh = !!it.h, amounts = [], cards = [];
