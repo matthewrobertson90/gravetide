@@ -32,7 +32,7 @@ function mendHero(h) {
   { const T = new Set(A(h.tree).filter(i => Number.isInteger(i) && GEAR.TREE[i] && GEAR.TREE[i].k !== 'start')), s = GEAR.START[h.cls], L = [s], q = [s]; T.add(s); while (q.length) for (const a of GEAR.TREE[q.shift()].adj) if (T.has(a) && !L.includes(a)) { L.push(a); q.push(a); } const as = A(h.tree); L.sort((a, b) => a === s ? -1 : b === s ? 1 : as.indexOf(a) - as.indexOf(b)); while (L.length > h.lvl + h.bonusPts) { const i = L.findLastIndex(x => GEAR.canDrop({ tree: L }, x)); if (i < 1) break; L.splice(i, 1); } h.tree = L; }
   { const g = O(h.hired), o = O(h.oaths); h.hired = {}; for (const k in g) if (own(HIRES, k) && g[k]) h.hired[k] = 1; if (h.cls === 'binder' || !h.hired[h.hand]) h.hand = null; h.oaths = {}; for (const k in o) if (own(HIRES, k) || k === 'null') h.oaths[k] = [...new Set(A(o[k]).filter(q => own(OATHS, q) && OATHS[q].at <= h.lvl))].slice(0, 2); }
   h.pick = A(h.pick).filter(k => own(RIGS, k)); if (!h.pick.length) h.pick = null; if (h.news && !(typeof h.news === 'object' && Array.isArray(h.news.opens))) delete h.news;
-  if (h.pending) try { const R = new Run(h, h.pending.map, h.pending); R.ahead(); if (!R.S.me || !BOSS[h.pending.map.boss]) throw 0; } catch (e) { h.pending = null; }
+  if (h.pending) try { const R = new Run(h, h.pending.map, h.pending); R.ahead(); if (!R.S.me || !R.P && !BOSS[h.pending.map.boss]) throw 0; } catch (e) { h.pending = null; }
   EG.mend(h); if (typeof STORY !== 'undefined') STORY.mend(h); return h;
 }
 // ---------- hiring. The first is free, the others want salt. Whoever is hired stays hired ----------

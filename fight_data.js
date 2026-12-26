@@ -344,9 +344,21 @@ WARDS.forEach(w => w.r.forEach((k, i) => { RULES[k].n = w.nm[i]; RULES[k].w = w.
 
 // dangers on a chart that are rules on you (CHARTMODS, endgame_data.js). The others are read by name where they work: dng(S, id)
 Object.assign(RULES, { d_thin: { f: 1, d: 'You begin every fight Exposed for 2 turns.' }, d_still: { on: 'fight', do: [['breath', 1]] }, d_once: { f: 1, d: 'You cannot play the same card twice in a turn.' }, d_numb: { on: 'fight', do: [['guard', 5]] }, d_wet: { f: 1, d: 'No Guard stays overnight.' } });
+// the nine powers of the way down (down.js), and the Keepsake that brings one to a chart. art: a picture of a card
+Object.assign(RULES, {
+  p_pair: { f: 1, pw: 1, n: 'Both Hands', art: 'reapersarc', d: 'Your first card each turn is played twice.' },
+  p_twice: { f: 1, pw: 1, n: 'Twice Told', art: 'thunderclap', d: 'Every word you leave on monsters counts double.' },
+  p_hands: { f: 1, pw: 1, n: 'Full Hands', art: 'splitvolley', d: 'You draw 2 more cards. When you end your turn, each card still in your hand hits the nearest for 4.' },
+  p_knock: { f: 1, pw: 1, n: 'Knock Back', art: 'tidewall', d: 'Everything your cards hit is shoved 2 squares.' },
+  p_run: { f: 1, pw: 1, n: 'Hit and Run', art: 'slipstream', d: 'Every card that hits gives you a free square.' },
+  p_back: { f: 1, pw: 1, n: 'Comes Back', art: 'boathook', d: 'A card that kills comes back to your hand and costs nothing. Twice a turn.' },
+  p_crew: { f: 1, pw: 1, n: 'All Hands', art: 'cr_captain', d: 'Whoever fights beside you strikes after every card you play.' },
+  p_bell: { on: 'fight', pw: 1, n: 'Loud Bell', art: 'cr_bell', do: [['breath', 3], ['draw', 4]] },
+  p_swell: { f: 1, pw: 1, n: 'Long Swell', art: 'undertow', d: 'Monsters act only every second turn, but hit twice as hard.' },
+});
 // what a rule says, worked out from what it does so that it cannot be wrong. x(k, n): the figure for this character
 const ruleText = (k, x = (s, n) => n) => {
-  const R = RULES[k]; if (!R) return ''; if (R.f) return R.d.replace(/\b(3|4|5|10|15)\b(?= Guard| more\.|, not)|(?<=takes )10/g, m => x(/Guard/.test(R.d) ? 'guard' : 'strike', +m)); const [on, w] = R.on.split(':'), W = WORDS;
+  const R = RULES[k]; if (!R) return ''; if (R.f) return R.d.replace(/\b(3|4|5|10|15)\b(?= Guard| more\.|, not)|(?<=takes )10|(?<=nearest for )4/g, m => x(/Guard/.test(R.d) ? 'guard' : 'strike', +m)); const [on, w] = R.on.split(':'), W = WORDS;
   const C = R.if && W[R.if] ? { hit: `When you hit ${{ burn: 'a burning', bleed: 'a bleeding' }[R.if] || 'a ' + W[R.if].n + 'ed'} monster`, kill: `When you kill ${{ burn: 'a burning', bleed: 'a bleeding', poison: 'a poisoned', shock: 'a Shocked', chill: 'a Chilled' }[R.if]} monster` }[on] : 0;
   const on_ = C || { kill: 'Each kill on your turn', hit: 'When your card hits', back: 'When you hit from behind', guard: 'When you play a Guard card', walk: 'For each square you walk', held: 'At the start of a turn, if you held your square', start: R.per ? `At the start of your turn, for each monster with ${W[R.per].n}` : R.if === 'alone' ? 'At the start of your turn, if nobody is next to you' : 'At the start of your turn', fight: 'When a fight begins', shove: 'When you shove or drag somebody', bump: 'When you shove somebody into something', word: `When you leave ${W[w]?.n} on somebody`, third: 'With your third card in a turn', empty: 'When your hand is empty', hurt: 'When a monster hurts you', block: 'When your Guard stops a whole blow', short: 'When a strike falls short of you', mstrike: 'When whoever fights beside you hits', mkill: 'When whoever fights beside you kills', wordkill: `When ${W[w]?.n} kills`, own: 'When a monster hits one of its own', jump: 'When Shock jumps', mfall: 'When one of yours falls', behindwalk: 'When you walk past somebody’s back', wakes: 'When a pack wakes', packdown: 'When a pack is beaten' }[on];
   const who = { it: 'them', by: 'everyone next to them', near: 'everyone next to you', all: 'everyone awake' };
