@@ -46,7 +46,7 @@ async def main():
             d=json.loads(s); d.update({'snd':i%2>0,'mus':i%3>0,'spd':1+i%3,'gfx':['auto','low','high'][i%3],'hap':i%2<1,'gdone':1,'seen':1}); s=json.dumps(d); await pg.evaluate("([a,s])=>{removeEventListener('pagehide',uSendOff);localStorage.clear();localStorage[a]=s}",[V1,s]); await again(pg)
             r=await pg.evaluate("({sheet:"+SHEET+",text:$('sheet').innerText,old:DB.old,n:DB.heroes.length,h:!!h,set:[DB.snd,DB.mus!==false,DB.spd,DB.gfx,DB.hap],learnt:DB.gdone||DB.seen||0,raw:localStorage['"+V1+"'],x:!!document.querySelector('#sheet .x')})"); W=d['heroes']
             ok(r['sheet'] and not r['x'] and r['n']==0 and not r['h'],k+': the sheet, and nobody half loaded',r); ok(len(r['old'])==len(W) and sorted(x['l'] for x in r['old'])==sorted(int(x['lvl']) for x in W),k+': everybody on it, at their level',r['old']); ok(r['set']==[d['snd'],d['mus'],d['spd'],d['gfx'],d['hap']],k+': settings kept',r['set']); ok(not r['learnt'],k+': lessons start afresh'); ok(r['raw']==s,k+': the old save is untouched')
-            for x in W: ok(not x.get('depth') or 'Fathom %d'%x['depth'] in r['text'],k+': deepest place',r['text'][:200]); 
+            for x in W: ok(not x.get('depth') or 'Floor %d'%(16+x['depth']) in r['text'],k+': deepest place',r['text'][:200]); 
             quiet(k)
         print(f'{len(L)} old saves opened, {time.time()-t0:.0f} s',flush=True); await cx.close()
         # ---- damaged ones: no error, no lock-out

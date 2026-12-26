@@ -25,7 +25,7 @@ const STORY = (() => {
   X.told = (h, c) => { const t = X.state(h).told; t[c.id] = 1; if (c.id !== 'way') for (const id of c.skip || []) t[id] = 1; };
   // the question that is open now, and what would answer it
   X.ask = h => sea(h) < 8 ? ['Who lights the lamps under the water?', DOWN.opens(h) ? 'Win a tier 8 chart, or go down and look.' : 'Win charts, and the sea goes back.'] : sea(h) < 12 ? ['Whose coat is number 207?', 'Win a tier 12 chart.'] : sea(h) < 16 ? ['Why did the sea go out?', 'Win a tier 16 chart.'] : !won(h, 'tide') ? ['What does it want?', 'Beat the three gates, then the Gravetide.'] : !X.CARDS.find(c => c.id === 'hob').on(h) ? ['Who is going to tell Hob?', 'He is on floor 24, or below.'] : null;
-  X.known = h => { const o = X.CARDS.filter(c => c.on(h)).map(c => c.know); if (Object.keys(h.open?.met || {}).length || sea(h) > 5) o.unshift('Each time you get somebody out, the water drops.'); o.unshift('The sea came in eleven years ago. The street lamps under it are still lit.'); return o.reverse(); };
+  X.known = h => { const o = X.CARDS.filter(c => c.on(h)).map(c => c.know); if (Object.keys(h.open?.met || {}).length || sea(h) > 5) o.unshift('Each time you put somebody to rest, the water drops.'); o.unshift('The sea came in eleven years ago. The street lamps under it are still lit.'); return o.reverse(); };
   return X;
 })();
 if (typeof module !== 'undefined') module.exports = { ...require('./down.js'), STORY };

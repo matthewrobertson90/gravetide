@@ -287,6 +287,7 @@ function uStepTo(y, c) {
 }
 const uNum = ks => ks.reduce((a, q) => a + (q === 'boss' ? 1 : uPack(q)?.n || 0), 0), uTip = (s, cl = '') => { const T = $('tip'); T.className = cl; T.innerHTML = s; T.hidden = false; };
 function uTapSq(y, c, touch) {
+  if (uWide() && uQuiet() && sel < 0) { const s = OPEN.stair(C), a = y + C.W.oy, b = c + C.W.ox; if (s && a >= s.at[0] && a < s.at[0] + 2 && b >= s.at[1] && b < s.at[1] + 3) { if (s.open) return acts.lrgo('marsh.stair'); uDrop(); uTip(`<span class="t">A stair, under water</span>Win a tier ${OPEN.need('marsh', 'stair')} chart and the sea goes back from it.`); return uCmd(); } }
   if (!C || C.over || !BOARD.on(y, c)) return; const p = [y, c], lit = F.lit?.some(q => q[0] === y && q[1] === c);
   if (aimS) { if (!lit) return uDrop(); if (touch && aimS.act.id !== 'rally' && aimS.at?.join() !== p.join()) return uSigAim(y, c); return uSigDo(aimS.act.id, y, c); }
   if (sel >= 0) { if (!C.hand[sel]) return select(-1); const I = C.K[C.hand[sel].s]; if (I.kind === 'skill' && uFar(C.hand[sel])) { if (lit) uStepTo(y, c); else if (!C.ents.get(C.grid[y][c])) select(-1); return; } if (uNoSq(I)) return tryPlay(sel, 0, 0); const k0 = aimC?.join(); if (touch && !['front', 'all', 'random'].includes(I.sk.shape)) { aim(y, c); if (aimC && aimC.join() !== k0) return; } else aim(y, c); return uGo(sel); }
