@@ -118,7 +118,7 @@ const GEAR = (() => {
 
   // ---------- a character ----------
   // what opens at which level: [fifth card, sixth card], rig places a card, and so on
-  const OPENS = X.OPENS = { 2: ['hand'], 3: ['tree'], 4: ['card5'], 5: ['rig1'], 9: ['card6'], 20: ['rig2'], 34: ['rig3'] };
+  const OPENS = X.OPENS = { 2: ['tree'], 3: ['hand'], 4: ['card5'], 5: ['rig1'], 9: ['card6'], 20: ['rig2'], 34: ['rig3'] };
   X.places = lvl => lvl >= OPENS_[1] ? 6 : lvl >= OPENS_[0] ? 5 : 4; const OPENS_ = [4, 9]; X.rigPlaces = lvl => lvl >= 34 ? 3 : lvl >= 20 ? 2 : lvl >= 5 ? 1 : 0;
   X.cardsOf = (cls, lvl) => Object.values(CARDS).filter(c => (!c.cls || c.cls === cls) && c.no !== cls && (c.rung || 1) <= lvl).map(c => c.id);
   const START_ = X.STARTDECK = { reaver: ['sweep', 'stand', 'hook', 'count'], pyre: ['lob', 'shutter', 'false_', 'runfire'], storm: ['leash', 'belt', 'rail', 'tick'], stalker: ['knives', 'coat', 'gut', 'slipby'], binder: ['raise', 'shroud', 'toll', 'kiss'] };
@@ -156,6 +156,10 @@ const GEAR = (() => {
   };
   X.salt = (t, d = 0) => Math.round(PAY.salt * Math.pow(1.09, t - 1) * (1 + .12 * d));
   X.sell = it => Math.round((it.r > 2 ? 40 : 6) * Math.pow(1.09, it.t - 1));
+  // an item out of a save: what the game does not know is dropped from it, what is wrong is put right. null: it is no item at all
+  X.mendItem = it => { if (!it || typeof it !== 'object') return null; const num = (v, a, b, f) => Number.isFinite(v) ? Math.min(b, Math.max(a, v)) : f, A = v => Array.isArray(v) ? v : []; if (it.u != null && !NAMED[it.u] || it.kp != null && !KEPT_[it.kp]) return null; const B = it.h ? HBASE : BASE; if (it.u != null) it.b = NAMED[it.u].b; if (it.kp != null) it.b = KEPT_[it.kp].b; if (!B[it.b]) return null; it.r = it.kp != null ? 4 : it.u != null ? 3 : 2; it.t = Math.round(num(it.t, 1, 20, 1)); it.roll = num(it.roll, .8, 1.2, 1); it.id = it.id ?? nid(); it.x = A(it.x).filter(x => Array.isArray(x) && AM[x[0]] && Number.isFinite(x[1])).slice(0, 2).map(x => [x[0], num(x[1], 0, .15, .07)]); it.l = it.r > 2 ? [] : [...new Set(A(it.l))].filter(k => it.h ? HLINE[k] : LINE[k] || PATCH[k]).slice(0, 4); return it; };
+  // the kinds of thing this character is worst off for, worst first: what the Market brings
+  X.wants = h => { const w = s => { const it = h.gear[s]; return it ? it.t + (it.r > 2 ? 3 : 0) + rn() : rn(); }; return Object.keys(SLOT).sort((a, b) => w(a) - w(b)).map(KIND); };
   // three rigs to choose from, never one that fits none of your cards
   X.rigChoice = h => { const L = Object.keys(RIGS).filter(k => (h.rigbag[k] || 0) < 2 && h.deck.some(c => c && RIGS[k].ok(CARDS[c]))), o = []; while (o.length < 3 && L.length) o.push(L.splice(Math.floor(rn() * L.length), 1)[0]); return o; };
   X.gain = (h, xp) => { h.xp += xp; let n = 0; while (h.lvl < X.CAP && h.xp >= X.need(h.lvl)) { h.xp -= X.need(h.lvl); h.lvl++; n++; } if (h.lvl >= X.CAP) h.xp = 0; return n; };

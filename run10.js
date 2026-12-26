@@ -8,7 +8,7 @@ class Run {
   constructor(h, M, snap) {
     this.h = h; this.map = M; this.dn = M.dn ?? Object.keys(M.danger || {}).length; this.K = GEAR.kit(h, { r: M.rules }); this.lvl0 = h.lvl; this.log = [];
     if (snap) { const { w, S, seed, opened, picked } = JSON.parse(JSON.stringify(snap)); this.w = w; this.seed = seed; this.opened = opened; this.picked = picked; this.S = { ...S, K: this.K, w, ev: [] }; for (const u of [this.S.me, ...this.S.pals, ...this.S.foes]) u.int ??= null; }
-    else { this.seed = M.seed ?? Math.floor(GEAR.rng() * 2147483647); const R = { seed: this.seed }; this.w = SHORE.lay({ tier: M.tier, L: M.L, B: M.B, packs: M.packs ?? 2, boss: M.boss, weak: M.weak ?? GEAR.might(h, this.K) - M.tier >= 2.5, danger: M.danger, fork: M.fork, first: M.first, wave: M.wave, sets: M.sets }, R); GEAR.stock(h, this.w, { up: M.up, odd: M.odd, danger: this.dn, from: M.kin, ...M.stock }); this.opened = []; this.picked = []; this.S = FT.begin(this.K, this.w, R.seed, { hp: M.hp, fl: M.fl }); }
+    else { this.seed = M.seed ?? Math.floor(GEAR.rng() * 2147483647); const R = { seed: this.seed }; this.w = SHORE.lay({ tier: M.tier, L: M.L, B: M.B, packs: M.packs ?? 2, boss: M.boss, weak: M.weak ?? GEAR.might(h, this.K) - M.tier >= 2.5, danger: M.danger, fork: M.fork, first: M.first, wave: M.wave, sets: M.sets, bossx: M.bossx }, R); GEAR.stock(h, this.w, { up: M.up, odd: M.odd, danger: this.dn, from: M.kin, ...M.stock }); this.opened = []; this.picked = []; this.S = FT.begin(this.K, this.w, R.seed, { hp: M.hp, fl: M.fl }); }
     this.past = []; this.n = 0; this._a = null;
   }
   get over() { return this.S.over; } get quiet() { return !!this.S.quiet; }

@@ -169,8 +169,8 @@ const TRAITS = {
 // ---------- the hired hand ----------
 // reach: near, line, area (throws at a square within 4), back (comes up behind). job: what is his alone
 const HIRES = {
-  bram: { n: 'Bram Tolley', job: 'Deckhand. Holds a gap.', art: 'deckhand', hp: 32, mv: 2, atk: 4, reach: 'near', guard: 6, taunt: 1, d: 'Hits for {atk} and takes {guard} Guard. Monsters next to him go for him instead of you.', rung: 2 },
-  nan: { n: 'Nan Quill', job: 'Harpoon gunner. Moves them about.', art: 'gunner', hp: 24, mv: 2, atk: 5, reach: 'line', guard: 0, push: 1, d: 'Fires in a straight line at any distance for {atk}, and shoves what she hits a square. She keeps off red squares.', rung: 2 },
+  bram: { n: 'Bram Tolley', job: 'Deckhand. Holds a gap.', art: 'deckhand', hp: 32, mv: 2, atk: 4, reach: 'near', guard: 6, taunt: 1, d: 'Hits for {atk} and takes {guard} Guard. Monsters next to him go for him instead of you.', rung: 3 },
+  nan: { n: 'Nan Quill', job: 'Harpoon gunner. Moves them about.', art: 'gunner', hp: 24, mv: 2, atk: 5, reach: 'line', guard: 0, push: 1, d: 'Fires in a straight line at any distance for {atk}, and shoves what she hits a square. She keeps off red squares.', rung: 3 },
   kit: { n: 'Kit Marlow', job: 'Powder boy. Wants them in a crowd.', art: 'powder', hp: 20, mv: 2, atk: 4, reach: 'area', guard: 0, on: { burn: 2 }, d: 'Throws a keg at the thickest of them: {atk} to everyone round it, and {burn} Burn.', rung: 8 },
   ned: { n: 'Ned Pardoe', job: 'Netmender. Buys you a turn.', art: 'net', hp: 26, mv: 2, atk: 2, reach: 'line', guard: 2, on: { chill: 2 }, d: 'Nets the first in a line for {atk} and leaves 2 Chill. One more, and it freezes.', rung: 8 },
   ada: { n: 'Ada Finch', job: 'Lamp girl. Shows you where to hit.', art: 'lamp', hp: 22, mv: 3, atk: 2, reach: 'near', guard: 3, on: { exposed: 1 }, cower: 1, d: 'Holds her lamp to one of them: {atk}, and Exposed until your next turn ends. Nobody goes for her first.', rung: 14 },

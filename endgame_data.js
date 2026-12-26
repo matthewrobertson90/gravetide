@@ -30,7 +30,7 @@ const CHARTRULES = { mods: { 1: [1, 1], 2: [2, 3] }, pay: 12 }; // how many dang
 // ================= salt: what things cost, in maps' pay at the highest tier you have won (GEAR.salt) ==================
 const PRICE = { item: 5, rig: 4, chart: 1.2, lure: 1.5, letter: 2.5, cur: { flux: 1.5, graft: 3, zenith: 4, hollow: 4 }, roll: .5, sell: .25 };
 // to hire somebody, by the level they ask for. The first is free
-const HIREPAY = { 2: 40, 8: 120, 14: 260 };
+const HIREPAY = { 3: 40, 8: 120, 14: 260 };
 const MARKET = { restock: 5, stalls: [{ k: 'item', n: 2, who: 'The Lost Property Man' }, { k: 'rig', n: 2, who: 'Marsh, rigging' }, { k: 'chart', n: 2, who: 'Rudd, charts' }, { k: 'cur', n: 2, who: 'Wick, embers' }, { k: 'lure', n: 2, who: 'Mrs Finn, bait' }, { k: 'letter', n: 1, who: 'The Night Postman' }],
   say: ['No credit, sorry.', 'That came in this morning.', 'Weigh it yourself if you like.', 'Mind the step, it is wet.', 'I knew the man who owned that one.'] };
 const INVITE = { need: 12, pct: 3, minTier: 16, n: 'Invitation', d: 'Opens the way to the Harbourmaster, once.', t: 'The Harbourmaster asks you to call at his office.' }; // the first after Rough marks on so many places, then percent from any boss at tier 16
