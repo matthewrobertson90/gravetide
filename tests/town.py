@@ -10,7 +10,7 @@ OLD4=json.dumps({'heroes':[{'gen':4,'hid':'s0oldchar03','name':'Tom Lusk','cls':
 with Town(690,735) as t:
     t.g.close(); t.open("{'gravetide.save.v5':%s,'gravetide.save.v4':%s}"%(json.dumps(OLD5),json.dumps(OLD4))); g=t.g
     # the reset is said once, with the names, and the settings come along
-    ok('10.0 is a new game' in t.js("()=>$('sheet').innerText"),'the reset is said'); ok('Ruth Scobie' in t.js("()=>$('sheet').innerText"),'the old names are there'); t.shot('news'); t.tap('[data-a=newsgo]')
+    ok('9.5 is a new game' in t.js("()=>$('sheet').innerText"),'the reset is said'); ok('Ruth Scobie' in t.js("()=>$('sheet').innerText"),'the old names are there'); t.shot('news'); t.tap('[data-a=newsgo]')
     ok(t.js("()=>DB.snd===false&&DB.spd===2"),'settings came along'); t.shot('create'); t.js("()=>acts.pickc('reaver')"); g.fill('#fnm','Hetty Owen'); g.keyboard.press('Enter'); g.wait_for_timeout(900); ok(t.js("()=>!!$('gopen')"),'how it began'); t.js("()=>acts.gdnext()"); g.wait_for_function("()=>/uhaul|grw/.test($('sheet').className)&&!$('ov').hidden",timeout=40000); g.wait_for_timeout(3000)
     ok(t.js("()=>h.name==='Hetty Owen'&&h.st.maps+h.st.deaths===1&&h.gen===10"),'the first map was played'); ok(t.js("()=>document.body.classList.contains('gh-post')"),'letters are not shown yet')
     # home, with every find looked at: worn, sold, kept
