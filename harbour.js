@@ -60,13 +60,13 @@ const HB = (() => {
 
   // ---------- frame ----------
   // a point only calls you when it can be spent on something you can reach
-  const canS = () => { try { const p = pts(); return p > 0 && EG.sNodes.some(n => EG.sCan(h, n.id)); } catch (e) { return false; } };
+  const canS = () => { if (uShutT('sound')) return false; try { const p = pts(); return p > 0 && EG.sNodes.some(n => EG.sCan(h, n.id)); } catch (e) { return false; } };
   const FL = [['slip', 'Set out'], ['sea', 'Sea chart'], ['post', 'Letters'], ['market', 'Market'], ['ledger', 'Collection']];
   const full = () => LT().filter(l => have(l.id) >= l.need).length, pts = () => { try { return EG.sPoints(h); } catch (e) { return 0; } };
   const flags = () => `<nav class="flags" aria-label="Harbour">${FL.map(([k, n]) => { const b = k === 'post' ? full() : k === 'sea' && canS() && S.at !== 'sound' ? -1 : 0, on = S.at === k || k === 'sea' && S.at === 'sound'; return `<button class="n" data-a="hbgo" data-v="${k}" aria-current="${on}"><span>${n}${b ? `<i class="bdg ${b < 0 ? 'dot' : ''}" aria-label="${b < 0 ? 'points to spend' : b + ' ready to trade'}">${b < 0 ? '' : b}</i>` : ''}</span></button>`; }).join('')}</nav>`;
   // every screen but the first opens the same way: what it is, and what it is for
   const head = (t, s, x = '') => `<div class="head2"><div class="sp"><h2>${t}</h2><p>${s}</p></div>${x}</div>`;
-  const V = {}, root = () => q('#hb'), draw = () => { const r = root(); if (!r) return show(); r.className = 'hb at-' + S.at; V[S.at](r); if (typeof GUIDE !== 'undefined') GUIDE.drawn(); }, show = () => { arrive(); scr(`<div class="hb" id="hb"></div>`, 1); draw(); };
+  const V = {}, root = () => q('#hb'), draw = () => { const r = root(); if (!r) return show(); r.className = 'hb at-' + S.at; V[S.at](r); uNav(); if (typeof GUIDE !== 'undefined') GUIDE.drawn(); }, show = () => { arrive(); scr(`<div class="hb" id="hb"></div>`, 1); draw(); };
   const go = k => { S.at = k; S.dr = null; S.arm = null; draw(); };
   acts.hbgo = k => { sfx('tab'); go(k); };
   const placeBg = n => { const p = 'place/' + n; if (!ART.get(p) && !U_SET.has(p)) uWant(p).then(im => { if (im) for (const x of qa('.pz[data-pl="' + n + '"]')) x.style.setProperty('--place', `url(assets/${uAl(p)}.webp)`); }); return `<div class="pz" data-pl="${n}" style="--place:${ART.get(p) ? `url(assets/${uAl(p)}.webp)` : 'none'}"></div>`; };
