@@ -12,7 +12,7 @@ const uShr = (() => {
   X.marks = R => open(R) ? unsafe(R) ? `<span class="g-uns">${unsafe(R)} not safe yet</span>` : '' : R.way.pw.map(k => `<button class="bare g-pw" data-g="p:pow" data-v="${k}" aria-label="${esc(RULES[k].n)}">${uPic('skill/' + RULES[k].art, '')}</button>`).join('');
   X.floor = R => `Strength ${R.map.tier}${R.S.quiet ? '' : `, turn ${R.S.turn}`}`;
   // after everything has been played out
-  X.rest = R => { if (R.ask) uAsk(R); };
+  X.rest = R => { if (R.ask) setTimeout(() => uAsk(R), R.way.won && !$('deep') && !calm() ? 1100 : 0); };
   // ---------- the panel in place of the cards ----------
   X.panel = (R, el) => {
     const S = R.S, T = OPEN.targets(R, 9).slice(0, 3), c = OPEN.canCall(R), b = OPEN.bell(R), row = (k, n, s, cl = '') => `<button class="bare g-b g-row ${cl}" data-g="p:${k}"><b>${n}</b><small>${s}</small></button>`, L = [];

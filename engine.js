@@ -19,7 +19,7 @@ for (const k in CUR) CUR[k].d = GEAR.EMBER[k].d;
 // To start everybody afresh again, raise this by one and rewrite the sheet in front.js (NEWS). Nothing else, and no database rule, has to change
 const SAVE_GEN = 10;
 // the build half is GEAR.fresh. The world half: done {place: highest tier won there}, st what has been counted, hired who works for you, pick three rigs to choose from, pending a fight that waits (Run.snap)
-const newHero = cls => { const h = { v: 10, gen: SAVE_GEN, ...GEAR.fresh(cls), hired: {}, pick: null, picks: 0, pending: null, done: {}, st: { kills: 0, maps: 0, deaths: 0, turns: 0 }, at: 0, born: 0, played: 0, log: [] }; if (typeof EG !== 'undefined') EG.migrate(h); return h; };
+const newHero = cls => { const h = { v: 10, gen: SAVE_GEN, ...GEAR.fresh(cls), hired: {}, pick: null, picks: 0, pending: null, open: null, down: null, done: {}, st: { kills: 0, maps: 0, deaths: 0, turns: 0 }, at: 0, born: 0, played: 0, log: [] }; if (typeof EG !== 'undefined') EG.migrate(h); return h; };
 const xpNeed = l => GEAR.need(l), treePoints = h => GEAR.points(h);
 // A save can be cut short, hand-edited or from another version. What the game no longer knows is dropped, what is out of range is put right, and the character is never lost
 function mendHero(h) {

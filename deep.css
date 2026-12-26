@@ -59,3 +59,4 @@
 
 /* 10.0: the powers lie two by two, all of one size */
 #deep .dps{display:grid!important;grid-template-columns:1fr 1fr;gap:10px;width:100%}#deep .dplt{min-width:0;height:100%}#deep .dplt b{font-size:18px}#deep .dplt small{font-size:14.5px;line-height:1.25}.dst1{font-size:15px;color:#cfc4ac}.ddr>b{font-size:19px!important;text-wrap:balance}
+.ddr{padding-inline:20px!important}
