@@ -4,7 +4,7 @@
 // h.tale = { told: { id: 1 } }: which cards have been shown. What has happened is read from the character, never stored twice
 if (typeof module !== 'undefined') Object.assign(globalThis, require('./engine.js'));
 const STORY = (() => {
-  const X = {}, sea = h => h.sea || (h.st?.maps ? Math.min(16, h.maxTier || 0) : 0), dn = h => typeof DOWN !== 'undefined' && DOWN.opens(h), won = (h, id) => !!h.done?.[id];
+  const X = {}, sea = h => h.sea || 0, dn = h => typeof DOWN !== 'undefined' && DOWN.opens(h), won = (h, id) => !!h.done?.[id];
   const COAT = { pyre: 'a lamp, a map of where the silver ship struck', storm: 'a new lightning rod for the bell tower', reaver: 'a slate with eleven men\u2019s wages on it', stalker: 'a crate with a false bottom', binder: 'nineteen candles, for the sailors nobody sat with' };
   // in the order they are told. on: has it happened. say: Dot, or what is seen (see). know: the line that stays
   X.CARDS = [
@@ -24,8 +24,8 @@ const STORY = (() => {
   X.next = h => { const t = X.state(h).told, L = X.CARDS.filter(c => !t[c.id] && c.on(h)); if (!L.length) return null; const c = L.find(c => c.id === 'way') || L[L.length - 1]; return { ...c, say: typeof c.say === 'function' ? c.say(h) : c.say, skip: L.filter(q => q !== c && q.id !== 'way').map(q => q.id) }; };
   X.told = (h, c) => { const t = X.state(h).told; t[c.id] = 1; if (c.id !== 'way') for (const id of c.skip || []) t[id] = 1; };
   // the question that is open now, and what would answer it
-  X.ask = h => sea(h) < 8 ? ['Who lights the lamps under the water?', dn(h) ? 'Win a tier 8 map, or go down and look.' : 'Win a tier 8 map.'] : sea(h) < 12 ? ['Whose coat is number 207?', 'Win a tier 12 chart.'] : sea(h) < 16 ? ['Why did the sea go out?', 'Win a tier 16 chart.'] : !won(h, 'tide') ? ['What does it want?', 'Beat the three gates, then the Gravetide.'] : dn(h) && !X.CARDS.find(c => c.id === 'hob').on(h) ? ['Who is going to tell Hob?', 'He is on floor 12, or below.'] : null;
-  X.known = h => { const o = X.CARDS.filter(c => c.on(h)).map(c => c.know); if (Object.keys(h.open?.met || {}).length) o.unshift('Each time you put somebody to rest, the water drops.'); o.unshift('The sea came in eleven years ago. The street lamps under it are still lit.'); return o.reverse(); };
+  X.ask = h => sea(h) < 8 ? ['Who lights the lamps under the water?', dn(h) ? 'Win a tier 8 chart, or go down and look.' : 'Win charts, and the sea goes back.'] : sea(h) < 12 ? ['Whose coat is number 207?', 'Win a tier 12 chart.'] : sea(h) < 16 ? ['Why did the sea go out?', 'Win a tier 16 chart.'] : !won(h, 'tide') ? ['What does it want?', 'Beat the three gates, then the Gravetide.'] : dn(h) && !X.CARDS.find(c => c.id === 'hob').on(h) ? ['Who is going to tell Hob?', 'He is on floor 12, or below.'] : null;
+  X.known = h => { const o = X.CARDS.filter(c => c.on(h)).map(c => c.know); if (Object.keys(h.open?.met || {}).length || sea(h) > 0) o.unshift('Each time you put somebody to rest, the water drops.'); o.unshift('The sea came in eleven years ago. The street lamps under it are still lit.'); return o.reverse(); };
   return X;
 })();
 if (typeof module !== 'undefined') module.exports = { STORY };

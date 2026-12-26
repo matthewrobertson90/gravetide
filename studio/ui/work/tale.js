@@ -2,7 +2,7 @@
 let uTold1 = 0;
 // asked whenever the harbour has settled. Everything that waits for the player goes first
 function uTaleNew() {
-  if (uTold1 || !h || tab !== 'atlas' || $('town').hidden || !$('ov').hidden || $('deep') || !$('start').hidden || h.news || h.chest || h.named || h.pick?.length || h.ascDue || !$('load').hidden || HELD || h.pending || $('seab') || HB.S?.going) return; const c = STORY.next(h); if (!c) return;
+  if (uTold1 || !h || tab !== 'atlas' || $('town').hidden || !$('ov').hidden || $('deep') || !$('start').hidden || h.news || h.chest || h.named || h.pick?.length || h.ascDue || !$('load').hidden || HELD || h.rose || h.pending || $('seab') || HB.S?.going) return; const c = STORY.next(h); if (!c) return;
   uTold1 = 1; STORY.told(h, c); save(1); if (c.id === 'way') { sfx('a_whale'); return uSight(c); } if (c.id === 'hob') { sfx('a_chime'); return uSight(c); }
   sfx('open'); buzz('good'); sheet(`<div class="dotc"><img src="assets/ui/dot.webp" alt="Dot"><div><h2>${esc(c.n)}</h2><p>${esc(c.say)}</p></div></div><div class="foot"><button class="go sp" data-a="shut">Go on</button></div>`, 'cloth');
 }

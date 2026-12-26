@@ -19,11 +19,11 @@ for (const k in CUR) CUR[k].d = GEAR.EMBER[k].d;
 // To start everybody afresh again, raise this by one and rewrite the sheet in front.js (NEWS). Nothing else, and no database rule, has to change
 const SAVE_GEN = 10;
 // the build half is GEAR.fresh. The world half: done {place: highest tier won there}, st what has been counted, hired who works for you, pick three rigs to choose from, pending a fight that waits (Run.snap)
-const newHero = cls => { const h = { v: 10, gen: SAVE_GEN, ...GEAR.fresh(cls), hired: {}, pick: null, picks: 0, pending: null, open: null, down: null, done: {}, st: { kills: 0, maps: 0, deaths: 0, turns: 0 }, at: 0, born: 0, played: 0, log: [] }; if (typeof EG !== 'undefined') EG.migrate(h); return h; };
+const newHero = cls => { const h = { v: 10, gen: SAVE_GEN, ...GEAR.fresh(cls), hired: {}, pick: null, picks: 0, pending: null, open: null, down: null, sea: 0, rose: null, owe: 0, done: {}, st: { kills: 0, maps: 0, deaths: 0, turns: 0 }, at: 0, born: 0, played: 0, log: [] }; if (typeof EG !== 'undefined') EG.migrate(h); return h; };
 const xpNeed = l => GEAR.need(l), treePoints = h => GEAR.points(h);
 // A save can be cut short, hand-edited or from another version. What the game no longer knows is dropped, what is out of range is put right, and the character is never lost
 function mendHero(h) {
-  const N = (v, a, b, f) => Number.isFinite(v) ? Math.min(b, Math.max(a, v)) : f, O = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {}, A = v => Array.isArray(v) ? v : [], own = Object.hasOwn, f = newHero(h.cls); for (const k in f) if (h[k] === undefined || h[k] === null && f[k] !== null) h[k] = f[k]; for (const k in f) if (typeof f[k] === 'number' && k !== 'at') h[k] = N(h[k], 0, 1e12, f[k]);
+  const N = (v, a, b, f) => Number.isFinite(v) ? Math.min(b, Math.max(a, v)) : f, O = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {}, A = v => Array.isArray(v) ? v : [], own = Object.hasOwn, f = newHero(h.cls); if (h.sea === undefined && typeof OPEN !== 'undefined') h.sea = OPEN.sea(h); /* made before the sea was written down */ for (const k in f) if (h[k] === undefined || h[k] === null && f[k] !== null) h[k] = f[k]; for (const k in f) if (typeof f[k] === 'number' && k !== 'at') h[k] = N(h[k], 0, 1e12, f[k]);
   h.v = 10; h.lvl = N(h.lvl, 1, GEAR.CAP, 1) | 0; h.xp = N(h.xp, 0, xpNeed(h.lvl), 0); h.dust = Math.floor(h.dust); h.maxTier = N(h.maxTier, 1, 17, 1) | 0; h.bonusPts = N(h.bonusPts, 0, 40, 0) | 0; h.dry = Math.floor(h.dry); h.born = N(h.born, 0, 1e15, 0); h.played = N(h.played, 0, 1e10, 0); h.log = A(h.log);
   { const c = O(h.cur), t = O(h.st); h.cur = {}; for (const k in f.cur) h.cur[k] = Math.floor(N(c[k], 0, 1e6, 0)); h.st = {}; for (const k in f.st) h.st[k] = Math.floor(N(t[k], 0, 1e12, 0)); } h.done = O(h.done); for (const k in h.done) if (!own(ATL, k) || !(h.done[k] >= 1)) delete h.done[k];
   const it = x => GEAR.mendItem(x), seen = new Set(), once = x => { if (!x) return null; while (seen.has(String(x.id))) x.id = String(x.id) + 'b'; seen.add(String(x.id)); return x; }; h.gear = O(h.gear); for (const s in h.gear) { const x = once(it(h.gear[s])); if (!x || x.h || !own(GEAR.SLOT, s) || GEAR.kind(x) !== GEAR.KIND(s)) { delete h.gear[s]; if (x) h.bag = [...A(h.bag), x]; } else h.gear[s] = x; } h.hgear = O(h.hgear); for (const s in h.hgear) { const x = once(it(h.hgear[s])); if (!x || !x.h || GEAR.kind(x) !== s) delete h.hgear[s]; else h.hgear[s] = x; } { const worn = new Set([...Object.values(h.gear), ...Object.values(h.hgear)]); h.bag = A(h.bag).map(x => worn.has(x) ? x : once(it(x))).filter(x => x && !worn.has(x)).slice(0, BAG * 2); }
@@ -41,7 +41,7 @@ const hirePay = (h, id) => h.hired?.[id] ? 0 : !Object.keys(h.hired || {}).lengt
 const hireOk = (h, id) => h.cls === 'binder' ? 'The dead stand with you. You hire nobody.' : !HIRES[id] ? 'There is nobody of that name.' : h.lvl < HIRES[id].rung ? `At level ${HIRES[id].rung}.` : h.dust < hirePay(h, id) ? `You are ${hirePay(h, id) - h.dust} salt short.` : '';
 function hire(h, id) { const why = id == null ? '' : hireOk(h, id); if (why) return { ok: false, why }; if (id != null) { h.dust -= hirePay(h, id); (h.hired ??= {})[id] = 1; } h.hand = id ?? null; return { ok: true, why: '' }; }
 // a rig from the three. Two of a kind at most (GEAR.rigChoice)
-function takeRig(h, k) { if (!h.pick?.includes(k)) return false; h.rigbag[k] = (h.rigbag[k] || 0) + 1; h.pick = null; h.picks = (h.picks || 0) + 1; return true; }
+function takeRig(h, k) { if (!h.pick?.includes(k)) return false; h.rigbag[k] = (h.rigbag[k] || 0) + 1; h.pick = null; h.picks = (h.picks || 0) + 1; if (h.owe > 0) { h.owe--; const L = GEAR.rigChoice(h); if (L.length) h.pick = L; } return true; }
 
 // everything one level opens for this character, as things with a picture and a name: k is what sort of thing, id its picture where it has one. The moments (moments.js) and the end of a map both read this and nothing else
 function opensAt(h, lv) {
@@ -82,13 +82,15 @@ function settle(h, C) {
   for (const k in o.embers) h.cur[k] = (h.cur[k] || 0) + o.embers[k]; res.salt = o.salt; h.dust += o.salt; h.dry++;
   for (const it of o.items) { it.nw = 1; h.bag.push(it); if (it.r > 2) h.dry = 0; if (it.u != null) h.ledger.u[it.u] = (h.ledger.u[it.u] || 0) + 1; if (it.kp != null) h.ledger.k[it.kp] = (h.ledger.k[it.kp] || 0) + 1; }
   while (h.bag.length > BAG) { const L = h.bag.filter(x => x.r < 3 && !x.lock && !o.items.includes(x)); if (!L.length) break; const x = L.reduce((a, b) => b.t < a.t ? b : a); h.bag.splice(h.bag.indexOf(x), 1); h.dust += GEAR.sell(x); res.sold++; } if (res.sold) res.notes.push(`Your bag was full. ${res.sold === 1 ? 'One old item was' : res.sold + ' old items were'} sold.`);
+  const up = won && typeof OPEN !== 'undefined' ? OPEN.up(h) : null, sea0 = up && OPEN.sea(h);
   h.st.kills += o.kills; h.st.turns = (h.st.turns || 0) + o.turns; if (won) h.st.maps++; else h.st.deaths++;
   if (won) {
     if (place) { h.done[M.id] = Math.max(+h.done[M.id] || 0, M.tier); h.maxTier = Math.max(h.maxTier, Math.min(17, M.tier)); if (first && ATL[M.id].tier % 4 === 0 || first && ATL[M.id].g) { h.bonusPts = (h.bonusPts || 0) + 1; res.opens.push({ k: 'point', n: 'A bonus tree point', d: ATL[M.id].g ? 'For beating a gate.' : 'For the first map of this depth.' }); } }
     // a rig to choose: after every third map from the level that opens them, when they open, and when a lure asked for it
     if (GEAR.rigPlaces(h.lvl) && (h.st.maps % GEAR.PAY.rig === 0 || M.rig || !h.picks && !h.pick)) { const L = GEAR.rigChoice(h); if (L.length) h.pick = L; } res.choice = h.pick;
   }
-  h.last = Date.now(); h.pending = null; if (typeof EG !== 'undefined') EG.settle(h, C, res); if (won && typeof OPEN !== 'undefined') { const m = OPEN.chartWon(h, M); if (m) res.notes.push(`${m.n}. ${m.s}.`); } return res;
+  h.last = Date.now(); h.pending = null; if (typeof EG !== 'undefined') EG.settle(h, C, res); // the sea goes back when somebody has been let go: a boss, a runner, a winch wound, a wreck stripped. What came up is kept on him until it has been shown
+  if (up) { h.sea = Math.max(OPEN.sea(h), Math.min(17, M.tier)); res.rise = OPEN.rise(h, up); if (res.rise.length) h.rose = { was: h.rose?.was ?? sea0, L: [...new Set([...(h.rose?.L || []), ...res.rise.map(r => r.p + '.' + r.k)])] }; } if (won && typeof OPEN !== 'undefined') { const m = OPEN.chartWon(h, M); if (m) res.notes.push(`${m.n}. ${m.s}.`); } return res;
 }
 
 if (typeof module !== 'undefined') { module.exports = { SAVE_GEN, BAG, ROWS, COLS, ROCK, DEEP, setRng, liveRng: () => R, rng, ri, pick, clamp, wpick, shuffle, nextId, newHero, mendHero, xpNeed, treePoints, hire, hireOk, hirePay, takeRig, opensAt, gainXp, lastLine, ATLAS, ATL, isOpen, settle }; Object.assign(globalThis, module.exports); }

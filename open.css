@@ -20,3 +20,12 @@
 .oli{margin:0 auto 14px;max-width:32em;color:#d8cfbc}.oli b{color:#fff3dc}
 .oms{padding:12px 16px;background:#05090bb8;border-radius:4px;text-align:left}.oms>small{color:#f3b561;font-size:14px;font-weight:600}.oms>b{display:block;font:700 19px/1.2 "Gravetide Text",sans-serif;margin:2px 0}.oms p{margin:4px 0 0;color:#cfc7b4}.oms .orw{color:#fff3dc}.oms button{margin-top:10px}.omt{color:#b3ad9c;font-size:14px}
 .oslip .oms{margin-top:4px}@media(max-height:860px){.oslip .owh{display:none}}
+/* the shore from above on Set out, and one place read beside it */
+.osg{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:center;text-align:left;margin-top:8px}.osm{position:relative;height:clamp(230px,calc(100vh - 408px),500px);line-height:0;box-shadow:0 0 0 1px #000,0 6px 24px #000a}.osm canvas,.g-map canvas{width:100%;height:100%;display:block}.osm .pbt,.g-map .pbt{line-height:1.1;z-index:2}.hb .osm .pbt,#fight .g-map .pbt{background:none!important;border:0!important;border-image:none!important;box-shadow:none!important;min-height:0;padding:0;cursor:pointer;color:#eee3cd}
+.g-map{position:relative}.ost h2{font:400 30px/1.05 "Gravetide Display",serif;margin:0}.ost h2 em{font-style:normal;color:#f3b561}.ost p{margin:5px 0;color:#cfc7b4}.ost .opz b{color:#fff3dc;font-weight:600}.ost .oln{color:#e6dcc6}.ost .oms{margin:12px 0 0;padding:10px 12px}.ost .omt{margin-top:12px}.ost .lso{font-size:16px}
+.osm .pmk>span,.g-map .pmk>span{font-size:12.5px;line-height:1.05}
+@media(max-width:599px){.osg{gap:12px;grid-template-columns:auto minmax(0,1fr);align-items:start}.osm{height:min(44vh,370px)}.osm .pmk>span{display:none}.ost h2{font-size:24px}.ost p{font-size:14.5px}.ost .oms{padding:8px 10px}.ost .oms>b{font-size:16px}.g-map .pmk:not(.on)>span{display:none}}
+.unt.sea b{color:#8fd3cb}.lrg.flr::before{filter:brightness(.7)}.rnw b{color:#f3b561}
+#sheet.urise .foot .go{flex:1;white-space:nowrap;padding-inline:8px}
+@media(max-width:899px),(max-height:819px){.osm .pmk:not(.on)>span{display:none}}
+#fight .g-rows .g-row{height:auto;min-height:40px}#fight .g-rows .g-row small{white-space:normal;line-height:1.2}#fight .g-end small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
