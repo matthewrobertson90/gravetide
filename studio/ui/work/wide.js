@@ -8,7 +8,7 @@ const uShr = (() => {
   X.say = (R, L) => { if (L.length) return `<p class="do">${L.slice(-3).map(nt).join(' ')}</p>`; const g = OPEN.stepText(R.h), m = R.h.open.ms, here = m && OPEN.MISSIONS[m.id].p === O(R).p, n = unsafe(R); return `<p class="do">${g && here ? `<b class="wrn">${esc(g)}.</b> ` : ''}${n ? `${n} ${n === 1 ? 'thing' : 'things'} you carry ${n === 1 ? 'is' : 'are'} only safe at a landing.` : 'Tap a square to walk. Life comes back only at landings.'}</p>`; };
   const target = R => OPEN.targets(R, 9)[0];
   X.end = R => { const t = target(R); return t ? ['go', t.k === 'land' ? 'To the landing' : 'Walk on', `${low(t.n)}${t.k === 'pack' ? `, ${t.s.split(', ').find(s => /asleep/.test(s))}` : ''}`] : ['', 'Nowhere to go', '']; };
-  X.go = R => { const t = target(R); if (t) FIGHT.act(R => OPEN.walk(R, t.y, t.c, 1)); };
+  X.go = R => { const L = OPEN.targets(R, 9); if (L.length) FIGHT.act(R => L.some(t => OPEN.walk(R, t.y, t.c, 1)) || OPEN.call(R)); };
   X.marks = R => open(R) ? unsafe(R) ? `<span class="g-uns">${unsafe(R)} not safe yet</span>` : '' : R.way.pw.map(k => `<button class="bare g-pw" data-g="p:pow" data-v="${k}" aria-label="${esc(RULES[k].n)}">${uPic('skill/' + RULES[k].art, '')}</button>`).join('');
   X.floor = R => `Strength ${R.map.tier}${R.S.quiet ? '' : `, turn ${R.S.turn}`}`;
   // after everything has been played out
