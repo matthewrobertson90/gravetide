@@ -102,6 +102,8 @@ The drowned bronze look, the typeface, the art, the sound and the bottom menu st
 The encyclopaedia (`studio/wiki`) is rebuilt from the new files, goes live in its own folder, and opens from the menu and from any word or item you hold.
 
 ## 11. Saves
+**CHANGED by Matt, 26 Dec 2026, 16:00: "this is too big a change to waste time and energy working out how to migrate existing characters. Lets make this a forced account reset". So: a new SAVE_GEN, nothing is converted, everyone starts a new character, logins stay. The old records are not deleted or written to, so release-9.0 still opens them. The rest of this section is void.**
+
 No character is reset. Each keeps name, class, level, story, ladder, letters, charts, prizes, salt, embers and Named and Kept items. The tree is refunded. Found items become items of the same kind, rank and name with new lines, and anything that no longer exists is paid out in salt and shown once: "What the tide changed". Old crew and inks count towards hiring.
 **Nobody can lose anything, and the way is already built:** every generation of saves (`SAVE_GEN` in engine.js, `studio/front/RESET.md`) has its own drawer in the browser and its own records online, and a newer game never writes to an older one. So 10.0 is a new generation that **converts** the old characters where 5.0 only listed them. Copy, never move, once each, and safe to repeat if it is cut off halfway or done on two devices. No change to the Firestore rules. Test it with old saves of every class, all those in `studio/harbour`, signed in and as a guest.
 
