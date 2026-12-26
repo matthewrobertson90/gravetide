@@ -1,12 +1,12 @@
 'use strict';
 // GRAVETIDE - strength: one honest number for you, on the same scale as the tiers of charts, places, bosses and floors, and one word for how a thing stands to you. No DOM in here. Loaded after endgame.js.
 // Fitted to 1,620 measured cases of a careful player at a tier of his own and below and above it (4,860 fights, all classes, tiers 3 to 16: studio/balance/might.js), and to 300 fights deeper than 16. How often he fell, by class, is within a few in a hundred of what this says.
-// Your strength is the tier where a careful player with this build falls about once in twelve. MIGHT.of(h) = { s, odds(T) } ; MIGHT.word(h, T) = { k: 0 to 4, n: the word, cls } ; k 0 below you, 1 easy, 2 a fair match, 3 hard, 4 it would kill you
+// Your strength is the tier where a careful player with this build falls about once in twelve. MIGHT.of(h) = { s, odds(T) } ; MIGHT.word(h, T) = { k: 0 to 4, n: the word, cls } ; k 0 weak, 1 easy, 2 a fair match, 3 hard, 4 it would kill you
 if (typeof module !== 'undefined') Object.assign(globalThis, require('./endgame.js'), require('./engine.js'));
 const MIGHT = (() => {
   const X = {}, A = X.A = { dmg: 2.4205, tough: 1.039, one: 20.7278, t: 1.7257, t2: -.01845, deep: .65, own: -2.44, cls: { pyre: .3837, reaver: -.6705, stalker: -.1425, storm: -2.631, binder: 0 } };
   // the words, and the logit of falling at which each begins: 0.3%, 3%, 35%, 80%
-  const W = X.WORDS = [['Below you', 'm0'], ['Easy', 'm1'], ['A fair match', 'm2'], ['Hard', 'm3'], ['It would kill you', 'm4']], CUT = [-5.8, -3.5, -.6, 1.4];
+  const W = X.WORDS = [['Weak', 'm0'], ['Easy', 'm1'], ['A fair match', 'm2'], ['Hard', 'm3'], ['It would kill you', 'm4']], CUT = [-5.8, -3.5, -.6, 1.4];
   let memo = null; const sheet = (h, T) => { const m = h.maxTier, ink = IT.inkShare; h.maxTier = T; try { return power(h); } finally { h.maxTier = m; IT.inkShare = ink; } };
   const key = h => JSON.stringify([h.cls, h.lvl, h.gear, h.skills, h.tree, h.asc, h.gems]);
   // how the sheet stands at tier T: the logit of falling there

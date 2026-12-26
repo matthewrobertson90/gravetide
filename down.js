@@ -5,11 +5,12 @@
 if (typeof module !== 'undefined') Object.assign(globalThis, require('./open.js'), require('./might.js'), require('./snap.js'), require('./engine.js'));
 const DOWN = (() => {
   const X = {}, P = Combat.prototype, solid = g => g === ROCK || g === DEEP;
-  const K = X.K = { step: 3, deal: 4, first: 2, most: 5, mend: .3, rest: .25, xp: .6, lift: n => 2 + Math.max(0, n - 10) * .7, bite: n => 1 + Math.max(0, n - 10) * .8, mob: .6, keep: { less: 3, hp: .5 }, more: { hp: 1, n: 1 }, near: 2, swings: 1 };
+  const K = X.K = { step: 3, deal: 4, first: 2, most: 5, mend: .3, rest: .25, xp: .6, lift: n => 2 + Math.max(0, n - 10) * .7, bite: n => 1 + Math.max(0, n - 10) * .8, mob: .6, keep: { less: 1, hp: .65 }, more: { hp: 1, n: 1 }, near: 2, swings: 1, heal: .33, reach: 2 };
+  // heal: how much of any healing on your sheet works down here (doors, landings and flasks mend in full). reach: landings below your best chart where the rope will still go
   // swings: how many more of them strike in a turn than on a chart. step: floors from one landing to the next. deal, first: powers dealt before a run, and how many of them you take. most: powers at once. mend: the share of your life a door gives, rest: the same at a landing. xp: experience, as a share of a chart's. lift, bite: tiers added to the life and to the blows of who lives on a floor (mob: how hard one of a crowd hits), so that its number means what the words say with one life, and a room takes four or five turns (studio/descent/tools/floors.js). keep: a keeper is a boss of so many tiers less, with this share of his life
 
   // ================= the floors =================
-  X.isLanding = n => n >= 1 && (n - 1) % K.step === 0; X.isKeeper = n => n > 1 && X.isLanding(n); X.landings = (h, all) => { const o = [], top = Math.max(Math.min(16, h.sea ?? h.maxTier ?? 1), all ? 0 : 0, X.stood(h)); for (let n = 1; n <= top; n += K.step) o.push(n); return o; };
+  X.isLanding = n => n >= 1 && (n - 1) % K.step === 0; X.isKeeper = n => n > 1 && X.isLanding(n); X.landings = h => { const o = [], top = Math.max(Math.min(16, (h.sea ?? h.maxTier ?? 1) + K.reach), X.stood(h)); for (let n = 1; n <= top; n += K.step) o.push(n); return o; };
   // who keeps each third floor, the first time you come: bosses the player knows, in the order of the story. After Old Barnabas they come round again
   const KEEP = X.KEEP = [[1, 'She bakes for the whole street every morning, and nobody comes.'], [3, 'She has kept the sick house open. All the beds are empty.'], [11, 'It was hired to clear the harbour, and has dug its way down here.'], [10, 'They are meeting to decide what caused the flood.'], [12, 'It came down with the water, and the miller with it.'], [2, 'He blessed the stairs on the day they were opened.'], [4, 'He came down to look for the boy. He has been one floor behind him ever since.'], [0, 'He has found a bigger ship.']];
   const kn = n => (n - 1) / K.step - 1; X.keeperOf = n => { const i = kn(n); return { boss: KEEP[i % KEEP.length][0], say: i < KEEP.length ? KEEP[i][1] : '' }; };
@@ -30,7 +31,7 @@ const DOWN = (() => {
     back: { n: 'Comes Back', d: 'Once a turn, a skill card that kills outright comes back to your hand, free.', art: 'skill/boathook', m: { d_back: 1 }, fits: D => skill(D, 'main') && !D.K.main.minion },
     crew: { n: 'All Hands', d: 'Crew cost no breath, and strike the moment they arrive.', art: 'skill/cr_captain', m: { d_crew: 1 }, fits: D => Object.values(D.K).filter(I => I.kind === 'crew' && I.copies).length > 1 },
     bell: { n: 'Loud Bell', d: 'Every floor opens with double breath and twice the cards.', art: 'skill/cr_bell', m: { d_bell: 1 }, fits: () => true, here: 1 },
-    swell: { n: 'Long Swell', d: 'Enemies strike only every second turn, but half again as hard.', art: 'skill/undertow', m: { k_berth: 1, more_taken: 50 }, fits: D => !D.S.k_berth },
+    swell: { n: 'Long Swell', d: 'Enemies strike only every second turn, but twice as hard.', art: 'skill/undertow', m: { k_berth: 1, more_taken: 100 }, fits: D => !D.S.k_berth },
   };
   X.fit = (h, D, id) => { try { return !!POW[id].fits(D); } catch (e) { return false; } };
   const pool = (h, D, not = []) => shuffle(Object.keys(POW).filter(id => !not.includes(id) && X.fit(h, D, id)));
@@ -59,9 +60,9 @@ const DOWN = (() => {
   X.stood = h => { const m = X.mark(h); return m < 1 ? 1 : 1 + Math.floor((m - 1) / K.step) * K.step; };
   X.opens = h => (h?.sea ?? 0) >= 4 || X.mark(h) > 0;
   // where a run begins if you do not say: the deepest landing whose first floor is no worse than a fair match
-  X.from = h => X.landings(h).filter(n => X.word(h, n + 1).k <= 2).pop() || 1;
+  X.from = h => X.landings(h).filter(n => X.word(h, n + 1).k <= (X.state(h).runs ? 2 : 1)).pop() || 1; // the first run of all begins a little easier
   // the word for a floor: what you wear, and the powers you have on top of it, which is what carries a run beyond your own number
-  X.word = (h, n, C) => MIGHT.word(h, n, { risen: -(1 + .4 * (C ? dn(C).pw.length : K.first)) });
+  X.word = (h, n, C) => MIGHT.word(h, n, { risen: (X.isKeeper(n) ? 1.2 : 0) - (1 + .4 * (C ? dn(C).pw.length : K.first)) }); // a keeper ends about four times as many runs as another floor
   // the powers dealt for the next run. They stay until a floor is won, so nobody goes in and out for better ones
   X.deal = h => { const d = X.state(h); const D = buildAll(h); if (d.deal && d.deal.filter(id => X.fit(h, D, id)).length >= K.first) return d.deal = d.deal.filter(id => X.fit(h, D, id)); return d.deal = pool(h, D).slice(0, K.deal); };
 
@@ -89,7 +90,7 @@ const DOWN = (() => {
   const company = (C, n, hard) => {
     const bio = ri(0, 5), here = monHere(bio, n), wt = k => MON[k].w, small = here.filter(k => MON[k].hp <= 1.3), big = here.filter(k => MON[k].hp >= 1.4), kinds = ['pack', 'crowd', 'led']; let k = pick(kinds); if (hard) k = pick(['led', 'led', 'crowd']); let L = [];
     if (k === 'crowd') { const a = wpick(small.length ? small : here, wt), b = wpick(small.filter(x => x !== a).length ? small.filter(x => x !== a) : here, wt), m = 8 + (hard ? 2 : 0) + (n > 9 ? 1 : 0); for (let i = 0; i < m; i++) L.push([i % 3 === 2 ? b : a, 0, .42]); }
-    else if (k === 'led') { const a = wpick(big.length ? big : here, wt); L = [[a, hard ? 2 : 1, 1], ...Array.from({ length: 4 }, () => [wpick(small.length ? small : here, wt), 0, 1])]; }
+    else if (k === 'led') { const a = wpick(big.length ? big : here, wt); L = [[a, hard ? 2 : 1, Math.min(1, 2.2 / MON[a].hp)], ...Array.from({ length: 4 }, () => [wpick(small.length ? small : here, wt), 0, 1])]; }
     else L = Array.from({ length: 6 }, () => [wpick(here, wt), 0, .95]); return { bio, k, L, hard: hard ? 1 : 0 };
   };
   // two doors, never the same gift. What waits behind them is on the door

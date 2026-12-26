@@ -39,3 +39,5 @@
 /* what the map asks of you (aims.js) */
 #fname .aml{font-size:14px;line-height:1.15;color:#f3c677}#fname .aml.now{color:#ffb27a}#fight.aimed #fname{white-space:normal;max-width:min(62vw,420px)}#strip .th.crate{background:var(--lamp)}#strip .th.jetty{width:14px;height:4px;border-radius:1px;background:var(--mint)}#shoreb[hidden]{display:none}
 @media(max-width:480px){#fight.aimed #fname{font-size:16px;max-width:222px}#fname .aml{font-size:14px}#fname .amt:has(+.now){display:none}}
+
+#endt.glow{color:#241003!important;text-shadow:none!important;border-image-width:12px 14px!important;padding:3px 2px 5px!important;line-height:1!important}#endt.glow small,#endt.glow small b,#endt.glow .sf{color:#241003!important;margin:0!important;line-height:1.05!important;font-weight:700!important}
