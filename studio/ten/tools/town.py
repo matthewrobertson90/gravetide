@@ -4,12 +4,14 @@ import os,re,threading,http.server,functools
 from playwright.sync_api import sync_playwright
 G=os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))+'/'; W=G+'studio/ui/work/'; OUT='/tmp/glue/'; os.makedirs(OUT,exist_ok=True); PORT=8120
 rd=lambda p: open(p,encoding='utf8').read()
-NEWB=lambda: 'BASES' not in rd(W+'b.js') and 'uTchange' in rd(W+'b.js')
+# STUB=1 python3 ...: the stand-in even when b.js is the new one
+NEWB=lambda: not os.environ.get('STUB') and 'BASES' not in rd(W+'b.js') and 'uTchange' in rd(W+'b.js')
+NEWT=lambda: NEWB() and 'GEAR.TREE' in rd(G+'tree.js')
 def ui():
-    b=rd(W+'b.js') if NEWB() else rd(G+'studio/ten/tools/stub_b.js'); return ''.join([rd(W+'a.js'),b,*(rd(W+f) for f in ('c.js','d.js','ladder.js','tale.js'))])
+    b=rd(W+'b.js') if NEWB() else rd(G+'studio/ten/tools/stub_b.js'); return ''.join([rd(W+'a.js'),b,*(rd(W+f) for f in ('c.js','d.js','ladder.js','tale.js')),*([] if NEWT() or not NEWB() else ['\nvar vTree;\n'+[l for l in rd(G+'studio/ten/tools/stub_b.js').split('\n') if l.startswith('vTree =')][0]])])
 def index():
     h=rd(G+'index.html'); L=''.join(re.findall(r'<script src=[^>]*></script>',h)); C=''.join(re.findall(r'<link rel="stylesheet"[^>]*>',h))
-    if not NEWB(): L=re.sub(r'<script src="tree\.js[^>]*></script>','',L)
+    if not NEWT(): L=re.sub(r'<script src="tree\.js[^>]*></script>','',L)
     L+='<script src="/bots.js"></script>'; t=rd(W+'index.tpl.html').replace('/*CSS*/',rd(W+'kit.css')+rd(W+'ui.css')).replace('<!--SCRIPTS-->',L); t=re.sub(r'<link rel="stylesheet"[^>]*>','',t); return t.replace('</head>',C+'</head>')
 BOTS=lambda: "(() => { const module = {}, require = () => ({}); "+rd(G+'studio/ten/tools/bot.js')+"\n; globalThis.BOTS = module.exports; })();"
 class Q(http.server.SimpleHTTPRequestHandler):

@@ -13,19 +13,19 @@ const LURE = Object.fromEntries(LURES.map(l => [l.id, l]));
 const MANY_NO = /(Wool|Wax|Glass|Dividers|Earring|Rust|Lead)$/, manyOf = (n, s) => n === 1 ? s : MANY_NO.test(s) ? `${s} x${n}` : `${n} ${s.replace(/^The /, '').replace(/^(.*?)( of .*)?$/, (_, a, b) => a + (/(s|x|ch|sh)$/.test(a) ? 'es' : 's') + (b || ''))}`;
 
 // ================= dangers on a chart. Eight for now: each changes how you fight ==================
-// s: how many tiers harder it makes the map. w: how often it is rolled. lvl: from which tier. rule: a rule on you (RULES). Without one it is read by name in fight.js or shore10.js
-// each also pays: 12% more salt, a better chance that the boss carries something and that an ember lies there, and Named items a tenth likelier
+// s: how many tiers harder it makes the map, measured with a careful bot (studio/ten/tools/dangers.js). w: how often it is rolled. lvl: from which tier. rule: a rule on you (RULES). Without one it is read by name in fight.js or shore10.js
+// each also pays, by how much harder it is: 12% more salt for every half tier, a better chance that the boss carries something and that an ember lies there, and Named items a tenth likelier
 const CHARTMODS = [
-  { id: 'strong', n: 'Worked Up', t: 'They wake with 3 Might', s: .75, w: 10, lvl: 1 },
-  { id: 'early', n: 'Early Tide', t: 'The tide comes from turn 5, not 9', s: .5, w: 10, lvl: 1 },
-  { id: 'numb', n: 'Numb Fingers', t: 'You draw 3 cards, and begin each fight with 10 Guard', s: .75, w: 8, lvl: 1, rule: 'd_numb' },
-  { id: 'second', n: 'No Queue', t: 'More of them come behind every pack', s: 1, w: 8, lvl: 3 },
-  { id: 'wet', n: 'Wet Ground', t: 'No Guard stays overnight. Guard cards give half as much again', s: .5, w: 8, lvl: 1, rule: 'd_wet' },
-  { id: 'light', n: 'Light Sleepers', t: 'Packs wake from 5 steps away, not 3', s: .5, w: 10, lvl: 1 },
+  { id: 'strong', n: 'Worked Up', t: 'They wake with 3 Might', s: .5, w: 10, lvl: 1 },
+  { id: 'early', n: 'Early Tide', t: 'The tide comes from turn 4, not 9', s: .25, w: 10, lvl: 1 },
+  { id: 'numb', n: 'Numb Fingers', t: 'You draw 3 cards, and begin each fight with 5 Guard', s: .25, w: 8, lvl: 1, rule: 'd_numb' },
+  { id: 'second', n: 'No Queue', t: 'More of them come behind every pack', s: .5, w: 8, lvl: 3 },
+  { id: 'wet', n: 'Wet Ground', t: 'No Guard stays overnight. Guard cards give a quarter more', s: .25, w: 8, lvl: 1, rule: 'd_wet' },
+  { id: 'light', n: 'Light Sleepers', t: 'They are awake as soon as you see them', s: .25, w: 10, lvl: 1 },
   { id: 'quick', n: 'In a Hurry', t: 'They walk a square further', s: .75, w: 10, lvl: 1 },
-  { id: 'gas', n: 'Bad Gas', t: 'Everyone but the boss goes off when they fall, and hits all next to them', s: 1, w: 7, lvl: 3 },
+  { id: 'gas', n: 'Bad Gas', t: 'Everyone but the boss bursts when they fall, and hurts you most', s: .5, w: 7, lvl: 3 },
 ].map((m, i) => ({ i, ...m })), CHARTMOD = Object.fromEntries(CHARTMODS.map(m => [m.id, m]));
-const CHARTRULES = { mods: { 1: [1, 1], 2: [2, 3] }, pay: 12 }; // how many dangers a Choppy and a Rough chart have; percent more salt for each
+const CHARTRULES = { mods: { 1: [1, 1], 2: [2, 3] }, pay: 12 }; // how many dangers a Choppy and a Rough chart have; percent more salt for each half tier
 
 // ================= salt: what things cost, in maps' pay at the highest tier you have won (GEAR.salt) ==================
 const PRICE = { item: 5, rig: 4, chart: 1.2, lure: 1.5, letter: 2.5, cur: { flux: 1.5, graft: 3, zenith: 4, hollow: 4 }, roll: .5, sell: .25 };

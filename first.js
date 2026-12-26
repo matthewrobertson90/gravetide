@@ -33,13 +33,15 @@ var GUIDE = (() => {
   // ---------- Dot's card: salt, one or two short sentences, and Dot. It goes by itself or at Got it ----------
   const box = document.createElement('div'); box.id = 'gd'; box.hidden = true; box.setAttribute('aria-live', 'polite'); box.innerHTML = '<div class="gd-gc no" role="status"><img class="gd-gk" src="assets/ui/dot_s.webp" alt="Dot"><p></p><div class="gd-gb"><button class="bare" data-a="gdstop">Turn tips off</button><button class="bare" data-a="gdok">Got it</button></div></div>'; document.body.append(box); let T = 0;
   const hush = () => { clearTimeout(T); box.hidden = true; };
-  function dot(t, ms) { const c = q('.gd-gc', box), f = $('fld')?.getBoundingClientRect(), fight = f && !$('fight').hidden; q('p', c).innerHTML = t; q('[data-a=gdstop]', c).hidden = maps() > 3; box.hidden = false; c.style.left = Math.max(10, (innerWidth - c.offsetWidth) / 2) + 'px'; c.style.top = (fight ? f.top + 56 : innerHeight - c.offsetHeight - 90) + 'px'; c.classList.remove('in'); void c.offsetWidth; c.classList.add('in'); sfx('dot'); clearTimeout(T); T = setTimeout(hush, ms || 5200 + t.length * 45); }
+  function dot(t, ms) { const c = q('.gd-gc', box), I = q('#fight .g-info')?.getBoundingClientRect(), fight = I && !$('fight').hidden; q('p', c).innerHTML = t; q('[data-a=gdstop]', c).hidden = maps() > 3; box.hidden = false; c.style.left = Math.max(10, fight ? I.left + (I.width - c.offsetWidth) / 2 : (innerWidth - c.offsetWidth) / 2) + 'px'; c.style.top = (fight ? Math.max(60, I.bottom - c.offsetHeight) : innerHeight - c.offsetHeight - 90) + 'px'; /* in a fight it lies on the strip of words over your hand, so that the shore stays in view */ c.classList.remove('in'); void c.offsetWidth; c.classList.add('in'); sfx('dot'); clearTimeout(T); T = setTimeout(hush, ms || 5200 + t.length * 45); }
   acts.gdok = hush; acts.gdstop = () => { hush(); skip(); toast('Tips are off. You can turn them back on in Settings'); }; const skip = (x = h) => { st(x).off = 1; save(); if (x === h && !$('town').hidden) town(); };
   // Dot's lines on the first maps (M.dot: [when, what]). Called by the fight screen after every act; looks at the fight and says at most one thing at a time, each once a character
   let on = null; function tick(C) {
     if (!C || !h || st().off || !C.map.dot) return; if (on !== C) { on = C; hush(); } const S = C.S, g = st(), now = k => k === 'start' ? S.quiet && S.turns + S.turn === 0 : k === 'boss' ? S.foes.some(e => e.boss && !e.slp && e.hp > 0) : k === 'wake' ? !S.quiet : false; if (!box.hidden) return;
     for (const [k, t] of C.map.dot) { const id = C.map.see + '_' + k; if (g.d[id] || !now(k)) continue; g.d[id] = 1; return dot(t); }
   }
+
+  setInterval(() => { try { if (C && !$('fight').hidden && !C.over && $('ov').hidden) tick(C); else if (!box.hidden && $('fight').hidden) hush(); } catch (e) { console.error(e); } }, 450); // the fight screen may also call it itself
 
   // ---------- the opening ----------
   const OPENING = [['bio/sea_p', 'Eleven years ago the sea came in over this town and stayed.', 'gfar'], ['bio/down_p', 'At low tide you can walk out. Down there the street lamps are still lit.', 'gin'], [null, 'Nobody knows who lights them.', 'gwho'], [null, '<b>I\u2019m Dot.</b> You\u2019re on my rope. Go down and I\u2019ll pull you in.', 'gdot']];

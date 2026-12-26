@@ -4,15 +4,15 @@ Made by `node studio/ten/tools/tables.js`. Do not edit. Figures are for level 1:
 ## Cards
 | Whose | Card | Breath | Kind | What it does | Level |
 |---|---|---|---|---|---|
-| Tallyman | Flensing Sweep | 1 | hit | Hit the 3 squares in front for 6. 3 Bleed. | 1 |
-| Tallyman | Stand Fast | 1 | guard | 11 Guard. | 1 |
-| Tallyman | Boathook | 1 | move | First in a line of 5: 4, and drag it to you. | 1 |
+| Tallyman | Flensing Sweep | 1 | hit | Hit the 3 squares in front for 7. 3 Bleed. | 1 |
+| Tallyman | Stand Fast | 1 | guard | 13 Guard. | 1 |
+| Tallyman | Boathook | 1 | move | First in a line of 5: 5, and drag it to you. | 1 |
 | Tallyman | Keep the Count | 1 | hit | Hit one next to you for as much as your Guard (0). You keep the Guard. | 1 |
 | Tallyman | Shoulder | 1 | move | Hit one next to you for 4 and shove it 2. | 1 |
 | Tallyman | Last Call | 1 | set | Everyone within 2 is Weakened. 1 Might for each, 3 of them at most. | 6 |
 | Tallyman | Open the Book | 1 | set | Hit one within 2 for 4 and double its Bleed. A boss also takes its Bleed at once. | 9 |
 | Tallyman | Gravequake | 2 | hit | Hit everyone next to you for 9 and shove them 1. | 12 |
-| Tallyman | Sea Wall | 2 | guard | 25 Guard. | 16 |
+| Tallyman | Sea Wall | 2 | guard | 28 Guard. | 16 |
 | Wrecklight | Emberlob | 1 | hit | Hit a square within 3 for 5 and set it on fire: 2 Burn. | 1 |
 | Wrecklight | Shutter the Lamp | 1 | guard | 10 Guard. | 1 |
 | Wrecklight | False Light | 1 | move | Everyone within 3 of the light walks 2 squares to it. | 1 |
@@ -35,16 +35,16 @@ Made by `node studio/ten/tools/tables.js`. Do not edit. Figures are for level 1:
 | Smuggler | Slip By | 0 | move | Walk up to 2. Draw a card if you end beside somebody who is not facing you. | 1 |
 | Smuggler | Collar Up | 1 | guard | 9 Guard. It comes with you if you walk this turn. | 1 |
 | Smuggler | Gutting Knife | 1 | hit | Hit one next to you for 7. From behind, three times as much, not twice. | 1 |
-| Smuggler | Set a Decoy | 1 | move | Stand a decoy within 3. It has 9 life. Everyone near it goes for it. | 3 |
+| Smuggler | Set a Decoy | 1 | move | Stand a decoy within 3. It has 8 life. Everyone near it goes for it. | 3 |
 | Smuggler | Murkbloom | 1 | hit | Everyone round a square: 4 Poison. | 6 |
 | Smuggler | Round the Back | 1 | move | Come up behind one within 4. Draw a card. | 9 |
 | Smuggler | Call It In | 1 | hit | One within 4 takes 3 times its Poison at once. Then it is gone. | 12 |
 | Smuggler | Lamp Out | 1 | guard | Everyone within 2 turns their back on you. 5 Guard. | 16 |
-| Wakekeeper | Raise Husk | 1 | set | One of the dead gets up within 3: 14 life, hits for 5. If three stand, the weakest is healed. | 1 |
+| Wakekeeper | Raise Husk | 1 | set | One of the dead gets up within 3, where somebody fell. The first in a fight may get up anywhere: 9 life, hits for 4. If three stand, the weakest is healed. | 1 |
 | Wakekeeper | Toll the Bell | 1 | hit | Hit one within 5 for 3. Your dead go and strike it now. | 1 |
 | Wakekeeper | Shroud | 1 | guard | 7 Guard for you, and for each of your dead. | 1 |
-| Wakekeeper | Drowned Kiss | 1 | hit | Hit everyone in a line of 4 for 5. Your dead heal 5. | 1 |
-| Wakekeeper | Pyrehound | 1 | set | A burning hound gets up within 3: 9 life, bites for 4 and leaves Burn. | 3 |
+| Wakekeeper | Drowned Kiss | 1 | hit | Hit everyone in a line of 4 for 5. Your dead heal 4. | 1 |
+| Wakekeeper | Pyrehound | 1 | set | A burning hound gets up within 3, where somebody fell or, the first in a fight, anywhere: 6 life, bites for 3 and leaves Burn. | 3 |
 | Wakekeeper | Burial at Sea | 1 | hit | One of your dead goes off: 12 to everyone next to them, shoved 1. | 6 |
 | Wakekeeper | Change Places | 0 | move | Change places with one of your dead. Draw a card. | 9 |
 | Wakekeeper | Bone Choir | 2 | set | Your dead gain 4 Might. | 12 |
@@ -55,7 +55,7 @@ Made by `node studio/ten/tools/tables.js`. Do not edit. Figures are for level 1:
 | Anybody | Bottled Storm | 0 | set | One within 4: 2 Shock. | 7 |
 | Anybody | Turncoat | 1 | move | One within 4 goes for its nearest friend this turn. A boss, or one alone, is Weakened and Exposed instead. | 8 |
 | Anybody | Split Volley | 1 | hit | Hit the 3 nearest within 4 for 4. | 8 |
-| Anybody | Bloodletting | 0 | set | Lose 5 life. 2 breath. Once a fight. | 10 |
+| Anybody | Bloodletting | 0 | set | Lose 7 life. 2 breath. Once a fight. | 10 |
 | Anybody | Put Your Back In | 1 | guard | Shove the 3 squares in front 1. 6 Guard. | 10 |
 | Anybody | Dig In | 1 | set | For this fight: 4 Guard at the start of each turn if you held your square. | 11 |
 | Anybody | Whistle | 1 | set | Your hired hand strikes now, if anybody is in reach. Draw a card. | 7 |
@@ -236,7 +236,7 @@ Life is multiplied by 0.6 at tier 1, 1.3 at tier 4, 3.1 at tier 8, 7.1 at tier 1
 | The Kilnwife | 68 | 1 | 1. 3 by 3 on you, 18, slam, 3 Burn<br>2. every second column, 18, slam, in 2 turns, 2 Burn<br>3. calls, 1 Stoker<br>4. heals 8<br>Then 3 Might and again | Where will there be room to stand? |
 | Mother Mildew | 68 | 2 | 1. everywhere but next to him, 5, slam, 4 Poison<br>2. claws, 2 deep, 11, STRIKE, 5 Poison<br>3. calls, 2 Bloater<br>4. all next to him, 22, slam, in 2 turns<br>Then 3 Might and again | How long can you let it add up? |
 | Vael, the Lamprey King | 72 | 3 | 1. claws, 2 deep, 18, STRIKE<br>2. claws, 2 deep, 20, STRIKE<br>3. charges its two lanes, 28, slam, in 2 turns<br>4. Guard 7<br>Then 3 Might and again | Can you keep him off you for one turn? |
-| Isolde Without Shore | 70 | 2 | 1. 21, slam<br>2. every second row, 21, slam<br>3. drags you 3, 8, slam<br>4. claws, 2 deep, 22, STRIKE, 2 Chill<br>Then 3 Might and again | Dare you stand level with her? |
+| Isolde Without Shore | 70 | 2 | 1. 18, slam<br>2. every second row, 18, slam<br>3. drags you 3, 8, slam<br>4. claws, 2 deep, 22, STRIKE, 2 Chill<br>Then 3 Might and again | Dare you stand level with her? |
 | The Furnace Below | 82 | 1 | 1. all next to him, 18, slam, 3 Burn<br>2. 3 by 3 on you, 22, slam, in 2 turns, 3 Burn<br>3. claws, 2 deep, 15, STRIKE<br>4. every second column, 18, slam, 2 Burn<br>Then 3 Might and again | Can you finish before it is too hot? |
 | The Gravetide | 95 | 2 | 1. every second row, 22, slam<br>2. drags you 3, 10, slam<br>3. all next to him, 35, slam, in 2 turns<br>4. calls, 1 Pallbearer<br>5. charges its two lanes, 30, slam, in 2 turns, 2 Exposed<br>Then 3 Might and again | Everything you have learned, in what order? |
 | The Harbourmaster | 110 | 2 | 1. claws, 2 deep, 20, STRIKE, 3 Bleed<br>2. every second column, 22, slam<br>3. everywhere but next to him, 32, slam, in 2 turns<br>4. calls, 2 Harpooner<br>5. Might 4 for all<br>Then 3 Might and again | What is he counting? |

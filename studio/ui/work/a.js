@@ -162,7 +162,7 @@ let uBgOn = 0;
 // what the first map and the five tabs need comes first. Everything else waits until a map has been played, so a first visit stays light
 async function uBackground() {
   const all = h?.st.maps > 0 ? 2 : 1; if (!h || uBgOn >= all) return; uBgOn = all; const own = [...h.bag, ...Object.values(h.gear)].filter(Boolean).map(i => uArtList(i)[0]);
-  const L = ['place/slipway', 'ui/portrait_' + h.cls, ...h.deck.filter(Boolean).map(uCardArt), ...own, ...U_FIGHT, ...['locker', 'cardtable', 'treefloor', 'mirror'].map(p => 'place/' + p), ...(all < 2 ? [] : [...U_MED, ...GEAR.BASE.map(b => 'item/' + b[2]), ...Object.keys(CUR).map(k => 'item/cur_' + k), ...GEAR.cardsOf(h.cls, 50).map(uCardArt), ...Object.keys(RIGS).map(uRigArt), ...Object.keys(HIRES).map(uHireArt), ...Object.keys(FOES).flatMap(k => ['mon/' + k, 'mon/' + k + '_a'])])];
+  const L = ['place/slipway', 'ui/portrait_' + h.cls, ...h.deck.filter(Boolean).map(uCardArt), ...own, ...U_FIGHT, ...['locker', 'cardtable', 'treefloor', 'mirror'].map(p => 'place/' + p), ...(all < 2 ? [] : [...U_MED, ...GEAR.BASE.map(b => 'item/' + (b[2] === 'dagger' ? 'knife' : b[2])), ...Object.keys(CUR).map(k => 'item/cur_' + k), ...GEAR.cardsOf(h.cls, 50).map(uCardArt), ...Object.keys(RIGS).map(uRigArt), ...Object.keys(HIRES).map(uHireArt), ...Object.keys(FOES).flatMap(k => ['mon/' + k, 'mon/' + k + '_a'])])];
   for (const p of L) { if (uBgOn > all) return; if (!U_SET.has(p)) await uWant(p); while (C && !$('fight').hidden) await new Promise(r => setTimeout(r, 900)); }
 }
 // small pictures: a card, a rig, a hired hand, an ember, an item
