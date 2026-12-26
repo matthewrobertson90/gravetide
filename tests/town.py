@@ -10,6 +10,8 @@ OLD4=json.dumps({'heroes':[{'gen':4,'hid':'s0oldchar03','name':'Tom Lusk','cls':
 with Town(690,735) as t:
     t.g.close(); t.open("{'gravetide.save.v5':%s,'gravetide.save.v4':%s}"%(json.dumps(OLD5),json.dumps(OLD4))); g=t.g
     # the reset is said once, with the names, and the settings come along
+    try: g.wait_for_function("()=>/9.5 is a new game/.test(document.getElementById('sheet').innerText)",timeout=20000)
+    except Exception: pass
     ok('9.5 is a new game' in t.js("()=>$('sheet').innerText"),'the reset is said'); ok('Ruth Scobie' in t.js("()=>$('sheet').innerText"),'the old names are there'); t.shot('news'); t.tap('[data-a=newsgo]')
     ok(t.js("()=>DB.snd===false&&DB.spd===2"),'settings came along'); t.shot('create'); t.js("()=>acts.pickc('reaver')"); g.fill('#fnm','Hetty Owen'); g.keyboard.press('Enter'); g.wait_for_timeout(900); ok(t.js("()=>!!$('gopen')"),'how it began'); t.js("()=>acts.gdnext()"); g.wait_for_function("()=>/uhaul|grw/.test($('sheet').className)&&!$('ov').hidden",timeout=40000); g.wait_for_timeout(3000)
     ok(t.js("()=>h.name==='Hetty Owen'&&h.st.maps+h.st.deaths===1&&h.gen===10"),'the first map was played'); ok(t.js("()=>document.body.classList.contains('gh-post')"),'letters are not shown yet')
@@ -25,6 +27,10 @@ with Town(690,735) as t:
             if not t.js("k=>GUIDE.shut(k)",k): t.js("k=>HB.open(k)",k)
         for k in ('hero','atlas'): t.js("k=>town(k)",k)
     ok(t.js("()=>h.st.maps>=12&&h.picks>0"),'rigs were chosen'); ok(t.js("()=>['gear','skills','tree','sea','post','market','ledger'].every(k=>!GUIDE.shut(k))"),'everything is open after twelve maps')
+    # the sea has gone back: it is shown once, and closing it leads to the harbour
+    t.js("()=>town('atlas')"); g.wait_for_timeout(3600)
+    if t.js("()=>!!document.querySelector('.rse')"): t.js("()=>acts.riseno()"); g.wait_for_timeout(300)
+    ok(not t.js("()=>!!h.rose||!$('ov').hidden"),'the sea is shown once')
     # buying: shown first, then paid for
     t.js("()=>{h.dust=5000;h.market=null;HB.open('market')}"); t.tap('.wares .wr'); ok(t.js("()=>!!document.querySelector('.mkt1 .chg')"),'an item says what it changes before it is bought'); d=t.js("()=>[h.dust,h.bag.length]"); t.tap('[data-a=hbpay]'); e=t.js("()=>[h.dust,h.bag.length]"); ok(e[0]<d[0] and e[1]==d[1]+1,'bought')
     # the page is closed in the middle of a fight and opened again: the same fight, the same figures

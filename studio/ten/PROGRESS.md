@@ -1,38 +1,38 @@
 # 10.0: progress
-Read BRIEF.md (note the change in section 11: a forced reset, no conversion), DESIGN.md, TABLES.md, CONTRACT.md, then this. Everything is on `next`. The live game is 9.0 and is untouched (branch `release-9.0`).
+Read BRIEF.md (section 11 changed: a forced reset, no conversion), DESIGN.md, TABLES.md, CONTRACT.md, then this. Work is on `next`. 9.0 is kept as `release-9.0`. 9.5 is this work, put live early at the owner's request; characters made in it must carry into 10.0, so SAVE_GEN stays 10 and the save only grows.
 
-## Where it stands (26 Dec 2026, evening)
-Stage A is under way. Nothing is released.
-| Part | State |
+## Where it stands (26 Dec 2026, night)
+| Stage | State |
 |---|---|
-| Rules: `fight_data.js`, `fight.js`, `shore10.js`, `build10.js`, `run10.js` | Work, all five classes. `node studio/ten/tools/smoke.js`: 466 fights, every card, rig, line, Named item and place of the tree, no wrong figure |
-| Bots and gates: `studio/ten/tools` | `gates.js`, `career.js`, `par.js`, `fit.js`, `scale.js`, `plans.js`, `tables.js` |
-| Critic on paper | asked, not back yet |
-| Fight screen (`studio/ui/work/c.js`, `fight.css`, `studio/fx/src`) | being built |
-| Engine under the town, charts, harbour, money, saves | being built |
-| Gear, Skills, Hired hand, Tree screens (`b.js`, `tree.js`) | next, after the critic |
-| Two cold players for stage A | after that |
+| A, one class to tier 16 | Built. Two cold players. Gates partly met, see below |
+| B, the rest | Built: five classes, 21 monsters, 13 bosses, 6 rivals, 20 dangers, shores, missions, aims, the way down. Not tuned between classes; four classes have had no cold player |
+| C, the shell | Screens and encyclopaedia built. Still to do: the guided first session, sound for the new fight, links from the game into the encyclopaedia |
+| D, release | Not begun |
 
 ## Next
-1. Put in what the critic found. 2. Gear, Skills, Tree screens. 3. Join, play it in a browser, two cold players at 690x735. 4. Pass stage A's gates or change the design. 5. Stages B, C, D as in the brief.
+1. The gates that fail (below). 2. One cold player for each other class. 3. First session, sound, encyclopaedia links. 4. Dead code out, HANDBOOK.md, NEXT.md. 5. Two last cold players, release, the skill.
 
-## Decisions
-- 26 Dec, Matt: forced reset. SAVE_GEN 10, nothing converted, old drawers left alone.
-- See also the list at the end of DESIGN.md.
-
-## Numbers against the gates (bots, Tallyman, stage A's monsters)
+## Numbers against the gates (bots)
 | Gate | Asked | Now |
 |---|---|---|
-| Attack only, Guard only, step and attack | under 15% | 4, 6, 7% |
-| One-turn planner, fair | 85 to 93% | 88 to 96% |
-| Hard | 50 to 70% | 55% at +2, 34% at +3 |
-| Without Guard cards / without walking | 15 points worse | 13 / 36 |
-| Shared plays between two builds | under half | 42 to 44% |
-| Five tiers up | 2 inputs a kill, 8 turns | 2.0, 7.0 |
-| Tier 16 | map 60 to 80 | map 54 to 61 |
-| Something better to wear | 2 in 3 to tier 4, 1 in 3 to 16, 1 in 6 to map 150 | 80, 67, 43, 43, 31, 31, 25, then 18, 4, 1%: **fails after map 80** (needs charts beyond tier 16) |
-| No finds at all | stops before tier 6 | reached 7: **fails** |
-| End turn is right | 100% of 2,000 | all of about 800 turns |
+| Attack only, Guard only, step and attack | under 15% | 0 to 10% |
+| One-turn planner, fair | 85 to 93% | Tallyman 79 to 85, others 87 to 94 |
+| Hard | 50 to 70% | 38 to 40: **low** |
+| Without Guard cards / without walking | 15 points worse | 4 to 10: **fails** / 36 |
+| Classes at a fair map | within 8 points | 79 to 94: **fails** |
+| Shared plays between two builds | under half | 38 to 49% |
+| Five tiers up | 2 inputs a kill, 8 turns | 2.0, 6.7 |
+| Tier 16 | map 60 to 80 | map 48 to 61: **early** |
+| Something better to wear, to map 150 | 1 in 6 | falls below after map 100: **fails** |
+| No finds at all | stops before tier 6 | 6.4: **fails** |
+| End turn is right | 100% of 2,000 | every one so far; the full count not yet run |
+
+## Cold players
+1. New Tallyman, 8 maps, all won. Half his turns were real choices. "You will feel clever constantly and scared never." Early maps dull, a Shellback that ran away was the worst moment.
+2. A finished Wall, 4 maps. Half at his own strength, nothing on a weak map. "Position mattered more than any card." Worst: mopping up with 581 Guard.
+What they caused is in DESIGN.md at the end.
 
 ## Known faults
-- The other four classes are not tuned: Steeplejack and Wakekeeper win nearly everything. That is stage B.
+- `tests/aims.js` fails about once in twenty runs with "never ends" (a bot, a boss chart). It writes the fight to `/tmp/never-ends.json` when it happens. Not explained yet.
+- `tests/account.mjs`: signing out or in while a fight is on still expects the old rules.
+- Missions have no test that follows one through. The rope screen of the way down has never been looked at in a browser.
