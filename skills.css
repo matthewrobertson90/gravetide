@@ -49,3 +49,9 @@
 button.kw.kw{border-image:none!important;background:none!important;min-height:0!important;padding:0!important;filter:none!important;font:inherit!important;color:inherit!important}
 @media(prefers-reduced-motion:reduce){.tk,.lnd{animation:none}}
 @media(max-width:599px){.rwm .go{font-size:18px;padding-inline:20px}}
+
+/* one card: the rigs begin high enough to choose from, and the button that puts one in is always at the foot */
+#sheet .cft{border-top:1px solid var(--hair)}.cft .go{flex:1 0 100%}
+.cxh .face1{width:112px;height:148px}#sheet .cxtb{margin:10px 0 8px}.rgw{min-height:72px}.rgw .brz{width:38px;height:38px}
+@media(min-width:600px){#sheet .rgws+.rwl2{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}#sheet .rgws+.rwl2>.cur{grid-column:1/-1;order:-1}}
+@media(max-width:480px){.cxh .face1{width:92px;height:122px}}

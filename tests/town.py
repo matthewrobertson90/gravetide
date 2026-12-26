@@ -1,6 +1,6 @@
 """The town of 10.0 in a real browser: made through the front door, played by a bot, closed in the middle of a fight, old drawers left alone. python3 tests/town.py [port 8120]"""
 import sys,json,re; sys.path.insert(0,__file__.rsplit('/',2)[0]+'/studio/ten/tools')
-from town import Town
+import town; town.PORT=int(sys.argv[1]) if len(sys.argv)>1 else town.PORT; from town import Town
 bad=[]; n=0
 def ok(c,m):
     global n; n+=1
@@ -22,7 +22,7 @@ with Town(690,735) as t:
     # twelve maps, taking what is offered; every part of the harbour is drawn after each
     for i in range(12):
         t.js("()=>{BOTO.won=1;const r=()=>{while(treePoints(h)>0){const q=GEAR.TREE.find(q=>GEAR.canTake(h,q.id));if(!q)break;h.tree.push(q.id);}for(const k of GEAR.cardsOf(h.cls,h.lvl))if(h.deck.length<GEAR.places(h.lvl)&&!h.deck.includes(k))h.deck.push(k);if(h.lvl>2&&!h.hand)hire(h,'bram');changed();save();};r();HB.open('slip');}")
-        t.map(200); t.js("()=>{uSkip();if($('hnx'))acts.mnext();}"); g.wait_for_timeout(250); t.js("()=>{uSkip();acts._go?.();const b=document.querySelector('.pick.rigs button');if(b)b.click();}"); g.wait_for_timeout(150); ok(not t.js("()=>!!h.pick"),'the rig was taken'); t.js("()=>acts.done()")
+        t.map(200); t.js("()=>{uSkip();if($('hnx'))acts.mnext();}"); g.wait_for_timeout(250); t.js("()=>{uSkip();acts._go?.();document.querySelector('.fs1.rg')?.click();const b=document.querySelector('.pick.rigs button');if(b)b.click();}"); g.wait_for_timeout(150); ok(not t.js("()=>!!h.pick"),'the rig was taken'); t.js("()=>acts.done()")
         for k in ('sea','post','market','ledger','sound'):
             if not t.js("k=>GUIDE.shut(k)",k): t.js("k=>HB.open(k)",k)
         for k in ('gear','skills','tree','hero','atlas'):   # each of the five really opens

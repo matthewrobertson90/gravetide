@@ -21,3 +21,12 @@
 #sheet .foot .go:has(>small),.lhd .go:has(>small),.mkt1 .go{min-height:68px;display:grid;align-content:center;justify-items:center;gap:3px;line-height:1.05}.mkt1 .go small,.lhd .go small{font-size:var(--t1);line-height:1}
 .rwl>span{display:block}.hb .rwl>span b{display:inline}.avr .sp .h2{display:block}.lyou b{white-space:nowrap}
 @media(max-width:560px){.hb.pre .rwd .sp>small{display:none}.hb.pre .dl.dl{grid-template-columns:1fr;gap:0}.lthree .ch{display:none}.lyou{padding-left:12px}.lyou b{flex:none}.lyou small{flex:1;min-width:0;max-width:none}}
+
+/* the end of a map: what to decide stands in a row, one of them open, and the three answers at the foot */
+#sheet.uhaul .hw{padding-top:calc(30px + var(--sat))}
+.fsr{display:flex;gap:12px 22px;align-items:flex-start;flex-wrap:wrap}.fsr .spoils{flex:1 1 180px}.fsr .spoils .bag{--n:6}.fst{display:flex;gap:10px;flex:none;max-width:100%;overflow-x:auto;scrollbar-width:none;padding:4px 2px 0}
+.fs1.bare{display:grid!important;justify-items:center;gap:4px;width:66px;flex:none;padding:0 0 4px!important;position:relative}.fs1 .it{width:62px;height:62px}.fs1 em{font:600 13px/1.1 var(--sans);color:var(--ink2)}.fs1[aria-selected=true] em{color:#ffd08a}.fs1[aria-selected=true]::after{content:"";position:absolute;left:12px;right:12px;bottom:-3px;height:2px;background:var(--lamp);border-radius:2px}.fs1.is-sell .it .pic{opacity:.4}.fs1.rv{opacity:0}.fs1.rv.sh{opacity:1;animation:k-rise .34s var(--out)}
+.fnds .find{align-content:start;border-top:0;padding-top:4px}.rgh small{margin-top:4px}
+#sheet.uhaul .foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px solid var(--hair)}#sheet.uhaul .foot .fdo{flex:1 0 100%}#sheet.uhaul .foot .go{flex:1 1 180px;order:2}#sheet.uhaul .foot .k-text{flex:0 1 auto;margin:0;min-height:48px;padding-inline:14px}
+@media(orientation:landscape) and (max-height:520px){#sheet.uhaul .foot{flex-wrap:nowrap;padding-inline:24px;padding-block:8px}#sheet.uhaul .foot:has(.rgt){display:none}#sheet.uhaul .foot .fdo{flex:1 1 330px}#sheet.uhaul .hw{display:grid;grid-template-columns:minmax(0,38fr) minmax(0,62fr);align-content:start;gap:8px 24px;padding:14px 24px}.hw>header,.hw>.fsr{grid-column:1}.hw>.fnds{grid-column:2;grid-row:1/span 2}.hw>.aft{grid-column:2}.hw .pick.rigs button{padding:8px}}
+@media(max-width:480px){#sheet.uhaul .foot .go{font-size:20px;white-space:nowrap;padding-inline:10px}#sheet.uhaul .foot .k-text{padding-inline:8px}}.fst{align-items:flex-start}.fs1 .it{margin:0}
