@@ -35,6 +35,11 @@ SC={
  'walk':('yard6',dict(tier=6,bio=0,packs=3,boss='b_crab'),""),
  'start':('wall1',dict(tier=1,bio=0,packs=2,boss='b_crab'),"W"),
  'crowd':('yard6',dict(tier=6,bio=2,packs=3,boss='b_saint'),"WEE"),
+ 'eight':('wall14',dict(tier=14,bio=3,packs=3,boss='b_crab'),"8"),
+ 'seven':('yard6',dict(tier=6,bio=1,packs=3,boss='b_crab'),"7"),
+ 'm3':('fuse6',dict(tier=6,bio=3,packs=3,boss='b_brute'),"WE"),
+ 'm4':('ledger14',dict(tier=14,bio=5,packs=3,boss='b_furnace'),"WE"),
+ 'opt':('ledger14',dict(tier=14,bio=1,packs=3,boss='b_furnace'),"WEo"),
  'card':('ledger14',dict(tier=14,bio=1,packs=3,boss='b_furnace'),"WEc"),
  'foe':('yard6',dict(tier=6,bio=4,packs=3,boss='b_dredge'),"WEf"),
 }
@@ -42,6 +47,8 @@ def play(g,s):
     for k in s:
         if k=='W': wake(g)
         elif k=='E': g.evaluate("()=>{if(!C.S.over&&!C.S.quiet&&!C.ahead().dead)FIGHT.endTurn()}"); idle(g)
+        elif k in '78': wake(g); g.evaluate("(n)=>{const S=C.S,K=n>7?['acolyte','brute','archer','netter','hound','whaler','bearer','crab']:['husk','archer','hound','brute','acolyte','bloater','lamplighter'],at=[[1,1],[1,3],[1,5],[2,2],[3,4],[3,1],[2,6],[4,5]];S.foes=S.foes.filter(e=>e.slp);const m=S.me;K.slice(0,n).forEach((k,i)=>{let[y,c]=at[i];y+=S.top;while(FT.at(S,y,c)||FT.wall(S,y,c)||FT.wet(S,y,c)){c=(c+1)%7;if(!c)y++}S.foes.push(FT.foe(S,k,y,c,{pk:0}));});for(const e of FT.awake(S)){FT.next(S,e);const t=FT.prey(S,e);e.f=FT.way(e,t);if(['cross','net','slam','drop','pot'].includes(e.int.k))e.int.at=[t.y,t.c];}S.n0=n;S.ev.length=0;C._a=null;C.n++;F.rest({units:[S.me,...S.pals,...S.foes].filter(u=>u.hp>0&&u.y>=S.top-2).map(FIGHT.unitOf),top:S.top,left:S.col,fire:{}});FIGHT.paint();FIGHT.hand();}",int(k)); g.wait_for_timeout(700); ready(g)
+        elif k=='o': g.wait_for_timeout(400); g.evaluate("()=>{const b=document.querySelector('.g-op:not(:disabled)');b&&b.click()}")
         elif k=='c': g.evaluate("()=>{const S=C.S;let b=null;S.hand.forEach((k,i)=>{for(const a of FT.aims(S,i)){if(a.self)continue;const v=FT.look(S,i,a).filter(x=>x.side==='foe').reduce((s,x)=>s+x.d,0);if(!b||v>b[0])b=[v,k.u,a];}});if(b){FIGHT.tapCard(b[1]);FIGHT.tap(b[2].y,b[2].c);}}")
         elif k=='f': g.evaluate("()=>{const e=FT.awake(C.S)[0];if(e)FIGHT.tap(e.y,e.c)}")
 def main():
@@ -102,6 +109,6 @@ TRUE="""async()=>{
  for(let g=0;g<9&&!C.S.over&&!C.S.quiet&&R()<.8;g++){const S=C.S,q=R();if(q<.7){const us=S.hand.map((k,i)=>[k.u,FT.aims(S,i)]).filter(x=>x[1].length);if(!us.length)break;const [u,L]=any(us),a=any(L);FIGHT.tapCard(u);FIGHT.paint();if(a.self)FIGHT.tapCard(u);else{FIGHT.tap(a.y,a.c);FIGHT.tap(a.y,a.c);}}else if(q<.88){const T=Object.values(FT.steps(S));if(!T.length)continue;const p=any(T);if(FT.at(S,p.y,p.c))continue;FIGHT.tap(p.y,p.c);FIGHT.tap(p.y,p.c);}else{const p=S.pals.find(p=>p.hp>0&&!p.thing),O=p&&FT.orderOk(S,p);if(!O)continue;FIGHT.tap(p.y,p.c);const e=C.S.foes.find(e=>e.id===any(O.ids)),t=e?[e.y,e.c]:any(O.at);FIGHT.tap(...t);FIGHT.tap(...t);}
   n++;await wait();if(!C.S.over&&C.canUndo&&R()<.2){FIGHT.press('undo');await wait();}if(!C.S.over&&pos()!==rul())return out({bad:'picture differs '+pos()+' '+rul()});}
  if(C.S.over||C.S.quiet)return out({});
- const S0=C.S,hp=S0.me.hp,txt=document.querySelector('.g-end').textContent,m=/lose (\\d+)/.exec(txt),fall=/You fall/.test(txt),won=/Wins/.test(txt),fell=/(\\w+) falls?/.exec(txt.replace('You fall',''));document.querySelector('.g-end').click();n++;await wait();const lost=hp-Math.max(0,C.S.me.hp),said=m?+m[1]:0;
+ const S0=C.S,hp=S0.me.hp,txt=document.querySelector('.g-end').textContent,m=/lose (\\d+)/.exec(txt),fall=/You fall/.test(txt),won=/Wins|Clears/.test(txt),fell=/(\\w+) falls?/.exec(txt.replace('You fall',''));FIGHT.A.free=0;document.querySelector('.g-end').click();n++;await wait();const lost=hp-Math.max(0,C.S.me.hp),said=m?+m[1]:0;
  let bad='';if(fall){if(C.S.over!=='lost')bad='said You fall';}else if(won){if(!C.S.quiet&&C.S.over!=='won')bad='said Wins';}else if(said!==lost)bad='said '+txt+' lost '+lost;if(!C.S.over&&!bad&&pos()!==rul())bad='picture differs after the turn '+pos()+' '+rul();return out({turn:1,...(bad?{bad}:{})});}"""
 main()
