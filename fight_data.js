@@ -2,7 +2,7 @@
 // GRAVETIDE 10: everything a fight is made of, as plain data. The rules that read it are in fight.js. No screen, no save.
 // Numbers are written for somebody with Strike 10, Guard 10 and Craft 10 (level 1, bare hands). What is shown and dealt is n * stat / 10, rounded.
 // Strike: what your cards hit for, Might, and what a shove into something does. Guard: how much Guard you gain. Craft: Burn, Poison and Bleed.
-const T10 = { grow: 1.125, growL: 1.225, growB: 1.206, lifeAt1: .66, lifeAt5: 1.8, blowAt1: 1.2, blowAt5: 2.8, breath: 3, draw: 4, free: 1, rest: 2, back: 2, exposed: 1.5, weak: .7, shell: .3, bump: 4, deep: 14, freeze: 3, keepGuard: .5, wake: 3, most: 8, flask: .3, flasks: 2, life: 60, thunder: 6, dry: 3, late: 12 };
+const T10 = { grow: 1.125, growL: 1.225, growB: 1.206, lifeAt1: .66, lifeAt5: 1.8, blowAt1: 1.2, blowAt5: 2.8, breath: 3, draw: 4, free: 1, rest: 2, back: 2, exposed: 1.5, weak: .7, shell: .3, bump: 4, deep: 14, freeze: 3, keepGuard: .5, wake: 3, most: 8, flask: .3, flasks: 2, life: 60, thunder: 6, dry: 3, late: 12, last: 25 };
 // what each begins with: those who stand in front have more of it
 const LIFE = { reaver: 84, pyre: 48, storm: 53, stalker: 56, binder: 42 };
 
@@ -76,7 +76,7 @@ const CARDS = {
   grave: { n: 'Open Grave', cls: 'binder', cost: 1, ty: 'move', art: 'gravequake', look: 'gravequake', aim: 'far', rng: 3, area: 'spot', rad: 1, v: 3, fx: { chill: 1, weak: 1 }, rung: 16, tx: 'Everyone round a square: {v}, 1 Chill, Weakened.' },
   // anybody's
   stride: { n: 'Long Stride', cost: 0, ty: 'move', art: 'slipstream', aim: 'step', rng: 2, draw: 1, drawIf: 'near', rung: 4, tx: 'Walk up to {rng}. Draw a card if you end next to a monster.' },
-  rime: { n: 'Rime Harpoon', cost: 1, ty: 'hit', el: 'cold', art: 'glacierspike', aim: 'foe', rng: 4, area: 'one', v: 5, fx: { chill: 2 }, rung: 5, tx: 'Hit one within {rng} for {v}. {chill} Chill.' },
+  rime: { n: 'Rime Harpoon', cost: 1, ty: 'hit', el: 'cold', art: 'glacierspike', aim: 'foe', rng: 4, area: 'one', v: 5, fx: { chill: 1 }, rung: 5, tx: 'Hit one within {rng} for {v}. {chill} Chill.' },
   eye: { n: 'Evil Eye', cost: 1, ty: 'set', art: 'hex', look: 'hex', aim: 'foe', rng: 5, area: 'one', fx: { exposed: 3 }, rung: 5, tx: 'One within {rng} is Exposed for 3 turns.' },
   bottle: { n: 'Bottled Storm', cost: 0, ty: 'set', el: 'light', art: 'stormherald', look: 'stormleash', aim: 'foe', rng: 4, area: 'one', fx: { shock: 2 }, rung: 7, tx: 'One within {rng}: {shock} Shock.' },
   turn: { n: 'Turncoat', cost: 1, ty: 'move', art: 'malice', look: 'hex', aim: 'foe', rng: 4, area: 'one', fool: 1, rung: 8, tx: 'One within {rng} goes for its nearest friend this turn. A boss, or one alone, is Weakened and Exposed instead.' },
@@ -179,7 +179,7 @@ const TRAITS = {
 // reach: near, line, area (throws at a square within 4), back (comes up behind). job: what is his alone
 const HIRES = {
   bram: { n: 'Bram Tolley', job: 'Deckhand. Holds a gap.', art: 'deckhand', hp: 32, mv: 2, atk: 4, reach: 'near', guard: 6, taunt: 1, d: 'Hits for {atk} and takes {guard} Guard. Monsters next to him go for him instead of you.', rung: 3 },
-  nan: { n: 'Nan Quill', job: 'Harpoon gunner. Moves them about.', art: 'gunner', hp: 24, mv: 2, atk: 5, reach: 'line', guard: 0, push: 1, d: 'Fires in a straight line at any distance for {atk}, and shoves what she hits a square. She keeps off red squares.', rung: 3 },
+  nan: { n: 'Nan Quill', job: 'Harpoon gunner. Moves them about.', art: 'gunner', hp: 24, mv: 2, atk: 5, reach: 'line', guard: 0, push: 1, ask: 1, d: 'Fires in a straight line at any distance for {atk}. Whoever you order her to hit is shoved a square as well. She keeps off red squares.', rung: 3 },
   kit: { n: 'Kit Marlow', job: 'Powder boy. Wants them in a crowd.', art: 'powder', hp: 20, mv: 2, atk: 4, reach: 'area', guard: 0, on: { burn: 2 }, d: 'Throws a keg at the thickest of them: {atk} to everyone round it, and {burn} Burn.', rung: 8 },
   ned: { n: 'Ned Pardoe', job: 'Netmender. Buys you a turn.', art: 'net', hp: 26, mv: 2, atk: 2, reach: 'line', guard: 2, on: { chill: 2 }, d: 'Nets the first in a line for {atk} and leaves 2 Chill. One more, and it freezes.', rung: 8 },
   ada: { n: 'Ada Finch', job: 'Lamp girl. Shows you where to hit.', art: 'lamp', hp: 22, mv: 3, atk: 2, reach: 'near', guard: 3, on: { exposed: 1 }, cower: 1, d: 'Holds her lamp to one of them: {atk}, and Exposed until your next turn ends. Nobody goes for her first.', rung: 14 },

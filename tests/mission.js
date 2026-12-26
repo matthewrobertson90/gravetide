@@ -10,7 +10,7 @@ const easy = S => { for (const e of S.foes) if (e.hp > 0 && !e.slp) e.hp = Math.
 const chart = (h, c, how, w) => {
   const M = EG.launch(h, { chart: c, lures: [] }); if (!ok(M, `${w}: ${EG.why}`)) return null; let R = new Run(h, M), g = 0; if (c.ms) { const st = OPEN.step(h); ok(!st.aim || M.aim === st.aim, `${w}: asks for ${M.aim}, not ${st.aim}`); const run = M.aim === 'run' && R.w.packs.flatMap(p => p.mem).find(m => m.run); ok(!st.who || run?.k === st.who, `${w}: the runner is ${run?.k}, not ${st.who}`); }
   while (!R.over && g++ < 400) { const S = R.S; if (how === 'fell' && g > 6) { S.over = 'lost'; break; } if (S.quiet) { if (!walkOn(S)) break; R.touch(); } else { easy(S); if (M.aim === 'hold' || M.aim === 'strip') { const at = AIMS.squares(S)[0]; if (at && !AIMS.squares(S).some(p => p.y === S.me.y && p.c === S.me.c)) { const L = Object.values(FT.steps(S)).sort((a, b) => Math.abs(a.y - at.y) + Math.abs(a.c - at.c) - Math.abs(b.y - at.y) - Math.abs(b.c - at.c)); if (L[0]) R.step(L[0].y, L[0].c); } } if (!R.over && !R.quiet) BOT.think(S, { tries: 4 }); } S.ev.length = 0; if (R_() < .08 && !R.over) { h.pending = R.snap(); h = again(h, w + ', in the map'); if (!ok(h.pending, w + ': the fight was lost with the save')) return null; R = new Run(h, h.pending.map, h.pending); } }
-  if (!R.over || how === 'won' && R.over !== 'won') R.S.over = how === 'fell' ? 'lost' : 'won'; const r = E0.settle(h, R); return { h, r };
+  if (!R.over || how === 'fell' || how === 'won' && R.over !== 'won') R.S.over = how === 'fell' ? 'lost' : 'won'; const r = E0.settle(h, R); return { h, r };
 };
 // one trip to the shore: he goes where it wants him until the step is done, or he goes home or falls on the way
 const trip = (h, p, o, w) => {

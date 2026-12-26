@@ -26,7 +26,7 @@ const SHORE = (() => {
   // who comes together. t: from which tier. each is a small picture of its own; s: how many bodies, more or less, by tier
   const SETS = X.SETS = [
     { n: 'Slipway', t: 1, k: ['husk', 'husk', 'hound'] }, { n: 'Two and a bow', t: 1, k: ['husk', 'archer', 'husk'] }, { n: 'Swarm', t: 1, k: ['skitter', 'skitter', 'skitter', 'skitter', 'skitter', 'husk'] }, { n: 'The Pack', t: 1, k: ['hound', 'hound', 'husk'] },
-    { n: 'Rock Pool', t: 2, k: ['crab', 'husk', 'skitter', 'skitter'] }, { n: 'Curse and carry', t: 2, k: ['acolyte', 'husk', 'husk', 'hound'] }, { n: 'Night Round', t: 2, k: ['lamplighter', 'husk', 'husk', 'hound'] },
+    { n: 'Rock Pool', t: 2, k: ['crab', 'husk', 'skitter', 'skitter'] }, { n: 'Hook and curse', t: 3, k: ['whaler', 'acolyte', 'husk'] }, { n: 'Curse and carry', t: 2, k: ['acolyte', 'husk', 'husk', 'hound'] }, { n: 'Two curses', t: 2, k: ['acolyte', 'acolyte', 'hound'] }, { n: 'Night Round', t: 2, k: ['lamplighter', 'husk', 'husk', 'hound'] },
     { n: 'Shield Wall', t: 3, k: ['crab', 'crab', 'archer', 'husk'] }, { n: 'Big Man', t: 3, k: ['brute', 'hound', 'archer'] }, { n: 'Whale Hunt', t: 3, k: ['whaler', 'hound', 'hound', 'husk'] }, { n: 'Firing Line', t: 4, k: ['archer', 'archer', 'crab', 'husk'] }, { n: 'Swarm and shepherd', t: 3, k: ['skitter', 'skitter', 'skitter', 'skitter', 'skitter', 'acolyte'] },
     { n: 'Procession', t: 5, k: ['brute', 'acolyte', 'husk', 'husk'] }, { n: 'Boarding', t: 6, k: ['whaler', 'crab', 'lamplighter', 'hound', 'husk'] }, { n: 'Two bells', t: 8, k: ['brute', 'whaler', 'lamplighter', 'hound'] }, { n: 'Black Mass', t: 8, k: ['acolyte', 'acolyte', 'crab', 'hound', 'husk'] },
     // from here on: stage B's monsters

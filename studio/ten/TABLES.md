@@ -50,7 +50,7 @@ Made by `node studio/ten/tools/tables.js`. Do not edit. Figures are for level 1:
 | Wakekeeper | Bone Choir | 2 | set | Your dead gain 4 Might. | 12 |
 | Wakekeeper | Open Grave | 1 | move | Everyone round a square: 3, 1 Chill, Weakened. | 16 |
 | Anybody | Long Stride | 0 | move | Walk up to 2. Draw a card if you end next to a monster. | 4 |
-| Anybody | Rime Harpoon | 1 | hit | Hit one within 4 for 5. 2 Chill. | 5 |
+| Anybody | Rime Harpoon | 1 | hit | Hit one within 4 for 5. 1 Chill. | 5 |
 | Anybody | Evil Eye | 1 | set | One within 5 is Exposed for 3 turns. | 5 |
 | Anybody | Bottled Storm | 0 | set | One within 4: 2 Shock. | 7 |
 | Anybody | Turncoat | 1 | move | One within 4 goes for its nearest friend this turn. A boss, or one alone, is Weakened and Exposed instead. | 8 |
@@ -94,7 +94,7 @@ Made by `node studio/ten/tools/tables.js`. Do not edit. Figures are for level 1:
 | Place | Stone | Rule |
 |---|---|---|
 | The Sea Wall | **Great:** Rooted | While you hold your square, Guard up to your full life does not halve. Keep the Count hits everyone next to you. |
-| The Sea Wall | Hooks Outward | In a turn in which a card of yours hit somebody, whatever your Guard blocks, the one who struck takes too. |
+| The Sea Wall | Hooks Outward | Whoever a card of yours hit this turn takes half of what your Guard blocks of their blow. With Rooted, all of it. |
 | The Sea Wall | Elbows | When you play a Guard card: 2 damage to everyone next to you. 3 times a turn. |
 | The Sea Wall | Up Before Them | When a fight begins: 8 Guard. |
 | The Sea Wall | Is That All | When your Guard stops a whole blow: 1 Might. Twice a turn. |
@@ -230,7 +230,7 @@ Made by `node studio/ten/tools/tables.js`. Do not edit. Figures are for level 1:
 | Magistrate Quill | 5 | 36 | 1 | a cross on you, 5, slam, 3 Exposed / Might 2 for all / shoots in a line, 18, STRIKE. Reads the charge, then passes sentence on you. The second is much worse if you are still Exposed. | Do you interrupt him? |
 | Wilf | 5 | 26 | 4 | your square, 8, slam / your square, 13, slam. Throws what he finds, and runs. Tidy him into a corner. | Is he worth chasing? |
 
-Life is multiplied by 0.7 at tier 1, 1.4 at tier 4, 3.3 at tier 8, 7.5 at tier 12, 16.8 at tier 16; blows by 1.3, 2.9, 6.2, 11.7, 21.9.
+Life is multiplied by 0.7 at tier 1, 1.4 at tier 4, 3.3 at tier 8, 7.5 at tier 12, 16.8 at tier 16; blows by 1.2, 2.3, 4.9, 10.4, 22.0.
 
 ## Bosses
 | Who | Life | Walks | His round | The question |
@@ -257,7 +257,9 @@ Life is multiplied by 0.7 at tier 1, 1.4 at tier 4, 3.3 at tier 8, 7.5 at tier 1
 | Swarm | 1 | Skitter, Skitter, Skitter, Skitter, Skitter, Husk |
 | The Pack | 1 | Tidehound, Tidehound, Husk |
 | Rock Pool | 2 | Shellback, Husk, Skitter, Skitter |
+| Hook and curse | 3 | Harpooner, Drowned Deacon, Husk |
 | Curse and carry | 2 | Drowned Deacon, Husk, Husk, Tidehound |
+| Two curses | 2 | Drowned Deacon, Drowned Deacon, Tidehound |
 | Night Round | 2 | Lamplighter, Husk, Husk, Tidehound |
 | Shield Wall | 3 | Shellback, Shellback, Drowned Archer, Husk |
 | Big Man | 3 | Barnacle Brute, Tidehound, Drowned Archer |
@@ -287,7 +289,7 @@ Life is multiplied by 0.7 at tier 1, 1.4 at tier 4, 3.3 at tier 8, 7.5 at tier 1
 | Who | Job | Life | Walks | What | Level |
 |---|---|---|---|---|---|
 | Bram Tolley | Deckhand. Holds a gap. | 32 | 2 | Hits for 4 and takes 6 Guard. Monsters next to him go for him instead of you. | 3 |
-| Nan Quill | Harpoon gunner. Moves them about. | 24 | 2 | Fires in a straight line at any distance for 5, and shoves what she hits a square. She keeps off red squares. | 3 |
+| Nan Quill | Harpoon gunner. Moves them about. | 24 | 2 | Fires in a straight line at any distance for 5. Whoever you order her to hit is shoved a square as well. She keeps off red squares. | 3 |
 | Kit Marlow | Powder boy. Wants them in a crowd. | 20 | 2 | Throws a keg at the thickest of them: 4 to everyone round it, and 2 Burn. | 8 |
 | Ned Pardoe | Netmender. Buys you a turn. | 26 | 2 | Nets the first in a line for 2 and leaves 2 Chill. One more, and it freezes. | 8 |
 | Ada Finch | Lamp girl. Shows you where to hit. | 22 | 3 | Holds her lamp to one of them: 2, and Exposed until your next turn ends. Nobody goes for her first. | 14 |
@@ -366,7 +368,7 @@ One or two amounts, sometimes a word, and from tier 4 always exactly one line th
 | Easy | Stand Fast costs nothing and gives half. |
 | Bright | What Boathook drags is Exposed for a turn. |
 | Long | Boathook takes everybody in its line. |
-| Light | Boathook costs nothing and hits for half. |
+| Light | Boathook costs nothing while you have not walked this turn, and hits for half. |
 | Open | Keep the Count hits everyone next to you. |
 | Inked | Keep the Count also leaves 3 Bleed. |
 | Far | Keep the Count reaches 3 squares. |
@@ -478,7 +480,7 @@ One or two amounts, sometimes a word, and from tier 4 always exactly one line th
 | Mourner's Veil | Hood | 7 | Each kill on your turn: 1 breath. 3 times a turn. Each kill on your turn: 1 free square to walk. Twice a turn. |  |
 | The Unlit Lantern | Iron Helm | 1 | Below half your life you draw a card more and have 1 more breath. |  |
 | Coat of Several | Leathers | 12 | Whoever fights beside you strikes twice. When whoever fights beside you hits: 3 Guard. 3 times a turn. |  |
-| Home by Supper | Plate | 1 | Once a map, a blow that would drop you leaves you on 1. A flask also gives you 15 Guard and draws a card. |  |
+| Home by Supper | Plate | 4 | Once a map, a blow that would drop you leaves you on 1. A flask also gives you 15 Guard and draws a card. |  |
 | The Sea Went Around | Robe | 10 | Whoever stands next to you hits 30% softer. |  |
 | Said Twice | Robe | 14 | Every fourth turn of a fight, your first card costs nothing. Burn the Boats and Thunderhead land twice. |  |
 | Handshake from Below | Wraps | 4 | When your Guard stops a whole blow: 1 Chill on them. Twice a turn. When you leave Chill on somebody: 2 damage to them. 4 times a turn. |  |
@@ -509,7 +511,7 @@ One or two amounts, sometimes a word, and from tier 4 always exactly one line th
 | Dead Man's Dice | Hood | 12 | Every fourth turn of a fight, your first card costs nothing. Your first card in a fight costs nothing and lands twice. |  |
 | Emptied Vessel | Robe | 11 | You keep 3 cards at the end of a turn, not 1. When your hand is empty: draw 2 cards. Once a turn. |  |
 | Eelskin Coat | Leathers | 8 | Half your Guard comes with you when you walk. When a strike falls short of you: 1 breath next turn. Once a turn. | Smuggler |
-| Bloodglass Plate | Plate | 8 | In a turn in which a card of yours hit somebody, whatever your Guard blocks, the one who struck takes too. When a monster hurts you: 2 Might. Twice a turn. |  |
+| Bloodglass Plate | Plate | 8 | Whoever a card of yours hit this turn takes half of what your Guard blocks of their blow. With Rooted, all of it. When a monster hurts you: 2 Might. Twice a turn. |  |
 | Hands of the Kelpmother | Wraps | 12 | Four of the dead can stand with you, not three. Whoever fights beside you strikes twice. | Wakekeeper |
 | Final Argument | Gauntlets | 9 | When you play a Guard card: 2 damage to everyone next to you. 3 times a turn. Your Might also adds to every Guard card. |  |
 | Warm Feet | Slippers | 5 | You leave fire on every square you walk out of. For each square you walk: 4 Guard. 3 times a turn. | Wrecklight |
@@ -542,7 +544,7 @@ One or two amounts, sometimes a word, and from tier 4 always exactly one line th
 ## Kept
 | Item | What it does |
 |---|---|
-| The Harbourmaster's Chain | In a turn in which a card of yours hit somebody, whatever your Guard blocks, the one who struck takes too. While you hold your square, Guard up to your full life does not halve. Keep the Count hits everyone next to you. When your Guard stops a whole blow: 1 Might. Twice a turn. |
+| The Harbourmaster's Chain | Whoever a card of yours hit this turn takes half of what your Guard blocks of their blow. With Rooted, all of it. While you hold your square, Guard up to your full life does not halve. Keep the Count hits everyone next to you. When your Guard stops a whole blow: 1 Might. Twice a turn. |
 | Everybody's Coat | Whoever fights beside you strikes twice. Your Might is theirs too, whoever fights beside you. When whoever fights beside you hits: 3 Guard. 3 times a turn. |
 | What the Rope Was Holding | You have 4 breath. You draw 3 cards, not 4. Breath you do not spend is kept for next turn, 1 at most. |
 | The Unposted Letter | You keep 3 cards at the end of a turn, not 1. Each kill on your turn: draw a card. 3 times a turn. When a fight begins: draw 2 cards. |
