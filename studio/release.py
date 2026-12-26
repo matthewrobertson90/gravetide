@@ -8,7 +8,8 @@ ok=run(['node','studio/ten/tools/smoke.js']) and ok   # every card, rig, line, N
 ok=run(['node','tests/ten.js','60' if '--fast' in sys.argv else '300','5']) and ok   # careers through launch, Run, settle and the Market; saves there and back, and broken
 ok=run(['python3','tests/town.py']) and ok   # the town in a browser, a fight taken up again, old drawers untouched
 ok=run(['node','studio/wiki/build.js']) and run(['node','tests/wiki.js']) and ok   # the encyclopaedia, made from the game's own data
-for t in ('sea','open','aims','down'): ok=run(['node',f'tests/{t}.js']) and ok
+ok=run(['python3','tests/book.py']) and ok   # the encyclopaedia opened from the game, from a folder of its own
+for t in ('sea','open','aims','down','mission'): ok=run(['node',f'tests/{t}.js']) and ok
 ok=run(['python3','tests/session.py'],1500) and ok   # the first three maps of all five classes, through the real screens
 if '--fast' not in sys.argv: ok=run(['node','studio/ten/tools/gates.js','6','12']) and ok
 if not ok: sys.exit('Not released: fix the failures above.')
