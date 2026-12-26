@@ -53,3 +53,9 @@ Attack only 3 won, guard first 70, step off and attack 43, looking one turn ahea
 
 ## Faults found in the live game by the encyclopaedia (8.0, not fixed here)
 Vow of Rime is never offered. Threefold Knot cannot drop. Block is shown up to 60% but only 40 counts (engine.js 161 and 612). The glossary says poison is 12% and stacks to 30: the code uses 20% and no limit. A warning says 60 charts, the limit is 24. "In a Hurry" still speaks of rows. Stoneclad's text leaves out its 1.5% off every hit. 17 written rules are given by nothing.
+
+## Two independent judges (26 Dec 2026): `judges/`
+Both compared the live game (A) with the board (B) without being told who made which. Both said: B's fight is the better base, A is the better game, **do not rebuild yet**.
+Round two must prove, in this order: 1. Guard matters (a planner with no Guard cards still wins 100%; 48% of threatened turns have a free answer; nobody threatens in about 6 turns of 10). 2. Growth changes how you play (finds made no difference to runs won in `judges/finds.js`): rule-changing finds, two finished absurd builds (the Wall, Slow Fuse). 3. Outgrown ground falls fast: crowds of 8 to 12 weak bodies, about two inputs a kill (now 3.7 in a mock, A 1.9). 4. Shuffled boards. 5. Cheap wins closed: one-card decks, endless Guard, Poison growing with the square of its number.
+The other way, to be weighed honestly: keep A's fight and change three rules (a step costs breath and pays no bonus, two copies of a card at most, a smaller hand).
+Faults seen in A: a strike sometimes does nothing with a script error (reading 'dmg'); lessons cover Step clear; the forecast ignores the dodge roll; "Walk on to the boss" bounced between two squares.
