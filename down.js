@@ -5,10 +5,10 @@
 if (typeof module !== 'undefined') Object.assign(globalThis, require('./open.js'), require('./might.js'), require('./snap.js'), require('./engine.js'));
 const DOWN = (() => {
   const X = {}, P = Combat.prototype, solid = g => g === ROCK || g === DEEP;
-  const K = X.K = { step: 3, deal: 4, first: 2, most: 5, mend: .3, rest: .15, toll: .1, xp: .6, lift: n => -.5 + Math.max(0, n - 10) * .7, bite: n => 3.5 + Math.max(0, n - 10) * .8, mob: .6, keep: { less: 1, hp: n => Math.min(8, 3 + n * .4) }, more: { hp: 1, n: 1 }, near: 2, swings: n => 1 + (n > 7) + (n > 13), lead: 4, heal: .33, reach: 2 };
+  const K = X.K = { step: 3, deal: 4, first: 2, most: 5, mend: .3, rest: .15, toll: .1, xp: .6, lift: n => -.5 + Math.max(0, n - 10) * .7, bite: n => 3.5 + Math.max(0, n - 10) * .8, mob: .6, keep: { less: 1, hp: n => Math.min(8, 3 + n * .4) }, more: { hp: 1, n: 1 }, near: 2, swings: n => 1 + (n > 7) + (n > 13), lead: 4, heal: 0, flask: .5, reach: 2 };
   // toll: the share of your life every floor down takes, whatever you dodge: it is why a run ends, why Rest is worth a door, and why going up is a question
   // lead: the most life a leader has, in lives of an ordinary one of that floor (a rare leader with five times the life, who mends, was a stalemate for a cold player)
-  // heal: how much of any healing on your sheet works down here (doors, landings and flasks mend in full). reach: landings below your best chart where the rope will still go
+  // heal: how much of any healing on your sheet works down here: none, or the cold would mean nothing. Doors and landings mend, and a flask by this share of what it does above. reach: landings below your best chart where the rope will still go
   // swings: how many more of them strike in a turn than on a chart. step: floors from one landing to the next. deal, first: powers dealt before a run, and how many of them you take. most: powers at once. mend: the share of your life a door gives, rest: the same at a landing. xp: experience, as a share of a chart's. lift, bite: tiers added to the life and to the blows of who lives on a floor (mob: how hard one of a crowd hits), so that its number means what the words say with one life, and a room takes four or five turns (studio/descent/tools/floors.js). keep: a keeper is a boss of so many tiers less; his life is so many lives of an ordinary one of his floor, whoever he is (as bosses go on charts, the Council had three times the Dredger's, and a cold player's cards did not move their bar)
 
   // ================= the floors =================
