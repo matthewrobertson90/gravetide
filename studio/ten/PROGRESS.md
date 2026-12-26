@@ -37,7 +37,6 @@ What the first two caused is in DESIGN.md at the end.
 ## Known faults
 - The fight screen lost what 7.0 made clear: who attacks whom, what it costs your square, your options, why a card is dark. CLEAR.md.
 - Somebody who shoots can stay behind cover for ever if you do not go to him (seen once, 173 turns, Tar Pier). He should come looking after a few turns.
-- Found by the third player and still open: Stand Fast with Hooks Outward wins easy fights by itself; the Wear, Keep and Sell buttons and a rig to choose start below the fold; figures over monsters in one column cover each other; nothing explains lures or Rough marks.
+- Found by the third player and still open: Stand Fast with Hooks Outward wins easy fights by itself; figures over monsters in one column cover each other.
 - The "never ends" of `tests/aims.js` was the bot giving up before a passage full of sleepers with nothing in reach; a player only has to step. Fixed in `bot.js`.
-- `tests/account.mjs`: signing out or in while a fight is on still expects the old rules.
-- Missions have no test that follows one through. The rope screen of the way down has never been looked at in a browser.
+- The rope, the doors and the last screen of the way down were looked at with a bot in the player's place at eight sizes, not on a real phone.
