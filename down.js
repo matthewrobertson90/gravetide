@@ -5,7 +5,8 @@
 if (typeof module !== 'undefined') Object.assign(globalThis, require('./open.js'), require('./might.js'), require('./snap.js'), require('./engine.js'));
 const DOWN = (() => {
   const X = {}, P = Combat.prototype, solid = g => g === ROCK || g === DEEP;
-  const K = X.K = { step: 3, deal: 4, first: 2, most: 5, mend: .3, rest: .25, xp: .6, lift: n => 2 + Math.max(0, n - 10) * .7, bite: n => 1 + Math.max(0, n - 10) * .8, mob: .6, keep: { less: 1, hp: .65 }, more: { hp: 1, n: 1 }, near: 2, swings: 1, heal: .33, reach: 2 };
+  const K = X.K = { step: 3, deal: 4, first: 2, most: 5, mend: .3, rest: .25, xp: .6, lift: n => 1 + Math.max(0, n - 10) * .7, bite: n => 1.5 + Math.max(0, n - 10) * .8, mob: .6, keep: { less: 1, hp: .65 }, more: { hp: 1, n: 1 }, near: 2, swings: n => 1 + (n > 7) + (n > 13), lead: 4, heal: .33, reach: 2 };
+  // lead: the most life a leader has, in lives of an ordinary one of that floor (a rare leader with five times the life, who mends, was a stalemate for a cold player)
   // heal: how much of any healing on your sheet works down here (doors, landings and flasks mend in full). reach: landings below your best chart where the rope will still go
   // swings: how many more of them strike in a turn than on a chart. step: floors from one landing to the next. deal, first: powers dealt before a run, and how many of them you take. most: powers at once. mend: the share of your life a door gives, rest: the same at a landing. xp: experience, as a share of a chart's. lift, bite: tiers added to the life and to the blows of who lives on a floor (mob: how hard one of a crowd hits), so that its number means what the words say with one life, and a room takes four or five turns (studio/descent/tools/floors.js). keep: a keeper is a boss of so many tiers less, with this share of his life
 
@@ -90,7 +91,7 @@ const DOWN = (() => {
   const company = (C, n, hard) => {
     const bio = ri(0, 5), here = monHere(bio, n), wt = k => MON[k].w, small = here.filter(k => MON[k].hp <= 1.3), big = here.filter(k => MON[k].hp >= 1.4 && k !== 'crab') /* a Shellback who leads takes six dull turns: four cold players of four named it */, kinds = ['pack', 'crowd', 'led']; let k = pick(kinds); if (hard) k = pick(['led', 'led', 'crowd']); let L = [];
     if (k === 'crowd') { const a = wpick(small.length ? small : here, wt), b = wpick(small.filter(x => x !== a).length ? small.filter(x => x !== a) : here, wt), m = 8 + (hard ? 2 : 0) + (n > 9 ? 1 : 0); for (let i = 0; i < m; i++) L.push([i % 3 === 2 ? b : a, 0, .42]); }
-    else if (k === 'led') { const a = wpick(big.length ? big : here, wt); L = [[a, hard ? 2 : 1, Math.min(1, 2.2 / MON[a].hp)], ...Array.from({ length: 4 }, () => [wpick(small.length ? small : here, wt), 0, 1])]; }
+    else if (k === 'led') { const a = wpick(big.length ? big : here, wt); L = [[a, hard ? 2 : 1, Math.min(1, K.lead / (MON[a].hp * (hard ? 5 : 2.4)))], ...Array.from({ length: 4 }, () => [wpick(small.length ? small : here, wt), 0, 1])]; }
     else L = Array.from({ length: 6 }, () => [wpick(here, wt), 0, .95]); return { bio, k, L, hard: hard ? 1 : 0 };
   };
   // two doors, never the same gift. What waits behind them is on the door
@@ -112,11 +113,13 @@ const DOWN = (() => {
   // ================= a floor =================
   function room(C, q) {
     const R = dn(C), W = C.W, n = q.n; C.map.tier = n; C.map.bio = q.keeper ? BOSSES[q.boss].bio ?? n % 6 : q.bio; C.map.boss = q.keeper ? q.boss : C.map.boss; C.rebuild(); R.t0 = C.turn; lay(C, q.keeper ? KROOM : pick(ROOMS)); W.boss = null; W.bossUp = 0; W.met = 0; C.again = 0; C.waves = [{ k: q.keeper ? 'boss' : 'pack', n: q.keeper ? 1 : q.L.length }]; C.wi = 0; W.fight = 1; C.waveTurn = 0;
-    if (q.keeper) { W.boss = C.waves[0]; W.bossUp = 1; W.met = 1; const t = Math.max(1, n - K.keep.less); C.map.tier = t; C.spawnBoss(); C.map.tier = n; const b = C.boss; b.hp = b.max *= K.keep.hp * life(n, t); b.dmg *= blow(n, t); b.noloot = 1; b.keeper = n; BOARD.aimBoss?.(C, b); }
-    else { const f = life(n), g = blow(n), at = seats(C, q.L.length), p = { i: 0, w: C.waves[0], st: 'up', opt: 0, watch: 0, y: 1, c: 3, mem: [] }; W.packs = [p]; q.L.forEach(([ty, r, hpx], j) => { C.quietly = 0; const e = C.add(ty, r, { noloot: 1, hpx: hpx * f, ...(j ? {} : { lead: 1 }), ...(hpx < .6 ? { crowd: 1 } : {}) }, at[j]); if (!e) return; e.dmg *= g * (hpx < .6 ? K.mob : 1); e.pk = 0; e.slp = 0; e.fresh = 0; p.mem.push({ ty, r, o: { noloot: 1 }, wy: e.y, wc: e.c, e }); }); }
+    if (q.keeper) { W.boss = C.waves[0]; W.bossUp = 1; W.met = 1; const t = Math.max(1, n - K.keep.less); C.map.tier = t; C.spawnBoss(); C.map.tier = n; const b = C.boss; b.hp = b.max *= K.keep.hp * life(n, t); b.dmg *= blow(n, t); b.noloot = 1; b.keeper = n; shown(C, b); BOARD.aimBoss?.(C, b); }
+    else { const f = life(n), g = blow(n), at = seats(C, q.L.length), p = { i: 0, w: C.waves[0], st: 'up', opt: 0, watch: 0, y: 1, c: 3, mem: [] }; W.packs = [p]; q.L.forEach(([ty, r, hpx], j) => { C.quietly = 0; const e = C.add(ty, r, { noloot: 1, hpx: hpx * f, ...(j ? {} : { lead: 1 }), ...(hpx < .6 ? { crowd: 1 } : {}) }, at[j]); if (!e) return; e.mods = e.mods.filter(k => k !== 'mend' && k !== 'stone'); e.dmg *= g * (hpx < .6 ? K.mob : 1); e.pk = 0; e.slp = 0; e.fresh = 0; p.mem.push({ ty, r, o: { noloot: 1 }, wy: e.y, wc: e.c, e }); shown(C, e); }); }
     if (C.S.k_berth && C.turn % 2 === 0) C.turn++; if (C.S.d_bell) { C.gainMana(C.D.mana); C.drawN(C.D.draw); C.emit({ t: 'keptbell', mana: C.mana }); } BOARD.pocket(C); C.emit({ t: 'floor', n, keeper: q.keeper ? q.boss : undefined, say: X.state(C.h).seen[n] ? '' : X.line(n) }); X.state(C.h).seen[n] = 1;
     const ids = [...C.ents.keys()]; C.emit({ t: 'wake', ids, how: 'near', k: q.keeper ? 'boss' : 'pack' }); if (!q.keeper) WORLD.rush(C, ids); IT.plan(C); C.emit({ t: 'state', ...C.snap() });
   }
+  // the field was told of him before his life was set: tell it what he really has, or his bar lies
+  const shown = (C, e) => { const v = C.ev.findLast(x => x.t === 'spawn' && x.e.id === e.id); if (v) v.e = C.view(e); };
   const lifted = n => Math.max(.5, n + K.lift(n)), life = (n, t = n) => t === n ? monLife(lifted(n)) / monLife(n) : monLife(Math.max(.5, t + K.lift(n))) / monLife(t), blow = (n, t = n) => monDmg(Math.max(.5, t + K.bite(n))) / monDmg(t);
   // the far four rows, loosely spread, nobody nearer than three squares
   const seats = (C, n) => { const L = []; for (let y = 0; y < 4; y++) for (let c = 0; c < COLS; c++) if (!C.grid[y][c]) L.push([y, c, rng() + (y > 2 ? .5 : 0)]); return L.sort((a, b) => a[2] - b[2]).slice(0, n).map(q => [q[0], q[1]]); };
