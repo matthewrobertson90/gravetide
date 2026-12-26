@@ -5,7 +5,7 @@
 if (typeof module !== 'undefined') Object.assign(globalThis, require('./open.js'), require('./might.js'), require('./snap.js'), require('./engine.js'));
 const DOWN = (() => {
   const X = {}, P = Combat.prototype, solid = g => g === ROCK || g === DEEP;
-  const K = X.K = { step: 3, deal: 4, first: 2, most: 5, mend: .3, rest: .15, toll: .1, xp: .6, lift: n => 1 + Math.max(0, n - 10) * .7, bite: n => 1.5 + Math.max(0, n - 10) * .8, mob: .6, keep: { less: 1, hp: .5 }, more: { hp: 1, n: 1 }, near: 2, swings: n => 1 + (n > 7) + (n > 13), lead: 4, heal: .33, reach: 2 };
+  const K = X.K = { step: 3, deal: 4, first: 2, most: 5, mend: .3, rest: .15, toll: .1, xp: .6, lift: n => -.5 + Math.max(0, n - 10) * .7, bite: n => 3.5 + Math.max(0, n - 10) * .8, mob: .6, keep: { less: 1, hp: .5 }, more: { hp: 1, n: 1 }, near: 2, swings: n => 1 + (n > 7) + (n > 13), lead: 4, heal: .33, reach: 2 };
   // toll: the share of your life every floor down takes, whatever you dodge: it is why a run ends, why Rest is worth a door, and why going up is a question
   // lead: the most life a leader has, in lives of an ordinary one of that floor (a rare leader with five times the life, who mends, was a stalemate for a cold player)
   // heal: how much of any healing on your sheet works down here (doors, landings and flasks mend in full). reach: landings below your best chart where the rope will still go
