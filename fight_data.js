@@ -2,7 +2,7 @@
 // GRAVETIDE 10: everything a fight is made of, as plain data. The rules that read it are in fight.js. No screen, no save.
 // Numbers are written for somebody with Strike 10, Guard 10 and Craft 10 (level 1, bare hands). What is shown and dealt is n * stat / 10, rounded.
 // Strike: what your cards hit for, Might, and what a shove into something does. Guard: how much Guard you gain. Craft: Burn, Poison and Bleed.
-const T10 = { grow: 1.125, growL: 1.225, growB: 1.17, lifeAt1: .66, lifeAt5: 1.8, blowAt1: 1.25, blowAt5: 3.9, breath: 3, draw: 4, free: 1, rest: 2, back: 2, exposed: 1.5, weak: .7, shell: .3, bump: 4, deep: 14, freeze: 3, keepGuard: .5, wake: 3, most: 8, flask: .3, flasks: 2, life: 60, thunder: 6, dry: 3, late: 12 };
+const T10 = { grow: 1.125, growL: 1.225, growB: 1.206, lifeAt1: .66, lifeAt5: 1.8, blowAt1: 1.2, blowAt5: 2.8, breath: 3, draw: 4, free: 1, rest: 2, back: 2, exposed: 1.5, weak: .7, shell: .3, bump: 4, deep: 14, freeze: 3, keepGuard: .5, wake: 3, most: 8, flask: .3, flasks: 2, life: 60, thunder: 6, dry: 3, late: 12 };
 // what each begins with: those who stand in front have more of it
 const LIFE = { reaver: 84, pyre: 48, storm: 53, stalker: 56, binder: 42 };
 
@@ -199,7 +199,7 @@ const OATHS = {
 const RULES = {
   // the Wall: Guard
   keep: { f: 1, d: 'While you hold your square, Guard up to your full life does not halve. Keep the Count hits everyone next to you.' },
-  spike: { f: 1, d: 'In a turn in which a card of yours hit somebody, whatever your Guard blocks, the one who struck takes too.' },
+  spike: { f: 1, d: 'Whoever a card of yours hit this turn takes half of what your Guard blocks of their blow. With Rooted, all of it.' },
   gsharp: { on: 'guard', do: [['hit', 2, 'near']], lim: 3 },
   gfirst: { on: 'fight', do: [['guard', 8]] },
   gblock: { on: 'block', do: [['might', 1]], lim: 2 },

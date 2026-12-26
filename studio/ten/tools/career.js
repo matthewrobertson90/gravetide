@@ -1,5 +1,6 @@
 // Whole careers, by a bot that wears, spends and builds. node career.js [n] [maps] [tries] ; env: B=wall|yard|ledger NOFINDS=1 A=1 (only stage A's monsters)
 Object.assign(globalThis, require('../../../build10.js')); const { run } = require('./bot.js'), PLANS = require('./plans.js');
+if (process.env.E) (0, eval)(process.env.E);
 if (process.env.TUNE) { const [gl, gb, x, bo] = process.env.TUNE.split(',').map(Number); T10.growL = gl; T10.growB = gb; const n = GEAR.need; GEAR.need = l => Math.round(n(l) * x); if (bo) { GEAR.PAY.boss = bo; } }
 let sd = 1; globalThis.rng = () => { sd = (sd * 48271) % 2147483647; return sd / 2147483647; };
 const T = GEAR.TREE, bossA = ['b_crab', 'b_brute', 'b_saint', 'b_dredge'], ALLB = Object.keys(BOSS).filter(b => !['b_harbour', 'b_tide'].includes(b)); if (process.env.A) SHORE.full = 0;
