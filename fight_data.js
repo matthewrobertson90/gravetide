@@ -2,9 +2,9 @@
 // GRAVETIDE 10: everything a fight is made of, as plain data. The rules that read it are in fight.js. No screen, no save.
 // Numbers are written for somebody with Strike 10, Guard 10 and Craft 10 (level 1, bare hands). What is shown and dealt is n * stat / 10, rounded.
 // Strike: what your cards hit for, Might, and what a shove into something does. Guard: how much Guard you gain. Craft: Burn, Poison and Bleed.
-const T10 = { grow: 1.125, growL: 1.225, growB: 1.205, lifeAt1: .76, blowAt1: 1.03, breath: 3, draw: 4, free: 1, back: 2, exposed: 1.5, weak: .7, shell: .3, bump: 4, deep: 14, freeze: 3, keepGuard: .5, wake: 3, most: 8, flask: .3, flasks: 2, life: 60, thunder: 6 };
+const T10 = { grow: 1.125, growL: 1.225, growB: 1.205, lifeAt1: .76, blowAt1: 1.17, breath: 3, draw: 4, free: 1, rest: 2, back: 2, exposed: 1.5, weak: .7, shell: .3, bump: 4, deep: 14, freeze: 3, keepGuard: .5, wake: 3, most: 8, flask: .3, flasks: 2, life: 60, thunder: 6 };
 // what each begins with: those who stand in front have more of it
-const LIFE = { reaver: 78, pyre: 52, storm: 53, stalker: 56, binder: 42 };
+const LIFE = { reaver: 84, pyre: 52, storm: 53, stalker: 56, binder: 42 };
 
 const WORDS = {
   guard: { n: 'Guard', good: 1, d: 'Takes damage before life does. Half of it stays each turn. All of it goes when you leave the square.' },
@@ -25,18 +25,18 @@ const WORDS = {
 // tx: the text, with {v} {g} {bleed} and so on filled in from what it will really do. rung: the level that opens it
 const CARDS = {
   // the Tallyman: Guard, Bleed, shoves, holding ground
-  sweep: { n: 'Flensing Sweep', cls: 'reaver', cost: 1, ty: 'hit', art: 'reapersarc', aim: 'dir', area: 'front', v: 7, fx: { bleed: 3 }, tx: 'Hit the 3 squares in front for {v}. {bleed} Bleed.' },
-  stand: { n: 'Stand Fast', cls: 'reaver', cost: 1, ty: 'guard', art: 'ironskin', look: 'bastion', aim: 'self', guard: 13, tx: '{g} Guard.' },
-  hook: { n: 'Boathook', cls: 'reaver', cost: 1, ty: 'move', art: 'boathook', aim: 'dir', area: 'line', len: 5, stop: 1, v: 5, pull: 5, tx: 'First in a line of {len}: {v}, and drag it to you.' },
+  sweep: { n: 'Flensing Sweep', cls: 'reaver', cost: 1, ty: 'hit', art: 'reapersarc', aim: 'dir', area: 'front', v: 8, fx: { bleed: 3 }, tx: 'Hit the 3 squares in front for {v}. {bleed} Bleed.' },
+  stand: { n: 'Stand Fast', cls: 'reaver', cost: 1, ty: 'guard', art: 'ironskin', look: 'bastion', aim: 'self', guard: 16, tx: '{g} Guard.' },
+  hook: { n: 'Boathook', cls: 'reaver', cost: 1, ty: 'move', art: 'boathook', aim: 'dir', area: 'line', len: 5, stop: 1, v: 6, pull: 5, tx: 'First in a line of {len}: {v}, and drag it to you.' },
   count: { n: 'Keep the Count', cls: 'reaver', cost: 1, ty: 'hit', art: 'bloodletting', look: 'reapersarc', aim: 'near', area: 'one', by: 'guard', tx: 'Hit one next to you for as much as your Guard ({v}). You keep the Guard.' },
   shoulder: { n: 'Shoulder', cls: 'reaver', cost: 1, ty: 'move', art: 'undertow', look: 'undertow', aim: 'near', area: 'one', v: 4, push: 2, tx: 'Hit one next to you for {v} and shove it {push}.' },
   lastcall: { n: 'Last Call', cls: 'reaver', cost: 1, ty: 'set', art: 'warhorn', look: 'warhorn', aim: 'self', area: 'ring', rad: 2, fx: { weak: 1 }, mightPer: 1, mightMax: 3, rung: 6, tx: 'Everyone within {rad} is Weakened. {mp} Might for each, 3 of them at most.' },
   open: { n: 'Open the Book', cls: 'reaver', cost: 1, ty: 'set', art: 'bonecyclone', look: 'reapersarc', aim: 'foe', rng: 2, area: 'one', v: 4, dbl: 'bleed', cash: 1, rung: 9, tx: 'Hit one within {rng} for {v} and double its Bleed. A boss also takes its Bleed at once.' },
   quake: { n: 'Gravequake', cls: 'reaver', cost: 2, ty: 'hit', art: 'gravequake', aim: 'self', area: 'ring', rad: 1, v: 9, push: 1, rung: 12, tx: 'Hit everyone next to you for {v} and shove them {push}.' },
-  seawall: { n: 'Sea Wall', cls: 'reaver', cost: 2, ty: 'guard', art: 'bastion', look: 'bastion', aim: 'self', guard: 28, rung: 16, tx: '{g} Guard.' },
+  seawall: { n: 'Sea Wall', cls: 'reaver', cost: 2, ty: 'guard', art: 'bastion', look: 'bastion', aim: 'self', guard: 34, rung: 16, tx: '{g} Guard.' },
   // the Wrecklight: fire on the ground, lures, Burn
   lob: { n: 'Emberlob', cls: 'pyre', cost: 1, ty: 'hit', el: 'fire', art: 'emberlob', aim: 'far', rng: 3, area: 'spot', rad: 0, v: 5, fire: 1, tx: 'Hit a square within {rng} for {v} and set it on fire: {fire} Burn.' },
-  shutter: { n: 'Shutter the Lamp', cls: 'pyre', cost: 1, ty: 'guard', art: 'cinderherald', look: 'bastion', aim: 'self', guard: 10, tx: '{g} Guard.' },
+  shutter: { n: 'Shutter the Lamp', cls: 'pyre', cost: 1, ty: 'guard', art: 'cinderherald', look: 'bastion', aim: 'self', guard: 13, tx: '{g} Guard.' },
   false_: { n: 'False Light', cls: 'pyre', cost: 1, ty: 'move', art: 'packcall', look: 'hex', aim: 'far', rng: 4, area: 'spot', rad: 3, lure: 2, tx: 'Everyone within 3 of the light walks {lure} squares to it.' },
   runfire: { n: 'Running Fire', cls: 'pyre', cost: 1, ty: 'hit', el: 'fire', art: 'fuse', look: 'fuse', aim: 'dir', area: 'line', len: 4, v: 3, fire: 1, tx: 'Hit {len} squares in a line for {v} and set them on fire: {fire} Burn.' },
   boats: { n: 'Burn the Boats', cls: 'pyre', cost: 2, ty: 'hit', el: 'fire', art: 'cindernova', aim: 'self', area: 'burning', by: 'burn', mul: 2, clear: 'burn', rung: 3, tx: 'Everyone burning takes {mul} times their Burn at once. Then it goes out.' },
@@ -46,7 +46,7 @@ const CARDS = {
   barrel: { n: 'Tar Barrel', cls: 'pyre', cost: 1, ty: 'move', art: 'tar', look: 'tar', aim: 'dir', area: 'line', len: 5, stop: 1, v: 4, fx: { exposed: 2 }, push: 2, rung: 16, tx: 'First in a line of {len}: {v}, 2 Exposed, shoved {push}.' },
   // the Steeplejack: Shock, lines, rods. The third card in a turn brings Thunder
   leash: { n: 'Stormleash', cls: 'storm', cost: 1, ty: 'hit', el: 'light', art: 'stormleash', aim: 'foe', rng: 3, area: 'one', v: 5, fx: { shock: 1 }, tx: 'Hit one within {rng} for {v}. {shock} Shock.' },
-  belt: { n: 'Safety Belt', cls: 'storm', cost: 1, ty: 'guard', art: 'tidewall', look: 'bastion', aim: 'self', guard: 9, third: { guard: 6 }, tx: '{g} Guard, {g3} if it is your third card.' },
+  belt: { n: 'Safety Belt', cls: 'storm', cost: 1, ty: 'guard', art: 'tidewall', look: 'bastion', aim: 'self', guard: 11, third: { guard: 7 }, tx: '{g} Guard, {g3} if it is your third card.' },
   rail: { n: 'Live Wire', cls: 'storm', cost: 1, ty: 'hit', el: 'light', art: 'railshot', aim: 'dir', area: 'line', len: 5, v: 4, fx: { shock: 1 }, tx: 'Hit everyone in a line of {len} for {v}. {shock} Shock.' },
   tick: { n: 'Quick Hands', cls: 'storm', cost: 0, ty: 'set', art: 'zeal', look: 'slipstream', aim: 'self', draw: 1, exh: 0, tx: 'Draw a card. It counts towards Thunder.' },
   rod: { n: 'Plant a Rod', cls: 'storm', cost: 1, ty: 'set', art: 'cr_rod', look: 'hex', aim: 'far', rng: 3, area: 'spot', rad: 0, empty: 1, rod: 1, guard: 4, rung: 3, tx: 'Stand a rod within {rng}. Thunder also hits all next to it. {g} Guard. Two rods at most.' },
@@ -57,7 +57,7 @@ const CARDS = {
   // the Smuggler: Poison, decoys, getting behind
   knives: { n: 'Eel Knives', cls: 'stalker', cost: 1, ty: 'hit', el: 'void', art: 'venomfang', aim: 'foe', rng: 3, area: 'one', v: 4, fx: { poison: 4 }, tx: 'Hit one within {rng} for {v}. {poison} Poison.' },
   slipby: { n: 'Slip By', cls: 'stalker', cost: 0, ty: 'move', art: 'slipstream', aim: 'step', rng: 2, draw: 1, drawIf: 'back', tx: 'Walk up to {rng}. Draw a card if you end beside somebody who is not facing you.' },
-  coat: { n: 'Collar Up', cls: 'stalker', cost: 1, ty: 'guard', art: 'frostherald', look: 'bastion', aim: 'self', guard: 9, carry: 1, tx: '{g} Guard. It comes with you if you walk this turn.' },
+  coat: { n: 'Collar Up', cls: 'stalker', cost: 1, ty: 'guard', art: 'frostherald', look: 'bastion', aim: 'self', guard: 12, carry: 1, tx: '{g} Guard. It comes with you if you walk this turn.' },
   gut: { n: 'Gutting Knife', cls: 'stalker', cost: 1, ty: 'hit', art: 'bonecyclone', look: 'venomfang', aim: 'near', area: 'one', v: 7, backX: 3, tx: 'Hit one next to you for {v}. From behind, three times as much, not twice.' },
   decoy: { n: 'Set a Decoy', cls: 'stalker', cost: 1, ty: 'move', art: 'cr_decoy', look: 'hex', aim: 'far', rng: 3, area: 'spot', rad: 0, empty: 1, decoy: 9, rung: 3, tx: 'Stand a decoy within {rng}. It has {decoy} life. Everyone near it goes for it.' },
   murk: { n: 'Murkbloom', cls: 'stalker', cost: 1, ty: 'hit', el: 'void', art: 'plaguebloom', aim: 'far', rng: 3, area: 'spot', rad: 1, fx: { poison: 4 }, rung: 6, tx: 'Everyone round a square: {poison} Poison.' },
@@ -67,7 +67,7 @@ const CARDS = {
   // the Wakekeeper: up to three named dead
   raise: { n: 'Raise Husk', cls: 'binder', cost: 1, ty: 'set', art: 'raisehusk', look: 'raisehusk', aim: 'far', rng: 3, area: 'spot', rad: 0, empty: 1, raise: 'husk', tx: 'One of the dead gets up within {rng}, where somebody fell. The first in a fight may get up anywhere: {rl} life, hits for {ra}. If three stand, the weakest is healed.' },
   toll: { n: 'Toll the Bell', cls: 'binder', cost: 1, ty: 'hit', art: 'bonechoir', look: 'warhorn', aim: 'foe', rng: 5, area: 'one', v: 3, call: 1, tx: 'Hit one within {rng} for {v}. Your dead go and strike it now.' },
-  shroud: { n: 'Shroud', cls: 'binder', cost: 1, ty: 'guard', art: 'ironskin', look: 'bastion', aim: 'self', guard: 7, palGuard: 7, tx: '{g} Guard for you, and for each of your dead.' },
+  shroud: { n: 'Shroud', cls: 'binder', cost: 1, ty: 'guard', art: 'ironskin', look: 'bastion', aim: 'self', guard: 9, palGuard: 8, tx: '{g} Guard for you, and for each of your dead.' },
   kiss: { n: 'Drowned Kiss', cls: 'binder', cost: 1, ty: 'hit', el: 'void', art: 'soulrend', aim: 'dir', area: 'line', len: 4, v: 5, palHeal: 5, tx: 'Hit everyone in a line of {len} for {v}. Your dead heal {ph}.' },
   hound: { n: 'Pyrehound', cls: 'binder', cost: 1, ty: 'set', el: 'fire', art: 'pyrehound', look: 'pyrehound', aim: 'far', rng: 3, area: 'spot', rad: 0, empty: 1, raise: 'hound', rung: 3, tx: 'A burning hound gets up within {rng}, where somebody fell or, the first in a fight, anywhere: {rl} life, bites for {ra} and leaves Burn.' },
   bury: { n: 'Burial at Sea', cls: 'binder', cost: 1, ty: 'hit', art: 'cindernova', look: 'gravequake', aim: 'pal', rng: 9, area: 'spot', rad: 1, v: 12, push: 1, bury: 1, rung: 6, tx: 'One of your dead goes off: {v} to everyone next to them, shoved {push}.' },
@@ -95,10 +95,10 @@ for (const k in CARDS) CARDS[k].id = k;
 // ---------- rigs: how one card lands. One place a card, then two, then three. ok: which cards can take it ----------
 const RIGS = {
   long: { n: 'Long Handle', ic: 'piercing', d: 'Reaches 2 squares further.', ok: c => c.rng && c.aim !== 'step' && c.aim !== 'pal' || c.len, m: c => { if (c.rng) c.rng += 2; if (c.len) c.len += 2; } },
-  wide: { n: 'Spread Net', ic: 'widen', d: 'Takes in one square more all round.', ok: c => ['ring', 'spot'].includes(c.area) && !c.empty && c.rad < 3 || c.area === 'front' || c.area === 'one' && c.aim === 'near', m: c => { if (c.area === 'front') c.area = 'horse'; else if (c.area === 'one') c.area = 'front1'; else c.rad++; } },
-  two: { n: 'Double Handful', ic: 'multishot', d: 'Takes one more body.', ok: c => c.stop || c.most || c.area === 'one' && c.aim === 'foe', m: c => { if (c.stop) c.stop++; else if (c.most) c.most++; else c.also = (c.also || 0) + 1; } },
-  through: { n: 'Bodkin', ic: 'forking', d: 'Goes through everybody in its line.', ok: c => c.stop, m: c => { c.stop = 0; } },
-  narrow: { n: 'The Narrows', ic: 'focus', d: 'Takes only one body, twice as hard.', ok: c => c.v && c.area !== 'one' && !c.stop, m: c => { c.only = 1; c.v *= 2; } },
+  wide: { n: 'Spread Net', ic: 'widen', d: 'Takes in one square more all round.', ok: c => ['ring', 'spot'].includes(c.area) && !c.empty && c.rad < 3 || c.area === 'front' || c.area === 'one' && c.aim === 'near', m: c => { if (c.area === 'front') { c.area = 'horse'; c.tx = c.tx.replace('3 squares in front', '5 squares in front and beside you'); } else if (c.area === 'one') { c.area = 'front1'; c.tx = c.tx.replace(/one next to you/, 'three side by side'); } else { c.rad++; c.tx = c.tx.replace('next to you', 'within {rad}').replace('round a square', 'within {rad} of a square'); } } },
+  two: { n: 'Double Handful', ic: 'multishot', d: 'Takes one more body.', ok: c => c.stop || c.most || c.area === 'one' && c.aim === 'foe', m: c => { if (c.stop) { c.stop++; c.tx = c.tx.replace('First in a line', 'First two in a line').replace('drag it', 'drag them'); } else if (c.most) c.most++; else { c.also = (c.also || 0) + 1; c.tx = c.tx.replace(/\b(Hit one|One) within/, (m) => m === 'One' ? 'Two within' : 'Hit two within'); } } },
+  through: { n: 'Bodkin', ic: 'forking', d: 'Goes through everybody in its line.', ok: c => c.stop, m: c => { c.stop = 0; c.tx = c.tx.replace('First in a line', 'Everyone in a line').replace('drag it', 'drag them'); } },
+  narrow: { n: 'The Narrows', ic: 'focus', d: 'Takes only one body, twice as hard.', ok: c => c.v && c.area !== 'one' && !c.stop, m: c => { c.only = 1; c.v *= 2; c.tx += ' Only one is hit.'; } },
   shove: { n: 'Weather Board', ic: 'arcane', d: 'Shoves what it hits a square.', ok: c => (c.v || c.by) && !c.pull, m: c => { c.push = (c.push || 0) + 1; } },
   tow: { n: 'Tow Line', ic: 'horde', d: 'Drags what it hits a square towards you.', ok: c => (c.v || c.by) && !c.push && !c.pull && c.aim !== 'near', m: c => { c.pull = 1; } },
   face: { n: 'Tap on the Shoulder', ic: 'frailty', d: 'What it hits turns its back on you.', ok: c => c.v || c.by || c.fx, m: c => { c.face = 1; } },

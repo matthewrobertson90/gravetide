@@ -51,7 +51,7 @@ Object.assign(Field.prototype, {
   // a finger means the square it is on. If nobody stands there, and it is not one that is lit, the body that covers the spot is meant
   pickAt(px, py) {
     const G = this.geo, r = G.ry(py), c = (px - G.mx) / (G.cw * G.sr(Math.max(0, r))) + COLS / 2; if (r < -.9 || r > ROWS + .35 || c < -.3 || c > COLS + .3) return null; const y = clamp(Math.floor(r), 0, ROWS - 1) + this.top, x = clamp(Math.floor(c + this.cx), this.left, this.left + COLS - 1), on = (v, y, c) => y >= v.y && y < v.y + v.h && c >= v.c && c < v.c + v.w, L = [...this.V.values()].filter(v => !v.dead && !v.leave && v.in > .5); if (r > -.05 && (L.some(v => on(v, y, x)) || this.I.lit?.has(y * this.wd + x))) return [y, x];
-    let b = null; for (const v of L) { const o = this.place(v); if (Math.abs(px - o.p.x) < o.S * .26 && py < o.y + 4 && py > o.y - o.S * (LOW[v.ty] ? .6 : .86) && (!b || v.Y > b.Y)) b = v; } return b ? [b.y, b.c] : r > -.25 ? [y, x] : null;
+    let b = null; for (const v of L) { if ((v.me || v.ally) && r > -.05) continue; /* your own hat never hides a square */ const o = this.place(v); if (Math.abs(px - o.p.x) < o.S * .26 && py < o.y + 4 && py > o.y - o.S * (LOW[v.ty] ? .6 : .86) && (!b || v.Y > b.Y)) b = v; } return b ? [b.y, b.c] : r > -.25 ? [y, x] : null;
   },
   // ---------- playing it out ----------
   send(L) { this.q.push(...L); }, busy() { return this.q.length > 0 || this.wait > 0; }, hurry() { this.rush = 9; },

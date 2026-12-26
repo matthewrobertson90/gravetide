@@ -55,3 +55,5 @@
 @media(max-width:519px){#fight.g-tall{grid-template:"top" 42px "board" minmax(0,1fr) "info" 74px "hand" clamp(176px,24.5vh,220px) "foot" 84px/100%}}
 @media(max-width:480px){.g-orb{width:66px;height:66px}.g-orb b{font-size:24px}.g-foot{gap:5px;padding-inline:8px}#fight .g-undo,#fight .g-fl{width:48px;height:48px}#fight .g-end{padding-inline:8px;font-size:19px}#fight .g-end small{font-size:13px}.g-info{padding-inline:8px}.g-info p{font-size:13.5px}#fight .g-card{line-height:1.17}.g-card .co{width:30px;height:30px;font-size:17px}}
 @media(prefers-reduced-motion:reduce){#fight .g-card{transition:none}.g-orb.jolt{animation:none}}
+.g-info .due{font-size:13px;color:#cfc7b4}.g-info .due b{color:#ff9d88}
+#fight .g-info .g-do{min-height:40px}

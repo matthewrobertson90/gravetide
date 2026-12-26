@@ -17,7 +17,7 @@ const MANY_NO = /(Wool|Wax|Glass|Dividers|Earring|Rust|Lead)$/, manyOf = (n, s) 
 // each also pays, by how much harder it is: 12% more salt for every half tier, a better chance that the boss carries something and that an ember lies there, and Named items a tenth likelier
 const CHARTMODS = [
   { id: 'strong', n: 'Worked Up', t: 'They wake with 3 Might', s: .5, w: 10, lvl: 1 },
-  { id: 'early', n: 'Early Tide', t: 'The tide comes from turn 4, not 9', s: .5, w: 10, lvl: 1 },
+  { id: 'early', n: 'Early Tide', t: 'From turn 4 of a fight they gain Might every turn, not from turn 9', s: .5, w: 10, lvl: 1 },
   { id: 'numb', n: 'Numb Fingers', t: 'You draw 3 cards, and begin each fight with 5 Guard', s: .25, w: 8, lvl: 1, rule: 'd_numb' },
   { id: 'second', n: 'No Queue', t: 'More of them come behind every pack', s: .5, w: 8, lvl: 3 },
   { id: 'wet', n: 'Wet Ground', t: 'No Guard stays overnight. Guard cards give a quarter more', s: .25, w: 8, lvl: 1, rule: 'd_wet' },

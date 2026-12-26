@@ -205,7 +205,7 @@ const GEAR = (() => {
     return { cls: h.cls, n: NM[h.cls], s, ps, r, hooks: FT.hooks(r), cards, deck: list, breath: T10.breath + (r.solo ? 1 : 0), draw: T10.draw - (r.d_numb ? 1 : 0) + (r.nofree ? 1 : 0), flasks: T10.flasks + (r.vextra || 0), flask, hand: h.cls === 'binder' ? { ...H, k: null } : h.hand && !r.solo ? H : null };
   };
   // your strength, on the same scale as the tiers. Fitted to what bots win: studio/ten/tools/fit.js
-  const FIT = X.FIT = { a: 1, rule: .14, great: .45, rig: .1, line: .1, base: 3.2 };
+  const FIT = X.FIT = { a: 1, rule: .14, great: .45, rig: .1, line: .1, base: 3.35 };
   X.might = (h, K = X.kit(h)) => { const g = v => Math.log(Math.max(.3, v / 10)) / Math.log((T10.growL + T10.growB) / 2), c = K.cls, off = c === 'reaver' ? .85 * g(K.s.strike) + .15 * g(K.s.craft) : .6 * g(K.s.strike) + .4 * g(K.s.craft), def = .5 * g(K.s.life / 6) + .5 * g(K.s.guard); let n = 0; for (const k in K.r) n += (RULES[k].great ? FIT.great : FIT.rule) * (RULES[k].f ? 1 : Math.min(2, K.r[k])); for (const id in h.rigs) n += Math.min(X.rigPlaces(h.lvl), h.rigs[id].filter(Boolean).length) * FIT.rig; for (const sl in h.gear) for (const l of h.gear[sl]?.l || []) if (PATCH[l]) n += h.deck.includes(PATCH[l].card) ? FIT.line : 0; return Math.max(0, FIT.base + FIT.a * (.5 * off + .5 * def) + n); };
 
   // ---------- what a map pays. Set when you set out, by how dangerous it is, not by how many you kill ----------
