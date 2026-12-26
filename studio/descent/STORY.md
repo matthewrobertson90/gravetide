@@ -41,7 +41,7 @@ The first time only: "Lift a stone out of a bucket and the water drops. You got 
 - **Tern Hide:** The warden's log for that night: "Sea running out fast. No wind."
 - **Withy Cut:** A row of chimney pots in the mud. The houses are still under them.
 - **The Wreck:** The silver ship. The padlock on her hold belongs to the town council.
-- **The Long Hide:** The bottom street comes up here.
+- **The Long Hide:** The bottom street runs under here. The lamps go past, down towards the Sluice.
 - **Sheep Wash:** Small boot prints, down to the street and back. They are fresh.
 - **Reed Gate:** A wooden box under the gate lamp, for somebody short to stand on.
 - **Tar House:** Shelves for twelve oil cans. Two have been taken, and one brought back.
@@ -65,14 +65,17 @@ The first time only: "Lift a stone out of a bucket and the water drops. You got 
 **Braddock beaten:** "He rowed people out that morning at two pence a head. He robs them now so they'll turn round and go home."
 **Oake beaten:** "Eleven pay packets, never opened. The last one says T. Pellow."
 
-## D. The way down, first sight (tier 4 won, at the Long Hide)
-> The reeds have parted at the Long Hide. A street goes down under the mud, with its lamps lit. Far below, somebody lights another one.
+## D. The way down, first sight (tier 4 won, below the Sluice)
+> The mud has slipped below the Sluice. A street goes down under the mud, with its lamps lit. Far below, somebody lights another one.
 
 "Those hold one night's oil, and they've burned for eleven years. My rope will reach, if you want to look."
 
 The picture: four lamps, a pause, a fifth comes on lower down, one far bell.
 
 ## E. The floors
+
+**In 10.0** the way is shorter: two of these lines to a floor, Hob on floor 12, and the keepers on 3, 6, 9 and 12, with the Bellringer last before him. Finished builds reach floors 8 to 14, so floor 24 could not be reached.
+
 Shown on the landing, first visit only. The eight old Fathom lines are kept.
 1. There is a street down here, with the lamps still on their brackets.
 2. There is a row of doors, each with a number and a boot scraper.
