@@ -55,7 +55,7 @@ const SHORE = (() => {
     put(['.......', '.......', '.......']); const h = rows.length;
     return { h, w, rows: 8, g: rows, packs, things, top: Math.max(0, h - 8), me: [h - 2, 3], gate: -1, tier: t, weak: o.weak ? 1 : 0, d: o.danger || {}, L: o.L ?? X.life(t), B: o.B ?? X.blow(t), names: o.names, ...(o.room ? { aim: o.room.aim } : {}) };
   };
-  X.tune = { life: 1, blow: 1 }; X.soft = t => Math.min(1, .8 + t * .04); X.life = t => X.soft(t) * T10.lifeAt1 * Math.pow(T10.growL, t - 1) * X.tune.life; X.blow = t => X.soft(t) * T10.blowAt1 * Math.pow(T10.growB, t - 1) * X.tune.blow;
+  X.tune = { life: 1, blow: 1 }; /* five tiers to learn in, then so much a tier for good */ X.curve = (t, a, b, g) => t < 5 ? a * Math.pow(b / a, (t - 1) / 4) : b * Math.pow(g, t - 5); X.life = t => X.curve(t, T10.lifeAt1, T10.lifeAt5, T10.growL) * X.tune.life; X.blow = t => X.curve(t, T10.blowAt1, T10.blowAt5, T10.growB) * X.tune.blow;
   return X;
 })();
 if (typeof module !== 'undefined') module.exports = { ...require('./fight.js'), SHORE };
