@@ -1,9 +1,0 @@
-// what the screen promises about blows that catch you in passing: the figure is right, and there is always something you can do about it
-const V = require('./value.js'), E = require('../engine.js'); require('../fore.js'); let n = 0, off = 0, stuck = 0, ways = {}, T = 0; const bad = [];
-for (const cls of Object.keys(CLASSES)) for (const t of [5, 9, 13]) { const h = V.team(t, 0, [cls], 1)[0]; for (let i = 0; i < 4; i++) { let seen = -1; V.fight(h, t, C => {
-  if (C.turn !== seen && C.ents.size && !C.halt && !C.offer && !WORLD.quiet(C)) { seen = C.turn; T++; const a = FORE.threat(C), gz = a.lines.filter(l => l.gz).reduce((s, l) => s + l.dmg, 0); if (gz > 0) { n++;
-    // the figure, against the turn as it is played out with nothing missing: never less than what lands
-    const s = FORE.dup(C); s.luck = k => ({ dodge: 1, block: 1, blow: 1 })[k] ?? .5; let g = 0; const l0 = s.lose; s.lose = function (d, ty) { if ([...this.ents.values()].some(e => e.graze)) g += d; return Combat.prototype.lose.call(this, d, ty); }; s.die = () => { s.life = 1e9; }; s.endTurn(); if (g > gz * 1.02 + 2) { off++; if (bad.length < 3) bad.push([cls, t, Math.round(g), gz]); }
-    const L = []; for (const q of C.canStep() ? C.steps().values() : []) if (FORE.square(C, q.y, q.c) < a.dmg / Math.max(.01, 1 - IT.braced(C, 1) / 100) * .97) { L.push('walk'); break; } if (C.mana > 0) L.push('brace'); for (const e of C.ents.values()) if (C.canShove(e)) { L.push('shove'); break; } if (C.hand.some(k => C.canPay(k) && C.K[k.s].kind === 'skill' && C.canHit(C.K[k.s]))) L.push('hit first'); if (!L.length) stuck++; for (const w of L) ways[w] = (ways[w] || 0) + 1; } }
-  V.think(C); }, 900 + i * 13); } }
-console.log(`graze: ${T} turns, ${n} with a graze coming at their start. The figure was too low ${off} times ${JSON.stringify(bad)}. Nothing to be done ${stuck} times. Ways:`, ways); if (off > n * .01 || stuck) { console.log('FAIL'); process.exitCode = 1; }

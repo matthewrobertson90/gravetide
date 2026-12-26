@@ -8,9 +8,9 @@ Made by `node studio/ten/tools/tables.js`. Do not edit. Figures are for level 1:
 | Tallyman | Stand Fast | 1 | guard | 11 Guard. | 1 |
 | Tallyman | Boathook | 1 | move | First in a line of 5: 4, and drag it to you. | 1 |
 | Tallyman | Keep the Count | 1 | hit | Hit one next to you for as much as your Guard (0). You keep the Guard. | 1 |
-| Tallyman | Shoulder | 1 | move | Hit one next to you for 4 and shove it 2. | 3 |
+| Tallyman | Shoulder | 1 | move | Hit one next to you for 4 and shove it 2. | 1 |
 | Tallyman | Last Call | 1 | set | Everyone within 2 is Weakened. 1 Might for each, 3 of them at most. | 6 |
-| Tallyman | Open the Book | 1 | set | Hit one next to you for 4 and double its Bleed. | 9 |
+| Tallyman | Open the Book | 1 | set | Hit one within 2 for 4 and double its Bleed. A boss also takes its Bleed at once. | 9 |
 | Tallyman | Gravequake | 2 | hit | Hit everyone next to you for 9 and shove them 1. | 12 |
 | Tallyman | Sea Wall | 2 | guard | 25 Guard. | 16 |
 | Wrecklight | Emberlob | 1 | hit | Hit a square within 3 for 5 and set it on fire: 2 Burn. | 1 |
@@ -32,7 +32,7 @@ Made by `node studio/ten/tools/tables.js`. Do not edit. Figures are for level 1:
 | Steeplejack | Thunderhead | 2 | hit | Hit everyone round a square for 8. 1 Shock. | 12 |
 | Steeplejack | Earth It | 1 | guard | 6 Guard, and 3 for each Shocked monster. | 16 |
 | Smuggler | Eel Knives | 1 | hit | Hit one within 3 for 4. 4 Poison. | 1 |
-| Smuggler | Slip By | 0 | move | Walk up to 2. Draw a card. | 1 |
+| Smuggler | Slip By | 0 | move | Walk up to 2. Draw a card if you end beside somebody who is not facing you. | 1 |
 | Smuggler | Collar Up | 1 | guard | 9 Guard. It comes with you if you walk this turn. | 1 |
 | Smuggler | Gutting Knife | 1 | hit | Hit one next to you for 7. From behind, three times as much, not twice. | 1 |
 | Smuggler | Set a Decoy | 1 | move | Stand a decoy within 3. It has 9 life. Everyone near it goes for it. | 3 |
@@ -49,7 +49,7 @@ Made by `node studio/ten/tools/tables.js`. Do not edit. Figures are for level 1:
 | Wakekeeper | Change Places | 0 | move | Change places with one of your dead. Draw a card. | 9 |
 | Wakekeeper | Bone Choir | 2 | set | Your dead gain 4 Might. | 12 |
 | Wakekeeper | Open Grave | 1 | move | Everyone round a square: 3, 1 Chill, Weakened. | 16 |
-| Anybody | Long Stride | 0 | move | Walk up to 2. Draw a card. | 4 |
+| Anybody | Long Stride | 0 | move | Walk up to 2. Draw a card if you end next to a monster. | 4 |
 | Anybody | Rime Harpoon | 1 | hit | Hit one within 4 for 5. 2 Chill. | 5 |
 | Anybody | Evil Eye | 1 | set | One within 5 is Exposed for 3 turns. | 5 |
 | Anybody | Bottled Storm | 0 | set | One within 4: 2 Shock. | 7 |
@@ -67,17 +67,17 @@ Made by `node studio/ten/tools/tables.js`. Do not edit. Figures are for level 1:
 ## Rigs: how one card lands
 | Rig | What | Cards it fits |
 |---|---|---|
-| Long Handle | Reaches 2 squares further. | 27 |
-| Spread Net | Takes in one square more all round. | 16 |
-| Double Handful | Takes one more body. | 14 |
+| Long Handle | Reaches 2 squares further. | 28 |
+| Spread Net | Takes in one square more all round. | 15 |
+| Double Handful | Takes one more body. | 15 |
 | Bodkin | Goes through everybody in its line. | 2 |
 | The Narrows | Takes only one body, twice as hard. | 13 |
 | Weather Board | Shoves what it hits a square. | 24 |
-| Tow Line | Drags what it hits a square towards you. | 15 |
+| Tow Line | Drags what it hits a square towards you. | 16 |
 | Tap on the Shoulder | What it hits turns its back on you. | 30 |
 | Echoing | Lands again at the start of your next turn, on the same ones, for half. | 22 |
 | Rising Swell | As your third card or later in a turn, it lands twice. | 36 |
-| Shallow Breath | As your first card in a turn, it costs 1 less. | 50 |
+| Shallow Breath | As your first card in a turn, it costs 1 less. | 7 |
 | Dead Weight | Costs 1 more and lands twice. | 36 |
 | Bad Company | Your hired hand strikes what it hits, if they can reach. | 30 |
 | Comes Back | If it kills, it comes back to your hand. Once a turn. | 25 |
@@ -93,25 +93,25 @@ Made by `node studio/ten/tools/tables.js`. Do not edit. Figures are for level 1:
 ## Stones
 | Place | Stone | Rule |
 |---|---|---|
-| The Sea Wall | **Great:** Rooted | Your Guard does not halve while you hold your square. |
+| The Sea Wall | **Great:** Rooted | Your Guard does not halve while you hold your square, and Keep the Count hits everyone next to you. |
 | The Sea Wall | Hooks Outward | Whatever your Guard blocks, the one who struck takes too. |
 | The Sea Wall | Elbows | When you play a Guard card: 2 damage to everyone next to you. 3 times a turn. |
 | The Sea Wall | Up Before Them | When a fight begins: 8 Guard. |
 | The Sea Wall | Is That All | When your Guard stops a whole blow: 1 Might. Twice a turn. |
-| The Sea Wall | Settled | At the start of a turn, if you held your square: 5 Guard. |
 | The Sea Wall | Third Coat | If a Guard card is your third card in a turn, draw a card. |
+| The Sea Wall | Settled | At the start of a turn, if you held your square: 5 Guard. |
 | The Counting House | **Great:** Long Ledger | Bleed on monsters no longer falls. |
 | The Counting House | Paid in Full | When Bleed kills: draw a card and 1 breath. Twice a turn. |
 | The Counting House | Red Between the Shoulders | When you hit from behind: 3 Bleed on them. 3 times a turn. |
 | The Counting House | Runs in the Family | When you kill a bleeding monster: 4 Bleed on everyone next to them. 3 times a turn. |
 | The Counting House | Wet Ink | When you leave Bleed on somebody: 2 Guard. 4 times a turn. |
 | The Counting House | Rough Handling | When you shove or drag somebody: 2 Bleed on them. 4 times a turn. |
-| The Counting House | Reopened | Bleeding monsters also take their Bleed when they strike. |
+| The Counting House | Last Entry | When a bleeding monster dies, its Bleed goes to the nearest one left. |
 | The Breaker’s Yard | **Great:** Wrecking Yard | Anything shoved into something takes 10, not 4. |
 | The Breaker’s Yard | Note the Sound | When you shove somebody into something: draw a card. Once a turn. |
 | The Breaker’s Yard | Splinters | When you shove somebody into something: 3 damage to everyone next to them. 3 times a turn. |
 | The Breaker’s Yard | Lean In | When you shove or drag somebody: 3 Guard. 3 times a turn. |
-| The Breaker’s Yard | Winded | When you shove somebody into something: 1 Weakened on them. 3 times a turn. |
+| The Breaker’s Yard | Ballast | What you shove into something also takes your Guard. |
 | The Breaker’s Yard | Good Shoulders | Everything you shove goes a square further. |
 | The Breaker’s Yard | Spun Round | What you shove or drag ends with its back to you. |
 | The Kiln | **Great:** Slow Fuse | Burn on monsters does no harm but doubles each turn, and burners hit 30% softer. The turn it reaches their life, they go up. |
@@ -125,7 +125,7 @@ Made by `node studio/ten/tools/tables.js`. Do not edit. Figures are for level 1:
 | The Lamp Room | Overreached | When a strike falls short of you: 1 Exposed on them. 3 times a turn. |
 | The Lamp Room | Bad First Impression | When a fight begins: 2 Weakened on everyone awake. |
 | The Lamp Room | Mind Your Friends | When a monster hits one of its own: 1 breath next turn. Once a turn. |
-| The Lamp Room | Room to Think | At the start of your turn, if nobody is next to you: draw a card. |
+| The Lamp Room | Open Door | When a red square goes off and misses you, you have a quarter of its damage as Guard next turn. |
 | The Lamp Room | Held to the Light | When you leave Exposed on somebody: 3 damage to them. 3 times a turn. |
 | The Lamp Room | It Lingers | Exposed and Weakened on monsters last a turn longer. |
 | The Spire | **Great:** Any Tall Thing | Shock jumps to anybody, however far, and lands from behind. |
@@ -175,7 +175,7 @@ Made by `node studio/ten/tools/tables.js`. Do not edit. Figures are for level 1:
 | The Bell Loft | Deep Breath | At the start of a turn, if you held your square: 1 Might. |
 | The Bell Loft | Now I Am Angry | When a monster hurts you: 2 Might. Twice a turn. |
 | The Bell Loft | Rung In | When a fight begins: 2 Might. |
-| The Bell Loft | On the Third Stroke | With your third card in a turn: 1 Might. Once a turn. |
+| The Bell Loft | On the Third Stroke | With your third card in a turn: 3 Might until your next turn. Once a turn. |
 | The Bell Loft | Everybody Together | Your Might is theirs too, whoever fights beside you. |
 | The Gate | **Great:** Knock Once | Your first card in a fight costs nothing and lands twice. |
 | The Gate | Soft Boots | Sleepers take three times from a hit, not twice, and packs wake a square later. |
@@ -213,8 +213,8 @@ Made by `node studio/ten/tools/tables.js`. Do not edit. Figures are for level 1:
 | Barnacle Brute | 3 | 26 | 1 | swings 3 wide, 31, slam, in 2 turns. Takes two turns to swing. He turns to follow you until the last one. | Whose head will it land on in two turns? |
 | Net Maker | 3 | 10 | 1 | 3 by 3 on you, 8, slam, 2 Chill. Throws a net over three squares by three. It leaves you Chilled. | What if your free step is gone tomorrow? |
 | Bloater | 2 | 9 | 2 | goes off, all next to it, 12, slam, in 2 turns. Goes off when it dies or is ready, and hits everyone next to it. | Where should it be when it goes? |
-| Lost Keeper | 2 | 7 | 2 | heals 5 / shoots in a line, 8, STRIKE. Heals the worst hurt every second turn. | Do you finish one, or hurt them all? |
-| Potman | 3 | 12 | 1 | your square, 9, slam. Throws a crab pot at your square. If it lands, you draw a card less next turn. | Can you do without a card? |
+| Lost Keeper | 2 | 7 | 2 | heals 5 / shoots in a line, 8, STRIKE. Every second turn he heals whoever is nearest to him. | Who should be standing next to him? |
+| Potman | 3 | 12 | 1 | your square, 9, slam, in 2 turns. Throws a crab pot that lands in two turns. You draw a card less if it catches you. A monster it catches misses a turn. | Whom would you rather see in the pot? |
 | Eel Knot | 3 | 11 | 2 | strikes next to it, 10, STRIKE. A hit that does not kill it splits it in two. | One big hit, or two small problems? |
 | Stoker | 4 | 14 | 1 | goes off, all next to it, 23, slam, in 3 turns. Goes off in three turns, or when he dies. | Kill him now, or shove him into them? |
 | Chorister | 4 | 8 | 2 | strikes next to it, 9, STRIKE. What one takes is shared between all of them. | Can you hit them all at once? |
@@ -224,7 +224,7 @@ Made by `node studio/ten/tools/tables.js`. Do not edit. Figures are for level 1:
 | Glass Ray | 5 | 15 | 2 | springs 2 in a line, 12, STRIKE. A card that has hit it before does 70% less to it. | What else can you do? |
 | Buoy Maid | 5 | 21 | 0 | gives Might 2. Takes half of what is meant for those next to her. | Her first, or move the others away from her? |
 
-Life is multiplied by 0.6 at tier 1, 1.3 at tier 4, 3.0 at tier 8, 6.5 at tier 12, 14.1 at tier 16; blows by 0.9, 1.7, 3.5, 7.0, 14.0.
+Life is multiplied by 0.6 at tier 1, 1.3 at tier 4, 3.1 at tier 8, 7.1 at tier 12, 16.0 at tier 16; blows by 0.9, 1.7, 3.8, 8.0, 16.9.
 
 ## Bosses
 | Who | Life | Walks | His round | The question |
@@ -232,16 +232,16 @@ Life is multiplied by 0.6 at tier 1, 1.3 at tier 4, 3.0 at tier 8, 6.5 at tier 1
 | Old Barnabas | 75 | 2 | 1. claws, 2 deep, 19, STRIKE<br>2. 3 by 3 on you, 31, slam, in 2 turns<br>3. Guard 8, 2 Husk<br>4. charges its two lanes, 26, slam, in 2 turns, 2 Exposed<br>Then 3 Might and again | Is this the turn to stand, or to walk? |
 | The Bellringer | 80 | 1 | 1. calls, 1 Tidehound<br>2. everywhere but next to him, 25, slam, in 2 turns<br>3. claws, 2 deep, 21, STRIKE<br>4. Might 2 for all<br>Then 3 Might and again | Do you stop his call, or use the time? |
 | Saint Undertow | 70 | 2 | 1. drags you 3, 8, slam<br>2. all next to him, 30, slam<br>3. every second row, 20, slam, in 2 turns, 1 Chill<br>4. claws, 2 deep, 16, STRIKE<br>Then 3 Might and again | Can you leave after being dragged in? |
-| The Dredger | 85 | 1 | 1. calls, 4 Skitter<br>2. drags you 2, 6, slam<br>3. all next to him, 32, slam, in 2 turns<br>4. every second column, 20, slam<br>Then 3 Might and again | Who else can go in the bucket? |
+| The Dredger | 85 | 1 | 1. calls, 4 Skitter<br>2. drags you 2, 6, slam<br>3. all next to him, 40, slam, in 2 turns<br>4. every second column, 20, slam<br>Then 3 Might and again | Who else can go in the bucket? |
 | The Kilnwife | 68 | 1 | 1. 3 by 3 on you, 18, slam, 3 Burn<br>2. every second column, 18, slam, in 2 turns, 2 Burn<br>3. calls, 1 Stoker<br>4. heals 8<br>Then 3 Might and again | Where will there be room to stand? |
 | Mother Mildew | 68 | 2 | 1. everywhere but next to him, 5, slam, 4 Poison<br>2. claws, 2 deep, 11, STRIKE, 5 Poison<br>3. calls, 2 Bloater<br>4. all next to him, 22, slam, in 2 turns<br>Then 3 Might and again | How long can you let it add up? |
 | Vael, the Lamprey King | 72 | 3 | 1. claws, 2 deep, 18, STRIKE<br>2. claws, 2 deep, 20, STRIKE<br>3. charges its two lanes, 28, slam, in 2 turns<br>4. Guard 7<br>Then 3 Might and again | Can you keep him off you for one turn? |
-| Isolde Without Shore | 70 | 2 | 1. every second row, 21, slam<br>2. every second row, 21, slam<br>3. drags you 3, 8, slam<br>4. claws, 2 deep, 22, STRIKE, 2 Chill<br>Then 3 Might and again | Which row is next? |
+| Isolde Without Shore | 70 | 2 | 1. 21, slam<br>2. every second row, 21, slam<br>3. drags you 3, 8, slam<br>4. claws, 2 deep, 22, STRIKE, 2 Chill<br>Then 3 Might and again | Dare you stand level with her? |
 | The Furnace Below | 82 | 1 | 1. all next to him, 18, slam, 3 Burn<br>2. 3 by 3 on you, 22, slam, in 2 turns, 3 Burn<br>3. claws, 2 deep, 15, STRIKE<br>4. every second column, 18, slam, 2 Burn<br>Then 3 Might and again | Can you finish before it is too hot? |
 | The Gravetide | 95 | 2 | 1. every second row, 22, slam<br>2. drags you 3, 10, slam<br>3. all next to him, 35, slam, in 2 turns<br>4. calls, 1 Pallbearer<br>5. charges its two lanes, 30, slam, in 2 turns, 2 Exposed<br>Then 3 Might and again | Everything you have learned, in what order? |
 | The Harbourmaster | 110 | 2 | 1. claws, 2 deep, 20, STRIKE, 3 Bleed<br>2. every second column, 22, slam<br>3. everywhere but next to him, 32, slam, in 2 turns<br>4. calls, 2 Harpooner<br>5. Might 4 for all<br>Then 3 Might and again | What is he counting? |
 | The Town Council | 80 | 1 | 1. Might 3 for all<br>2. your square, 15, slam<br>3. calls, 3 Chorister<br>4. 3 by 3 on you, 28, slam, in 2 turns<br>Then 3 Might and again | Which motion do you let pass? |
-| The Mill Wheel | 85 | 0 | 1. every second column, 22, slam<br>2. every second column, 22, slam<br>3. all next to him, 32, slam, in 2 turns<br>4. drags you 3, 8, slam<br>Then 3 Might and again | Which side is turning? |
+| The Mill Wheel | 85 | 0 | 1. 22, slam<br>2. 22, slam<br>3. 22, slam<br>4. all next to him, 32, slam, in 2 turns<br>5. drags you 3, 8, slam<br>Then 3 Might and again | Can you walk in step with it? |
 
 ## Who comes together
 | Pack | From tier | Who |
@@ -280,8 +280,8 @@ Life is multiplied by 0.6 at tier 1, 1.3 at tier 4, 3.0 at tier 8, 6.5 at tier 1
 ## The hired hand
 | Who | Job | Life | Walks | What | Level |
 |---|---|---|---|---|---|
-| Bram Tolley | Deckhand. Holds a gap. | 32 | 2 | Hits for 4 and takes 6 Guard. Monsters next to him go for him instead of you. | 2 |
-| Nan Quill | Harpoon gunner. Moves them about. | 24 | 2 | Fires in a straight line at any distance for 5, and shoves what she hits a square. She keeps off red squares. | 2 |
+| Bram Tolley | Deckhand. Holds a gap. | 32 | 2 | Hits for 4 and takes 6 Guard. Monsters next to him go for him instead of you. | 3 |
+| Nan Quill | Harpoon gunner. Moves them about. | 24 | 2 | Fires in a straight line at any distance for 5, and shoves what she hits a square. She keeps off red squares. | 3 |
 | Kit Marlow | Powder boy. Wants them in a crowd. | 20 | 2 | Throws a keg at the thickest of them: 4 to everyone round it, and 2 Burn. | 8 |
 | Ned Pardoe | Netmender. Buys you a turn. | 26 | 2 | Nets the first in a line for 2 and leaves 2 Chill. One more, and it freezes. | 8 |
 | Ada Finch | Lamp girl. Shows you where to hit. | 22 | 3 | Holds her lamp to one of them: 2, and Exposed until your next turn ends. Nobody goes for her first. | 14 |
@@ -374,7 +374,7 @@ One or two amounts, sometimes a word, and from tier 4 always exactly one line th
 | Restless | Gravequake costs 1 and hits for half. |
 | Deep | Gravequake reaches a square further. |
 | Shuddering | Gravequake shoves 2 further. |
-| Low | Sea Wall costs 1 and gives 16. |
+| Low | Sea Wall costs 1 and gives 13. |
 | Toothed | Sea Wall also hits everyone next to you for 6. |
 | Striding | Long Stride goes 2 squares further. |
 | Splitting | Rime Harpoon goes on through and hits everyone round its target. |
@@ -413,13 +413,13 @@ One or two amounts, sometimes a word, and from tier 4 always exactly one line th
 | Bloodglass Plate | Plate | 8 | Whatever your Guard blocks, the one who struck takes too. When a monster hurts you: 2 Might. Twice a turn. |  |
 | Final Argument | Gauntlets | 9 | When you play a Guard card: 2 damage to everyone next to you. 3 times a turn. Your Might also adds to every Guard card. |  |
 | Sea Wall Seal | Rime Ring | 14 | If a Guard card is your third card in a turn, draw a card. When your Guard stops a whole blow: 1 Might. Twice a turn. Sea Wall costs 1. | Tallyman |
-| The Harbour Wall | Kite Shield | 6 | Your Guard does not halve while you hold your square. When you play a Guard card: 2 damage to everyone next to you. 3 times a turn. | Tallyman |
+| The Harbour Wall | Kite Shield | 6 | Your Guard does not halve while you hold your square, and Keep the Count hits everyone next to you. When you play a Guard card: 2 damage to everyone next to you. 3 times a turn. | Tallyman |
 | Tow Rope | Chain Belt | 4 | What you shove or drag ends with its back to you. When you shove or drag somebody: 3 Guard. 3 times a turn. Boathook takes everybody in its line. | Tallyman |
 
 ## Kept
 | Item | What it does |
 |---|---|
-| The Harbourmaster's Chain | Whatever your Guard blocks, the one who struck takes too. Your Guard does not halve while you hold your square. When your Guard stops a whole blow: 1 Might. Twice a turn. |
+| The Harbourmaster's Chain | Whatever your Guard blocks, the one who struck takes too. Your Guard does not halve while you hold your square, and Keep the Count hits everyone next to you. When your Guard stops a whole blow: 1 Might. Twice a turn. |
 | Everybody's Coat | Whoever fights beside you strikes twice. Your Might is theirs too, whoever fights beside you. When whoever fights beside you hits: 3 Guard. 3 times a turn. |
 | What the Rope Was Holding | You have 4 breath. You draw 3 cards, not 4. Breath you do not spend is kept for next turn, 1 at most. |
 | The Unposted Letter | You keep 3 cards at the end of a turn, not 1. Each kill on your turn: draw a card. 3 times a turn. When a fight begins: draw 2 cards. |

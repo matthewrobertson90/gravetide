@@ -1,3 +1,0 @@
-// how deep finished careers go: node tests/abyss.js [careers per class]
-const { run, seedRng, playMap, tree, gems, asc, tryEquip } = require('./sim.js'), E = require('../engine.js'), D = require('../data.js');
-for (const c in D.CLASSES) for (let s = 1; s <= (+process.argv[2] || 2); s++) { seedRng(s * 13); const r = run(c, 0, 80, 'opt'), h = r.h; if (!r.done) { console.log(c, 'not finished'); continue; } let lost = 0, out = []; for (let i = 0; i < 60 && lost < 4; i++) { const C = playMap(h, 'abyss', 0, E.rollMapMods(3)); const d = h.depth, w = E.settle(h, C).won; tryEquip(h); tree(h); gems(h); if (w) lost = 0; else lost++; out.push((w ? '' : 'x') + (d + 1) + ':' + C.turn); } console.log(c.padEnd(8), 'depth', h.depth, 'level', h.lvl, out.join(' ')); }

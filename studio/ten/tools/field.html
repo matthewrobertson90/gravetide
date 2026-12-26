@@ -1,0 +1,10 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>The fight on its own</title><base href="/">
+<link rel="stylesheet" href="skin.css"><link rel="stylesheet" href="bronze.css"><link rel="stylesheet" href="fight.css"><style>@font-face{font-family:"Gravetide Display";font-weight:100 500;font-display:block;src:url(assets/ui/bronze-400.woff2)}@font-face{font-family:"Gravetide Display";font-weight:600 900;font-display:block;src:url(assets/ui/bronze-700.woff2)}@font-face{font-family:"Gravetide Text";font-weight:400 500;font-display:block;src:url(assets/ui/text-500.woff2)}@font-face{font-family:"Gravetide Text";font-weight:600;font-display:block;src:url(assets/ui/text-600.woff2)}@font-face{font-family:"Gravetide Text";font-weight:700 900;font-display:block;src:url(assets/ui/text-700.woff2)}body{margin:0;background:#05090b}</style></head><body>
+<div id="fight" hidden><canvas id="cv"></canvas></div>
+<script>
+// what the shell gives: the character, the save, the end of a map
+let DB = { spd: 1, snd: false }, h = null, C = null, F = null, OVER = null, PENDS = 0, ERR = []; const finish = c => { OVER = c.over; }, pend = () => { PENDS++; }, save = () => { }, buzz = () => { }; addEventListener('error', e => ERR.push(e.message + ' ' + (e.error?.stack || '').split('\n').slice(1, 4).join(' | '))); addEventListener('unhandledrejection', e => ERR.push('promise ' + e.reason));
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+</script>
+<script src="assets.js"></script><script src="audio.js"></script><script src="fight_data.js"></script><script src="fight.js"></script><script src="shore10.js"></script><script src="build10.js"></script><script src="run10.js"></script><script src="art.js"></script><script src="battle.js"></script><script src="studio/ui/work/c.js"></script>
+</body></html>

@@ -1,0 +1,104 @@
+"""The fight on its own, looked at and proved. field.py shots [sizes=all] [scenes=all] | field.py true [turns=200] | field.py touch | field.py time
+Heroes are grown by par.js. Pictures and heroes go to /tmp/field."""
+import sys,os,json,subprocess,threading,http.server,functools,time
+from playwright.sync_api import sync_playwright
+G=os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))); T='/tmp/field'; os.makedirs(T,exist_ok=True); PORT=8110
+SIZES={'fold':(690,735),'phone':(390,844),'tablet':(820,1180),'wide':(1280,720)}
+BOSSES=['b_crab','b_brute','b_saint','b_dredge','b_witch','b_moth','b_worm','b_isolde','b_furnace','b_tide','b_harbour','b_council','b_wheel']
+def heroes():
+    p=T+'/heroes.json'
+    if not os.path.exists(p):
+        js="const {hero,C}=require('%s/studio/ten/tools/par.js');const o={};for(const [n,t] of [['wall',1],['yard',6],['ledger',14],['fuse',6],['wall',14]])o[n+t]=hero(C.PLANS[n],t,3);require('fs').writeFileSync('%s',JSON.stringify(o))"%(G,p)
+        subprocess.run(['node','-e',js],check=True)
+    return json.load(open(p))
+class Q(http.server.SimpleHTTPRequestHandler):
+    def log_message(self,*a): pass
+def serve():
+    http.server.ThreadingHTTPServer.allow_reuse_address=True; s=http.server.ThreadingHTTPServer(('127.0.0.1',PORT),functools.partial(Q,directory=G)); s.daemon_threads=True; threading.Thread(target=s.serve_forever,daemon=True).start(); return s
+def page(b,w,h_,touch=True):
+    c=b.new_context(viewport={'width':w,'height':h_},device_scale_factor=1,has_touch=touch); g=c.new_page(); g.on('console',lambda m: m.type=='error' and 'favicon' not in m.text and print('  console',m.text[:300])); g.goto(f'http://127.0.0.1:{PORT}/studio/ten/tools/field.html'); return g
+START="([h0,M,wake])=>{h=h0;OVER=null;fight(M);}"
+IDLE="()=>!FIGHT.A.busy"
+def idle(g,ms=40000):
+    g.evaluate("()=>F.hurry()"); g.wait_for_function(IDLE,timeout=ms)
+def wake(g,n=14):
+    for _ in range(n):
+        if g.evaluate("()=>!!OVER||!C.S.quiet"): return
+        g.evaluate("()=>FIGHT.press('end')"); idle(g)
+def ready(g): g.wait_for_function("()=>F&&F.g&&!F.open&&[...F.V.values()].every(v=>!F.unseen(v))",timeout=60000)
+def shot(g,name): g.wait_for_function("()=>[...F.V.values()].every(v=>v.in>=1||v.dead)&&!F.N.length&&!F.B",timeout=60000); g.wait_for_timeout(500); g.screenshot(path=f'{T}/{name}.png'); print(T+'/'+name+'.png')
+# scene: hero, map, what is done before the picture
+SC={
+ 'walk':('yard6',dict(tier=6,bio=0,packs=3,boss='b_crab'),""),
+ 'start':('wall1',dict(tier=1,bio=0,packs=2,boss='b_crab'),"W"),
+ 'crowd':('yard6',dict(tier=6,bio=2,packs=3,boss='b_saint'),"WEE"),
+ 'card':('ledger14',dict(tier=14,bio=1,packs=3,boss='b_furnace'),"WEc"),
+ 'foe':('yard6',dict(tier=6,bio=4,packs=3,boss='b_dredge'),"WEf"),
+}
+def play(g,s):
+    for k in s:
+        if k=='W': wake(g)
+        elif k=='E': g.evaluate("()=>{if(!C.S.over&&!C.S.quiet&&!C.ahead().dead)FIGHT.endTurn()}"); idle(g)
+        elif k=='c': g.evaluate("()=>{const S=C.S;let b=null;S.hand.forEach((k,i)=>{for(const a of FT.aims(S,i)){if(a.self)continue;const v=FT.look(S,i,a).filter(x=>x.side==='foe').reduce((s,x)=>s+x.d,0);if(!b||v>b[0])b=[v,k.u,a];}});if(b){FIGHT.tapCard(b[1]);FIGHT.tap(b[2].y,b[2].c);}}")
+        elif k=='f': g.evaluate("()=>{const e=FT.awake(C.S)[0];if(e)FIGHT.tap(e.y,e.c)}")
+def main():
+    a=sys.argv[1:] or ['shots']; H=heroes(); s=serve(); bad=0
+    with sync_playwright() as p:
+        b=p.chromium.launch(args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
+        if a[0]=='shots':
+            sz=SIZES if len(a)<2 or a[1]=='all' else {k:SIZES[k] for k in a[1].split(',')}; sc=list(SC)+['boss'] if len(a)<3 else a[2].split(',')
+            for z,(w,h_) in sz.items():
+                g=page(b,w,h_)
+                for n in sc:
+                    if n.startswith('b_') or n=='boss':
+                        k='b_crab' if n=='boss' else n; hh,M,do='wall14',dict(tier=14,bio=BOSSES.index(k)%6,bossN=BOSSES.index(k),packs=0,boss=k),'WEf'
+                    else: hh,M,do=SC[n]
+                    g.evaluate(START,[H[hh],{**M,'seed':7,'n':'The Drowned Mile'},0]); ready(g); play(g,do); shot(g,f'{z}_{n}')
+                e=g.evaluate("()=>ERR"); bad+=len(e); [print('  ERR',x[:500]) for x in e[:4]]
+        elif a[0]=='true':
+            want=int(a[1]) if len(a)>1 else 200; g=page(b,690,735); g.evaluate("()=>{DB.spd=3;}"); turns=0; m=0; t0=time.time(); acts=0
+            while turns<want:
+                hh=list(H)[m%len(H)]; t={'1':1,'6':6,'4':14}[hh[-1]]; g.evaluate(START,[H[hh],dict(tier=t,bio=m%6,packs=1+m%3,boss=BOSSES[m%13],bossN=m%13,seed=100+m,n='Map'),0]); m+=1; ready(g); g.evaluate("()=>{F.skip=1}")
+                for _ in range(120):
+                    r=g.evaluate(TRUE); acts+=r['n']
+                    if r.get('bad'): bad+=1; print('  BAD',hh,r['bad'])
+                    turns+=r['turn']
+                    if r['over'] or turns>=want: break
+                e=g.evaluate("()=>ERR.splice(0)"); bad+=len(e); [print('  ERR',x[:600]) for x in e[:4]]
+            print(f'{turns} turns, {acts} acts, {m} maps, {time.time()-t0:.0f}s:', 'all true' if not bad else f'{bad} BAD')
+        elif a[0]=='touch': # the same with a real finger and a real mouse: tap a card, tap a square twice, drag, menu, leave
+            for z,(w,h_) in SIZES.items():
+                g=page(b,w,h_); g.evaluate(START,[H['yard6'],dict(tier=6,bio=0,packs=2,boss='b_crab',seed=7,n='Map'),0]); ready(g); g.evaluate("()=>{F.skip=1}")
+                at="([y,c])=>{const p=F.at(y,c),r=F.cv.getBoundingClientRect();return[p.x+r.left,p.y+r.top]}"
+                def ok(c,m):
+                    nonlocal bad
+                    if not c: bad+=1; print('  BAD',z,m)
+                q=g.evaluate("()=>{const p=FIGHT.nextWalk();return[p.y,p.c]}"); x,y=g.evaluate(at,q); g.touchscreen.tap(x,y); ok(g.evaluate("()=>FIGHT.A.sel?.t")=='sq','first touch shows the way'); g.touchscreen.tap(x,y); idle(g); ok(g.evaluate("()=>[C.S.me.y,C.S.me.c]")==q,'second touch walks'); wake(g)
+                for how in ('tap','drag'):
+                    r=g.evaluate("()=>{if(C.S.quiet||C.S.over)return null;for(let i=0;i<C.S.hand.length;i++)for(const a of FT.aims(C.S,i))if(!a.self)return[C.S.hand[i].u,a.y,a.c];return null}")
+                    if not r: ok(how=='drag','no card to try'); continue
+                    n=g.evaluate("()=>C.S.hand.length+C.S.breath*10"); bx=g.locator(f'.g-card[data-u="{r[0]}"]:not(.gone)').bounding_box(); x,y=g.evaluate(at,r[1:]); cx,cy=bx['x']+bx['width']*.4,bx['y']+bx['height']*.45
+                    if how=='tap':
+                        g.touchscreen.tap(cx,cy); ok(g.evaluate("()=>FIGHT.A.sel?.u")==r[0],'card lifts'); g.touchscreen.tap(x,y); ok(g.evaluate("()=>C.S.hand.length+C.S.breath*10")==n,'first touch only shows'); g.touchscreen.tap(x,y)
+                    else: g.mouse.move(cx,cy); g.mouse.down(); g.mouse.move((cx+x)/2,(cy+y)/2,steps=4); g.mouse.move(x,y,steps=4); g.mouse.up()
+                    ok(g.evaluate("()=>FIGHT.A.busy"),how+' plays it'); idle(g)
+                over=g.evaluate("()=>{const f=document.querySelector('.g-board').getBoundingClientRect(),G=F.geo,L=[...document.querySelectorAll('.g-card:not(.gone),.g-orb,.g-b,.g-info')].map(e=>e.getBoundingClientRect());const x0=G.xr(0,8),x1=G.xr(7,8);return[Math.round(x0),Math.round(x1),Math.round(G.top),Math.round(G.bot),L.filter(r=>r.left<x1-3&&r.right>x0+3&&r.top<G.bot-3&&r.bottom>G.top+3).length,...[...document.querySelectorAll('.g-card:not(.gone),.g-orb,.g-b,.g-info')].filter(e=>{const r=e.getBoundingClientRect();return r.left<x1-3&&r.right>x0+3&&r.top<G.bot-3&&r.bottom>G.top+3}).map(e=>e.className)]}"); ok(over[4]==0,'something lies over the board '+str(over[4:])); ok(over[0]>=0 and over[1]<=w,'the board is cut off'); print(z,'board',over)
+                g.locator('.g-menu').click(); ok(g.locator('.g-sheet').is_visible(),'menu'); g.screenshot(path=f'{T}/{z}_menu.png'); g.locator('[data-g=leave]').click(); g.wait_for_function("()=>OVER"); e=g.evaluate("()=>ERR"); bad+=len(e); [print('  ERR',v[:500]) for v in e[:4]]
+        elif a[0]=='time':
+            g=page(b,690,735)
+            for sd in (7,8,9):
+                g.evaluate(START,[H['yard6'],dict(tier=6,bio=0,packs=3,boss='b_crab',seed=sd),0]); ready(g); g.evaluate("()=>{F.skip=1}"); wake(g)
+                for _ in range(3):
+                    r=g.evaluate("""async()=>{const S=C.S;if(S.quiet||S.over||C.ahead().dead)return null;const n=FT.awake(S).length;let ms=0;const o=F.step;F.step=function(d){ms+=d;return o.call(this,d)};FIGHT.endTurn();while(FIGHT.A.busy)await new Promise(r=>setTimeout(r,8));F.step=o;return[n,Math.round(ms*1000)]}"""); r and print(r[0],'awake,',r[1],'ms at speed 1')
+        b.close()
+    s.shutdown(); sys.exit(1 if bad else 0)
+# up to a whole turn by the same functions the finger uses: cards, steps and orders at random, some of them undone, then End turn, and what it said against what it cost
+TRUE="""async()=>{
+ const wait=async()=>{const t=performance.now();while(FIGHT.A.busy){F.hurry();if(performance.now()-t>25000)throw Error('stuck '+JSON.stringify(F.q[0]));await new Promise(r=>setTimeout(r,4));}},R=Math.random,any=L=>L[Math.floor(R()*L.length)];let n=0;const out=(o)=>({n,turn:0,over:!!C.S.over,...o}),pos=()=>JSON.stringify([...F.V.values()].filter(v=>!v.dead&&!v.leave).map(v=>[v.id,v.y,v.c,v.hp,v.g]).sort()),rul=()=>JSON.stringify([C.S.me,...C.S.pals,...C.S.foes].filter(u=>u.hp>0&&u.y>=C.S.top-2).map(u=>[u.id,u.y,u.c,u.hp,u.g]).sort());
+ await wait();if(C.S.quiet){FIGHT.press('end');n++;await wait();return out(C.S.over?{}:pos()!==rul()?{bad:'picture differs '+pos()+' '+rul()}:{});}
+ for(let g=0;g<9&&!C.S.over&&!C.S.quiet&&R()<.8;g++){const S=C.S,q=R();if(q<.7){const us=S.hand.map((k,i)=>[k.u,FT.aims(S,i)]).filter(x=>x[1].length);if(!us.length)break;const [u,L]=any(us),a=any(L);FIGHT.tapCard(u);FIGHT.paint();if(a.self)FIGHT.tapCard(u);else{FIGHT.tap(a.y,a.c);FIGHT.tap(a.y,a.c);}}else if(q<.88){const T=Object.values(FT.steps(S));if(!T.length)continue;const p=any(T);if(FT.at(S,p.y,p.c))continue;FIGHT.tap(p.y,p.c);FIGHT.tap(p.y,p.c);}else{const p=S.pals.find(p=>p.hp>0&&!p.thing),O=p&&FT.orderOk(S,p);if(!O)continue;FIGHT.tap(p.y,p.c);const e=C.S.foes.find(e=>e.id===any(O.ids)),t=e?[e.y,e.c]:any(O.at);FIGHT.tap(...t);FIGHT.tap(...t);}
+  n++;await wait();if(!C.S.over&&C.canUndo&&R()<.2){FIGHT.press('undo');await wait();}if(!C.S.over&&pos()!==rul())return out({bad:'picture differs '+pos()+' '+rul()});}
+ if(C.S.over||C.S.quiet)return out({});
+ const S0=C.S,hp=S0.me.hp,txt=document.querySelector('.g-end').textContent,m=/lose (\\d+)/.exec(txt),fall=/You fall/.test(txt),won=/Wins/.test(txt),fell=/(\\w+) falls?/.exec(txt.replace('You fall',''));document.querySelector('.g-end').click();n++;await wait();const lost=hp-Math.max(0,C.S.me.hp),said=m?+m[1]:0;
+ let bad='';if(fall){if(C.S.over!=='lost')bad='said You fall';}else if(won){if(!C.S.quiet&&C.S.over!=='won')bad='said Wins';}else if(said!==lost)bad='said '+txt+' lost '+lost;if(!C.S.over&&!bad&&pos()!==rul())bad='picture differs after the turn '+pos()+' '+rul();return out({turn:1,...(bad?{bad}:{})});}"""
+main()

@@ -1,4 +1,0 @@
-const {run}=require('./sim.js');const E=require('../engine.js');const r=run(process.argv[3],1,+process.argv[4]||25),h=r.h;const p=E.power(h),K=p.D.K;
-for(const s of ['main','second','grant']){const I=K[s];if(I)console.log(s,I.id,'lvl',I.lvl,h.skills[s]?.s?.join(','),'raw',Object.entries(I.raw).map(([k,v])=>k+Math.round(v)).join(' '),'crit',I.critC|0,I.critM.toFixed(2),'dot',I.dotMul.toFixed(2),'rad',I.rad,'proj',I.proj,'ch',I.chain,'echo',I.echo,'cost',I.cost)}
-const S=p.D.S;console.log(Object.entries(S).filter(([k,v])=>v&&v!==1).map(([k,v])=>k+':'+(v%1?v.toFixed(2):v)).join(' '));console.log('life',p.D.life,'ward',p.D.ward,'arm',p.D.armour|0,'eva',p.D.evasion|0,JSON.stringify(p.D.res),'mana',p.D.mana,'draw',p.D.draw,'cap',p.D.cap,'mom',p.D.mom,'aura',h.skills.aura);
-console.log(Object.values(h.gear).filter(x=>x&&x.r==3).map(x=>x.n).join(', '))
