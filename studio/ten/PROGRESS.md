@@ -7,7 +7,7 @@ Read BRIEF.md (section 11 changed: a forced reset, no conversion), DESIGN.md, TA
 | A, one class to tier 16 | Built. Two cold players. Gates partly met, see below |
 | B, the rest | Built: five classes, 21 monsters, 13 bosses, 6 rivals, 20 dangers, shores, missions, aims, the way down. Not tuned between classes; four classes have had no cold player |
 | C, the shell | Screens and encyclopaedia built. Still to do: the guided first session, sound for the new fight, links from the game into the encyclopaedia |
-| D, release | Not begun |
+| D, release | 9.5 is live (26 Dec 2026). 10.0 not begun |
 
 ## Next
 1. The gates that fail (below). 2. One cold player for each other class. 3. First session, sound, encyclopaedia links. 4. Dead code out, HANDBOOK.md, NEXT.md. 5. Two last cold players, release, the skill.
@@ -34,6 +34,7 @@ Read BRIEF.md (section 11 changed: a forced reset, no conversion), DESIGN.md, TA
 What the first two caused is in DESIGN.md at the end.
 
 ## Known faults
+- Somebody who shoots can stay behind cover for ever if you do not go to him (seen once, 173 turns, Tar Pier). He should come looking after a few turns.
 - Found by the third player and still open: Stand Fast with Hooks Outward wins easy fights by itself; the Wear, Keep and Sell buttons and a rig to choose start below the fold; figures over monsters in one column cover each other; nothing explains lures or Rough marks.
 - The "never ends" of `tests/aims.js` was the bot giving up before a passage full of sleepers with nothing in reach; a player only has to step. Fixed in `bot.js`.
 - `tests/account.mjs`: signing out or in while a fight is on still expects the old rules.
