@@ -46,6 +46,7 @@ var GUIDE = (() => {
   const offers = C => { const i = C?.map.les && !st().off ? HAVE.indexOf(C.map.see) : 9; return { hit: i > 0, hold: i > 0, move: i > 1, shove: i > 3, hand: i > 4 }; }, about = (C, ty) => { const l = lesson(C); return !!l && (l.k === 'strike' || l.k === 'behind' ? ty === 'hit' : l.k === 'guard' && ty === 'guard'); };
   // what has just happened (the events of the rules, before the field plays them): was that it?
   const DID = { strike: e => e.t === 'hit' && e.by === 'me', guard: e => e.t === 'hit' && e.id === 'me' && e.d > 0 && e.g >= e.d, walk: e => e.t === 'short', slam: e => e.t === 'miss' || e.t === 'hit' && e.id?.[0] === 'e' && e.by?.[0] === 'e' && e.id !== e.by, behind: e => e.t === 'hit' && e.by === 'me' && e.back, hand: e => e.t === 'order' };
+  const once = (id, t) => { if (!h || st().off || st().d[id] || !box.hidden) return; st().d[id] = 1; dot(t); };
   const saw = (C, L) => { const l = lesson(C); if (!l || !L.some(DID[l.k])) return null; st().d['did_' + l.k] = 1; return l; };
 
   setInterval(() => { try { if (C && !$('fight').hidden && !C.over && $('ov').hidden) tick(C); else if (!box.hidden && $('fight').hidden) hush(); } catch (e) { console.error(e); } }, 450); // the fight screen may also call it itself
@@ -64,6 +65,6 @@ var GUIDE = (() => {
     const go = () => { const M = c && EG.launch(x, { chart: c, lures: [] }); if (!M) return town('atlas'); x.hb = { l: [], last: c.cid, set: { cid: c.cid, t: c.t, r: 0, free: 0 }, crs: null, c: null }; save(); mapGo(M, art); }; been ? go() : opening(x, go); return true;
   };
   globalThis.guideReplay = () => { for (const x of DB.heroes) { const g = st(x); delete g.off; g.d = {}; for (const k in SHOW) g.r[k] = 1; } save(); };
-  return { lesson, offers, about, saw, st, shut, shown: k => !shut(k), drawn, reveal, next, tick, dot, hush, skip, NAME };
+  return { once, lesson, offers, about, saw, st, shut, shown: k => !shut(k), drawn, reveal, next, tick, dot, hush, skip, NAME };
 })();
-const FIRST = { tick: C => GUIDE.tick(C), lesson: C => GUIDE.lesson(C), offers: C => GUIDE.offers(C), about: (C, ty) => GUIDE.about(C, ty), saw: (C, L) => GUIDE.saw(C, L) };
+const FIRST = { once: (id, t) => GUIDE.once(id, t), tick: C => GUIDE.tick(C), lesson: C => GUIDE.lesson(C), offers: C => GUIDE.offers(C), about: (C, ty) => GUIDE.about(C, ty), saw: (C, L) => GUIDE.saw(C, L) };

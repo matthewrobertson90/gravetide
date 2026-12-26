@@ -61,6 +61,7 @@ def x_chisel():
         h=lathe(I4,[(1.02,.17),(1.05,.25),(1.12,.27),(1.20,.25),(1.24,.16),(1.25,.01)],None,70,30,.03,lambda X,z:.022*np.sin(X*6.283*7+1)*(z>1.03)); disp(h,.03,.08); paint(h,st)
         # the ground edge, with chips out of it
         W2=.325; e=mesh([(-.315,-.072,-1.08),(.315,-.072,-1.08),(.315,.072,-1.08),(-.315,.072,-1.08),(-W2,-.006,-1.42),(W2,-.006,-1.40),(W2,.006,-1.40),(-W2,.006,-1.42)],[(0,1,2,3),(4,7,6,5),(0,4,5,1),(1,5,6,2),(2,6,7,3),(3,7,4,0)],None,None,False,'eg'); e=fuse([e],None,.010,0); cut(e,*[ell((x,0,z),(r,.3,r*.8)) for x,z,r in ((.12,-1.43,.055),(.30,-1.41,.05),(-.17,-1.44,.035))]); paint(e,br); pt((-.95,-1.1,-1.0),14,'#e8f6ff',.2)
+<<<<<<< HEAD
 def x_bell():
     # a piece out of the rim of the town bell: green and dark outside, bright where it broke
     out=M('bo','#6e4422','#22150c','#3f9a84',.55,.42,.8,5,.6,edge=1,edgec='#ffd9a0',wet=.35,streak=.4,streakc='#6fcab0'); br=M('bb','#ffc65e','#b8741e',None,0,.26,.95,9,.7,edge=1,edgec='#fff2c0',wet=.2)
@@ -75,6 +76,15 @@ def x_bell():
         for w in (.47,.53): sweep([tuple(wall(-.012)(np.array(u),np.array(w))) for u in np.linspace(.26,.76,14)],.022,out,k=8,n=60)
     pt((.3,-1.0,.4),26,'#ffb050',.3)
 D=dict(x_bell=(2.95,-.22),x_fathom=(2.75,.1),x_nail=(3.0,-.1),x_pen=(3.6,0),x_sail=(2.9,0),x_chisel=(3.1,0))
+=======
+def x_rope(): # goes to assets/prop/rope.webp by hand. Dot's rope at a landing: down from out of the picture to a ring and a big iron hook. No loop: it must never look like a noose
+    r_,iron,bz=g_('rope iron bz')
+    rope([(.02,0,2.6),(.0,0,1.6),(-.02,.0,.9),(.0,-.0,.30)],.115,r_); [wrap((.0,0,z),(0,0,1),.150,.046,r_,3) for z in (.42,.70)]; rope([(.10,-.06,.80),(.30,-.10,.72),(.36,-.12,.44),(.32,-.12,.12),(.36,-.12,-.10)],.052,r_)
+    lathe(I4,[(.34,.02),(.33,.17),(.26,.20),(.12,.19),(.06,.12),(.05,.02)],iron,60,30,.02,lambda X,z:0*z); torus((0,0,-.10),.17,.055,iron,(0,1,0),n=60)
+    a=np.linspace(1.75,6.15,40); P=[(0,-.02,-.22),(.02,-.03,-.42),(.05,-.04,-.58)]+[(math.cos(t)*.44*-1+.0,-.04,-1.06+math.sin(t)*.46) for t in a]; sweep(P,[.075,.08,.09]+list(np.interp(np.linspace(0,1,40),[0,.5,.85,1],[.09,.125,.075,.018])),iron,k=18,n=110)
+    q=ell((-.02,-.05,-1.52),(.12,.10,.03),iron,seg=24); barnacles(q,10,.05,G['barn'],lambda p,n:True,3,2,-.2)
+D=dict(x_rope=(3.5,.05),x_fathom=(2.75,.1),x_nail=(3.0,-.1),x_pen=(3.6,0),x_sail=(2.9,0),x_chisel=(3.1,0))
+>>>>>>> wip/town
 if __name__=='__main__':
     import time as _t
     kit.OUT=OUT_=os.environ['PROPS_OUT']; os.makedirs(OUT_+'/items',exist_ok=True)
