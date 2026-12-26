@@ -57,6 +57,14 @@ with Town(690,735) as t:
     ok(t.js("()=>{EG.sClear(h);const m=h.st.maps,g0=h.gd;h.gd={v:10,r:{},d:{}};h.st.maps=6;town('atlas');HB.open('slip');const b=[...document.querySelectorAll('.flags .bdg,#nav [data-v=atlas] .bdg')].filter(e=>e.offsetWidth).length;h.st.maps=m;h.gd=g0;return b===0}"),'before Soundings have opened nothing calls to them')
     t.js("()=>{h.keys.inv=1;town('atlas');HB.open('slip');HB.prep(1)}"); ok(vis('.ktag .bdg')==1,'a key that opens something'); t.js("()=>acts.hbkeys()"); g.wait_for_timeout(200); ok(vis('.hkr.ok [data-a=hbkey]')==1,'it can be chosen'); t.js("()=>{h.keys.inv=0;h.invd=1;HB.S.dr=null;HB.open('slip')}"); ok(vis('.ktag .bdg')==0,'used, and gone')
     t.js("()=>{h.sea=4;h.maxTier=4;HB.open('slip')}"); ok(vis('.wsw .bdg')==1,'the open shore is new'); t.js("()=>{OPEN.state(h).trips=1;HB.open('slip')}"); ok(vis('.wsw .bdg')==0,'been there, and gone')
+    # Skills: with the browser's own bars in the way every card place is in view above the menu, or the page says that it goes on
+    WORST="h.lvl=22;h.st.maps=40;h.hand=h.cls==='binder'?null:'bram';h.hired={bram:1};h.deck=GEAR.cardsOf(h.cls,22).slice(0,6);for(const k in RIGS)h.rigbag[k]=2;for(const s of Object.keys(GEAR.SLOT))h.gear[s]=GEAR.found(h.cls,9,{kind:GEAR.KIND(s)});for(const c of h.deck)h.rigs[c]=Object.keys(RIGS).filter(k=>RIGS[k].ok(CARDS[c])).slice(0,2);"
+    for cls in ('reaver','pyre','storm','stalker','binder'):
+        hero(cls,WORST)
+        for w,hh in ((690,735),(690,640),(690,600),(390,844),(390,700),(820,1180),(1280,720),(844,390)):
+            g.set_viewport_size({'width':w,'height':hh}); t.js("()=>town('skills')"); g.wait_for_timeout(120); r=t.js("()=>{const n=$('nav').getBoundingClientRect().top,L=[...document.querySelectorAll('.kds>*')],c=document.querySelector('.more1');return{n:L.length,under:L.filter(e=>e.getBoundingClientRect().bottom>n+1).length,cue:c.offsetWidth>0&&c.getBoundingClientRect().bottom<=n+1,cut:L.filter(e=>{const b=e.querySelector('.kdb');return b&&b.getBoundingClientRect().top<e.getBoundingClientRect().top-1}).length,side:document.documentElement.scrollWidth>innerWidth}}")
+            ok(r['n']==6 and (r['under']==0 or r['cue']) and not r['cut'] and not r['side'],f'Skills {cls} {w}x{hh}: {r}'); w!=690 or ok(r['under']==0,f'all six in view, {cls} at 690x{hh}: {r}')
+            if r['cue']: ok(t.js("()=>{const s=document.querySelector('.skp');s.scrollTop=9999;const n=$('nav').getBoundingClientRect().top;return [...document.querySelectorAll('.kds>*')].at(-1).getBoundingClientRect().bottom<=n+1}"),f'the last card can be reached, {cls} {w}x{hh}')
     g.set_viewport_size({'width':690,'height':735}); hero('reaver','h.lvl=12;')
     # nothing sticks out at the sides, on any screen, on a phone
     g.set_viewport_size({'width':390,'height':844}); t.js("()=>{h.st.maps=40;st=0}"); 
