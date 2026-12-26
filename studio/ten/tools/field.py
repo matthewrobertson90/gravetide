@@ -13,8 +13,11 @@ def heroes():
     return json.load(open(p))
 class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(self,*a): pass
+class Srv(http.server.ThreadingHTTPServer):
+    allow_reuse_address=True; daemon_threads=True
+    def handle_error(self,*a): pass # a page that was closed while a picture was still coming
 def serve():
-    http.server.ThreadingHTTPServer.allow_reuse_address=True; s=http.server.ThreadingHTTPServer(('127.0.0.1',PORT),functools.partial(Q,directory=G)); s.daemon_threads=True; threading.Thread(target=s.serve_forever,daemon=True).start(); return s
+    s=Srv(('127.0.0.1',PORT),functools.partial(Q,directory=G)); s.daemon_threads=True; threading.Thread(target=s.serve_forever,daemon=True).start(); return s
 def page(b,w,h_,touch=True):
     c=b.new_context(viewport={'width':w,'height':h_},device_scale_factor=1,has_touch=touch); g=c.new_page(); g.on('console',lambda m: m.type=='error' and 'favicon' not in m.text and print('  console',m.text[:300])); g.goto(f'http://127.0.0.1:{PORT}/studio/ten/tools/field.html'); return g
 START="([h0,M,wake])=>{h=h0;OVER=null;fight(M);}"
@@ -86,10 +89,10 @@ def main():
                 g.locator('.g-menu').click(); ok(g.locator('.g-sheet').is_visible(),'menu'); g.screenshot(path=f'{T}/{z}_menu.png'); g.locator('[data-g=leave]').click(); g.wait_for_function("()=>OVER"); e=g.evaluate("()=>ERR"); bad+=len(e); [print('  ERR',v[:500]) for v in e[:4]]
         elif a[0]=='time':
             g=page(b,690,735)
-            for sd in (7,8,9):
-                g.evaluate(START,[H['yard6'],dict(tier=6,bio=0,packs=3,boss='b_crab',seed=sd),0]); ready(g); g.evaluate("()=>{F.skip=1}"); wake(g)
+            for sd in range(7,17):
+                g.evaluate(START,[H['wall14'],dict(tier=14,bio=0,packs=3,boss='b_crab',seed=sd),0]); ready(g); g.evaluate("()=>{F.skip=1}"); wake(g)
                 for _ in range(3):
-                    r=g.evaluate("""async()=>{const S=C.S;if(S.quiet||S.over||C.ahead().dead)return null;const n=FT.awake(S).length;let ms=0;const o=F.step;F.step=function(d){ms+=d;return o.call(this,d)};FIGHT.endTurn();while(FIGHT.A.busy)await new Promise(r=>setTimeout(r,8));F.step=o;return[n,Math.round(ms*1000)]}"""); r and print(r[0],'awake,',r[1],'ms at speed 1')
+                    r=g.evaluate("""async()=>{const S=C.S;if(S.quiet||S.over||C.ahead().dead)return null;const n=FT.awake(S).length;let ms=0;const o=F.step;F.step=function(d){ms+=d;return o.call(this,d)};FIGHT.endTurn();while(FIGHT.A.busy)await new Promise(r=>setTimeout(r,8));F.step=o;return[n,Math.round(ms*1000)]}"""); r and r[0]>3 and print(r[0],'awake,',r[1],'ms at speed 1')
         b.close()
     s.shutdown(); sys.exit(1 if bad else 0)
 # up to a whole turn by the same functions the finger uses: cards, steps and orders at random, some of them undone, then End turn, and what it said against what it cost

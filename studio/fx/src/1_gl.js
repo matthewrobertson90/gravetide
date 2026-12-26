@@ -2,11 +2,12 @@
 // GRAVETIDE - battlefield renderer. Plays back the engine's event list as animation.
 // WebGL2 path: Gfx (shaders, batches, post) driven by Field. If WebGL2 or the fx art is missing, Field.flat() draws the old way on the overlay canvas.
 const { num, calm, Field } = (() => {
+const ROWS = 8, COLS = 7, ROCK = 1, DEEP = 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), BTY = ['cold', 'fire', 'light', 'void', 'phys', 'cold'];
 const num = v => v < 1000 ? String(Math.round(v)) : v < 1e6 ? (v / 1e3).toFixed(v < 1e4 ? 1 : 0) + 'k' : (v / 1e6).toFixed(v < 1e7 ? 1 : 0) + 'm';
 const CALM = matchMedia('(prefers-reduced-motion:reduce)'), calm = () => CALM.matches;
 const FXN = ['atlas', 'decal', 'noise', 'flame', 'smoke', 'boom', 'props'], FXP = FXN.map(n => 'fx/' + n);
 // once the first screen has its own art: the effect sheets, then the graphics engine, then the common monsters, so nothing stalls or pops in mid-fight
-{ let on = 0; const go = () => { if (on++) return; ART.load(FXP).then(() => { setTimeout(() => Field.warm(), 700); return ART.load(Object.keys(MON).map(k => 'mon/' + k)); }); }; if (document.readyState === 'complete') go(); else { addEventListener('load', () => setTimeout(go, 200), { once: true }); setTimeout(go, 8000); } }
+{ let on = 0; const go = () => { if (on++) return; ART.load(FXP).then(() => { setTimeout(() => Field.warm(), 700); return ART.load(Object.keys(FOES).map(k => 'mon/' + k)); }); }; if (document.readyState === 'complete') go(); else { addEventListener('load', () => setTimeout(go, 200), { once: true }); setTimeout(go, 8000); } }
 // pictures bound for the graphics card are decoded off the main thread and arrive ready to copy; if a host forbids that, the plain image does
 const BM = new Map();
 function pixels(k, pre = true) {
@@ -30,7 +31,7 @@ const BFX = [ // per biome: fog colour, wetness, light shafts, ambient kinds, gr
 const M = { ATLAS: 0, PROP: 1, BOOM: 2, SMOKE: 3, FLAME: 4, BOLT: 5, SLASH: 6, RING: 7, FWALL: 8, ICEW: 9, BEAM: 10, DECAL: 11, FROST: 12, TENDRIL: 13, LOOT: 14, SHAFT: 15, MIST: 16, DOME: 17, UNDER: 18, FORE: 19 };
 const A = { GLOW: 0, CORE: 1, STREAK: 2, FLARE: 3, ANA: 4, EMBER: 5, PUFF: 6, DROP: 7, FLAKE: 8, SPORE: 9, BUBBLE: 10, ASH: 11, RING: 12, RING2: 13, SHARD: 14, SHAFT: 15, RUNE: 16, EYE: 24, STAR: 25, SPIKY: 26, CURL: 27, CLAW: 28, RAIN: 29, BEAD: 30, WISP: 31, FOG: 32 };
 const D = { CRACK: 0, SCORCH: 1, FROST: 2, ROT: 3, SIGIL: 4, EYE: 5, WARD: 6, ELEC: 7, FOAM: 8 };
-const LG = 0, LF = ROWS + 1, LN = ROWS + 3, NSQ = ROWS * COLS, WR = 80, CX = 6, WC = 30; // layers: ground, one for every row, front. NSQ squares. WR rows of the place the ground sheet holds, CX points to a square on it
+const LG = 0, LF = ROWS + 1, LN = ROWS + 3, WR = 80, CX = 6, WC = 30; // layers: ground, one for every row, front. NSQ squares. WR rows of the place the ground sheet holds, CX points to a square on it
 
 // ---------- shaders ----------
 const VS = `#version 300 es
@@ -142,9 +143,8 @@ void main(){ vec2 s=vec2(vS.x*uR.x,(1.-vS.y)*uR.y); vec2 p=(s-uW.xy-uW.zw)/uV.z+
 const VS_GRID = `#version 300 es
 precision highp float;
 layout(location=0) in vec4 aG; uniform vec4 uV,uW; out vec2 vG; out vec2 vS; void main(){ vec2 p=(aG.xy-uW.xy)*uV.z+uW.xy+uW.zw; gl_Position=vec4(p.x*uV.x*2.-1.,1.-p.y*uV.y*2.,0,1); vS=gl_Position.xy*.5+.5; vG=aG.zw; }`;
-const FS_GRID = HEAD + `in vec2 vG; in vec2 vS; uniform sampler2D tN,tA,tL,tC,tE; uniform vec4 uS[NSQ]; uniform vec3 uAC; uniform float uT,uAim,uPx,uOf,uOy,uSea,uFree; uniform vec3 uX; uniform vec3 uInk;
-// uS, for every square: aimed at, about to be hit, you can go there, going there wakes somebody. tC, tE: what lies on the ground, six points to a square, smooth
-vec4 st(vec2 q){ if(q.x<0.||q.y<0.||q.x>6.||q.y>7.) return vec4(0.); return uS[int(q.y)*7+int(q.x)]; }
+const FS_GRID = HEAD + `in vec2 vG; in vec2 vS; uniform sampler2D tN,tL,tC,tE,tM; uniform float uT,uPx,uOf,uOy,uSea,uMk; uniform vec3 uX; uniform vec3 uInk;
+// tC, tE: what lies on the ground, six points to a square, smooth. tM: the marks of the fight, painted flat by Field.paint (6_ten.js)
 vec2 cu(vec2 w){ return vec2((w.x+1.)/WCF,w.y/WRF); }
 float rim(float v,float a,float b,float c,float d){ return smoothstep(a,b,v)*(1.-smoothstep(c,d,v)); }
 void main(){ vec2 g=vec2(vG.x-uX.x,vG.y-uOf),w=vec2(g.x+uX.y,g.y+uOy),i=floor(g),f=g-i; bool in_=g.x>0.&&g.x<7.&&g.y>0.&&g.y<8.; vec4 n=texture(tN,w*.19),n2=texture(tN,w*.61+.3); vec2 e=min(f,1.-f); float wd=.022+uPx*.5; float fx=smoothstep(-.30,.25,w.x)*smoothstep(uX.z+.30,uX.z-.25,w.x)*(uX.z>7.5?mix(.55,1.,smoothstep(-.12,.02,g.x)*smoothstep(7.12,6.98,g.x)):1.),fade=fx*smoothstep(-.6,.5,vG.y)*smoothstep(8.3,7.7,vG.y); float wear=smoothstep(.34,.66,n.r+(n2.r-.5)*.5);
@@ -166,15 +166,8 @@ void main(){ vec2 g=vec2(vG.x-uX.x,vG.y-uOf),w=vec2(g.x+uX.y,g.y+uOy),i=floor(g)
  // the squares, worn into the ground
  float jx=(n2.r-.5)*.035; float ln=max(smoothstep(wd,wd*.25,abs(e.x+jx)),smoothstep(wd,wd*.25,abs(e.y+jx))); float hl=max(smoothstep(wd,0.,abs(e.x+jx-.035)),smoothstep(wd,0.,abs(e.y+jx-.035)));
  float dk=ln*.42*mix(wear,1.,.35)*fade; OVER(vec3(.012,.030,.036),dk); c+=(uInk*.55+L*.5)*hl*.085*wear*fade;
- if(in_){ vec4 s0=st(i); float cq=max(abs(f.x-.5),abs(f.y-.5));
-  // where you can go. Nobody about: a mark in the middle is enough. In a fight: corners
-  if(s0.z>.003){ float m0=s0.z,wk=min(1.,s0.w/max(m0,.001)); m0*=mix(1.,mix(.52,.72,smoothstep(1.05,1.55,m0)),wk); vec3 mc=mix(vec3(.36,.90,.82),vec3(1.,.66,.20),wk); float cr=smoothstep(.36,.325,cq)-smoothstep(.315,.28,cq),cn=step(.19,abs(f.x-.5))*step(.19,abs(f.y-.5)); float dd=length((f-.5)*vec2(1.,1.12)); float dot_=smoothstep(.085,.055,dd)+rim(dd,.10,.125,.13,.155)*.5; float fr=smoothstep(.034,.016,abs(cq-.425)); float k=mix(cr*cn*1.05,dot_*.80,uFree*(1.-wk)); k=mix(k,max(cr*cn*.55,fr*.75),wk);
-   OVER(vec3(.0,.02,.02),m0*max(k*.5,smoothstep(.2,.0,dd)*.18*uFree)); c+=mc*m0*(k+.055*(1.-uFree)+wk*(.03+.10*smoothstep(.25,.5,cq))); al=max(al,m0*k*.35); }
-  float d0=s0.y; if(d0>.003){ float d=9.; if(st(i+vec2(-1,0)).y<.03)d=min(d,f.x); if(st(i+vec2(1,0)).y<.03)d=min(d,1.-f.x); if(st(i+vec2(0,-1)).y<.03)d=min(d,f.y); if(st(i+vec2(0,1)).y<.03)d=min(d,1.-f.y); d=min(d,1.); float ht=smoothstep(.62,.80,.5+.5*sin((w.x-w.y)*17.+uT*.7)); float ed=smoothstep(wd*1.9,wd*.5,abs(d-.05)); vec3 rd=vec3(1.,.17,.09); c=c*(1.-d0*.45)+rd*d0*(.15+.20*ht*(.6+n2.r*.6)+ed*1.25+exp(-d*7.)*.30); al=max(al,d0*.46); } 
-  if(uAim>.003){ float a=s0.x; float d=9.; if(st(i+vec2(-1,0)).x<.5)d=min(d,f.x); if(st(i+vec2(1,0)).x<.5)d=min(d,1.-f.x); if(st(i+vec2(0,-1)).x<.5)d=min(d,f.y); if(st(i+vec2(0,1)).x<.5)d=min(d,1.-f.y); d=min(d,1.); float inner=min(e.x,e.y);
-   float line=smoothstep(wd*1.5,wd*.4,abs(d-.055))*1.5+exp(-d*8.)*.62*(.7+n2.r*.6); float thin=smoothstep(wd*.9,wd*.2,abs(inner-.05))*.28; float id=i.y*7.+i.x; float pu=.5+.5*sin(uT*4.2-length(g-vec2(3.5,3.5))*1.6); vec2 ru=(f-.5)*vec2(1.75,1.75)+.5; float gl=0.; if(ru.x>0.&&ru.y>0.&&ru.x<1.&&ru.y<1.){ float k=mod(id*5.+3.,8.); gl=texture(tA,vec2((k+ru.x*.96+.02)/8.,(2.+ru.y*.96+.02)/8.)).r; }
-   float fl=.10+.09*pu+.12*pow(n.b,2.); c=c*(1.-a*.4)+uAC*a*(line+thin+fl+gl*(.42+.4*pu))+vec3(1.)*a*smoothstep(wd,0.,abs(d-.055))*.35; al=max(al,a*(.16+line*.12)); } }
- o=vec4(c,al)*smoothstep(-1.1,-.1,vG.y); }`.replace('NSQ', NSQ).replace('WRF', WR + '.').replace('WCF', (WC + 2) + '.');
+ if(in_){ vec4 m=texture(tM,vec2(g.x/7.,g.y/8.))*uMk; c=c*(1.-m.a)+m.rgb*1.12; al=max(al,m.a); }
+ o=vec4(c,al)*smoothstep(-1.1,-.1,vG.y); }`.replace('WRF', WR + '.').replace('WCF', (WC + 2) + '.');
 const FS_DOWN = HEAD + `in vec2 vS; uniform sampler2D tX; uniform vec2 uR; uniform float uK; void main(){ vec2 d=uR; vec3 c=texture(tX,vS+d*vec2(-1,-1)).rgb+texture(tX,vS+d*vec2(1,-1)).rgb+texture(tX,vS+d*vec2(-1,1)).rgb+texture(tX,vS+d*vec2(1,1)).rgb; c=clamp(c*.25,0.,64.); if(uK>0.){ float l=max(c.r,max(c.g,c.b)); c*=smoothstep(uK,uK+.75,l); c=min(c,vec3(2.2)); } o=vec4(c,1.); }`;
 const FS_UP = HEAD + `in vec2 vS; uniform sampler2D tX; uniform vec2 uR; uniform float uK; void main(){ vec2 d=uR; vec3 c=texture(tX,vS).rgb*4.; c+=(texture(tX,vS+vec2(d.x,0)).rgb+texture(tX,vS-vec2(d.x,0)).rgb+texture(tX,vS+vec2(0,d.y)).rgb+texture(tX,vS-vec2(0,d.y)).rgb)*2.; c+=texture(tX,vS+d).rgb+texture(tX,vS-d).rgb+texture(tX,vS+vec2(d.x,-d.y)).rgb+texture(tX,vS+vec2(-d.x,d.y)).rgb; o=vec4(c/16.*uK,1.); }`;
 const FS_COMP = HEAD + `in vec2 vS; uniform sampler2D tX,tG,tZ,tN; uniform float uT,uBl,uDs,uHurt,uFlash,uVig,uSat,uCA,uFocus; uniform vec3 uGain,uLift,uFlC; uniform vec2 uR,uFp; uniform vec3 uVc;
@@ -204,7 +197,7 @@ class Gfx {
     const g = cv.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance' }); if (!g) throw Error('no webgl2'); this.g = g; this.cv = cv;
     this.hdr = !!g.getExtension('EXT_color_buffer_float') || !!g.getExtension('EXT_color_buffer_half_float') && false; this.T = new Map(); this.L = Array.from({ length: LN }, () => new Batch()); this.B = { light: new Batch(64), dist: new Batch(32) };
     this.white = this.tex(null, 1); this.fx = {};
-    const P = this.P = {}; P.fx = this.prog(VS, FS_FX, ['tA', 'tD', 'tN', 'tF', 'tK', 'tB', 'tR', 'tL', 'tO']); P.light = this.prog(VS, FS_LIGHT, []); P.dist = this.prog(VS, FS_DIST, ['tN']); P.spr = this.prog(VS_SPR, FS_SPR, ['tX', 'tN', 'tL', 'tP']); P.shd = this.prog(VS_SPR, FS_SHD, ['tX', 'tN', 'tL', 'tP']); P.bg = this.prog(VS_FULL, FS_BG, ['tX', 'tN', 'tL', 'tG']); P.grid = this.prog(VS_GRID, FS_GRID, ['tN', 'tA', 'tL', 'tC', 'tE']); P.down = this.prog(VS_FULL, FS_DOWN, ['tX']); P.up = this.prog(VS_FULL, FS_UP, ['tX']); P.comp = this.prog(VS_FULL, FS_COMP, ['tX', 'tG', 'tZ', 'tN']);
+    const P = this.P = {}; P.fx = this.prog(VS, FS_FX, ['tA', 'tD', 'tN', 'tF', 'tK', 'tB', 'tR', 'tL', 'tO']); P.light = this.prog(VS, FS_LIGHT, []); P.dist = this.prog(VS, FS_DIST, ['tN']); P.spr = this.prog(VS_SPR, FS_SPR, ['tX', 'tN', 'tL', 'tP']); P.shd = this.prog(VS_SPR, FS_SHD, ['tX', 'tN', 'tL', 'tP']); P.bg = this.prog(VS_FULL, FS_BG, ['tX', 'tN', 'tL', 'tG']); P.grid = this.prog(VS_GRID, FS_GRID, ['tN', 'tL', 'tC', 'tE', 'tM']); P.down = this.prog(VS_FULL, FS_DOWN, ['tX']); P.up = this.prog(VS_FULL, FS_UP, ['tX']); P.comp = this.prog(VS_FULL, FS_COMP, ['tX', 'tG', 'tZ', 'tN']);
     this.vb = g.createBuffer(); this.vcap = 0; const N = 16000, ix = new Uint16Array(N * 6); for (let i = 0; i < N; i++) ix.set([i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3], i * 6); this.ib = g.createBuffer(); 
     this.va = g.createVertexArray(); g.bindVertexArray(this.va); g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, this.ib); g.bufferData(g.ELEMENT_ARRAY_BUFFER, ix, g.STATIC_DRAW); g.bindBuffer(g.ARRAY_BUFFER, this.vb); for (let i = 0; i < 4; i++) g.enableVertexAttribArray(i);
     // the pose table: one row for each creature drawn
