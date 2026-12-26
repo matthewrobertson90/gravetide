@@ -30,9 +30,11 @@ Read BRIEF.md (section 11 changed: a forced reset, no conversion), DESIGN.md, TA
 ## Cold players
 1. New Tallyman, 8 maps, all won. Half his turns were real choices. "You will feel clever constantly and scared never." Early maps dull, a Shellback that ran away was the worst moment.
 2. A finished Wall, 4 maps. Half at his own strength, nothing on a weak map. "Position mattered more than any card." Worst: mopping up with 581 Guard.
-What they caused is in DESIGN.md at the end.
+3. A half-grown Tallyman, 5 outings, asked nothing about the loop. He gave his own reasons every time: the chart because "a tier 4 win uncovers the Wreck", the way down because it was new, the shore because it had just come up, and next "a tier 5 win uncovers the Long Hide". Where to go 7, fights 6 (9 in the best, 3 where Guard and End turn won by themselves), one more go 8. Worst: Skills did not open (two functions had one name; fixed, and tests/town.py now opens every tab), and a mission that promised a Named item four times without saying it was a step of three (fixed).
+What the first two caused is in DESIGN.md at the end.
 
 ## Known faults
+- Found by the third player and still open: Stand Fast with Hooks Outward wins easy fights by itself; the Wear, Keep and Sell buttons and a rig to choose start below the fold; figures over monsters in one column cover each other; nothing explains lures or Rough marks.
 - The "never ends" of `tests/aims.js` was the bot giving up before a passage full of sleepers with nothing in reach; a player only has to step. Fixed in `bot.js`.
 - `tests/account.mjs`: signing out or in while a fight is on still expects the old rules.
 - Missions have no test that follows one through. The rope screen of the way down has never been looked at in a browser.
