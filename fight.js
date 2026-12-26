@@ -1,0 +1,317 @@
+'use strict';
+// GRAVETIDE 10: the fight. Rules only, no screen, no save. Everything it reads is in fight_data.js.
+// S is plain data. S.K (who you are: stats, cards, rules) and S.w (the ground) never change during a map and are shared, the rest is copied by copy(S).
+// That copy is the whole trick: the figures on End turn, the previews, Undo and the bots all play the real rules on a copy and compare.
+// Nothing is rolled after a card is in your hand. Only the order of the deck and what lies on the shore is luck.
+if (typeof module !== 'undefined') Object.assign(globalThis, require('./fight_data.js'));
+const FT = (() => {
+  const DIR = [[-1, 0], [0, 1], [1, 0], [0, -1]], R = T10, ROWS_ = 8, COLS_ = 7, X = { DIR };
+  const cu = u => ({ ...u, st: { ...u.st }, int: u.int ? { ...u.int } : null });
+  const copy = X.copy = S => ({ ...S, ev: null, me: cu(S.me), pals: S.pals.map(cu), foes: S.foes.map(cu), fire: { ...S.fire }, draw: S.draw.slice(), disc: S.disc.slice(), hand: S.hand.slice(), gone: S.gone.slice(), cnt: { ...S.cnt }, pw: { ...S.pw }, ps: S.ps.slice(), waves: S.waves.map(w => ({ ...w })), late: S.late.slice(), spent: { ...S.spent }, got: S.got.slice(), order: S.order ? { ...S.order } : null });
+  const rnd = X.rnd = S => { S.seed = S.seed + 0x6D2B79F5 | 0; let t = Math.imul(S.seed ^ S.seed >>> 15, 1 | S.seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const mix_ = X.mix = (S, a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd(S) * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const emit = (S, e) => { if (S.ev) S.ev.push(e); };
+  const D = X.D = e => FOES[e.k] || BOSS[e.k], has = X.has = (S, k) => S.K.r[k] || 0, dng = (S, k) => S.w.d && S.w.d[k];
+  // a number as this character has it
+  const sc = X.sc = (S, k, n) => Math.round(n * (k === 'life' ? S.K.s.life / R.life : (S.K.s[k] || 10) / 10)), CR = { burn: 1, poison: 1, bleed: 1 };
+
+  // ---------- geometry. Never slantwise ----------
+  const key = X.key = (S, y, c) => y * S.w.w + c, on = X.on = (S, y, c) => y >= S.top && c >= 0 && y < S.top + S.w.rows && y < S.w.h && c < S.w.w;
+  const cellsOf = X.cellsOf = u => u.s === 2 ? [[u.y, u.c], [u.y, u.c + 1], [u.y + 1, u.c], [u.y + 1, u.c + 1]] : [[u.y, u.c]], mid = X.mid = u => u.s === 2 ? [u.y + .5, u.c + .5] : [u.y, u.c];
+  const is = (u, y, c) => u.s === 2 ? (y === u.y || y === u.y + 1) && (c === u.c || c === u.c + 1) : y === u.y && c === u.c;
+  const at = X.at = (S, y, c) => { const m = S.me; if (m.hp > 0 && m.y === y && m.c === c) return m; for (const u of S.pals) if (u.hp > 0 && u.y === y && u.c === c) return u; for (const u of S.foes) if (u.hp > 0 && is(u, y, c)) return u; return null; };
+  const awake = X.awake = S => S.foes.filter(e => e.hp > 0 && !e.slp), asleep = X.asleep = S => S.foes.filter(e => e.hp > 0 && e.slp), pals = X.pals = S => S.pals.filter(p => p.hp > 0 && !p.thing);
+  const wall = X.wall = (S, y, c) => !on(S, y, c) || S.w.g[y][c] === 1, wet = X.wet = (S, y, c) => on(S, y, c) && S.w.g[y][c] === 2;
+  const gap = X.gap = (a, b) => { const as = (a.s || 1) - 1, bs = (b.s || 1) - 1, dy = Math.max(b.y - a.y - as, a.y - b.y - bs, 0), dc = Math.max(b.c - a.c - as, a.c - b.c - bs, 0); return Math.max(dy, dc); }, gapTo = (u, y, c) => gap(u, { y, c, s: 1 });
+  // where a square is, seen from the way u faces: 1 in front, -1 behind, 0 to the side
+  const side = X.side = (u, y, c) => { const [my, mc] = mid(u), a = y - my, b = c - mc, d = a * u.f[0] + b * u.f[1], w = Math.abs(a * u.f[1] - b * u.f[0]); return d > 0 && w <= d ? 1 : d < 0 && w <= -d ? -1 : 0; };
+  const fits = (S, u, y, c) => { for (const [a, b] of cellsOf({ y, c, s: u.s })) { if (wall(S, a, b) || S.w.g[a][b] === 2) return false; const t = at(S, a, b); if (t && t !== u && t.id !== u.id && !(u.id === 'me' && t.side === 'us' && !t.thing)) return false; } return true; };
+  const walks = X.walks = (S, u, n) => { const k0 = key(S, u.y, u.c), seen = { [k0]: { y: u.y, c: u.c, n: 0, path: [] } }; let q = [seen[k0]]; for (let s = 1; s <= n && q.length; s++) { const nx = []; for (const p of q) for (const [a, b] of DIR) { const y = p.y + a, c = p.c + b, k = key(S, y, c); if (!on(S, y, c) || seen[k] || !fits(S, u, y, c)) continue; nx.push(seen[k] = { y, c, n: s, path: [...p.path, [y, c]] }); } q = nx; } return seen; };
+  const flood = X.flood = (S, t, thru) => { const o = {}, q = cellsOf(t).map(p => { o[key(S, ...p)] = 0; return p; }); for (let i = 0; i < q.length; i++) { const [y, c] = q[i]; for (const [a, b] of DIR) { const p = y + a, r = c + b, k = key(S, p, r); if (wall(S, p, r) || S.w.g[p][r] === 2 && !thru || k in o) continue; o[k] = o[key(S, y, c)] + 1; q.push([p, r]); } } return o; };
+  const line = (S, y, c, [a, b], n, stop) => { const o = []; let k = stop || 0; for (let i = 1; i <= n; i++) { const p = [y + a * i, c + b * i]; if (wall(S, ...p)) break; o.push(p); if (k && at(S, ...p) && !--k) break; } return o; };
+  const front = (y, c, [a, b]) => a ? [[y + a, c - 1], [y + a, c], [y + a, c + 1]] : [[y - 1, c + b], [y, c + b], [y + 1, c + b]];
+  const box = X.box = (S, y, c, r) => { const o = []; for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) if (on(S, y + a, c + b)) o.push([y + a, c + b]); return o; };
+  const bodies = (S, L, not) => { const o = []; for (const p of L) { const u = at(S, ...p); if (u && u !== not && !o.includes(u)) o.push(u); } return o; };
+  const way = X.way = (a, e) => { const [y, c] = mid(e), [q, r] = mid(a), dy = y - q, dc = c - r; return Math.abs(dy) >= Math.abs(dc) ? [Math.sign(dy) || 1, 0] : [0, Math.sign(dc)]; };
+  const near = (S, u) => S.foes.filter(e => e.hp > 0 && e !== u && gap(e, u) <= 1), froze = X.froze = e => (e.st.chill || 0) >= R.freeze || e.ice > 0;
+
+  // ---------- what sets off what ----------
+  const count = (S, rid, lim) => { const n = S.cnt[rid] || 0; if (lim && n >= lim * (has(S, rid) || 1)) return false; S.cnt[rid] = n + 1; return true; };
+  const fire_ = X.trigger = (S, on_, e, sub) => {
+    const L = S.K.hooks[on_]; if (!L || S.over || S.deep > 5) return; S.deep = (S.deep || 0) + 1;
+    for (const rid of L) { const Q = RULES[rid], w = Q.on.split(':')[1]; if (w && w !== sub) continue; let n = 1; if (Q.if && !Q.per) { if (Q.if === 'third' ? S.nc !== 3 : Q.if === 'alone' ? near(S, S.me).some(x => !x.slp) : !(e && e.st[Q.if])) continue; } if (Q.per) { n = awake(S).filter(x => x.st[Q.per]).length; if (!n) continue; } if (!count(S, rid, Q.lim)) continue; for (const a of Q.do) effect(S, a, e, n * (on_ === 'fight' || on_ === 'held' || on_ === 'start' ? has(S, rid) : 1)); }
+    S.deep--;
+  };
+  const effect = (S, [k, n, who], e, times = 1) => {
+    if (S.over && k !== 'heal') return; n *= times;
+    if (k === 'breath') { if (S.mine) { S.breath += n; emit(S, { t: 'gain', k, n }); } else S.nbreath += n; return; } if (k === 'nbreath') { S.nbreath += n; return; }
+    if (k === 'draw') { if (S.mine) S.owe += n; else S.ndraw += n; return; }
+    if (k === 'guard') return give(S, S.me, 'guard', sc(S, 'guard', n)); if (k === 'might') return give(S, S.me, 'might', Math.max(1, sc(S, 'strike', n)));
+    if (k === 'heal') return heal(S, S.me, sc(S, 'life', n)); if (k === 'mheal') { for (const p of pals(S)) heal(S, p, Math.round(n * S.K.ps.life / 10)); return; }
+    if (k === 'step') { if (S.mine) S.free += n; else S.nfree += n; return; } if (k === 'mstrike') { for (const p of pals(S)) palHit(S, p); return; }
+    const L = who === 'it' ? [e] : who === 'by' ? near(S, e) : who === 'near' ? near(S, S.me).filter(x => !x.slp) : awake(S);
+    for (const t of L) if (t && t.hp > 0 && t.side === 'foe') k === 'hit' ? (emit(S, { t: 'tick', id: t.id, k: 'spark', d: sc(S, 'strike', n) }), lose(S, t, sc(S, 'strike', n), 'hit')) : give(S, t, k, CR[k] ? sc(S, 'craft', n) : n, 1);
+  };
+  const heal = (S, u, n) => { const v = Math.min(n, u.max - u.hp); if (v > 0 && u.hp > 0) { u.hp += v; emit(S, { t: 'heal', id: u.id, n: v }); } };
+
+  // ---------- who gets hurt, and how much ----------
+  // o.from: where the blow comes from. o.card: it is one of yours. Gives [damage, 1 front | -1 behind | 0]
+  const amount = X.amount = (S, src, t, d, o = {}) => {
+    let v = d + (src.st.might || 0) + (src.pal && has(S, 'mhired') ? S.me.st.might || 0 : 0), sd = 0; const foe = t.side === 'foe', mine = src.side === 'us';
+    if (mine && foe && o.card) { if (has(S, 'gfresh') && t.hp === t.max) v += sc(S, 'strike', 3); }
+    if (src.st.weak || src.side === 'foe' && src.st.burn && has(S, 'fuse')) v *= R.weak; if (t.st.exposed) v *= R.exposed;
+    if (o.from && foe) { sd = side(t, ...o.from); if (t.slp) sd = -1; if (o.fresh && t.hp === t.max) sd = -1; if (sd < 0) v *= t.slp && has(S, 'ghush') ? 3 : o.backX || (has(S, 'wbehind') && mine ? 2.5 : R.back); else if (sd > 0 && D(t).shell) v *= R.shell; else { if (!sd && mine && has(S, 'wside')) v *= 1.5; sd = 0; } }
+    if (mine && foe) { if (froze(t) && has(S, 'shatter')) v *= 2; if (o.card && has(S, 'hpile') && S.pals.some(p => p.hp > 0 && !p.thing && gap(p, t) <= 1)) v *= 1.5; if (o.cid && D(t).learn && t.knows && t.knows.includes(o.cid)) v *= .3; if (D(t).choir) v = v; }
+    if (!mine && foe && has(S, 'triple')) v *= 3; if (t.tr === 'warded' && !t.wd) v = 0; return [Math.max(0, Math.round(v)), sd];
+  };
+  const lose = X.lose = (S, u, v, why, src) => {
+    if (u.hp <= 0 || v < 0) return 0; const g = why === 'hit' || why === 'bump' ? Math.min(u.g, v) : 0; u.g -= g; let l = v - g; if (u.max < l && why !== 'deep') l = Math.min(l, 9999);
+    if (u === S.me && l >= u.hp && has(S, 'vone') && !S.saved) { S.saved = 1; l = u.hp - 1; emit(S, { t: 'saved', id: 'me' }); } if (u.pal && l >= u.hp && u.oaths && u.oaths.includes('last') && !u.saved) { u.saved = 1; l = u.hp - 1; emit(S, { t: 'saved', id: u.id }); }
+    u.hp = Math.max(0, u.hp - l); if (u === S.me && l) { S.hurt += l; if (why === 'hit' && !S.mine) S.hitme = 1; }
+    if (u.hp <= 0) dies(S, u, why, src); return l;
+  };
+  const dies = (S, u, why, src) => {
+    emit(S, { t: 'die', id: u.id, why, y: u.y, c: u.c }); if (u === S.me) { S.over = 'lost'; return; } if (u.side === 'us') { return; }
+    S.kills++; S.tk++; const first = !S.dead1 && !u.up; if (first) S.dead1 = u.id; if (u.carry) { S.got.push(u.carry); emit(S, { t: 'loot', id: u.id, what: u.carry, y: u.y, c: u.c }); }
+    if (first && awake(S).some(e => D(e).raise && e !== u) && !u.boss && !D(u).raise) { const e = { ...cu(u), hp: Math.max(1, Math.round(u.max * .4)), up: 1, carry: null, st: {}, g: 0, id: 'e' + ++S.eid, isnew: 1 }; const spot = box(S, u.y, u.c, 1).find(p => !at(S, ...p) && !wall(S, ...p) && !wet(S, ...p)); if (spot) { [e.y, e.c] = spot; S.foes.push(e); next(S, e); aimed(S, e); emit(S, { t: 'spawn', id: e.id, how: 'rise' }); } }
+    if (S.mine) { fire_(S, 'kill', u); } if (why === 'burn' || why === 'poison' || why === 'bleed') fire_(S, 'wordkill', u, why); if (src && src.pal) fire_(S, 'mkill', u);
+    if ((D(u).pop || u.tr === 'burst') && !S.over && !u.popped) { u.popped = 1; const v = Math.round((D(u).pop || 9) * S.B); emit(S, { t: 'boom', y: u.y, c: u.c, r: 1, ty: 'fire' }); for (const t of bodies(S, box(S, u.y, u.c, 1), u)) { const [w] = amount(S, { side: 'foe', st: {} }, t, v); emit(S, { t: 'hit', id: t.id, by: u.id, d: w, g: Math.min(t.g, w), ty: 'fire' }); lose(S, t, w, 'hit'); if (S.over) return; } }
+    if (u.boss) { S.over = 'won'; emit(S, { t: 'over', how: 'won' }); return; } settle_(S);
+  };
+  // a pack breaks. Weaker than you: when half of it is down the rest run. Anybody: one hurt body left alone runs. What they carried they drop
+  const settle_ = S => {
+    if (S.over || S.quiet) return; const L = awake(S); if (L.some(e => e.boss)) return; const more = S.waves.length;
+    if (L.length && !more) { const lone = L.length === 1 && !D(L[0]).big && L[0].hp <= L[0].max * .5 && S.n0 > 1, half = S.w.weak && L.filter(e => !D(e).small).length <= S.n0 / 2 && L.length <= S.n0 / 2; if (lone || half) for (const e of L) { e.hp = 0; S.kills++; S.fled++; if (e.carry) { S.got.push(e.carry); emit(S, { t: 'loot', id: e.id, what: e.carry, y: e.y, c: e.c }); } emit(S, { t: 'flee', id: e.id }); } }
+    if (!awake(S).length && !S.waves.length) S.clear = 1;
+  };
+  const hit = X.hit = (S, src, t, d, o = {}) => {
+    if (!t || t.hp <= 0 || S.over) return 0; if (t.slp) wake(S, t.pk, 'hit'); let [v, sd] = amount(S, src, t, d, o); if (t.tr === 'warded' && !t.wd && src.side === 'us') t.wd = 1; const foe = t.side === 'foe';
+    if (foe && src.side === 'us' && D(t).choir) { const C = awake(S).filter(e => D(e).choir); if (C.length > 1) { v = Math.round(v / C.length); for (const e of C) if (e !== t) { emit(S, { t: 'hit', id: e.id, by: src.id, d: v, g: Math.min(e.g, v), ty: 'void' }); lose(S, e, v, 'hit', src); } } }
+    if (foe && src.side === 'us' && !D(t).cover) { const m = S.foes.find(e => e.hp > 0 && !e.slp && D(e).cover && gap(e, t) <= 1); if (m) { const h = Math.round(v / 2); v -= h; emit(S, { t: 'hit', id: m.id, by: src.id, d: h, g: Math.min(m.g, h), ty: 'phys' }); lose(S, m, h, 'hit', src); } }
+    const g = Math.min(t.g, v), h0 = t.hp; emit(S, { t: 'hit', id: t.id, by: src.id, d: v, g, back: sd < 0, shell: sd > 0, ty: o.ty || 'phys' }); const l = lose(S, t, v, 'hit', src); if (o.cid && foe && D(t).learn) t.knows = [...(t.knows || []), o.cid];
+    if (src.side === 'foe' && src.hp > 0) { if (t === S.me) S.by = D(src)?.n || src.n; if (g && t === S.me && has(S, 'spike')) { emit(S, { t: 'tick', id: src.id, k: 'spike', d: g }); lose(S, src, g, 'spike'); } if (t === S.me && l > 0) fire_(S, 'hurt', src); if (t === S.me && !l && v) fire_(S, 'block', src); if (l > 0 && D(src).latch) { heal(S, src, l); give(S, src, 'might', Math.round(D(src).latch * S.B)); } if (t.oaths && t.oaths.includes('grudge')) give(S, t, 'might', Math.round(2 * S.K.ps.strike / 10)); }
+    if (foe && t.hp > 0 && D(t).split && l > 0 && (t.sp || 0) < 2 && h0 > 3) { const spot = box(S, t.y, t.c, 1).find(p => !at(S, ...p) && !wall(S, ...p) && !wet(S, ...p)); if (spot) { const n = cu(t); n.id = 'e' + ++S.eid; n.carry = null; n.sp = t.sp = (t.sp || 0) + 1; n.hp = Math.ceil(t.hp / 2); t.hp = Math.max(1, Math.floor(t.hp / 2)); t.max = n.max = Math.max(t.hp, n.hp); [n.y, n.c] = spot; S.foes.push(n); emit(S, { t: 'spawn', id: n.id, how: 'split' }); } }
+    if (t.hp > 0) for (const k in o.fx || {}) give(S, t, k, o.fx[k], src.side === 'us');
+    if (sd < 0 && src === S.me && foe && !S.over) { if (o.backFx && t.hp > 0) for (const k in o.backFx) give(S, t, k, sc(S, 'craft', o.backFx[k]), 1); fire_(S, 'back', t); }
+    if (o.card && src === S.me && t.hp > 0) fire_(S, 'hit', t);
+    if (foe && t.st.shock && o.card && !S.over && !(o.fx && o.fx.shock && t.st.shock <= o.fx.shock)) { const n = t.st.shock - (o.fx?.shock || 0); if (n > 0) { t.st.shock -= n; if (!t.st.shock) delete t.st.shock; const far = has(S, 'arc'); for (const e of S.foes.filter(e => e.hp > 0 && !e.slp && e !== t && (far || gap(e, t) <= 2)).sort((a, b) => gap(a, t) - gap(b, t)).slice(0, n)) { emit(S, { t: 'jump', a: t.id, b: e.id }); const w = far ? v * 2 : v; emit(S, { t: 'hit', id: e.id, by: src.id, d: w, g: Math.min(e.g, w), back: far, ty: 'light' }); lose(S, e, w, 'hit', src); fire_(S, 'jump', e); if (S.over) return l; } } }
+    return l;
+  };
+  const give = X.give = (S, u, k, n, mine) => {
+    if (u.hp <= 0 || !n) return; if (k === 'guard') { if (n <= 0) return; u.g += n; return emit(S, { t: 'guard', id: u.id, n }); } if (k === 'chill' && u.st.burn) { delete u.st.burn; emit(S, { t: 'out', id: u.id }); } if (k === 'chill' && u.boss) n = Math.min(n, 2 - (u.st.chill || 0)); if ((k === 'exposed' || k === 'weak') && mine && u.side === 'foe' && has(S, 'llong')) n++; if (n <= 0) return;
+    if (k === 'exposed' || k === 'weak') u.st[k] = Math.min(5, Math.max(u.st[k] || 0, n) + (u.st[k] ? 1 : 0)); else u.st[k] = (u.st[k] || 0) + n; emit(S, { t: 'st', id: u.id, k, n }); if (mine && u.side === 'foe') fire_(S, 'word', u, k);
+  };
+  const catches = (S, u) => give(S, u, 'burn', Math.max(1, Math.round((S.w.foefire && !S.mineFire ? S.B * 2 : sc(S, 'craft', 2)) * (u.st.burn ? .5 : 1))), 1);
+  const light = X.light = (S, L, n = 2, foe) => { const done = []; for (const p of L) if (on(S, ...p) && !wall(S, ...p) && !wet(S, ...p)) { const k = key(S, ...p); S.fire[k] = Math.max(S.fire[k] || 0, n); const u = at(S, ...p); if (u && !foe && u.side === 'foe' && !u.slp && !done.includes(u)) { done.push(u); catches(S, u); } } emit(S, { t: 'fire', L, on: 1 }); };
+  // one square further: Guard is lost, a bleeder bleeds, fire catches
+  const shift = X.shift = (S, u, y, c, how) => {
+    const y0 = u.y, c0 = u.c; if (u === S.me) { S.moved = 1; const m = S.pals.find(p => p.hp > 0 && !p.thing && p.y === y && p.c === c); if (m) { m.y = y0; m.c = c0; emit(S, { t: 'move', id: m.id, y: y0, c: c0, how: 'swap' }); } }
+    u.y = y; u.c = c; emit(S, { t: 'move', id: u.id, y, c, how }); if (u.g) { const own = u === S.me && how !== 'push' && how !== 'drag', kp = own ? S.carry ? u.g : has(S, 'carry') ? Math.ceil(u.g / 2) : 0 : 0; if (kp !== u.g) { u.g = kp; emit(S, { t: 'drop', id: u.id, n: kp }); } }
+    if (u === S.me && !S.quiet) { if (how === 'walk') { if (has(S, 'torch') || S.trail) light(S, [[y0, c0]]); fire_(S, 'walk', u); for (const e of near(S, u)) if (!e.slp && side(e, y, c) < 0) fire_(S, 'behindwalk', e); } }
+    if (u.st.bleed && how !== 'swap') { const v = u.st.bleed; emit(S, { t: 'tick', id: u.id, k: 'bleed', d: v }); lose(S, u, v, 'bleed'); } if (u.hp > 0 && S.fire[key(S, y, c)] && !u.pal) { if (u.side === 'foe') catches(S, u); else if (S.w.foefire) give(S, u, 'burn', Math.round(2 * S.B)); }
+  };
+  const bumpV = S => sc(S, 'strike', has(S, 'slam') ? 10 : R.bump);
+  const push = X.push = (S, u, [a, b], n, mine) => {
+    if (u.hp <= 0 || S.over) return; if (mine && has(S, 'yfar')) n++; if (mine && u.side === 'foe' && u.s !== 2) fire_(S, 'shove', u);
+    for (let i = 0; i < n && u.hp > 0 && !S.over; i++) { if (u.s === 2 || u.thing) return emit(S, { t: 'stuck', id: u.id }); const y = u.y + a, c = u.c + b, w = on(S, y, c) && at(S, y, c);
+      if (wet(S, y, c) && !w) { if (u.side === 'foe' && !D(u).big) { emit(S, { t: 'drown', id: u.id, y, c }); u.y = y; u.c = c; return lose(S, u, 9999, 'deep'); } const v = Math.round(R.deep * (u.side === 'foe' ? S.K.s.strike / 10 : S.B)); emit(S, { t: 'tick', id: u.id, k: 'deep', d: v }); return lose(S, u, v, 'deep'); }
+      if (wall(S, y, c) || w) { const v = u.side === 'foe' ? bumpV(S) : Math.round(R.bump * S.B); emit(S, { t: 'bump', id: u.id, y: u.y + a / 2, c: u.c + b / 2, d: v }); lose(S, u, v, 'bump'); if (w && w.hp > 0 && !S.over && w.side === 'foe') { emit(S, { t: 'tick', id: w.id, k: 'bump', d: v }); lose(S, w, v, 'bump'); } if (mine && !S.over) fire_(S, 'bump', u); break; } shift(S, u, y, c, 'push'); }
+    if (mine && has(S, 'yface') && u.hp > 0) u.f = way(S.me, u);
+  };
+  const drag = X.drag = (S, u, to, n, mine) => {
+    if (u.hp <= 0 || u.thing) return; if (mine && u.side === 'foe' && u.s !== 2) fire_(S, 'shove', u); for (let i = 0; i < n && u.hp > 0 && gap(u, to) > 1; i++) { if (u.s === 2) return; const [ty, tc] = mid(to), a = Math.sign(Math.round(ty - u.y)), b = Math.sign(Math.round(tc - u.c)), vert = Math.abs(ty - u.y) >= Math.abs(tc - u.c) ? a : b ? 0 : a, d = vert ? [vert, 0] : [0, b], y = u.y + d[0], c = u.c + d[1]; if (!d[0] && !d[1] || on(S, y, c) && at(S, y, c) || wall(S, y, c)) break; if (wet(S, y, c)) return push(S, u, d, 1); shift(S, u, y, c, 'drag'); }
+    if (mine && has(S, 'yface') && u.hp > 0) u.f = way(to, u);
+  };
+
+  // ---------- cards ----------
+  const C = X.card = (S, k) => S.K.cards[k.id || k];
+  const cost = X.cost = (S, k) => { const c = C(S, k); let n = c.cost; if (!S.nc && c.early) n--; if (has(S, 'first') && S.turn <= 1 && !S.nc && !S.firstDone) n = 0; if (has(S, 'bfree') && S.turn > 0 && S.turn % 4 === 0 && !S.nc) n = 0; return Math.max(0, n); };
+  // the squares a card touches, played at (y, c) or that way
+  const cells = X.cells = (S, c, y, x, d) => {
+    const m = S.me; switch (c.area) {
+      case 'front': return front(m.y, m.c, d).filter(p => on(S, ...p)); case 'horse': return [...front(m.y, m.c, d), ...[[m.y + d[1], m.c + d[0]], [m.y - d[1], m.c - d[0]]]].filter(p => on(S, ...p)); case 'wide': { const o = []; for (const q of [0, -1, 1]) { const L = line(S, m.y + q * Math.abs(d[1]), m.c + q * Math.abs(d[0]), d, c.len); o.push(...L); } return o; }
+      case 'line': return line(S, m.y, m.c, d, c.len, c.stop); case 'ring': return box(S, m.y, m.c, c.rad).filter(p => p[0] !== m.y || p[1] !== m.c); case 'spot': return box(S, y, x, c.rad); case 'front1': return front(m.y, m.c, way(m, at(S, y, x) || { y, c: x })).filter(p => on(S, ...p));
+      case 'burning': return awake(S).filter(e => e.st.burn).flatMap(cellsOf); case 'nearest': return targetsNear(S, c).flatMap(cellsOf); default: return [[y, x]]; }
+  };
+  const targetsNear = (S, c) => awake(S).filter(e => gap(e, S.me) <= c.rad).sort((a, b) => gap(a, S.me) - gap(b, S.me) || a.hp - b.hp).slice(0, c.most);
+  const targets = (S, c, y, x, d) => { if (c.area === 'nearest') return targetsNear(S, c); let L; if (!c.area) return []; if (c.area === 'one') { const e = at(S, y, x); L = e && e.side === 'foe' ? [e] : []; if (L.length && c.also) L.push(...S.foes.filter(q => q.hp > 0 && !q.slp && q !== e && gap(q, S.me) <= (c.rng || 1) + 0).sort((a, b) => gap(a, e) - gap(b, e)).slice(0, c.also)); } else L = bodies(S, cells(S, c, y, x, d)).filter(u => u.side === 'foe'); if (c.only) L = L.sort((a, b) => a.hp - b.hp).slice(-1); return L; };
+  const aims = X.aims = (S, i) => {
+    const k = S.hand[i], c = C(S, k), m = S.me, o = []; if (cost(S, k) > S.breath || S.over) return o; const quiet = S.quiet;
+    const add = (y, x, d, L) => { if (quiet && !bodies(S, L).some(u => u.side === 'foe')) return; o.push({ y, c: x, dir: d, cells: L }); };
+    if (c.aim === 'self') { const L = c.area ? cells(S, c, m.y, m.c) : []; if (quiet) { if (c.area && bodies(S, L).some(u => u.side === 'foe') && (c.v || c.by)) o.push({ y: m.y, c: m.c, self: 1, cells: L }); return o; } if (c.redraw && S.hand.length < 2) return o; return [{ y: m.y, c: m.c, self: 1, cells: L.length ? L : [[m.y, m.c]] }]; }
+    if (quiet && !(c.v || c.by || c.fx) || quiet && c.fool) return o;
+    if (c.aim === 'dir') { for (const d of DIR) { const L = cells(S, c, 0, 0, d); if (L.length) for (const p of L) add(p[0], p[1], d, L); } return o; }
+    if (c.aim === 'step') { for (const p of Object.values(walks(S, m, c.rng))) if (p.n) o.push({ y: p.y, c: p.c, cells: [[p.y, p.c]], step: 1 }); return o; }
+    if (c.aim === 'pal') { for (const p of pals(S)) o.push({ y: p.y, c: p.c, cells: c.area ? box(S, p.y, p.c, c.rad) : [[p.y, p.c]] }); return o; }
+    if (c.aim === 'far') { for (const [y, x] of box(S, m.y, m.c, c.rng)) { if (wall(S, y, x) || y === m.y && x === m.c) continue; if (c.empty && (at(S, y, x) || wet(S, y, x))) continue; add(y, x, 0, cells(S, c, y, x)); } return o; }
+    for (const e of S.foes) if (e.hp > 0 && gap(e, m) <= (c.aim === 'near' ? 1 : c.rng) && (!c.need || e.st[c.need]) && !(c.blink && !backOf(S, e)) && !(quiet && !(c.v || c.by || c.fx))) for (const p of cellsOf(e)) o.push({ y: p[0], c: p[1], cells: c.area === 'front1' ? cells(S, c, ...p) : cellsOf(e), id: e.id }); return o;
+  };
+  const backOf = (S, e) => { const [a, b] = e.f, L = e.s === 2 ? cellsOf(e).map(p => [p[0] - a, p[1] - b]).filter(p => !is(e, ...p)) : [[e.y - a, e.c - b]]; return L.find(p => on(S, ...p) && !wall(S, ...p) && fits(S, S.me, ...p)); };
+  // two ways can share a square (the corner of a sweep): the one that does more is meant
+  X.aimAt = (S, i, y, c) => { const L = aims(S, i).filter(a => a.y === y && a.c === c); if (L.length < 2) return L[0]; const v = a => X.look(S, i, a).reduce((s, x) => s + (x.side === 'foe' ? x.d + (x.dead ? 9 : 0) : 0), 0); return L.map(a => [v(a), a]).sort((a, b) => b[0] - a[0])[0][1]; };
+  // what a card hits for, before what stands on them
+  const base = X.base = (S, c, e) => { let v = c.by === 'guard' ? S.me.g : c.by ? (e && e.st[c.by] || 0) * (c.mul || 1) : c.v ? sc(S, 'strike', c.v) : 0; return c.by && c.v ? v + sc(S, 'strike', c.v) : v; };
+  const wordN = (S, k, n) => CR[k] ? Math.max(1, sc(S, 'craft', n)) : n;
+  const once = (S, c, a, half) => {
+    const m = S.me; let T = targets(S, c, a.y, a.c, a.dir); const L = c.area ? cells(S, c, a.y, a.c, a.dir) : [], from = [m.y, m.c], fx = {}; for (const k in c.fx || {}) fx[k] = wordN(S, k, c.fx[k]); if (half) T = S.foes.filter(e => half.ids.includes(e.id) && e.hp > 0);
+    emit(S, { t: 'cast', id: c.id, look: c.look || c.art, y: a.y, c: a.c, dir: a.dir, cells: L, ty: c.el || (c.ty === 'hit' ? 'phys' : 'rite'), area: c.area, ids: T.map(e => e.id), swing: c.aim === 'near' || c.area === 'front' || c.area === 'horse' }); const slept = T.some(e => e.slp); let n = 0;
+    for (const e of T) { if (S.over || e.hp <= 0) continue; let v = base(S, c, e); if (half) v = Math.round(v * half.f); n++; if (c.clear && !S.over) { delete e.st[c.clear]; if (e.slp) wake(S, e.pk, 'hit'); const w = v; emit(S, { t: 'boom', y: mid(e)[0], c: mid(e)[1], r: 0, ty: c.el }); emit(S, { t: 'tick', id: e.id, k: c.by, d: w }); lose(S, e, w, c.by); if (e.hp > 0) for (const k in fx) give(S, e, k, fx[k], 1); if (has(S, 'fleet') && c.id === 'boats') for (const x of near(S, e)) if (!S.over) { emit(S, { t: 'tick', id: x.id, k: 'burn', d: Math.round(w / 2) }); lose(S, x, Math.round(w / 2), 'burn'); } }
+      else if (c.v || c.by) hit(S, m, e, v, { card: 1, from, fx, ty: c.el, backX: c.backX, fresh: c.fresh, backFx: c.backFx, cid: c.id }); else { if (e.slp) wake(S, e.pk, 'hit'); if (c.fool) { if (e.boss || awake(S).length < 2 || !e.int || !e.int.go) { give(S, e, 'weak', 2, 1); give(S, e, 'exposed', 2, 1); } else { e.fool = 1; emit(S, { t: 'ring', id: e.id, r: 1 }); } } for (const k in fx) give(S, e, k, fx[k], 1); }
+      if (e.hp > 0 && !S.over) { if (c.dbl && e.st[c.dbl]) give(S, e, c.dbl, e.st[c.dbl], 1); if (c.face) { e.f = way(m, e); emit(S, { t: 'turnto', id: e.id }); if (e.int?.go) e.shy = 1; } } if (c.guardHit) give(S, m, 'guard', sc(S, 'guard', c.guardHit)); if (c.follow) for (const p of pals(S)) palHit(S, p, e);
+      if (c.fork && !S.over) { const x = near(S, e).filter(q => !T.includes(q))[0]; if (x) { emit(S, { t: 'jump', a: e.id, b: x.id }); hit(S, m, x, Math.round(v / 2), { card: 1, ty: c.el, fx, cid: c.id }); } } }
+    if (c.push && !S.over) { const O = c.bury ? { y: a.y, c: a.c, s: 1 } : m, S2 = T.filter(e => e.hp > 0).sort((p, q) => gap(q, O) - gap(p, O)); for (const e of S2) push(S, e, a.dir && c.area !== 'front1' ? a.dir : way(O, e), c.push, 1); }
+    if (c.pull && !S.over) for (const e of T.filter(e => e.hp > 0).sort((p, q) => gap(p, m) - gap(q, m))) drag(S, e, m, c.pull, 1);
+    if (c.lure) for (const e of T.filter(e => e.s !== 2).sort((p, q) => gapTo(p, a.y, a.c) - gapTo(q, a.y, a.c))) for (let i = 0; i < c.lure && e.hp > 0 && !S.over; i++) { if (e.slp) wake(S, e.pk, 'hit'); let b = null, bv = Math.abs(e.y - a.y) + Math.abs(e.c - a.c); for (const [p, q] of DIR) { const w = Math.abs(e.y + p - a.y) + Math.abs(e.c + q - a.c); if (w < bv && fits(S, e, e.y + p, e.c + q)) { bv = w; b = [p, q]; } } if (!b) break; e.f = b; shift(S, e, e.y + b[0], e.c + b[1], 'lured'); }
+    if (c.fire && !S.over) light(S, L); if (c.mightPer) give(S, m, 'might', Math.max(n ? 1 : 0, sc(S, 'strike', c.mightPer * Math.min(c.mightMax, n)))); return [n, T];
+  };
+  const play = X.play = (S, i, a) => {
+    const k = S.hand[i], c = k && C(S, k), pay = k && cost(S, k); if (S.over || !a || !c || pay > S.breath) return false; const free1 = has(S, 'first') && S.turn <= 1 && !S.nc && !S.firstDone; S.breath -= pay; S.hand.splice(i, 1); S.spent[c.ty] = (S.spent[c.ty] || 0) + Math.max(.5, pay); S.used = [...(S.used || []), c.id]; S.nc++; if (free1) S.firstDone = 1; emit(S, { t: 'card', id: c.id, u: k.u, n: S.nc }); if (S.keep === k.u) S.keep = 0; const m = S.me, g0 = m.g, tk = S.tk; S.mine = 1; if (c.pay) { emit(S, { t: 'tick', id: 'me', k: 'pay', d: sc(S, 'life', c.pay) }); m.hp = Math.max(1, m.hp - sc(S, 'life', c.pay)); }
+    if (c.carry) S.carry = 1; let rep = (c.rep || 1) + (free1 ? 1 : 0) + (c.swell && S.nc >= 3 ? 1 : 0), T = [];
+    if (c.aim === 'step') { if (c.trail) S.trail = 1; stroll(S, m, a.y, a.c, c.rng); S.trail = 0; } if (c.blink) { const e = S.foes.find(e => e.hp > 0 && is(e, a.y, a.c)), p = e && backOf(S, e); if (p) shift(S, m, ...p, 'blink'); } if (c.swap) { const p = pals(S).find(p => p.y === a.y && p.c === a.c); if (p) shift(S, m, p.y, p.c, 'swap'); }
+    if (c.bury) { const p = pals(S).find(p => p.y === a.y && p.c === a.c); if (p) { p.hp = 0; emit(S, { t: 'die', id: p.id, y: p.y, c: p.c }); } }
+    for (let r = 0; r < rep && !S.over; r++) {
+      if (c.area && !c.empty) { const [n, L] = once(S, c, a); if (n) T = L; } else if (!c.area && c.aim === 'self') emit(S, { t: 'cast', id: c.id, look: c.look || c.art, y: m.y, c: m.c, cells: [[m.y, m.c]], ty: 'rite', ids: [] });
+      if (S.over) break; if (c.guard) { let g = c.guard; if (c.third && S.nc >= 3) g += c.third.guard; let v = sc(S, 'guard', g); if (c.guardPer) v += sc(S, 'guard', c.guardPer.n) * awake(S).filter(e => e.st[c.guardPer.k]).length; if (has(S, 'loud')) v += m.st.might || 0; give(S, m, 'guard', v); }
+      if (c.palGuard) for (const p of pals(S)) give(S, p, 'guard', sc(S, 'guard', c.palGuard)); if (c.palHeal && T.length) for (const p of pals(S)) heal(S, p, Math.round(c.palHeal * S.K.ps.life / 10)); if (c.palMight) for (const p of pals(S)) give(S, p, 'might', Math.round(c.palMight * S.K.ps.strike / 10)); if (c.call) { const e = S.foes.find(e => e.hp > 0 && is(e, a.y, a.c)) || T.find(e => e.hp > 0); if (e) for (const p of pals(S)) palGo(S, p, e); }
+      if (c.raise) raise(S, c.raise, a.y, a.c); if (c.rod) thing(S, 'rod', a.y, a.c, 2); if (c.decoy) thing(S, 'decoy', a.y, a.c, 1, Math.round(c.decoy * S.K.s.life / R.life)); if (c.order) for (const p of pals(S)) palHit(S, p); if (c.pw) S.pw[c.pw] = (S.pw[c.pw] || 0) + 1; }
+    if (!S.over) {
+      if (c.draw) S.owe += c.draw; if (c.breath) { S.breath += c.breath; emit(S, { t: 'gain', k: 'breath', n: c.breath }); } if (c.walk && T.length) S.free++; if (c.late && T.length) S.late.push({ id: c.id, ids: T.map(e => e.id), a, f: c.late }); if (has(S, 'czero') && !c.cost) give(S, m, 'guard', sc(S, 'guard', 3)); if (has(S, 'bspend') && c.cost >= 2) give(S, m, 'guard', sc(S, 'guard', 5));
+      if (c.redraw) { const n = S.hand.length; S.disc.push(...S.hand); S.hand = []; S.owe += n; }
+      if (c.ty === 'guard') { const d = m.g - g0; if (d > 0) for (const p of pals(S)) { if (p.oaths && p.oaths.includes('share')) give(S, p, 'guard', Math.round(d / 2)); if (p.oaths && p.oaths.includes('word')) palHit(S, p); } fire_(S, 'guard', m); }
+      if (S.nc === 3) { if (S.K.cls === 'storm') thunder(S); fire_(S, 'third', m); }
+    }
+    if (c.ret && S.tk > tk && !S.back1 && !S.over) { S.back1 = 1; S.hand.push(k); emit(S, { t: 'draw', u: k.u, back: 1 }); } else if (c.exh) S.gone.push(k); else S.disc.push(k);
+    if (!S.over && !S.hand.length && !S.owe) fire_(S, 'empty', m); pay_(S); S.mine = 0; rest(S); return true;
+  };
+  const pay_ = S => { while (S.owe > 0 && !S.over) { const n = S.owe; S.owe = 0; draw(S, n); } };
+  const thunder = S => { const v = sc(S, 'strike', R.thunder), rods = S.pals.filter(p => p.hp > 0 && p.k === 'rod'), L = awake(S).filter(e => e.st.shock || rods.some(r => gap(r, e) <= 1)); emit(S, { t: 'thunder', ids: L.map(e => e.id) }); for (const e of L) { delete e.st.shock; hit(S, S.me, e, v, { ty: 'light' }); if (S.over) return; } };
+  const raise = (S, k, y, c) => { const L = pals(S); if (L.length >= 3 + has(S, 'fourdead')) { const w = L.sort((a, b) => a.hp / a.max - b.hp / b.max)[0]; heal(S, w, w.max); return; } const d = DEAD[k], n = Math.round(d.hp * S.K.ps.life / 10); S.pals.push({ id: 'p' + ++S.eid, side: 'us', pal: 1, dead: 1, k, n: S.names[S.eid % S.names.length], y, c, s: 1, hp: n, max: n, g: 0, st: {}, f: [-1, 0], int: null, oaths: S.K.hand?.oaths || [] }); emit(S, { t: 'spawn', id: 'p' + S.eid, how: 'rise' }); };
+  const DEAD = X.DEAD = { husk: { hp: 14, atk: 5, mv: 2, reach: 'near', guard: 0 }, hound: { hp: 9, atk: 4, mv: 4, reach: 'near', guard: 0, on: { burn: 3 } } };
+  const thing = (S, k, y, c, most, hp = 1) => { const L = S.pals.filter(p => p.hp > 0 && p.k === k); if (L.length >= most) { L[0].hp = 0; emit(S, { t: 'die', id: L[0].id, y: L[0].y, c: L[0].c }); } S.pals.push({ id: 'p' + ++S.eid, side: 'us', thing: 1, k, n: k === 'rod' ? 'Rod' : 'Decoy', y, c, s: 1, hp, max: hp, g: 0, st: {}, f: [-1, 0], int: null }); emit(S, { t: 'spawn', id: 'p' + S.eid }); };
+  // the same card on a copy: who loses what
+  X.look = (S, i, a) => { const N = copy(S); play(N, i, a); return diff(S, N); };
+  const diff = X.diff = (S, N) => { const o = []; for (const u of [S.me, ...S.pals, ...S.foes]) { if (u.hp <= 0) continue; const v = u.id === 'me' ? N.me : u.side === 'us' ? N.pals.find(p => p.id === u.id) : N.foes.find(e => e.id === u.id), d = u.hp - Math.max(0, v ? v.hp : 0), st = {}; if (v) for (const k in WORDS) { const n = k === 'guard' ? v.g - u.g : (v.st[k] || 0) - (u.st[k] || 0); if (n) st[k] = n; } if (d || Object.keys(st).length || v && (v.y !== u.y || v.c !== u.c)) o.push({ id: u.id, side: u.side, d, dead: !v || v.hp <= 0, st, y: v?.y, c: v?.c }); } return o; };
+
+  // ---------- your own feet ----------
+  const stroll = (S, u, y, c, n) => { const p = walks(S, u, n)[key(S, y, c)]; if (!p) return false; for (const q of p.path) { if (u.hp <= 0 || S.over) break; shift(S, u, ...q, 'walk'); if (u === S.me && S.quiet) { scroll(S); if (rouse(S)) break; } } return true; };
+  const steps = X.steps = S => { if (S.over) return {}; const o = {}; for (const [k, p] of Object.entries(walks(S, S.me, S.quiet ? 40 : S.free + S.breath))) if (p.n) o[k] = { ...p, cost: S.quiet ? 0 : Math.max(0, p.n - S.free) }; return o; };
+  X.step = (S, y, c) => { const p = steps(S)[key(S, y, c)]; if (!p) return false; S.mine = 1; if (!S.quiet) { S.free = Math.max(0, S.free - p.n); S.breath -= p.cost; S.spent.move = (S.spent.move || 0) + p.cost; S.walked += p.n; } const q = S.quiet; stroll(S, S.me, y, c, p.n); pay_(S); S.mine = 0; rest(S); return true; };
+  const draw = (S, n) => { for (let i = 0; i < n && S.hand.length < 8; i++) { if (!S.draw.length) { S.draw = mix_(S, S.disc); S.disc = []; } if (!S.draw.length) return; const k = S.draw.pop(); S.hand.push(k); S.seen++; emit(S, { t: 'draw', u: k.u }); } };
+  X.drink = S => { if (S.fl < 1 || S.drank || S.over || S.me.hp >= S.me.max) return false; S.fl--; S.drank = S.quiet ? 0 : 1; S.mine = 1; emit(S, { t: 'flask' }); heal(S, S.me, Math.round(S.me.max * (S.K.flask || R.flask))); if (has(S, 'vflask') && !S.quiet) { give(S, S.me, 'guard', sc(S, 'guard', 15)); draw(S, 1); } S.mine = 0; return true; };
+
+  // ---------- the shore: who sleeps, who wakes ----------
+  const mk = X.foe = (S, k, y, c, o = {}) => { const d = FOES[k] || BOSS[k], rare = o.r || 0, hp = Math.max(1, Math.round(d.hp * S.L * [1, 1.5, 2.2][rare] * (o.x || 1))); return { id: 'e' + ++S.eid, side: 'foe', k, y, c, s: BOSS[k] ? 2 : 1, hp, max: hp, g: 0, st: {}, f: [1, 0], mv: d.mv + (o.tr === 'swift' ? 1 : 0), boss: BOSS[k] ? 1 : 0, r: rare, tr: o.tr || null, nm: o.nm || null, carry: o.carry || null, pk: o.pk ?? null, slp: o.slp ? 1 : 0, turn: 0, int: null }; };
+  const bring = S => { S.w.packs.forEach((P, i) => { if (S.ps[i] || P.y1 < S.top) return; if (P.y0 < S.top) return; S.ps[i] = 1; for (const m of P.mem) S.foes.push(mk(S, m.k, m.y, m.c, { ...m, pk: i, slp: 1 })); emit(S, { t: 'pack', i }); }); };
+  const scroll = S => { if (!S.quiet || S.w.fixed) return; const seat = S.w.seatTop ?? 0; let t = Math.max(0, Math.min(S.top, S.me.y - (S.w.rows - 2))); if (S.w.open) t = S.top; if (S.me.y <= S.w.gate) t = Math.min(t, seat); if (t !== S.top) { const d = t - S.top; S.top = t; S.foes = S.foes.filter(e => e.hp > 0); for (const p of S.pals) if (p.hp > 0 && !on(S, p.y, p.c)) p.y = -9; emit(S, { t: 'scroll', d }); bring(S); } follow(S); };
+  // whoever is with you keeps up while nobody is awake
+  const follow = S => { if (!S.quiet) return; for (const p of S.pals) if (p.hp > 0 && !p.thing && gap(p, S.me) > 1) { const q = [[1, 0], [0, -1], [0, 1], [-1, 0], [1, -1], [1, 1], [-1, -1], [-1, 1]].map(d => [S.me.y + d[0], S.me.c + d[1]]).find(q => on(S, ...q) && !wall(S, ...q) && !wet(S, ...q) && !at(S, ...q)); if (q) { [p.y, p.c] = q; emit(S, { t: 'move', id: p.id, y: q[0], c: q[1], how: 'follow' }); } } };
+  X.wakesAt = (S, y, c) => { const o = {}, F = flood(S, { y, c, s: 1 }, 1), w = R.wake - (has(S, 'ghush') ? 1 : 0); for (const e of asleep(S)) if (o[e.pk] === undefined && cellsOf(e).some(p => (F[key(S, ...p)] ?? 99) <= w + (e.boss ? 1 : 0))) o[e.pk] = e.id; return o; };
+  const rouse = S => { let n = 0; for (const k in X.wakesAt(S, S.me.y, S.me.c)) { if (!S.quiet && awake(S).length >= R.most) break; wake(S, +k, 'near'); n = 1; } return n; };
+  const wake = X.wake = (S, pk, how) => {
+    if (S.ps[pk] === 2) return; S.ps[pk] = 2; const L = S.foes.filter(e => e.slp && e.pk === pk && e.hp > 0); for (const e of L) e.slp = 0; const was = S.quiet; if (was) { S.quiet = 0; S.turn = 1; S.n0 = 0; S.fled = 0; S.held = 0; S.pw = {}; S.dead1 = null; S.moved = 0; S.free = R.free + (has(S, 'stairs') ? 1 : 0); S.fights++; }
+    S.n0 += L.filter(e => !D(e).small).length || L.length; for (const w of S.w.packs[pk].waves || []) { S.waves.push({ t: S.turn + w.t, L: null, ks: w.ks }); S.n0 += w.ks.length; } emit(S, { t: 'wake', ids: L.map(e => e.id), pk, how, boss: L.some(e => e.boss) }); for (const e of L) { next(S, e); const t = prey(S, e); e.f = way(e, t); aimed(S, e); } waveSpots(S); if (was) { const m = S.mine; S.mine = 1; fire_(S, 'fight', S.me); if (dng(S, 'strong')) for (const e of awake(S)) give(S, e, 'might', Math.round(3 * S.B)); S.mine = m; } fire_(S, 'wakes', S.me);
+  };
+  // nobody left awake: the turn is over, everything is put back, and you may walk
+  const rest = S => { if (S.over || S.quiet) return; if (!S.clear) { rouse(S); return; } S.clear = 0; if (awake(S).length || S.waves.length) return; const m = S.me; fire_(S, 'packdown', m); S.quiet = 1; S.turns += S.turn; S.turn = 0; m.g = 0; m.st = {}; S.fire = {}; S.late = []; S.waves = []; S.nbreath = S.ndraw = S.nfree = 0; for (const p of S.pals) { p.g = 0; p.st = {}; if (p.thing) p.hp = 0; } S.pals = S.pals.filter(p => p.hp > 0); fresh(S); emit(S, { t: 'quiet' }); scroll(S); };
+  const fresh = S => { S.draw = mix_(S, [...S.draw, ...S.disc, ...S.hand, ...S.gone]); S.disc = []; S.hand = []; S.gone = []; S.cnt = {}; S.nc = 0; S.owe = 0; S.firstDone = 0; S.drank = 0; S.back1 = 0; S.keep = 0; S.breath = maxBreath(S); S.free = R.free + has(S, 'stairs'); draw(S, S.K.draw + (has(S, 'fourth') ? -1 : 0)); };
+  const maxBreath = X.maxBreath = S => S.K.breath + (has(S, 'fourth') ? 1 : 0);
+
+  // ---------- what a blow covers ----------
+  const PLACED = ['cross', 'net', 'slam', 'drop', 'pot'], FREE = [...PLACED, 'light', 'shell', 'call', 'howl', 'mend', 'pull', 'outer', 'rows', 'cols', 'burst', 'ring'];
+  const blowCells = X.blowCells = (S, e) => {
+    const b = e.int; if (!b) return []; const [a, d] = e.f, K = b.k;
+    if (e.s === 2 && (K === 'claw' || K === 'broad')) { const o = [], own = cellsOf(e).filter(p => !is(e, p[0] + a, p[1] + d)); for (const p of own) for (let i = 1; i <= (K === 'claw' ? 2 : 9); i++) { const q = [p[0] + a * i, p[1] + d * i]; if (wall(S, ...q)) break; o.push(q); } return o; }
+    if (K === 'jab') return line(S, e.y, e.c, e.f, 1); if (K === 'lunge') return line(S, e.y, e.c, e.f, 2); if (K === 'arc') return front(e.y, e.c, e.f).filter(p => !wall(S, ...p)); if (K === 'shot') return line(S, e.y, e.c, e.f, 9, 1); if (K === 'roll') return line(S, e.y, e.c, e.f, 9);
+    if (K === 'burst') return box(S, e.y, e.c, 1).filter(p => !wall(S, ...p) && !is(e, ...p)); const board = () => { const o = []; for (let y = S.top; y < S.top + S.w.rows; y++) for (let c = 0; c < S.w.w; c++) if (!wall(S, y, c) && !is(e, y, c)) o.push([y, c]); return o; };
+    if (K === 'ring') return board().filter(p => gapTo(e, ...p) === 1); if (K === 'outer') return board().filter(p => gapTo(e, ...p) > 1); if (K === 'rows') return board().filter(p => (p[0] - S.top + (b.odd ? 1 : 0) + (b.alt ? 1 : 0)) % 2 === 0); if (K === 'cols') return board().filter(p => (p[1] + (b.odd ? 1 : 0) + (b.alt ? 1 : 0)) % 2 === 0);
+    if (!b.at) return []; const [y, c] = b.at; if (K === 'cross') return [[y, c], ...DIR.map(([p, q]) => [y + p, c + q])].filter(p => !wall(S, ...p)); if (K === 'net' || K === 'slam') return box(S, y, c, 1).filter(p => !wall(S, ...p)); return [[y, c]];
+  };
+  // every red square: what lands there on you, and when
+  X.danger = S => { const o = {}; for (const e of awake(S)) { if (!e.int || !e.int.d || e.int.go || froze(e)) continue; const v = amount(S, e, S.me, e.int.d)[0]; for (const p of blowCells(S, e)) { const k = key(S, ...p), q = o[k] = o[k] || { d: 0, soon: 0, by: [] }; if (e.int.n > 1) q.soon += v; else q.d += v; q.by.push(e.id); } } return o; };
+  // ---------- monsters ----------
+  const prey = X.prey = (S, e) => {
+    if (e.fool) { const L = awake(S).filter(x => x !== e).sort((a, b) => gap(e, a) - gap(e, b)); if (L.length) return L[0]; } let b = S.me, bv = gap(e, S.me) - 1.5; for (const p of S.pals) { if (p.hp <= 0 || p.k === 'rod') continue; const g = gap(e, p); if (p.k === 'decoy') { if (g <= 3) return p; continue; } const H = HIRES[p.k]; if (H?.taunt && g <= 1) return p; const v = g + (H?.cower ? 3 : 0); if (v < bv - 1e-9) { b = p; bv = v; } } return b;
+  };
+  const reaim = (S, e) => { const t = prey(S, e); if (PLACED.includes(e.int.k)) e.int.at = [t.y, t.c]; else e.f = way(e, t); };
+  // what it means to do next. A boss's loop is given in full: he can be read a round ahead
+  const next = X.next = (S, e) => { const d = D(e), n = e.turn, b = d.loop ? d.loop[n % d.loop.length] : d.alt && n % 2 ? d.alt : d.blow; if (d.loop && n && n % d.loop.length === 0) { give(S, e, 'might', Math.round(3 * S.B)); } if (d.heat) give(S, e, 'might', Math.round(d.heat * S.B)); e.turn++; e.int = { n: 1, ...b }; if (d.loop && e.hp <= e.max / 2 && (b.k === 'rows' || b.k === 'cols')) e.int.alt = n % 2; if (e.int.fx) { e.int.fx = { ...b.fx }; for (const k in e.int.fx) if (CR[k]) e.int.fx[k] = Math.max(1, Math.round(b.fx[k] * S.B)); } for (const k of ['d', 'might']) if (b[k]) e.int[k] = Math.max(1, Math.round(b[k] * S.B)); for (const k of ['guard', 'heal']) if (b[k]) e.int[k] = Math.max(1, Math.round(b[k] * S.L)); if (e.r && e.int.d) e.int.d = Math.round(e.int.d * [1, 1.15, 1.3][e.r]); emit(S, { t: 'plan', id: e.id }); };
+  const aimed = (S, e) => { if (e.hp > 0 && PLACED.includes(e.int.k)) { const t = prey(S, e); e.int.at = [t.y, t.c]; } };
+  X.loop = e => { const d = D(e); return d.loop ? d.loop.map((b, i) => d.loop[(e.turn - 1 + i) % d.loop.length]) : null; };
+  const approach = (S, e) => {
+    if (e.shy) { e.shy = 0; } const b = e.int, t = prey(S, e), mv = Math.max(0, e.mv - (e.st.chill || 0)), W = Object.values(walks(S, e, mv)), F = flood(S, t), y0 = e.y, c0 = e.c, f0 = e.f, abs = FREE.includes(b.k); let best = null;
+    for (const p of W) { e.y = p.y; e.c = p.c; let base = p.n * .3 + (e.st.bleed ? p.n * .1 : 0); for (const q of p.path) if (S.fire[key(S, ...q)]) base += 1.5; const g = gap(e, t), fl = (F[key(S, p.y, p.c)] ?? 30) * 1.1;
+      for (const f of abs ? [way(e, t)] : DIR) { e.f = f; let v = base; if (abs) v += e.boss ? (b.k === 'ring' ? g * 2 : 0) : b.k === 'burst' ? g * 2 : Math.abs(g - 3) * 1.2; else { const L = blowCells(S, e); let h = 0; for (const q of L) if (is(t, ...q)) h = 1; v += h ? -20 : fl + (side(e, t.y, t.c) > 0 ? -.5 : 0); if (h) { for (const u of bodies(S, L, e)) if (u.side === 'foe' && u !== t) v += 3; } if (b.k === 'shot') v += g < 2 ? 2 : 0; } if (!best || v < best.v - 1e-9) best = { v, p, f }; } }
+    e.y = y0; e.c = c0; e.f = f0; for (const q of best.p.path) { if (e.hp <= 0 || S.over) return; e.f = [q[0] - e.y, q[1] - e.c]; shift(S, e, ...q, 'walk'); } if (e.hp > 0) { e.f = best.f; emit(S, { t: 'turnto', id: e.id }); }
+  };
+  const spawn = (S, k, n, how) => { const top = []; for (let y = S.top; y < S.top + 3; y++) for (let c = 0; c < S.w.w; c++) if (on(S, y, c) && !at(S, y, c) && !wall(S, y, c) && !wet(S, y, c) && gapTo(S.me, y, c) > 1) top.push([y, c]); mix_(S, top); for (const p of top) { if (n <= 0 || awake(S).length >= R.most) break; const e = mk(S, k, ...p, { x: .6 }); S.foes.push(e); next(S, e); e.f = way(e, prey(S, e)); aimed(S, e); e.isnew = 1; emit(S, { t: 'spawn', id: e.id, how }); n--; } };
+  const land = (S, e) => {
+    const b = e.int; if (!b) return; const friends = () => awake(S).filter(x => x !== e);
+    if (b.k === 'light') { const t = friends().sort((a, q) => (a.st.might || 0) - (q.st.might || 0) || q.max - a.max)[0]; if (t) { emit(S, { t: 'beam', a: e.id, b: t.id }); give(S, t, 'might', b.might); } return; }
+    if (b.k === 'mend') { const t = (e.boss ? [e] : awake(S)).sort((a, q) => (q.max - q.hp) - (a.max - a.hp))[0]; if (t) { emit(S, { t: 'beam', a: e.id, b: t.id }); heal(S, t, b.heal); } return; } if (b.k === 'howl') { for (const x of awake(S)) give(S, x, 'might', b.might); return; }
+    if (b.guard) give(S, e, 'guard', b.guard); if (b.call) { emit(S, { t: 'blow', id: e.id, k: 'call', L: [] }); spawn(S, b.call[0], b.call[1], 'called'); return; } if (b.k === 'shell') return;
+    if (b.k === 'pull') { emit(S, { t: 'blow', id: e.id, k: 'pull', L: [] }); const L = [S.me, ...pals(S), ...(b.all ? friends() : [])].sort((p, q) => gap(p, e) - gap(q, e)); for (const u of L) { if (S.over) return; if (u.side === 'us' && b.d) hit(S, e, u, b.d, { ty: 'cold' }); if (u.hp > 0) drag(S, u, e, b.pull); } return; }
+    const L = blowCells(S, e), T = bodies(S, L, e); if (b.go && !T.some(u => u.side === 'us' || e.fool)) { S.short++; emit(S, { t: 'short', id: e.id }); return fire_(S, 'short', e); } emit(S, { t: 'blow', id: e.id, k: b.k, L, d: b.d }); let any = 0;
+    if (b.k === 'burst') { e.popped = 0; const h = e.hp; lose(S, e, h, 'burst'); return; }
+    for (const u of T) { if (S.over) return; const own = u.side === 'foe'; hit(S, e, u, b.k === 'roll' && own ? Math.round(b.d * 1.5) : b.d, { fx: own ? null : b.fx, ty: b.fx?.burn ? 'fire' : 'phys' }); if (own) { S.own++; fire_(S, 'own', u); } any = 1; if (e.hp <= 0) return; if (b.pull && u.hp > 0 && u.side === 'us' && !S.over) drag(S, u, e, b.pull); if (b.cage && u === S.me) S.ndraw -= b.cage; } if (!any) emit(S, { t: 'miss', id: e.id }); if (b.fire) { S.w.foefire = 1; light(S, L, 3, 1); }
+    if (e.st.bleed && has(S, 'bcut') && e.hp > 0) { emit(S, { t: 'tick', id: e.id, k: 'bleed', d: e.st.bleed }); lose(S, e, e.st.bleed, 'bleed'); }
+    if (b.k === 'broad' || b.k === 'roll') for (let i = 0; i < 8 && e.hp > 0 && !S.over && fits(S, e, e.y + e.f[0], e.c + e.f[1]); i++) shift(S, e, e.y + e.f[0], e.c + e.f[1], 'walk');
+  };
+
+  // ---------- whoever fights beside you: acts by itself when you end the turn, and shows it first ----------
+  const def = p => HIRES[p.k] || DEAD[p.k], pst = X.pst = (S, p, k) => { const d = def(p), H = S.K.hand || {}; if (k === 'mv') return d.mv + (H.mv || 0); if (k === 'push') return (d.push || 0) + (H.push || 0); return Math.round((d[k] || 0) * (S.K.ps[k === 'atk' ? 'strike' : 'guard'] || 10) / 10); }, pfx = (S, p) => { const o = {}, a = { ...(def(p).on || {}) }; for (const k in S.K.hand?.on || {}) a[k] = (a[k] || 0) + S.K.hand.on[k]; if (p.oaths.includes('mark')) a.exposed = (a.exposed || 0) + 1; if (p.oaths.includes('bucket')) a.poison = (a.poison || 0) + 3; for (const k in a) o[k] = CR[k] ? Math.max(1, Math.round(a[k] * S.K.ps.strike / 10)) : a[k]; return o; };
+  const reachOf = (S, p) => { const r = def(p).reach, F = awake(S); if (r === 'near' || r === 'back') return F.filter(e => gap(e, p) <= 1); if (r === 'area') return F.filter(e => gap(e, p) <= 4); return DIR.map(d => { const L = line(S, p.y, p.c, d, 9, 1), q = L[L.length - 1], u = q && at(S, ...q); return u && u.side === 'foe' && !u.slp ? u : null; }).filter(Boolean); };
+  const plan = X.palPlan = (S, p) => {
+    if (p.hp <= 0 || p.thing || S.over || S.quiet) return null; const F = awake(S); if (!F.length) return null; const d = def(p), r = d.reach, atk = pst(S, p, 'atk'), O = S.order && S.order.pal === p.id ? S.order : null, want = O?.id && F.find(e => e.id === O.id), y0 = p.y, c0 = p.c; let W = Object.values(walks(S, p, Math.max(0, pst(S, p, 'mv') - (p.st.chill || 0)))), best = null; if (O && !O.id) W = W.filter(q => q.y === O.y && q.c === O.c); if (!W.length) W = [{ y: y0, c: c0, n: 0, path: [] }]; const dz = X.danger(S), T = want || (r === 'back' ? F.slice().sort((a, b) => gap(b, S.me) - gap(a, S.me) || a.hp - b.hp) : F.slice().sort((a, b) => gap(a, S.me) - gap(b, S.me) || a.hp - b.hp))[0];
+    for (const q of W) { p.y = q.y; p.c = q.c; let t = null, tv = -9; for (const e of reachOf(S, p)) { const sd = side(e, q.y, q.c), v = (e === want ? 50 : 0) + (e.hp + e.g <= atk ? 4 : 0) + (e === T ? 2 : 0) + (sd < 0 ? r === 'back' ? 5 : 1.5 : sd > 0 && D(e).shell ? -3 : 0) + (r === 'area' ? near(S, e).length * 1.5 - (gap(e, S.me) <= 1 ? 0 : 0) : 0); if (v > tv) { tv = v; t = e; } } const red = dz[key(S, q.y, q.c)]?.d || 0, melee = r === 'near' || r === 'back', v = (t ? 10 + tv : 0) - q.n * (r === 'back' ? .02 : .25) - red / S.B * (d.taunt ? .12 : 1.2) - gap(T, p) * (melee ? .8 : .1) - (melee ? 0 : t && gap(t, p) < 2 ? 2 : 0); if (!best || v > best.v + 1e-9) best = { v, y: q.y, c: q.c, path: q.path, id: t?.id || null }; } p.y = y0; p.c = c0; return best;
+  };
+  const palBlow = (S, p, t) => { const from = [p.y, p.c], d = def(p), dir = way(p, t); p.f = dir; emit(S, { t: d.reach === 'near' || d.reach === 'back' ? 'mswing' : 'mshot', id: p.id, at: t.id, y: mid(t)[0], c: mid(t)[1] }); const fx = pfx(S, p), v = pst(S, p, 'atk'); if (d.reach === 'area') { for (const e of [t, ...near(S, t)]) if (!e.slp) hit(S, p, e, v, { fx, ty: 'fire', card: 1 }); } else hit(S, p, t, v, { from, fx, card: 1, ty: d.on?.burn ? 'fire' : 'phys' }); if (S.over) return; if (t.hp > 0) fire_(S, 'mstrike', t); const n = pst(S, p, 'push'); if (t.hp > 0 && n && !S.over) push(S, t, dir, n); };
+  const palHit = (S, p, only) => { if (p.hp <= 0 || p.thing || S.over) return; const L = reachOf(S, p).filter(e => !only || e === only).sort((a, b) => a.hp - b.hp); if (L[0]) palBlow(S, p, L[0]); };
+  const palGo = (S, p, e) => { const o = S.order; S.order = { pal: p.id, id: e.id }; const q = plan(S, p); S.order = o; if (!q || q.id !== e.id) return; for (const s of q.path) { if (p.hp <= 0) return; shift(S, p, ...s, 'walk'); } if (e.hp > 0) palBlow(S, p, e); };
+  const palAct = (S, p) => { const q = plan(S, p); if (!q) return; for (const s of q.path) { if (p.hp <= 0) return; shift(S, p, ...s, 'walk'); } const t = S.foes.find(e => e.id === q.id && e.hp > 0); if (t) palBlow(S, p, t); if ((has(S, 'second') || p.oaths.includes('twice')) && !S.over) palHit(S, p); if (S.over || p.hp <= 0) return; const g = pst(S, p, 'guard'); if (g) give(S, p, 'guard', g); if (p.oaths.includes('oil') && gap(p, S.me) <= 1) give(S, S.me, 'guard', sc(S, 'guard', 5)); };
+  X.orderOk = (S, p) => { if (S.order || S.quiet || S.over) return null; const o = { ids: [], at: [] }; for (const q of Object.values(walks(S, p, Math.max(0, pst(S, p, 'mv') - (p.st.chill || 0))))) o.at.push([q.y, q.c]); for (const e of awake(S)) o.ids.push(e.id); return o; };
+
+  // ---------- turns ----------
+  const q4 = n => Math.max(1, Math.floor(n / 4)), fade = (S, u, L) => { const fast = u === S.me && has(S, 'vclean') ? 2 : 1; for (let i = 0; i < fast; i++) for (const k of L) if (u.st[k]) { u.st[k] -= CR[k] ? q4(u.st[k]) : 1; if (u.st[k] <= 0) delete u.st[k]; } };
+  const tick = (S, u) => { for (const k of ['burn', 'poison']) if (u.st[k] && u.hp > 0 && !S.over) { const v = u.st[k], foe = u.side === 'foe'; if (k === 'burn' && foe && has(S, 'fuse')) { if (v >= u.hp) { emit(S, { t: 'boom', y: mid(u)[0], c: mid(u)[1], r: 0, ty: 'fire' }); emit(S, { t: 'tick', id: u.id, k, d: u.hp }); lose(S, u, u.hp, 'burn'); } else u.st.burn = v * 2; continue; } emit(S, { t: 'tick', id: u.id, k, d: v }); lose(S, u, v, k); if (k === 'burn') { u.st[k] += q4(v); if (u === S.me && has(S, 'vclean')) delete u.st[k]; } else if (!(foe && has(S, 'brew'))) { u.st[k] -= q4(v); if (u.st[k] <= 0) delete u.st[k]; } } };
+  const start = S => {
+    S.turn++; const low = has(S, 'lastrope') && S.me.hp < S.me.max / 2 ? 1 : 0; S.stood = S.held ? (S.stood || 0) + 1 : 0; S.breath = Math.max(0, maxBreath(S) + low + S.nbreath + (has(S, 'save') ? Math.min(1, S.saveB || 0) : 0) + (has(S, 'bheld') && S.stood >= 2 ? 1 : 0)); S.free = Math.max(0, R.free + has(S, 'stairs') - (S.me.st.chill || 0)) + S.nfree; S.order = null; S.moved = 0; S.walked = 0; S.nc = 0; S.cnt = {}; S.tk = 0; S.back1 = 0; S.drank = 0; S.carry = 0;
+    for (const u of [S.me, ...S.pals]) if (u.hp > 0) { if (!(u === S.me && has(S, 'keep') && S.held)) u.g = Math.floor(u.g * R.keepGuard); fade(S, u, ['chill']); } S.mine = 1; if (S.held) { if (S.pw.dig) give(S, S.me, 'guard', sc(S, 'guard', 4 * S.pw.dig)); fire_(S, 'held', S.me); } fire_(S, 'start', S.me);
+    const L = S.late; S.late = []; for (const l of L) if (!S.over) { const c = C(S, l.id); if (c) once(S, { ...c, fire: 0 }, l.a, l); } S.owe += Math.max(1, S.K.draw + low + S.ndraw - (has(S, 'fourth') ? 1 : 0)); S.nbreath = S.ndraw = S.nfree = 0; pay_(S); S.mine = 0; emit(S, { t: 'turn', n: S.turn }); rest(S);
+  };
+  // those on their way: their squares are settled and shown a turn before they come
+  const waveSpots = S => { for (const w of S.waves) if (!w.L && w.t <= S.turn + 1) { const E = []; for (let y = S.top; y < S.top + 2; y++) for (let c = 0; c < S.w.w; c++) if (on(S, y, c) && !wall(S, y, c) && !wet(S, y, c) && !at(S, y, c) && gapTo(S.me, y, c) > 1) E.push([y, c]); mix_(S, E); w.L = w.ks.map((k, i) => ({ k, p: E[i % Math.max(1, E.length)] || [S.top, i % S.w.w] })); emit(S, { t: 'coming', L: w.L, n: w.t - S.turn }); } };
+  const arrive = S => { if (!S.waves.length) return; if (!awake(S).length) { const f = S.waves[0]; f.t = Math.min(f.t, S.turn); if (!f.L) { waveSpots({ ...S, waves: [f] }); } } for (const w of S.waves.filter(w => w.t <= S.turn && w.L)) for (const x of w.L) { if (awake(S).length >= R.most) break; let p = !at(S, ...x.p) ? x.p : box(S, ...x.p, 2).find(q => !at(S, ...q) && !wall(S, ...q) && !wet(S, ...q)); if (!p) continue; const e = mk(S, x.k, ...p); S.foes.push(e); next(S, e); e.f = way(e, prey(S, e)); aimed(S, e); emit(S, { t: 'spawn', id: e.id, how: 'wave' }); } S.waves = S.waves.filter(w => w.t > S.turn || !w.L); };
+  const end = X.end = S => {
+    if (S.over || S.quiet) return; S.saveB = S.breath; const n = has(S, 'keep2') ? 3 : 1, stay = S.hand.filter(k => C(S, k).stay), rest_ = S.hand.filter(k => !stay.includes(k)).sort((a, b) => (b.u === S.keep) - (a.u === S.keep) || C(S, b).cost - C(S, a).cost), kept = [...rest_.slice(0, n), ...stay]; S.disc.push(...S.hand.filter(k => !kept.includes(k))); S.hand = kept; S.keep = 0; S.left += S.breath; S.mine = 0; S.hitme = 0;
+    for (const p of [...S.pals]) { palAct(S, p); if (S.over) return; } if (S.clear) return rest(S); S.held = !S.moved; if (S.held) S.holds++; emit(S, { t: 'theirs' });
+    for (const e of [...S.foes]) {
+      if (e.hp <= 0 || e.slp || S.over) continue; if (e.isnew) { e.isnew = 0; continue; } e.wd = 0; e.g = Math.floor(e.g * R.keepGuard); const was = e.ice; if (e.ice) e.ice--; if (froze(e) || was) { emit(S, { t: 'frozen', id: e.id }); if (e.st.chill >= R.freeze) { delete e.st.chill; if (has(S, 'shatter')) e.ice = 1; } if (e.int?.n > 1 && !PLACED.includes(e.int.k)) e.int.n = Math.max(2, e.int.n); }
+      else if (e.int && e.int.n > 1) { e.int.n--; if (e.int.n > 1 || !['broad', 'roll'].includes(e.int.k)) reaim(S, e); else e.f = e.f; if (e.int.k === 'burst') approach(S, e); emit(S, { t: 'wind', id: e.id }); }
+      else if (e.int?.go) { approach(S, e); if (S.over) break; if (e.hp > 0) land(S, e); if (S.over) break; if (e.hp > 0) { next(S, e); if (!e.int.go) reaim(S, e); } }
+      else { land(S, e); if (S.over) break; if (e.hp > 0) { next(S, e); if (!e.int.go) { approach(S, e); if (e.hp > 0) reaim(S, e); } } }
+      if (S.over) break; if (e.hp > 0) { const k = cellsOf(e).some(p => S.fire[key(S, ...p)]); if (k) catches(S, e); if (e.tr === 'stone') give(S, e, 'guard', Math.round(5 * S.L)); if (e.tr === 'savage') give(S, e, 'might', Math.round(2 * S.B)); if (e.tr === 'mend') heal(S, e, Math.round(e.max * .08)); tick(S, e); if (e.hp > 0) fade(S, e, has(S, 'blood') ? ['chill', 'exposed', 'weak'] : ['bleed', 'chill', 'exposed', 'weak']); e.fool = 0; }
+    }
+    if (S.over) return; for (const u of [S.me, ...S.pals]) if (u.hp > 0) { tick(S, u); if (S.over) return; fade(S, u, ['bleed', 'exposed', 'weak']); }
+    if (has(S, 'catch')) for (const [e, n] of awake(S).filter(e => e.st.burn).map(e => [e, e.st.burn])) for (const x of near(S, e)) if (!x.slp && (x.st.burn || 0) < n) give(S, x, 'burn', n - (x.st.burn || 0), 1);
+    S.turn++; arrive(S); waveSpots(S); S.turn--; if (S.turn >= 9 && !awake(S).some(e => e.boss)) { emit(S, { t: 'tide' }); for (const e of awake(S)) give(S, e, 'might', Math.max(1, Math.round(S.B))); } for (const k in S.fire) if (--S.fire[k] <= 0) delete S.fire[k]; emit(S, { t: 'fire' }); if (S.over) return; if (S.clear) { if (!awake(S).length && !S.waves.length) return rest(S); S.clear = 0; } start(S);
+  };
+  // what ending the turn now would do, on a copy: every hit on you, whoever falls, what is left. The figure on End turn is N.me.hp against S.me.hp and nothing else
+  X.ahead = S => { const N = copy(S); N.ev = []; end(N); let mine = 1; const hits = [], fell = []; for (const e of N.ev) { if (e.t === 'theirs') mine = 0; if (e.t === 'turn') break; if (e.t === 'hit' && (e.id === 'me' || e.id[0] === 'p')) hits.push({ by: e.by, id: e.id, d: e.d, g: e.g }); if (e.t === 'tick' && e.id === 'me') hits.push({ by: e.k, id: 'me', d: e.d, g: 0 }); if (e.t === 'die') fell.push(e.id); } return { hits, fell, N, all: diff(S, N), me: S.me.hp - Math.max(0, N.me.hp), dead: N.over === 'lost', won: N.over === 'won' || !!N.quiet }; };
+
+  // ---------- a map ----------
+  // K: who you are (build10.js). w: the ground and who lies on it (shore10.js). Everything that is luck comes from seed
+  X.begin = (K, w, seed, o = {}) => {
+    const S = { K, w, seed: seed | 0, eid: 0, L: w.L, B: w.B, top: w.top, turn: 0, turns: 0, over: null, ev: [], quiet: 1, fights: 0, kills: 0, tk: 0, own: 0, short: 0, left: 0, holds: 0, hurt: 0, fled: 0, seen: 0, n0: 0, nc: 0, cnt: {}, pw: {}, spent: {}, order: null, keep: 0, fire: {}, waves: [], late: [], got: [], foes: [], pals: [], ps: w.packs.map(() => 0), draw: [], disc: [], hand: [], gone: [], breath: 0, free: 1, walked: 0, held: 0, nbreath: 0, ndraw: 0, nfree: 0, owe: 0, fl: (o.fl ?? K.flasks) + 0, names: w.names || ['Old Tam', 'Widow Pell', 'Small Agnes', 'The Purser', 'Cook', 'Jonah Smith'], deep: 0 };
+    S.me = { id: 'me', side: 'us', k: K.cls, n: K.n, y: w.me[0], c: w.me[1], s: 1, hp: Math.max(1, Math.round(o.hp ?? K.s.life)), max: Math.round(K.s.life), g: 0, st: {}, f: [-1, 0], int: null };
+    if (K.hand && K.hand.k) { const d = HIRES[K.hand.k], n = Math.round(d.hp * K.ps.life / 10); S.pals.push({ id: 'p0', side: 'us', pal: 1, k: K.hand.k, n: d.n, y: S.me.y + 1, c: S.me.c, s: 1, hp: n, max: n, g: 0, st: {}, f: [-1, 0], int: null, oaths: K.hand.oaths || [] }); }
+    let u = 0; S.draw = K.deck.map(id => ({ id, u: ++u })); bring(S); follow(S); if (S.pals[0] && (wall(S, S.pals[0].y, S.pals[0].c))) follow(S); fresh(S); return S;
+  };
+  // rules a character has, sorted by what sets them off
+  X.hooks = r => { const o = {}; for (const k in r) if (r[k] && RULES[k] && RULES[k].on) (o[RULES[k].on.split(':')[0]] ??= []).push(k); return o; };
+  // a card as this character has it: its rigs and what items have done to it
+  X.make = (id, rigs = [], patches = []) => { const c = { ...CARDS[id], fx: CARDS[id].fx ? { ...CARDS[id].fx } : undefined }; for (const p of patches) p(c); for (const r of rigs) if (r && RIGS[r].ok(c)) RIGS[r].m(c); return c; };
+  // its words, with the figures it has now
+  X.text = (S, c) => { const s = (k, n) => sc(S, k, n || 0), f = c.fx || {}; const v = c.by === 'guard' ? S.me.g : c.v ? s('strike', c.v) + (S.me.st.might || 0) : 0, D_ = c.raise && DEAD[c.raise]; const M = { v, g: s('guard', c.guard) + (has(S, 'loud') ? S.me.st.might || 0 : 0), g3: s('guard', (c.guard || 0) + (c.third?.guard || 0)), gp: c.guardPer && s('guard', c.guardPer.n), mp: c.mightPer && Math.max(1, s('strike', c.mightPer)), fire: s('craft', 2), rad: c.rad, rng: c.rng, len: c.len, push: c.push, lure: c.lure, most: c.most, mul: c.mul, pay: s('life', c.pay), pw: s('guard', 4), decoy: c.decoy && Math.round(c.decoy * S.K.s.life / R.life), rl: D_ && Math.round(D_.hp * S.K.ps.life / 10), ra: D_ && Math.round(D_.atk * S.K.ps.strike / 10), ph: c.palHeal && Math.round(c.palHeal * S.K.ps.life / 10), pm: c.palMight && Math.round(c.palMight * S.K.ps.strike / 10) }; for (const k in f) M[k] = wordN(S, k, f[k]); return c.tx.replace(/\{(\w+)\}/g, (_, k) => M[k] ?? '?'); };
+  return X;
+})();
+if (typeof module !== 'undefined') module.exports = { ...require('./fight_data.js'), FT };
