@@ -76,7 +76,7 @@ const FRONT = (() => {
   boot2 = () => { SND = DB.snd !== false; MUS = DB.mus !== false; gfx(); shut(); if (C) stopMap(); title(); };
   startScreen = () => title(); acts.fplay = i => { sfx('enter'); play(+i); }; acts.swap = i => play(+i); acts.backt = () => title();
   // put a running map away: what has dropped is kept and handed over next time this salvor is played
-  function stopMap() { if (!C) return; if (C.over) { if (uEnded !== C) { finish(); takeGem(); shut(); } } else pend(); F?.stop?.(); C = null; if (typeof uFightGone === 'function') uFightGone(); $('fight').hidden = true; }
+  function stopMap() { if (!C) return; uDeepOff(); /* a door or the rope that was asking */ if (C.over) { if (uEnded !== C) { finish(); takeGem(); shut(); } } else pend(); F?.stop?.(); C = null; if (typeof uFightGone === 'function') uFightGone(); $('fight').hidden = true; }
   function away(f) { if (!C || $('fight').hidden) return f(); away.f = f; sheet(`<h2>Leave in the middle of a map?</h2><p>It waits for you exactly as it stands.</p><div class="foot"><button class="sp" data-a="awayok">Leave</button><button class="go sp" data-a="shut">Keep fighting</button></div>`, 'cloth'); }
   acts.awayok = () => { shut(); stopMap(); away.f?.(); }; acts.quit = () => away(() => { shut(); save(1); title(); });
 
@@ -155,7 +155,7 @@ const FRONT = (() => {
   // asked once on each device, when a guest has something worth keeping and nobody else is talking: not on a map, not over a sheet, and not until the guide has said its last word (h.gd) and its card has been away for a few seconds
   let calmT = 0; setInterval(() => {
     news();
-    const g = h?.gd, quiet = on() && accReady && !ACC.user && !DB._kept && h && !C && h.st.maps > 0 && !h.pick && !document.hidden && !$('town').hidden && $('start').hidden && $('fight').hidden && $('ov').hidden && $('load').hidden && $('kwt').hidden && $('gd')?.hidden !== false && !q('#uni,#keptm,#gopen,.hbx,.lau,.k-ghost') && !drawer() && (!g || g.off || g.s >= 4); if (!quiet) { calmT = 0; return; } if (++calmT < 6) return; calmT = 0; DB._kept = 1; save(); keepAsk();
+    const g = h?.gd, quiet = on() && accReady && !ACC.user && !DB._kept && h && !C && h.st.maps > 0 && !h.pick && !document.hidden && !$('town').hidden && $('start').hidden && $('fight').hidden && $('ov').hidden && $('load').hidden && $('kwt').hidden && $('gd')?.hidden !== false && !q('#uni,#keptm,#gopen,.hbx,.lau,.k-ghost') && !drawer() && !$('deep') && !uWikiUp() && (!g || g.off || h.st.maps >= EG.FIRST.length); /* after the first maps, which teach */ if (!quiet) { calmT = 0; return; } if (++calmT < 6) return; calmT = 0; DB._kept = 1; save(); keepAsk();
   }, 500);
   function keepAsk() { try { Promise.resolve(ACC.warm?.()).catch(() => { }); } catch (e) { } sheet(`<div class="uhd">${uFace(h.cls)}<div class="sp"><h2>Keep ${esc(uName(h))} safe</h2></div></div><p>Create an account and ${esc(uName(h))} will be saved on every device you sign in to. Until then, everything is in this browser only.</p><p class="ferr ftop" role="alert" hidden></p><button class="gbtn" type="button" data-a="ggo">${G}<span>Continue with Google</span></button><button class="wide" data-a="keepmail">Use email</button><button class="k-text wide" data-a="shut">Not now</button>${PRIV}`, 'cloth fsheet keep'); }
   acts.keepmail = () => signSheet('up');

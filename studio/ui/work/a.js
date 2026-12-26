@@ -61,7 +61,7 @@ function uPast(k = uKey()) {
 // the drawer to play from: this generation's, or a fresh one with the settings and the names of the one before
 function uDrawer(k, more = {}) { const d = uRead(k) || uPast(k) || { heroes: [], cur: 0, snd: true, spd: 1, at: 0, seen: 0, ...more }; let s = null; try { s = localStorage.getItem(k); } catch (e) { } uHad = { k, s, ids: new Set(d.heroes.map(x => x.hid)) }; return d; }
 // leave a fight without losing what it has dropped so far
-function uPark() { if (h) uPut2(); HELD = null; if (C) { C = null; F?.stop?.(); $('fight').hidden = true; if (typeof uFightGone === 'function') uFightGone(); try { uSkip(); } catch (e) { } } if (!$('ov').hidden && $('ov').dataset.lock) shut(); }
+function uPark() { if (h) uPut2(); HELD = null; if (C) { uDeepOff(); C = null; F?.stop?.(); $('fight').hidden = true; if (typeof uFightGone === 'function') uFightGone(); try { uSkip(); } catch (e) { } } if (!$('ov').hidden && $('ov').dataset.lock) shut(); }
 // the account brought newer characters in under a running game
 function uSwapped(hid) { const i = DB.heroes.findIndex(x => x.hid === hid), at = i < 0 ? DB.cur : i, x = DB.heroes[at] || null; if (C || x && x === h) { if (x === h) DB.cur = at; return; } if ($('town').hidden) { h = x; P0 = null; cache.clear(); if ($('ov').hidden && typeof FRONT !== 'undefined') { if (FRONT.at() === 'title') FRONT.title(); else if (FRONT.at() === 'salvors') acts.salvors(); } return; } shut(); if (i < 0) { boot2(); toast('That character was deleted on another device'); } else { uPlay(at); toast('Loaded your latest progress'); } }
 // A save can be cut short, hand-edited or from another version. Anything the game no longer knows is dropped, everything else is kept, so one bad item never locks a player out
