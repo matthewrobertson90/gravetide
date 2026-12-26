@@ -183,7 +183,7 @@ const uKw = s => { // up to three words a line, each explained when it is tapped
   for (const q of L.slice(0, 3)) { const p = s.slice(q.b).match(/^[.,;:)]*/)[0], w = `<button class="kw" data-a="kw" data-v="${q.k}">${q.t}</button>`; o += s.slice(at, q.a) + (p ? `<span style="white-space:nowrap">${w}${p}</span>` : w); at = q.b + p.length; } return o + s.slice(at);
 };
 const uUnkw = () => { $('kwt').hidden = true; };
-acts.kw = (k, el) => uTip(el, U_KW[k][0], U_KW[k][2]); // word.js
+acts.kw = (k, el) => uTip(el, U_KW[k][0], `<p>${U_KW[k][2]}</p>`, 'word', k); // word.js
 
 // ---------- numbers that climb ----------
 function uCount(el, to, from = 0, ms = 700, f = num) { if (!el) return; if (calm() || from === to) { el.textContent = f(to); return; } const t0 = performance.now(), go = t => { if (!el.isConnected) return; const p = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - p, 3); el.textContent = f(from + (to - from) * e); if (p < 1) requestAnimationFrame(go); }; el.textContent = f(from); requestAnimationFrame(go); }

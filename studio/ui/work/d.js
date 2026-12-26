@@ -34,7 +34,7 @@ const uChgHtml = c => {
 // one find: the picture, its name and what it would change. What to do with it stands at the foot of the sheet (uFdo), so it is never below the fold. st: wear, keep or sell. Keep is what happens if nothing is touched
 function uFind(it, rv) {
   const F_ = acts._fs[it.id], st = F_.st, own = it.h && !h.hand;
-  return `<article class="find r${it.r} ${rv ? 'rv' : ''} ${st}" data-id="${it.id}"><header><span class="it r${it.r}">${itArt(it)}</span><span class="sp"><b class="nmx">${esc(GEAR.itemName(it))}</b><small>${uKindSay(it)}</small>${F_.c.old ? `<small>${st === 'wear' ? 'Took the place of' : 'In place of'} ${esc(GEAR.itemName(F_.c.old))}</small>` : own ? '<small>You have nobody to give it to yet.</small>' : ''}</span></header>${uChgHtml(F_.c)}</article>`;
+  return `<article class="find r${it.r} ${rv ? 'rv' : ''} ${st}" data-id="${it.id}"><header><span class="it r${it.r}">${itArt(it)}</span><span class="sp"><b class="nmx">${esc(GEAR.itemName(it))}</b><small>${uKindSay(it)}</small>${F_.c.old ? `<small>${st === 'wear' ? 'Took the place of' : 'In place of'} ${esc(GEAR.itemName(F_.c.old))}</small>` : own ? '<small>You have nobody to give it to yet.</small>' : ''}</span>${uWikiB('item', it.id, GEAR.itemName(it))}</header>${uChgHtml(F_.c)}</article>`;
 }
 const uFdo = it => { const st = acts._fs[it.id].st, b = (k, t) => `<button data-a="fdo" data-v="${k}" data-id="${it.id}" aria-pressed="${st === k}" class="${st === k ? 'on' : ''}">${t}</button>`; return `<div class="fdo" role="group" aria-label="What to do with ${esc(GEAR.itemName(it))}">${b('wear', st === 'wear' ? it.h ? 'Given' : 'Worn' : it.h ? 'Give it' : 'Wear')}${b('keep', 'Keep')}${it.r > 3 ? '' : b('sell', `Sell <small>${GEAR.sell(it)} salt</small>`)}</div>`; };
 // more than one thing to decide: they stand in a row, and one of them at a time is open below. fi: the item's number in the list, or 'rig'
@@ -75,7 +75,7 @@ function uDrain() {
   T.op('', 0, 1, 200); setTimeout(off, 210); setTimeout(() => end(still ? 260 : 1000), 215); T.el.onclick = () => { if (!gone) return end(still ? 160 : 420); if (!still) { T.go(H + 40, 220, 'ease-out'); setTimeout(() => { dry(); T.el.remove(); }, 220); } };
 }
 // a rig to choose: three that fit the cards you play
-const uRigBtn = (k, a) => { const on = h.deck.filter(c => c && RIGS[k].ok(CARDS[c])); return `<button data-a="${a}" data-v="${k}">${uRigPic(k)}<b>${RIGS[k].n}</b><span>${esc(RIGS[k].d)}</span><small>For ${esc(on.slice(0, 3).map(c => CARDS[c].n).join(', '))}${on.length > 3 ? ` and ${on.length - 3} more` : ''}</small></button>`; };
+const uRigBtn = (k, a) => { const on = h.deck.filter(c => c && RIGS[k].ok(CARDS[c])); return `<div class="pkr"><button data-a="${a}" data-v="${k}">${uRigPic(k)}<b>${RIGS[k].n}</b><span>${esc(RIGS[k].d)}</span><small>For ${esc(on.slice(0, 3).map(c => CARDS[c].n).join(', '))}${on.length > 3 ? ` and ${on.length - 3} more` : ''}</small></button>${uWikiB('rig', k, RIGS[k].n)}</div>`; };
 let uJust = null; // the rig taken on this screen
 // C is over, or was left. Everything goes into the character first, then it is shown
 function finish(run = C) {
