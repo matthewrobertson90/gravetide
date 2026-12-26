@@ -10,7 +10,7 @@ Read BRIEF.md (section 11 changed: a forced reset, no conversion), ENDGAME.md, D
 | D, release | 9.5 is live (26 Dec 2026). 10.0 not begun |
 
 ## Next
-The order is in HANDOVER.md, which is also the prompt that starts the next session: failing gates not about late finds, then the endgame (ENDGAME.md), then what players named, the shell, cold players for four classes, clean-up, release.
+The order is in HANDOVER.md, which is also the prompt that starts the next session: clear at a glance (CLEAR.md), failing gates not about late finds, then the endgame (ENDGAME.md), then what players named, the shell, cold players for four classes, clean-up, release.
 Done in 9.5's last hours: the sea loop back, seeds in every test, all five tabs opened by tests/town.py. `tests/places.py` did not finish within five minutes when last run and is not in release.py. The live pages answered on 26 December, but the live game was not played there: the same files were, on a local server.
 
 ## Numbers against the gates (bots)
@@ -35,6 +35,7 @@ Done in 9.5's last hours: the sea loop back, seeds in every test, all five tabs 
 What the first two caused is in DESIGN.md at the end.
 
 ## Known faults
+- The fight screen lost what 7.0 made clear: who attacks whom, what it costs your square, your options, why a card is dark. CLEAR.md.
 - Somebody who shoots can stay behind cover for ever if you do not go to him (seen once, 173 turns, Tar Pier). He should come looking after a few turns.
 - Found by the third player and still open: Stand Fast with Hooks Outward wins easy fights by itself; the Wear, Keep and Sell buttons and a rig to choose start below the fold; figures over monsters in one column cover each other; nothing explains lures or Rough marks.
 - The "never ends" of `tests/aims.js` was the bot giving up before a passage full of sleepers with nothing in reach; a player only has to step. Fixed in `bot.js`.
