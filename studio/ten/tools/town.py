@@ -8,7 +8,7 @@ rd=lambda p: open(p,encoding='utf8').read()
 NEWB=lambda: not os.environ.get('STUB') and 'BASES' not in rd(W+'b.js') and 'uTchange' in rd(W+'b.js')
 NEWT=lambda: NEWB() and 'GEAR.TREE' in rd(G+'tree.js')
 def ui():
-    b=rd(W+'b.js') if NEWB() else rd(G+'studio/ten/tools/stub_b.js'); return ''.join([rd(W+'a.js'),b,*(rd(W+f) for f in ('c.js','d.js','wide.js','ladder.js','deep.js','tale.js')),*([] if NEWT() or not NEWB() else ['\nvar vTree;\n'+[l for l in rd(G+'studio/ten/tools/stub_b.js').split('\n') if l.startswith('vTree =')][0]])])
+    b=rd(W+'b.js') if NEWB() else rd(G+'studio/ten/tools/stub_b.js'); return ''.join([rd(W+'a.js'),b,*(rd(W+f) for f in ('c.js','d.js','wide.js','ladder.js','deep.js','tale.js','word.js')),*([] if NEWT() or not NEWB() else ['\nvar vTree;\n'+[l for l in rd(G+'studio/ten/tools/stub_b.js').split('\n') if l.startswith('vTree =')][0]])])
 def index():
     h=rd(G+'index.html'); L=''.join(re.findall(r'<script src=[^>]*></script>',h)); C=''.join(re.findall(r'<link rel="stylesheet"[^>]*>',h))
     if not NEWT(): L=re.sub(r'<script src="tree\.js[^>]*></script>','',L)

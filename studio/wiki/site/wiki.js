@@ -7,7 +7,7 @@
   const kind = e => KINDS[e.k] || (e.k === 'spot' ? KINDS.shore : null), entry = e => `<a class="tile m-${e.m}" href="#${e.id}">${pic(e.p)}<span><b>${esc(e.n)}</b><i>${esc(e.s)}</i></span></a>`;
 
   // ---------- how strong: the address may bring it (?s=34&g=20&c=18&l=300 or ?t=8), so that the game can show its own character's figures ----------
-  const U = new URLSearchParams(location.search), clamp = (v, a, b) => Math.max(a, Math.min(b, v)); let S = FIG.at(clamp(Math.round(+U.get('t')) || 1, 1, 16)), mine = 0;
+  const U = new URLSearchParams(location.search), IN = U.get('in') && parent !== window && typeof parent.uWikiShut === 'function', /* opened from the game, in a frame over it */ clamp = (v, a, b) => Math.max(a, Math.min(b, v)); let S = FIG.at(clamp(Math.round(+U.get('t')) || 1, 1, 16)), mine = 0;
   for (const [k, a] of [['s', 'strike'], ['g', 'guard'], ['c', 'craft'], ['l', 'life']]) if (+U.get(k) > 0) { S[a] = Math.round(+U.get(k)); mine = 1; }
   const isBase = () => S.t === 1 && S.strike === 10 && S.guard === 10 && S.craft === 10 && S.life == null;
   const figures = (r = V) => { const self = V.dataset.id; for (const e of r.querySelectorAll('[data-q]')) { const t = FIG.say(e.dataset.q, S); if (e.dataset.t !== t) { e.innerHTML = FIG.link(t, self); e.dataset.t = t; } } };
@@ -19,7 +19,7 @@
   $('side').innerHTML = GROUPS.map(([n, L]) => `<h4>${n}</h4>` + L.map(k => `<a href="#${KINDS[k].list}" data-l="${KINDS[k].list}">${KINDS[k].n}</a>`).join('')).join('');
 
   // ---------- turning to a page ----------
-  const spots = {}; let last = null, going = 0; history.scrollRestoration = 'manual';
+  const spots = {}, been = []; let last = null, going = 0; history.scrollRestoration = 'manual';
   // neighbours in the same list, for the two ways on at the foot of a page
   const beside = e => { const L = BOOK.filter(b => b[0].split('/')[0] === e.k && b[0].includes('/') && !b[6]), i = L.findIndex(b => b[0] === e.id); return i < 0 || L.length < 2 ? '' : `<nav class="next" aria-label="Next to this one">${[L[i - 1], L[i + 1]].map((b, j) => b ? `<a href="#${b[0]}" class="${j ? 'fw' : 'bk'}"><i>${j ? 'Next' : 'Before'}</i>${esc(b[1])}</a>` : '<span></span>').join('')}</nav>`; };
   function show() {
@@ -30,10 +30,17 @@
       V.innerHTML = `<p class="crumb"><a href="#home">Contents</a>${up ? `<a href="#${up.id}">${esc(up.n)}</a>` : ''}</p><div class="top m-${e.m}${/class="(big|gc|item)/.test(e.h) ? ' solo' : ''}">${pic(e.p)}<div><h1>${esc(e.n)}</h1><p class="sub">${esc(e.s)}</p></div></div>${e.h}${beside(e)}`; strength(); if (!isBase()) figures(); filters();
       if ((id === 'tree' || id === 'sea')) V.querySelector('.map')?.addEventListener('click', near);
     }
+    if (IN) { $('bk').hidden = !been.length; document.documentElement.classList.toggle('bn', !!been.length); }
     const lit = e ? kind(e)?.list || e.id : ''; for (const a of $('side').querySelectorAll('a')) a.toggleAttribute('aria-current', a.dataset.l === lit);
     const a = anchor && document.getElementById(anchor); if (a) { a.classList.add('lit'); a.scrollIntoView({ block: 'center' }); } else scrollTo(0, going ? 0 : spots[location.hash] || 0); going = 0;
   }
-  addEventListener('click', e => { const a = e.target.closest?.('a[href^="#"]'); if (!a) return; if (a.id === 'skip') { e.preventDefault(); V.focus(); return; } going = 1; if (a.getAttribute('href') === location.hash) { hide(); scrollTo(0, 0); going = 0; } }); addEventListener('hashchange', show);
+  addEventListener('click', e => { const a = e.target.closest?.('a[href^="#"]'); if (!a) return; if (a.id === 'skip') { e.preventDefault(); V.focus(); return; } going = 1; if (IN) { e.preventDefault(); if (a.getAttribute('href') !== (location.hash || '#home')) { been.push(location.hash || '#home'); turn(a.getAttribute('href')); return; } } if (a.getAttribute('href') === location.hash) { hide(); scrollTo(0, 0); going = 0; } }); addEventListener('hashchange', show);
+  // in the game's frame a page turned leaves nothing in the browser's history: Back there means back to the game. The book has a Back of its own
+  const turn = to => { const a = location.href.replace(/#.*$/, '') + to; if (a === location.href) show(); else location.replace(a); };
+  if (IN) {
+    document.documentElement.classList.add('in'); $('bar').insertAdjacentHTML('afterbegin', '<button class="bk1" id="bk" hidden>Back</button>'); addEventListener('click', e => { if (e.target.closest?.('.bk1') && been.length) { going = 0; turn(been.pop()); } }); addEventListener('keydown', e => { if (e.key === 'Escape' && document.activeElement !== Q) { e.preventDefault(); parent.uWikiShut(); } });
+    const land = id => B.has(id) || id === 'home' ? id : KINDS[id.split('/')[0]]?.list || 'home'; window.WIKI = { go(id, fig) { been.length = 0; for (const k in spots) delete spots[k]; last = null; if (fig) { S = { ...FIG.at(1), strike: fig.s, guard: fig.g, craft: fig.c, life: fig.l }; mine = 1; } going = 1; turn('#' + land(id)); } }; const id0 = decodeURIComponent(location.hash.slice(1)); if (id0 && land(id0) !== id0) history.replaceState(null, '', '#' + land(id0));
+  }
   // the sea chart: the place nearest to the finger, so that small lights are easy to hit
   function near(e) { const m = e.currentTarget; if (m.dataset.map !== 'sea') return; e.preventDefault(); e.stopPropagation(); let b = null, d = 1e9; for (const a of m.querySelectorAll('.pl')) { const r = a.getBoundingClientRect(), q = Math.hypot(r.x + r.width / 2 - e.clientX, r.y + r.height / 2 - e.clientY); if (q < d) { d = q; b = a; } } for (const a of m.querySelectorAll('.pl.on')) a.classList.remove('on'); b.classList.add('on'); m.nextElementSibling.innerHTML = `<a class="tile" href="${b.getAttribute('href')}">${pic(B.get(b.getAttribute('href').slice(1)).p)}<span><b>${esc(b.dataset.n)}</b><i>${esc(b.dataset.s)}</i></span></a>`; }
   function filters() {
