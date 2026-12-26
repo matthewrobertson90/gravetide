@@ -8,7 +8,7 @@ var GUIDE = (() => {
   // when each part opens, by maps won and by what the levels open (GEAR.OPENS). Names as the styles know them: rack is dangers and embers, hooks is lures, case is choosing a chart
   const SHOW = {
     gear: () => maps() >= 1, tree: () => h.lvl >= 2, skills: () => h.lvl >= 3, case: () => maps() >= 3, sea: () => maps() >= 3, post: () => maps() >= 5, inks: () => maps() >= 6, rack: () => maps() >= 6, slate: () => maps() >= 4,
-    market: () => maps() >= 7, hero: () => maps() >= 4, hooks: () => maps() >= 8 && Object.keys(h.lures).length > 0 || maps() >= 10, sound: () => maps() >= 9, ledger: () => maps() >= 10, courses: () => maps() >= 12
+    market: () => maps() >= 8, hero: () => maps() >= 4, hooks: () => maps() >= 9, sound: () => maps() >= 10, ledger: () => maps() >= 11, courses: () => maps() >= 12
   }, NAME = { gear: 'Gear', tree: 'The tree', skills: 'Skills', sea: 'The sea chart', post: 'Letters', rack: 'Dangers', market: 'The Market', hooks: 'Lures', sound: 'Soundings', ledger: 'Your collection' };
   const WHERE = { gear: '#nav [data-v=gear]', skills: '#nav [data-v=skills]', tree: '#nav [data-v=tree]', hero: '#nav [data-v=hero]', case: '.hooks .side[data-a=hbcase]', post: '.flags [data-v=post]', sea: '.flags [data-v=sea]', market: '.flags [data-v=market]', ledger: '.flags [data-v=ledger]' };
   const shut = k => { if (!h || !SHOW[k]) return false; const g = st(); return !g.off && !g.r[k] && !SHOW[k](); };
@@ -28,9 +28,11 @@ var GUIDE = (() => {
   acts.gnext = () => { if (!$('ov').hidden) return; const n = next(); n.go(); if (n.pull) q('#hhl .hd2')?.animate([{ filter: 'none' }, { filter: 'brightness(1.35)' }, { filter: 'none' }], { duration: 520 }); };
   function line() { if ($('town').hidden || !h) return; if (!bar.isConnected) { $('top').after(bar); was = ''; } const n = next(); bar.hidden = maps() < 1; if (n.t === was) return; bar.innerHTML = `<span class="gd-l">Next</span><b>${esc(n.t)}</b><svg viewBox="0 0 10 16" aria-hidden="true"><path d="M2 2l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`; bar.setAttribute('aria-label', 'Next: ' + n.t); if (was) { bar.classList.remove('gnu'); void bar.offsetWidth; bar.classList.add('gnu'); } was = n.t; }
   // called by town() once a tab is drawn
-  let told = 0; const drawn = () => { try { reveal(); line(); } catch (e) { console.error(e); } clearTimeout(told); told = setTimeout(() => { if (uRoseShow()) return; told = setTimeout(() => uTaleNew(), 700); }, 400); };
+  let told = 0; const drawn = () => { try { reveal(); line(); } catch (e) { console.error(e); } clearTimeout(told); told = setTimeout(() => { if (uRoseShow() || uOpenNew()) return; told = setTimeout(() => uTaleNew(), 700); }, 400); };
 
   // ---------- Dot's card: salt, one or two short sentences, and Dot. It goes by itself or at Got it ----------
+  // the parts of the harbour that open one after another, each with a card of its own (tale.js). To be told: open, and never told to this character. A character who already had them when this came hears nothing
+  const TELL = ['case', 'post', 'rack', 'shore', 'market', 'hooks', 'sound'], isOpen_ = k => k === 'shore' ? OPEN.opens(h) : !shut(k), due = () => { const g = st(); if (g.off || maps() < 1) return null; g.t ??= maps() > 12 ? Object.fromEntries(TELL.filter(isOpen_).map(k => [k, 1])) : {}; return TELL.find(k => !g.t[k] && isOpen_(k)) || null; }, heard = k => { (st().t ??= {})[k] = 1; save(); };
   const box = document.createElement('div'); box.id = 'gd'; box.hidden = true; box.setAttribute('aria-live', 'polite'); box.innerHTML = '<div class="gd-gc no" role="status"><img class="gd-gk" src="assets/ui/dot_s.webp" alt="Dot"><p></p><div class="gd-gb"><button class="bare" data-a="gdstop">Turn tips off</button><button class="bare" data-a="gdok">Got it</button></div></div>'; document.body.append(box); let T = 0;
   const hush = () => { clearTimeout(T); box.hidden = true; };
   function dot(t, ms) { const c = q('.gd-gc', box), I = q('#fight .g-info')?.getBoundingClientRect(), fight = I && !$('fight').hidden; q('p', c).innerHTML = t; q('[data-a=gdstop]', c).hidden = maps() > 3; box.hidden = false; c.style.left = Math.max(10, fight ? I.left + (I.width - c.offsetWidth) / 2 : (innerWidth - c.offsetWidth) / 2) + 'px'; c.style.top = (fight ? Math.max(60, I.bottom - c.offsetHeight) : innerHeight - c.offsetHeight - 90) + 'px'; /* in a fight it lies on the strip of words over your hand, so that the shore stays in view */ c.classList.remove('in'); void c.offsetWidth; c.classList.add('in'); sfx('dot'); clearTimeout(T); T = setTimeout(hush, ms || 5200 + t.length * 45); }
@@ -65,6 +67,6 @@ var GUIDE = (() => {
     const go = () => { const M = c && EG.launch(x, { chart: c, lures: [] }); if (!M) return town('atlas'); x.hb = { l: [], last: c.cid, set: { cid: c.cid, t: c.t, r: 0, free: 0 }, crs: null, c: null }; save(); mapGo(M, art); }; been ? go() : opening(x, go); return true;
   };
   globalThis.guideReplay = () => { for (const x of DB.heroes) { const g = st(x); delete g.off; g.d = {}; for (const k in SHOW) g.r[k] = 1; } save(); };
-  return { once, lesson, offers, about, saw, st, shut, shown: k => !shut(k), drawn, reveal, next, tick, dot, hush, skip, NAME };
+  return { due, heard, once, lesson, offers, about, saw, st, shut, shown: k => !shut(k), drawn, reveal, next, tick, dot, hush, skip, NAME };
 })();
 const FIRST = { once: (id, t) => GUIDE.once(id, t), tick: C => GUIDE.tick(C), lesson: C => GUIDE.lesson(C), offers: C => GUIDE.offers(C), about: (C, ty) => GUIDE.about(C, ty), saw: (C, L) => GUIDE.saw(C, L) };

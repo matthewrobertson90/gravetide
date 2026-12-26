@@ -184,3 +184,7 @@
 .hb .ems .safe,.hb .ems .emb{flex-direction:row;align-items:center;justify-content:flex-start;text-align:left;gap:10px;min-height:60px;padding:6px 10px}.hb .ems{grid-template-columns:1.35fr 1fr}.hb .ems .safe{grid-column:auto}.hb .ems .safe:only-child{grid-column:1/-1}.hb .cg>div{grid-template-columns:repeat(4,minmax(0,1fr))}@container hb (max-width:560px){.hb .cg>div{grid-template-columns:1fr 1fr}.hb .cg .cp{width:48px;height:48px}}.hb .safe .pic{width:36px;height:36px;flex:none}.hb .ems .safe b{font-size:var(--t3)}.hb .ems .safe:disabled .pic{opacity:.4}
 
 .st small.aim{color:var(--lamp,#f3c677);font-weight:600}
+
+/* the chart that moves you on; and the card that opens a part of the harbour */
+.st.mv{box-shadow:0 0 0 2px #f3b561}.st .mvs{color:#f3b561;font-weight:700}
+.opn{display:flex;gap:18px;align-items:center}.opn .pic,.opn>img{width:112px;height:112px;object-fit:contain;flex:none;filter:drop-shadow(0 6px 10px #000)}.opn h2{margin:2px 0 8px}.opn p{margin:0;font-size:17px;line-height:1.42}.opn .k-lab{font-size:14px;color:#f3b561}@media(max-width:480px){.opn{align-items:flex-start;gap:12px}.opn .pic,.opn>img{width:76px;height:76px}.opn p{font-size:16px}}

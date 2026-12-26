@@ -25,6 +25,14 @@ const GOAL = (() => {
   // said of what comes up: 'the sea goes back from the Long Hide and the way down'
   X.back = L => { if (!L.length) return ''; const rb = L.some(r => r.p === 'ribs' && r.k === 'J'), /* the first of it: the whole shore opens */ M = L.filter(r => r.k !== 'stair' && !(rb && r.p === 'ribs')), N = M.slice(0, 2).map(r => the(r.n)); if (M.length > 2) N.splice(1, 1, `${M.length - 1} more places`); if (rb) N.push('the Ribs'); if (L.some(r => r.k === 'stair')) N.push('the way down'); return `the sea goes back from ${and(N)}`; };
   X.winSay = (h, t) => { const L = t > OPEN.sea(h) ? OPEN.would(h, t) : []; return L.length ? `Win this and ${X.back(L)}.` : ''; };
+  // does this chart move him on: is it the tier after the highest he has won. And why, in one line
+  X.moves = (h, c) => !!c && !!ATL[c.cid] && !ATL[c.cid].g && !c.free && X.best(h) < 16 && c.t === X.best(h) + 1;
+  X.moveSay = (h, c) => { if (!X.moves(h, c)) return ''; const L = OPEN.would(h, c.t), b = X.best(h); return `This one moves you on. ${b ? `Your best is tier ${b}` : 'It is your first'}: win tier ${c.t}${c.t < 16 ? ` and tier ${c.t + 1} charts turn up` : ' and there is no higher chart'}${L.length ? `, and ${X.back(L)}` : ''}.`; };
+  // he is never without a chart that moves him on, nor without one he can win: Dot finds what is missing. A chart costs nothing to have, so nothing is given away
+  X.ensure = h => {
+    if (!(h.st?.maps >= 1)) return []; const got = [], b = X.best(h), s = Math.max(1, Math.min(16, Math.round(MIGHT.s(h)))), need = [...new Set([b < 16 ? b + 1 : 0, Math.min(s, b + 1, 16)].filter(Boolean))];
+    for (const t of need) { if (h.charts.some(c => c.t === t && ATL[c.cid] && !ATL[c.cid].g)) continue; const L = ATLAS.filter(n => !n.g && n.tier <= t && isOpen(h, n.id)).sort((x, y) => !!h.done[x.id] - !!h.done[y.id] || y.tier - x.tier || (x.id < y.id ? -1 : 1)), n = L[0] || ATL.m0, c = EG.mk(n.id, t); h.charts.unshift(c); got.push(c); } return got;
+  };
   X.next = h => {
     const s = MIGHT.s(h), best = X.best(h), R = X.rungs(h), w = T => MIGHT.word(h, T).k, at = id => R.find(r => r.id === id), O = R.filter(r => r.st === 'open' && r.k !== 'tier' && r.k !== 'down').map(r => ({ r, S: r.S, k: w(r.S) })); if (best < 16) O.push({ r: at('t' + (best + 1)), S: best + 1, k: w(best + 1), c: 1 });
     // the next step up that is a fair match; else what is easy and nearest to him; else what is hard; else what is left far beneath him. The first sight of the way down goes before all of it
