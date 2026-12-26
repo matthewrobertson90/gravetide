@@ -33,7 +33,9 @@ async def main():
                 if k=='tap':
                     x,y=float(v[0]),float(v[1]); out.append(await pg.evaluate("([x,y])=>{const e=document.elementFromPoint(x,y);const b=e?.closest('button,[data-a]');return b?'touched: '+(b.innerText||b.getAttribute('aria-label')||b.className||'').replace(/\\s+/g,' ').slice(0,80):e?.tagName==='CANVAS'?'touched the ground':'touched nothing that is a button'}",[x,y])); await pg.touchscreen.tap(x,y)
                 elif k=='drag':
-                    a4=list(map(float,v[:4])); await pg.mouse.move(a4[0],a4[1]); await pg.mouse.down(); await pg.mouse.move(a4[2],a4[3],steps=8); await pg.mouse.up()
+                    a4=list(map(float,v[:4])); cd=await cx.new_cdp_session(pg); pt=lambda q: [{'x':a4[0]+(a4[2]-a4[0])*q,'y':a4[1]+(a4[3]-a4[1])*q}]; await cd.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':pt(0)})  # a finger, as on the phone: a mouse does not scroll a list
+                    for i in range(1,13): await cd.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':pt(i/12)}); await pg.wait_for_timeout(25)
+                    await cd.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]}); await cd.detach()
                 elif k=='wait': await pg.wait_for_timeout(int(v[0]))
                 elif k=='back': await pg.go_back()
                 elif k=='reload': await pg.reload(wait_until='domcontentloaded'); await pg.wait_for_function("document.getElementById('load').hidden",timeout=90000)

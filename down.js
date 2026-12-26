@@ -26,7 +26,7 @@ const DOWN = (() => {
     pair: { n: 'Both Hands', d: 'Your main card also casts your second skill, free.', art: 'skill/reapersarc', m: { k_pair: 1 }, fits: D => skill(D, 'main') && skill(D, 'second') && !D.S.k_pair },
     twice: { n: 'Twice Told', d: 'The first of each different skill you play in a turn happens twice.', art: 'skill/thunderclap', m: { k_twice: 1 }, fits: D => !D.S.k_twice },
     hands: { n: 'Full Hands', d: 'Draw 2 more, 1 less breath. Cards you do not play fly at enemies.', art: 'skill/splitvolley', m: { draw: 2, mana: -1, cd_throw: 60 }, fits: D => skill(D, 'main') && !D.K.main.minion && D.mana > 3 },
-    knock: { n: 'Knock Back', d: 'Whatever your cards hit is thrown back two squares.', art: 'skill/tidewall', m: { d_knock: 2 }, fits: D => [D.K.main, D.K.second].some(I => I && !I.minion && I.kind === 'skill') },
+    knock: { n: 'Knock Back', d: 'Whatever your cards hit is thrown back two squares.', art: 'skill/tidewall', m: { d_knock: 2 }, fits: D => [D.K.main, D.K.second].some(I => I && !I.minion && I.kind === 'skill') && !Object.values(D.K).some(I => I.minion && I.copies) },
     run: { n: 'Hit and Run', d: 'Every skill card you play gives you a free move.', art: 'skill/slipstream', m: { d_run: 1 }, fits: () => true },
     back: { n: 'Comes Back', d: 'Once a turn, a skill card that kills outright comes back to your hand, free.', art: 'skill/boathook', m: { d_back: 1 }, fits: D => skill(D, 'main') && !D.K.main.minion },
     crew: { n: 'All Hands', d: 'Crew cost no breath, and strike the moment they arrive.', art: 'skill/cr_captain', m: { d_crew: 1 }, fits: D => Object.values(D.K).filter(I => I.kind === 'crew' && I.copies).length > 1 },
@@ -88,7 +88,7 @@ const DOWN = (() => {
   X.build = C => { C.W = { fmt: 'shore', things: [], packs: [], comers: [], stir: new Set(), fight: 0, flood: 0, boss: null, seen: new Set(), h: ROWS, w: COLS, oy: 0, ox: 0, g: [], dn: { n: C.map.downFrom, from: C.map.downFrom, at: 'rope', pw: [], bag: [], ropes: 0, doors: null, won: 0, turns: 0, best: X.mark(C.h) } }; C.portals = 1; C.waves = [{ k: 'pack', n: 5 }]; C.wi = 0; C.lp = { ...C.lp, salt: 0 }; lay(C, HALL); C.ask = { k: 'power', L: C.map.downDeal, take: K.first, got: [] }; };
   // the company behind a door: who, how many, and what kind of trouble
   const company = (C, n, hard) => {
-    const bio = ri(0, 5), here = monHere(bio, n), wt = k => MON[k].w, small = here.filter(k => MON[k].hp <= 1.3), big = here.filter(k => MON[k].hp >= 1.4), kinds = ['pack', 'crowd', 'led']; let k = pick(kinds); if (hard) k = pick(['led', 'led', 'crowd']); let L = [];
+    const bio = ri(0, 5), here = monHere(bio, n), wt = k => MON[k].w, small = here.filter(k => MON[k].hp <= 1.3), big = here.filter(k => MON[k].hp >= 1.4 && k !== 'crab') /* a Shellback who leads takes six dull turns: four cold players of four named it */, kinds = ['pack', 'crowd', 'led']; let k = pick(kinds); if (hard) k = pick(['led', 'led', 'crowd']); let L = [];
     if (k === 'crowd') { const a = wpick(small.length ? small : here, wt), b = wpick(small.filter(x => x !== a).length ? small.filter(x => x !== a) : here, wt), m = 8 + (hard ? 2 : 0) + (n > 9 ? 1 : 0); for (let i = 0; i < m; i++) L.push([i % 3 === 2 ? b : a, 0, .42]); }
     else if (k === 'led') { const a = wpick(big.length ? big : here, wt); L = [[a, hard ? 2 : 1, Math.min(1, 2.2 / MON[a].hp)], ...Array.from({ length: 4 }, () => [wpick(small.length ? small : here, wt), 0, 1])]; }
     else L = Array.from({ length: 6 }, () => [wpick(here, wt), 0, .95]); return { bio, k, L, hard: hard ? 1 : 0 };
@@ -97,7 +97,7 @@ const DOWN = (() => {
   const doors = C => {
     const R = dn(C), n = R.n + 1, D = C.D, keeper = X.isKeeper(n), life = C.life / D.life; let G = []; const have = pool(C.h, D, R.pw), pow = () => { const id = have.shift(); return id ? { k: 'power', id } : null; }, bagged = R.bagMore ? null : { k: 'prize' };
     if (keeper) { const first = !X.state(C.h).keeps[n], A = X.keeperOf(n), other = KEEP[(kn(n) + 1 + ri(0, KEEP.length - 2)) % KEEP.length][0]; const one = { n, keeper: 1, boss: A.boss, say: first ? A.say : '', gift: null }; return first ? [one] : [one, { n, keeper: 1, boss: other === A.boss ? KEEP[(kn(n) + 1) % KEEP.length][0] : other, say: '', gift: null }]; }
-    const L = [pow()]; if (life < .7) L.push({ k: 'life' }); else { const q = [pow(), { k: 'life' }, bagged].filter(Boolean); L.push(q[ri(0, q.length - 1)]); } G = L.filter(Boolean); while (G.length < 2) G.push(G[0]?.k === 'life' ? bagged || { k: 'life' } : { k: 'life' });
+    const L = [pow()]; if (life < .7) L.push({ k: 'life' }); else { const q = [pow(), life < .85 && { k: 'life' }, bagged].filter(Boolean); if (!q.length) q.push({ k: 'life' }); L.push(q[ri(0, q.length - 1)]); } G = L.filter(Boolean); while (G.length < 2) G.push(G[0]?.k === 'life' ? bagged || { k: 'life' } : { k: 'life' });
     const hard = ri(0, 1), o = G.slice(0, 2).map((g, i) => ({ n, gift: g, ...company(C, n, g.k === 'prize' || g.k === 'power' && G[1 - i].k === 'life' || G.every(x => x.k === 'power') && i === hard ? 1 : 0) })); return rng() < .5 ? o : o.reverse();
   };
   X.names = q => { const c = {}; for (const [k] of q.L) c[k] = (c[k] || 0) + 1; return Object.entries(c).map(([k, n]) => ({ k, n, s: n > 1 ? `${n} ${MON[k].pl || MON[k].n + 's'}` : MON[k].n })); };

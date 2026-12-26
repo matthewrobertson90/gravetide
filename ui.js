@@ -117,7 +117,7 @@ function sheet(html, r = '', lock) {
   o.hidden = false; o.className = fresh ? 'in' : 'swap'; if (lock) o.dataset.lock = 1; else delete o.dataset.lock; s.scrollTop = 0; s.setAttribute('aria-label', s.querySelector('h1,h2')?.textContent || 'Details'); s.focus({ preventScroll: true });
 }
 { let y0 = null, d = 0; const w = $('wrap'); // pull a sheet down to put it away
-  $('sheet').addEventListener('touchstart', e => { y0 = !$('ov').dataset.lock && uScr().scrollTop <= 0 && !e.target.closest('.nodrag') ? e.touches[0].clientY : null; d = 0; }, { passive: true });
+  $('sheet').addEventListener('touchstart', e => { let top = 1; for (let q = e.target; q && q !== $('ov'); q = q.parentElement) if (q.scrollTop > 0) top = 0; /* a list inside the sheet that is not at its top scrolls, whatever it is called */ y0 = !$('ov').dataset.lock && top && uScr().scrollTop <= 0 && !e.target.closest('.nodrag') ? e.touches[0].clientY : null; d = 0; }, { passive: true });
   $('sheet').addEventListener('touchmove', e => { if (y0 == null) return; d = e.touches[0].clientY - y0; if (d < 0) { y0 = null; w.style.transform = ''; return; } if (d > 6 && e.cancelable) e.preventDefault(); w.style.transform = `translateY(${Math.max(0, d - 6)}px)`; w.style.transition = 'none'; }, { passive: false });
   const up = () => { if (y0 == null) return; y0 = null; w.style.transition = ''; if (d > 96) { shut(); setTimeout(() => w.style.transform = '', 20); } else w.style.transform = ''; }; $('sheet').addEventListener('touchend', up); $('sheet').addEventListener('touchcancel', up); }
 const shut = () => { const o = $('ov'); if (o.hidden) return; if (!calm()) { const g = o.cloneNode(true); g.className = 'bye'; g.querySelectorAll('[id]').forEach(x => x.id === 'wrap' || x.id === 'sheet' || x.removeAttribute('id')); g.setAttribute('aria-hidden', 'true'); g.inert = true; document.body.append(g); const y = $('sheet').scrollTop; g.querySelector('#sheet').scrollTop = y; setTimeout(() => g.remove(), 165); } o.hidden = true; delete o.dataset.lock; sfx('close'); backTo?.isConnected && backTo.focus?.({ preventScroll: true }); backTo = null; }; acts.shut = shut;
@@ -1702,7 +1702,7 @@ function uGate(first) {
   <button class="go" data-a="dgo" ${left > 0 ? 'disabled' : ''}>Go down<small>${left > 0 ? 'choose first' : 'one life, and wounds are slow to heal'}</small></button></section>`; uDeepBind();
 }
 const uDeepBind = () => { const e = uDeep(); e.onclick = x => { const b = x.target.closest('[data-a]'); if (!b || b.disabled) return; x.stopPropagation(); wakeAudio(); acts[b.dataset.a]?.(b.dataset.v, b); }; };
-acts.down = () => { if (!h || C && !C.over || !DOWN.opens(h)) return; shut(); uDFrom = 0; uDPick = []; sfx('a_whale'); uGate(); };
+acts.down = () => { if (!h || C && !C.over || !DOWN.opens(h)) return; shut(); { const c = !$('deep') && STORY.next(h); if (c?.id === 'way') { STORY.told(h, c); save(1); sfx('a_whale'); return uSight(c); } } uDFrom = 0; uDPick = []; sfx('a_whale'); uGate(); };
 acts.dprz = () => { uDeepOff(); acts.prizes(); };
 acts.dclose = () => { if (C) return; sfx('close'); uDeepOff(); };
 acts.dfrom = v => { const L = DOWN.landings(h), i = L.indexOf(uDFrom) + +v; if (L[i]) { uDFrom = L[i]; sfx('tab'); uGate(); } };

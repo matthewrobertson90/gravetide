@@ -20,7 +20,7 @@ function uGate(first) {
   <button class="go" data-a="dgo" ${left > 0 ? 'disabled' : ''}>Go down<small>${left > 0 ? 'choose first' : 'one life, and wounds are slow to heal'}</small></button></section>`; uDeepBind();
 }
 const uDeepBind = () => { const e = uDeep(); e.onclick = x => { const b = x.target.closest('[data-a]'); if (!b || b.disabled) return; x.stopPropagation(); wakeAudio(); acts[b.dataset.a]?.(b.dataset.v, b); }; };
-acts.down = () => { if (!h || C && !C.over || !DOWN.opens(h)) return; shut(); uDFrom = 0; uDPick = []; sfx('a_whale'); uGate(); };
+acts.down = () => { if (!h || C && !C.over || !DOWN.opens(h)) return; shut(); { const c = !$('deep') && STORY.next(h); if (c?.id === 'way') { STORY.told(h, c); save(1); sfx('a_whale'); return uSight(c); } } uDFrom = 0; uDPick = []; sfx('a_whale'); uGate(); };
 acts.dprz = () => { uDeepOff(); acts.prizes(); };
 acts.dclose = () => { if (C) return; sfx('close'); uDeepOff(); };
 acts.dfrom = v => { const L = DOWN.landings(h), i = L.indexOf(uDFrom) + +v; if (L[i]) { uDFrom = L[i]; sfx('tab'); uGate(); } };
