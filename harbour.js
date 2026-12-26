@@ -36,11 +36,11 @@ const HB = (() => {
 
   // the shape of the shore in words: how many packs, whether the way forks, who waits at the end. brief: one line for the first screen
   const shoreSay = (c, D, brief) => {
-    const n = D.packs, B = D.bossN; if (brief) return `${n === 1 ? 'One pack' : n + ' packs'}${D.fork ? ', a fork' : ''}, then ${esc(B)}`;
-    return `${cap(['', 'one pack lies', 'two packs lie', 'three packs lie'][n])} between you and <b>${esc(B)}</b>.${D.fork ? ' The way forks once: the harder side has something better, and a chest.' : ''} ${BOSS[D.map.boss]?.d || ''}`;
+    const n = D.packs, B = D.bossN; if (brief) return `${n === 1 ? 'One pack' : n + ' packs'}${D.fork ? ', a fork' : ''}, then ${D.aim ? `<b class="aimn">${AIMS.INFO[D.aim].n.toLowerCase()}</b>` : esc(B)}`;
+    return `${cap(['', 'one pack lies', 'two packs lie', 'three packs lie'][n])} between you and ${D.aim ? `<b>${{ strip: 'the wreck', run: 'the runner', hold: 'the winch' }[D.aim]}</b>` : `<b>${esc(B)}</b>`}.${D.fork ? ' The way forks once: the harder side has something better, and a chest.' : ''} ${D.aim ? AIMS.INFO[D.aim].d : BOSS[D.map.boss]?.d || ''}`;
   };
   // what this boss is known for: Named things that could be his
-  const shelf = D => { const L = (D.kin || []).slice(0, 4); return L.length ? `<h3 class="sec">What this boss is known for</h3><div class="shf">${L.map(u => `<button class="n" data-a="hbuq" data-v="${u.i}" aria-label="${esc(u.n)}"><span class="k-well r3">${uPicOf(u)}</span><b>${esc(u.n)}</b><small>${h.ledger.u[u.i] ? 'Found' : `Tier ${u.t}`}</small></button>`).join('')}</div>` : ''; };
+  const shelf = D => { if (D.aim) return ''; const L = (D.kin || []).slice(0, 4); return L.length ? `<h3 class="sec">What this boss is known for</h3><div class="shf">${L.map(u => `<button class="n" data-a="hbuq" data-v="${u.i}" aria-label="${esc(u.n)}"><span class="k-well r3">${uPicOf(u)}</span><b>${esc(u.n)}</b><small>${h.ledger.u[u.i] ? 'Found' : `Tier ${u.t}`}</small></button>`).join('')}</div>` : ''; };
 
   // ---------- the chart, its lures, and what they add up to ----------
   const keyCh = () => { try { return EG.keyCharts ? EG.keyCharts(h) : []; } catch (e) { return []; } }, find = id => h.charts.find(c => c.id === id) || (S.free && S.free.id === id ? S.free : null) || keyCh().find(c => c.id === id);
@@ -76,13 +76,15 @@ const HB = (() => {
   // ================= SET OUT: where next? =================
   // the place, one line about what it pays, and one button. Everything that changes the chart is behind Prepare
   // two ways out: a chart, or the open shore. One lit button either way
-  V.slip = r => { arrive(); r.innerHTML = `<div class="scene" id="hsc" aria-hidden="true"></div><div class="slip">${flags()}<div class="flow"><div class="hero" id="hcr"></div><button class="n rwd" id="hsl" data-a="hbodds"></button><div class="hooks" id="hhk"></div><div class="haul" id="hhl"></div></div></div><div id="hdr"></div>`; paintSlip(S.laid ? 'lay' : ''); S.laid = 0; drawer(); };
+  const ways = () => { const o = !uShr.shut(), d = DOWN.opens(h); return o || d ? `<nav class="wsw" aria-label="Where to"><button class="n ${h.hb?.way && o ? '' : 'on'}" data-a="hbway" data-v="0">Charts</button>${o ? `<button class="n ${h.hb?.way ? 'on' : ''}" data-a="hbway" data-v="1">Open shore</button>` : ''}${d ? '<button class="n" data-a="down">The way down</button>' : ''}</nav>` : ''; };
+  acts.hbway = v => { (h.hb ??= {}).way = +v; sfx('tab'); save(); S.dr = null; draw(); };
+  V.slip = r => { arrive(); if (h.hb?.way && !uShr.shut()) { const P = OPEN.place(h); r.innerHTML = `<div class="scene" id="hsc" aria-hidden="true"><div class="pic1" style="background-image:url(assets/bio/${P.bio}.webp)"></div></div><div class="slip">${flags()}${ways()}<div class="flow">${uShr.out()}<div class="haul"><button class="go hd2" data-a="oset">Set out</button></div></div></div><div id="hdr"></div>`; return; } r.innerHTML = `<div class="scene" id="hsc" aria-hidden="true"></div><div class="slip">${flags()}${ways()}<div class="flow"><div class="hero" id="hcr"></div><button class="n rwd" id="hsl" data-a="hbodds"></button><div class="hooks" id="hhk"></div><div class="haul" id="hhl"></div></div></div><div id="hdr"></div>`; paintSlip(S.laid ? 'lay' : ''); S.laid = 0; drawer(); };
   let last = null; // the numbers last shown, so a change can be seen changing
   function paintSlip(fx) { chartFace(fx); slate(); hooks(); haul(); }
   const DOT = ' <i class="sep">&middot;</i> ', wordOf = (c, D) => uMw(D.s), subOf = (c, D) => [`Tier ${D.tier}`, BIOMES[D.bio]?.n].filter(Boolean).map(esc).join(DOT);
 
   // the painting changes only when the place does, so rolling a chart does not make it blink
-  function scene(c, D) { const el = q('#hsc'); if (!el) return; const k = c ? [c.cid, D.bio, D.boss].join() : 'none'; if (el.dataset.k === k) return; el.dataset.k = k; if (!c) return void (el.innerHTML = '<div class="pic1" style="background-image:url(assets/bio/title.webp)"></div>'); el.innerHTML = `<div class="pic1" style="background-image:url(assets/bio/${clamp(D.bio | 0, 0, 7)}.webp)"></div><div class="who">${bossPic(D.boss)}</div>`; }
+  function scene(c, D) { const el = q('#hsc'); if (!el) return; const k = c ? [c.cid, D.bio, D.boss, D.aim].join() : 'none'; if (el.dataset.k === k) return; el.dataset.k = k; if (!c) return void (el.innerHTML = '<div class="pic1" style="background-image:url(assets/bio/title.webp)"></div>'); el.innerHTML = `<div class="pic1" style="background-image:url(assets/bio/${clamp(D.bio | 0, 0, 7)}.webp)"></div><div class="who ${D.aim ? 'aim' : ''}">${D.aim ? pic(['prop/' + AIMS.INFO[D.aim].art]) : bossPic(D.boss)}</div>`; }
   function chartFace(fx = '', fake) {
     const el = q('#hcr'), c = cur(); if (!el) return; if (!c) { scene(null); el.innerHTML = `<div class="ht"><h1>No charts</h1><p>Open the sea chart and pick a place you have opened. You can go without a chart, and new ones drop there.</p><button data-a="hbgo" data-v="sea">Open the sea chart</button></div>`; return; }
     const D = S.D = info(c); scene(c, D); const av = m => h.avoid.includes(m.i), M = fake ? fake.map(i => ({ i, text: dOf(i).t })) : D.mods.slice().sort((a, b) => av(b) - av(a) || b.s - a.s), n = c.key ? runName(c) : place(c), w = D.warn[0], li = (m, i) => `<li style="--i:${i}" class="${av(m) ? 'av' : ''} ${m.off ? 'off' : ''}">${esc(m.text)}</li>`, say = c.key ? runSay(c) : c.free ? 'No chart: no lures, its lowest tier, half the pay.' : D.map.ep || '';
@@ -91,7 +93,7 @@ const HB = (() => {
   // what it pays, in one line
   function slate() {
     const el = q('#hsl'), c = cur(); if (!el) return; el.hidden = !c; if (!c) { last = null; return; } const D = S.D || info(c), was = last, now = {}, chg = (k, v) => { now[k] = v; return was && was[k] !== v ? 'chg' : ''; }, lt = noPost() ? [] : D.letters.filter(x => x.have < x.need).slice(0, 1).map(x => `<span class="plt">${envArt(x.L)}</span>`), un = D.kin.slice().sort((a, b) => !!h.ledger.u[a.i] - !!h.ledger.u[b.i]).map(u => `<span class="fi">${uPicOf(u)}</span>`);
-    el.setAttribute('aria-label', 'What it pays. Open the full list'); el.innerHTML = `<span class="sp"><small>Pays</small><span class="rwl"><span><b class="${chg('salt', D.salt)}">${D.salt}</b> salt, <b class="${chg('item', D.item)}">${D.item}%</b> something on the boss${D.rig ? ', <b>a rig</b>' : ''}</span></span></span><span class="fnd">${[...lt, ...un].slice(0, 3).join('')}</span><span class="ch" aria-hidden="true">&rsaquo;</span>`; last = now;
+    el.setAttribute('aria-label', 'What it pays. Open the full list'); el.innerHTML = `<span class="sp"><small>Pays</small><span class="rwl"><span><b class="${chg('salt', D.salt)}">${D.salt}</b> salt, <b class="${chg('item', D.item)}">${D.item}%</b> something ${{ strip: 'in the wreck', run: 'on him', hold: 'for the winch' }[D.aim] || 'on the boss'}${D.rig ? ', <b>a rig</b>' : ''}</span></span></span><span class="fnd">${[...lt, ...un].slice(0, 3).join('')}</span><span class="ch" aria-hidden="true">&rsaquo;</span>`; last = now;
   }
   // two quiet buttons, and what is behind the second one
   function hooks() {
@@ -123,7 +125,7 @@ const HB = (() => {
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('town').hidden && $('ov').hidden && S.dr && tab === 'atlas') { S.dr = null; drawer(); } });
   // the line rises over the screen, and you are under it
   async function launch() {
-    if (S.going) return; const c = cur(); if (!c) return; const L = c.free ? [] : lures(); let M; const inf = S.D;
+    if (S.going) return; const c = cur(); if (!c) return; uShr.homeFirst(); const L = c.free ? [] : lures(); let M; const inf = S.D;
     try { M = EG.launch(h, { chart: c, lures: L, course: c.free ? null : S.crs ?? null }); } catch (e) { console.error(e); M = null; } if (!M) { sfx('deny'); return toast((EG.why || 'This chart will not open. Try another').replace(/\.$/, '')); }
     S.going = 1; h.hb = { pr: h.hb?.pr, lm: h.hb?.lm, l: S.l.slice(), last: c.cid, set: { cid: c.cid, t: c.t, r: c.r, key: S.chO?.key ? 1 : 0, free: c.free || 0 }, crs: S.crs ?? null, c: null }; S.ch = null; S.chO = null; h.failed = null; save(); sfx('slam'); bz('rare'); const art = uOutArt(M); art.forEach(uWant);
     // the name stands where the line comes to rest, and the line cuts it. The water waits there only while pictures are still coming, then goes over your head

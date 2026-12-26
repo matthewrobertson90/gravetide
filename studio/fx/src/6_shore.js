@@ -11,7 +11,7 @@ const SLEEPC = [.42, .70, .80], SIGN = { chart: 'map', lure: 'fang', letter: 'ca
 Object.assign(Field.prototype, {
     floorKey() { return 'bio/g' + FLOORK[this.scene]; },
   floorPic(G) { const k = this.floorKey(), im = !G.T.has(k) && artPx(k); return G.pic(k, () => im || artPx(k), { rep: true }); },
-  floorSet(gl, u, on) { const G = this.geo, q = FLOOR[this.scene], h = this.C.W?.h || 40; gl.uniform4f(u.uP, G.top, G.bot, G.s0, G.hz); gl.uniform4f(u.uS, this.cy % 420, G.cw, G.mx, G.d0); gl.uniform4f(u.uK, q[0], q[1], q[2], clamp(1 - this.cy / Math.max(1, h - ROWS), 0, 1) * .07); gl.uniform1f(u.uHi, on ? 1 : 0); gl.uniform2f(u.uX, this.cx, this.wd); },
+  floorSet(gl, u, on) { const G = this.geo, q = FLOOR[this.scene], h = this.C?.h || 40; gl.uniform4f(u.uP, G.top, G.bot, G.s0, G.hz); gl.uniform4f(u.uS, this.cy % 420, G.cw, G.mx, G.d0); gl.uniform4f(u.uK, q[0], q[1], q[2], clamp(1 - this.cy / Math.max(1, h - ROWS), 0, 1) * .07); gl.uniform1f(u.uHi, on ? 1 : 0); gl.uniform2f(u.uX, this.cx, this.wd); },
       // everything that remembers a place on the screen rides along
   ride(d, dx = 0) {
     this.rdx = dx; const X = this.FX, q = this.cq; for (const p of X.P) { const y = p.y; this.carry(p.x, y, d); p.x = q[0]; p.y = q[1]; if (p.fl) p.fl += q[1] - y; } for (const m of X.dec) { const G = this.geo, r = G.ry(m.y); this.carry(m.x, m.y, d); m.x = q[0]; m.y = q[1]; m.r *= G.sr(r + d) / G.sr(r); } for (const a of X.amb) if (a.y > this.geo.hz) { this.carry(a.x, a.y, d); a.x = q[0]; a.y = q[1]; }

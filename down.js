@@ -45,7 +45,7 @@ const DOWN = (() => {
   X.deal = h => { const d = X.state(h); if (d.deal?.filter(k => X.fit(h, k)).length >= K.first) return d.deal = d.deal.filter(k => X.fit(h, k)); return d.deal = pool(h).slice(0, K.deal); };
 
   // ================= a run =================
-  X.map = () => ({ id: 'down', down: 1, n: 'The way down', place: 'The way down', ep: '', tier: 1, s: 1, bio: 8, bossN: null, boss: null, danger: {}, dn: 0, rules: {}, up: 0, odd: 1 });
+  X.map = () => ({ id: 'down', down: 1, n: 'The way down', place: 'The way down', ep: '', tier: 1, s: 1, bio: 2, look: 8, bossN: null, boss: null, danger: {}, dn: 0, rules: {}, up: 0, odd: 1 });
   // from: the landing. take: two of the powers dealt
   X.start = (h, from, take) => { const d = X.state(h), L = X.landings(h), D = X.deal(h); d.runs++; return { ...X.map(), from: L.includes(from) ? from : 0, take: [...new Set((take || []).filter(k => D.includes(k)))].concat(D.filter(k => !(take || []).includes(k))).slice(0, K.first) }; };
   X.is = R => !!R?.map?.down;
