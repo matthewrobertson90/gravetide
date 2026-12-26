@@ -53,3 +53,4 @@
 @media(min-width:600px) and (max-width:999px){.gwr .doll{grid-template-columns:1.45fr 1fr 1fr 1.45fr}}
 @media(min-width:1000px) and (min-height:521px){.hnd{grid-template-rows:none;gap:14px}.hsay,.oths,.hgs{grid-column:1/-1}.oths{grid-template-columns:1fr 1fr}.hgs{align-self:auto;max-width:460px}}
 .slf .go{min-height:68px;line-height:1.05;padding-block:12px}
+.hst span{white-space:nowrap}@media(min-width:600px) and (max-width:759px){.gp.hand .hpic{width:102px;height:140px}.gp.hand .hwho{gap:9px}.gp.hand .hst{column-gap:11px}}
