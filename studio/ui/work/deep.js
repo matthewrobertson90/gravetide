@@ -12,7 +12,7 @@ const uDWord = (n, C0) => { const w = DOWN.word(h, n, C0); return `<em class="mw
 // ---------- the gate ----------
 let uDPick = [], uDFrom = 0;
 function uGate(first) {
-  const d = DOWN.state(h), L = DOWN.landings(h), deal = DOWN.deal(h), mark = DOWN.mark(h), nx = DOWN.nextPrize(h); if (!L.includes(uDFrom)) uDFrom = DOWN.from(h); uDPick = uDPick.filter(id => deal.includes(id)); const i = L.indexOf(uDFrom), need = Math.min(DOWN.K.first, deal.length), left = need - uDPick.length, at = DOWN.landings(h).length;
+  const d = DOWN.state(h), L = DOWN.landings(h), dealt = d.deal, deal = DOWN.deal(h), mark = DOWN.mark(h), nx = DOWN.nextPrize(h); if (deal !== dealt) save(1); /* or a reload would deal again */ if (!L.includes(uDFrom)) uDFrom = DOWN.from(h); uDPick = uDPick.filter(id => deal.includes(id)); const i = L.indexOf(uDFrom), need = Math.min(DOWN.K.first, deal.length), left = need - uDPick.length, at = DOWN.landings(h).length;
   const goal = nx ? Math.max(nx.at, uDFrom + DOWN.K.step) : 0, new1 = !d.runs;
   uDeep().className = 'gate' + ($('deep').classList.contains('gate') ? ' still' : ''); uDeep().innerHTML = `${uStreet(uDeepLit(mark || 1), { next: 1 })}<header><button class="bare dx" data-a="dclose" aria-label="Back to the harbour"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4.5 7 12l7.5 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h1>The way down</h1><p>${mark ? `You have cleared floor ${mark}.` : 'A street goes down under the marsh, with its lamps lit.'}${nx ? ` At floor ${goal}: <b>${esc(nx.n)}</b>. ${esc(nx.d)}` : ''}</p></header>${d.prz.length ? `<button class="dpzb k-text" data-a="dprz">Use what you brought up (${d.prz.length})</button>` : ''}
   <section class="dgt"><div class="dfr"><button class="k-step" data-a="dfrom" data-v="-1" ${i <= 0 ? 'disabled' : ''} aria-label="Start higher up">&minus;</button><div><b>Start at landing ${uDFrom}</b><small>First, floor ${uDFrom + 1}: ${uDWord(uDFrom + 1)}</small></div><button class="k-step" data-a="dfrom" data-v="1" ${i >= L.length - 1 ? 'disabled' : ''} aria-label="Start lower down">+</button></div>
@@ -28,7 +28,7 @@ acts.dpow = id => { const i = uDPick.indexOf(id), need = Math.min(DOWN.K.first, 
 acts.dgo = () => { const pw = uDPick.slice(), M = DOWN.start(h, uDFrom); save(1); sfx('enter'); buzz('good'); M.downTake = pw; mapGo(M, uDeepArt(M)); };
 const uDeepArt = M => [...new Set(['bio/8', ...uFightArt(M).filter(p => !/^bio\/\d/.test(p))])];
 // ---------- what has to be answered before the street goes on ----------
-let uAskK = '', uAskT = 0, uWonT = 0; const uEarly = () => Date.now() - uAskT < 700; // a tap left over from the fight chooses nothing
+let uAskK = '', uAskT = 0, uWonT = 0; const uEarly = () => Date.now() - uAskT < (C?.ask?.L?.[0]?.keeper ? 1500 : 700); // a tap left over from the fight chooses nothing
 function uAsk() {
   const A = C.ask, R = DOWN.run(C); if (!A) return; if (A.k === 'power') { for (const id of (C.map.downTake || A.L).slice(0, A.take)) DOWN.take(C, id); if (C.ask?.k === 'power') DOWN.take(C, C.ask.L.find(id => !C.ask.got.includes(id))); C.ev = C.ev.filter(e => e.t !== 'power'); return uAsk(); }
   const k = A.k + R.n + ':' + R.won; if (uAskK === k && $('deep')) return; if (Date.now() < uWonT) { setTimeout(() => { if (C?.ask) uAsk(); }, uWonT - Date.now() + 30); return; } uAskK = k; uAskT = Date.now(); select(-1); $('fight').classList.add('asking'); A.k === 'door' ? uDoors(A, R) : uRope(A, R);
