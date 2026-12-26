@@ -10,7 +10,7 @@ async def main():
             pg.on('pageerror',lambda e:print('ERR',e.stack[:600]));pg.on('console',lambda c:print('CON',c.text) if c.type=='error' else None)
             await pg.goto(f'http://localhost:{PORT}/index.html');await pg.wait_for_timeout(700)
             if f!='x':
-                await pg.evaluate(f"()=>{{BRD.R=BR.run('{cls}','{m}',1234);BRD.R.at={f};BRD.R.gear={os.environ.get('GEAR','[]')};BRD.fight()}}");await pg.wait_for_timeout(700)
+                await pg.evaluate(f"()=>{{BRD.R='{m}'=='-'?BR.runBuild('{cls}',{os.environ.get('SEED','1234')}):BR.run('{cls}','{m}',{os.environ.get('SEED','1234')});BRD.R.at={f};BRD.fight()}}");await pg.wait_for_timeout(700)
             tap=(lambda x,y:pg.touchscreen.tap(x,y)) if W<900 else (lambda x,y:pg.mouse.click(x,y))
             async def idle():
                 try:await pg.wait_for_function('!BRD.busy',timeout=20000)
