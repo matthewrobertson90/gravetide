@@ -63,3 +63,4 @@ button.kw.kw{border-image:none!important;background:none!important;min-height:0!
 @media(max-width:599px) and (max-height:900px){.ph1{gap:6px}.ph1 button{padding:4px 10px;font-size:13px}.kdb{padding:27px 9px 8px}.kdn{font-size:17px}.kdt{font-size:13px;line-height:1.2}}
 @media(max-width:599px) and (max-height:760px){.ph1 p{display:none}.skp{gap:2px}.kds{gap:10px 9px}}
 @media(min-width:600px) and (max-height:520px){.kds{grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible;grid-auto-rows:minmax(min-content,1fr);gap:9px 10px;padding-top:6px}.kds .kd{min-height:84px;flex-direction:row}.kds .kart .pic{width:38%;height:100%;-webkit-mask:linear-gradient(90deg,#000 55%,#0000);mask:linear-gradient(90deg,#000 55%,#0000)}.kds .kdb{margin:auto 3px auto 30%;padding:22px 10px 8px 12px;background:linear-gradient(90deg,#090e1000,#090e10e8 18px,#090e10 40px);flex:1}.ph1 p{display:none}.skp{gap:2px}}
+.know1{color:#ffb35c}

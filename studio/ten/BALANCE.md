@@ -1,6 +1,26 @@
 # Balance: what stands out, worst first
 Measured, not changed (`tools/pieces.js`, `tricks.js`, `mixed.js` with `mixed.py`). +-: one standard error. The early stage is below, as it was before its fixes went in.
 
+## Late (finished builds, tiers 13 and 16, one tier above fair, 200 a side)
+Only the rules of a find count here, not its amounts, nor the stone points it gives back when you have the rule already (which matters for 5, 6 and 7). A real one also pushes something out of its place. Tools: `latemix.js` (3,842 mixed fights to find the outliers), `lateone.js` (one thing alone).
+| # | Piece | Who | Wins without > with | Wrong | Proposed |
+|---|---|---|---|---|---|
+| 1 | The Wall and Round the Back | Tallyman, Smuggler | Fair maps, tiers 11, 13, 16: Wall 48, Back 63, Yard 70%; the other twelve 85 to 100 (27 each) | Classes 69 to 91, 22 points apart, not 8 | The middle proposal: half his Guard comes along, if he played a Guard card. Untested |
+| 2 | Ferryman's Coin | Wakekeeper | 62 > 76 (+-3); blended with A Held Breath 63 > 78 | 4 Might and a card twice a turn for losing what gets up again | 2 Might and a card, once a turn: 62 > 67 (200, tested) |
+| 3 | Somebody's Heart | anybody | 59 > 70 (+-3); 2.2 floors deeper (+-0.7, 30 runs) | On the limit, but it is Kept | Leave it |
+| 4 | The Harbour Bell | anybody | 59 > 69 (+-3) | On the limit, Kept | Leave it |
+| 5 | The Harbourmaster's Chain | Tallyman | 48 > 50 (+-4, 120) | A Kept item that adds nothing: his builds have its rules already | One rule of its own, about being moved |
+| 6 | Compound Interest | Tallyman | 48 > 46 (+-4, 120) | Same | A rule the Ledger's stones do not have |
+| 7 | Gull's Eye | Steeplejack | 69 > 69 (+-3) | Nothing gained, even without Any Tall Thing | A jump also leaves 1 Shock, once a turn |
+| 8 | The Second Lamp, Warm Feet | Wrecklight | 58 > 58 (+-4, 3) | Nothing gained | Second Lamp helps Fuse (+8, 67 maps); Warm Feet needs a reason to walk |
+
+**Blends:** A Held Breath with Not Out 60 > 69 (but no deeper on the way down: -0.5 floors, +-0.7, 30 runs), Coat of Several with The Sea Went Around 59 > 65, Hands of the Kelpmother with Final Argument 62 > 70, Parish Register with Pallbearer 62 > 68, Second Lamp with Looking Pool 56 > 61. None runs away (error 3 to 4).
+**Within the target:** Hands of the Kelpmother +8, The Last Spark +5, The Back Stairs +5, Bill of Lading +4, Threefold Knot +4, Handshake from Below +3.
+**Rigs:** Rising Swell 57 > 62 (+-2), Dead Weight 57 > 54, Long Handle 59 > 59 (+-3). In the mixed fights all 22 lie between -2 and +4: no rig is too strong, and none is a find.
+**Four that belong together, tier 13 (20 each, error about 12 a plan):** 6 points better than four others on average, target 15. Only Yard (+35), Fleet and Brew (+20) pass; Arc -20, Back -10.
+**Finished builds from landing 6** reach floor 17.7 on average (30 runs, 10 tries).
+**Not done:** floors for most Named items and blends; most Named items only in the mixed fights (error 3 for anybody's, 6 for one class's); Kept items other than three.
+
 ## Middle (tiers 5 to 10, one tier above fair, 16 tries, 200 a side)
 Characters from 30 played careers, keeping the stones, rigs and gear they had. A piece may be tried a few levels before it opens.
 | # | Piece | Class | Wins without > with | Wrong | Proposed (all untested) |

@@ -7,10 +7,10 @@ const T10 = { grow: 1.125, growL: 1.225, growB: 1.206, lifeAt1: .66, lifeAt5: 1.
 const LIFE = { reaver: 84, pyre: 48, storm: 53, stalker: 56, binder: 42 };
 
 const WORDS = {
-  guard: { n: 'Guard', good: 1, d: 'Takes damage before life does. Half of it stays each turn. All of it goes when you leave the square.' },
+  guard: { n: 'Guard', good: 1, d: 'Takes damage before life does. Half of it stays each turn. All of it goes when you leave the square, half of it when somebody drags or shoves you off it.' },
   might: { n: 'Might', good: 1, d: 'Every hit does this much more, until the fight is over.' },
-  burn: { n: 'Burn', d: 'Takes this much each turn, then grows by a quarter, 1 at least. Chill puts it out.' },
-  poison: { n: 'Poison', d: 'Takes this much each turn, then falls by a quarter, 1 at least. It adds up.' },
+  burn: { n: 'Burn', d: 'Burns after they have struck: takes this much, then grows by a quarter, 1 at least. Chill puts it out.' },
+  poison: { n: 'Poison', d: 'Works after they have struck, and goes through Guard: takes this much, then falls by a quarter, 1 at least. It adds up.' },
   bleed: { n: 'Bleed', d: 'Takes this much for every square moved, by choice or not. Falls by a quarter each turn, 1 at least.' },
   chill: { n: 'Chill', d: 'Moves this many squares less. At 3 it freezes and misses its turn. Falls by 1 each turn.' },
   shock: { n: 'Shock', d: 'The next card to hit it jumps to this many others nearby, for the same damage.' },
@@ -46,10 +46,10 @@ const CARDS = {
   barrel: { n: 'Tar Barrel', cls: 'pyre', cost: 1, ty: 'move', art: 'tar', look: 'tar', aim: 'dir', area: 'line', len: 5, stop: 1, v: 4, fx: { exposed: 2 }, push: 2, rung: 16, tx: 'First in a line of {len}: {v}, 2 Exposed, shoved {push}.' },
   // the Steeplejack: Shock, lines, rods. The third card in a turn brings Thunder
   leash: { n: 'Stormleash', cls: 'storm', cost: 1, ty: 'hit', el: 'light', art: 'stormleash', aim: 'foe', rng: 3, area: 'one', v: 5, fx: { shock: 1 }, tx: 'Hit one within {rng} for {v}. {shock} Shock.' },
-  belt: { n: 'Safety Belt', cls: 'storm', cost: 1, ty: 'guard', art: 'tidewall', look: 'bastion', aim: 'self', guard: 22, third: { guard: 14 }, tx: '{g} Guard, {g3} as your third card or later.' },
+  belt: { n: 'Safety Belt', cls: 'storm', cost: 1, ty: 'guard', art: 'tidewall', look: 'bastion', aim: 'self', guard: 18, third: { guard: 12 }, tx: '{g} Guard, {g3} as your third card or later.' },
   rail: { n: 'Live Wire', cls: 'storm', cost: 1, ty: 'hit', el: 'light', art: 'railshot', aim: 'dir', area: 'line', len: 5, v: 4, fx: { shock: 1 }, tx: 'Hit everyone in a line of {len} for {v}. {shock} Shock.' },
   tick: { n: 'Quick Hands', cls: 'storm', cost: 0, ty: 'set', art: 'zeal', look: 'slipstream', aim: 'self', draw: 1, exh: 0, tx: 'Draw a card. It counts towards Thunder.' },
-  rod: { n: 'Plant a Rod', cls: 'storm', cost: 1, ty: 'set', art: 'cr_rod', look: 'hex', aim: 'far', rng: 3, area: 'spot', rad: 0, empty: 1, rod: 1, guard: 9, rung: 3, tx: 'Stand a rod within {rng}. Thunder also hits all next to it. {g} Guard. Two rods at most.' },
+  rod: { n: 'Plant a Rod', cls: 'storm', cost: 1, ty: 'set', art: 'cr_rod', look: 'hex', aim: 'far', rng: 3, area: 'spot', rad: 0, empty: 1, rod: 1, guard: 7, rung: 3, tx: 'Stand a rod within {rng}. Thunder also hits all next to it. {g} Guard. Two rods at most.' },
   clap: { n: 'Thunderclap', cls: 'storm', cost: 1, ty: 'move', el: 'light', art: 'thunderclap', look: 'thunderclap', aim: 'self', area: 'ring', rad: 1, v: 5, push: 1, rung: 6, tx: 'Hit everyone next to you for {v} and shove them {push}.' },
   climb: { n: 'Up the Ladder', cls: 'storm', cost: 0, ty: 'move', art: 'slipstream', aim: 'step', rng: 2, rung: 9, tx: 'Walk up to {rng}. It counts towards Thunder.' },
   cloud: { n: 'Thunderhead', cls: 'storm', cost: 2, ty: 'hit', el: 'light', art: 'thunderhead', aim: 'far', rng: 3, area: 'spot', rad: 1, v: 8, fx: { shock: 1 }, rung: 12, tx: 'Hit everyone round a square for {v}. {shock} Shock.' },
@@ -130,7 +130,7 @@ const FOES = {
   crab: { n: 'Shellback', hp: 12, mv: 1, w: 1.2, shell: 1, blow: { k: 'jab', d: 13, go: 1 }, q: 'How do you get behind it?', d: 'Its shell takes 70% off everything from the front.' },
   acolyte: { n: 'Drowned Deacon', hp: 9, mv: 1, w: 1, blow: { k: 'cross', d: 10, fx: { exposed: 2 } }, q: 'Can his friends stand where you did?', d: 'Curses a cross of squares from anywhere. It leaves you Exposed.' },
   lamplighter: { n: 'Lamplighter', hp: 8, mv: 1, w: 1, t: 2, blow: { k: 'light', might: 3 }, alt: { k: 'drop', d: 6 }, q: 'Cut the source, or the strongest?', d: 'Gives another monster Might every second turn.' },
-  whaler: { n: 'Harpooner', hp: 12, mv: 1, w: 1.3, t: 3, blow: { k: 'shot', d: 9, go: 1, pull: 2 }, q: 'Where do you want to be dragged from?', d: 'His harpoon drags you 2 squares to him, and your Guard is lost. After 3 turns without a shot he comes looking, through deep water if need be.' },
+  whaler: { n: 'Harpooner', hp: 12, mv: 1, w: 1.3, t: 3, blow: { k: 'shot', d: 9, go: 1, pull: 2 }, q: 'Where do you want to be dragged from?', d: 'His harpoon drags you 2 squares to him, and half of your Guard is lost. After 3 turns without a shot he comes looking, through deep water if need be.' },
   brute: { n: 'Barnacle Brute', hp: 26, mv: 1, w: 2.2, t: 3, big: 1, blow: { k: 'arc', d: 31, n: 2 }, q: 'Whose head will it land on in two turns?', d: 'Takes two turns to swing. He turns to follow you until the last one.' },
   netter: { n: 'Net Maker', hp: 10, mv: 1, w: 1, t: 3, blow: { k: 'net', d: 8, fx: { chill: 2 } }, q: 'What if your free step is gone tomorrow?', d: 'Throws a net over three squares by three. It leaves you Chilled.' },
   bloater: { n: 'Bloater', hp: 9, mv: 2, w: 1, t: 2, pop: 12, blow: { k: 'burst', d: 12, n: 2 }, q: 'Where should it be when it goes?', d: 'Goes off when it dies or is ready, and hits everyone next to it.' },
@@ -198,7 +198,7 @@ const OATHS = {
 // do: [what, how much, to whom]. Whom: it (the one it happened to), near (all next to you), by (all next to it), all, far (a random... never: the furthest), me
 const RULES = {
   // the Wall: Guard
-  keep: { f: 1, d: 'Walk no more than one square in a turn and Guard up to your full life does not halve. Dragged or shoved, you keep half. Keep the Count spends none of it, and hits everyone next to you.' },
+  keep: { f: 1, d: 'Walk no more than one square in a turn and Guard up to your full life does not halve. Keep the Count spends none of it, and hits everyone next to you.' },
   spike: { f: 1, d: 'Whoever a card of yours hit this turn takes half of what your Guard blocks of their blow. With Rooted, all of it.' },
   gsharp: { on: 'guard', do: [['hit', 2, 'near']], lim: 3 },
   gfirst: { on: 'fight', do: [['guard', 8]] },
@@ -320,7 +320,7 @@ const RULES = {
   bfree: { f: 1, d: 'Every fourth turn of a fight, your first card costs nothing.' },
   // only on things with a name
   fleet: { f: 1, d: 'Burn the Boats also takes half as much from everyone next to each fire.' }, fourdead: { f: 1, d: 'Four of the dead can stand with you, not three.' }, thunder2: { f: 1, d: 'Thunder comes with your second card as well as your third.' }, thunderall: { f: 1, d: 'Thunder hits everyone awake.' },
-  solo: { f: 1, d: 'Nobody fights beside you. You have 1 more breath.' }, nofree: { f: 1, d: 'You have no free square. You draw a card more.' }, venge: { on: 'mfall', do: [['might', 4], ['draw', 1]], lim: 2 }, dread: { f: 1, d: 'Whoever stands next to you hits 30% softer.' }, burnback: { on: 'hurt', do: [['burn', 4, 'it']], lim: 3 }, chillback: { on: 'hurt', do: [['chill', 1, 'it']], lim: 3 }, shockback: { on: 'block', do: [['shock', 1, 'it']], lim: 3 }, poisonback: { on: 'hurt', do: [['poison', 4, 'it']], lim: 3 }, flaskfull: { on: 'packdown', do: [['flask', 1]], lim: 1 },
+  solo: { f: 1, d: 'Nobody fights beside you. You have 1 more breath.' }, nofree: { f: 1, d: 'You have no free square. You draw a card more.' }, venge: { on: 'mfall', do: [['might', 2], ['draw', 1]], lim: 1 }, moor: { f: 1, d: 'Nobody can drag or shove you.' }, sagain: { on: 'jump', do: [['shock', 1, 'it']], lim: 1 }, dread: { f: 1, d: 'Whoever stands next to you hits 30% softer.' }, burnback: { on: 'hurt', do: [['burn', 4, 'it']], lim: 3 }, chillback: { on: 'hurt', do: [['chill', 1, 'it']], lim: 3 }, shockback: { on: 'block', do: [['shock', 1, 'it']], lim: 3 }, poisonback: { on: 'hurt', do: [['poison', 4, 'it']], lim: 3 }, flaskfull: { on: 'packdown', do: [['flask', 1]], lim: 1 },
 };
 // names for the ones that stand in the tree: 15 places, the first is the great one
 const WARDS = [

@@ -1,6 +1,6 @@
 'use strict';
 // GRAVETIDE - the first maps: how it began, what the harbour shows and when, Dot's lines, and the one line that says what is next.
-// The whole guided session is made in a later stage (guide.js waits for it, not loaded). What each of the first six maps holds is EG.FIRST (endgame.js).
+// What each of the first six maps holds is EG.FIRST (endgame.js).
 // The state is h.gd: { v: 10, off: everything open and no lines, r: { part: 1 } what has been shown, d: { line: 1 } what Dot has said }
 var GUIDE = (() => {
   const q = (s, r = document) => r.querySelector(s), qa = (s, r = document) => [...r.querySelectorAll(s)], maps = () => h.st.maps;
@@ -40,7 +40,8 @@ var GUIDE = (() => {
   // Dot's lines on the first maps (M.dot: [when, what]). Called by the fight screen after every act; looks at the fight and says at most one thing at a time, each once a character
   let on = null; function tick(C) {
     if (!C || !h || st().off || !C.map.dot) return; if (on !== C) { on = C; hush(); } const S = C.S, g = st(), now = k => k === 'start' ? S.quiet && S.turns + S.turn === 0 : k === 'boss' ? S.foes.some(e => e.boss && !e.slp && e.hp > 0) : k === 'wake' ? !S.quiet : false; if (!box.hidden) return;
-    for (const [k, t] of C.map.dot) { const id = C.map.see + '_' + k; if (g.d[id] || !now(k)) continue; g.d[id] = 1; return dot(t); }
+    for (const [k, t] of C.map.dot) { const id = C.map.see + '_' + k; if (g.d[id] || !now(k)) continue; g.d[id] = 1; return dot(t.replace('{guard}', (CARDS[h.deck.find(c => c && CARDS[c]?.guard && CARDS[c].ty === 'guard')] || { n: 'A Guard card' }).n)); }
+    if (!S.quiet && !S.over && offers(C).move) once('opts', '<b>Hit, Guard, Move.</b> Touch one, and every way of doing it says what you would then lose.');
   }
 
   // the one thing to do on this map. It stands where the name of the place stands until it has been done, the cards it is about glow, and what the hand can do is offered a little more on each map

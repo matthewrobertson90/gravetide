@@ -75,7 +75,7 @@ const GEAR = (() => {
   N_(13, 'What She Said', 'Circlet', 4, { cfirst: 1, ckill: 1 }, 0, 'Ansa Crewe wore it on her wedding day.');
   N_(64, 'Tow Rope', 'Chain Belt', 4, { yface: 1, yguard: 1 }, { hook: c => { c.stop = 0; c.tx = c.tx.replace('First in a line', 'Everyone in a line').replace('drag it', 'drag them'); } }, 'It has pulled in two boats and a bishop.', 'reaver', 'Boathook takes everybody in its line.');
   N_(63, 'The Harbour Wall', 'Kite Shield', 6, { keep: 1, gsharp: 1 }, 0, 'Somebody has kept a piece of it. Nobody has asked why.', 'reaver');
-  N_(41, 'Compound Interest', 'Kite Shield', 6, { blood: 1, bspread: 1 }, 0, 'It is only a book, but it stops a knife.', 'reaver');
+  N_(41, 'Compound Interest', 'Kite Shield', 6, { blood: 1, bspread: 1 }, { sweep: c => { c.cost = 0; } }, 'It is only a book, but it stops a knife.', 'reaver', 'Flensing Sweep costs nothing.');
   N_(37, 'Lone Oar', 'Grave Axe', 6, { slam: 1, yring: 1 }, 0, 'There were two. The other one is still out there.');
   N_(48, 'Bloodglass Plate', 'Plate', 8, { spike: 1, mhurt: 1 }, 0, 'It cuts whoever hits it, and whoever wears it, and it is very beautiful.');
   N_(22, 'Second Hand', 'Grips', 8, { first: 1 }, 0, "Big Colm's work gloves, bought from a stall.");
@@ -104,7 +104,7 @@ const GEAR = (() => {
   N_(19, 'Said Twice', 'Robe', 14, { bfree: 1 }, { boats: c => { c.rep = (c.rep || 1) + 1; }, cloud: c => { c.rep = (c.rep || 1) + 1; } }, "The bellfounder's robe, darned at both elbows.", 'pyre,storm', 'Burn the Boats and Thunderhead land twice.');
   N_(20, 'Handshake from Below', 'Wraps', 4, { iblock: 1, ihit: 1 }, 0, 'Eli Frith wore them on the winter post round.');
   N_(26, 'Threefold Knot', 'Chain Belt', 11, { kfirst: 1, istart: 1, sstart: 1 }, 0, 'Hannah Twist and her sisters tied it together.');
-  N_(27, "Gull's Eye", 'Tooth Amulet', 8, { arc: 1 }, 0, 'A lookout wore it for twelve winters.', 'storm');
+  N_(27, "Gull's Eye", 'Tooth Amulet', 8, { arc: 1, sagain: 1 }, 0, 'A lookout wore it for twelve winters.', 'storm');
   N_(31, "Gravedigger's Due", 'Murk Ring', 3, { hkill: 1, venge: 1 }, 0, "Given to the sexton in place of a month's pay.", 'binder');
   N_(32, "King's Bad Luck", 'Cinder Ring', 7, { mhurt: 1, burnback: 1 }, 0, "It was on the king's hand when Vael ate him.");
   N_(34, 'A Held Breath', 'Pearl Amulet', 8, { save: 1, bheld: 1 }, 0, 'Ivor Stead carried it down the well for luck.');
@@ -118,7 +118,7 @@ const GEAR = (() => {
   N_(45, "Dead Man's Dice", 'Hood', 12, { bfree: 1, first: 1 }, 0, 'There are two dice sewn into the lining.');
   N_(47, 'Eelskin Coat', 'Leathers', 8, { carry: 1, bshort: 1 }, 0, 'Greased so customs men would lose their grip.', 'stalker');
   N_(49, 'Hands of the Kelpmother', 'Wraps', 12, { fourdead: 1, second: 1 }, 0, 'Morag Weir knitted these for cutting kelp.', 'binder');
-  N_(51, 'Warm Feet', 'Slippers', 5, { torch: 1, wguard: 1 }, 0, 'The furnace men at the lock wore these.', 'pyre');
+  N_(51, 'Warm Feet', 'Slippers', 5, { torch: 1, wguard: 1, stairs: 1 }, 0, 'The furnace men at the lock wore these.', 'pyre');
   N_(52, 'Mourning Tide', 'Pearl Amulet', 12, { fuse: 1, khit: 1 }, 0, 'There is a lock of grey hair behind the pearl.', 'pyre');
   N_(53, 'Needle and Thread', 'Tooth Amulet', 6, { pback: 1, bbehind: 1 }, 0, "Old Fitch's spare needle, on a cord.");
   N_(54, 'Undertow Loop', 'Rime Ring', 6, { yguard: 1, ishove: 1 }, 0, 'Found on a swimmer two miles out.');
@@ -143,7 +143,7 @@ const GEAR = (() => {
   N_(76, 'The Parish Register', 'Grave Idol', 13, { fourdead: 1, hguard: 1 }, 0, 'Six hundred and twelve names. Mr Pellow left room for more.', 'binder');
   // the nine Kept: what somebody plays a hundred maps for
   const KEPT_ = X.KEPT_ = [
-    { n: "The Harbourmaster's Chain", b: 23, r: { spike: 1, keep: 1, gblock: 1 } }, { n: "Everybody's Coat", b: 15, r: { second: 1, mhired: 1, hguard: 1 } }, { n: 'What the Rope Was Holding', b: 25, r: { fourth: 1, save: 1 } }, { n: 'The Unposted Letter', b: 13, r: { keep2: 1, ckill: 1, cfirst: 1 } }, { n: 'Hands That Let Go', b: 19, r: { slam: 1, yfar: 1, ydraw: 1 } },
+    { n: "The Harbourmaster's Chain", b: 23, r: { moor: 1, spike: 1, keep: 1 } }, { n: "Everybody's Coat", b: 15, r: { second: 1, mhired: 1, hguard: 1 } }, { n: 'What the Rope Was Holding', b: 25, r: { fourth: 1, save: 1 } }, { n: 'The Unposted Letter', b: 13, r: { keep2: 1, ckill: 1, cfirst: 1 } }, { n: 'Hands That Let Go', b: 19, r: { slam: 1, yfar: 1, ydraw: 1 } },
     { n: 'Shoes by the Door', b: 22, r: { stairs: 1, carry: 1, wback: 1 } }, { n: 'Two of a Kind', b: 30, r: { first: 1, bfree: 1 } }, { n: 'The Harbour Bell', b: 7, r: { loud: 1, mkill: 1, mstart: 1 } }, { n: "Somebody's Heart", b: 31, r: { vone: 1, vkill: 2, lastrope: 1 } }];
 
   // ---------- an item ----------
@@ -211,7 +211,7 @@ const GEAR = (() => {
   X.might = (h, K = X.kit(h)) => { const g = v => Math.log(Math.max(.3, v / 10)) / Math.log(FIT.step), c = K.cls, off = c === 'reaver' ? .85 * g(K.s.strike) + .15 * g(K.s.craft) : .6 * g(K.s.strike) + .4 * g(K.s.craft), def = .5 * g((K.s.life - LIFE[c] + 57) / 6) + .5 * g(K.s.guard); let n = 0; for (const k in K.r) n += (RULES[k].great ? FIT.great : FIT.rule) * (RULES[k].f ? 1 : Math.min(2, K.r[k])); for (const id in h.rigs) n += Math.min(X.rigPlaces(h.lvl), h.rigs[id].filter(Boolean).length) * FIT.rig; for (const sl in h.gear) for (const l of h.gear[sl]?.l || []) if (PATCH[l]) n += h.deck.includes(PATCH[l].card) ? FIT.line : 0; return Math.max(0, FIT.base + FIT.a * (.5 * off + .5 * def) + n); };
 
   // ---------- what a map pays. Set when you set out, by how dangerous it is, not by how many you kill ----------
-  const PAY = X.PAY = { boss: .45, early: .85, second: .2, rare: .035, dry: 18, kept: .004, keptT: 13, rig: 3, salt: 12, ember: .45, hand: .3 };
+  const PAY = X.PAY = { boss: .45, early: 1, second: .2, rare: .035, dry: 18, kept: .004, keptT: 13, rig: 3, salt: 12, ember: .45, hand: .3 };
   X.need = l => Math.round(170 * (1 + Math.pow(l / 20, 2.4))); // a place far beneath you teaches you little: from two levels a tier on, a quarter less for each level over
   X.xpOf = (t, d = 0, lvl = 1) => Math.round(100 * (1 + .1 * d) * Math.pow(.75, Math.max(0, lvl - 2 * (t + d * .7) - 1))); X.CAP = 50;
   // one item from tier t. odd: how much likelier a Named one is than usual
@@ -223,7 +223,7 @@ const GEAR = (() => {
     const t = w.tier + (o.up || 0), odd = o.odd || 1, d = o.danger || 0, must = !o.half && h.dry + 1 >= PAY.dry, boss = w.packs.find(P => P.boss), hard = w.packs.find(P => P.mem.some(m => FOES[m.k]?.rival)) || w.packs.find(P => P.opt), rest = w.packs.filter(P => !P.boss && !P.opt), k = o.half ? .5 : 1, put = (e, it) => { if (it && !(o.nogear && it.r === 2)) e.carry = { k: 'item', it }; };
     if (boss && (must || o.sure || rn() < ((w.tier <= 4 ? PAY.early : PAY.boss) + d * .1 + (o.bossi || 0)) * k)) put(boss.mem[0], X.drop(h, t, odd * 1.5, must, o.from));
     if (rest.length && (hard || rn() < PAY.second * k)) { const P = hard || ra(rest); put(P.mem[0], X.drop(h, hard ? t + 1 : t, odd)); }
-    const Q = ra(rest.length ? rest : w.packs), e = Q.mem[Q.mem.length - 1]; if (!e.carry && rn() < (PAY.ember + d * .15) * (o.ember || 1) * k) { let c = ra(['flux', 'flux', 'graft', 'graft', 'zenith', 'hollow']); if (c === 'flux' && rn() < (o.fine || 0)) c = ra(['graft', 'zenith', 'hollow']); e.carry = { k: 'ember', c, n: rn() < (o.pair || 0) ? 2 : 1 }; }
+    const Q = ra(rest.length ? rest : w.packs), e = Q.mem[Q.mem.length - 1]; if (!e.carry && rn() < (PAY.ember + d * .15) * (o.ember || 1) * k) { let c = ra(t < 4 ? ['flux', 'flux', 'zenith'] : ['flux', 'flux', 'graft', 'graft', 'zenith', 'hollow']); if (c === 'flux' && rn() < (o.fine || 0)) c = ra(['graft', 'zenith', 'hollow']); e.carry = { k: 'ember', c, n: rn() < (o.pair || 0) ? 2 : 1 }; }
     return w;
   };
   X.salt = (t, d = 0) => Math.round(PAY.salt * Math.pow(1.09, t - 1) * (1 + .12 * d));
