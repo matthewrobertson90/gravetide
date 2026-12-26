@@ -3,7 +3,7 @@ import re,subprocess,sys,os,time
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/'
 def run(c,t=900):
     t0=time.time(); r=subprocess.run(c,cwd=R,capture_output=True,text=True,timeout=t); o=(r.stdout+r.stderr).strip().splitlines(); print(('ok   ' if r.returncode==0 else 'FAIL ')+' '.join(c)+f' ({time.time()-t0:.0f}s)'+' | '+(o[-1][:150] if o else '')); return r.returncode==0 and not any(re.search(r'\b[1-9]\d* failed',l) for l in o)
-ok=run(['python3','studio/ui/build.py','--go']); ok=run(['bash','studio/fx/build.sh','go']) and ok
+ok=run(['python3','studio/ui/build.py','--go']); ok=run(['bash','studio/fx/build.sh','go']) and ok; ok=run(['python3','studio/ui/clash.py']) and ok   # two scripts with one name
 ok=run(['node','studio/ten/tools/smoke.js']) and ok   # every card, rig, line, Named item and place of the tree in some fight
 ok=run(['node','tests/ten.js','60' if '--fast' in sys.argv else '300','5']) and ok   # careers through launch, Run, settle and the Market; saves there and back, and broken
 ok=run(['python3','tests/town.py']) and ok   # the town in a browser, a fight taken up again, old drawers untouched
