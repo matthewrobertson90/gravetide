@@ -14,6 +14,7 @@ A single-player card game with the build depth of Path of Exile and its endgame 
 - Clear chase items (like Mageblood) and target farming (like divination cards).
 - A new player is pulled in by the first session. Friends who get the link have their own characters.
 - Deep, but "more intuitive": complexity arrives one thing at a time. Not "cringe". "A genuinely consistent and high production AAA game quality vibe across every screen, object, asset, voice, text, brand ... nothing in here is piecemeal."
+- Since 26 December: "playing a board game where positioning matters"; progress smooth and earned from early to late; smart, fun combinations win big, one card or one trick does not. The game in one sentence: every turn you choose between hitting, holding and moving, and everything you find changes that choice.
 Never add timers, gacha, streak pressure or other dark patterns.
 
 ## Start a session
@@ -22,99 +23,67 @@ git clone https://github.com/matthewrobertson90/gravetide && cd gravetide
 bash studio/setup.sh      # links /home/claude/gravetide and /home/claude/studio to this clone; the tools use those paths
 ```
 ## Where things are
+All scripts share one global scope: a top-level name may be declared only once (`studio/ui/clash.py` looks). Order: `index.html`. Each file says at its top what it does and what it gives to others; `studio/ten/CONTRACT.md` says how they fit.
 | Part | File | Edit here |
 |---|---|---|
-| Content and base numbers | `data.js` | itself |
-| Monsters, formations, bosses (rules and numbers explained in `studio/creative/ROSTER.md`) | `data.js` MON, FORMS, BOSSES; `items_data.js` INTENT; `items.js` | itself |
-| Items: modifiers, inks, marks, difficulty curve, monster intents | `items_data.js`, `items.js` | itself |
-| Passive tree | `tree_data.js` (data), `tree.js` (screen) | itself |
-| Endgame: charts, lures, letters, Kept, rivals, Soundings | `endgame_data.js`, `endgame.js` | itself |
-| **The fight: rules in plain words** | `studio/fight/DECISION5.md` (why the shore), `studio/fight/WORLD.md` (its rules), `studio/fight/DESIGN.md` (4.0: squares, blows, crew) | itself |
-| The shore: packs, waking, the window, the tide, chests, the boss's seat | `world.js` | itself |
-| **Open shores: the places, crowds, calling, the burial party, the bell, landings, falling, missions** | `open.js` (numbers in `K`, places drawn as text in `PLACES`, missions in `MISSIONS`); why in `studio/open/DESIGN.md`; checks in `tests/open.js` | itself |
-| Their screens: the walk, the plan, in and out of town with a fight frozen, missions | `studio/ui/work/wide.js` (joined last), `open.css` (linked last); the choice under Set out is `shore()` in `harbour.js` | themselves, then build |
-| **Strength: one number for you and everything you can go to, the five words, why you fell** | `might.js` (fitted by `studio/balance/might.js`, `mightx.js`, `mightfit.py`); the honest Damage figure is `HONEST` in `engine.js`: `power().dmg` is what is shown, `power().raw` what choices between things use | itself |
-| **The ladder, the next goal, the plan, the sea going back** | `studio/ui/work/ladder.js`, `further.css`; the rungs are `OPEN.rungs` (open.js) and the floors `down.js` adds | themselves, then build |
-| **The way down: floors, doors, powers, keepers, the rope, prizes and their use** | `down.js` (numbers in `K`, powers in `POW`, prizes in `PRIZES`); why in `studio/descent/DESIGN.md`; checks in `tests/down.js`; how deep bots get: `studio/descent/tools/floors.js` | itself |
-| Its screens | `studio/ui/work/deep.js`, `deep.css`; pictures from `studio/art/down/`, its sound from `studio/art/audio/down.py` | themselves, then build |
-| **The story: Dot's cards, what you know so far** | `story.js`, `studio/ui/work/tale.js`; every word and why: `studio/descent/STORY.md`. A line for each place is `LINES` in `open.js`, for each floor `FLOORS` in `down.js` | themselves |
-| A fight written down exactly as it stands, and taken up again | `snap.js` (`SNAP.of`, `back`, `show`), kept in `h.pending.snap` by `pend()`; checks in `tests/snap.js` | itself |
-| What a map asks of you other than its boss: Strip the wreck, The runner, Hold the winch | `aims.js` (numbers in `K`), marked `map.aim` elsewhere; checks in `tests/aims.js` | itself |
-| Ground and what it does | `ground.js` | itself |
-| The five classes' own rules, buttons and bot | `cls_pyre.js`, `cls_storm.js`, `cls_reaver.js`, `cls_stalker.js`, `cls_binder.js` | itself |
-| What a turn or a card will do, before you press | `fore.js` | itself |
-| The board: reach, moves, shoves, monsters' turns, where blows land, threat, autopilot | `board.js` | itself |
-| **Feel: the order and weight of what happens in a fight** | `studio/fx/src/6_feel.js` (timings in `FEEL`), `HOLD` in `engine.js`, `fight.css`, the feel part of `studio/ui/work/c.js`; why in `studio/feel/DESIGN.md` | themselves, then build |
-| **Clear at a glance: camera, notes, signs, ways out, breath, Second Wind** | `studio/ui/work/clear.js`, end of `fight.css`; rules in `studio/feel/CLEAR.md` | themselves, then build |
-| Skills screen; Fold and small tablet layouts | `studio/ui/work/b.js` and `skills.css`; `layout.css` (both linked last) | themselves |
-| Moments: a level, what opened, the ascendancy | `moments.js`, `moments.css`; what a level opens is `opensAt()` in `engine.js` | itself |
-| Feedback on gear, gems and the tree | `build.css`, `studio/ui/work/a.js`, `b.js`, `tree.js` | themselves |
-| Who may use the Auto button | `autoTier`, `autoOk` in `engine.js` (best tier won is kept in `h.done[id]`) | itself |
-| Crew, commands, knacks | `crew.js`; tables CREW, KNACKS, KIT in `data.js` | itself |
-| Rules of a fight, heroes, drops | `engine.js` | itself |
-| Harbour screens (Slipway, sea chart, Letters, Market, Ledger, bench) | `harbour.js`, `harbour.css` | itself |
-| Title, salvors, creation, menu, settings, account sheets, Salvor tab | `front.js`, `front.css`, `chron.js` (journal, play time) | itself |
-| Accounts and cloud saves | `account.js`, `account_config.js`, `lib/firebase.js` (made by `studio/front/emu/build_lib.sh`) | itself |
-| **Town, gear, skills, hand, fight interface** | `ui.js`, `index.html` | **`studio/ui/work/`** (a, b, c, clear, d, wide.js; kit.css, ui.css; index.tpl.html), then `python3 studio/ui/build.py --go` |
-| **Battlefield (WebGL2) and animation** | `battle.js` | **`studio/fx/src/`**, then `studio/fx/build.sh go` |
-| First session, lessons, Next line | `guide.js`, `guide.css` | itself |
-| **The look since 5.2** | `bronze.css`, linked last; layouts and the rest in `skin.css` before it | themselves; the bronze parts (`assets/ui/bronze`) come from `studio/art/bronze/` |
-| Sound and score (files, no synthesiser) | `audio.js`, `assets/snd`, `assets/mus` | itself; sounds are made by `studio/art/audio/` (`SOURCES.md`), the score is in `studio/art/key/MUSIC.md` |
-| Typefaces | `assets/ui/bronze-*.woff2`, `text-*.woff2` | `studio/type/src` (`sh build.sh`) |
-| Title picture, sea chart, icon | `assets/bio/title_*`, `sea_*`, `assets/harbour/seachart.webp`, `sound.webp` | `studio/art/key/` (title, chart, parts) |
-| Pictures | `assets/`, loaded by `assets.js`; `art.js` is the old vector fallback | made in Blender: `studio/art/`, `studio/kit.py`, and the render pass `studio/aaa.py` (since 5.1) |
+| **Cards, words, monsters, bosses, rules, tree places, hired hands: the numbers and texts** | `fight_data.js` (`T10` is the curve, `CARDS RIGS WORDS FOES BOSS RULES WARDS HIRES OATHS`) | itself |
+| **The rules of a fight**: pure functions on plain state | `fight.js` (`FT`). A figure on the screen always comes from here, played on a copy: `FT.ahead look diff danger` | itself |
+| Shores of a chart, packs, the climb of life and blows | `shore10.js` (`SHORE.SETS`, `life blow`) | itself |
+| Items, the tree, strength, what a map pays, blends | `build10.js` (`GEAR`) | itself |
+| One outing: Undo, saving in the middle, spoils | `run10.js` (`Run`) | itself |
+| Charts that ask for something else than a boss | `aims.js` | itself |
+| Open shores, missions, the sea going back | `open.js` | itself |
+| The way down: floors, doors, powers, prizes; below floor 16 the stacked dangers (`DEEPS`), Bell Bronze, `blend`, the deepest floor of each build | `down.js` (numbers in `K`) | itself |
+| The ladder, the Next line, the chart that moves you on (`moves moveSay ensure`) | `goal.js` | itself |
+| Strength in five words | `might.js` | itself |
+| Charts, dangers, lures, letters, Market, Soundings | `endgame_data.js`, `endgame.js` (`EG`) | itself |
+| Characters, saves, settling a map | `engine.js` | itself |
+| The story | `story.js`, `studio/ui/work/tale.js` | itself, then build |
+| First maps: lessons, Dot, what the harbour opens and when | `first.js` (`GUIDE`, `FIRST`), lessons in `EG.FIRST`, the cards for what opens in `tale.js` `U_OPENS` | itself |
+| Harbour, letters, Market, sea chart | `harbour.js` | itself |
+| Title, characters, accounts | `front.js`, `chron.js`, `account.js`, `account_config.js`, `lib/firebase.js` | itself |
+| **Town, Gear, Skills, the fight screen, spoils, ladder, shores, the way down, blending, the encyclopaedia's door** | `ui.js`, `index.html` | **`studio/ui/work/`** (a town, b Gear and Skills, c the fight, d spoils, ladder, tale, wide, deep, blend, word), then `python3 studio/ui/build.py --go` |
+| **The battlefield** (WebGL2), signs, threads, marks on the ground | `battle.js` | **`studio/fx/src/`** (`6_ten.js` is the part for 10.0), then `studio/fx/build.sh go` |
+| The tree's screen | `tree.js`, `tree_data.js` | itself |
+| Levels and unlocks | `moments.js` | itself |
+| **The encyclopaedia** | `wiki/` | **`studio/wiki/`**, then `node studio/wiki/build.js`. Made from the game's own data: run it after any change of numbers |
+| The look | `bronze.css`, `skin.css`, `layout.css`; the fight `fight.css`; town `town.css build.css skills.css harbour.css`; the way down `deep.css` | themselves; bronze parts from `studio/art/bronze/` |
+| Sound, music, typefaces, title, pictures | `audio.js` with `assets/snd mus`; `studio/type/src`; `studio/art/` (Blender, `pip install bpy`) | sources in `studio/art` |
 
-The two bold rows are generated files. Editing them directly loses the change at the next build.
-Script order in `index.html` matters: data files, engine, items, board, crew, ground, world, the classes, endgame, art, battle, ui, then the screens: see the file itself. All of them share one global scope, so a top-level name may be declared only once.
+The rows in bold on the right are generated. Editing the result loses the change at the next build.
 
 ## Documents
-**`studio/creative/BRAND.md` first, before any visual or written change: idea, colour, type, tone, words, one world.** `studio/creative/ROSTER.md` enemies, formations, bosses. `studio/creative/BIBLE.md` world, voice, names. `studio/endgame/DESIGN.md` endgame systems. `ITEMS.md` itemisation. `KNOBS.md` every balance dial and where it is. `studio/ui/KIT.md` interface parts and tokens. `studio/front/MAP.md` screens and stable handles. `studio/front/GUIDE.md` the first session beat by beat. `studio/front/SETUP.md` Firebase and how to look after it. `studio/BRIEF.md` art direction and asset sizes (its machine rules are from the first build).
+`studio/creative/BRAND.md` first, before any visual or written change. `studio/ten/`: `BRIEF.md`, `CLEAR.md`, `ENDGAME.md` (what the owner asked for), `DESIGN.md` (why it is as it is), `TABLES.md` (every figure, made by `tools/tables.js`), `CONTRACT.md` (how the parts talk), `BALANCE.md` (what stood out and what was done), `PROGRESS.md`. `studio/creative/BIBLE.md` world and names. `studio/descent/STORY.md`. `studio/front/RESET.md` the resets. Folders `fight balance feel board open endgame` under `studio` are about games before 10.0.
 
 ## Words the player sees
 Character (the word salvor is only for story). Class (Wrecklight `pyre`, Steeplejack `storm`, Tallyman `reaver`, Smuggler `stalker`, Wakekeeper `binder`). Breath: mana. Rite: a utility card. Prepare: the drawer on Set out with embers, lures, saved setups and keys. Chart: a map item. Open shore: a lasting place to roam. Landing: a lantern there that heals and that you can travel to; below, every third floor, where the rope hangs. Strength: your number on the scale of the tiers. The way down: the drowned street. Keeper: the boss who holds a landing. Power: what bends a rule for one run. Prize: what comes up by the rope. Trip: from setting out to coming home. Rope: a life. Lure: like a scarab. Letters: like divination cards. Kept: the chase uniques. Salt: money. Embers: crafting currency. Soundings: atlas passives. Brace: breath kept at end of turn cuts blows by 30, 50 or 65%. Reach, move, strike, shove, red squares, air pocket, crew, knack: see the fight document.
 
 ## Tests and looking at it
-- `node tests/rules.js items.js board.js world.js open.js aims.js down.js snap.js clear.js shore.js storm.js cls_pyre.js cls_stalker.js binder.js tree.js endgame.js endgame_data.js fuzz.js fuzz2.js` (one at a time) must all pass.
-- Open shore against plain maps, class by class: `node studio/open/compare.js 5,10 3` (`P=ribs`, `K=pyre`, `CALL=0`, `BRAVE=1`). Pictures of it: `python3 studio/open/shot.py out.jpg 690x735 pyre 5 go walk end`. In the text lab: `shore`, `plan`, `to A`, `call`, `mission weir`, `aimgo strip`.
-- To add an open shore: draw it in `PLACES` (loops, no dead ends: `tests/open.js` checks that no single square cuts it in two), give it a biome, spots, three landings, a boss, `from`, and one event of its own. Everything else follows. Props: `studio/art/props/places.py "names" final`.
-- **A seat at the real game for somebody who only looks and taps** (cold players): `python3 studio/descent/tools/seat.py serve 9001 save.json` in the background, then `seat.py 9001 tap 345 600 , wait 800`; the picture is `/tmp/seat_9001.jpg`. Characters for them: `node studio/descent/tools/mkcold.js /tmp/cold`. What they were asked and said: `studio/descent/cold/`.
-- Pictures of the way down: `bash studio/descent/tools/shot.sh out.jpg 690x735 pyre "js:acts.down()"`.
-- Playing it as text, turn by turn, with no screen: `node studio/lab/lab.js 7011`, then `curl -s localhost:7011 --data-binary 'help'`. Give every player his own port and folder. This is how the class experts work.
-- Difficulty by tier and class, careless and thinking: `node studio/balance/tune.js 5,8,12,16 12 1 1` (tiers, maps a class, times life, times blows; `K=pyre` for one class).
-- `python3 tests/play.py` plays through a real browser. `python3 tests/clear_ui.py` tries the fight's controls at four sizes (six minutes), `node tests/ways.js` whether the ways out keep their word, `python3 studio/ui/fit.py` whether every town screen fits.
-- The tests in node do not see everything: there `globalThis.X` exists for every module, in a browser it does not for a `const`.
-- Balance: `tests/farm.js 120 16` (pay by strategy), `tests/career.js`, `tests/cls.js`, `tests/value.js`, `tests/careful.js`. Hero caches in `/tmp/gt_heroes*.json` must be deleted after any change to rules or items.
-- After changing item odds or modifiers: `node items.js ref` rebuilds the appraisal table.
-- Everything on one sheet: `python3 studio/audit_sheet.py out.jpg`. Creatures in a row: `python3 studio/art/lineup.py out.jpg id id`.
-- Pictures: `python3 studio/look.py out.png 390 844 pyre 0 5 5000,12000` (a fight: class, biome, tier, times in ms). `python3 studio/harbour/shot.py out.png mid 390x844 "acts.tab('gear')@@900" ...` (any screen; saves new, early, mid, late; `!` before a step takes no picture). ALWAYS look at the pictures after an interface change, at 390x844 and 1280x800.
-- **A fight filmed on its own clock**, a frame every so many ms of game time: `python3 studio/feel/film.py out.jpg 390x844 pyre 5 0 120x24 "cmd:Walk on" card:0 card:0 +end`. For anything about order, speed or what covers what.
-- A fight by touch, a picture after each step: `python3 studio/fight/play.py out.jpg 390x844 pyre 5 0 card:0 card:0 sq:4,3 end`.
-- First session: `studio/front/gk/play.py class size follow|wrong|reload|skip`; `gk/sim.js` for its odds.
-- Old characters (the reset, `studio/front/RESET.md`): `python3 tests/migrate.py` (5 to 10 minutes, before every release). `--old DIR` also runs a copy of 4.0 beside today's page.
-- Accounts: `cd studio/front/emu && npm install --legacy-peer-deps`, `npx firebase emulators:start --only auth --project demo-gravetide`, then `node tests/account.mjs`. Tests can never reach the live project.
+- Everything before a release: `python3 studio/release.py` (about 20 minutes; `--fast` leaves out the gates). A test that fails prints SEED: run it again with `SEED=number` before you call it rare.
+- One at a time: `node studio/ten/tools/smoke.js` (every card, rig, line, Named item and all blends), `tests/ten.js` (careers and saves), `sea open aims down mission wiki .js`, `tests/town.py` (the town and every badge), `tests/book.py`, `tests/session.py [classes] [maps]` (first maps through the real screen), `tests/account.mjs` (needs the emulator in `studio/front/emu`; can never reach the live project).
+- **Figures on the screen against what happened**: `python3 studio/ten/tools/field.py true 200`. Pictures of the fight: `field.py shots fold,phone,tablet,wide crowd,eight,opt`. A finger: `field.py touch`.
+- Balance: `tools/classes.js` (all fifteen plans side by side; `G=fair,noguard,hard2,hard3,guardfirst,bash`, `TS=` tiers, `E=` tries a change), `career.js` (careers by outing), `late.js` (maps and descents, how often a find changes the build), `piece.js` (one stone with and without), `pieces.js`, `tricks.js`, `gates.js`. Bots judge balance, never fun.
+- **Cold players**: `node studio/ten/tools/mkcold.js out.json plan tier`, `python3 studio/ten/tools/seat.py serve PORT out.json 690x735` ("-" for a new player), then `seat.py PORT tap X Y , wait 800`. They read nothing and look only at the picture.
+- ALWAYS look at pictures after a change to a screen: 690x735 (his Fold, open), 690x600 (the same with the browser's bars), 390x844, 820x1180, 1280x720, 844x390.
+- In node `globalThis.X` exists for every module, in a browser not for a `const`.
 - Browser flags for headless WebGL: `--no-sandbox --use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader`.
 
 ## Rules that must not be broken
-- Characters carry the generation they were made in (`SAVE_GEN` in engine.js, 5 since 5.0). Those of an earlier one are only remembered, never loaded: `studio/front/RESET.md`. Within a generation saves must keep working. New hero fields get a default in `newHero` and are repaired in `mend()` (a.js). Browser key `gravetide.save.v5`; accounts have their own keys. Never remove or renumber content ids already in saves (items, modifiers, gems, tree stones, charts, letters): add new ones at the end.
-- Firestore rules: `studio/front/firestore.rules` is the master copy. A change must also be pasted into the Firebase console, or saving breaks. The rules list the exact fields a save may have.
-- `h.gd.v` stays 1 for good: a page still running 2.1 throws the guide's state away on any other number, and with it the map being played. Use `h.gd.w`.
-- A guest character leaves the browser's guest drawer only after it has reached the account (`moved()` in account.js).
-- Text that quotes a number must read it from the data.
-- Names typed by players are escaped everywhere.
-- No pictures of, or names from, other games.
+- Figures on the screen are true. Nothing is rolled after the deal. No free way out of a fight. A card or a look ahead never changes the real save (`FT.copy`, `aim` is plain data).
+- Saves: `SAVE_GEN` in engine.js. Within a generation saves only gain fields: a default in `newHero`, a repair in `mendHero` (and `GEAR.mendItem`, `EG.mend`, `OPEN.mend`, `DOWN.mend`). Never remove or renumber ids. How to reset: `studio/front/RESET.md`.
+- Firestore rules: `studio/front/firestore.rules` is the master copy; a change must also be pasted into the Firebase console, or saving breaks.
+- An option shows itself, never which one is best.
+- Text that quotes a number reads it from the data. Names typed by players are escaped. No pictures of, or names from, other games.
 
 ## Release
 1. Add an entry to `CHANGELOG.md`. Update this file if anything here is no longer true.
 2. `python3 studio/release.py` (builds, tests, raises the `?v=` numbers).
-3. `git add -A && git commit -m "Gravetide X.Y: ..."`, then `git push origin main && git push origin main:gh-pages`.
-4. Pages takes a minute or two; players' browsers may keep an old copy for about ten minutes.
+3. Keep the version that is live as its own branch (`release-X.Y`) first. `git add -A && git commit -m "Gravetide X.Y: ..."`, then `git push origin main && git push origin main:gh-pages`.
+4. Play a map on the live link. Pages takes a minute or two; players' browsers may keep an old copy for about ten minutes.
 There is also a copy inside Claude (artifact `ae4db0ac-9690-4162-96c2-0521b22f9f65`, private to the owner, at most 512 files). Update it only when asked: publish the changed files over it.
 
 ## Notes for the machine
 Usually 2 cores and 8 GB. No more than 4 Blender jobs at once, or the machine runs out of memory and restarts; `kit.py` enforces it. Commands are limited to about ten minutes. Blender needs `pip install bpy`.
 
 ## Next
-`studio/NEXT.md`: what is open after 5.0 and 5.1 and what the owner asked for in his own words.
-
-Balance numbers, known faults and the next jobs are in `studio/NEXT.md`.
-- `node studio/balance/tough.js 5,8,12,16 16 1` (life x1 or .5, `spam` for the careless bot): losses and how low life gets. `node studio/balance/dps.js 9,13,16 8`: true damage a turn beside the sheet's. `node tests/graze.js`: the figure shown is right and something can always be done.
+`studio/NEXT.md`.
