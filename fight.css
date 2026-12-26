@@ -69,3 +69,4 @@
 
 /* the lesson of a first map: said where the place's name stands, and the cards it is about glow until it has been done */
 .g-les .g-name b{color:#f3b561}.g-les .g-name span{color:#fff3dc;font-size:14px}.g-card.teach{box-shadow:0 0 0 2px #f3b56199,0 0 22px #f3b56166,0 6px 16px #000b}@media(max-width:480px){.g-les .g-name{gap:6px}.g-les .g-name b{font-size:15px}.g-les .g-name span{font-size:12.5px}}
+#fight .g-info .wkb{float:right;width:44px;height:44px;margin:-5px -6px 0 4px;display:grid;place-items:center;color:#cfc7b4}
