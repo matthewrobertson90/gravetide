@@ -1,6 +1,19 @@
 # Changelog
 Newest first. Every session that changes the game adds an entry here before it releases: what changed for the player, anything a later session must know, and what is still open.
 
+## 9.5 (26 Dec 2026): stand your ground, an early look at 10.0
+Why: the owner chose the board (`studio/board`) over the old fight, and asked for this early version to be live while 10.0 is finished. His brief: `studio/ten/BRIEF.md`. The design: `studio/ten/DESIGN.md`, every figure in `studio/ten/TABLES.md`, how the parts fit: `CONTRACT.md`, what is done and what is not: `PROGRESS.md`.
+**Everybody begins again.** The owner chose a forced reset over converting characters (`SAVE_GEN` 10). Old characters are kept where they were and never written to; the branch `release-9.0` still opens them.
+- **A new fight.** A board of 7 by 8, all of it on the screen. Three breath for hitting, guarding and walking, one free step. Strikes find you, slams hit the ground and whoever stands there. Guard belongs to your square. From behind, double. Whoever sleeps is hit from behind. End turn says exactly what you will lose and where it comes from, and Undo works until you see a new card. Nothing is rolled after the deal.
+- **Six kinds of card, two of each**, and a line on every found item from tier 4 that changes one of them. 59 cards, 22 rigs, 99 card lines, 76 Named items and the nine Kept, each with a rule.
+- **A new tree**: 15 places, 90 stones that each change a rule, 15 great ones. Taking back is free.
+- **One hired hand** with a job, gear, stones and one order a turn. Six to hire. The Wakekeeper has his dead instead.
+- **Packs break**: weaker ones run when half are down, and drop what they carry.
+- 21 monsters, 6 rivals and 13 bosses in strikes and slams, 20 dangers that change how you fight, open shores, missions, three other aims for charts and the way down on the new rules.
+- **Gone**: the old fight, crew cards, knacks, inks, quality, resistances, critical hits, evasion, ward, ascendancies, jewels, Rip Glass and Auto.
+A later session must know: rules in `fight_data.js`, `fight.js`, `shore10.js`, `build10.js`, `run10.js`; the fight screen in `studio/ui/work/c.js` and `studio/fx/src/6_ten.js`. `node studio/ten/tools/smoke.js` plays every card, line and stone; `gates.js` measures the brief's gates; `tests/session.py` plays the first maps of each class through the real screen.
+Judged by two cold players so far, both on the Tallyman (`studio/ten/PROGRESS.md`). Open: everything in that file under Next.
+
 ## 9.0 (26 Dec 2026): further out, further down
 Why: the owner played 8.0 and did not know what he was doing on the Marsh or why, saw no link to charts, never wanted Gear, Skills and Tree as places, and did not know the Fathoms existed. His brief: `studio/descent/BRIEF.md`. The design, who argued what, and how we would know it is wrong: `studio/descent/DESIGN.md`. In one sentence: **charts make you strong enough to go further out, and going further out leads to the way down.**
 - **One honest number.** You, every chart, place, boss and floor have a strength on one scale, that of the chart tiers, and five words say how a thing stands to you: Weak, Easy, A fair match, Hard, It would kill you. They come from how often a careful player fell in 1,620 measured cases. The Damage figure is now about what you deal in a turn (it was up to ten times too high).
