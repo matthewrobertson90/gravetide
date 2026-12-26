@@ -33,6 +33,6 @@ Read BRIEF.md (section 11 changed: a forced reset, no conversion), DESIGN.md, TA
 What they caused is in DESIGN.md at the end.
 
 ## Known faults
-- `tests/aims.js` fails about once in twenty runs with "never ends" (a bot, a boss chart). It writes the fight to `/tmp/never-ends.json` when it happens. Not explained yet.
+- The "never ends" of `tests/aims.js` was the bot giving up before a passage full of sleepers with nothing in reach; a player only has to step. Fixed in `bot.js`.
 - `tests/account.mjs`: signing out or in while a fight is on still expects the old rules.
 - Missions have no test that follows one through. The rope screen of the way down has never been looked at in a browser.
