@@ -156,7 +156,7 @@ function uItem() {
 }
 acts.islot = s => { iS.s = s; uSame(uItem); }; acts.wear1 = () => { const it = uFindIt(iS.id); if (it && !uTworn(it)) uDoWear(it, iS.s || undefined); };
 acts.takeoff = () => { const it = uFindIt(iS.id), s = it && uTworn(it); if (!s) return; delete (it.h ? h.hgear : h.gear)[s]; h.bag.push(it); changed(); sfx('close'); shut(); uHome(); };
-acts.sell1 = () => { const it = uFindIt(iS.id); if (!it || uTworn(it)) return; if (it.r > 2 && !iS.sure) { iS.sure = 1; return uSame(uItem); } const n = uSellIt([it]); sfx('dropc'); buzz('good'); shut(); uHome(); toast(`Sold for ${num(n)} salt. You have ${num(h.dust)}.`); };
+acts.sell1 = () => { const it = uFindIt(iS.id); if (!it || uTworn(it)) return; if (!iS.sure) { iS.sure = 1; return uSame(uItem); } const n = uSellIt([it]); sfx('dropc'); buzz('good'); shut(); uHome(); toast(`Sold for ${num(n)} salt. You have ${num(h.dust)}.`); };
 
 // ---------- the bench: four embers, each saying exactly what it will do to this thing ----------
 const uWhyNot = (k, it) => it.h ? 'Embers do nothing to a hired hand\'s things.' : it.cor ? 'A Drowned Ember was used on this. It can never be changed again.' : k === 'zenith' ? 'It is already at the highest tier you have won.' : it.r > 2 ? 'Only a Rising Ember works on something with a name.' : 'From tier 4, when found things begin to change cards.';

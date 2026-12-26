@@ -3,15 +3,21 @@ import re,subprocess,sys,os,time
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/'
 def run(c,t=900):
     t0=time.time(); r=subprocess.run(c,cwd=R,capture_output=True,text=True,timeout=t); o=(r.stdout+r.stderr).strip().splitlines(); print(('ok   ' if r.returncode==0 else 'FAIL ')+' '.join(c)+f' ({time.time()-t0:.0f}s)'+' | '+(o[-1][:150] if o else '')); return r.returncode==0 and not any(re.search(r'\b[1-9]\d* failed',l) for l in o)
+from concurrent.futures import ThreadPoolExecutor
+fast='--fast' in sys.argv
 ok=run(['python3','studio/ui/build.py','--go']); ok=run(['bash','studio/fx/build.sh','go']) and ok; ok=run(['python3','studio/ui/clash.py']) and ok   # two scripts with one name
-ok=run(['node','studio/ten/tools/smoke.js']) and ok   # every card, rig, line, Named item and place of the tree in some fight
-ok=run(['node','tests/ten.js','60' if '--fast' in sys.argv else '300','5']) and ok   # careers through launch, Run, settle and the Market; saves there and back, and broken
-ok=run(['python3','tests/town.py']) and ok   # the town in a browser, a fight taken up again, old drawers untouched
 ok=run(['node','studio/wiki/build.js']) and run(['node','tests/wiki.js']) and ok   # the encyclopaedia, made from the game's own data
-ok=run(['python3','tests/book.py']) and ok   # the encyclopaedia opened from the game, from a folder of its own
-for t in ('sea','open','aims','down','mission'): ok=run(['node',f'tests/{t}.js']) and ok
-ok=run(['python3','tests/session.py'],1500) and ok   # the first three maps of all five classes, through the real screens
-if '--fast' not in sys.argv: ok=run(['node','studio/ten/tools/gates.js','6','12']) and ok
+def rules():   # without a screen
+    r=run(['node','studio/ten/tools/smoke.js'])   # every card, rig, line, Named item, blend and place of the tree in some fight
+    r=run(['node','tests/ten.js','60' if fast else '300','5']) and r   # careers through launch, Run, settle and the Market; saves there and back, and broken
+    for t in ('sea','open','aims','down','mission'): r=run(['node',f'tests/{t}.js']) and r
+    return (fast or run(['node','studio/ten/tools/gates.js','6','12'])) and r
+def screens():   # in a browser
+    r=run(['python3','tests/town.py'])   # the town, every badge, a fight taken up again, old drawers untouched
+    r=run(['python3','tests/book.py']) and r   # the encyclopaedia opened from the game, from a folder of its own
+    r=run(['python3','studio/ten/tools/field.py','true','60' if fast else '200']) and r   # what End turn said against what was lost
+    return run(['python3','tests/session.py'],3000) and r   # the first three maps of all five classes, through the real screens
+with ThreadPoolExecutor(2) as x: ok=all([f.result() for f in (x.submit(rules),x.submit(screens))]) and ok
 if not ok: sys.exit('Not released: fix the failures above.')
 p=R+'index.html'; h=open(p).read(); v=max([int(x) for x in re.findall(r'\?v=(\d+)"',h)]+[0])+1
 h=re.sub(r'(<script src="[\w/]+\.js)(?:\?v=\d+)?"',rf'\1?v={v}"',h); h=re.sub(r'(<link rel="stylesheet" href="[\w/]+\.css)(?:\?v=\d+)?"',rf'\1?v={v}"',h)

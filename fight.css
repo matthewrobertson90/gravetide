@@ -72,3 +72,4 @@
 #fight .g-info .wkb{float:right;width:44px;height:44px;margin:-5px -6px 0 4px;display:grid;place-items:center;color:#cfc7b4}
 #fight .g-info .g-do{min-width:112px;font-size:16px;border:0 solid;border-image:url(assets/ui/bronze/plate.webp) 40 44 fill/12px 13px stretch;padding:0 14px;float:right;margin-left:8px}
 .g-card .wy.pr{color:#dff5f0;background:#0a2a2af2;font-size:12.5px}.g-card.way{box-shadow:0 0 0 2px #8fd3cbaa,0 6px 16px #000b}
+#fight .g-info.over{align-self:end;height:auto;max-height:230px;background:linear-gradient(#05090b00,#05090bf2 14px);padding-top:16px;z-index:3}
