@@ -18,7 +18,7 @@ class UOrb {
 const FIGHT = (() => {
   const A = { sel: null, hov: null, busy: false, ended: false, buf: null }, q = (s, r = document) => r.querySelector(s), gid = i => document.getElementById(i), pl = (n, s) => n === 1 ? s : s.endsWith('s') ? s + 'es' : s + 's', first = n => n.split(' ')[0], clamp_ = (v, a, b) => Math.max(a, Math.min(b, v)), esc_ = s => String(s).replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';');
   let E = null, OL = null, OM = null, S = null, slots = [], sent = {}, drag = null, orbT = 0, warm = 0, endT = 0;
-  const nm = u => u.id === 'me' ? 'You' : u.side === 'us' ? u.thing ? u.n : first(u.n) : u.nm || FT.D(u).n, DBS = () => typeof DB !== 'undefined' && DB || { spd: 1 }, say = (n, o) => { try { sfx(n, o); } catch (e) { } }, hap = k => { try { buzz(k); } catch (e) { } }, W_ = k => `<b class="w w-${k}">${WORDS[k].n}</b>`;
+  const nm = u => !u ? 'Somebody' : u.id === 'me' ? 'You' : u.side === 'us' ? u.thing ? u.n : first(u.n) : u.nm || FT.D(u).n, DBS = () => typeof DB !== 'undefined' && DB || { spd: 1 }, say = (n, o) => { try { sfx(n, o); } catch (e) { } }, hap = k => { try { buzz(k); } catch (e) { } }, W_ = k => `<b class="w w-${k}">${WORDS[k].n}</b>`;
   const words = t => esc_(t).replace(/\b(Guard|Might|Burn|Poison|Bleed|Chill|Shock|Exposed|Weakened|Weaken)\b/g, '<b class="w">$1</b>').replace(/(\d+)/g, '<b>$1</b>');
   const IC10 = { undo: 'M9 7H4V2M4.500 7a8.500 8.500 0 1 1-1 7', menu: 'M4 6h16M4 12h16M4 18h16', pin: 'M8 3h8l-1 7 3 4H6l3-4zM12 14v7' };
   // ---------- the parts of the screen. Made once, in here, so that nothing else depends on how they lie ----------
@@ -55,7 +55,7 @@ const FIGHT = (() => {
       const b = e.int; if (!b) continue; if (FT.froze(e)) { o.set(e.id, { k: 'ice', v: 'Frozen', good: 1 }); continue; } if (FT.calm(S)) { o.set(e.id, { k: 'help', v: 'Waits', good: 1 }); continue; }
       const k = signK(b), v = VERB[b.k] || 'Hits', L = P.hits.filter(h => h.by === e.id), mine = L.filter(h => h.id === 'me'), pal = !mine.length && L[0], x = withIt(e, b), late = b.d && !b.go && b.n > 1, fell = P.fell.includes(e.id);
       if (mine.length) { const n = mine.reduce((a, h) => a + h.d, 0); o.set(e.id, { k, v, n, x, to: 'me' }); I.links.push({ a: e.id, b: 'me', c: 'me' }); }
-      else if (pal) { const p = byId(pal.id); o.set(e.id, { k, v: `${v} ${nm(p)}`, n: L.filter(h => h.id === pal.id).reduce((a, h) => a + h.d, 0), to: 'pal' }); I.links.push({ a: e.id, b: pal.id, c: 'pal' }); }
+      else if (pal) { const p = byId(pal.id) || P.N?.pals?.find(p => p.id === pal.id) || { id: pal.id, side: 'us', n: 'Your hand' };  /* a hand a tried card would call is not on the ground yet */ o.set(e.id, { k, v: `${v} ${nm(p)}`, n: L.filter(h => h.id === pal.id).reduce((a, h) => a + h.d, 0), to: 'pal' }); I.links.push({ a: e.id, b: pal.id, c: 'pal' }); }
       else if (fell && b.k !== 'burst') o.set(e.id, { k: 'skull', v: 'Dies first', good: 1 });
       else if (own.has(e.id)) { o.set(e.id, { k, v: 'Hits his own', good: 1 }); I.links.push({ a: e.id, b: own.get(e.id), c: 'own' }); }
       else if (late) { o.set(e.id, { k, v, n: amt(e, b.d), x: `in ${b.n} turns`, late: 1 }); if (placed(b)) { const t = FT.prey(S, e); I.links.push({ a: e.id, b: t.id, c: 'late' }); } }
