@@ -91,7 +91,7 @@ body #hud{background:none}#hand{background:none}#hand::before{display:none}#figh
 .card.sel{box-shadow:0 26px 60px #000,0 0 44px #f0c28344}
 .can,.hot,.bagt.hot{outline-color:var(--lamp)!important}.mini.cur .umc,.dk.cur .umc{outline-color:var(--bone)}
 :where(.hb,.hbx) .flags::after,.hb .flags [aria-current=true]::after{display:none!important}
-#town:not(:has(.at-slip)) #gnext{display:none!important}
+
 .hb .rwd.rwd,:where(.hb,.hbx) .prep,:where(.hb,.hbx) .pair,:where(.hb,.hbx) .haul{background:none!important}
 .hb .haul button:not(.go),.hb .pair button{background:#ffffff14!important}
 @media(max-width:759px){:where(.hb,.hbx) .who{top:6px;width:min(112cqw,56cqh)}}

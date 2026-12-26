@@ -25,7 +25,8 @@ with Town(690,735) as t:
         t.map(200); t.js("()=>{uSkip();if($('hnx'))acts.mnext();}"); g.wait_for_timeout(250); t.js("()=>{uSkip();acts._go?.();const b=document.querySelector('.pick.rigs button');if(b)b.click();}"); g.wait_for_timeout(150); ok(not t.js("()=>!!h.pick"),'the rig was taken'); t.js("()=>acts.done()")
         for k in ('sea','post','market','ledger','sound'):
             if not t.js("k=>GUIDE.shut(k)",k): t.js("k=>HB.open(k)",k)
-        for k in ('hero','atlas'): t.js("k=>town(k)",k)
+        for k in ('gear','skills','tree','hero','atlas'):   # each of the five really opens
+            ok(t.js("k=>{town(k);return document.querySelector('#main .scr')?.dataset.k===k}",k),f'{k} opens')
     ok(t.js("()=>h.st.maps>=12&&h.picks>0"),'rigs were chosen'); ok(t.js("()=>['gear','skills','tree','sea','post','market','ledger'].every(k=>!GUIDE.shut(k))"),'everything is open after twelve maps')
     # the sea has gone back: it is shown once, and closing it leads to the harbour
     t.js("()=>town('atlas')"); g.wait_for_timeout(3600)

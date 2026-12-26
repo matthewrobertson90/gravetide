@@ -44,7 +44,7 @@ const AIMS = (() => {
   X.squares = S => { const a = S.aim; return !a ? [] : a.at || (a.k === 'run' ? [sq(a.y, a.c)] : FT.box(S, a.y, a.c, 1).filter(p => p[0] !== a.y || p[1] !== a.c).filter(p => !FT.wall(S, ...p)).map(p => sq(...p))); };
   X.say = (S, P) => {
     const a = S.aim, N = P?.N?.aim, go = N ? N.n - a.n : 0; if (!a || !X.ok(a.k)) return null;
-    if (a.k === 'strip') { const d = a.n >= a.need; return { n: `${a.n} of ${a.need}`, s: S.quiet ? 'Stand on the wreck, and hold it' : go ? d ? 'One more crate this turn' : 'A crate comes up this turn' : d ? 'Leave with it, or take more' : 'Stand on the wreck', ok: go > 0 }; }
+    if (a.k === 'strip') { const d = a.n >= a.need; return { n: `${a.n} of ${a.need}`, s: S.quiet ? 'Stand on the wreck, and hold it' : go ? d ? 'One more crate this turn' : 'A crate comes up this turn' : d ? 'Leave with it. Each one more adds salt, every second an ember' : 'Stand on the wreck', ok: go > 0 }; }
     if (a.k === 'hold') { const h = X.held(S), t = P ? X.held(P.N) : h; return { n: `${a.n} of ${a.need}`, s: S.quiet ? 'Stand next to the winch, and keep them off it' : go ? 'The winch turns this turn' : !h.ours ? 'Nobody of yours is at the winch' : t.theirs || h.theirs ? 'They will be at the winch' : 'It will not turn', ok: go > 0 }; }
     const w = X.way(S); return { n: w ? `${w.n} turn${w.n === 1 ? '' : 's'}` : '', s: w ? w.n === 1 ? 'He is gone when you end the turn' : 'until he is away' : 'Kill him before he gets to his boat', ok: w && w.n > 2 };
   };

@@ -125,7 +125,7 @@ const uCardSay = (K, id, g = 0) => FT.text({ K, me: { g, st: {} } }, K.cards[id]
 // { slot, old, amounts: [{ k, n, a, b }], cards: [{ id, n, a, b }], gain: [rule lines that come], lose: [that go] }. K0 and K1 are the kits before and after
 function uTchange(it, sl) {
   sl ??= uTslots(it).sort((a, b) => { const v = s => { const o = uTin(s); return o ? o.t * 4 + o.r : -1; }; return v(a) - v(b); })[0]; const key = it.id + sl; if (cache.has(key)) return cache.get(key); const old = uTin(sl) || null, K0 = P0?.K || GEAR.kit(h), K1 = uKit(sl, it), hh = !!it.h, amounts = [], cards = [];
-  for (const k of ['life', 'strike', 'guard', 'craft']) { const f = K => Math.round(hh ? k === 'life' ? K.ps.life : K.ps[k] ?? 0 : K.s[k]); if (hh && k === 'craft') continue; const a = f(K0), b = f(K1); if (a !== b) amounts.push({ k, n: GEAR.AM[k].n, a, b }); }
+  for (const k of ['life', 'strike', 'guard', 'craft']) { const f = K => Math.round(hh ? k === 'life' ? h.hand && HIRES[h.hand] ? HIRES[h.hand].hp * K.ps.life / 10 : K.ps.life : K.ps[k] ?? 0 : K.s[k]); if (hh && k === 'craft') continue; const a = f(K0), b = f(K1); if (a !== b) amounts.push({ k, n: GEAR.AM[k].n, a, b }); }
   if (!hh) for (const id of h.deck.filter(Boolean)) if (K0.cards[id] && K1.cards[id]) { const a = uCardSay(K0, id), b = uCardSay(K1, id), x = K0.cards[id].cost !== K1.cards[id].cost; if (a !== b || x) cards.push({ id, n: CARDS[id].n, a, b, ca: K0.cards[id].cost, cb: K1.cards[id].cost }); }
   const said = (x, K) => x ? GEAR.lines(x, K.s) : [], now = said(it, K1), was = said(old, K0), c = { slot: sl, old, amounts, cards, gain: now.filter(l => !was.includes(l)), lose: was.filter(l => !now.includes(l)), K0, K1 }; cache.set(key, c); return c;
 }
