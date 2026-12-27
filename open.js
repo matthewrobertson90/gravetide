@@ -418,7 +418,7 @@ const OPEN = (() => {
       Z: ['named', 28]
     }
   });
-  const HSAY = { hbleed: '2 Bleed', hburn: '2 Burn', hchill: '1 Chill', hshock: '1 Shock', hweak: 'Weakened', hexp: 'Exposed' },
+  const HSAY = { hbleed: 'Bleed', hburn: 'Burn', hchill: '1 Chill', hshock: '1 Shock', hweak: 'Weakened', hexp: 'Exposed' },
     an = n => (/^[AEIOU]/.test(n) ? 'an ' : 'a ') + n;
   // { k, n in words, it the thing itself, or c an ember }. The same every time it is asked
   X.prize = (p, k, h) => {

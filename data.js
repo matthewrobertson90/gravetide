@@ -3,10 +3,10 @@
 
 // ---------- the five classes: name, colour, one line, and what is theirs alone. Their cards are in fight_data.js ----------
 const CLASSES = {
-  reaver: { n: 'Tallyman', sec: 6, col: '#e8505b', d: 'Stands his ground, throws monsters about, and collects what they owe.', sig: { n: 'Guard, Bleed and shoves', d: 'Guard is where you stand: half of it stays each turn, and none of it comes with you. Bleed costs a monster for every square it moves, and you are the one who moves it.' } },
+  reaver: { n: 'Tallyman', sec: 6, col: '#e8505b', d: 'Stands his ground, throws monsters about, and collects what they owe.', sig: { n: 'Guard, Bleed and shoves', d: 'Guard is where you stand: half of it stays each turn, and none of it comes along when you walk. Bleed costs a monster for every square it moves, and you are the one who moves it.' } },
   pyre: { n: 'Wrecklight', sec: 0, col: '#ff7a45', d: 'Sets the ground on fire, then shows them a light on the far side of it.', sig: { n: 'Fire and false lights', d: 'Fire stays on the ground for two turns and Burn grows every turn. A light brings them through it.' } },
   storm: { n: 'Steeplejack', sec: 1, col: '#ffe066', d: 'Counts his cards. The third in a turn brings Thunder down.', sig: { n: 'Thunder', d: 'The third card you play in a turn brings Thunder down on every Shocked monster, and on all who stand next to one of your rods.' } },
-  stalker: { n: 'Smuggler', sec: 7, col: '#9be36b', d: 'Gets behind them while they look at somebody else. Poison does the rest.', sig: { n: 'Behind their backs', d: 'From behind, every hit lands double. Decoys turn them round, and your cheap cards keep you moving.' } },
+  stalker: { n: 'Smuggler', sec: 7, col: '#9be36b', d: 'Gets behind them while they look at somebody else. Poison does the rest.', sig: { n: 'Behind their backs', d: 'From behind, every hit lands double. Decoys draw them off, and your cheap cards keep you moving.' } },
   binder: { n: 'Wakekeeper', sec: 4, col: '#c8b6ff', d: 'Hires nobody. Up to three of the dead get up and stand with you.', sig: { n: 'The dead', d: 'Up to three of your dead stand where they got up. You see what each will do before you end the turn, and you may give one of them an order.' } },
 };
 // what the parts of a fight are called when a colour stands for them

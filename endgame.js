@@ -333,7 +333,8 @@ const EG = (() => {
   };
 
   // ================= the first six maps: one new thing each =================
-  // odd: the last one of the second pack is NEW[class]. les: the one thing to do on this map, and it stays at the top of the fight until it has been done (first.js). packs and sets: how many and who. L, B: their life and their blows, as shares of what tier 1 has. bx: the boss's life. see: what it is there to teach. dot: what Dot says, and when: start, wake, or the first time a thing of that kind is coming (strike, slam, guard, boss). first.js says it
+  // in this order: play a card, Guard, step first, who is lit, what is yours alone, shove or turn. Everything said is under 14 words (tests/lessons.js, which also plays each of them with every class)
+  // odd: the last one of the second pack is NEW[class]. les: the one thing to do on this map, and it stays at the top of the fight until it has been done (first.js). One line for everybody, or one for each class under the name of its signature. or: the same for somebody whose deck cannot do it. packs and sets: how many and who. L, B: their life and their blows, as shares of what tier 1 has. bx: the boss's life. see: what it is there to teach. dot: what Dot says, and when: start, wake or boss. What is met by chance (red squares, a shell, an archer) she says once, when it is there (first.js)
   const FIRST = (E.FIRST = [
     {
       packs: 1,
@@ -345,9 +346,9 @@ const EG = (() => {
       see: 'strike',
       les: ['Hit', 'Tap a card, then tap a monster twice'],
       dot: [
-        ['start', '<b>Tap a pale square to walk.</b> They sleep until you are three steps away.'],
-        ['wake', '<b>Play a card on them.</b> You have 3 breath a turn, and most cards cost some.'],
-        ['boss', '<b>He is slow and heavy.</b> Keep hitting him.']
+        ['start', '<b>Tap a pale square to walk.</b> They sleep until you come close.'],
+        ['wake', '<b>Play a card on them.</b> You have {breath} breath a turn.'],
+        ['boss', '<b>That is the boss.</b> Beat him and the map is won.']
       ]
     },
     {
@@ -359,7 +360,7 @@ const EG = (() => {
       boss: 11,
       see: 'guard',
       les: ['Guard', 'Let it take a whole blow'],
-      dot: [['wake', '<b>{guard} gives you Guard.</b> Guard takes the blow before your life does. End turn says what will get through.']]
+      dot: [['wake', '<b>{guard} gives you Guard.</b> Blows take it before your life.']]
     },
     {
       packs: 2,
@@ -373,8 +374,8 @@ const EG = (() => {
       boss: 4,
       see: 'walk',
       odd: 1,
-      les: ['Walk', 'Be where a blow cannot reach'],
-      dot: [['wake', '<b>One step a turn is free.</b> An archer shoots in a straight line. Put a rock or somebody else in the way.']]
+      les: ['Step first', 'Take your free step, then play a card'],
+      dot: [['wake', '<b>Step first: one square is free.</b> After a card, steps cost breath.']]
     },
     {
       packs: 2,
@@ -386,24 +387,31 @@ const EG = (() => {
       B: 1.5,
       bx: 0.95,
       boss: 0,
-      see: 'slam',
+      see: 'lit',
       odd: 1,
-      les: ['Red squares', 'Let one land on nobody, or on them'],
-      dot: [['wake', '<b>Red squares are hit when you end the turn.</b> Whoever stands there is hit, his friends as well.']]
+      les: ['Who is lit', 'He will hit you. Make him miss'],
+      dot: [['wake', '<b>Whoever is lit will hit you.</b> The dim ones will not, this turn.']]
     },
     {
       packs: 2,
       sets: [
-        ['crab', 'husk', 'husk'],
+        ['crab', 'hound', 'husk'],
         ['hound', 'hound', 'husk']
       ],
       L: 1.35,
       B: 1.55,
       bx: 1,
       boss: 2,
-      see: 'behind',
-      les: ['From behind', 'Hit somebody in the back'],
-      dot: [['wake', '<b>From behind, every hit is double.</b> A Shellback takes almost nothing from the front. Get round him, or drag him past you.']]
+      see: 'sig',
+      les: {
+        reaver: 'Borrow a breath, then kill to wipe the mark',
+        stalker: 'Hide a card, then play it from behind',
+        pyre: 'Let one die burning next to another',
+        storm: 'Stand a rod. End the turn without Thunder',
+        binder: 'Raise one where a Tidehound fell'
+      },
+      or: { cls: 'storm', see: 'third', les: ['Thunder', 'Play three cards in one turn'], dot: [] },
+      dot: []
     },
     {
       packs: 2,
@@ -415,10 +423,18 @@ const EG = (() => {
       B: 1.6,
       bx: 1,
       boss: 1,
-      see: 'hand',
+      see: 'turn',
       odd: 1,
-      les: ['Your hired hand', 'Tap them, then what they should do'],
-      dot: [['start', '<b>Your hired hand acts after you do.</b> You see what they will do before you end the turn. Once a turn you may tell them otherwise.']]
+      les: ['Shove or turn', 'Shove, drag or lure one, or turn the boss'],
+      dot: [
+        ['wake', '<b>Put them where you want them.</b> Their blows hit each other too.'],
+        ['boss', '<b>Shoves, drags and lights turn a boss.</b> The blow turns too.']
+      ],
+      or: {
+        see: 'behind',
+        les: ['From behind', 'Hit somebody in the back. Sleepers count'],
+        dot: [['wake', '<b>From behind, every hit is double.</b> They turn when they act.']]
+      }
     }
   ]);
   const NEW = (E.NEW = { reaver: 'acolyte', pyre: 'archer', storm: 'crab', stalker: 'acolyte', binder: 'crab' });
@@ -512,7 +528,8 @@ const EG = (() => {
         wave: 0,
         see: les.see,
         dot: les.dot,
-        les: les.les
+        les: Array.isArray(les.les) ? les.les : [SIGS[h.cls].n, les.les[h.cls]],
+        or: les.or && (!les.or.cls || les.or.cls === h.cls) ? les.or : null
       });
     if (typeof PEOPLE !== 'undefined') PEOPLE.mark(h, m, k); // who is in danger there: m.soul, or who is among the drowned: m.ghost
     return m;

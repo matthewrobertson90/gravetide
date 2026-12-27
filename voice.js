@@ -4,7 +4,7 @@
 // The recordings are made by studio/art/audio/dot.py from this file; change a line here, run it again.
 const DOT_LINES = {
   hello: { t: 'Dot here, on the winch. I have your rope. Off you go.', when: 'the first map, as it opens' },
-  wake: { t: 'They have seen you. Hit what you can reach, then step back.', when: 'the first pack that ever wakes' },
+  wake: { t: 'They have seen you. Take your step first, then hit them.', when: 'the first pack that ever wakes' },
   soul: { t: 'Somebody is stuck out there. Get next to them and I will pull them up.', when: 'a person in danger comes into view', p: 1 },
   saved: { t: 'Got them. They are on the rope. You carry on.', when: 'a person is reached in time', p: 1 },
   stove: { t: 'They are sat by the stove with a blanket on. That was well done.', when: 'the end of a map on which somebody was saved' },
@@ -15,7 +15,7 @@ const DOT_LINES = {
   low: { t: 'You are hurt. Guard now, and drink something if you have it.', when: 'life falls under a third', p: 1 },
   stop: { t: 'Do not stand there. Move first.', when: 'End turn would be the end of you, and you touch it', p: 1 },
   boss: { t: 'That is a big one. See which way it turns, and get behind it.', when: 'a boss wakes, once its name has been read' },
-  half: { t: 'Halfway. It hits harder from here, so keep some breath back.', when: 'a boss falls under half its life' },
+  half: { t: 'Halfway there. Do not hurry the rest of it.', when: 'a boss falls under half its life' },
   down: { t: 'It is down. Take your time and pick up what it was wearing.', when: 'a boss is beaten', p: 1 },
   first: { t: 'That is the first of the big ones. I will put it up on the board.', when: 'the first boss a character ever beats, instead of "down"', p: 1 },
   named: { t: 'That has somebody\'s name on it. Hang on to it.', when: 'a Named item is picked up' },
