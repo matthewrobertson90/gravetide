@@ -404,7 +404,28 @@ var GUIDE = (() => {
     st().d[id] = 1;
     dot(t);
   };
+  // getting behind a boss: from the map that teaches turning on, until it has been done once, on three maps with a boss at most
+  let backOn = null;
+  const behind = C => {
+    if (!C || !h || st().off || maps() < 5) return false;
+    const d = st().d;
+    if (d.did_back) return false;
+    if (backOn !== C) {
+      if ((d.back_n || 0) >= 3) return false;
+      if (!C.S.foes.some(e => e.boss && e.hp > 0 && !e.slp)) return false;
+      d.back_n = (d.back_n || 0) + 1;
+      backOn = C;
+    }
+    return true;
+  };
+  // which of her lines about a boss is true for this deck
+  const bossLine = C => {
+    if (!behind(C)) return 'boss';
+    const has = f => some(C.S, f);
+    return has(c => c.push && c.aim !== 'pal') ? 'bossshove' : has(c => c.blink || c.face) ? 'bossslip' : has(c => c.lure) ? 'bosslamp' : has(c => c.decoy) ? 'bossdecoy' : 'boss';
+  };
   const saw = (C, L) => {
+    if (h && !st().d.did_back && L.some(e => e.t === 'hit' && e.by === 'me' && e.back && C.S.foes.some(x => x.id === e.id && x.s === 2))) st().d.did_back = 1;
     const l = lesson(C);
     if (!l || !DID[l.k] || !L.some(e => DID[l.k](e, C.S))) return null;
     st().d['did_' + l.k] = 1;
@@ -509,7 +530,7 @@ var GUIDE = (() => {
     }
     save();
   };
-  return { due, heard, due1, QUEUE, MET, MINE, DID, task, once, lesson, offers, about, saw, st, shut, shown: k => !shut(k), drawn, reveal, next, tick, dot, up: () => !box.hidden, hush, skip, NAME };
+  return { due, heard, due1, QUEUE, MET, MINE, DID, task, once, behind, bossLine, lesson, offers, about, saw, st, shut, shown: k => !shut(k), drawn, reveal, next, tick, dot, up: () => !box.hidden, hush, skip, NAME };
 })();
 const FIRST = {
   once: (id, t) => GUIDE.once(id, t),
@@ -517,5 +538,7 @@ const FIRST = {
   lesson: C => GUIDE.lesson(C),
   offers: C => GUIDE.offers(C),
   about: (C, ty) => GUIDE.about(C, ty),
-  saw: (C, L) => GUIDE.saw(C, L)
+  saw: (C, L) => GUIDE.saw(C, L),
+  behind: C => GUIDE.behind(C),
+  bossLine: C => GUIDE.bossLine(C)
 };

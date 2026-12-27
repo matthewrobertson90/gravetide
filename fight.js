@@ -3025,6 +3025,74 @@ const FT = (() => {
     return { ...(b ? { f: b.f || u.f, cells: b.L, now: 1 } : { f: u.f, cells: [], now: 0 }), y: u.y, c: u.c, then };
   };
 
+  // the cheapest way behind a boss this turn that leaves breath for a hit in his back: a step or none, then a card that turns him or brings you round, or none, then the hit. All of it is played on copies.
+  // { id, step: [y, c] | null, u, n, at: [y, c]: the card and where it is aimed | null, now: 1 you stand behind him already, hu: the card that hits }. null: there is none
+  X.wayBehind = S => {
+    if (S.over || S.quiet) return null;
+    let best = null;
+    const turns = c => c.push || c.pull || c.lure || c.decoy || c.face || c.blink,
+      // the best hit in his back from here
+      hitOf = (N, id) => {
+        let b = null;
+        for (let i = 0; i < N.hand.length; i++) {
+          const c = C(N, N.hand[i]);
+          if (!(c.v || c.by) || c.aim === 'pal') continue;
+          const L = aims(N, i).filter(a => a.id === id || a.cells.some(p => at(N, ...p)?.id === id)),
+            seen = new Set();
+          for (const a of L) {
+            const k = a.id || (a.dir ? 'd' + a.dir : a.y + '.' + a.c);
+            if (seen.has(k) || seen.size > 5) continue;
+            seen.add(k);
+            const M = copy(N);
+            M.ev = [];
+            play(M, i, a);
+            const d = M.ev.filter(e => e.t === 'hit' && e.id === id && e.by === 'me' && e.back).reduce((n, e) => n + e.d, 0);
+            if (d > 0 && (!b || d > b.d)) b = { d, u: N.hand[i].u };
+          }
+        }
+        return b;
+      };
+    for (const e of S.foes) {
+      if (e.s !== 2 || e.hp <= 0 || e.slp) continue;
+      const from = [[S, null]],
+        W = steps(S);
+      for (const k in W) {
+        const p = W[k];
+        if (p.cost > 1 || gapTo(e, p.y, p.c) > 2) continue;
+        const N = copy(S);
+        N.ev = null;
+        if (X.step(N, p.y, p.c) && !N.over && !N.quiet) from.push([N, p]);
+      }
+      const tell = (N, p, j, a) => {
+        const u = N.foes.find(x => x.id === e.id);
+        if (N.over || N.quiet || !u || u.hp <= 0 || gap(u, N.me) > 1 || side(u, N.me.y, N.me.c) >= 0) return;
+        const h = hitOf(N, e.id);
+        if (!h) return;
+        const v = h.d - (p ? p.cost * 0.1 + 0.01 * p.n : 0) - (a ? 0.2 : 0);
+        if (best && v <= best.v) return;
+        best = { v, id: e.id, step: p ? [p.y, p.c] : null, u: a ? S.hand[j].u : 0, n: a ? C(S, S.hand[j]).n : '', at: a ? [a.y, a.c] : null, self: a && a.self ? 1 : 0, now: !p && !a ? 1 : 0, hu: h.u };
+      };
+      for (const [N, p] of from) {
+        tell(N, p);
+        if (best?.now) return best;
+        for (let j = 0; j < N.hand.length; j++) {
+          const c = C(N, N.hand[j]);
+          if (!turns(c)) continue;
+          const seen = new Set();
+          for (const a of aims(N, j)) {
+            const k = a.id || (a.dir ? 'd' + a.dir : a.y + '.' + a.c);
+            if (seen.has(k) || (a.id ? a.id !== e.id : gapTo(e, a.y, a.c) > 3)) continue;
+            seen.add(k);
+            const M = copy(N);
+            M.ev = null;
+            if (play(M, j, a)) tell(M, p, j, a);
+          }
+        }
+      }
+    }
+    return best;
+  };
+
   // ---------- a map ----------
   // K: who you are (build10.js). w: the ground and who lies on it (shore10.js). Everything that is luck comes from seed
   X.begin = (K, w, seed, o = {}) => {

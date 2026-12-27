@@ -1,6 +1,16 @@
 # Changelog
 Newest first. Every session that changes the game adds an entry here before it releases: what changed for the player, anything a later session must know, and what is still open.
 
+## 11.0.2 (27 Dec 2026)
+Why: the owner: Dot "makes a big deal about the importance of getting behind them but this is nearly impossible given how mana expensive moving is". He was right: walking from a boss's front to his back takes the free step and all three breath. The cheap way (step to his front corner, then shove: that corner is now behind him) was written nowhere, and the board marked only two of the four squares that count as behind.
+- **Dot says what your deck can do** when a boss wakes: step to its corner and shove it, or throw a light, or set a decoy, or use the card that gets you behind it. A deck with none of these, and anybody who has done it once, hears "See what it means to do, and stand somewhere else." Five recordings (voice A).
+- **The board shows it, one thing at a time**: the square to step to, then the card and where to aim it, then the hit. Only if the turn leaves breath for that hit. From the map that teaches turning (the sixth) until a boss has been hit from behind once, on three maps with a boss at most, and never with tips off. Existing characters see it too.
+- **All four squares behind a boss are marked.** The two far corners always counted and were not shown.
+- **The glow on a card that a lesson is about can be seen.** A stronger rule in `fight.css` had hidden it, and the mark on cards of the kind you tapped, since 11.0.
+- The encyclopaedia explains the corner, and no longer lists Boathook among the cards that get you behind: a drag turns a boss towards you.
+A later session must know: `FT.wayBehind(S)` finds the way by playing copies (1 to 7 ms, 43 at most in node); `GUIDE.behind bossLine`, `did_back back_n` in the guide's state; `wayBack` in `c.js`; `tests/back.py` plays it for every class and is in `release.py`. No rule of the fight and no number changed.
+Open: starting decks could get behind a boss with a hit left on about a third of boss turns, the Wakekeeper on 5%. The marks for small monsters still leave out their corners. Nobody new has played it.
+
 ## 11.0.1 (27 Dec 2026)
 Why: the owner, playing a Steeplejack: "the thunder animation tracker thing down the bottom ... doesn't seem to light up". It showed only Thunder stored in rods, and a new Steeplejack has no rod, so it stayed dark while he played three cards and Thunder struck.
 - **The Steeplejack's seal counts to Thunder**, rod or no rod: a lamp for each card played this turn, amber glass and "next card" when the next one brings it, a flare when it strikes, then "struck" until the turn ends. The lamps answer at once and do not wait for the board. With The Thirteenth Stroke it is amber from the first card on.

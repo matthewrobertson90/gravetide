@@ -517,8 +517,10 @@ const FIGHT = (() => {
     const c = FT.card(S, S.hand[j]);
     return !!(c.v || c.by) && c.aim !== 'pal' && FT.cost(S, S.hand[j]) <= S.breath;
   };
+  // the squares behind somebody. A boss's two far corners count as well, and they are the ones you can get to: all four are marked
   const backs = e => {
     const [a, b] = e.f;
+    if (e.s === 2) return FT.box(S, e.y, e.c, 2).filter(([y, c]) => FT.gap(e, { y, c, s: 1 }) === 1 && FT.side(e, y, c) < 0 && !FT.wall(S, y, c));
     return FT.cellsOf(e)
       .map(p => [p[0] - a, p[1] - b])
       .filter(p => !FT.cellsOf(e).some(r => r[0] === p[0] && r[1] === p[1]) && FT.on(S, ...p) && !FT.wall(S, ...p));
@@ -749,12 +751,38 @@ const FIGHT = (() => {
         .filter(t => t.f && (t.f[0] !== t.now[0] || t.f[1] !== t.now[1]) && turnNear(byId(t.id), sl));
     else if (i >= 0 && A.pre)
       I.turns = A.pre.L.filter(x => x.turned).map(x => ({ id: x.id, now: byId(x.id).f, f: x.turned }));
+    wayBack(I, sl, i);
     uSig.show(I, C, A);
     A.I = I;
     F.show(I);
     marks();
     info();
     hud();
+  }
+  // how to get behind a boss, one thing at a time: the square, then the card and where to aim it, then the hit. Only until he has done it once (first.js: behind)
+  function wayBack(I, sl, i) {
+    A.way = null;
+    if (S.quiet || S.over || movesOn() || (sl && i < 0) || typeof FIRST === 'undefined' || !FIRST.behind(C)) return;
+    const k = S.turn + '.' + S.hand.map(q => q.u + (q.hid ? 'h' : '')).join() + '.' + S.breath + '.' + S.free + '.' + S.me.y + '.' + S.me.c + '.' + S.foes.map(e => e.y + ',' + e.c + ',' + e.f + ',' + (e.slp ? 1 : 0) + ',' + e.hp).join();
+    if (A.wayK !== k) {
+      A.wayK = k;
+      A.wayW = FT.wayBehind(S);
+    }
+    const w = A.wayW,
+      u = i >= 0 ? S.hand[i].u : 0;
+    if (!w) return;
+    if (w.step) {
+      if (u) return;
+      I.path = [[S.me.y, S.me.c], ...FT.route(S, ...w.step, FT.steps(S)[FT.key(S, ...w.step)]).path];
+      I.say = { y: w.step[0], c: w.step[1], s: w.u ? ['Step here first,', `then ${w.n}`] : ['Step here,', 'behind it'] };
+    } else if (w.u) {
+      if (u && u !== w.u) return;
+      A.way = u ? null : w.u;
+      if (!A.hov) I.say = w.self ? { y: S.me.y, c: S.me.c, s: `Now ${w.n}` } : { y: w.at[0], c: w.at[1], s: u ? 'Here' : `Now ${w.n}` };
+    } else if (!u) {
+      A.way = w.hu;
+      I.say = { y: S.me.y, c: S.me.c, s: ['Behind it:', 'your next hit counts more'] };
+    }
   }
   // with Move open every square you could walk to says two things and no figure: what it costs, and who could reach you there. A claw for each strike, broken ground for a slam
   const movesOn = () => kindOn() === 'move' && A.ways && (!A.sel || A.sel.t === 'sq'),
@@ -1448,7 +1476,7 @@ const FIGHT = (() => {
       el.classList.toggle('no', !L.length);
       el.classList.toggle('up', up);
       el.classList.toggle('way', !!(kindOn() && !A.sel && A.ways?.card.has(k.u)));
-      el.classList.toggle('teach', !up && L.length > 0 && !S.quiet && typeof FIRST !== 'undefined' && FIRST.about(C, c.ty));
+      el.classList.toggle('teach', !up && L.length > 0 && !S.quiet && (A.way ? A.way === k.u : typeof FIRST !== 'undefined' && FIRST.about(C, c.ty)));
       el.classList.toggle('t-' + c.ty, true);
       el.setAttribute('aria-label', `${c.n}, ${cost} breath. ${FT.text(S, c)}`);
       el.style.zIndex = open || up ? 30 : j + 1;
@@ -2125,7 +2153,7 @@ const FIGHT = (() => {
       if (e.boss) {
         bossV('wake');
         const R = C;
-        setTimeout(() => C === R && !A.ended && !S.over && dot('boss'), 2600);
+        setTimeout(() => C === R && !A.ended && !S.over && dot(typeof FIRST !== 'undefined' ? FIRST.bossLine(C) : 'boss'), 2600);
       }
     } else if (e.t === 'wind' && v?.boss) bossV('wind');
     else if (e.t === 'loot' && e.what?.k === 'item' && e.what.it?.r === 3) dot('named');
@@ -2199,8 +2227,8 @@ const FIGHT = (() => {
         return over(S.over === 'won' ? 1100 : S.over === 'home' ? 0 : 900);
       }
       A.sel = A.hov = null;
-      hand();
       paint();
+      hand();
       heard();
       uSig.rest(C);
       if (A.did && !S.over) {
