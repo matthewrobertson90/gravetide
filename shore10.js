@@ -64,20 +64,20 @@ const SHORE = (() => {
     { n: 'Wake', t: 7, k: ['bearer', 'leech', 'potter', 'hound'], b: 1 },
     { n: 'Works outing', t: 7, k: ['stoker', 'cart', 'crab', 'husk'], b: 1 }
   ]);
-  // from his third map on about one pack in three (T10.spoil) is one that spoils what a class does by habit. They come in place of an ordinary pack, made up to the same weight.
+  // from his third map on every second pack up to tier T10.spoilTo, and one in three after it (T10.spoil), is one that spoils what a class does by habit. They come in place of an ordinary pack, made up to the same weight.
   // t: from which tier. watch: one of them keeps watch, and the pack wakes from two squares further off. wide: they lie far apart
   const SPOIL = (X.SPOIL = {
-    // the Tallyman stands fast and counts: here he has to move
+    // the Tallyman stands fast and counts: here he has to move. A cross in each: what stands still is Exposed, whatever Guard it has
     reaver: [
       { n: 'Cross and bow', t: 1, k: ['acolyte', 'archer'] },
-      { n: 'Pot and bow', t: 3, k: ['potter', 'archer'] },
-      { n: 'Net and bow', t: 3, k: ['netter', 'archer'] }
+      { n: 'Cross and harpoon', t: 3, k: ['acolyte', 'whaler'] },
+      { n: 'Cross and net', t: 3, k: ['acolyte', 'netter'] }
     ],
     // the Wrecklight calls them off for nothing: these do not have to walk
     pyre: [
       { n: 'Two bows', t: 1, k: ['archer', 'archer'], wide: 1 },
       { n: 'Bow and cross', t: 2, k: ['archer', 'acolyte'] },
-      { n: 'Bow and club', t: 3, k: ['brute', 'archer'] }
+      { n: 'Harpoon and cross', t: 3, k: ['whaler', 'acolyte'] }
     ],
     // the Steeplejack shocks and lets it jump: too far apart, or behind a shell
     storm: [
@@ -170,7 +170,7 @@ const SHORE = (() => {
         ),
         F = (o.sets || SETS).filter(s => s.t <= t && (t < 6 || s.t >= t - 9 || s.k.length > 4) && (X.full || !s.b) && !used.has(s.n)),
         set_ = pick(F.length ? F : SETS.filter(s => s.t <= t && (X.full || !s.b))),
-        Z = o.spoil && SPOIL[o.spoil] && !hard && !o.sets && rnd() < T10.spoil ? SPOIL[o.spoil].filter(s => s.t <= t) : [],
+        Z = o.spoil && SPOIL[o.spoil] && !hard && !o.sets && rnd() < T10.spoil[t > T10.spoilTo ? 1 : 0] ? SPOIL[o.spoil].filter(s => s.t <= t) : [],
         set = Z.length ? X.spoil(pick(Z), set_) : set_;
       used.add(set.n);
       let ks = [...set.k];

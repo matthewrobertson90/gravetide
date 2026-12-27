@@ -18,15 +18,20 @@ const DOWN = (() => {
       mend: 0.25,
       fair: 16,
       top: 6, // floor 16 is an even match for a finished build. Below it strength nearly stands still and dangers pile up, one more every landing, until there are six; only then do they grow again
-      tier: n => (n <= 16 ? 4 + (n - 1) * 1.1 : 20.5 + (n - 16) * 0.15 + Math.max(0, n - 33) * 0.5),
+      tier: n => (n <= 16 ? 4 + (n - 1) * 1.1 : 20.5 + (n - 16) * 0.25 + Math.max(0, n - 33) * 0.5),
       mob: n => 5 + n * 0.22,
       hard: 1.3,
-      key: 0.52,
+      even: 13, // up to this strength a blow is what it is on a chart. After it blows grow by soft a tier, no faster than your own life does: an ordinary one takes about two thirds of a full life at the strength shown, and no more
+      soft: 1.1,
+      key: 0.8,
       xp: 0.35
     });
   X.isKeeper = n => n > 0 && n % K.step === 0;
   X.isLanding = n => n % K.step === 0;
   X.tier = n => Math.max(1, Math.round(K.tier(n)));
+  // their life and their blows go up floor by floor, not in the steps of the number that is shown
+  X.life = n => SHORE.life(K.tier(n));
+  X.blow = n => SHORE.blow(Math.min(K.even, K.tier(n))) * Math.pow(K.soft, Math.max(0, K.tier(n) - K.even));
   X.FLOORS = [
     'There is a street down here, with the lamps still on their brackets.',
     'There is a row of doors, each with a number and a boot scraper.',
@@ -346,8 +351,8 @@ const DOWN = (() => {
       tier: t,
       weak: 0,
       d: {},
-      L: SHORE.life(t),
-      B: SHORE.blow(t),
+      L: X.life(n),
+      B: X.blow(n),
       aim: { k: 'down' }
     };
   };

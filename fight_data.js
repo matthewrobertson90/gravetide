@@ -2,7 +2,7 @@
 // GRAVETIDE 10: everything a fight is made of, as plain data. The rules that read it are in fight.js. No screen, no save.
 // Numbers are written for somebody with Strike 10, Guard 10 and Craft 10 (level 1, bare hands). What is shown and dealt is n * stat / 10, rounded.
 // Strike: what your cards hit for, Might, and what a shove into something does. Guard: how much Guard you gain. Craft: Burn, Poison and Bleed.
-const T10 = { grow: 1.125, growL: 1.225, growB: 1.206, hump: { 3: 1.25, 4: 1.12 }, lifeAt1: .66, lifeAt5: 1.8, blowAt1: 1.2, blowAt5: 3.2, breath: 3, draw: 4, free: 1, rest: 2, back: 2, exposed: 1.5, weak: .7, shell: .3, bump: 4, deep: 14, freeze: 3, keepGuard: .5, wake: 3, most: 5, rush: 3, flask: .3, flasks: 2, life: 60, thunder: 4, store: 2, debt: .12, paid: .04, dry: 3, late: 12, last: 25, lone: .5, slams: 3, watch: 2, bossLow: .6, bossFlat: 5, bossTo: 9, spoil: 1 / 3 };
+const T10 = { grow: 1.125, growL: 1.225, growB: 1.206, hump: { 3: 1.25, 4: 1.12 }, lifeAt1: .66, lifeAt5: 1.8, blowAt1: 1.2, blowAt5: 3.2, breath: 3, draw: 4, free: 1, rest: 2, back: 2, exposed: 1.5, weak: .7, shell: .3, bump: 4, deep: 14, freeze: 3, keepGuard: .5, wake: 3, most: 5, rush: 3, flask: .3, flasks: 2, life: 60, thunder: 4, store: 2, debt: .12, paid: .04, dry: 3, late: 12, last: 25, lone: .5, bite: .5, embers: .25, slams: 3, watch: 2, bossLow: .65, bossFlat: 5, bossTo: 9, spoil: [1 / 2, 1 / 3], spoilTo: 5 };
 // what each begins with: those who stand in front have more of it
 const LIFE = { reaver: 98, pyre: 51, storm: 53, stalker: 56, binder: 40 };
 
@@ -56,7 +56,7 @@ const CARDS = {
   count: { n: 'Keep the Count', cls: 'reaver', cost: 1, ty: 'hit', art: 'bloodletting', look: 'reapersarc', aim: 'near', area: 'one', by: 'guard', tx: 'Hit one next to you for as much as your Guard ({v}). {kg}' },
   shoulder: { n: 'Shoulder', cls: 'reaver', cost: 1, ty: 'move', art: 'undertow', look: 'undertow', aim: 'near', area: 'one', v: 7, push: 2, tx: 'Hit one next to you for {v} and shove it {push}.' },
   lastcall: { n: 'Last Call', cls: 'reaver', cost: 0, ty: 'set', art: 'warhorn', look: 'warhorn', aim: 'self', area: 'ring', rad: 2, fx: { weak: 1 }, mightPer: 1, mightMax: 3, rung: 6, tx: 'Everyone within {rad} is Weakened. {mp} Might for each, 3 of them at most.' },
-  open: { n: 'Open the Book', cls: 'reaver', cost: 1, ty: 'set', art: 'bonecyclone', look: 'reapersarc', aim: 'foe', rng: 2, area: 'one', v: 4, dbl: 'bleed', cash: 1, rung: 9, tx: 'Hit one within {rng} for {v} and double its Bleed. A boss also takes its Bleed at once.' },
+  open: { n: 'Open the Book', cls: 'reaver', cost: 1, ty: 'set', art: 'bonecyclone', look: 'reapersarc', aim: 'foe', rng: 2, area: 'one', v: 4, dbl: 'bleed', cash: 1, rung: 9, tx: 'Hit one within {rng} for {v} and double its Bleed, once a turn for each. A boss also takes its Bleed at once.' },
   quake: { n: 'Gravequake', cls: 'reaver', cost: 2, ty: 'hit', art: 'gravequake', aim: 'self', area: 'ring', rad: 1, v: 12, push: 1, guard: 8, rung: 12, tx: 'Hit everyone next to you for {v} and shove them {push}.' },
   seawall: { n: 'Sea Wall', cls: 'reaver', cost: 2, ty: 'guard', art: 'bastion', look: 'bastion', aim: 'self', guard: 55, rung: 16, tx: '{g} Guard.' },
   // the Wrecklight: fire on the ground, lures, Burn
@@ -67,7 +67,7 @@ const CARDS = {
   boats: { n: 'Burn the Boats', cls: 'pyre', cost: 2, ty: 'hit', el: 'fire', art: 'cindernova', aim: 'self', area: 'burning', by: 'burn', mul: 2, clear: 'burn', rung: 3, tx: 'Everyone burning takes {mul} times their Burn at once. Then it goes out.' },
   slip: { n: 'Leave It Lit', cls: 'pyre', cost: 0, ty: 'move', art: 'slipstream', aim: 'step', rng: 2, trail: 1, draw: 1, rung: 6, tx: 'Walk up to {rng} and leave fire behind you. Draw a card.' },
   smoke: { n: 'Wet Smoke', cls: 'pyre', cost: 1, ty: 'guard', art: 'thunderhead', look: 'plaguebloom', aim: 'far', rng: 3, area: 'spot', rad: 1, fx: { weak: 2 }, guard: 10, rung: 9, tx: 'Weaken everyone round a square for 2 turns. {g} Guard.' },
-  stoke: { n: 'Stoke', cls: 'pyre', cost: 1, ty: 'set', el: 'fire', art: 'detonate', look: 'detonate', aim: 'foe', rng: 4, area: 'one', need: 'burn', dbl: 'burn', draw: 1, rung: 12, tx: 'Double the Burn on one within {rng}. Draw a card.' },
+  stoke: { n: 'Stoke', cls: 'pyre', cost: 1, ty: 'set', el: 'fire', art: 'detonate', look: 'detonate', aim: 'foe', rng: 4, area: 'one', need: 'burn', dbl: 'burn', draw: 1, rung: 12, tx: 'Double the Burn on one within {rng}, once a turn for each monster. Draw a card.' },
   barrel: { n: 'Tar Barrel', cls: 'pyre', cost: 1, ty: 'move', art: 'tar', look: 'tar', aim: 'dir', area: 'line', len: 5, stop: 1, v: 4, fx: { exposed: 2 }, push: 2, rung: 16, tx: 'First in a line of {len}: {v}, 2 Exposed, shoved {push}.' },
   // the Steeplejack: Shock, lines, rods. The third card in a turn brings Thunder
   leash: { n: 'Stormleash', cls: 'storm', cost: 1, ty: 'hit', el: 'light', art: 'stormleash', aim: 'foe', rng: 3, area: 'one', v: 5, fx: { shock: 1 }, tx: 'Hit one within {rng} for {v}. {shock} Shock.' },
@@ -195,6 +195,8 @@ const BOSS = {
   b_council: { n: 'The Town Council', hp: 90, mv: 1, cut: ['howl'], q: 'Which motion do you let pass?', d: 'They vote. Money first, then you. Turn them while they vote money and the motion falls. Their pot and their slam come down where they look.', loop: [{ k: 'howl', might: 3 }, { k: 'pot', d: 15, cage: 2 }, { k: 'call', call: ['chorister', 3] }, { k: 'slam', d: 28, n: 2 }] },
   b_wheel: { n: 'The Mill Wheel', hp: 102, mv: 0, q: 'Can you walk in step with it?', d: 'It cannot walk. It turns, and the gap between its blades moves a column to the right each turn. Shove it and the gap moves one more.', loop: [{ k: 'comb', d: 15 }, { k: 'comb', d: 15 }, { k: 'comb', d: 15 }, { k: 'ring', d: 26, n: 2 }, { k: 'pull', d: 8, pull: 3 }] },
 };
+// true of every boss, for the page about him: the first of a rival as well
+const BOSSWAYS = ['Hit from behind, he turns to face you once all of that card has landed. Once a turn.', `Burn, Poison or Bleed takes ${Math.round(T10.bite * 100)}% of his full life at most at one time.`, 'The first time he is under half of his life, he shakes off half of his Burn, Poison and Bleed.'];
 // what a rare or fine one carries: one trait each, and what they wear drops
 const TRAITS = {
   swift: { n: 'Swift', d: 'Walks a square further.' }, stone: { n: 'Stoneclad', d: 'Gains Guard every turn.' }, savage: { n: 'Savage', d: 'Gains Might every turn.' },
@@ -249,7 +251,7 @@ const RULES = {
   yfar: { f: 1, d: 'Everything you shove goes a square further.' },
   yface: { f: 1, d: 'What you shove or drag ends with its back to you. Whoever stands so within 3 squares when you end your turn is Weakened.' },
   // the Kiln: Burn
-  fuse: { f: 1, d: 'Burn on monsters does no harm but doubles each turn, and burners hit 30% softer. The turn it reaches their life, they go up.' },
+  fuse: { f: 1, d: 'Burn on monsters does no harm but doubles each turn, and burners hit 30% softer. When it reaches their life, they go up. A boss goes up when it reaches half of his full life. He loses that much, and a quarter of the fire is left.' },
   catch: { f: 1, d: 'At the end of their turn, Burn spreads to every monster standing next to it.' },
   torch: { f: 1, d: 'You leave fire on every square you walk out of.' },
   kdraw: { on: 'wordkill:burn', do: [['draw', 1], ['breath', 1]], lim: 2 },
@@ -400,4 +402,4 @@ const ruleText = (k, x = (s, n) => n) => {
   const L = R.do.map(([a, n, t]) => { const q = x({ guard: 'guard', mguard: 'guard', hit: 'strike', might: 'strike', tmight: 'strike', heal: 'life', mheal: 'life', burn: 'craft', poison: 'craft', bleed: 'craft' }[a] || '', n); return { breath: `${q} breath`, nbreath: `${q} breath next turn`, draw: q > 1 ? `draw ${q} cards` : 'draw a card', guard: `${q} Guard`, might: `${q} Might`, tmight: `${q} Might until your next turn`, heal: `heal ${q}`, flask: 'a flask fills again', mheal: `they heal ${q}`, step: `${q} free ${q > 1 ? 'squares' : 'square'} to walk`, hit: `${q} damage to ${who[t]}`, mstrike: 'they strike at once if anybody is in reach' }[a] || (W[a] ? `${q} ${W[a].n} on ${who[t]}` : a); });
   if (R.if === 'third') return 'If a Guard card is your third card in a turn, ' + L.join(' and ') + '.'; return `${on_}: ${L.join(' and ')}.` + (R.lim ? ` ${R.lim === 1 ? 'Once' : R.lim === 2 ? 'Twice' : R.lim + ' times'} a turn.` : '');
 };
-if (typeof module !== 'undefined') module.exports = { T10, SIGS, sigText, TAKES, LIFE, WORDS, CARDS, RIGS, FOES, BOSS, TRAITS, HIRES, OATHS, RULES, WARDS, ruleText };
+if (typeof module !== 'undefined') module.exports = { T10, SIGS, sigText, TAKES, LIFE, WORDS, CARDS, RIGS, FOES, BOSS, BOSSWAYS, TRAITS, HIRES, OATHS, RULES, WARDS, ruleText };
