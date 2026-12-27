@@ -8,7 +8,7 @@ from playwright.async_api import async_playwright
 UI=os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../..')); port=8800+random.randrange(90)
 RUN="""async([log,secs,snd,mus])=>{const W=ms=>new Promise(r=>setTimeout(r,ms));AU.force=true;AU.want(Object.keys(AU.T.files));while(Object.keys(AU.bank).length<Object.keys(AU.T.files).length)await W(100);
  AU.reset();SND=snd;MUS=mus;AC=new OfflineAudioContext(2,secs*44100,44100);wakeAudio();let i=0,mv=0,js=0;const I=[],st=.05;
- const step=async t=>{while(i<log.length&&log[i][0]/1000<=t){const[,n,...a]=log[i++];if(n==='sfx')sfx(...a);else if(n==='music'){music(...a);await W(30)}else intensity(...a)}const q=performance.now();AU.tick();js+=performance.now()-q;let z=0;while(AU.info().busy&&z++<400)await W(20);await W(0);mv=Math.max(mv,AU.info().voices);if(Math.round(t/st)%20==0)I.push(AU.info().I)};
+ const step=async t=>{while(i<log.length&&log[i][0]/1000<=t){const[,n,...a]=log[i++];if(n==='sfx')sfx(...a);else if(n==='music'){music(...a);await W(30)}else if(n==='intensity')intensity(...a);else window[n](...a)}const q=performance.now();AU.tick();js+=performance.now()-q;let z=0;while((AU.info().busy||AU.info().coming)&&z++<400)await W(20);await W(0);mv=Math.max(mv,AU.info().voices);if(Math.round(t/st)%20==0)I.push(AU.info().I)};
  await step(0);for(let k=1;k*st<secs-.1;k++)AC.suspend(k*st).then(async()=>{await step(k*st);AC.resume()});
  const b=await AC.startRendering(),o=[];for(let c=0;c<2;c++){const u=new Uint8Array(b.getChannelData(c).buffer);let s='';for(let q=0;q<u.length;q+=32768)s+=String.fromCharCode.apply(null,u.subarray(q,q+32768));o.push(btoa(s))}
  return{d:o,mv,js,I,plays:AU.plays,err:AU.err,info:AU.info()}}"""

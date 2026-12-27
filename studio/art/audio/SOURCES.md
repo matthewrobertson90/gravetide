@@ -37,6 +37,17 @@ The FSD50K collection as a whole (Fonseca, Favory, Pons, Font, Serra; https://do
 To change one sound, edit its recipe in `fx.py`: the level is the third number (`@fx('hit', 4, -20)` is four versions at -20 LUFS). Priority, ducking and pitch spread are the `def(...)` lines in `audio.js`.
 The score: `assets/mus/*.mp3` and `loops.json` (`in`, `out`, `xf`, `gain`, `src` to share a file). A track is used only if it has an entry there; `win` and `lose` need none.
 
+## Bosses' own instruments, the score's layers, Dot
+| File | From | Licence |
+| --- | --- | --- |
+| `assets/snd/bv_*.mp3` (`boss.py`) | VSCO 2 CE and VCSL below, plus the game's own chain, creak, drip and fire | CC0 1.0 |
+| `assets/mus/*_pulse.mp3`, `*_tension.mp3` (`studio/art/key/layers.py`) | VSCO 2 CE | CC0 1.0 |
+| `assets/voice/dot/*.mp3` (`dot.py`) | spoken by the Kokoro-82M model, English voice `bf_emma`, https://huggingface.co/hexgrad/Kokoro-82M, run on our own processor with https://github.com/thewh1teagle/kokoro-onnx ; the wind behind her is our harbour ambience | model Apache 2.0, kokoro-onnx MIT |
+
+Bosses: Bellringer a great bell (calculated from a bell's own modes, anvil for the clapper), Saint a choir under water (calculated), Dredger trombones, tuba and chain, Kilnwife a hurdy-gurdy of cellos and bowed psaltery, Barnabas a squeezebox of harmonica reeds, Mother Mildew hand chimes, plucked psaltery and a bass recorder, Vael muted horn over a didgeridoo, Isolde wine glasses and a far violin, the Furnace a pipe organ, the Gravetide basses, tuba, choir and gong, the Harbourmaster a harbour horn of tuba, trombone and bassoon with a desk bell, the Council harpsichord and gavel, the Mill Wheel slit drums and double bass.
+Rebuild: blobless sparse clones of the two libraries in `/tmp/snd/src`, `pip install soundfile soxr scipy librosa`, then `python3 studio/art/audio/boss.py [names]`. It writes the MP3s and the `VOX` table in `audio.js`.
+**Dot's voice is one command:** `python3 studio/art/audio/dot.py --voice A` (A, B, C, D; `--hear DIR` renders the four side by side). The words live in `voice.js`. A real actor's WAVs: `--dry FOLDER`. How to fetch the model is at the top of the script.
+
 ## Field recordings
 | Recording | By | Heard in |
 | --- | --- | --- |

@@ -6,34 +6,64 @@
   "gain": 1
  },
  "town": {
-  "in": 15.232,
-  "out": 90.72,
+  "in": 27.858,
+  "out": 89.844,
   "xf": 1.6,
-  "gain": 1
+  "gain": 1,
+  "bpm": 120.026,
+  "beats": 4
  },
  "map0": {
   "in": 18.297,
   "out": 115.542,
   "xf": 1.6,
-  "gain": 1
+  "gain": 1,
+  "bpm": 76.492,
+  "beats": 4,
+  "bar1": 0.24,
+  "layers": {
+   "pulse": "map0_pulse",
+   "tension": "map0_tension"
+  }
  },
  "map1": {
   "in": 30.836,
   "out": 133.7,
   "xf": 1.6,
-  "gain": 1
+  "gain": 1,
+  "bpm": 83.998,
+  "beats": 4,
+  "bar1": 0.17,
+  "layers": {
+   "pulse": "map1_pulse",
+   "tension": "map1_tension"
+  }
  },
  "map3": {
-  "in": 12.283,
-  "out": 127.013,
+  "in": 31.393,
+  "out": 127.063,
   "xf": 1.6,
-  "gain": 1
+  "gain": 1,
+  "bpm": 80.276,
+  "beats": 4,
+  "bar1": 0.375,
+  "layers": {
+   "pulse": "map3_pulse",
+   "tension": "map3_tension"
+  }
  },
  "boss": {
-  "in": 22.384,
-  "out": 117.377,
+  "in": 23.891,
+  "out": 96.364,
   "xf": 1.6,
-  "gain": 1
+  "gain": 1,
+  "bpm": 120.046,
+  "beats": 5,
+  "bar1": 1.15,
+  "layers": {
+   "pulse": "boss_pulse",
+   "tension": "boss_tension"
+  }
  },
  "map2": {
   "src": "map1"
