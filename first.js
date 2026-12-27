@@ -235,12 +235,14 @@ var GUIDE = (() => {
   box.innerHTML =
     '<div class="gd-gc no" role="status"><img class="gd-gk" src="assets/ui/dot_s.webp" alt="Dot"><p></p><div class="gd-gb"><button class="bare" data-a="gdstop">Turn tips off</button><button class="bare" data-a="gdok">Got it</button></div></div>';
   document.body.append(box);
-  let T = 0;
+  let T = 0,
+    own = 0; // what is written there is what she is saying aloud: a tip waits until it is gone
   const hush = () => {
+    own = 0;
     clearTimeout(T);
     box.hidden = true;
   };
-  function dot(t, ms) {
+  function dot(t, ms, still) {
     const c = q('.gd-gc', box),
       I = q('#fight .g-info')?.getBoundingClientRect(),
       fight = I && !$('fight').hidden;
@@ -252,7 +254,8 @@ var GUIDE = (() => {
     /* in a fight it lies on the strip of words over your hand, so that the shore stays in view */ c.classList.remove('in');
     void c.offsetWidth;
     c.classList.add('in');
-    sfx('dot');
+    own = still;
+    if (!still) sfx('dot');
     clearTimeout(T);
     T = setTimeout(hush, ms || 5200 + t.length * 45);
   }
@@ -273,7 +276,7 @@ var GUIDE = (() => {
     if (!C || !h || st().off || !C.map.dot) return;
     if (on !== C) {
       on = C;
-      hush();
+      if (!own) hush();
     }
     const S = C.S,
       g = st(),

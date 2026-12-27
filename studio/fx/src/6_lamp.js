@@ -42,6 +42,8 @@ Object.assign(Field.prototype, {
       T = this.t,
       o = this.place(h);
     L.k = cm ? 1 : 0.95 + 0.035 * Math.sin(T * 5.3) + 0.025 * Math.sin(T * 11.7 + 1);
+    // it flares at a great blow
+    if (this.flare > 0.01) L.k *= 1 + 0.9 * (this.flare *= Math.pow(0.06, this.rdt));
     L.gx = p.x;
     L.gy = p.y + p.s * 0.06;
     L.s = p.s;
