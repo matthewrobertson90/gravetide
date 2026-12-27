@@ -49,7 +49,8 @@ class Run {
             first: M.first,
             wave: M.wave,
             sets: M.sets,
-            bossx: M.bossx
+            bossx: M.bossx,
+            spoil: M.spoil
           },
           R
         );
