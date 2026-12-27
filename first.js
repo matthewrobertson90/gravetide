@@ -251,8 +251,10 @@ var GUIDE = (() => {
     q('[data-a=gdstop]', c).hidden = maps() > 3;
     box.hidden = false;
     c.style.left = Math.max(10, fight ? I.left + (I.width - c.offsetWidth) / 2 : (innerWidth - c.offsetWidth) / 2) + 'px';
-    c.style.top = (fight ? Math.max(60, I.bottom - c.offsetHeight) : innerHeight - c.offsetHeight - 90) + 'px';
-    /* in a fight it lies on the strip of words over your hand, so that the shore stays in view */ c.classList.remove('in');
+    const o = fight && q('#fight .g-info .g-opts')?.getBoundingClientRect(),
+      low = o && F?.hero && F.geo && F.meAt().y > o.top - c.offsetHeight - 20;
+    c.style.top = (fight ? (o ? (low ? 50 : o.top - c.offsetHeight - 6) : Math.max(60, I.bottom - c.offsetHeight)) : innerHeight - c.offsetHeight - 90) + 'px';
+    /* in a fight it lies on the strip of words over your hand; where buttons stand there, above them, or at the far edge if you stand near */ c.classList.remove('in');
     void c.offsetWidth;
     c.classList.add('in');
     own = still;
@@ -367,7 +369,7 @@ var GUIDE = (() => {
     hand: e => e.t === 'order'
   };
   const once = (id, t) => {
-    if (!h || st().off || st().d[id] || !box.hidden) return;
+    if (!h || st().off || st().d[id] || !box.hidden || maps() > 25 || C?.map.down) return; /* whoever has come this far has seen it */
     st().d[id] = 1;
     dot(t);
   };

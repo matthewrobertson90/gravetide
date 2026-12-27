@@ -98,3 +98,10 @@
 @container hb (max-width:759px),(max-height:620px){.hb.at-slip .ht:has(.wbk) .ep{display:none}}
 /* a phone on its side: every word above the menu */
 @container hb (max-height:400px) and (min-width:560px){.hb.at-slip:not(.pre):has(#hcr) .hero h1{font-size:min(34px,calc((100cqw - 380px)/var(--n,9)*1.5))}.hb.at-slip:not(.pre):has(#hcr) .hero{padding-bottom:6px}.hb.at-slip:not(.pre):has(#hcr) .hero .ht{gap:3px;line-height:1.2}.hb.at-slip:not(.pre):has(#hcr) .hero :is(.su,.mwl,.shp,.wbk){font-size:14px;line-height:1.25}.hb.at-slip:not(.pre):has(#hcr) .pair button{font-size:15px;padding-inline:4px!important;white-space:nowrap}.hb.at-slip:not(.pre):has(#hcr) .wsw{margin-bottom:0}.hb.at-slip:not(.pre):has(#hcr) .wsw button{min-height:36px}.hb.at-slip:not(.pre):has(#hcr) .who{left:50%}.hb.at-slip:not(.pre):has(#hcr) .rwd.rwd{background:none!important}}
+/* the words begin at the belt of whoever waits there, not at his face: a smaller name, wider lines, and the switch over his head goes to the side */
+@container hb (max-width:759px) and (min-height:501px){.hb.at-slip:not(.pre) .hero h1.h1,.hb.at-slip:not(.pre) .hero .ht h1{font-size:min(46px,calc((100cqw - 40px)/var(--n,9)*1.42))}.hb.at-slip:not(.pre) .hero .ht{gap:4px}.hb.at-slip:not(.pre) .hero .wbk{max-width:min(100%,60ch);text-wrap:balance}
+ .hb.at-slip:not(.pre) .hero{padding-bottom:6px}}
+@container hb (min-width:600px) and (max-width:759px){.hb.at-slip:not(.pre) .wsw{margin:0 0 0 12px}.hb.at-slip:not(.pre) .flow{margin-top:-46px}}
+@container hb (max-width:599px) and (min-height:501px){.hb.at-slip:not(.pre):has(.wsw) .who{top:82px;width:min(80cqw,36cqh)}}
+/* the first words on the tree lie on dark water, not on the stones */
+#main .tvs.hi{left:0;right:0;bottom:0;padding:38px 16px 10px!important;background:linear-gradient(#05090b00,#05090bd9 42%,#05090bf2)}
