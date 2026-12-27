@@ -270,7 +270,7 @@ const GEAR = (() => {
       'Open the Book first leaves {4bleed} Bleed.',
       c => {
         c.fx = { bleed: 4 };
-        c.tx = 'Hit one within {rng} for {v}. {bleed} Bleed, then double it. A boss also takes it at once.';
+        c.tx = 'Hit one within {rng} for {v}. {bleed} Bleed, then double it, once a turn for each. A boss also takes it at once.';
       },
       'Fresh'
     ),
@@ -279,7 +279,7 @@ const GEAR = (() => {
       'Open the Book takes in the squares either side.',
       c => {
         c.area = 'front1';
-        c.tx = 'Hit 3 squares beside you for {v} and double their Bleed.';
+        c.tx = 'Hit 3 squares beside you for {v} and double their Bleed, once a turn for each.';
       },
       'Double'
     ),
@@ -463,7 +463,7 @@ const GEAR = (() => {
       c => {
         c.fork = 0;
         c.also = (c.also || 0) + 1;
-        c.tx = 'Double the Burn on two within {rng}. Draw a card.';
+        c.tx = 'Double the Burn on two within {rng}, once a turn for each. Draw a card.';
       },
       'Greedy'
     ),

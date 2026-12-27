@@ -473,7 +473,7 @@ const FT = (() => {
     }
     if (mine && foe) {
       if (froze(t) && has(S, 'shatter')) v *= 2;
-      if (o.card && has(S, 'hpile') && S.pals.some(p => p.hp > 0 && !p.thing && gap(p, t) <= 1)) v *= 1.5;
+      if (o.card && !src.pal && has(S, 'hpile') && S.pals.some(p => p.hp > 0 && !p.thing && gap(p, t) <= 1)) v *= 1.5;
       if (o.cid && D(t).learn && t.knows && t.knows.includes(o.cid)) v *= 0.3;
       if (D(t).choir) v = v;
     }
@@ -487,8 +487,24 @@ const FT = (() => {
     if (t.tr === 'warded' && !t.wd) v = 0;
     return [Math.max(0, Math.round(v)), sd];
   });
+  // what adds up has a limit on a boss: Burn, Poison or Bleed takes a share of his full life at most at one time (T10.bite)
+  const bite = (X.bite = (u, v) => (u.boss ? Math.min(v, Math.ceil(u.max * R.bite)) : v));
+  // and the first time he is under half of his life he shakes off half of all three. Not while a new one is left on him: those come after
+  const shake = (S, u) => {
+    if (!u.boss || u.shook || u.hp <= 0 || u.hp * 2 > u.max) return;
+    u.shook = 1;
+    let any = 0;
+    for (const k in CR)
+      if (u.st[k]) {
+        any = 1;
+        u.st[k] = Math.floor(u.st[k] / 2);
+        if (!u.st[k]) delete u.st[k];
+      }
+    if (any) emit(S, { t: 'shake', id: u.id });
+  };
   const lose = (X.lose = (S, u, v, why, src) => {
     if (u.hp <= 0 || v < 0) return 0;
+    if (CR[why]) v = bite(u, v);
     const g = why === 'hit' || why === 'bump' ? Math.min(u.g, v) : 0;
     u.g -= g;
     let l = v - g;
@@ -509,11 +525,12 @@ const FT = (() => {
       if (why === 'hit' && !S.mine) S.hitme = 1;
     }
     if (u.hp <= 0) dies(S, u, why, src);
+    else shake(S, u);
     return l;
   });
   const dies = (S, u, why, src) => {
     if (u.pal && sigs(S, 'falls', u)) return;
-    emit(S, { t: 'die', id: u.id, why, y: u.y, c: u.c });
+    emit(S, { t: 'die', id: u.id, why, y: u.y, c: u.c, ...(u.side === 'foe' && u.did === S.turn ? { did: 1 } : {}) }); // did: he had had his turn
     if (u === S.me) {
       S.over = 'lost';
       return;
@@ -1162,7 +1179,7 @@ const FT = (() => {
       if (c.clear && !S.over) {
         delete e.st[c.clear];
         if (e.slp) wake(S, e.pk, 'hit');
-        const w = v;
+        const w = bite(e, v);
         emit(S, { t: 'boom', y: mid(e)[0], c: mid(e)[1], r: 0, ty: c.el });
         emit(S, { t: 'tick', id: e.id, k: c.by, d: w });
         lose(S, e, w, c.by);
@@ -1188,10 +1205,11 @@ const FT = (() => {
         for (const k in fx) give(S, e, k, fx[k], 1);
       }
       if (e.hp > 0 && !S.over) {
-        if (c.dbl && e.st[c.dbl]) give(S, e, c.dbl, e.st[c.dbl], 1);
+        /* doubled once a turn, each monster */ if (c.dbl && e.st[c.dbl] && count(S, '_dbl' + e.id, 1)) give(S, e, c.dbl, e.st[c.dbl], 1);
         if (c.cash && e.boss && e.st[c.dbl]) {
-          emit(S, { t: 'tick', id: e.id, k: c.dbl, d: e.st[c.dbl] });
-          lose(S, e, e.st[c.dbl], c.dbl);
+          const q = bite(e, e.st[c.dbl]);
+          emit(S, { t: 'tick', id: e.id, k: c.dbl, d: q });
+          lose(S, e, q, c.dbl);
           if (S.over) break;
         }
         if (c.face) {
@@ -1490,11 +1508,22 @@ const FT = (() => {
         }
       /* turned: a boss who has been turned, or a boss or a rival who has turned to face you, looks this way now, and what he winds up has gone with him */
       const turned = v && v.hp > 0 && ((v.boss && v.int?.turned) || N.cnt['_round' + v.id]) && (v.f[0] !== u.f[0] || v.f[1] !== u.f[1]) ? v.f : null;
-      if (d || turned || Object.keys(st).length || (v && (v.y !== u.y || v.c !== u.c)))
-        o.push({ id: u.id, side: u.side, d, dead: !v || v.hp <= 0, st, y: v?.y, c: v?.c, ...(turned ? { turned } : {}) });
+      /* off: what he was about to do comes to nothing. The Might he would have given, or 'call' */
+      const off = v?.int?.off && !u.int?.off ? u.int.might || 'call' : null;
+      if (d || turned || off || Object.keys(st).length || (v && (v.y !== u.y || v.c !== u.c)))
+        o.push({ id: u.id, side: u.side, d, dead: !v || v.hp <= 0, st, y: v?.y, c: v?.c, ...(turned ? { turned } : {}), ...(off ? { off } : {}) });
     }
     return o;
   });
+
+  // the same in words, for one of those look() gives: how he is turned, and what comes of it. '' if he is not
+  X.turnSay = (S, x) => {
+    const e = S.foes.find(e => e.id === x?.id);
+    if (!e || !(x.turned || x.off)) return '';
+    const a = x.off ? (x.off === 'call' ? ' and nobody comes' : ` and gives no Might, not ${x.off}`) : '',
+      f = x.turned;
+    return `${D(e).n} turns ${!f ? 'away' : f[0] < 0 ? 'to the far end' : f[0] > 0 ? 'to the near end' : f[1] < 0 ? 'left' : 'right'}${a}`;
+  };
 
   // ---------- your own feet ----------
   // the way there while nobody is awake: round those who sleep, if there is a way round. Never past them: who wants that walks it himself
@@ -2289,8 +2318,9 @@ const FT = (() => {
       light(S, L, 2, 1);
     }
     if (e.st.bleed && (e.boss || has(S, 'bcut')) && e.hp > 0) {
-      emit(S, { t: 'tick', id: e.id, k: 'bleed', d: e.st.bleed });
-      lose(S, e, e.st.bleed, 'bleed');
+      const q = bite(e, e.st.bleed);
+      emit(S, { t: 'tick', id: e.id, k: 'bleed', d: q });
+      lose(S, e, q, 'bleed');
     }
     if (b.k === 'broad' || b.k === 'roll')
       for (let i = 0; i < 8 && e.hp > 0 && !S.over && fits(S, e, e.y + e.f[0], e.c + e.f[1]); i++) shift(S, e, e.y + e.f[0], e.c + e.f[1], 'walk');
@@ -2454,23 +2484,25 @@ const FT = (() => {
   const tick = (S, u) => {
     for (const k of ['burn', 'poison'])
       if (u.st[k] && u.hp > 0 && !S.over) {
-        const v = u.st[k],
+        const v = bite(u, u.st[k]),
           foe = u.side === 'foe';
         if (k === 'burn' && foe && has(S, 'fuse')) {
-          if (v >= u.hp) {
+          const q = bite(u, u.hp); /* what it takes to go off: his life, or as much of it as Burn may take at one time */
+          if (u.st.burn >= q) {
             emit(S, { t: 'boom', y: mid(u)[0], c: mid(u)[1], r: 0, ty: 'fire' });
-            emit(S, { t: 'tick', id: u.id, k, d: u.hp });
-            lose(S, u, u.hp, 'burn');
-          } else u.st.burn = v * 2;
+            emit(S, { t: 'tick', id: u.id, k, d: q });
+            if (u.boss) u.st.burn = Math.max(1, Math.round(q * R.embers)); /* that little is left, and he has to be lit again */
+            lose(S, u, q, 'burn');
+          } else u.st.burn *= 2;
           continue;
         }
         emit(S, { t: 'tick', id: u.id, k, d: v });
         lose(S, u, v, k);
         if (k === 'burn') {
-          u.st[k] += q4(v);
+          if (u.st[k]) u.st[k] += q4(u.st[k]);
           if (u === S.me && has(S, 'vclean')) delete u.st[k];
-        } else if (!(foe && has(S, 'brew'))) {
-          u.st[k] -= q4(v);
+        } else if (u.st[k] && !(foe && has(S, 'brew'))) {
+          u.st[k] -= q4(u.st[k]);
           if (u.st[k] <= 0) delete u.st[k];
         }
       }
@@ -2646,6 +2678,7 @@ const FT = (() => {
         continue;
       }
       e.wd = 0;
+      e.did = S.turn;
       S.acts = e.id;
       e.g = Math.floor(e.g * R.keepGuard);
       const was = e.ice;
@@ -2758,17 +2791,23 @@ const FT = (() => {
     end(N);
     let mine = 1;
     const hits = [],
-      fell = [];
+      fell = [],
+      before = [];
     for (const e of N.ev) {
       if (e.t === 'theirs') mine = 0;
       if (e.t === 'turn') break;
       if (e.t === 'hit' && (e.id === 'me' || e.id[0] === 'p')) hits.push({ by: e.by, id: e.id, d: e.d, g: e.g, burst: e.burst });
       if (e.t === 'tick' && e.id === 'me') hits.push({ by: e.k, id: 'me', d: e.d, g: 0 });
       if (e.t === 'due') hits.push({ by: 'debt', id: 'me', d: e.d, g: 0 });
-      if (e.t === 'die') fell.push(e.id);
+      if (e.t === 'die') {
+        fell.push(e.id);
+        if (e.id[0] === 'e' && !e.did) before.push(e.id);
+      }
     }
-    return { hits, fell, N, all: diff(S, N), me: S.me.hp - Math.max(0, N.me.hp), dead: N.over === 'lost', won: N.over === 'won' || !!N.quiet };
+    return { hits, fell, before, N, all: diff(S, N), me: S.me.hp - Math.max(0, N.me.hp), dead: N.over === 'lost', won: N.over === 'won' || !!N.quiet };
   };
+  // does he fall before he has had his turn, if you end yours now? Burn, Poison and a fuse work after he has struck, so whoever only burns to death strikes first. A: FT.ahead(S), if it is there already
+  X.diesBefore = (S, id, A = X.ahead(S)) => A.before.includes(id);
   // the same for one square: you step to (y, c) and end the turn. null: you cannot get there. hits: every blow on you, on the way there too
   X.stand = (S, y, c) => {
     if (S.over || S.quiet) return null;
