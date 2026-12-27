@@ -554,7 +554,7 @@ const uSlotB = (s, G) => {
 };
 const uAmts = (F, was) =>
   `<div class="amts">${U_AMS.map(k => `<button class="bare am-${k}" data-a="amt" data-v="${k}"><b class="k-num ${was && was[k] !== F[k] ? (F[k] > was[k] ? 'up' : 'dn') : ''}" ${was && was[k] !== F[k] ? `data-to="${F[k]}" data-was="${was[k]}"` : ''}>${F[k]}</b><span>${GEAR.AM[k].n}</span></button>`).join('')}</div>`;
-const uHandOpen = () => h.lvl >= 3 || Object.keys(h.hgear).length > 0 || h.bag.some(i => i.h),
+const uHandOpen = () => (h.lvl >= 3 && (h.cls === 'binder' || !!h.hand || !uShutT('hand'))) || Object.keys(h.hgear).length > 0 || h.bag.some(i => i.h),
   uHandN = () => (h.cls === 'binder' ? 'Your dead' : h.hand ? HIRES[h.hand].n : 'Hired hand');
 let gNewT = 0;
 const uSeenBag = () => {

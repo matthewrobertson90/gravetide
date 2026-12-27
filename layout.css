@@ -84,3 +84,17 @@
  .hb:not(.pre) .who{left:47%}.hb:not(.pre) .haul{margin-bottom:12px}
  .hb:not(.pre) .scene::after{background:linear-gradient(#05090bb3,#05090b00 90px),radial-gradient(440px 330px at 100% 100%,#05090bfa 30%,#05090bcc 62%,#05090b00),radial-gradient(400px 400px at 0 100%,#05090be6 20%,#05090b99 60%,#05090b00),linear-gradient(#05090b00 60%,#05090b)}
 }
+
+/* 11.0: a low window that is not wide enough for the wide page (a foldable with the browser's bars): the place on the left, what it pays and the buttons on the right, so that nothing lies over the words */
+@container hb (min-width:600px) and (max-width:759px) and (max-height:500px){
+ .hb.at-slip:not(.pre):has(#hcr) .flow{max-width:none;padding:0 20px;display:grid;grid-template:minmax(0,1fr) auto auto/minmax(0,1fr) 290px;gap:0 20px}
+ .hb.at-slip:not(.pre):has(#hcr) .hero{grid-area:1/1/4/2;padding:0 0 12px;min-height:0;align-self:end}.hb.at-slip:not(.pre):has(#hcr) .hero .ht{align-items:flex-start;text-align:left;height:auto;gap:4px}.hb.at-slip:not(.pre):has(#hcr) .hero .ep{display:none}.hb.at-slip:not(.pre):has(#hcr) .hero h1{font-size:min(36px,calc((100cqw - 350px)/var(--n,9)*1.7))}
+ .hb.at-slip:not(.pre):has(#hcr) .rwd.rwd{grid-area:1/2;align-self:end;margin:0;background:none!important}.hb.at-slip:not(.pre):has(#hcr) .rwd::before{display:none}.hb.at-slip:not(.pre):has(#hcr) .hooks{grid-area:2/2}.hb.at-slip:not(.pre):has(#hcr) .pair{position:static;padding:4px 0 0;background:none!important}.hb.at-slip:not(.pre):has(#hcr) .pair::before{display:none}.hb.at-slip:not(.pre):has(#hcr) .haul{grid-area:3/2;position:static;margin:0;padding:8px 0 14px;background:none!important}
+ .hb.at-slip:not(.pre):has(#hcr) .who{left:46%;right:auto;translate:-50% 0;top:36px;width:min(40cqw,56cqh)}.hb.at-slip:not(.pre):has(#hcr) .scene::after{background:linear-gradient(#05090bb3,#05090b00 80px),linear-gradient(#05090b00 30%,#05090bd9 66%,#05090b)}
+}
+/* the three rungs: every word has room */
+.hb .l3 small,.hb .l3 small .mw{white-space:normal}@container hb (max-width:999px){.hb .l3 .sp b{white-space:normal;overflow:visible}.hb .lthree{gap:10px}}@container hb (max-width:599px){.hb .lthree{gap:3px}.hb .l3.fr{flex-grow:1.2}}
+/* where the chart already says why to take it, its line of flavour goes, so that the words begin below the figure */
+@container hb (max-width:759px),(max-height:620px){.hb.at-slip .ht:has(.wbk) .ep{display:none}}
+/* a phone on its side: every word above the menu */
+@container hb (max-height:400px) and (min-width:560px){.hb.at-slip:not(.pre):has(#hcr) .hero h1{font-size:min(34px,calc((100cqw - 380px)/var(--n,9)*1.5))}.hb.at-slip:not(.pre):has(#hcr) .hero{padding-bottom:6px}.hb.at-slip:not(.pre):has(#hcr) .hero .ht{gap:3px;line-height:1.2}.hb.at-slip:not(.pre):has(#hcr) .hero :is(.su,.mwl,.shp,.wbk){font-size:14px;line-height:1.25}.hb.at-slip:not(.pre):has(#hcr) .pair button{font-size:15px;padding-inline:4px!important;white-space:nowrap}.hb.at-slip:not(.pre):has(#hcr) .wsw{margin-bottom:0}.hb.at-slip:not(.pre):has(#hcr) .wsw button{min-height:36px}.hb.at-slip:not(.pre):has(#hcr) .who{left:50%}.hb.at-slip:not(.pre):has(#hcr) .rwd.rwd{background:none!important}}

@@ -64,7 +64,7 @@ const uShr = (() => {
   X.homeFirst = () => { const p = h?.pending; if (!p?.map?.open) return; const R = new Run(h, p.map, p); if (!R.quiet) return; OPEN.home(R); settle(h, R); changed(); toast(`You are home from ${low(R.map.n)}`); };
   // ---------- set out: a chart, a shore, or the way down (harbour.js) ----------
   // the shore from above, one place chosen, everything about it said, and one button. to: where he means to go first
-  X.shut = () => !h || !OPEN.opens(h); X.to = null;
+  X.shut = () => !h || !OPEN.opens(h) || uShutT('shore'); X.to = null;
   const chosen = () => { const p = OPEN.state(h).p, g = uGoal(), all = { ...OPEN.all(p), ...(OPEN.PLACES[p].stair ? { stair: 1 } : {}) }; if (all[X.to]) return X.to; if (g?.p === p && (g.key !== 'stair' || !OPEN.dry(h, p, 'stair'))) return g.key; const s = MIGHT.s(h), L = Object.keys(OPEN.all(p)).filter(k => OPEN.dry(h, p, k)), v = k => (OPEN.met(h, p, k) ? 0 : 50) + OPEN.pay(h, OPEN.S(p, k)) * 20 - Math.abs(OPEN.S(p, k) - s) * 4 - (MIGHT.word(h, OPEN.S(p, k)).k > 2 ? 60 : 0); return L.sort((a, b) => v(b) - v(a))[0]; };
   X.out = () => {
     const s = OPEN.state(h); if (!OPEN.opens(h, s.p)) s.p = 'marsh'; const p = s.p, P = OPEN.PLACES[p], L = OPEN.list(h), k = chosen(), [n, kd, S] = k === 'stair' ? ['The way down', 0, 0] : OPEN.all(p)[k], dry = OPEN.dry(h, p, k), met = OPEN.met(h, p, k), z = OPEN.prize(p, k, h), m = OPEN.mission(h), M = m && OPEN.MISSIONS[m.id], st = OPEN.step(h), mk = M && M.p === p && st ? (st.downs ? st.downs.find(k => !(m.got || []).includes(k)) : st.rings ? 'N' : st.down) : null, y = S && OPEN.pay(h, S);

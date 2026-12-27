@@ -22,15 +22,17 @@ with Town(690,735) as t:
     # twelve maps, taking what is offered; every part of the harbour is drawn after each
     for i in range(12):
         t.js("()=>{BOTO.won=1;const r=()=>{while(treePoints(h)>0){const q=GEAR.TREE.find(q=>GEAR.canTake(h,q.id));if(!q)break;h.tree.push(q.id);}for(const k of GEAR.cardsOf(h.cls,h.lvl))if(h.deck.length<GEAR.places(h.lvl)&&!h.deck.includes(k))h.deck.push(k);if(h.lvl>2&&!h.hand)hire(h,'bram');changed();save();};r();HB.open('slip');}")
-        t.map(200); t.js("()=>{uSkip();if($('hnx'))acts.mnext();}"); g.wait_for_timeout(250); t.js("()=>{uSkip();acts._go?.();document.querySelector('.fs1.rg')?.click();const b=document.querySelector('.pick.rigs button');if(b)b.click();}"); g.wait_for_timeout(150); ok(not t.js("()=>!!h.pick"),'the rig was taken'); t.js("()=>acts.done()")
+        o0=t.js("()=>[h.st.maps,GUIDE.QUEUE.filter(q=>!GUIDE.shut(q[0])).length]"); t.map(200); o1=t.js("()=>[h.st.maps,GUIDE.QUEUE.filter(q=>!GUIDE.shut(q[0])).length]"); ok(0<=o1[1]-o0[1]<=o1[0]-o0[0],f'at most one part opens for a map {o0} {o1}'); t.js("()=>{uSkip();if($('hnx'))acts.mnext();}"); g.wait_for_timeout(250); t.js("()=>{uSkip();acts._go?.();document.querySelector('.fs1.rg')?.click();const b=document.querySelector('.pick.rigs button');if(b)b.click();}"); g.wait_for_timeout(150); ok(not t.js("()=>!!h.pick"),'the rig was taken'); t.js("()=>acts.done()")
         for k in ('sea','post','market','ledger','sound'):
             if not t.js("k=>GUIDE.shut(k)",k): t.js("k=>HB.open(k)",k)
         for k in ('gear','skills','tree','hero','atlas'):   # each of the five really opens
             ok(t.js("k=>{town(k);return document.querySelector('#main .scr')?.dataset.k===k}",k),f'{k} opens')
-    ok(t.js("()=>h.st.maps>=12&&h.picks>0"),'rigs were chosen'); ok(t.js("()=>['gear','skills','tree','sea','post','market','ledger'].every(k=>!GUIDE.shut(k))"),'everything is open after twelve maps')
+    ok(t.js("()=>h.st.maps>=12&&h.picks>0"),'rigs were chosen'); ok(t.js("()=>['gear','skills','tree','case','hand','market','shore','sea','post'].every(k=>!GUIDE.shut(k))"),'most of it is open after thirteen maps '+str(t.js("()=>[h.st.maps,h.lvl,h.gd]")))
     # the sea has gone back: it is shown once, and closing it leads to the harbour
     t.js("()=>town('atlas')"); g.wait_for_timeout(3600)
     if t.js("()=>!!document.querySelector('.rse')"): t.js("()=>acts.riseno()"); g.wait_for_timeout(300)
+    if t.js("()=>!!$('deep')"): t.js("()=>acts.dhome()"); g.wait_for_timeout(600)   # the story has a sight of its own
+    if t.js("()=>!$('ov').hidden&&!!document.querySelector('.opn,.dotc')"): t.js("()=>shut()"); g.wait_for_timeout(300)
     ok(not t.js("()=>!!h.rose||!$('ov').hidden"),'the sea is shown once')
     # buying: shown first, then paid for
     t.js("()=>{h.dust=5000;h.market=null;HB.open('market')}"); t.tap('.wares .wr'); ok(t.js("()=>!!document.querySelector('.mkt1 .chg')"),'an item says what it changes before it is bought'); d=t.js("()=>[h.dust,h.bag.length]"); t.tap('[data-a=hbpay]'); e=t.js("()=>[h.dust,h.bag.length]"); ok(e[0]<d[0] and e[1]==d[1]+1,'bought')
@@ -43,7 +45,7 @@ with Town(690,735) as t:
     t.js("()=>{save(1);const k='gravetide.save.v10',d=JSON.parse(localStorage.getItem(k));const x=d.heroes[0];x.gear='q';x.bag=[1,null,{b:999}];x.deck=[5];x.charts={};x.pending={a:1};x.tree=['a'];localStorage.setItem(k,JSON.stringify(d));sessionStorage.keep=1;}"); t.js("()=>{addEventListener('pagehide',e=>e.stopImmediatePropagation(),true);save=()=>{};}"); g.close(); t.open(); g=t.g; ok(t.js("()=>DB.heroes[0]?.name==='Hetty Owen'&&DB.heroes[0].lvl>3"),'a broken save keeps its character'); t.js("()=>acts.fplay(0)"); g.wait_for_timeout(500); ok(not t.js("()=>$('town').hidden"),'and it can be played')
     # every number and dot: there when something is due, on the way to a screen where it can be dealt with, and gone once it has been
     t.js("()=>{STORY.next=()=>null}"); g.set_viewport_size({'width':690,'height':735}); BG="k=>{const b=document.querySelector(`#nav [data-v=${k}] .bdg`);return b&&b.offsetWidth?b.textContent||'dot':''}"; bg=lambda k: t.js(BG,k); vis=lambda q: t.js("q=>[...document.querySelectorAll(q)].filter(e=>e.offsetWidth).length",q); GROWN="h.st.maps=20;h.done={m0:1,m1:1,m3:2,m4:2};h.sea=h.maxTier=2;h.lures={};h.gd={v:10,r:{},d:{}};h.hb={};"
-    def hero(cls,more): t.new(cls,more+"h.nope=0;"); t.js("()=>{if(!$('ov').hidden)shut()}")
+    def hero(cls,more): t.new(cls,more+"h.nope=0;"); g.wait_for_timeout(700); t.js("()=>{if(!$('ov').hidden)shut()}")
     hero('reaver','h.lvl=3;h.st.maps=4;h.tree=[...h.tree,...[0,0].map(()=>0)].slice(0,1);'); ok(bg('gear')=='1' and bg('skills')=='',f"somebody to hire: Gear {bg('gear')!r}, Skills {bg('skills')!r}"); t.tap('#nav [data-v=gear]'); ok(vis('.hr1')>0,'and Gear opens on the people to hire'); ok(vis('.gpt [data-v=hand] .bdg')==1,'with a dot on their tab'); t.js("()=>acts.gpage('you')"); ok(vis('.gpt [data-v=hand] .bdg')==1,'which stays on your own page'); t.js("()=>town('atlas')"); n0=t.js("()=>$('gnext').innerText"); ok('point' in n0 or 'Hire' in n0,'Next: '+n0)
     t.js("()=>{h.bonusPts=0;while(treePoints(h)>0){const q=GEAR.TREE.find(q=>GEAR.canTake(h,q.id));if(!q)break;h.tree.push(q.id)}changed();town('atlas')}"); ok('Hire' in t.js("()=>$('gnext').innerText"),'Next says hire'); t.js("()=>acts.gnext()"); ok(vis('.hr1')>0,'and goes to the people'); t.js("()=>acts.hireo('bram')"); t.tap('#sheet [data-a=hirego]'); ok(bg('gear')=='' and vis('.gpt .bdg')==0 and t.js("()=>h.hand")=='bram','hired, and both are gone')
     hero('binder','h.lvl=3;h.st.maps=4;'); ok(bg('gear')=='' and t.js("()=>uHireDue()")==0,'the Wakekeeper hires nobody'); t.tap('#nav [data-v=gear]'); ok(vis('.gpt .bdg')==0,'and sees no dot')

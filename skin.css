@@ -42,7 +42,7 @@ button.k-text,button.bare{color:var(--lamp);font-weight:600}button.x:not(.card),
 #start{background:#030709}#start .key{background:linear-gradient(#0000 52%,#030709e6 78%,#030709),url(assets/bio/title_p.webp) 50% calc(35vh - 114.7vw)/100% auto no-repeat #030709}
 @media(min-aspect-ratio:115/100){#start .key{background:linear-gradient(#0000 55%,#030709b0),url(assets/bio/title_l.webp) 50% 40%/cover no-repeat #030709}#start[data-s=title] .tcol{align-items:center}}
 #start[data-s=title] h1,#start[data-s=title] .tag{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.tcard{background:none!important;padding:6px 2px}.tcard .fst b.nm{font-size:26px;letter-spacing:0;line-height:1.1}.tcol .go{min-height:58px;font-size:20px}.tcol .two .plank{background:none;color:var(--ink);font-weight:600}
+.tcard{background:none!important;padding:6px 2px}.tcard .fst b.nm{font-size:26px;letter-spacing:0;line-height:1.1}.tcol .go{min-height:58px;font-size:20px}.tcol .twin .plank{background:none;color:var(--ink);font-weight:600}
 #start .room,#start[data-s=create] .key{background:linear-gradient(#03070999,#030709cc 50%,#030709),url(assets/bio/sea_p.webp) 50% 40%/cover no-repeat #030709}
 @media(min-aspect-ratio:115/100){#start .room,#start[data-s=create] .key{background:linear-gradient(#03070966,#030709b3 60%,#030709),url(assets/bio/sea_l.webp) 50% 40%/cover no-repeat #030709}}
 #start article{border-radius:8px;box-shadow:0 30px 80px #000c}#start article>.pic{height:78%;object-position:50% 20%}#start article::after{background:linear-gradient(#0000 34%,#05090bd9 60%,#05090b 74%)}.wt h2{font-size:42px}
@@ -103,7 +103,7 @@ body #hud{background:none}#hand{background:none}#hand::before{display:none}#figh
 @media(min-width:900px) and (min-height:521px){.hero2{grid-template-columns:minmax(360px,42%) minmax(0,1fr)!important}.hero2:not([data-s=over]) .stand{display:block}}
 /* title on a wide screen: the name has the picture to itself, the menu is one line at the foot */
 @media(min-width:900px) and (min-height:521px){#start[data-s=title]{padding:0!important;align-items:center;justify-content:flex-end}#start[data-s=title] .key{background-position:50% 24%}
- #start[data-s=title] .tcol{flex:none!important;width:min(1080px,calc(100% - 80px));display:flex;flex-direction:row;align-items:center;gap:28px;padding:0 0 38px!important}#start[data-s=title] .air{display:none}#start[data-s=title] .tsign,#start[data-s=title] .tcard{flex:1;width:auto}#start[data-s=title] .go{flex:0 0 300px;width:300px}#start[data-s=title] .two{flex:1;justify-content:flex-end}#start[data-s=title] [data-acl]{position:absolute;right:28px;top:22px;width:auto}}
+ #start[data-s=title] .tcol{flex:none!important;width:min(1080px,calc(100% - 80px));display:flex;flex-direction:row;align-items:center;gap:28px;padding:0 0 38px!important}#start[data-s=title] .air{display:none}#start[data-s=title] .tsign,#start[data-s=title] .tcard{flex:1;width:auto}#start[data-s=title] .go{flex:0 0 300px;width:300px}#start[data-s=title] .twin{flex:1;justify-content:flex-end}#start[data-s=title] [data-acl]{position:absolute;right:28px;top:22px;width:auto}}
 .boards .slot .face,.boards .slot .face .pic,.boards .slot .face img.pic,.pg0{border-radius:6px!important}
 .boards .slot .face{overflow:hidden}.boards .slot .face::after{display:none!important}.boards .slot.cur .face{box-shadow:0 0 0 1.5px var(--bone),0 0 40px #f0c28333}.pg0{background:#ffffff0a!important;box-shadow:none!important;color:var(--ink2)}
 .mrow .fic{color:var(--ink2)}.boards .slot .nm{font-size:24px}
@@ -113,7 +113,7 @@ body #hud{background:none}#hand{background:none}#hand::before{display:none}#figh
 .pd,.pz1 .pd{background:none!important;box-shadow:none!important}
 .lid{background:none!important;box-shadow:none!important}
 @media(orientation:landscape) and (max-height:520px){#start[data-s=title]{padding:0!important;align-items:center;justify-content:flex-end}#start[data-s=title] .key{background-position:0 0,50% 12%}
- #start[data-s=title] .tcol{flex:none!important;width:calc(100% - 48px);display:flex;flex-direction:row;align-items:center;gap:16px;padding:0 0 calc(12px + var(--sab))!important}#start[data-s=title] .air{display:none}#start[data-s=title] .tsign,#start[data-s=title] .tcard{flex:1;width:auto;margin:0;padding:0}#start[data-s=title] .tcard .fst span:last-child,#start[data-s=title] .tcard small{display:none}#start[data-s=title] .go{flex:0 0 220px;width:220px;min-height:48px}#start[data-s=title] .two{flex:1;justify-content:flex-end}#start[data-s=title] .two small{display:none}#start[data-s=title] [data-acl]{position:absolute;right:20px;top:12px;width:auto}}
+ #start[data-s=title] .tcol{flex:none!important;width:calc(100% - 48px);display:flex;flex-direction:row;align-items:center;gap:16px;padding:0 0 calc(12px + var(--sab))!important}#start[data-s=title] .air{display:none}#start[data-s=title] .tsign,#start[data-s=title] .tcard{flex:1;width:auto;margin:0;padding:0}#start[data-s=title] .tcard .fst small{display:none}#start[data-s=title] .go{flex:0 0 220px;width:220px;min-height:48px}#start[data-s=title] .twin{flex:1;justify-content:flex-end}#start[data-s=title] .twin small{display:none}#start[data-s=title] [data-acl]{position:absolute;right:20px;top:12px;width:auto}}
 /* ---- the first minute: whole pictures, one line of story ---- */
 #gopen{background:#030709}#gopen .gd-w{height:62%;background:linear-gradient(#03070900,#030709cc 42%,#030709 78%);box-shadow:none}#gopen .gd-p.a{background-position:50% 74%}#gopen .gd-p.b{background-position:50% 30%}
 #gopen .gd-t{top:auto;bottom:calc(112px + var(--sab));padding:0 28px}#gopen .gd-t p{font:400 clamp(27px,7.4vw,44px)/1.14 var(--disp);max-width:15em}#gopen .gd-t p b{font-weight:400;display:block;margin-bottom:.35em}
@@ -174,4 +174,4 @@ button.on:not(.card):not(.it):not(.k-tabs *):not(#nav *):not(.flags *):is(#main 
 #sheet{background:var(--linew) 0 0/100% 1.5px no-repeat,radial-gradient(70% 90px at 50% 0,#f0c28326,#0000),linear-gradient(#101a1ef5,#080e11fc)}
 #sheet.item{background:linear-gradient(90deg,#0000,var(--r,#f0c283) 22%,var(--r,#f0c283) 78%,#0000) 0 0/100% 1.5px no-repeat,radial-gradient(120% 340px at 50% 40px,color-mix(in srgb,var(--rl,#55686c) 42%,#0000),#0000 76%),linear-gradient(#10181cf5,#080e11fc)}
 .hb .set.full{background:var(--linew) 0 100%/100% 1.5px no-repeat,linear-gradient(90deg,#f0c2831f,#f0c28308)!important}
-#start .tcol .two .plank{background-image:var(--line)!important}
+#start .tcol .twin .plank{background-image:var(--line)!important}

@@ -13,23 +13,69 @@ var GUIDE = (() => {
     if (!g.d || typeof g.d !== 'object') g.d = {};
     return g;
   };
-  // when each part opens, by maps won and by what the levels open (GEAR.OPENS). Names as the styles know them: rack is dangers and embers, hooks is lures, case is choosing a chart
-  const SHOW = {
+  // What opens, in this order, and never more than one part for each map won: [part, maps won at least, what else it waits for]. Names as the styles know them: case is choosing a chart, rack is dangers, hooks is lures, ember is what is done with embers.
+  // A rig opens with level 5 and cannot wait, so it takes that map's turn. If nothing is ready a map opens nothing. g.at is the maps won when the last part opened. tests: studio/ten/tools/opens.js
+  const has = () => Object.values(h.cur || {}).some(n => n > 0),
+    QUEUE = [
+      ['rig', 1, () => h.lvl >= 5],
+      ['gear', 1],
+      ['tree', 2, () => h.lvl >= 2],
+      ['skills', 3, () => h.lvl >= 3],
+      ['case', 3],
+      ['hand', 4, () => h.lvl >= 3 && h.cls !== 'binder'],
+      ['shore', 7, () => OPEN.opens(h)],
+      ['market', 6],
+      ['rack', 8],
+      ['sea', 9],
+      ['post', 10],
+      ['ember', 11, has],
+      ['hooks', 12],
+      ['sound', 13],
+      ['hero', 14],
+      ['ledger', 15]
+    ],
+    // what comes along with a part and is not new by itself
+    WITH = { slate: 'case', inks: 'ember', courses: 'ledger' },
+    PARTS = [...QUEUE.map(q => q[0]), ...Object.keys(WITH)],
+    // up to 10.0 these opened by themselves, up to four at once. A character from then keeps all he had
+    OLD = {
       gear: () => maps() >= 1,
       tree: () => h.lvl >= 2,
       skills: () => h.lvl >= 3,
+      hand: () => h.lvl >= 3,
+      rig: () => h.lvl >= 5,
       case: () => maps() >= 3,
       sea: () => maps() >= 3,
+      slate: () => maps() >= 4,
+      hero: () => maps() >= 4,
+      market: () => maps() >= 5,
       post: () => maps() >= 6,
       inks: () => maps() >= 6,
+      ember: () => maps() >= 6 || (maps() > 1 && has()),
+      shore: () => OPEN.opens(h),
       rack: () => maps() >= 8,
-      slate: () => maps() >= 4,
-      market: () => maps() >= 5,
-      hero: () => maps() >= 4,
       hooks: () => maps() >= 9,
       sound: () => maps() >= 10,
       ledger: () => maps() >= 11,
       courses: () => maps() >= 12
+    },
+    // opens what is due for this character, and gives the parts that are new
+    due1 = g => {
+      if (g.off) return [];
+      if (g.at == null) {
+        const L = maps() ? Object.keys(OLD).filter(k => !g.r[k] && OLD[k]()) : [];
+        for (const k of L) g.r[k] = 1;
+        g.at = maps();
+        if (maps() && (g.t || maps() <= 12)) for (const k of ['hand', 'sea', 'ledger']) if (g.r[k]) (g.t ??= {})[k] = 1;
+        return L;
+      }
+      if (g.at >= maps()) return [];
+      const q = QUEUE.find(([k, n, f]) => !g.r[k] && maps() >= n && (!f || f()));
+      if (!q) return [];
+      g.at = maps();
+      const L = [q[0], ...Object.keys(WITH).filter(k => WITH[k] === q[0])];
+      for (const k of L) g.r[k] = 1;
+      return L;
     },
     NAME = {
       gear: 'Gear',
@@ -39,11 +85,16 @@ var GUIDE = (() => {
       post: 'Letters',
       rack: 'Dangers',
       market: 'The Market',
+      hand: 'For hire',
+      shore: 'The Long Marsh',
+      ember: 'Embers',
       hooks: 'Lures',
       sound: 'Soundings',
       ledger: 'Your collection'
     };
   const WHERE = {
+    hand: '.gpt [data-v=hand]',
+    shore: '.wsw [data-v="1"]',
     gear: '#nav [data-v=gear]',
     skills: '#nav [data-v=skills]',
     tree: '#nav [data-v=tree]',
@@ -55,29 +106,25 @@ var GUIDE = (() => {
     ledger: '.flags [data-v=ledger]'
   };
   const shut = k => {
-    if (!h || !SHOW[k]) return false;
+    if (!h || !PARTS.includes(k)) return false;
     const g = st();
-    return !g.off && !g.r[k] && !SHOW[k]();
+    if (g.off || g.r[k]) return false;
+    return g.at == null && OLD[k] ? !OLD[k]() : true;
   };
   let sung = 0;
   const pop = new Set();
   // opens what is due, and lets each new thing arrive where the eye can follow it. The classes sit on the town and on the body, because sheets live outside the town
   function reveal() {
     const g = st(),
-      fresh = [];
-    if (!g.off)
-      for (const k in SHOW)
-        if (!g.r[k] && SHOW[k]()) {
-          g.r[k] = 1;
-          fresh.push(k);
-        }
+      was = g.at,
+      fresh = due1(g);
     const cl = (k, v) => {
       for (const e of [$('town'), document.body]) e.classList.toggle(k, v);
     };
-    for (const k in SHOW) cl('gh-' + k, shut(k));
+    for (const k of PARTS) cl('gh-' + k, shut(k));
     cl('gh-flags', ['sea', 'post', 'market', 'ledger'].every(shut));
     cl('gh-quiet', !g.off && maps() < 4);
-    if (fresh.length) {
+    if (fresh.length || g.at !== was) {
       save();
       if (maps()) for (const k of fresh) pop.add(k);
     }
@@ -110,7 +157,7 @@ var GUIDE = (() => {
       full = !shut('post') && LETTERS.find(l => (h.letters[l.id] || 0) >= l.need);
     if (h.pick?.length) return { t: 'Choose a rig', go: () => uOwed() };
     if (nw && !shut('gear')) return { t: nw === 1 ? 'Look at what you found' : `Look at ${nw} new finds`, go: to('gear') };
-    if (h.lvl >= 3 && !h.hand && uHireDue() && !shut('gear')) return { t: 'Hire somebody to come along', go: to('gear') };
+    if (h.lvl >= 3 && !h.hand && uHireDue() && !shut('hand')) return { t: 'Hire somebody to come along', go: to('gear') };
     if (tp > 0 && !shut('tree')) return { t: `Spend ${tp} point${tp > 1 ? 's' : ''} on the tree`, go: to('tree') };
     if (room > 0 && !shut('skills')) return { t: 'There is room in Skills', go: to('skills') };
     if (full) return { t: 'Trade in a set of letters', go: hb('post') };
@@ -168,8 +215,8 @@ var GUIDE = (() => {
 
   // ---------- Dot's card: salt, one or two short sentences, and Dot. It goes by itself or at Got it ----------
   // the parts of the harbour that open one after another, each with a card of its own (tale.js). To be told: open, and never told to this character. A character who already had them when this came hears nothing
-  const TELL = ['case', 'market', 'ember', 'post', 'shore', 'rack', 'hooks', 'sound'],
-    isOpen_ = k => (k === 'shore' ? OPEN.opens(h) : k === 'ember' ? maps() > 1 && Object.values(h.cur || {}).some(n => n > 0) : !shut(k)),
+  const TELL = ['case', 'hand', 'market', 'ember', 'post', 'shore', 'rack', 'sea', 'hooks', 'sound', 'ledger'],
+    isOpen_ = k => !shut(k) && (k !== 'shore' || OPEN.opens(h)) && (k !== 'ember' || has()) && (k !== 'hand' || !!uHireDue()),
     due = () => {
       const g = st();
       if (g.off || maps() < 1) return null;
@@ -343,7 +390,7 @@ var GUIDE = (() => {
   }
   // called once by the sign-on screen, with the new character saved and current: how it began, once a browser, then straight out on the first map
   globalThis.guideStart = x => {
-    st(x);
+    st(x).at = 0;
     const been = DB.gdone;
     DB.gdone = 1;
     DB.seen = 1;
@@ -369,11 +416,11 @@ var GUIDE = (() => {
       const g = st(x);
       delete g.off;
       g.d = {};
-      for (const k in SHOW) g.r[k] = 1;
+      for (const k of PARTS) g.r[k] = 1;
     }
     save();
   };
-  return { due, heard, once, lesson, offers, about, saw, st, shut, shown: k => !shut(k), drawn, reveal, next, tick, dot, hush, skip, NAME };
+  return { due, heard, due1, QUEUE, once, lesson, offers, about, saw, st, shut, shown: k => !shut(k), drawn, reveal, next, tick, dot, hush, skip, NAME };
 })();
 const FIRST = {
   once: (id, t) => GUIDE.once(id, t),
