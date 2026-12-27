@@ -787,7 +787,7 @@ Object.assign(Field.prototype, {
           v.f = [-1, 0];
           v.pose = null;
           if (!this.nf++) {
-            this.big('They run', '#ffe2a0', 'What they carry they drop', 1);
+            this.big('They run', '#ffe2a0', e.why === 'half' ? 'Half are down. The rest are no match' : e.why === 'lone' ? 'Alone and hurt' : 'What they carry they drop', 1);
             sfx('tide_down', { v: 0.7 });
             sfx('a_cry', { v: 0.7 });
             w = 260;

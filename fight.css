@@ -161,4 +161,8 @@
 .g-info .ys{color:#ffb27a!important}
 .exc{margin:8px 0 0;grid-column:1/-1;color:var(--ink2);font:500 var(--t2)/1.3 var(--sans)}.exc b{color:#ffd08a}
 /* why a card is dark stands on its picture, never on its words */
-#fight.g-side .g-card:not(.few) .bd .wy{padding:3px 0 3px 1px;max-width:42px;font-size:11.5px;letter-spacing:-.02em;background:none;text-shadow:0 0 3px #000,0 0 4px #000,0 1px 5px #000;overflow-wrap:anywhere}#fight.g-side .g-card:not(.few) .bd.low .wy{max-width:37px;font-size:11px}
+#fight.g-side .g-card:not(.few) .bd .wy{padding:3px 0 3px 1px;width:min-content;max-width:42px;font-size:11.5px;letter-spacing:-.02em;background:none;text-shadow:0 0 3px #000,0 0 4px #000,0 1px 5px #000}#fight.g-side .g-card:not(.few) .bd.low .wy{max-width:37px;font-size:11px}
+#fight.g-side .g-card:not(.few):has(.kp.on) .bd .wy{bottom:20px}
+@media(max-width:480px){#fight.g-tall .g-orb{width:58px;height:58px}#fight.g-tall .g-sig{width:46px;height:46px}#fight.g-tall .g-orb b{font-size:22px}#fight.g-tall .g-end.go:has(small){border-image-width:9px 11px;font-size:16px;padding:6px 7px 8px}#fight.g-tall .g-end.go small{font-size:12px}#fight.g-tall .g-end.long small{font-size:12px}}
+#fight.g-short .g-end.go:has(small){border-image-width:9px 11px;font-size:16px;padding:5px 7px 7px}#fight.g-short .g-end.go small{font-size:12px}
+#fight.g-short .g-loop{flex-direction:row;flex-wrap:wrap;gap:2px 6px;margin:3px 0}#fight.g-short .g-info.over{pointer-events:auto;max-height:none}#fight.g-short .g-info.over p{font-size:12.5px!important;line-height:1.2;margin-top:2px!important}

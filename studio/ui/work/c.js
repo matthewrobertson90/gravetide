@@ -1014,6 +1014,8 @@ const FIGHT = (() => {
     } else {
       const P0 = C.ahead(),
         up = FT.awake(S),
+        ru = FT.runsAt?.(S), // whether the rest run once half are down, as the rules have it
+        run1 = ru?.will && up.length === ru.left + 1 ? '<b class="ok">One more down and the rest run.</b> ' : '',
         w = I_waves() + (S.waves.length && up.length && !P0.won && up.every(e => P0.fell.includes(e.id)) ? ' All of these fall, so the rest come now.' : ''),
         n = S.hand.filter((k, i) => FT.aims(S, i).length).length;
       const a = S.aim && (S.aim.k === 'run' || S.top === 0 || S.aim.n) && (x => (S.aim.k === 'run' && !x?.n ? null : x))(AIMS.say(S, C.ahead())),
@@ -1025,7 +1027,7 @@ const FIGHT = (() => {
           (cl
             ? `<button class="bare g-b g-do" data-g="call">Call ${esc_(cl.p.n.replace(/^The /, 'the '))}<small>${cl.n} more${cl.pay ? ', and they pay 50% more' : ''}</small></button>`
             : ''),
-        top = `${three}${notes.length && S.w.open ? uShr.note(notes) + ' ' : ''}${a ? `<b class="${a.ok ? 'ok' : 'wrn'}">${{ strip: 'Crates', run: 'He is away in', hold: 'Winch' }[S.aim.k]} ${a.n}${S.aim.k === 'run' ? '' : `. ${a.s}`}.</b> ` : ''}${w ? `<b class="wrn">${w}</b> ` : ''}${goes ? `<b class="wrn">${deep ? 'The undertow carries you' : 'You are moved'} to the marked square${S.me.g ? ', and half of your Guard is lost' : ''}.</b> ` : ''}`;
+        top = `${three}${run1}${notes.length && S.w.open ? uShr.note(notes) + ' ' : ''}${a ? `<b class="${a.ok ? 'ok' : 'wrn'}">${{ strip: 'Crates', run: 'He is away in', hold: 'Winch' }[S.aim.k]} ${AIMS.canLeave(S) ? S.aim.n : a.n}${S.aim.k === 'run' ? '' : `. ${a.s}`}.</b> ` : ''}${w ? `<b class="wrn">${w}</b> ` : ''}${goes ? `<b class="wrn">${deep ? 'The undertow carries you' : 'You are moved'} to the marked square${S.me.g ? ', and half of your Guard is lost' : ''}.</b> ` : ''}`;
       s = `${optRow()}${act_}${top ? `<p class="do">${top}</p>` : ''}${dueT() || (top ? '' : `<p class="do">Nothing hits you if you end the turn now.</p>`)}`;
     }
     uHtml(E.info, folk_('info', s, C) ?? s);
@@ -1149,7 +1151,7 @@ const FIGHT = (() => {
     const O = optNow(),
       on = kindOn(),
       Q = Object.keys(KIND).filter(k => uShow(k) && (k !== 'hand' || O.pal));
-    const lv = AIMS.canLeave(S) ? `<button class="bare g-b g-op g-lv" data-g="aimgo"><b>Leave</b><small>with ${S.aim.n} crates</small></button>` : ''; // the wreck has given enough: going is one of the things you can do
+    const lv = AIMS.canLeave(S) ? `<button class="bare g-b g-op g-lv" data-g="aimgo"><b>Leave</b><small>${S.aim.n} crates</small></button>` : ''; // the wreck has given enough: going is one of the things you can do
     return Q.length || lv
       ? `<div class="g-opts">${Q.map(k => {
           const x = O.o[k];
@@ -1249,11 +1251,12 @@ const FIGHT = (() => {
           (P.me ? `, lose ${P.me}` : ''),
         P.me > S.me.hp * 0.15 ? 'red' : 'ok'
       ];
-    const N = P.N.aim,
+    const slim = (A.mode === 'tall' && E.f.clientWidth < 480) || E.f.classList.contains('g-short'), // a phone has room for three words
+      N = P.N.aim,
       last = S.aim?.k === 'strip' && S.aim.n < S.aim.need && N?.n >= S.aim.need; /* the crate that is enough */
-    if (last && !as) return ['', 'End turn', `Last crate: then leave and win, or stay${P.me ? `. Lose ${P.me}` : ''}${f ? `. ${f}` : ''}`, P.me || f ? 'red' : 'ok'];
+    if (last && !as) return ['', 'End turn', `${slim ? 'Last crate' : 'Last crate: then leave and win, or stay'}${P.me ? `. Lose ${P.me}` : ''}${f ? `. ${f}` : ''}`, P.me || f ? 'red' : 'ok'];
     /* lit only when nothing useful is left: no card, and no step while something would still find you */ const out = !S.hand.some((k, i) => FT.aims(S, i).length) && !(P.me > 0 && Object.keys(FT.steps(S)).length);
-    return [out ? 'go' : '', 'End turn', as + (P.me > 0 ? `lose ${P.me}` : as ? 'nothing' : 'nothing gets through') + (f ? `. ${f}` : ''), P.me > 0 || f ? 'red' : 'ok'];
+    return [out ? 'go' : '', 'End turn', as + (P.me > 0 ? `lose ${P.me}` : as ? 'nothing' : slim ? 'lose nothing' : 'nothing gets through') + (f ? `. ${f}` : ''), P.me > 0 || f ? 'red' : 'ok'];
   }
   // what ending the turn would cost for good: you, or the one you hired. One of the raised dead does not count
   const risk = () => {
