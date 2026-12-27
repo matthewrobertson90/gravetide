@@ -92,6 +92,7 @@ Object.assign(Field.prototype, {
     this.fly = [];
     this.wait = 0;
     this.B = null;
+    this.BQ = [];
     this.hurt = this.flash = this.shake = this.slow = this.stopT = 0;
     this.t0 = this.t;
     this.act = null;
@@ -726,16 +727,31 @@ Object.assign(Field.prototype, {
           if (blunt) this.blow(v, null, { d: e.d, w: this.bw }, e.z || 1);
           v.hc = e.k === 'burn' ? LC.fire : e.k === 'poison' ? LC.dot : blunt ? LC.gold : LC.blood;
           if (g) X.hit(v, { ty: 'dot', d: e.d });
+          const z = !v.me && !v.ally && !blunt && v.in > 0.5 ? e.z || 1 : 1;
+          if (z > 1) {
+            const p = this.foot(v),
+              c = e.k === 'burn' ? LC.fire : e.k === 'poison' ? LC.dot : LC.blood;
+            v.hz = z;
+            this.blow(v, null, { d: e.d, w: [0, -1], ty: e.k === 'burn' ? 'fire' : 'dot' }, z);
+            if (g) {
+              X.lum(p.x, p.y - p.S * 0.4, p.S * (z > 2 ? 2.6 : 1.7), c, 1.2, 0.4);
+              if (e.k === 'burn') {
+                X.flash(p.x, p.y - p.S * 0.4, p.S * (z > 2 ? 1.2 : 0.8), c, 1.1, 0.2, A.STAR);
+                X.embers(p.x, p.y - p.S * 0.4, z > 2 ? 26 : 14, 300, c, 1.3);
+              }
+            }
+            sfx(e.k === 'burn' ? 'boom' : 'crit', { v: 0.55 + 0.2 * z, rate: 1.15, ...pan });
+          }
           this.tell(
             v,
             (v.me ? '-' : '') + l,
             KC[e.k] || (v.me ? 'ouch' : 'phys'),
-            v.me ? 22 : 17,
+            v.me ? 22 : [17, 17, 27, 36][z],
             WN[e.k] || (e.k === 'spike' ? 'spikes' : e.k === 'deep' ? 'deep water' : e.k === 'pay' ? 'paid' : '')
           );
           if (v.me) this.hurt = Math.max(this.hurt, 0.4);
           sfx(/burn|poison|bleed/.test(e.k) ? e.k : 'hit', { ty: 'phys', ...pan });
-          w = v.me ? 110 : this.q[0]?.t === 'die' ? 15 : 40;
+          w = v.me ? 110 : z > 1 ? [0, 0, 150, 420][z] : this.q[0]?.t === 'die' ? 15 : 40;
         }
         break;
       case 'die':
@@ -1298,6 +1314,18 @@ Object.assign(Field.prototype, {
       x.fillStyle = col;
       x.fillText(s, X, Y);
     };
+    // burning ground is bright: what is written on it gets dark ground of its own
+    const burn = new Set(String(this.fire0 || '').split(',')),
+      dark = (y, c, a = 0.62) => {
+        if (!burn.has(String(y * this.wd + c)) || !on(y)) return 0;
+        x.fillStyle = `rgba(5,9,12,${a})`;
+        x.beginPath();
+        x.roundRect(c * Q + 7, (y - T) * Q + 7, Q - 14, Q - 14, 14);
+        x.fill();
+        return 1;
+      };
+    for (const p of [...(I.waves || []), ...(I.red || []).filter(p => p.n)]) dark(p.y, p.c);
+    for (const p of [...(I.near || []), ...(I.two || [])]) dark(p[0], p[1], 0.5);
     if (I.wake?.length) {
       fill(I.wake, 'rgba(243,181,97,.10)');
       edge(I.wake, 'rgba(243,181,97,.75)', 4, [12, 12]);
@@ -1396,11 +1424,12 @@ Object.assign(Field.prototype, {
       if (on(p.y)) {
         const X = (p.c + 0.5) * Q,
           Y = (p.y - T + 0.5) * Q;
-        x.fillStyle = 'rgba(4,16,16,.6)';
+        const hot = burn.has(String(p.y * this.wd + p.c));
+        x.fillStyle = hot ? 'rgba(3,12,13,.92)' : 'rgba(4,16,16,.6)';
         x.beginPath();
-        x.arc(X, Y, p.cost ? 9 : 13, 0, 7);
+        x.arc(X, Y, (p.cost ? 9 : 13) + (hot ? 8 : 0), 0, 7);
         x.fill();
-        x.fillStyle = p.cost ? 'rgba(143,211,203,.55)' : '#a9f0e4';
+        x.fillStyle = p.cost && !hot ? 'rgba(143,211,203,.55)' : '#a9f0e4';
         x.beginPath();
         x.arc(X, Y, p.cost ? 6 : 9, 0, 7);
         x.fill();
@@ -1608,6 +1637,7 @@ Object.assign(Field.prototype, {
     }
     for (const v of L) this.bar(x, v);
     if (calm_) this.signs(x);
+    this.pvB = [];
     for (const v of L) this.sign(x, v, calm_);
     if (calm_) for (const o of this.I.names || []) this.pill(x, o);
     if (calm_ && this.I.say) this.pill(x, this.I.say);
@@ -1730,7 +1760,8 @@ Object.assign(Field.prototype, {
       v = full ? s.v || '' : '',
       sub = full ? s.x || '' : '',
       ic = !full && !n ? 15 * z : 0,
-      wi = !full && n && s.w ? 13 * z : 0;
+      wi = !full && n && s.w ? 13 * z : 0,
+      sk = n && s.sk ? 16 * z : 0;
     x.font = f1;
     const wv = v ? x.measureText(v).width : 0;
     x.font = f2;
@@ -1738,10 +1769,10 @@ Object.assign(Field.prototype, {
     x.font = f3;
     const ws = sub ? x.measureText(sub).width : 0,
       g = 3.5 * z,
-      row = ic + wv + wn + wi + g * ([ic, wv, wn, wi].filter(Boolean).length - 1),
+      row = ic + wv + wn + wi + sk + g * ([ic, wv, wn, wi, sk].filter(Boolean).length - 1),
       w = Math.max(row, ws) + (ic ? 7 : 11) * z,
       h = (ic ? 21 : me ? 22 : 19) * z + (sub ? 13 * z : 0);
-    return { f1, f2, f3, n, v, sub, ic, wi, wv, wn, row, w, h, g, z };
+    return { f1, f2, f3, n, v, sub, ic, wi, sk, wv, wn, row, w, h, g, z };
   },
   // the rows of a life bar and what hangs under it
   barBox(v, z) {
@@ -1858,12 +1889,21 @@ Object.assign(Field.prototype, {
         return;
       }
       const t = (pv.d < 0 ? '+' : '-') + Math.abs(pv.d);
-      x.font = `700 ${Math.round(23 * z)}px ${FG}`;
+      x.font = `700 ${Math.round(((this.I.pv.size > 3 ? 18 : 23)) * z)}px ${FG}`;
       x.lineWidth = 5;
       x.strokeStyle = 'rgba(6,8,10,.92)';
-      x.strokeText(t, X, Y + 8 * z);
+      const w = x.measureText(t).width / 2 + 2;
+      let X_ = X,
+        Y_ = Y;
+      for (const [a, b] of [[0, 0], [1.1, 0], [-1.1, 0], [0, 17], [0, -17], [1.1, 17], [-1.1, 17]]) {
+        X_ = clamp(X + a * w * 2, this.R.x + w, this.R.x + this.R.w - w);
+        Y_ = Math.max(this.R.y + 12 * z, Y + b * z);
+        if (!this.pvB.some(q => Math.abs(q[0] - X_) < q[2] + w && Math.abs(q[1] - Y_) < 17 * z)) break;
+      }
+      this.pvB.push([X_, Y_, w]);
+      x.strokeText(t, X_, Y_ + 8 * z);
       x.fillStyle = pv.x ? '#ffd27a' : pv.d < 0 ? '#86efb0' : '#fff6e2';
-      x.fillText(t, X, Y + 8 * z);
+      x.fillText(t, X_, Y_ + 8 * z);
     }
   },
   signs(x) {
@@ -1941,6 +1981,14 @@ Object.assign(Field.prototype, {
           x.fill(sgp(s.w), 'evenodd');
           x.restore();
         }
+        if (b.sk) {
+          x.save();
+          x.translate(l + (b.wi ? b.wi + b.g : 0), y1 - b.sk / 2);
+          x.scale(b.sk / 64, b.sk / 64);
+          x.fillStyle = '#dff5f0';
+          x.fill(sgp('skull'), 'evenodd');
+          x.restore();
+        }
         x.textAlign = 'center';
         if (b.sub) {
           x.font = b.f3;
@@ -1955,11 +2003,12 @@ Object.assign(Field.prototype, {
   // your own square: all that lands on it, what Guard takes of that, and what is left for you to lose
   mineBox(x, p, z, hard = [], soft = [], lap) {
     const M = this.I.mine,
+      /* what is on your shield now, and what the end of the turn adds to it */ gd = M.g > M.g0 && M.g0 != null ? (M.g0 ? `${M.g0}+${M.g - M.g0}` : M.g) : M.g,
       T =
         M.hit || M.lose
           ? [
               `${M.then ? 'then hit' : 'hit'} ${M.hit}`,
-              M.dead ? `${M.g ? `Guard ${M.g}, ` : ''}you fall` : M.g ? `Guard ${M.g}, lose ${M.lose}` : M.lose !== M.hit ? `lose ${M.lose}` : ''
+              M.dead ? `${M.g ? `Guard ${gd}, ` : ''}you fall` : M.g ? `Guard ${gd}, lose ${M.lose}` : M.lose !== M.hit ? `lose ${M.lose}` : ''
             ]
           : [M.then ? 'then nothing hits you' : 'nothing hits you', ''];
     x.font = `700 ${Math.round((M.hit ? 17 : 12.5) * z)}px ${M.hit ? FG : FN}`;
