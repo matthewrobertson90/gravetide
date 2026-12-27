@@ -237,7 +237,7 @@ var GUIDE = (() => {
       g.d[id] = 1;
       return dot(t.replace('{guard}', (CARDS[h.deck.find(c => c && CARDS[c]?.guard && CARDS[c].ty === 'guard')] || { n: 'A Guard card' }).n));
     }
-    if (!S.quiet && !S.over && offers(C).move) once('opts', '<b>Hit, Guard, Move.</b> Touch one, and every way of doing it says what you would then lose.');
+    if (!S.quiet && !S.over && offers(C).move) once('opts', '<b>Hit, Guard, Move.</b> Touch one, and every way of doing it is shown: what a card would leave you to lose, and who can reach which square.');
   }
 
   // the one thing to do on this map. It stands where the name of the place stands until it has been done, the cards it is about glow, and what the hand can do is offered a little more on each map
