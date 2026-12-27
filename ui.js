@@ -3576,15 +3576,28 @@ const FIGHT = (() => {
     return !P ? '' : P.N.away ? 'He gets away' : P.dead ? 'You fall' : p ? `${nm(p)} falls` : '';
   };
   // the next thing to do while nobody is awake, if it wakes somebody or ends the trip: a button of its own, never where End turn is
+  // on an open shore: the furthest square on the way there that wakes nobody. Walked on a copy first: somebody may lie by the way, or further on than can be seen
+  const farOn = t => {
+      const T = FT.steps(S);
+      return OPEN.way(C, t.y, t.c)
+        .path.slice(0, 13)
+        .reverse()
+        .find(q => T[FT.key(S, ...q)] && !Object.keys(FT.wakesAt(S, ...q)).length && !trial(...q).up.length);
+    },
+    walkOn = R => {
+      const t = OPEN.targets(R, 9)[0];
+      let q,
+        did = false;
+      for (let g = 0; g < 12 && t && S.quiet && !R.ask && (q = farOn(t)) && R.step(...q); g++) did = true;
+      return did;
+    };
   const onNext = () => {
       if (!S.quiet || S.over || C.ask) return null;
       if (!S.w.open) return (w => (w?.wake ? { t: 'Wake them', s: w.wake } : null))(nextWalk());
       if (A.on?.n === C.n && A.on.C === C) return A.on.v;
       const t = OPEN.targets(C, 9)[0],
-        T = t && FT.steps(S),
-        [, a, b] = uShr.end(C),
-        safe = t && OPEN.way(C, t.y, t.c).path.slice(0, 13).some(q => T[FT.key(S, ...q)] && !Object.keys(FT.wakesAt(S, ...q)).length);
-      return (A.on = { n: C.n, C, v: safe ? null : { t: !t ? a : t.k === 'pack' ? 'Wake them' : 'Go on', s: b } }).v;
+        [, a, b] = uShr.end(C);
+      return (A.on = { n: C.n, C, v: t && farOn(t) ? null : { t: !t ? a : t.k === 'pack' ? 'Wake them' : 'Go on', s: b } }).v;
     },
     onBtn = () => (w => (w ? `<button class="bare g-b g-do g-on" data-g="on">${w.t}</button><p class="do"><b>${esc_(w.s)}.</b></p>` : ''))(onNext());
   function hud() {
@@ -3991,7 +4004,7 @@ const FIGHT = (() => {
     if (k === 'on' || (k === 'end' && S.quiet)) {
       if (!S.quiet) return;
       if (k === 'end' && onNext()) return word(dull(b || E.end), midOf(E.end));
-      if (S.w.open) return k === 'on' ? uShr.go(C) : act(R => (t => OPEN.walk(R, t.y, t.c, 0))(OPEN.targets(R, 9)[0])); /* End turn's place walks only as far as wakes nobody */
+      if (S.w.open) return k === 'on' ? uShr.go(C) : act(walkOn); /* End turn's place walks only as far as wakes nobody */
       const w = nextWalk();
       if (w) walkTo(w.y, w.c);
     } else if (k === 'end') {
