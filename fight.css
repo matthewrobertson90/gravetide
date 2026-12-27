@@ -149,3 +149,16 @@
 .g-info .g-opts~p{display:inline!important}.g-info .g-opts~p::after{content:" "}
 /* what a kind of play would cost is written over the picture, never over the figures of a short card */
 #fight:not(.g-side) .g-card.few>.wy.pr{bottom:auto;top:34px}
+/* 11.1: nothing on top of other words */
+#fight .g-info.t1 p{font-size:13px;line-height:1.2}#fight .g-info.t2 .gd,#fight .g-info.t3 .due{display:none}
+#fight .g-info .g-do{padding:7px 14px 8px;line-height:1.1;height:auto}#fight .g-info .g-do small{display:block;margin-top:3px;line-height:1}
+#fight .g-end.go:has(small){border-image-width:12px 15px;gap:3px;padding-block:7px 9px}#fight .g-end.long small{line-height:1.05}
+#fight .g-info.over{max-height:min(56vh,370px)}#fight:not(.g-wide) .g-info.over:not(.hi){margin-bottom:9px}
+.g-kwb.bare{border:0!important;background:none!important;display:inline!important;min-height:0;padding:5px 1px!important;margin:-5px 0;font:inherit!important;font-weight:700!important;color:var(--k,#f0d9a8)!important;text-decoration:underline dotted 1px;text-underline-offset:3px;pointer-events:auto}
+#fight button.g-chip{border:0!important;display:inline-block;min-height:26px;padding:6px 8px!important;font:700 12.5px/1 "Gravetide Text",sans-serif;color:var(--k,#eee3cd);background:#05090bd9;border-radius:4px;text-decoration:underline dotted 1px;text-underline-offset:3px}
+#fight .g-ways{display:block;min-height:32px;margin-top:5px;padding:0!important;font:600 13.5px/1 "Gravetide Text",sans-serif;color:#f3b561}
+#fight .g-op.g-lv{border-image-source:url(assets/ui/bronze/lit.webp);border-image-slice:28 fill}#fight .g-op.g-lv b{color:#ffe6bd}
+.g-info .ys{color:#ffb27a!important}
+.exc{margin:8px 0 0;grid-column:1/-1;color:var(--ink2);font:500 var(--t2)/1.3 var(--sans)}.exc b{color:#ffd08a}
+/* why a card is dark stands on its picture, never on its words */
+#fight.g-side .g-card:not(.few) .bd .wy{padding:3px 0 3px 1px;max-width:42px;font-size:11.5px;letter-spacing:-.02em;background:none;text-shadow:0 0 3px #000,0 0 4px #000,0 1px 5px #000;overflow-wrap:anywhere}#fight.g-side .g-card:not(.few) .bd.low .wy{max-width:37px;font-size:11px}

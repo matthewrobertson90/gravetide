@@ -445,7 +445,7 @@ acts.drw = k => {
   $('sheet').querySelector(`.udrw[data-v="${k}"]`)?.setAttribute('aria-expanded', uOpen(k));
 };
 document.addEventListener('click', e => {
-  if (!e.target.closest('.kw,#kwt,[data-a=what],[data-a=tinfo]')) uUnkw();
+  if (!e.target.closest('.kw,[data-a=kw],#kwt,[data-a=what],[data-a=tinfo]')) uUnkw();
   const b = e.target.closest('[data-a]');
   if (!b || b.disabled) {
     if (e.target.id === 'ov' && !$('ov').dataset.lock) shut();
@@ -839,6 +839,7 @@ const U_KW = {
   strike: ['Strike', /\bStrike\b/, 'What your cards hit for. Might and what a shove into something does go by it too.'],
   craft: ['Craft', /\bCraft\b/, 'How much Burn, Poison and Bleed you leave.'],
   behind: ['From behind', /\bfrom behind\b/i, 'A hit from behind does double. Whoever is asleep counts as turned away.'],
+  power: ['Strength', /\bStrength\b/, 'How strong they are, on the same scale as the tier of a map. Each one more gives them more life and harder blows.'],
   tide: ['The tide', /\b[Tt]he tide\b/, 'From the ninth turn of a fight every monster gains Might each turn.'],
   wave: ['More of them', /\bcome behind\b/, 'A second lot, shown a turn before it comes.'],
   rig: ['Rig', /\brigs?\b/i, 'Changes how one card lands. It goes back in your box when you take it out.']

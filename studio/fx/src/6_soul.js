@@ -439,8 +439,18 @@ const SOULW = 1.98,
       const lh = 17 * z,
         w = Math.max(...L.map(t => x.measureText(t).width)) + 18 * z,
         h = L.length * lh + 9 * z,
-        cx = clamp(X, this.R.x + w / 2 + 4, this.R.x + this.R.w - w / 2 - 4),
-        y = Math.max(this.R.y - 2, Y - h);
+        /* never over a sign, a figure or a life bar: to one side, over or under, where the least is hidden */ S = [...(this.busy() ? [] : this.sl?.L || []), ...(this.busy() ? [] : this.sl?.hard || [])];
+      let cx = 0,
+        y = 0,
+        least = 1e9;
+      for (const dx of [0, -0.5, 0.5, -1, 1])
+        for (const dy of [0, -h, h * 0.6, h * 1.4, h * 2.2]) {
+          const a = clamp(X + dx * w, this.R.x + w / 2 + 4, this.R.x + this.R.w - w / 2 - 4),
+            b = clamp(Y - h + dy, this.R.y - 2, this.R.y + this.R.h - h);
+          let c = Math.hypot(a - X, b + h - Y) * 0.5;
+          for (const q of S) c += Math.max(0, Math.min(a + w / 2, q.x1) - Math.max(a - w / 2, q.x0)) * Math.max(0, Math.min(b + h, q.y1) - Math.max(b, q.y0)) * 0.5;
+          if (c < least) [least, cx, y] = [c, a, b];
+        }
       x.globalAlpha = a;
       x.fillStyle = cold ? 'rgba(7,24,28,.95)' : 'rgba(26,15,6,.95)';
       x.strokeStyle = cold ? 'rgba(150,206,208,.6)' : 'rgba(243,181,97,.75)';

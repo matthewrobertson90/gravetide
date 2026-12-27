@@ -48,7 +48,7 @@ const FOLK = (() => {
     if (w && (!d.prize || X.told === C)) {
       d.prize = 1;
       X.told = C;
-      if (!FIGHT.A.sel) I.prize = { id: w.id, s: 'He wears what you will win. Tap it.' };
+      if (!FIGHT.A.sel && !GUIDE.up()) I.prize = { id: w.id, s: 'He wears what you will win. Tap it.' };
     }
     if (!has()) return;
     if (s?.st === 'wait' && !S.quiet) I.near = FT.box(S, s.y, s.c, 1).filter(([y, c]) => (y !== s.y || c !== s.c) && FT.on(S, y, c) && !FT.wall(S, y, c) && !FT.wet(S, y, c));
@@ -180,7 +180,7 @@ const FOLK = (() => {
   // the deck is full: which card makes room (acts.cput of d.js does it)
   const full = k =>
     sheet(
-      `<div class="cpk two2"><header><h2>${esc(CARDS[k].n)} is yours</h2><p class="dim">Your deck is full. Tap the card it should replace. You can change this in Skills whenever you like.</p></header><div class="cpr r4">${h.deck.map(d => uCpFace(d, 'cput', 1).replace('data-v=', `data-k="${k}" data-v=`)).join('')}</div></div><div class="foot"><button class="sp" data-a="cput">Leave my deck as it is</button></div>`,
+      `<div class="cpk two2"><header><h2>${esc(CARDS[k].n)} is yours</h2><p class="dim">Your deck is full. Tap the card it should replace. ${uShutT('skills') ? 'It waits for you if you leave it out.' : 'You can change this in Skills whenever you like.'}</p></header><div class="cpr r4">${h.deck.map(d => uCpFace(d, 'cput', 1).replace('data-v=', `data-k="${k}" data-v=`)).join('')}</div></div><div class="foot"><button class="sp" data-a="cput">Leave my deck as it is</button></div>`,
       'full cpks',
       1
     );
