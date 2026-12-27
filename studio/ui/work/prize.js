@@ -2,14 +2,19 @@
 const uPrize = (() => {
   const X = { auto: 0 };
   let cur = null;
-  const strong = it => {
-    if (it.h || !uMightOn()) return null;
+  const strong = (it, all) => {
+    if (it.h || (!all && !uMightOn())) return null;
     const c = uTchange(it),
       a = P0.might,
       b = Math.max(1, Math.round(GEAR.might({ ...h, gear: { ...h.gear, [c.slot]: it } }, c.K1) * 10) / 10);
     return b > a ? [a, b] : null;
   };
   X.strong = strong;
+  // would he put it on? Then it stops everything. A find that is no better than what is worn there is shown, smaller, and goes by itself
+  const better = it => {
+    const o = uTchange(it).old;
+    return it.r > 2 || !o || (it.h ? it.t > o.t : !!strong(it, 1));
+  };
   // everything the stage says about an item. The figures are those he would have with it on, the same as on every other screen
   X.item = it => {
     const c = uTchange(it),
@@ -20,6 +25,7 @@ const uPrize = (() => {
     return {
       r: it.r,
       z: it.r > 3 ? 5 : it.r > 2 ? 4 : 3,
+      plain: !better(it),
       it,
       art: itArt(it),
       ks: uArtList(it),
@@ -27,25 +33,29 @@ const uPrize = (() => {
       n: GEAR.itemName(it),
       up,
       lines: L,
+      lose: c.lose,
       am: c.amounts,
       more: own.length ? `Changes ${uAnd(own.length > 3 ? [...own.slice(0, 2), `${own.length - 2} more cards`] : own)}` : '',
       say: F || ''
     };
   };
+  // a card he has chosen: held up as it goes into the deck
+  X.card = (k, done) => X.show({ r: 2, z: 3, cl: 'crd', art: uPic(uCardArt(k), icon('cards')), kind: 'A new card', n: CARDS[k].n, lines: [uCardSay(P0.K.cards[k] ? P0.K : GEAR.kit({ ...h, deck: [k] }), k)] }, { auto: 1, done, to: () => document.querySelector('#nav [data-v=skills]') });
   // q: { r colour, z worth, art, kind, n, up: [a, b], lines, am, more, say, html }   o: { done, to() where it goes, go: 'Take it', alt: ['Keep it for later', f] }
   X.show = (q, o = {}) => {
     X.kill();
     const done = () => o.done?.();
     if (X.auto || !q) return done();
     if (q.z === 5 && q.it) return (cur = { z: 5 }), uKept(q.it, () => ((cur = null), done()));
-    const T = BEATS.T[q.z],
+    if (q.plain) o = { ...o, auto: 1 };
+    const T = q.plain ? { ...BEATS.T[3], gather: 0.35, held: 2.7 } : BEATS.T[q.z],
       still = calm(),
       sp = DB.spd > 2 ? 0.6 : DB.spd > 1 ? 0.8 : 1,
       e = document.createElement('div'),
       t = [],
       at = (f, s) => t.push(setTimeout(f, still ? 0 : s * 1000 * sp));
     e.id = 'prize';
-    e.className = `z${q.z} r${q.r} ${still ? 'still' : ''} ${q.cl || ''}`;
+    e.className = `z${q.z} r${q.r} ${still ? 'still' : ''} ${q.cl || ''} ${q.plain ? 'plain' : ''}`;
     e.tabIndex = -1;
     e.setAttribute('role', 'dialog');
     e.setAttribute('aria-modal', 'true');
@@ -57,6 +67,7 @@ const uPrize = (() => {
     const body = [
       ...(q.lines || []).map(l => li(`<p>${esc(l)}</p>`)),
       am ? li(`<p class="pzm">${am}</p>`) : '',
+      q.lose?.length ? li(`<p class="pzx">You lose: ${esc(q.lose.join(' '))}</p>`) : '',
       q.more ? li(`<p class="pzd">${esc(q.more)}</p>`) : '',
       q.html ? li(q.html) : '',
       q.say ? li(`<p class="pzf">${esc(q.say)}</p>`) : ''
@@ -71,8 +82,8 @@ const uPrize = (() => {
       if (me.st) return;
       me.st = 1;
       e.classList.add('s2');
-      BEATS.land(q.z);
-      if (!still) sparks(e, q.z);
+      BEATS.land(q.plain ? 2 : q.z);
+      if (!still) sparks(e, q.plain ? 1 : q.z);
       const g = T.lines,
         n = i;
       at(() => e.classList.add('s3'), 0.22);
@@ -87,7 +98,7 @@ const uPrize = (() => {
     };
     e.style.setProperty('--g', T.lines * sp + 's');
     requestAnimationFrame(() => e.classList.add('s1'));
-    BEATS.gather(q.z);
+    if (!q.plain) BEATS.gather(q.z);
     if (q.z > 3 && !still) {
       at(BEATS.beat, 0.35);
       at(BEATS.beat, 0.95);
@@ -112,7 +123,11 @@ const uPrize = (() => {
   };
   // all of it is in view at once: the picture gives way, never the words
   const fit = e => {
-    const w = e.querySelector('.pzt');
+    e.classList.add('meas');
+    fits(e, e.querySelector('.pzt'));
+    e.classList.remove('meas');
+  };
+  const fits = (e, w) => {
     for (const [s, y, c] of [[1, 34], [0.88, 31], [0.76, 28], [0.76, 27, 'long'], [0.64, 23, 'long'], [0.52, 19, 'long'], [0.46, 16, 'tiny']]) {
       e.classList.toggle('long', !!c);
       e.classList.toggle('tiny', c === 'tiny');
@@ -252,6 +267,7 @@ const uPrize = (() => {
 const uPack = (() => {
   const X = {};
   let page = 'found',
+    saw = '',
     at = 0,
     N = -1;
   const things = R => [...(R.w.o?.hz || []), ...(R.way?.bag || []).map(z => ({ k: 'deep', z })), ...R.S.got.filter(g => g.k !== 'salt')],
@@ -296,7 +312,7 @@ const uPack = (() => {
       L.length
         ? `<div class="pkl">${L.map((x, i) => `<button class="bare pki r${x.q.r}" data-a="pkat" data-v="${i}" aria-pressed="${i === at}"><span class="it r${x.q.r}">${x.q.pic}${x.g.n > 1 ? `<b class="n k-num">${x.g.n}</b>` : ''}</span><em>${esc(x.q.s)}</em></button>`).join('')}</div>
       <section class="pkd find"><header><span class="sp"><b class="nmx r${c.q.r}">${esc(c.q.s)}</b>${it ? `<small>${uKindSay(it)}</small>${on ? '<small>You are wearing it</small>' : uTchange(it).old ? `<small>In place of ${esc(GEAR.itemName(uTchange(it).old))}</small>` : ''}` : ''}</span>${up ? `<p class="pzs">Strength <i>${MIGHT.fmt(up[0])}</i> to <b>${MIGHT.fmt(up[1])}</b></p>` : ''}</header>${on ? GEAR.lines(it, P0.K.s).map(l => `<p>${esc(l)}</p>`).join('') : it ? uChgHtml(uTchange(it), it) : `<p>${esc(c.q.sub || '')}</p>`}</section>`
-        : `<div class="pk0">${uSvg('M5 9.500h14l1 10.500H4zM8.500 9.500V7.500a3.500 3.500 0 0 1 7 0v2')}<p>Nothing but salt yet. Chests, leaders and the boss have the rest.</p></div>`
+        : `<div class="pk0">${uSvg('M5 9.500h14l1 10.500H4zM8.500 9.500V7.500a3.500 3.500 0 0 1 7 0v2')}<p>${s ? 'Only salt so far.' : 'Nothing yet.'} Chests, leaders and the boss have the rest.</p></div>`
     }</div>`;
   };
   // the buttons of the town's own pages, made to tell and not to change
@@ -322,6 +338,11 @@ const uPack = (() => {
       ).replace(/<button class="bare am-(\w+)" data-a="amt" data-v="\w+">([\s\S]*?)<\/button>/g, '<div class="am0 am-$1">$2</div>');
     });
   const skills = R => withK(R, () => mute(`<div class="skp"><div class="kds">${uDeckIds().map((id, i) => uKard(id, i)).join('')}</div>${town(R)}</div>`));
+  // said once, when the first thing has gone in
+  X.tip = () => {
+    const L = PAGES().slice(1).map(p => ({ gear: 'what you wear', skills: 'your cards', tree: 'your tree' })[p[0]]);
+    return `<b>It is in your pack</b>, at the top. Tap it at any time to see what you have found${L.length ? `, and ${uAnd(L)}` : ''}.`;
+  };
   const PAGES = () => [['found', 'Found'], ...[['gear', 'Gear'], ['skills', 'Skills'], ['tree', 'Tree']].filter(([k]) => !uShutT(k))];
   const draw = () => {
     const R = C,
@@ -337,7 +358,9 @@ const uPack = (() => {
   };
   X.open = p => {
     if (!C || C.over || uPrize.up()) return;
-    if (p) page = p;
+    const now = things(C).length + '.' + C.seed;
+    page = p || (now !== saw && things(C).length ? 'found' : page); /* something new is what he came for */
+    saw = now;
     at = 0;
     if (!$('pack')) {
       const e = document.createElement('div');

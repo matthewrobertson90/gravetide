@@ -4697,7 +4697,6 @@ const FIGHT = (() => {
     E.pack.classList.remove('hit1');
     void E.pack.offsetWidth;
     E.pack.classList.add('hit1');
-    if (C.S.got.some(g => g.k === 'item') && typeof FIRST !== 'undefined') FIRST.once('pack', '<b>It is in your pack</b>, at the top. Tap that at any time to see what you have found, what you wear, your cards and your tree.');
   };
   function onEv(e) {
     uSig.ev(e);
@@ -4741,6 +4740,7 @@ const FIGHT = (() => {
         A.turned = A.lull = 0;
         if (typeof pend === 'function') pend();
       }
+      if (typeof uPack !== 'undefined' && S.quiet && !A.did && typeof FIRST !== 'undefined' && S.got.some(g => g.k === 'item')) FIRST.once('pack', uPack.tip());
       if (C.P) uShr.rest(C);
       if (typeof FIRST !== 'undefined' && !C.P)
         try {
@@ -5533,7 +5533,7 @@ const uChgHtml = (c, it) => {
     cards = c.cards
       .map(
         k =>
-          `<div class="cc">${uCardPic(k.id)}<span><b>${esc(k.n)}</b>${k.ca !== k.cb ? `<small class="up">Costs ${k.cb}, not ${k.ca}</small>` : ''}<s>${esc(k.a)}</s><span>${uTdiff(k.a, k.b)}</span></span></div>`
+          `<div class="cc">${uCardPic(k.id)}<span><b>${esc(k.n)}</b>${k.ca !== k.cb ? `<small class="${k.cb < k.ca ? 'up' : 'dn'}">Costs ${k.cb}, not ${k.ca}</small>` : ''}<s>${esc(k.a)}</s><span>${uTdiff(k.a, k.b)}</span></span></div>`
       )
       .join(''),
     more = c.cards.length > 2;
@@ -5646,8 +5646,8 @@ const uPile = r => {
 const uTile = t =>
   `<button class="it r${t.r} th-${t.k} tl" data-a="tinfo" data-k="${t.k}" data-key="${t.key}" data-v="${esc(t.n)}" data-id="${t.id || ''}" aria-label="${esc(t.n)}${t.c > 1 ? ', ' + t.c : ''}">${uPicL(t.art, '')}${t.c > 1 ? `<b class="n k-num">${t.c}</b>` : t.b ? `<b class="n k-num">${t.b}</b>` : ''}</button>`;
 // everything you bring home, laid out: the small things in a quick run of notes, then the finds from least to best, each with its own weight. It fills the page the result stands on. Nothing is decided here
-const uLayHtml = (R, T) =>
-  `<section class="hbrt n${Math.min(5, R.length)}" aria-label="What you brought home">${R.length ? `<div class="hli">${R.map((it, i) => ({ it, i })).map(({ it, i }) => `<figure class="hl1 r${it.r}" data-i="${i}" style="--pc:${BEATS.HEX[it.r]}"><span class="hla">${itArt(it)}</span><figcaption><b>${esc(GEAR.itemName(it))}</b><small>${uKindSay(it)}</small></figcaption></figure>`).join('')}</div>` : ''}${T.length ? `<div class="hls">${T.map(t => `<span class="hl2 r${t.r} th-${t.k}" style="--pc:${BEATS.HEX[t.r]}"><span class="hla">${uPicL(t.art, '')}${t.c > 1 ? `<b class="k-num">${t.c}</b>` : ''}</span><small>${esc(t.n.replace(/^A letter from (the )?/, 'Letter, ').split(',').slice(0, 2).join(','))}</small></span>`).join('')}</div>` : ''}</section>`;
+const uLayHtml = (R, T, salt) =>
+  `<section class="hbrt n${Math.min(5, R.length)}" aria-label="What you brought home">${R.length ? `<div class="hli">${R.map((it, i) => ({ it, i })).map(({ it, i }) => `<figure class="hl1 r${it.r}" data-i="${i}" style="--pc:${BEATS.HEX[it.r]}"><span class="hla">${itArt(it)}</span><figcaption><b>${esc(GEAR.itemName(it))}</b><small>${uKindSay(it)}</small></figcaption></figure>`).join('')}</div>` : ''}${T.length || salt ? `<div class="hls">${salt ? `<span class="hl2 slt r2" data-n="${salt}" style="--pc:${BEATS.HEX[2]}"><span class="hla">${uPic('item/x_salt')}</span><small><b class="k-num">${num(salt)}</b> salt</small></span>` : ''}${T.map(t => `<span class="hl2 r${t.r} th-${t.k}" style="--pc:${BEATS.HEX[t.r]}"><span class="hla">${uPicL(t.art, '')}${t.c > 1 ? `<b class="k-num">${t.c}</b>` : ''}</span><small>${esc(t.n.replace(/^A letter from (the )?/, 'Letter, ').split(',').slice(0, 2).join(','))}</small></span>`).join('')}</div>` : ''}</section>`;
 function uLayOut(R, seen, done) {
   revealT.forEach(clearTimeout);
   revealT = [];
@@ -5658,10 +5658,11 @@ function uLayOut(R, seen, done) {
   small.forEach((b, i) => {
     later(() => {
       b.classList.add('sh');
+      if (b.dataset.n) uCount(b.querySelector('b'), +b.dataset.n, 0, 520);
       BEATS.tick(i, small.length, { x: 0.2 + (0.6 * (i % 6)) / 5 });
       buzz('tap');
     }, t);
-    t += 170;
+    t += b.dataset.n ? 480 : 170;
   });
   if (small.length) t += 260;
   const next = i => {
@@ -5859,12 +5860,14 @@ function finish(run = C) {
   acts._first = () => {
     const V = r.lv;
     sheet(
-      `<div class="hw g1 ${r.won ? '' : 'lost'}" style="--bio:url(assets/bio/${M.bio}.webp)">${top(calm() ? r.salt : 0)}${uXpRow(V.from, clamp(V.x0, 0, 1))}</header>${bigs.length ? `<section class="grow" aria-label="What opened">${bigs.map((o, i) => `<div class="opw" data-lv="${o.lv ?? 0}" style="--i:${i}">${uOpenedHtml(o)}</div>`).join('')}</section>` : ''}</div><div class="foot endr"><p class="hint" id="hnh">Tap to skip</p><button class="go sp" data-a="mnext" id="hnx" hidden>Next</button></div>`,
+      `<div class="hw g1 ${r.won ? '' : 'lost'}" style="--bio:url(assets/bio/${M.bio}.webp)">${top(calm() ? r.salt : 0)}${uXpRow(V.from, clamp(V.x0, 0, 1))}</header>${bigs.length ? `<section class="grow" hidden aria-label="What opened">${bigs.map((o, i) => `<div class="opw" data-lv="${o.lv ?? 0}" style="--i:${i}">${uOpenedHtml(o)}</div>`).join('')}</section>` : ''}</div><div class="foot endr"><p class="hint" id="hnh">Tap to skip</p><button class="go sp" data-a="mnext" id="hnx" hidden>Next</button></div>`,
       `full uhaul grw ${r.won ? '' : 'lost'}`,
       1
     );
     if (!calm()) setTimeout(() => uCount($('ht'), r.salt), 700);
-    let laid = !(T.length + R.length);
+    // the map itself is the first thing he is given: its name lands as the water leaves it
+    if (r.won && !M.open) setTimeout(() => $('sheet').classList.contains('grw') && ($('sheet').querySelector('.hw')?.classList.add('won1'), BEATS.land(3)), calm() ? 0 : 620);
+    let laid = !(T.length + R.length + r.salt);
     const fit = () => {
         const S = $('sheet').querySelector('.hw');
         if (!S?.querySelector('.hbrt')) return;
@@ -5886,7 +5889,7 @@ function finish(run = C) {
         const S = $('sheet').querySelector('.hw');
         if (!S) return;
         S.querySelector('.grow')?.remove();
-        S.insertAdjacentHTML('beforeend', uLayHtml(R, T));
+        S.insertAdjacentHTML('beforeend', uLayHtml(R, T, r.salt));
         if (!$('hnh')) $('hnx').insertAdjacentHTML('beforebegin', '<p class="hint" id="hnh">Tap to skip</p>');
         $('hnx').hidden = true;
         fit();
@@ -5906,7 +5909,10 @@ function finish(run = C) {
     };
     uGrow(r, cut => {
       if (!$('sheet').classList.contains('grw')) return;
-      if (cut && bigs.length) return next();
+      if (cut && bigs.length) {
+        $('sheet').querySelector('.grow').hidden = false;
+        return next();
+      }
       acts.mnext();
     });
   };
@@ -6067,20 +6073,20 @@ acts.ctake = k => {
   if (!o) return;
   changed();
   save(1);
-  sfx('boon');
-  buzz('place');
   if (o.in) {
     shut();
     town();
-    toast(CARDS[k].n + ' is in your deck');
-    return uOwed();
+    return uPrize.card(k, uOwed);
   }
+  uPrize.card(k, () => uCardFull(k));
+};
+// the deck is full: which card makes room
+const uCardFull = k =>
   sheet(
     `<div class="cpk two2"><header><h2>${esc(CARDS[k].n)} is yours</h2><p class="dim">Your deck is full. Tap the card it should replace. ${uShutT('skills') ? 'It waits for you if you leave it out.' : 'You can change this in Skills whenever you like.'}</p></header><div class="cpr r4">${h.deck.map(d => uCpFace(d, 'cput', 1).replace('data-v=', `data-k="${k}" data-v=`)).join('')}</div></div><div class="foot"><button class="sp" data-a="cput">Leave my deck as it is</button></div>`,
     'full cpks',
     1
   );
-};
 acts.cput = (out, el) => {
   const k = el?.dataset?.k;
   if (k && putCard(h, k, out)) {
@@ -6220,14 +6226,19 @@ document.readyState === 'loading' ? addEventListener('DOMContentLoaded', uBoot) 
 const uPrize = (() => {
   const X = { auto: 0 };
   let cur = null;
-  const strong = it => {
-    if (it.h || !uMightOn()) return null;
+  const strong = (it, all) => {
+    if (it.h || (!all && !uMightOn())) return null;
     const c = uTchange(it),
       a = P0.might,
       b = Math.max(1, Math.round(GEAR.might({ ...h, gear: { ...h.gear, [c.slot]: it } }, c.K1) * 10) / 10);
     return b > a ? [a, b] : null;
   };
   X.strong = strong;
+  // would he put it on? Then it stops everything. A find that is no better than what is worn there is shown, smaller, and goes by itself
+  const better = it => {
+    const o = uTchange(it).old;
+    return it.r > 2 || !o || (it.h ? it.t > o.t : !!strong(it, 1));
+  };
   // everything the stage says about an item. The figures are those he would have with it on, the same as on every other screen
   X.item = it => {
     const c = uTchange(it),
@@ -6238,6 +6249,7 @@ const uPrize = (() => {
     return {
       r: it.r,
       z: it.r > 3 ? 5 : it.r > 2 ? 4 : 3,
+      plain: !better(it),
       it,
       art: itArt(it),
       ks: uArtList(it),
@@ -6245,25 +6257,29 @@ const uPrize = (() => {
       n: GEAR.itemName(it),
       up,
       lines: L,
+      lose: c.lose,
       am: c.amounts,
       more: own.length ? `Changes ${uAnd(own.length > 3 ? [...own.slice(0, 2), `${own.length - 2} more cards`] : own)}` : '',
       say: F || ''
     };
   };
+  // a card he has chosen: held up as it goes into the deck
+  X.card = (k, done) => X.show({ r: 2, z: 3, cl: 'crd', art: uPic(uCardArt(k), icon('cards')), kind: 'A new card', n: CARDS[k].n, lines: [uCardSay(P0.K.cards[k] ? P0.K : GEAR.kit({ ...h, deck: [k] }), k)] }, { auto: 1, done, to: () => document.querySelector('#nav [data-v=skills]') });
   // q: { r colour, z worth, art, kind, n, up: [a, b], lines, am, more, say, html }   o: { done, to() where it goes, go: 'Take it', alt: ['Keep it for later', f] }
   X.show = (q, o = {}) => {
     X.kill();
     const done = () => o.done?.();
     if (X.auto || !q) return done();
     if (q.z === 5 && q.it) return (cur = { z: 5 }), uKept(q.it, () => ((cur = null), done()));
-    const T = BEATS.T[q.z],
+    if (q.plain) o = { ...o, auto: 1 };
+    const T = q.plain ? { ...BEATS.T[3], gather: 0.35, held: 2.7 } : BEATS.T[q.z],
       still = calm(),
       sp = DB.spd > 2 ? 0.6 : DB.spd > 1 ? 0.8 : 1,
       e = document.createElement('div'),
       t = [],
       at = (f, s) => t.push(setTimeout(f, still ? 0 : s * 1000 * sp));
     e.id = 'prize';
-    e.className = `z${q.z} r${q.r} ${still ? 'still' : ''} ${q.cl || ''}`;
+    e.className = `z${q.z} r${q.r} ${still ? 'still' : ''} ${q.cl || ''} ${q.plain ? 'plain' : ''}`;
     e.tabIndex = -1;
     e.setAttribute('role', 'dialog');
     e.setAttribute('aria-modal', 'true');
@@ -6275,6 +6291,7 @@ const uPrize = (() => {
     const body = [
       ...(q.lines || []).map(l => li(`<p>${esc(l)}</p>`)),
       am ? li(`<p class="pzm">${am}</p>`) : '',
+      q.lose?.length ? li(`<p class="pzx">You lose: ${esc(q.lose.join(' '))}</p>`) : '',
       q.more ? li(`<p class="pzd">${esc(q.more)}</p>`) : '',
       q.html ? li(q.html) : '',
       q.say ? li(`<p class="pzf">${esc(q.say)}</p>`) : ''
@@ -6289,8 +6306,8 @@ const uPrize = (() => {
       if (me.st) return;
       me.st = 1;
       e.classList.add('s2');
-      BEATS.land(q.z);
-      if (!still) sparks(e, q.z);
+      BEATS.land(q.plain ? 2 : q.z);
+      if (!still) sparks(e, q.plain ? 1 : q.z);
       const g = T.lines,
         n = i;
       at(() => e.classList.add('s3'), 0.22);
@@ -6305,7 +6322,7 @@ const uPrize = (() => {
     };
     e.style.setProperty('--g', T.lines * sp + 's');
     requestAnimationFrame(() => e.classList.add('s1'));
-    BEATS.gather(q.z);
+    if (!q.plain) BEATS.gather(q.z);
     if (q.z > 3 && !still) {
       at(BEATS.beat, 0.35);
       at(BEATS.beat, 0.95);
@@ -6330,7 +6347,11 @@ const uPrize = (() => {
   };
   // all of it is in view at once: the picture gives way, never the words
   const fit = e => {
-    const w = e.querySelector('.pzt');
+    e.classList.add('meas');
+    fits(e, e.querySelector('.pzt'));
+    e.classList.remove('meas');
+  };
+  const fits = (e, w) => {
     for (const [s, y, c] of [[1, 34], [0.88, 31], [0.76, 28], [0.76, 27, 'long'], [0.64, 23, 'long'], [0.52, 19, 'long'], [0.46, 16, 'tiny']]) {
       e.classList.toggle('long', !!c);
       e.classList.toggle('tiny', c === 'tiny');
@@ -6470,6 +6491,7 @@ const uPrize = (() => {
 const uPack = (() => {
   const X = {};
   let page = 'found',
+    saw = '',
     at = 0,
     N = -1;
   const things = R => [...(R.w.o?.hz || []), ...(R.way?.bag || []).map(z => ({ k: 'deep', z })), ...R.S.got.filter(g => g.k !== 'salt')],
@@ -6514,7 +6536,7 @@ const uPack = (() => {
       L.length
         ? `<div class="pkl">${L.map((x, i) => `<button class="bare pki r${x.q.r}" data-a="pkat" data-v="${i}" aria-pressed="${i === at}"><span class="it r${x.q.r}">${x.q.pic}${x.g.n > 1 ? `<b class="n k-num">${x.g.n}</b>` : ''}</span><em>${esc(x.q.s)}</em></button>`).join('')}</div>
       <section class="pkd find"><header><span class="sp"><b class="nmx r${c.q.r}">${esc(c.q.s)}</b>${it ? `<small>${uKindSay(it)}</small>${on ? '<small>You are wearing it</small>' : uTchange(it).old ? `<small>In place of ${esc(GEAR.itemName(uTchange(it).old))}</small>` : ''}` : ''}</span>${up ? `<p class="pzs">Strength <i>${MIGHT.fmt(up[0])}</i> to <b>${MIGHT.fmt(up[1])}</b></p>` : ''}</header>${on ? GEAR.lines(it, P0.K.s).map(l => `<p>${esc(l)}</p>`).join('') : it ? uChgHtml(uTchange(it), it) : `<p>${esc(c.q.sub || '')}</p>`}</section>`
-        : `<div class="pk0">${uSvg('M5 9.500h14l1 10.500H4zM8.500 9.500V7.500a3.500 3.500 0 0 1 7 0v2')}<p>Nothing but salt yet. Chests, leaders and the boss have the rest.</p></div>`
+        : `<div class="pk0">${uSvg('M5 9.500h14l1 10.500H4zM8.500 9.500V7.500a3.500 3.500 0 0 1 7 0v2')}<p>${s ? 'Only salt so far.' : 'Nothing yet.'} Chests, leaders and the boss have the rest.</p></div>`
     }</div>`;
   };
   // the buttons of the town's own pages, made to tell and not to change
@@ -6540,6 +6562,11 @@ const uPack = (() => {
       ).replace(/<button class="bare am-(\w+)" data-a="amt" data-v="\w+">([\s\S]*?)<\/button>/g, '<div class="am0 am-$1">$2</div>');
     });
   const skills = R => withK(R, () => mute(`<div class="skp"><div class="kds">${uDeckIds().map((id, i) => uKard(id, i)).join('')}</div>${town(R)}</div>`));
+  // said once, when the first thing has gone in
+  X.tip = () => {
+    const L = PAGES().slice(1).map(p => ({ gear: 'what you wear', skills: 'your cards', tree: 'your tree' })[p[0]]);
+    return `<b>It is in your pack</b>, at the top. Tap it at any time to see what you have found${L.length ? `, and ${uAnd(L)}` : ''}.`;
+  };
   const PAGES = () => [['found', 'Found'], ...[['gear', 'Gear'], ['skills', 'Skills'], ['tree', 'Tree']].filter(([k]) => !uShutT(k))];
   const draw = () => {
     const R = C,
@@ -6555,7 +6582,9 @@ const uPack = (() => {
   };
   X.open = p => {
     if (!C || C.over || uPrize.up()) return;
-    if (p) page = p;
+    const now = things(C).length + '.' + C.seed;
+    page = p || (now !== saw && things(C).length ? 'found' : page); /* something new is what he came for */
+    saw = now;
     at = 0;
     if (!$('pack')) {
       const e = document.createElement('div');
@@ -6799,18 +6828,14 @@ const FOLK = (() => {
     later = 0;
     changed();
     save(1);
+    if (r.k === 'card') {
+      if (r.in) home();
+      return uPrize.card(r.id, r.in ? null : () => uCardFull(r.id));
+    }
     BEATS.land(3);
-    if (r.k === 'card' && !r.in) return full(r.id);
-    toast(r.k === 'card' ? `${o.n} is in your deck` : r.k === 'hand' ? `${o.n} comes with you` : `${o.n}: yours`);
+    toast(r.k === 'hand' ? `${o.n} comes with you` : `${o.n}: yours`);
     home();
   };
-  // the deck is full: which card makes room (acts.cput of d.js does it)
-  const full = k =>
-    sheet(
-      `<div class="cpk two2"><header><h2>${esc(CARDS[k].n)} is yours</h2><p class="dim">Your deck is full. Tap the card it should replace. ${uShutT('skills') ? 'It waits for you if you leave it out.' : 'You can change this in Skills whenever you like.'}</p></header><div class="cpr r4">${h.deck.map(d => uCpFace(d, 'cput', 1).replace('data-v=', `data-k="${k}" data-v=`)).join('')}</div></div><div class="foot"><button class="sp" data-a="cput">Leave my deck as it is</button></div>`,
-      'full cpks',
-      1
-    );
   // everybody, in the Collection: { n, of, html }
   X.met = () => has() && Object.keys(h?.folk || {}).length > 0;
   X.book = () => {

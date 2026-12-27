@@ -2231,7 +2231,6 @@ const FIGHT = (() => {
     E.pack.classList.remove('hit1');
     void E.pack.offsetWidth;
     E.pack.classList.add('hit1');
-    if (C.S.got.some(g => g.k === 'item') && typeof FIRST !== 'undefined') FIRST.once('pack', '<b>It is in your pack</b>, at the top. Tap that at any time to see what you have found, what you wear, your cards and your tree.');
   };
   function onEv(e) {
     uSig.ev(e);
@@ -2275,6 +2274,7 @@ const FIGHT = (() => {
         A.turned = A.lull = 0;
         if (typeof pend === 'function') pend();
       }
+      if (typeof uPack !== 'undefined' && S.quiet && !A.did && typeof FIRST !== 'undefined' && S.got.some(g => g.k === 'item')) FIRST.once('pack', uPack.tip());
       if (C.P) uShr.rest(C);
       if (typeof FIRST !== 'undefined' && !C.P)
         try {

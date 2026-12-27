@@ -130,7 +130,7 @@ const uChgHtml = (c, it) => {
     cards = c.cards
       .map(
         k =>
-          `<div class="cc">${uCardPic(k.id)}<span><b>${esc(k.n)}</b>${k.ca !== k.cb ? `<small class="up">Costs ${k.cb}, not ${k.ca}</small>` : ''}<s>${esc(k.a)}</s><span>${uTdiff(k.a, k.b)}</span></span></div>`
+          `<div class="cc">${uCardPic(k.id)}<span><b>${esc(k.n)}</b>${k.ca !== k.cb ? `<small class="${k.cb < k.ca ? 'up' : 'dn'}">Costs ${k.cb}, not ${k.ca}</small>` : ''}<s>${esc(k.a)}</s><span>${uTdiff(k.a, k.b)}</span></span></div>`
       )
       .join(''),
     more = c.cards.length > 2;
@@ -243,8 +243,8 @@ const uPile = r => {
 const uTile = t =>
   `<button class="it r${t.r} th-${t.k} tl" data-a="tinfo" data-k="${t.k}" data-key="${t.key}" data-v="${esc(t.n)}" data-id="${t.id || ''}" aria-label="${esc(t.n)}${t.c > 1 ? ', ' + t.c : ''}">${uPicL(t.art, '')}${t.c > 1 ? `<b class="n k-num">${t.c}</b>` : t.b ? `<b class="n k-num">${t.b}</b>` : ''}</button>`;
 // everything you bring home, laid out: the small things in a quick run of notes, then the finds from least to best, each with its own weight. It fills the page the result stands on. Nothing is decided here
-const uLayHtml = (R, T) =>
-  `<section class="hbrt n${Math.min(5, R.length)}" aria-label="What you brought home">${R.length ? `<div class="hli">${R.map((it, i) => ({ it, i })).map(({ it, i }) => `<figure class="hl1 r${it.r}" data-i="${i}" style="--pc:${BEATS.HEX[it.r]}"><span class="hla">${itArt(it)}</span><figcaption><b>${esc(GEAR.itemName(it))}</b><small>${uKindSay(it)}</small></figcaption></figure>`).join('')}</div>` : ''}${T.length ? `<div class="hls">${T.map(t => `<span class="hl2 r${t.r} th-${t.k}" style="--pc:${BEATS.HEX[t.r]}"><span class="hla">${uPicL(t.art, '')}${t.c > 1 ? `<b class="k-num">${t.c}</b>` : ''}</span><small>${esc(t.n.replace(/^A letter from (the )?/, 'Letter, ').split(',').slice(0, 2).join(','))}</small></span>`).join('')}</div>` : ''}</section>`;
+const uLayHtml = (R, T, salt) =>
+  `<section class="hbrt n${Math.min(5, R.length)}" aria-label="What you brought home">${R.length ? `<div class="hli">${R.map((it, i) => ({ it, i })).map(({ it, i }) => `<figure class="hl1 r${it.r}" data-i="${i}" style="--pc:${BEATS.HEX[it.r]}"><span class="hla">${itArt(it)}</span><figcaption><b>${esc(GEAR.itemName(it))}</b><small>${uKindSay(it)}</small></figcaption></figure>`).join('')}</div>` : ''}${T.length || salt ? `<div class="hls">${salt ? `<span class="hl2 slt r2" data-n="${salt}" style="--pc:${BEATS.HEX[2]}"><span class="hla">${uPic('item/x_salt')}</span><small><b class="k-num">${num(salt)}</b> salt</small></span>` : ''}${T.map(t => `<span class="hl2 r${t.r} th-${t.k}" style="--pc:${BEATS.HEX[t.r]}"><span class="hla">${uPicL(t.art, '')}${t.c > 1 ? `<b class="k-num">${t.c}</b>` : ''}</span><small>${esc(t.n.replace(/^A letter from (the )?/, 'Letter, ').split(',').slice(0, 2).join(','))}</small></span>`).join('')}</div>` : ''}</section>`;
 function uLayOut(R, seen, done) {
   revealT.forEach(clearTimeout);
   revealT = [];
@@ -255,10 +255,11 @@ function uLayOut(R, seen, done) {
   small.forEach((b, i) => {
     later(() => {
       b.classList.add('sh');
+      if (b.dataset.n) uCount(b.querySelector('b'), +b.dataset.n, 0, 520);
       BEATS.tick(i, small.length, { x: 0.2 + (0.6 * (i % 6)) / 5 });
       buzz('tap');
     }, t);
-    t += 170;
+    t += b.dataset.n ? 480 : 170;
   });
   if (small.length) t += 260;
   const next = i => {
@@ -456,12 +457,14 @@ function finish(run = C) {
   acts._first = () => {
     const V = r.lv;
     sheet(
-      `<div class="hw g1 ${r.won ? '' : 'lost'}" style="--bio:url(assets/bio/${M.bio}.webp)">${top(calm() ? r.salt : 0)}${uXpRow(V.from, clamp(V.x0, 0, 1))}</header>${bigs.length ? `<section class="grow" aria-label="What opened">${bigs.map((o, i) => `<div class="opw" data-lv="${o.lv ?? 0}" style="--i:${i}">${uOpenedHtml(o)}</div>`).join('')}</section>` : ''}</div><div class="foot endr"><p class="hint" id="hnh">Tap to skip</p><button class="go sp" data-a="mnext" id="hnx" hidden>Next</button></div>`,
+      `<div class="hw g1 ${r.won ? '' : 'lost'}" style="--bio:url(assets/bio/${M.bio}.webp)">${top(calm() ? r.salt : 0)}${uXpRow(V.from, clamp(V.x0, 0, 1))}</header>${bigs.length ? `<section class="grow" hidden aria-label="What opened">${bigs.map((o, i) => `<div class="opw" data-lv="${o.lv ?? 0}" style="--i:${i}">${uOpenedHtml(o)}</div>`).join('')}</section>` : ''}</div><div class="foot endr"><p class="hint" id="hnh">Tap to skip</p><button class="go sp" data-a="mnext" id="hnx" hidden>Next</button></div>`,
       `full uhaul grw ${r.won ? '' : 'lost'}`,
       1
     );
     if (!calm()) setTimeout(() => uCount($('ht'), r.salt), 700);
-    let laid = !(T.length + R.length);
+    // the map itself is the first thing he is given: its name lands as the water leaves it
+    if (r.won && !M.open) setTimeout(() => $('sheet').classList.contains('grw') && ($('sheet').querySelector('.hw')?.classList.add('won1'), BEATS.land(3)), calm() ? 0 : 620);
+    let laid = !(T.length + R.length + r.salt);
     const fit = () => {
         const S = $('sheet').querySelector('.hw');
         if (!S?.querySelector('.hbrt')) return;
@@ -483,7 +486,7 @@ function finish(run = C) {
         const S = $('sheet').querySelector('.hw');
         if (!S) return;
         S.querySelector('.grow')?.remove();
-        S.insertAdjacentHTML('beforeend', uLayHtml(R, T));
+        S.insertAdjacentHTML('beforeend', uLayHtml(R, T, r.salt));
         if (!$('hnh')) $('hnx').insertAdjacentHTML('beforebegin', '<p class="hint" id="hnh">Tap to skip</p>');
         $('hnx').hidden = true;
         fit();
@@ -503,7 +506,10 @@ function finish(run = C) {
     };
     uGrow(r, cut => {
       if (!$('sheet').classList.contains('grw')) return;
-      if (cut && bigs.length) return next();
+      if (cut && bigs.length) {
+        $('sheet').querySelector('.grow').hidden = false;
+        return next();
+      }
       acts.mnext();
     });
   };
@@ -664,20 +670,20 @@ acts.ctake = k => {
   if (!o) return;
   changed();
   save(1);
-  sfx('boon');
-  buzz('place');
   if (o.in) {
     shut();
     town();
-    toast(CARDS[k].n + ' is in your deck');
-    return uOwed();
+    return uPrize.card(k, uOwed);
   }
+  uPrize.card(k, () => uCardFull(k));
+};
+// the deck is full: which card makes room
+const uCardFull = k =>
   sheet(
     `<div class="cpk two2"><header><h2>${esc(CARDS[k].n)} is yours</h2><p class="dim">Your deck is full. Tap the card it should replace. ${uShutT('skills') ? 'It waits for you if you leave it out.' : 'You can change this in Skills whenever you like.'}</p></header><div class="cpr r4">${h.deck.map(d => uCpFace(d, 'cput', 1).replace('data-v=', `data-k="${k}" data-v=`)).join('')}</div></div><div class="foot"><button class="sp" data-a="cput">Leave my deck as it is</button></div>`,
     'full cpks',
     1
   );
-};
 acts.cput = (out, el) => {
   const k = el?.dataset?.k;
   if (k && putCard(h, k, out)) {

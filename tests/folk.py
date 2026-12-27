@@ -39,7 +39,7 @@ def go(z,w,hh):
         ok(t.js("()=>C.S.soul.st")=='safe',f'{z}: she is up the rope'); g.wait_for_timeout(1500); shot('6after')
         t.js("()=>{C.S.over='won';FIGHT.over(0)}"); g.wait_for_function("()=>!$('ov').hidden&&/uhaul|grw/.test($('sheet').className)",timeout=30000); g.wait_for_timeout(3500); t.js("()=>{uSkip();if($('hnx'))acts.mnext();uSkip();acts._go?.()}"); g.wait_for_timeout(500); ok('Hetty Blythe is safe' in t.js("()=>$('sheet').innerText.replace(/\\s+/g,' ')"),f'{z}: the haul says so'); shot('7haul'); t.js("()=>{h.pick=null;acts.done()}"); g.wait_for_timeout(1900); ok(t.js("()=>!!document.querySelector('.gfk')&&document.querySelectorAll('.gfk .cp2').length===2"),f'{z}: two cards from her'); shot('8gift')
         t.js("()=>acts.glater()"); g.wait_for_timeout(400); ok('Hetty Blythe has something' in t.js("()=>$('gnext').innerText"),f'{z}: put off, and Next says so: '+t.js("()=>$('gnext').innerText")); ok(t.js("()=>!!h.folkGift"),f'{z}: still there'); ok(t.js("()=>HB.S.at")=='home',f'{z}: the window lights'); g.wait_for_timeout(1500); shot('9window')
-        t.js("()=>acts.gnext()"); g.wait_for_timeout(500); c=t.js("()=>PEOPLE.gift(h).opts[0].id"); g.locator('.gfk .cp2').first.click(); g.wait_for_timeout(500)
+        t.js("()=>{uPrize.auto=1}"); t.js("()=>acts.gnext()"); g.wait_for_timeout(500); c=t.js("()=>PEOPLE.gift(h).opts[0].id"); g.locator('.gfk .cp2').first.click(); g.wait_for_timeout(500)
         if t.js("()=>!!document.querySelector('.cp4')"): g.locator('.cp4').first.click(); g.wait_for_timeout(500)
         ok(t.js("c=>h.cards0.includes(c)&&h.deck.includes(c)&&!h.folkGift",c),f'{z}: the card is his'); ok(t.js("()=>h.folk.hetty==='safe'&&!h.folkNew.length"),f'{z}: her window has been seen')
         # the other two kinds of gift
@@ -71,8 +71,9 @@ def go(z,w,hh):
             if not t.js("()=>C.S.quiet"): break
             t.js("()=>FIGHT.press('on')"); idle(g)
         still(g); g.wait_for_function("()=>F.g.T.has(F.V.get(W)?.wear.ks[0])",timeout=60000); g.wait_for_timeout(600); shot('worn2'); ok(t.js("()=>!!F.V.get(W)?.wear"),f'{z}: it hangs on him'); t.js("()=>{const e=C.S.foes.find(e=>e.id===W);FIGHT.A.shut=0;FIGHT.tap(e.y,e.c)}"); g.wait_for_timeout(400); shot('worn3'); ok(t.js("()=>{const e=C.S.foes.find(e=>e.id===W);return $('fight').querySelector('.g-worn')?.innerText.includes(GEAR.itemName(e.wears))}"),f'{z}: a tap says what it is')
+        t.js("()=>{uPrize.auto=0}")
         # he falls: it flies to you, and it is yours
-        t.js("()=>{FIGHT.A.sel=null;FIGHT.act(R=>R.act(S=>{const e=S.foes.find(e=>e.id===W);window.IT=e.wears.id;FT.hit(S,S.me,e,9999)}))}"); g.wait_for_function("()=>F.tk.length>0",timeout=20000); shot('fly'); g.wait_for_function("()=>$('prize')?.classList.contains('s4')",timeout=30000); g.wait_for_timeout(300); shot('held'); g.locator('#prize .go').click(); idle(g); ok(t.js("()=>C.S.got.some(x=>x.k==='item'&&x.it.id===IT)"),f'{z}: it is his')
+        t.js("()=>{FIGHT.A.sel=null;FIGHT.act(R=>R.act(S=>{const e=S.foes.find(e=>e.id===W);window.IT=e.wears.id;FT.hit(S,S.me,e,9999)}))}"); g.wait_for_function("()=>F.tk.length>0",timeout=20000); shot('fly'); g.wait_for_function("()=>$('prize')?.classList.contains('s4')",timeout=30000); g.wait_for_timeout(300); shot('held'); t.js("()=>document.querySelector('#prize .pzb:not([hidden]) .go')?.click()"); idle(g); ok(t.js("()=>C.S.got.some(x=>x.k==='item'&&x.it.id===IT)"),f'{z}: it is his')
         # a boss who has something on him
         t.js("()=>{const b=C.S.foes.find(e=>e.hp>0),v=F.V.get(b.id);const n=FT.foe(C.S,'b_brute',C.S.top+1,C.S.col+3,{});n.wears=GEAR.drop(h,4,1,true);F.unit(FIGHT.unitOf(n),1);window.B=n.id}"); g.wait_for_function("()=>F.g.T.has('mon/b_brute')&&F.g.T.has(F.V.get(B)?.wear.ks[0])",timeout=60000); g.wait_for_timeout(700); shot('boss')
         E=[e for e in t.errs if '404' not in e]; ok(not E,f'{z}: no errors: '+' || '.join(E[:4]))

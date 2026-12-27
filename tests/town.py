@@ -19,6 +19,7 @@ with Town(690,735) as t:
     for a in ('wear','keep','sell'):
         if t.js("()=>!!document.querySelector('.fdo')"): t.js("a=>document.querySelector(`.fdo [data-v=${a}]`)?.click()",a); g.wait_for_timeout(150)
     b=t.js("()=>[h.bag.length,h.dust,Object.values(acts._fs).filter(x=>x.st==='sell').length]"); t.js("()=>acts.done()"); g.wait_for_timeout(300); owed=t.js("()=>h.cardPick&&!$('ov').hidden&&document.querySelectorAll('.cp2').length"); ok(owed==2 or not t.js("()=>!!h.cardPick"),'two cards to choose from'); a=t.js("()=>[h.bag.length,h.dust]"); ok(a[0]==b[0]-b[2] and (a[1]>b[1])==(b[2]>0),f'sold when you leave {b} {a}')
+    t.js("()=>{uPrize.auto=1}")
     # twelve maps, taking what is offered; every part of the harbour is drawn after each
     for i in range(12):
         t.js("()=>{BOTO.won=1;const r=()=>{while(treePoints(h)>0){const q=GEAR.TREE.find(q=>GEAR.canTake(h,q.id));if(!q)break;h.tree.push(q.id);}for(const k of GEAR.cardsOf(h.cls,h.lvl))if(h.deck.length<GEAR.places(h.lvl)&&!h.deck.includes(k))h.deck.push(k);if(h.lvl>2&&!h.hand)hire(h,'bram');changed();save();};r();HB.open('slip');}")

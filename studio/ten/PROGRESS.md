@@ -37,3 +37,5 @@ Everything in the last column of the first six has been changed since, except th
 - Nobody has played it on a real phone but Matt; Safari, live sign-in and sound by ear are not checked.
 
 11.2 (28 Dec 2026): a shore against charts, strength won in 70 turns at tiers 5, 8, 11, 14, 16: charts 1.71 1.22 0.83 0.88 0.69, a shore already beaten once 1.33 1.10 0.98 0.66 0.56 (before the hunt 0.39 at tier 5 and 0.13 at 11). `studio/open/worth.js`.
+
+11.3 (28 Dec 2026): finds a chart holds for you to win on the way, by tier 1, 4, 8, 12, 16: 1.16 1.25 0.63 0.70 0.67, of them Named 0.07 to 0.01. So the stage stops a map about once.

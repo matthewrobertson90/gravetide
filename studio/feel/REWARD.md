@@ -19,6 +19,7 @@ Left out on purpose: reels, near misses, countdowns, anything random after the k
 | 1 small | salt, a small stone | A tick, a little higher each time. The amount flies up. Never stops him |
 | 2 good | an ember, a chart, a letter | Held up over the board a good second, goes by itself |
 | 3 fine | a find, a rig, a level | The board goes dark, light, it lands, name, what it does for him. "Take it". A stone with a rule stays on the tree with its name over it. A level that opened nothing goes by itself |
+| 3, plain | a find no better than what is worn there | The same, smaller and softer, and it goes by itself. It is in the pack, and laid out at the end |
 | 4 great | Named, a great stone, a blend | Two heartbeats of dark with only its light, the screen shakes, larger, slower |
 | 5 Kept | the nine | Its own scene |
 
@@ -27,6 +28,11 @@ The beats are always the same: it GATHERS (light, in its colour, before its name
 
 ## What it says
 What it is worth to HIM: strength before and after when it rises, his amounts, how many of his cards change. The figures are those he would have with it on (`uTchange(it).K1`), the same as on every other screen. Before 11.3 the Named moment used the figures without it.
+
+What he would lose stands there too, in red: a player who had never seen the game was given a circlet, and only the pack told him that it cost him something.
+
+## What a new player said, and what was done
+Every find had the same fanfare (now the plain ones are plain); the salt of a map went by unseen (now it is the first thing laid out, counting up); a chosen card said only "is yours" (now it is held up); the end of a map was quieter than a glove (now its name lands with weight); the pack opened on the wrong page (now on what is new).
 
 ## Rules
 - A tap before the end brings all of it at once. Only the button takes it: whoever was hammering in a fight must not lose the moment.

@@ -170,18 +170,14 @@ const FOLK = (() => {
     later = 0;
     changed();
     save(1);
+    if (r.k === 'card') {
+      if (r.in) home();
+      return uPrize.card(r.id, r.in ? null : () => uCardFull(r.id));
+    }
     BEATS.land(3);
-    if (r.k === 'card' && !r.in) return full(r.id);
-    toast(r.k === 'card' ? `${o.n} is in your deck` : r.k === 'hand' ? `${o.n} comes with you` : `${o.n}: yours`);
+    toast(r.k === 'hand' ? `${o.n} comes with you` : `${o.n}: yours`);
     home();
   };
-  // the deck is full: which card makes room (acts.cput of d.js does it)
-  const full = k =>
-    sheet(
-      `<div class="cpk two2"><header><h2>${esc(CARDS[k].n)} is yours</h2><p class="dim">Your deck is full. Tap the card it should replace. ${uShutT('skills') ? 'It waits for you if you leave it out.' : 'You can change this in Skills whenever you like.'}</p></header><div class="cpr r4">${h.deck.map(d => uCpFace(d, 'cput', 1).replace('data-v=', `data-k="${k}" data-v=`)).join('')}</div></div><div class="foot"><button class="sp" data-a="cput">Leave my deck as it is</button></div>`,
-      'full cpks',
-      1
-    );
   // everybody, in the Collection: { n, of, html }
   X.met = () => has() && Object.keys(h?.folk || {}).length > 0;
   X.book = () => {
