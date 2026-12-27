@@ -19,7 +19,7 @@ class Srv(http.server.ThreadingHTTPServer):
 def serve():
     s=Srv(('127.0.0.1',PORT),functools.partial(Q,directory=G)); s.daemon_threads=True; threading.Thread(target=s.serve_forever,daemon=True).start(); return s
 def page(b,w,h_,touch=True):
-    c=b.new_context(viewport={'width':w,'height':h_},device_scale_factor=1,has_touch=touch); g=c.new_page(); g.on('console',lambda m: m.type=='error' and 'favicon' not in m.text and print('  console',m.text[:300])); g.goto(f'http://127.0.0.1:{PORT}/studio/ten/tools/field.html'); return g
+    c=b.new_context(viewport={'width':w,'height':h_},device_scale_factor=float(os.environ.get('DS',1)),has_touch=touch); g=c.new_page(); g.on('console',lambda m: m.type=='error' and 'favicon' not in m.text and print('  console',m.text[:300])); g.goto(f'http://127.0.0.1:{PORT}/studio/ten/tools/field.html'); return g
 START="([h0,M,wake])=>{h=h0;OVER=null;fight(M);}"
 IDLE="()=>!FIGHT.A.busy"
 def idle(g,ms=40000):
@@ -42,6 +42,8 @@ SC={
  'opt':('ledger14',dict(tier=14,bio=1,packs=3,boss='b_furnace'),"WEo"),
  'gd':('fuse6',dict(tier=6,bio=3,packs=3,boss='b_brute'),"WEg"),
  'card':('ledger14',dict(tier=14,bio=1,packs=3,boss='b_furnace'),"WEc"),
+ 'warded':('yard6',dict(tier=6,bio=1,packs=3,boss='b_crab'),"7w"),
+ 'aim':('yard6',dict(tier=6,bio=2,packs=3,boss='b_saint'),"WEa"),
  'foe':('yard6',dict(tier=6,bio=4,packs=3,boss='b_dredge'),"WEf"),
 }
 def play(g,s):
@@ -49,6 +51,8 @@ def play(g,s):
         if k=='W': wake(g)
         elif k=='E': g.evaluate("()=>{if(!C.S.over&&!C.S.quiet&&!C.ahead().dead)FIGHT.endTurn()}"); idle(g)
         elif k in '78': wake(g); g.evaluate("(n)=>{const S=C.S,K=n>7?['acolyte','brute','archer','netter','hound','whaler','bearer','crab']:['husk','archer','hound','brute','acolyte','bloater','lamplighter'],at=[[1,1],[1,3],[1,5],[2,2],[3,4],[3,1],[2,6],[4,5]];S.foes=S.foes.filter(e=>e.slp);const m=S.me;K.slice(0,n).forEach((k,i)=>{let[y,c]=at[i];y+=S.top;while(FT.at(S,y,c)||FT.wall(S,y,c)||FT.wet(S,y,c)){c=(c+1)%7;if(!c)y++}S.foes.push(FT.foe(S,k,y,c,{pk:0}));});for(const e of FT.awake(S)){FT.next(S,e);const t=FT.prey(S,e);e.f=FT.way(e,t);if(['cross','net','slam','drop','pot'].includes(e.int.k))e.int.at=[t.y,t.c];}S.n0=n;S.ev.length=0;C._a=null;C.n++;F.rest({units:[S.me,...S.pals,...S.foes].filter(u=>u.hp>0&&u.y>=S.top-2).map(FIGHT.unitOf),top:S.top,left:S.col,fire:{}});FIGHT.paint();FIGHT.hand();}",int(k)); g.wait_for_timeout(700); ready(g)
+        elif k=='w': g.evaluate("()=>{const L=FT.awake(C.S);['warded','stone','warded','stone'].forEach((t,i)=>{if(L[i])L[i].tr=t});C.n++;F.rest({units:[C.S.me,...C.S.pals,...C.S.foes].filter(u=>u.hp>0&&u.y>=C.S.top-2).map(FIGHT.unitOf),top:C.S.top,left:C.S.col,fire:{}});FIGHT.paint();}"); g.wait_for_timeout(1500)
+        elif k=='a': g.evaluate("()=>{const S=C.S,i=S.hand.findIndex((k,i)=>FT.aims(S,i).some(a=>!a.self));if(i>=0)FIGHT.tapCard(S.hand[i].u)}"); g.wait_for_timeout(900)
         elif k=='g': g.wait_for_timeout(300); g.evaluate("()=>document.querySelector('[data-v=hit]').click()")
         elif k=='o': g.wait_for_timeout(400); g.evaluate("()=>{document.querySelector('[data-v=move]').click()}")
         elif k=='c': g.evaluate("()=>{const S=C.S;let b=null;S.hand.forEach((k,i)=>{for(const a of FT.aims(S,i)){if(a.self)continue;const v=FT.look(S,i,a).filter(x=>x.side==='foe').reduce((s,x)=>s+x.d,0);if(!b||v>b[0])b=[v,k.u,a];}});if(b){FIGHT.tapCard(b[1]);FIGHT.tap(b[2].y,b[2].c);}}")

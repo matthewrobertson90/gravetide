@@ -118,7 +118,7 @@ for (const [k, way, gait, sp, die, wt] of [['potter', 'swing', 'heavy', 1.9, 'cr
 // a list of [angle, reach] read off all the way round, for the wheel shader
 const DN = 64, round = L => { const Q = L.map(q => [q[0], q[1] / 100]).sort((a, b) => a[0] - b[0]), n = Q.length; return Array.from({ length: DN }, (_, i) => { const a = i / DN * 360; let j = Q.findIndex(q => q[0] > a); const b = Q[(j < 0 ? 0 : j)], p = Q[((j < 0 ? 0 : j) + n - 1) % n], w = (b[0] - p[0] + 360) % 360 || 360; return lerp(p[1], b[1], ((a - p[0] + 360) % 360) / w); }); };
 const wrap = a => { while (a > Math.PI) a -= TAU; while (a < -Math.PI) a += TAU; return a; };
-const MAXB = 20, RH = 12, RW = RH + MAXB * 2; // bones, header texels, texels in a row of the pose table
+const MAXB = 20, RH = 13, RW = RH + MAXB * 2; // bones, header texels, texels in a row of the pose table
 class Rig {
   static m = new Map();
   static of(ty) { let r = this.m.get(ty); if (!r) { const d = RIGS[ty] || RIG0; for (const [t, q] of this.m) if (q.d === d && !d.auto) r = q; r = r || new Rig(d); this.m.set(ty, r); } return r; }
