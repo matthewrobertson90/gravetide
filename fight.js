@@ -538,12 +538,9 @@ const FT = (() => {
     }
     const first = !S.dead1 && !u.up;
     if (first) S.dead1 = u.id;
-    if (u.carry) {
-      S.got.push(u.carry);
-      emit(S, { t: 'loot', id: u.id, what: u.carry, y: u.y, c: u.c });
-    }
+    drops(S, u);
     if (first && awake(S).some(e => D(e).raise && e !== u) && !u.boss && !D(u).raise) {
-      const e = { ...cu(u), hp: Math.max(1, Math.round(u.max * 0.4)), up: 1, carry: null, st: {}, g: 0, id: 'e' + ++S.eid, isnew: 1 };
+      const e = { ...cu(u), hp: Math.max(1, Math.round(u.max * 0.4)), up: 1, carry: null, wears: null, st: {}, g: 0, id: 'e' + ++S.eid, isnew: 1 };
       const spot = box(S, u.y, u.c, 1).find(p => !at(S, ...p) && !wall(S, ...p) && !wet(S, ...p));
       if (spot) {
         [e.y, e.c] = spot;
@@ -578,6 +575,14 @@ const FT = (() => {
     mode(S, 'die', u);
     if (!S.over) settle_(S);
   };
+  // what somebody had on him: what he wears (an item) and what he carries
+  const drops = (S, u) => {
+    for (const g of [u.wears && { k: 'item', it: u.wears }, u.carry])
+      if (g) {
+        S.got.push(g);
+        emit(S, { t: 'loot', id: u.id, what: g, y: u.y, c: u.c });
+      }
+  };
   // a pack breaks. Weaker than you: when half of it is down the rest run. Anybody: one hurt body left alone runs. What they carried they drop
   const settle_ = S => {
     if (S.over || S.quiet) return;
@@ -597,10 +602,7 @@ const FT = (() => {
         e.hp = 0;
         S.kills++;
         S.fled++;
-        if (e.carry) {
-          S.got.push(e.carry);
-          emit(S, { t: 'loot', id: e.id, what: e.carry, y: e.y, c: e.c });
-        }
+        drops(S, e);
         emit(S, { t: 'flee', id: e.id });
       } /* nobody left who could hurt anybody */
     else if (L.length && (!more || (full && S.turn >= R.last))) {
@@ -612,10 +614,7 @@ const FT = (() => {
           e.hp = 0;
           S.kills++;
           S.fled++;
-          if (e.carry) {
-            S.got.push(e.carry);
-            emit(S, { t: 'loot', id: e.id, what: e.carry, y: e.y, c: e.c });
-          }
+          drops(S, e);
           emit(S, { t: 'flee', id: e.id });
         }
     }
@@ -677,6 +676,7 @@ const FT = (() => {
         n.half = 1; /* one more than R.most is allowed */
         n.id = 'e' + ++S.eid;
         n.carry = null;
+        n.wears = null;
         n.sp = t.sp = (t.sp || 0) + 1;
         n.hp = Math.ceil(t.hp / 2);
         t.hp = Math.max(1, Math.floor(t.hp / 2));
@@ -933,6 +933,7 @@ const FT = (() => {
     let n = c.cost;
     if (c.sit && S.walked && !S.quiet) n++;
     if (!S.nc && c.early) n--;
+    if (c.once0 && !(S.fr || []).includes(c.id)) n = 0;
     if (has(S, 'first') && S.turn <= 1 && !S.nc && !S.firstDone) n = 0;
     if (has(S, 'bfree') && S.turn > 0 && S.turn % 4 === 0 && !S.nc) n = 0;
     return Math.max(0, n);
@@ -1216,6 +1217,7 @@ const FT = (() => {
     S.hand.splice(i, 1);
     S.spent[c.ty] = (S.spent[c.ty] || 0) + Math.max(0.5, pay);
     S.used = [...S.used, c.id];
+    if (c.once0) S.fr = [...(S.fr || []), c.id];
     S.nc++;
     footless(S);
     if (free1) S.firstDone = 1;
@@ -1568,7 +1570,8 @@ const FT = (() => {
       r: rare,
       tr: o.tr || null,
       nm: o.nm || null,
-      carry: o.carry || null,
+      wears: o.wears || (o.carry?.k === 'item' ? o.carry.it : null), // what you win when he falls: GEAR.lines(e.wears)
+      carry: o.carry?.k === 'item' ? null : o.carry || null,
       lead: o.lead ? 1 : 0,
       pk: o.pk ?? null,
       slp: o.slp ? 1 : 0,
@@ -1909,6 +1912,7 @@ const FT = (() => {
     S.cnt = {};
     S.nc = 0;
     S.used = [];
+    S.fr = [];
     S.owe = 0;
     S.firstDone = 0;
     S.drank = 0;
@@ -2906,6 +2910,7 @@ const FT = (() => {
       nc: 0,
       cnt: {},
       used: [],
+      fr: [],
       pw: {},
       spent: {},
       order: null,
@@ -3050,6 +3055,7 @@ const FT = (() => {
     return c;
   };
   // its words, with the figures it has now
+  const NUM = [0, 'one', 'two', 'three', 'four', 'five', 'six', 'seven'];
   // a: where it is aimed. Raise then says what that one keeps
   X.text = (S, c, a) => {
     const s = (k, n) => sc(S, k, n || 0),
@@ -3091,6 +3097,12 @@ const FT = (() => {
     if (c.guard && no(/Guard/)) t += ` ${M.g} Guard.`;
     const T = c.raise && a && X.takesAt(S, a.y, a.c);
     if (T) t += ` From a ${T.who}: ${T.d}`;
+    if (c.steps && no(/free square/)) t += ` ${c.steps} free ${c.steps > 1 ? 'squares' : 'square'} to walk.`;
+    if (c.aim === 'far' && c.rng > CARDS[c.id].rng && no(/\{rng\}/)) t += ` Reaches ${c.rng} squares.`;
+    if (c.once0 && c.cost) t += ' The first in a fight costs nothing.';
+    // how many bodies it takes is counted, never written
+    if (c.also && c.area === 'one' && c.aim === 'foe') t = t.replace(/\b(one|two|three|four)(?= within)/i, w => ((w[0] < 'a' ? q => q[0].toUpperCase() + q.slice(1) : q => q)(NUM[1 + c.also] || 1 + c.also + '')));
+    if (c.stop > 1) t = t.replace(/^First( \w+)? in a line/, `First ${NUM[c.stop] || c.stop} in a line`).replace('drag it', 'drag them');
     return t;
   };
   return X;

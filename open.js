@@ -794,7 +794,7 @@ const OPEN = (() => {
       s.met[id] = 1;
       const z = X.prize(o.p, k, h);
       if (z.k === 'hand') give(R, { k: 'item', it: { ...JSON.parse(JSON.stringify(z.it)), id: nextId() }, first: 1 });
-      if (z.k === 'named') give(R, { k: 'item', it: GEAR.named(z.u, t), first: 1 });
+      if (z.k === 'named') give(R, { k: 'item', it: GEAR.fit(h, GEAR.named(z.u, t)), first: 1 });
       if (z.k === 'ember') give(R, { k: 'ember', c: z.c, n: 1, first: 1 });
       if (z.k === 'rig') give(R, { k: 'rig', n: 1, first: 1 });
       if (p.kind === 3) {
@@ -1435,7 +1435,7 @@ const OPEN = (() => {
       it = GEAR.drop(h, t, 1, 1);
     if (it.r > 2) return it;
     const L = Object.values(GEAR.NAMED).filter(n => GEAR.forWhom(n, h.cls) && n.t <= t + 1);
-    return GEAR.named(ra(L).i, t);
+    return GEAR.fit(h, GEAR.named(ra(L).i, t));
   };
   const next = R => {
     const h = R.h,

@@ -262,9 +262,11 @@ const AIMS = (() => {
   X.stow = w => {
     const p = w.packs[0],
       a = w.aim;
-    if (!a || a.k === 'run' || !p.mem[0]?.carry) return;
-    a.find = p.mem[0].carry;
-    delete p.mem[0].carry;
+    if (!a || a.k === 'run' || !(p.mem[0]?.wears || p.mem[0]?.carry)) return;
+    const m = p.mem[0];
+    a.find = m.wears ? { k: 'item', it: m.wears } : m.carry;
+    if (m.wears) delete m.wears;
+    else delete m.carry;
   };
   // what the wreck pays past what was asked: a share of the map's salt a crate, an ember with the second and the fourth
   X.pay = (R, o) => {

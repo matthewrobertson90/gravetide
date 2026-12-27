@@ -105,7 +105,7 @@ for (const cls of ['reaver', 'pyre', 'storm', 'stalker', 'binder']) {
     for (const c of L) h.rigs[c] = [k];
     go(h, M(i++), cls + ' rig ' + k);
   }
-  for (const k of GEAR.linePool(cls, 'rule')) {
+  for (const k of [...GEAR.linePool(cls, 'rule'), ...GEAR.linePool(cls, 'small')]) {
     const h = base([GEAR.PATCH[k].card, ...all.filter(x => x !== GEAR.PATCH[k].card).slice(0, 5)]);
     const it = GEAR.found(cls, 5, { kind: 'weapon' });
     it.l = [k];

@@ -365,6 +365,15 @@ const WARDS = [
   { id: 'winch', n: 'The Winch', c: '#9a8f7a', r: ['fourth', 'save', 'bkill', 'bheld', 'bshort', 'bspend', 'bfree'], nm: ['Fourth Breath', 'Hold It', 'Second Wind', 'Planted', 'Wasted Effort', 'Heavy Lifting', 'Count of Four'], s: 'guard' },
 ];
 WARDS.forEach(w => w.r.forEach((k, i) => { RULES[k].n = w.nm[i]; RULES[k].w = w.id; if (!i) RULES[k].great = 1; }));
+// where each class begins, the three small stones nearest to its start also hold a small rule, so that a first point is never only an amount. o: the rules, the first of them at the door. Small rules count for less in GEAR.might
+const DOOR = {
+  wall: { o_hooks: ['Bared Hooks', 'guard', 'bleed', 1, 'near'], o_follow: ['Follow Through', 'shove', 'step', 1], o_rail: ['Cut on the Rail', 'block', 'bleed', 2, 'it'] },
+  kiln: { o_warm: ['Warm Side', 'word:burn', 'guard', 3], o_singe: ['Singed Sleeves', 'short', 'burn', 2, 'it'], o_quick: ['Out of the Smoke', 'kill', 'step', 1] },
+  spire: { o_land: ['Safe Landing', 'third', 'guard', 3], o_feet: ['Quick Feet', 'word:shock', 'step', 1], o_daze: ['Ringing Ears', 'jump', 'weak', 1, 'it'] },
+  stairs: { o_gone: ['Gone Again', 'back', 'step', 1], o_dose: ['Careful Dose', 'word:poison', 'guard', 2], o_look: ['Look Over There', 'kill', 'exposed', 1, 'by'] },
+  parish: { o_cold: ['Cold Hands', 'mstrike', 'weak', 1, 'it'], o_blanket: ['Shared Blanket', 'guard', 'mheal', 3], o_after: ['Stand Behind Me', 'mfall', 'guard', 4] },
+};
+for (const w of WARDS) { w.o = Object.keys(DOOR[w.id] || {}); for (const k of w.o) { const [n, on, ...a] = DOOR[w.id][k]; RULES[k] = { on, do: [a], lim: 1, n, w: w.id, small: 1 }; } }
 
 // dangers on a chart that are rules on you (CHARTMODS, endgame_data.js). The others are read by name where they work: dng(S, id)
 Object.assign(RULES, { d_thin: { f: 1, d: 'You begin every fight Exposed for 2 turns.' }, d_still: { on: 'fight', do: [['breath', 1]] }, d_once: { f: 1, d: 'You cannot play the same card twice in a turn.' }, d_numb: { on: 'fight', do: [['guard', 5]] }, d_wet: { f: 1, d: 'No Guard stays overnight.' } });

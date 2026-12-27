@@ -51,6 +51,8 @@ const newHero = cls => {
     hired: {},
     pick: null,
     picks: 0,
+    cards0: [],
+    cardPick: null,
     pending: null,
     open: null,
     down: null,
@@ -134,7 +136,12 @@ function mendHero(h) {
       .filter(x => x && !worn.has(x))
       .slice(0, BAG * 2);
   }
-  const can = GEAR.cardsOf(h.cls, h.lvl);
+  h.cards0 = [...new Set(A(h.cards0))].filter(k => own(CARDS, k) && (!CARDS[k].cls || CARDS[k].cls === h.cls) && CARDS[k].no !== h.cls).slice(0, 20);
+  h.cp = h.cp === undefined && h.st.maps > 1 ? 2 : N(h.cp, 0, 2, 0) | 0; // cards chosen so far. Whoever was past the second map when this came owes nothing
+  h.cardPick = A(h.cardPick).filter(k => h.cp < 2 && own(CARDS, k) && !GEAR.cardsOf(h.cls, h.lvl, h).includes(k));
+  if (h.cardPick.length !== 2) h.cardPick = null;
+  dealCards(h);
+  const can = GEAR.cardsOf(h.cls, h.lvl, h);
   h.deck = [...new Set(A(h.deck).filter(k => can.includes(k)))].slice(0, GEAR.places(h.lvl));
   for (const k of f.deck) if (h.deck.length < 4 && !h.deck.includes(k)) h.deck.push(k);
   {
@@ -234,6 +241,39 @@ function takeRig(h, k) {
   return true;
 }
 
+// after the first map won and after the second: two cards, one of them to keep. It waits in the save until it is taken, and the second waits for the first
+function dealCards(h) {
+  h.cp ??= 0;
+  while (!h.cardPick && h.cp < 2 && h.st.maps > h.cp) {
+    const has = GEAR.cardsOf(h.cls, h.lvl, h),
+      L = GEAR.PICKS[h.cls][h.cp].filter(k => !has.includes(k)),
+      M = GEAR.cardsOf(h.cls, 50).filter(k => !has.includes(k) && !L.includes(k) && !GEAR.PICKS[h.cls].flat().includes(k));
+    while (L.length < 2 && M.length) L.push(M.shift());
+    if (L.length === 2) h.cardPick = L;
+    else h.cp++;
+  }
+}
+// gives { id, in: it is in the deck now }, or null
+function takeCard(h, id) {
+  if (!h.cardPick?.includes(id)) return null;
+  h.cards0 = [...(h.cards0 || []), id];
+  h.cardPick = null;
+  h.cp = (h.cp || 0) + 1;
+  const D = h.deck.filter(Boolean),
+    room = D.length < GEAR.places(h.lvl);
+  if (room) h.deck = [...D, id];
+  dealCards(h);
+  return { id, in: room };
+}
+// one card of the deck makes room for another he has
+function putCard(h, id, out) {
+  const i = h.deck.indexOf(out);
+  if (i < 0 || h.deck.includes(id) || !GEAR.cardsOf(h.cls, h.lvl, h).includes(id)) return false;
+  h.deck = h.deck.map((k, j) => (j === i ? id : k));
+  delete h.rigs[out];
+  return true;
+}
+
 // everything one level opens for this character, as things with a picture and a name: k is what sort of thing, id its picture where it has one. The moments (moments.js) and the end of a map both read this and nothing else
 function opensAt(h, lv) {
   const O = GEAR.OPENS[lv] || [],
@@ -241,7 +281,7 @@ function opensAt(h, lv) {
     solo = h.cls === 'binder',
     had = l => GEAR.cardsOf(h.cls, l),
     was = new Set(had(lv - 1));
-  for (const id of had(lv)) if (!was.has(id)) L.push({ k: 'card', id, n: CARDS[id].n, d: 'A new card. Put it in your deck on the Skills page.', use: 1 });
+  for (const id of had(lv)) if (!was.has(id) && !h.cards0?.includes(id)) L.push({ k: 'card', id, n: CARDS[id].n, d: 'A new card. Put it in your deck on the Skills page.', use: 1 });
   if (O.includes('card5') || O.includes('card6'))
     L.push({
       k: 'place',
@@ -415,6 +455,8 @@ function settle(h, C) {
       if (L.length) h.pick = L;
     }
     res.choice = h.pick;
+    if (h.st.maps < 3) dealCards(h);
+    res.cards = h.cardPick;
   }
   h.last = Date.now();
   h.pending = null;
@@ -457,6 +499,9 @@ if (typeof module !== 'undefined') {
     hireOk,
     hirePay,
     takeRig,
+    dealCards,
+    takeCard,
+    putCard,
     opensAt,
     gainXp,
     lastLine,

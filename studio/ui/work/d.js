@@ -585,7 +585,7 @@ function finish(run = C) {
             .join('')}</section>`
         : ''
     }${pickN || !uMightOn() || !g ? '' : `<p class="nxg"><small>Next</small>${esc(g.say)}</p>`}${pickN || !uMightOn() ? '' : `<div class="hlw">${uDrw('hl', 'Progress')}<section class="near">${near.map(n => trk(n.n, n.done && n.go === 'letters' ? 'Ready' : `${num(n.have)} of ${num(n.need)}`, Math.min(100, (n.have / n.need) * 100), n.art ? uPicL([n.art], '') : '')).join('')}</section></div>`}</div></div>
-    <div class="foot endr">${it ? uFdo(it) : ''}${pickN ? (fi === 'rig' ? '<p class="hint rgt">Tap the one you want</p>' : '<button class="go sp" data-a="fst" data-v="rig">Choose a rig</button>') : `${(r.won && r.first) || (h.st.maps < 3 && r.won) ? '' : `<button class="k-text" data-a="again">${M.open ? 'Go out again' : r.won ? 'Run it again' : 'Try again'}</button>`}<button class="go sp" data-a="done">To the harbour</button>`}</div>`,
+    <div class="foot endr">${it ? uFdo(it) : ''}${pickN ? (fi === 'rig' ? '<p class="hint rgt">Tap the one you want</p>' : '<button class="go sp" data-a="fst" data-v="rig">Choose a rig</button>') : `${(r.won && r.first) || (h.st.maps < 3 && r.won) ? '' : `<button class="k-text" data-a="again">${M.open ? 'Go out again' : r.won ? 'Run it again' : 'Try again'}</button>`}<button class="go sp" data-a="done">${h.cardPick ? 'Choose a card' : 'To the harbour'}</button>`}</div>`,
       `full uhaul ${r.won ? '' : 'lost'} ${uOpen('hl') ? 'more' : ''}`,
       1
     );
@@ -683,11 +683,59 @@ const uOwed = () => {
       'cloth',
       1
     );
+  else if (h?.cardPick && $('ov').hidden && !$('town').hidden) uCardPick();
+};
+// ---------- after the first map won and after the second: two cards, one to keep (engine.js dealCards). It waits in the save, so it is asked again until it is answered ----------
+const uCpFace = (k, a, small) => {
+  const x = GEAR.kit({ ...h, deck: [k], cards0: [...(h.cards0 || []), k] }),
+    c = x.cards[k],
+    t = uCardSay(x, k);
+  return `<button class="kd bare t-${c.ty} ${small ? 'cp4' : 'cp2'}" data-a="${a}" data-v="${k}" aria-label="${esc(`${c.n}, ${uPl(c.cost, 'breath', 'breath')}. ${t}`)}"><span class="kart">${uPic(uCardArt(k), icon('cards'))}</span>${uCost(c)}<span class="kdb">${small ? '' : `<small>${U_TY[c.ty] || ''}</small>`}<b class="kdn">${esc(c.n)}</b><span class="kdt">${small ? '' : uTx(t)}</span></span></button>`;
+};
+function uCardPick() {
+  sheet(
+    `<div class="cpk"><header><h2>Choose a card</h2><p class="dim">It is yours to keep.${h.cp ? '' : ' After your next win you choose again.'}</p></header><div class="cpr">${h.cardPick.map(k => uCpFace(k, 'ctake')).join('')}</div></div>`,
+    'full cpks',
+    1
+  );
+}
+acts.ctake = k => {
+  const o = takeCard(h, k);
+  if (!o) return;
+  changed();
+  save(1);
+  sfx('boon');
+  buzz('place');
+  if (o.in) {
+    shut();
+    town();
+    toast(CARDS[k].n + ' is in your deck');
+    return uOwed();
+  }
+  sheet(
+    `<div class="cpk two2"><header><h2>${esc(CARDS[k].n)} is yours</h2><p class="dim">Your deck is full. Tap the card it should replace. You can change this in Skills whenever you like.</p></header><div class="cpr r4">${h.deck.map(d => uCpFace(d, 'cput', 1).replace('data-v=', `data-k="${k}" data-v=`)).join('')}</div></div><div class="foot"><button class="sp" data-a="cput">Leave my deck as it is</button></div>`,
+    'full cpks',
+    1
+  );
+};
+acts.cput = (out, el) => {
+  const k = el?.dataset?.k;
+  if (k && putCard(h, k, out)) {
+    changed();
+    save(1);
+    sfx('card');
+    buzz('place');
+    toast(CARDS[k].n + ' is in your deck');
+  }
+  shut();
+  town();
+  uOwed();
 };
 acts.done = () => {
   takeGem();
   shut();
   town('atlas');
+  uOwed();
 };
 acts.again = () => {
   takeGem();

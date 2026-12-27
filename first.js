@@ -20,7 +20,7 @@ var GUIDE = (() => {
       ['rig', 1, () => h.lvl >= 5],
       ['gear', 1],
       ['tree', 2, () => h.lvl >= 2],
-      ['skills', 3, () => h.lvl >= 3],
+      ['skills', 3, () => h.lvl >= 3 || h.cards0?.length > 0],
       ['case', 3],
       ['hand', 4, () => h.lvl >= 3 && h.cls !== 'binder'],
       ['shore', 7, () => OPEN.opens(h)],
@@ -41,7 +41,7 @@ var GUIDE = (() => {
     OLD = {
       gear: () => maps() >= 1,
       tree: () => h.lvl >= 2,
-      skills: () => h.lvl >= 3,
+      skills: () => h.lvl >= 3 || h.cards0?.length > 0,
       hand: () => h.lvl >= 3,
       rig: () => h.lvl >= 5,
       case: () => maps() >= 3,
@@ -156,6 +156,7 @@ var GUIDE = (() => {
       room = uTroom(),
       full = !shut('post') && LETTERS.find(l => (h.letters[l.id] || 0) >= l.need);
     if (h.pick?.length) return { t: 'Choose a rig', go: () => uOwed() };
+    if (h.cardPick) return { t: 'Choose a card', go: () => uOwed() };
     if (nw && !shut('gear')) return { t: nw === 1 ? 'Look at what you found' : `Look at ${nw} new finds`, go: to('gear') };
     if (h.lvl >= 3 && !h.hand && uHireDue() && !shut('hand')) return { t: 'Hire somebody to come along', go: to('gear') };
     if (tp > 0 && !shut('tree')) return { t: `Spend ${tp} point${tp > 1 ? 's' : ''} on the tree`, go: to('tree') };

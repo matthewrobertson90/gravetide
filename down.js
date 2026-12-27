@@ -713,7 +713,7 @@ const DOWN = (() => {
     } else if (z.id === 'nail') t.t = X.nailT(h, z);
     else if (z.id === 'named') {
       if (!z.L.includes(o.u)) return false;
-      h.bag.unshift({ ...GEAR.named(o.u, Math.max(1, h.maxTier || 1)), nw: 1 });
+      h.bag.unshift({ ...GEAR.fit(h, GEAR.named(o.u, Math.max(1, h.maxTier || 1))), nw: 1 });
     } else {
       if (!X.chiselCan(h, t).includes(o.to)) return false;
       t.l[card(t)] = o.to;
