@@ -36,7 +36,7 @@ const map = (h, t, i, o = {}) => { const M = EG.build(h, { chart: { id: i, cid: 
     const say = PEOPLE.say(S, R.ahead()); ok(say.st === 'wait' && !JUNK.test(say.t + say.sub), 'says ' + JSON.stringify(say));
     // straight for them, and nothing else: whoever wants to can
     const Q = FT.copy(S); Q.ev = []; Q.me.hp = Q.me.max = 1e6; let turns = 0; while (Q.soul.st === 'wait' && !Q.over && !Q.quiet && turns < 5) { const F = FT.flood(Q, q, 1), d = p => F[FT.key(Q, p.y, p.c)] ?? 99, b = Object.values(FT.steps(Q)).sort((a, b) => Math.min(...FT.box(Q, a.y, a.c, 1).map(p => p[0] === s.y && p[1] === s.c ? -9 : 0)) - Math.min(...FT.box(Q, b.y, b.c, 1).map(p => p[0] === s.y && p[1] === s.c ? -9 : 0)) || d(a) - d(b) || a.cost - b.cost)[0]; if (b && d(b) < d(Q.me)) FT.step(Q, b.y, b.c); if (Q.soul.st === 'wait') { FT.end(Q); turns++; } } can += Q.soul.st === 'safe'; safe1 += Q.soul.st === 'safe' && !turns; }
-  console.log('woken', met, 'no square for them', none, 'steps', JSON.stringify(D), 'sand, rock, water', G.join(' '), 'saved by somebody who only walks', pc(can, met), 'in the first turn', pc(safe1, met)); ok(none / (met + none) < .01, 'too often no square'); ok(can / met > .9, 'they can be saved'); ok(((D[3] || 0) + (D[4] || 0) + (D[5] || 0)) / met > .97, 'three to five steps');
+  console.log('woken', met, 'no square for them', none, 'steps', JSON.stringify(D), 'sand, rock, water', G.join(' '), 'saved by somebody who only walks', pc(can, met), 'in the first turn', pc(safe1, met)); ok(none / (met + none) < .01, 'too often no square'); ok(can / met > .9, 'they can be saved'); ok(((D[3] || 0) + (D[4] || 0) + (D[5] || 0)) / Object.values(D).reduce((a, b) => a + b, 0) > .97, 'three to five steps');
 }
 // ---------- whole maps ----------
 {
