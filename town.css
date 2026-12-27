@@ -42,3 +42,10 @@
 .pick .pkr>.wkb{background:none!important;right:5px;top:5px}.wsh button:not(.on){color:var(--ink)!important;text-shadow:0 1px 4px #000,0 0 10px #000}
 .lrg+.lrg.tide{margin-top:0}
 .hb .wsw button{position:relative}.hb .wsw button .bdg{position:absolute;right:4px;top:6px}
+/* the end of a map, all of it seen at once: the result in two lines, the small things in one short row, the find with what it changes, and the answers at the foot */
+.find>header .it{margin:0}.find .chg p{line-height:1.25}.find .cc{align-items:center}
+#sheet.uhaul .hw:not(.lost) .fsr:not(:has(.fst)) .bag{--n:12;grid-auto-rows:46px;grid-template-columns:repeat(auto-fill,46px)}#sheet.uhaul .fsr:not(:has(.fst)) .bag .it{width:46px;height:46px}
+@media(max-height:800px){#sheet.uhaul .hw{padding-top:calc(20px + var(--sat));gap:10px}#sheet.uhaul .hw>header{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;align-items:end}#sheet.uhaul .hw>header>*{grid-column:1/-1;margin-block:0}#sheet.uhaul .hw>header>h1{grid-column:1;font-size:min(36px,8vw);margin-top:3px}#sheet.uhaul .hw>header>.hf{grid-column:2;padding-bottom:5px}#sheet.uhaul .hw .hxb{margin-top:4px}
+.fnds .find{padding-block:0 6px;gap:8px}.find>header .it{width:66px;height:66px}.fs1 .it{width:52px;height:52px}.fs1.bare{width:58px}.find .chg{gap:5px}.find .cc s{display:none}.find .cc .gico{width:38px;height:38px}.find .cc{grid-template-columns:38px 1fr}}
+@media(max-height:660px) and (min-width:560px){#sheet.uhaul .foot{flex-wrap:nowrap;padding-block:8px 10px}#sheet.uhaul .foot .fdo{flex:1 1 320px}#sheet.uhaul .foot .go{flex:0 1 200px;white-space:nowrap;padding-inline:14px;font-size:19px}#sheet.uhaul .foot .fdo button{padding-inline:4px}#sheet.uhaul .hw>header>.k-lab{display:none}#sheet.uhaul .hw{gap:7px}}
+@media(max-width:559px){.find .cc s{display:none}#sheet.uhaul .hw{padding-top:calc(24px + var(--sat));gap:10px}}
