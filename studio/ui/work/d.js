@@ -471,7 +471,10 @@ function finish(run = C) {
   if (!run || uEnded === run) return;
   if (run.map.down) {
     uEnded = run;
-    return uDownEnd(run);
+    HB.S.under = 1;
+    uDownEnd(run);
+    HB.S.under = 0;
+    return;
   }
   const M = run.map,
     left = !run.over || !!M.left,
@@ -501,7 +504,8 @@ function finish(run = C) {
   save(1);
   const lure1 = (k => (k && h.ledger.n.lure === 1 ? k : null))(Object.keys(r.lures || {})[0]);
   let first = 1,
-    stage = 0;
+    stage = 0,
+    keepA = r.won && !M.open && typeof FRONT !== 'undefined' && FRONT.mayKeep();
   const bigs = uGains(r.opens).filter(uBigGain),
     top = n =>
       `<header><p class="k-lab">${M.open ? (r.won ? 'Home again' : left ? 'You left the fight' : 'You fell') : r.won ? 'Map cleared' : run.S.away ? 'He got away' : left ? 'You left the map' : 'You fell'}</p><h1>${esc(M.n)}</h1><p class="hf"><span>${r.turns} turn${r.turns === 1 ? '' : 's'}</span><span>${r.kills} beaten</span><span class="t-salt"><b class="k-num" id="ht">${num(n)}</b> salt</span></p>`;
@@ -545,6 +549,10 @@ function finish(run = C) {
     const it = R[fi],
       rows = R.length + (pickN ? 1 : 0) > 1;
     if (it) acts._fs[it.id].seen = 1;
+    if (keepA && !pickN && !DB._kept) {
+      DB._kept = 1;
+      save();
+    }
     sheet(
       `<div class="hw ${first ? '' : 'once'} ${r.won ? '' : 'lost'} ${stage ? 'st1' : ''}" style="--bio:url(assets/bio/${M.bio}.webp)">${top(r.salt)}${uXpRow(h.lvl, clamp(h.xp / xpNeed(h.lvl), 0, 1))}${r.won ? '' : `<p class="keep">${M.open ? 'You keep what you took to a landing, and all of the experience.' : 'You keep what you picked up, and part of the salt and experience.'}</p>${why.map(w => `<p class="help">${esc(w.s)}</p>`).join('')}`}</header>
     ${T.length || rows ? `<div class="fsr">${rows ? uFstRow(R, fi, pickN, rv) : ''}${T.length ? `<div class="spoils"><div class="bag">${T.map(t => uTile(t, rv)).join('')}</div></div>` : ''}</div>` : ''}
@@ -558,7 +566,7 @@ function finish(run = C) {
             })
             .join('')}</section>`
         : ''
-    }${rose}${notes.map(n => `<p class="unt">${esc(n)}</p>`).join('')}${lure1 ? `<p class="unt">${esc(`Your first lure: ${LURE[lure1].n}. ${LURE[lure1].d} ${uLureHow()}`)}</p>${uWhat('lure', 'What is a lure?')}` : ''}${r.rough ? uWhat('rough', 'What is a Rough mark?') : ''}${
+    }${keepA && !pickN ? `<button class="bare k-line swr keepl" data-a="keepgo"><span>Keep ${esc(uName(h))} on every device<small>Saved in this browser only. An account is free.</small></span><i class="uarw" aria-hidden="true"></i></button>` : ''}${rose}${notes.map(n => `<p class="unt">${esc(n)}</p>`).join('')}${lure1 ? `<p class="unt">${esc(`Your first lure: ${LURE[lure1].n}. ${LURE[lure1].d} ${uLureHow()}`)}</p>${uWhat('lure', 'What is a lure?')}` : ''}${r.rough ? uWhat('rough', 'What is a Rough mark?') : ''}${
       sets.length
         ? `<section class="sets">${sets
             .map(s => {
@@ -598,7 +606,9 @@ function finish(run = C) {
   F?.stop?.();
   if (r.won && !M.open) justDone = M.id;
   const keep = justDone;
+  HB.S.under = 1; // the harbour is only drawn beneath the page: nothing arrives there yet
   town('atlas');
+  HB.S.under = 0;
   justDone = keep;
   acts._first();
   queueMicrotask(uDrain); // after whoever called this has finished, because leaving for the title closes the haul again

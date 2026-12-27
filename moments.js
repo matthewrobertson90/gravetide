@@ -24,7 +24,7 @@ function uOpenedHtml(o, size = '', go = '') {
 }
 // many levels at once say the same thing once: points are added up, and what the harbour has not opened yet is not mentioned
 function uGains(L) {
-  const out = [], seen = new Map(); let n = 0; for (const o of Array.isArray(L) ? L : []) { if (!o || !o.n) continue; if (o.k === 'point') { n++; continue; } if (o.k === 'chart' && uShutBy('rack')) continue; const k = [o.k, o.id, o.n].join(); if (seen.has(k)) continue; seen.set(k, 1); out.push(o); }
+  const out = [], seen = new Map(); let n = 0; for (const o of Array.isArray(L) ? L : []) { if (!o || !o.n) continue; if (o.k === 'point') { n++; continue; } if (o.k === 'chart' && uShutBy('rack') || o.k === 'hand' && uShutBy('hand') || o.k === 'oath' && uShutBy('hand')) continue; const k = [o.k, o.id, o.n].join(); if (seen.has(k)) continue; seen.set(k, 1); out.push(o); }
   if (n && !uShutBy('tree')) { const have = treePoints(h); out.push({ k: 'point', n: n > 1 ? `${n} tree points` : 'A tree point', d: have > n ? `You have ${have} to spend on the tree.` : `Spend ${n > 1 ? 'them' : 'it'} on the tree.`, x: have > n ? `${have} to spend` : 'For the tree' }); } return out;
 }
 // ---------- a level ----------

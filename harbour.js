@@ -257,7 +257,7 @@ const HB = (() => {
       }
     };
   const flags = () =>
-    `<nav class="flags" aria-label="Harbour">${FL.map(([k, n]) => {
+    `<nav class="flags ${folk().length ? 'hm' : ''}" aria-label="Harbour">${[...FL, ...(folk().length ? [['home', 'Home']] : [])].map(([k, n]) => {
       const b = k === 'post' ? full() : k === 'sea' && canS() && S.at !== 'sound' ? -1 : 0,
         on = S.at === k || (k === 'sea' && S.at === 'sound');
       return `<button class="n" data-a="hbgo" data-v="${k}" aria-current="${on}"><span>${n}${b ? `<i class="bdg ${b < 0 ? 'dot' : ''}" aria-label="${b < 0 ? 'points to spend' : b + ' ready to trade'}">${b < 0 ? '' : b}</i>` : ''}</span></button>`;
@@ -276,6 +276,8 @@ const HB = (() => {
     },
     show = () => {
       arrive();
+      // somebody was brought home on that map: their window is lit before anything else, once whatever lies over the harbour has gone
+      if (S.at === 'slip' && isNew() && $('ov').hidden && !S.under && !S.going) S.at = 'home';
       scr(`<div class="hb" id="hb"></div>`, 1);
       draw();
     };
@@ -299,6 +301,80 @@ const HB = (() => {
   };
   // letters are not mentioned anywhere until they have opened
   const noPost = () => uShutT('post');
+
+  // ================= HOME: a lit window for everybody who was brought back (people.js) =================
+  // h.folk { id: 'safe' | 'lost' }, h.folkNew the one whose window has not been lit yet. The picture is assets/place/harbour_p|l: dark, and beside it only what the windows add (_lit), of which each window shows its own piece.
+  // HOME_W: where the 24 windows are, made with the pictures by studio/art/home/home.py: middle x and y, width, height, and y of the reflection, all as shares of the picture, and 1 for the houses on the quay, whose windows the water mirrors
+  const HOME_W = { p: [[0.5674, 0.3197, 0.0261, 0.0257, 0.9204, 0], [0.3599, 0.4968, 0.0353, 0.0348, 0.7857, 1], [0.2641, 0.3957, 0.0307, 0.0302, 0.8631, 0], [0.3375, 0.3957, 0.0307, 0.0302, 0.8631, 0], [0.6481, 0.2651, 0.0224, 0.022, 0.9619, 0], [0.7913, 0.5646, 0.0382, 0.0344, 0.7174, 1], [0.4443, 0.4968, 0.0353, 0.0348, 0.7857, 1], [0.2507, 0.3296, 0.0238, 0.0234, 0.9107, 0], [0.7252, 0.5013, 0.0338, 0.0333, 0.7806, 1], [0.8012, 0.3983, 0.0303, 0.0298, 0.8605, 0], [0.7288, 0.3983, 0.0303, 0.0298, 0.8605, 0], [0.6119, 0.5635, 0.0392, 0.0354, 0.7186, 1], [0.806, 0.5013, 0.0338, 0.0333, 0.7806, 1], [0.429, 0.5629, 0.0399, 0.036, 0.7196, 1], [0.4196, 0.2684, 0.0218, 0.0215, 0.9584, 0], [0.2589, 0.4959, 0.0356, 0.0351, 0.7872, 1], [0.1818, 0.3956, 0.0281, 0.0277, 0.8628, 0], [0.4336, 0.3275, 0.0242, 0.0239, 0.9135, 0], [0.627, 0.4986, 0.0347, 0.0342, 0.7835, 1], [0.1736, 0.4959, 0.0356, 0.0351, 0.7872, 1], [0.5738, 0.3972, 0.0294, 0.0289, 0.8613, 0], [0.3673, 0.2684, 0.0218, 0.0215, 0.9584, 0], [0.2434, 0.5626, 0.0403, 0.0363, 0.7205, 1], [0.544, 0.4986, 0.0347, 0.0342, 0.7835, 1]], l: [[0.5674, 0.3197, 0.0261, 0.0257, 0.9204, 0], [0.3599, 0.4968, 0.0353, 0.0348, 0.7857, 1], [0.2641, 0.3957, 0.0307, 0.0302, 0.8631, 0], [0.3375, 0.3957, 0.0307, 0.0302, 0.8631, 0], [0.6481, 0.2651, 0.0224, 0.022, 0.9619, 0], [0.7913, 0.5646, 0.0382, 0.0344, 0.7174, 1], [0.4443, 0.4968, 0.0353, 0.0348, 0.7857, 1], [0.2507, 0.3296, 0.0238, 0.0234, 0.9107, 0], [0.7252, 0.5013, 0.0338, 0.0333, 0.7806, 1], [0.8012, 0.3983, 0.0303, 0.0298, 0.8605, 0], [0.7288, 0.3983, 0.0303, 0.0298, 0.8605, 0], [0.6119, 0.5635, 0.0392, 0.0354, 0.7186, 1], [0.806, 0.5013, 0.0338, 0.0333, 0.7806, 1], [0.429, 0.5629, 0.0399, 0.036, 0.7196, 1], [0.4196, 0.2684, 0.0218, 0.0215, 0.9584, 0], [0.2589, 0.4959, 0.0356, 0.0351, 0.7872, 1], [0.1818, 0.3956, 0.0281, 0.0277, 0.8628, 0], [0.4336, 0.3275, 0.0242, 0.0239, 0.9135, 0], [0.627, 0.4986, 0.0347, 0.0342, 0.7835, 1], [0.1736, 0.4959, 0.0356, 0.0351, 0.7872, 1], [0.5738, 0.3972, 0.0294, 0.0289, 0.8613, 0], [0.3673, 0.2684, 0.0218, 0.0215, 0.9584, 0], [0.2434, 0.5626, 0.0403, 0.0363, 0.7205, 1], [0.544, 0.4986, 0.0347, 0.0342, 0.7835, 1]] },
+    who = id => (typeof PEOPLE !== 'undefined' && PEOPLE.list?.[id]) || null,
+    folk = () => (typeof PEOPLE !== 'undefined' && h?.folk ? Object.keys(PEOPLE.list || {}).filter(id => h.folk[id] === 'safe') : []),
+    isNew = () => !!h?.folkNew && folk().includes(h.folkNew),
+    // everybody has a window of their own for good: their place in the list of all people. Past the 24th they share a house
+    homeOf = id => Object.keys(PEOPLE.list).indexOf(id) % 24;
+  let homeSel = null;
+  V.home = r => {
+    const L = folk(),
+      fresh = isNew() ? h.folkNew : null,
+      by = new Map(L.map(id => [homeOf(id), id]));
+    if (!L.length) return go('slip');
+    if (fresh) {
+      by.set(homeOf(fresh), fresh);
+      homeSel = fresh;
+      delete h.folkNew;
+      save();
+    }
+    if (!L.includes(homeSel)) homeSel = null;
+    const m = $('main'),
+      k = m.clientWidth < m.clientHeight ? 'p' : 'l',
+      [W, H] = k === 'p' ? [1000, 1600] : [1800, 1000],
+      pc = v => (v * 100).toFixed(3) + '%',
+      // one piece of the lit picture, in an oval round x, y
+      bit = (x, y, rx, ry, cl, i) =>
+        `<i class="hml ${cl}" style="left:${pc(x - rx)};top:${pc(y - ry)};width:${pc(rx * 2)};height:${pc(ry * 2)};background-size:${pc(1 / (2 * rx))} ${pc(1 / (2 * ry))};background-position:${pc((x - rx) / (1 - 2 * rx))} ${pc((y - ry) / (1 - 2 * ry))};--t:${3.1 + ((i * 7) % 11) * 0.37}s;--d:-${(i * 1.7) % 5}s"></i>`,
+      lit = [...by].map(([i, id]) => {
+        const [x, y, w, ht, ry, front] = HOME_W[k][i],
+          p = who(id),
+          cl = (id === fresh ? 'new ' : '') + (id === homeSel ? 'on' : '');
+        return `<span class="hmw ${cl}" data-id="${esc(id)}">${bit(x, y, w * 1.18, ht * 1.2, '', i)}${front ? bit(x, ry, w * 0.9, Math.min(ht * 2, (1 - ry) * 0.98), 'rf', i) : ''}<button class="n bare hmb" data-a="hbhome" data-v="${esc(id)}" style="left:${pc(x)};top:${pc(y)};width:${pc(w * 1.3)};height:${pc(ht * 1.25)}" aria-label="${esc(p.n)}, ${esc(p.job)}"></button></span>`;
+      });
+    r.innerHTML = `<div class="hmv ${k}" style="--ar:${W / H}"><div class="hmp"><div class="hmi" style="background-image:url(assets/place/harbour_${k}.webp);--lit:url(assets/place/harbour_${k}_lit.webp)">${lit.join('')}</div></div></div>${flags()}<div class="hmt"><h1>${L.length === 1 ? 'One window lit' : `${L.length} windows lit`}</h1></div><div class="hmf"><div class="hmc" id="hmc" aria-live="polite">${homeSay(homeSel)}</div><button class="go" data-a="hbgo" data-v="slip">Set out</button></div>`;
+    q('.hmi', r).onclick = e => {
+      if (e.target.closest('button')) return;
+      let b = null,
+        d0 = 64;
+      for (const x of qa('.hmb', r)) {
+        const c = x.getBoundingClientRect(),
+          d = Math.hypot(e.clientX - c.left - c.width / 2, e.clientY - c.top - c.height / 2);
+        if (d < d0) {
+          d0 = d;
+          b = x;
+        }
+      }
+      if (b) acts.hbhome(b.dataset.v);
+    };
+    if (fresh) {
+      setTimeout(() => S.at === 'home' && sfx('a_chime'), calm() ? 0 : 900);
+      bz('good');
+    }
+  };
+  const homeSay = id => {
+    const p = id && who(id);
+    return p ? `<b>${esc(p.n)}</b><small>${esc(p.job)}</small><p>${esc(p.thanks)}</p>` : '<p class="dim">Somebody you brought back lives behind each lit window. Tap one to see who.</p>';
+  };
+  acts.hbhome = id => {
+    if (!who(id)) return;
+    homeSel = id;
+    sfx('pick');
+    for (const e of qa('.hmw')) e.classList.toggle('on', e.dataset.id === id);
+    const c = q('#hmc');
+    if (!c) return;
+    c.innerHTML = homeSay(id);
+    if (!calm()) c.animate([{ opacity: 0.2 }, { opacity: 1 }], { duration: 220 });
+  };
+  addEventListener('resize', () => {
+    const v = S.at === 'home' && tab === 'atlas' && !$('town').hidden && q('.hmv');
+    if (v && v.classList.contains('p') !== $('main').clientWidth < $('main').clientHeight) draw();
+  });
 
   // ================= SET OUT: where next? =================
   // the place, one line about what it pays, and one button. Everything that changes the chart is behind Prepare

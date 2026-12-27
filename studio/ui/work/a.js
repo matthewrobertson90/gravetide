@@ -572,7 +572,7 @@ const shut = () => {
 acts.shut = shut;
 // strength: one number for you and everything you can go to (might.js). Said from the map on which you first choose where to go
 const uMight = () => MIGHT.s(h),
-  uMightOn = () => (h.st?.maps || 0) >= 3,
+  uMightOn = () => (h.st?.maps || 0) >= 3 && !uShutT('case'),
   uMw = (T, o = {}) => {
     if (!uMightOn()) return '';
     const w = MIGHT.word(h, T, o);
@@ -922,7 +922,7 @@ const uDue = () => {
 };
 const uShutT = k => typeof GUIDE !== 'undefined' && GUIDE.shut(k);
 // what the numbers on the tabs count. Each leads to the screen where it can be dealt with, and is gone once it has been: Gear what is new in the bag and somebody to hire, Skills empty card places and rigs that would go on a card you play
-const uHireDue = () => (h.cls !== 'binder' && h.lvl >= 3 && !h.hand && Object.keys(HIRES).some(k => !hireOk(h, k)) ? 1 : 0),
+const uHireDue = () => (h.cls !== 'binder' && !uShutT('hand') && h.lvl >= 3 && !h.hand && Object.keys(HIRES).some(k => !hireOk(h, k)) ? 1 : 0),
   uTnew = () => h.bag.filter(i => i.nw).length + uHireDue(),
   uRigRoom = () => {
     let n = 0;

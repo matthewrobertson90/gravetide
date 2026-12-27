@@ -10,7 +10,7 @@ input,textarea{font:600 var(--t3)/1.2 var(--sans);user-select:text;-webkit-user-
 /* ---- a row: a plain panel you can tap ---- */
 .plank{position:relative;border:0;border-radius:10px;color:var(--ink);background:#0b1215e6;box-shadow:inset 0 0 0 1px var(--hair)}
 button.plank{min-height:52px;padding:8px 20px;font:700 var(--t3)/1.1 var(--sans)}
-.two{display:flex;gap:10px;width:100%}.two>*{flex:1}
+.twin{display:flex;gap:10px;width:100%}.twin>*{flex:1}
 .fst{flex:1;min-width:0;display:grid;gap:1px;text-align:left}.fst b.nm{white-space:nowrap;overflow:hidden}.fst span{font:600 var(--t2)/1.25 var(--sans);color:var(--ink)}.fst small{font:500 14px/1.3 var(--sans);color:var(--ink2)}
 .wax{flex:none;text-align:center}.wax small{display:block;font:500 14px/1.1 var(--sans);color:var(--ink2)}.wax b{font:400 26px/1 var(--disp);color:var(--ink)}
 
@@ -135,3 +135,27 @@ input:-webkit-autofill{-webkit-text-fill-color:var(--ink);transition:background-
 @media(min-width:560px) and (max-width:759px),(min-width:560px) and (max-height:520px){.boards{grid-template-columns:1fr 1fr}}
 @media(max-width:559px) and (min-height:600px){.boards.few{--col:calc(50vw - 14px);--aw:min(138px,36vw);grid-template-columns:repeat(2,var(--col))}.boards.few{align-content:safe center;justify-content:center;gap:30px 0}.few .slot{border:0;display:block}.few .slot .fhit{width:100%;min-height:0;padding:0!important;display:grid;gap:14px;justify-items:center;align-content:start}.few .slot .face{width:var(--aw);height:calc(var(--aw)*1.2)}.few .slot .face img.pic{object-view-box:none;object-position:50% 30%}.few .slot .face::after{left:calc((var(--aw) - var(--col))/2);right:calc((var(--aw) - var(--col))/2)}.few .slot .fst{width:100%;text-align:center;padding:0 8px}.few .slot .nm{line-height:26px;height:26px}.few .slot .k-x{position:absolute;right:calc((var(--col) - var(--aw))/2 - 24px);top:-6px}.few .pg0 .fic{width:34px;height:34px}.few .fullp{grid-column:1/-1;text-align:center}}
 @media(orientation:landscape) and (max-height:520px){.hero2{column-gap:28px;grid-template-columns:200px minmax(0,1fr);--ah:min(44vh,170px)}.stand p{font-size:var(--t2)}.hero2 .stand{padding-top:8px}.stand h1{font-size:26px}.stand .refl{height:44px;margin-bottom:-34px}.hsec button{min-height:44px}.slot .fhit{min-height:88px}.slot .face{width:54px;height:66px}.hbody,.hero2:not([data-s=over]) .hbody{padding-top:16px}#top .face{width:32px;height:36px;margin:0 4px}.pair2{grid-template-columns:1fr}.tabl{columns:2 200px;column-gap:28px}.figr b{font-size:26px}}
+
+/* ---- the title's foot: who you were, Continue, two words and the account line. The name of the game keeps the picture ---- */
+#start .key{z-index:-1}#start[data-s=title].in>.tcol{animation-name:fade}
+.tcard .fst{gap:3px}.tcard .fst b.nm{line-height:1.2}.tcard .wax small{margin-bottom:2px}.twin .plank{text-align:center}.twin .plank small{white-space:normal}
+@media(min-width:600px) and (max-width:899px) and (max-height:700px) and (min-height:521px){
+ #start[data-s=title] .key{background:linear-gradient(#0000 52%,#030709e0 80%,#030709),url(assets/bio/title_l.webp) 50% 0/auto 96% no-repeat #030709}
+ #start[data-s=title] .tcol:has(.tsign){width:min(100% - 48px,640px);display:grid;grid-template-columns:minmax(0,1fr) 270px;grid-template-rows:1fr auto auto;gap:6px 24px;align-items:center;padding-bottom:6px}
+ #start[data-s=title] .tcol:has(.tsign) .air{grid-column:1/-1}#start[data-s=title] .tcol:has(.tsign) .acl{padding-left:2px!important;background:none!important}#start[data-s=title] .tcol:has(.tsign) [data-acl]{grid-row:3;grid-column:1;place-items:center start}#start[data-s=title] .tcol:has(.tsign) .twin{grid-row:3;grid-column:2}
+}
+/* on a wide screen it is one line, with the account in the corner */
+@media(min-width:900px) and (min-height:521px),(orientation:landscape) and (max-height:520px){#start[data-s=title] .tcol{position:static}#start[data-s=title] .tcard{padding-right:14px}#start[data-s=title] .twin .plank{white-space:nowrap}}
+/* an account is offered in a line of its own, never over anything */
+.aclf{flex:none;z-index:3;display:grid;place-items:center;max-width:calc(100% - 28px);min-height:48px}.keepl{width:100%;min-height:58px;margin-top:14px;padding:8px 2px!important;display:flex;justify-content:space-between;align-items:center;gap:14px;text-align:left;border-top:1px solid var(--hair)}.keepl small{color:var(--ink2);display:block}.uarw{flex:none;width:9px;height:9px;margin-right:6px;border:solid var(--ink3);border-width:2px 2px 0 0;transform:rotate(45deg)}
+@media(min-width:600px) and (max-width:899px) and (max-height:700px) and (min-height:521px){#start[data-s=title] .tcol:has(.tsign) .twin .plank{padding-inline:4px!important}#start[data-s=title] .twin small{white-space:nowrap}}
+
+/* the picture in a class card stays inside its frame, and on a low window the words begin below the face */
+@media(orientation:portrait),(min-height:521px){#start article>.pic{top:7px;left:7px;right:7px;width:calc(100% - 14px)}}
+@media(max-height:700px) and (min-height:521px){#start article>.pic{height:52%;object-position:50% 12%}#start article::after{background:linear-gradient(#0000 14%,#05090bb3 34%,#05090b 50%)}#start .wt h2{font-size:28px}#start .wt{gap:4px;bottom:14px}#start .wt p{font-size:var(--t2);line-height:1.25}#start .wt .go{min-height:48px}}
+/* rows of characters: the portrait leaves room for the words beside it */
+@media(min-width:560px) and (max-width:759px) and (min-height:521px){.boards .slot .face.face{flex:none}#start .boards .slot .face.face{width:84px!important;height:84px!important;margin:14px 8px!important}.boards .slot .fhit{gap:14px;padding:8px 0 8px 12px!important}.boards{gap:10px 14px}}
+@media(orientation:landscape) and (max-height:520px){#start .boards .slot .face.face{width:70px!important;height:70px!important;margin:10px 8px!important;flex:none}.boards .slot .fhit{min-height:0;gap:14px;padding:6px 0 6px 12px!important}.boards{gap:8px 16px;padding-block:8px 10px}.aclf{min-height:40px}.aclf .acl{padding-block:0!important}
+ .hero2 .stand h1{margin-top:-26px!important}}
+@media(orientation:landscape) and (max-height:520px){#start article>.pic{top:7px;left:7px;height:calc(100% - 14px)}#start .wt h2{font-size:24px;line-height:1}#start .wt p,#start .wt .sigl{font-size:14px;line-height:1.2}#start .wt .hardn{font-size:14px}#start .wt{gap:3px}#start .wt .go{min-height:44px}}
+.keepl.keepl{color:var(--ink)!important}

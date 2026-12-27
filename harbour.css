@@ -188,3 +188,20 @@
 /* the chart that moves you on; and the card that opens a part of the harbour */
 .st.mv{box-shadow:0 0 0 2px #f3b561}.st .mvs{color:#f3b561;font-weight:700}
 .opn{display:flex;gap:18px;align-items:center}.opn .pic,.opn>img{width:112px;height:112px;object-fit:contain;flex:none;filter:drop-shadow(0 6px 10px #000)}.opn h2{margin:2px 0 8px}.opn p{margin:0;font-size:17px;line-height:1.42}.opn .k-lab{font-size:14px;color:#f3b561}@media(max-width:480px){.opn{align-items:flex-start;gap:12px}.opn .pic,.opn>img{width:76px;height:76px}.opn p{font-size:16px}}
+
+/* ---- home: the harbour at night, a lit window for everybody brought back ---- */
+.hmv{position:absolute;inset:0;overflow:hidden;container-type:size;background:#05090b}.hmp{position:absolute;left:50%;top:var(--top,50%);width:max(100cqw,calc(100cqh*var(--ar)));aspect-ratio:var(--ar);transform:translate(-50%,-50%)}
+.hmi{position:absolute;inset:0;background-size:100% 100%;isolation:isolate}.hmv::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#05090bcc,#05090b66 90px,#05090b00 190px),linear-gradient(#05090b00 62%,#05090b99 84%,#05090bf2)}
+.hml{position:absolute;pointer-events:none;background-image:var(--lit);background-repeat:no-repeat;mix-blend-mode:screen;-webkit-mask:radial-gradient(closest-side,#000 58%,#0000);mask:radial-gradient(closest-side,#000 58%,#0000);opacity:.9}
+.hmw.on .hml{opacity:1;filter:brightness(1.22)}.hb .hmb{position:absolute;transform:translate(-50%,-50%);padding:0;min-height:0;border-radius:2px;z-index:2}
+@media(prefers-reduced-motion:no-preference){.hml{animation:hmf var(--t) ease-in-out var(--d) infinite}.hml.rf{animation-name:hmr}.hmw.new .hml{animation:hmn 2.6s .7s ease-out both}}
+@keyframes hmf{0%,100%{opacity:.92}21%{opacity:.84}27%{opacity:.95}58%{opacity:.88}63%{opacity:.78}70%{opacity:.93}}
+@keyframes hmr{0%,100%{opacity:.8;transform:none}35%{opacity:.62;transform:scaleX(1.05)}66%{opacity:.84;transform:scaleX(.97) translateY(1px)}}
+@keyframes hmn{0%{opacity:0}9%{opacity:.5}13%{opacity:.08}24%{opacity:.72}30%{opacity:.3}52%{opacity:1;filter:brightness(1.7)}100%{opacity:.92;filter:none}}
+.hmt{position:relative;z-index:3;text-align:center;padding:10px 20px 0;pointer-events:none;text-shadow:0 1px 4px #000,0 0 20px #000}.hmt h1{font:400 min(34px,9cqw)/1.1 var(--disp)}
+.hmf{position:absolute;left:0;right:0;bottom:0;z-index:3;display:grid;gap:10px;justify-items:center;padding:0 20px 18px;pointer-events:none}.hmf .go{pointer-events:auto;width:min(100%,360px)}
+.hmc{display:grid;gap:2px;justify-items:center;text-align:center;max-width:34em;text-shadow:0 1px 4px #000,0 0 14px #000}.hmc b{font:400 24px/1.15 var(--disp);color:var(--lamp)}.hmc small{font:600 var(--t2)/1.25 var(--sans);color:var(--ink2)}.hmc p{margin:3px 0 0;font:500 var(--t3)/1.35 var(--sans);text-wrap:balance}.hmc .dim{color:var(--ink2);font-size:var(--t2)}
+/* the way there stands with the other pages, and is there from the first window on */
+.gh-flags .flags.hm{display:flex}
+@container hb (max-width:430px){.hb .flags.hm button{font-size:13px;padding-inline:2px}}
+@container hb (max-height:400px){.hmt{text-align:left;padding:2px 24px 0}.hmt h1{font-size:24px}.hmf{grid-template-columns:minmax(0,1fr) 220px;align-items:end;justify-items:start;padding:0 24px 10px}.hmc{justify-items:start;text-align:left}.hmc p{font-size:var(--t2)}.hmc b{font-size:21px}}
