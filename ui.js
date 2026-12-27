@@ -3911,7 +3911,7 @@ const FIGHT = (() => {
     if (S.quiet || A.busy || S.over || performance.now() - (A.free || 0) < 260) return false;
     /* a tap meant for Wait does not end the next turn */ const was = S.hand.map(k => k.u),
       P0_ = C.ahead();
-    A.held = { hp: S.me.hp, hit: P0_ ? P0_.hits.filter(h => h.id === 'me' && h.g >= h.d).reduce((a, h) => a + h.d, 0) : 0 };
+    A.held = { hp: S.me.hp, hit: P0_ ? P0_.hits.filter(h => h.id === 'me' && h.g >= h.d).reduce((a, h) => a + h.d, 0) : 0, n: P0_ ? P0_.hits.filter(h => h.id === 'me').length : 0 };
     if (!C.end()) return false;
     S = C.S;
     hap('pick');
@@ -4069,6 +4069,7 @@ const FIGHT = (() => {
     } else if (k === 'end') {
       if (risk() && A.sure?.n !== C.n) {
         A.sure = { n: C.n, t: performance.now() };
+        if (C.ahead()?.dead) dot('stop');
         say('charge', { v: 0.6, rate: 0.7 });
         hap('tap');
         return hud();
@@ -4118,6 +4119,7 @@ const FIGHT = (() => {
   function leave() {
     E.ask.hidden = true;
     if (!C || A.ended) return;
+    hushDot();
     C.map.left = 1;
     C.S.over = 'lost';
     over(0);
@@ -4378,10 +4380,78 @@ const FIGHT = (() => {
     }
   };
   // ---------- played out: put everything right and let the finger back in ----------
+  // Dot, over the rope: her lines are in voice.js, each with its moment. She is heard, and what she says is written where her tips are. Without sound it is only written, at the same measure: once a map, never two close together
+  const dot = id => {
+    const q = typeof DOT_LINES !== 'undefined' && DOT_LINES[id],
+      G = typeof GUIDE !== 'undefined' && h ? GUIDE : null;
+    if (!q || typeof dotSays !== 'function') return false;
+    const on = typeof SND === 'undefined' || SND,
+      D = A.dot || (A.dot = { said: {}, t: -1e9 }),
+      T = performance.now();
+    if (on ? !dotSays(id) : D.said[id] || (T - D.t < 18000 && !q.p)) return false;
+    D.said[id] = 1;
+    D.t = T;
+    if (G && !G.st().off && !E.f.hidden) G.dot(q.t, 2400 + q.t.length * 48, 1);
+    return true;
+  };
+  // said once in a character's life
+  const once_ = (k, was) => {
+    if (typeof GUIDE === 'undefined' || !h) return false;
+    const d = GUIDE.st().d;
+    if (d['dot_' + k]) return false;
+    d['dot_' + k] = 1;
+    return !was;
+  };
+  const hushDot = () => {
+    if (typeof dotSays === 'function') dotSays.hush();
+  };
+  const bossV = cue => {
+    if (typeof bossVoice === 'function') bossVoice(C.map.boss, cue);
+  };
+  // the moments that are events: what Dot says, and a boss's own instrument
+  function spoken(e) {
+    const v = e.id && F.V.get(e.id);
+    if (e.t === 'rush') {
+      if (typeof scoreLift === 'function') scoreLift();
+      hap('good');
+      dot('rush');
+    } else if (e.t === 'soul') dot({ wait: 'soul', safe: 'saved', lost: 'drowned' }[e.st]);
+    else if (e.t === 'wake') {
+      if (once_('wake', h.st?.maps > 0)) dot('wake');
+      if (e.boss) {
+        bossV('wake');
+        const R = C;
+        setTimeout(() => C === R && !A.ended && !S.over && dot('boss'), 2600);
+      }
+    } else if (e.t === 'wind' && v?.boss) bossV('wind');
+    else if (e.t === 'loot' && e.what?.k === 'item' && e.what.it?.r === 3) dot('named');
+    else if (e.t === 'die' && v?.boss) {
+      if (once_('first', h.st?.maps > 6)) dot('first');
+      else dot('down');
+    } else if ((e.t === 'hit' || e.t === 'tick') && v) {
+      if (v.boss && v.hp > 0 && v.hp < v.max / 2 && !A.half) {
+        A.half = 1;
+        bossV('half');
+        dot('half');
+      }
+      if (v.me && e.t === 'hit' && e.d > 0 && e.g >= e.d && e.d >= v.max / 3) dot('held');
+    }
+  }
+  // what the score follows, after every act and every turn
+  function moods(P) {
+    if (typeof mood !== 'function') return;
+    const up = !S.quiet && !S.over;
+    mood({ awake: up, danger: !up || !P ? 0 : P.dead ? 1 : clamp_(P.me / Math.max(1, S.me.hp), 0, 1), half: up && FT.awake(S).some(e => e.boss && e.hp < e.max / 2) });
+  }
   // what the ear is told once a turn has been played: how near it is, that Guard took all of it, and that this turn would be the last
   function heard() {
-    const P = S.quiet || S.over ? null : C.ahead(),
-      up = FT.awake(S),
+    const P = S.quiet || S.over ? null : C.ahead();
+    moods(P);
+    const low = S.me.hp < S.me.max / 3;
+    if (low && !A.low && !S.quiet) dot('low');
+    A.low = low;
+    if (A.turned && !S.quiet && S.waves.some(w => w.L && w.t <= S.turn + 1)) dot('wave');
+    const up = FT.awake(S),
       b = up.find(e => e.boss);
     try {
       intensity(S.quiet ? 0.1 : 0.15 + up.length * 0.05 + (1 - S.me.hp / S.me.max) * 0.35 + (b ? 0.15 + 0.25 * (1 - b.hp / b.max) : 0) + (P?.dead ? 0.2 : 0));
@@ -4391,7 +4461,7 @@ const FIGHT = (() => {
     if (A.turned && w && w.hit > 0 && S.me.hp >= w.hp && !S.over) {
       say('ward', { v: 1.1 });
       say('a_chime', { v: 0.9, w: 0.12 });
-      if (F?.hero) F.tell(F.hero, `Held all ${w.hit}`, '#e8b46a', 20);
+      if (F?.hero && w.n > 1) F.tell(F.hero, `Held all ${w.hit}`, '#e8b46a', 20);
       hap('good');
     }
     if (A.turned && P?.dead) say('charge', { v: 0.8, rate: 0.7 });
@@ -4400,6 +4470,11 @@ const FIGHT = (() => {
   }
   function onEv(e) {
     uSig.ev(e);
+    try {
+      spoken(e);
+    } catch (x) {
+      console.error(x);
+    }
     if (e.t === 'rest') {
       A.busy = false;
       if (A.turned || A.lull) A.free = performance.now();
@@ -4412,6 +4487,11 @@ const FIGHT = (() => {
       S = C.S;
       if (S.over) {
         hud();
+        moods();
+        if (S.over === 'lost') dot(h.st?.deaths > 0 ? 'again' : 'fall');
+        else if (S.over === 'home') dot('back');
+        else if (S.soul?.st === 'safe') dot('stove');
+        else dot('clear');
         return over(S.over === 'won' ? 1100 : S.over === 'home' ? 0 : 900);
       }
       A.sel = A.hov = null;
@@ -4481,7 +4561,7 @@ const FIGHT = (() => {
     C = new Run(h, M, snap);
     S = C.S;
     notes = [];
-    Object.assign(A, { sel: null, hov: null, pre: null, busy: false, ended: false, turned: 0, lull: 0, late: null, sure: null, kind: null });
+    Object.assign(A, { sel: null, hov: null, pre: null, busy: false, ended: false, turned: 0, lull: 0, late: null, sure: null, kind: null, half: 0, low: S.me.hp < S.me.max / 3, dot: null });
     slots = [];
     E.hand.innerHTML = '';
     E.ask.hidden = true;
@@ -4497,6 +4577,11 @@ const FIGHT = (() => {
     if (!orbT) orbT = requestAnimationFrame(orbs);
     hand();
     paint();
+    moods(S.quiet ? null : C.ahead());
+    if (!snap) {
+      if (M.down) dot('deep');
+      else if (!C.P && !h.st?.maps && !h.st?.deaths && once_('hello')) dot('hello');
+    }
     if (C.P) uShr.rest(C);
   }
   let notes = [];
@@ -4513,6 +4598,7 @@ const FIGHT = (() => {
   }
   // put away from outside (another character, the title): nothing of it may go on running
   const away = () => {
+    hushDot();
     A.ended = true;
     A.sel = A.late = drag = null;
     clearTimeout(endT);

@@ -95,7 +95,9 @@ Object.assign(Field.prototype, {
     this.hurt = this.flash = this.shake = this.slow = this.stopT = 0;
     this.t0 = this.t;
     this.act = null;
-    this.rush = this.pc = 1;
+    this.rush = this.pc = this.qk = 1;
+    this.bigT = this.flare = this.swp = 0;
+    this.did = [];
     this.I = {};
     this.FX.reset();
     this.scene = v.look ?? v.bio;
@@ -338,13 +340,14 @@ Object.assign(Field.prototype, {
   },
   // ---------- playing it out ----------
   send(L) {
+    this.weigh(L);
     this.q.push(...L);
   },
   busy() {
     return this.q.length > 0 || this.wait > 0;
   },
   hurry() {
-    this.rush = 9;
+    this.rush = this.rush > 1 ? 9 : 3.5; /* one tap hastens it, a second one ends it */
   },
   // the state after everything has been played: what stands where is put right to the last figure
   rest(w) {
@@ -365,6 +368,7 @@ Object.assign(Field.prototype, {
     if (w.top !== this.top) this.top = w.top;
     if (w.left != null) this.left = w.left;
     this.lights(w.fire);
+    /* what is still in the air makes room for what comes next */ for (const n of this.N) if (!n.crit) n.d = Math.max(0.35, Math.min(n.d, n.t + 0.5));
     this.act = null;
     this.rush = this.pc = 1;
     this.nf = 0;
@@ -381,7 +385,7 @@ Object.assign(Field.prototype, {
       n = 0;
     for (const e of this.q) {
       if (eta > 520 || n++ > 30) return;
-      if (e.t === 'move') eta += 80;
+      if (e.t === 'move') eta += 75 * this.pc;
       else if (e.t === 'blow') {
         const v = this.V.get(e.id);
         if (!v || e.pre || v.dead) continue;
@@ -389,18 +393,27 @@ Object.assign(Field.prototype, {
           lead = t[0] + t[1] * 0.8;
         if (eta <= lead * 1000) {
           e.pre = 1;
-          this.wind(v, KB[e.k] || {}, lead - eta / 1000);
+          this.wind(v, KB[e.k] || {}, 0);
+          v.B.sk = lead / Math.max(v.boss ? 0.2 : 0.12, eta / 1000);
+          this.aimed(v, this.mark_(e));
+          this.crouch(v);
         }
-      } else if (/^(hit|spawn|die)$/.test(e.t)) return;
+        return; /* one draws back at a time */
+      } else if (e.t === 'hit') eta += 95 * this.pc;
+      else if (/^(spawn|die|rest)$/.test(e.t)) return;
     }
   },
   // begin a blow that was not seen coming; returns how long until it lands
   swing(v, e, o) {
-    if (e.pre) return 0;
     const t = v.B.R.d.t,
       l = t[0] + t[1] * 0.8;
-    this.wind(v, o, l * 0.35);
-    return this.cm ? 0 : Math.min(0.26, l * 0.5);
+    if (e.pre) return v.B.at >= 0 && v.B.at < l ? Math.min(0.2, (l - v.B.at) / v.B.sk) : 0;
+    this.wind(v, o, 0);
+    const s = v.boss ? 0.2 : 0.13;
+    v.B.sk = l / s;
+    this.aimed(v, this.mark_(e));
+    this.crouch(v);
+    return this.cm ? 0.04 : s;
   },
   roll(dt) {
     const x = this.cy - this.top,
@@ -459,8 +472,8 @@ Object.assign(Field.prototype, {
       }
     }
   },
-  // Whoever stands in front of something that matters goes thin: another body, a square you can aim at or have touched, the end of a way.
-  // Before a square you could merely walk to only his head and shoulders do, so that he keeps his feet on the ground. A figure never leaves its square for it
+  // Whoever stands in front of something that matters goes thin: another body, or the square you have touched or aim at. You never go below about 60%, never while a blow is being played, and of bodies only for a low one: the rest look out over you.
+  // Nobody goes thin for a square that could merely be walked to. A figure never leaves its square for it
   apart() {
     const k = Math.min(1, this.rdt * 8),
       L = [...this.V.values()].filter(v => !v.dead && !v.leave),
@@ -468,32 +481,24 @@ Object.assign(Field.prototype, {
       hot = I.look;
     if (this.apI !== I) {
       const F = (this.apF = new Set()),
-        W = (this.apW = new Set()),
-        a = (S, y, c) => S.add(y * 100 + c);
+        a = p => F.add(p[0] * 100 + p[1]);
       this.apI = I;
-      for (const p of I.can || []) a(F, p.y, p.c);
-      for (const p of I.aim || []) a(F, p[0], p[1]);
-      for (const p of I.price || []) a(W, p.y, p.c);
-      for (const p of I.walk || []) a(p.cost ? F : W, p.y, p.c);
-      if (I.path?.length) a(F, ...I.path[I.path.length - 1]);
-      if (I.go) a(F, ...I.go[1]);
-      if (I.say) a(F, I.say.y, I.say.c);
+      for (const p of I.aim || []) a(p);
+      if (I.path?.length) a(I.path[I.path.length - 1]);
+      if (I.go) a(I.go[1]);
     }
-    const over = (o, y, c, w, h, tall) => L.some(t => t !== o && t.y + t.h - 1 < y && t.y + t.h - 1 >= y - tall && t.c < c + w && t.c + t.w > c),
-      hides = (S, v, tall) => {
-        if (S.size) for (let y = v.y - tall; y < v.y; y++) for (let c = v.c; c < v.c + v.w; c++) if (S.has(y * 100 + c)) return 1;
+    const over = (o, y, c, w, h, tall, less) => L.some(t => t !== o && t.y + t.h - 1 < y && t.y + t.h - 1 >= y - tall && t.c < c + w && t.c + t.w > c && !(less && (t.boss || t.thing || t.slp || (less === 1 && !LOW[t.ty])))),
+      hides = (v, tall) => {
+        if (this.apF.size) for (let y = v.y - tall; y < v.y; y++) for (let c = v.c; c < v.c + v.w; c++) if (this.apF.has(y * 100 + c)) return 1;
         return 0;
       };
     for (const v of L) {
       const big = v.me || v.boss || v.r || (TALL[v.ty] || 0) >= 1.8,
         tall = v.boss ? 2 : 1,
-        free = v.id !== hot && v.id !== this.act,
-        n = !free ? 0 : big && hides(this.apF, v, tall) ? 0.65 : over(v, v.y, v.c, v.w, v.h, tall) ? (v.me || v.boss ? 0.65 : v.lit > 0.5 ? 0.42 : 0.5) : 0,
-        m = free && !n && big && hides(this.apW, v, tall) ? 0.6 : 0;
+        free = v.id !== hot && v.id !== this.act && !(v.me && this.busy()),
+        n = !free ? 0 : (big && hides(v, tall)) || over(v, v.y, v.c, v.w, v.h, tall, v.me ? 1 : v.boss ? 2 : 0) ? (v.me ? 0.38 : v.boss ? 0.45 : v.lit > 0.5 ? 0.42 : 0.5) : 0;
       v.fd = (v.fd || 0) + (n - (v.fd || 0)) * k;
       if (v.fd < 0.004) v.fd = 0;
-      v.fh = (v.fh || 0) + (m - (v.fh || 0)) * k;
-      if (v.fh < 0.004) v.fh = 0;
     }
     for (const p of this.gp)
       if (p.k === 'rock') {
@@ -507,15 +512,6 @@ Object.assign(Field.prototype, {
     E.hold = p === 'wind' || p === 'aim' ? 1 : 0;
     E.shake = p === 'wind' ? 0.8 : 0;
     E.crouch = p === 'shell' ? 1 : 0;
-  },
-  heft(v, d) {
-    const k = clamp(d / Math.max(1, v.max), 0, 1);
-    this.shake = Math.max(this.shake, 1.5 + 8 * k * (v.boss ? 2.5 : 1));
-    if (k > 0.12 && this.stopCd < 0 && !this.cm && this.speed < 3 && this.rush === 1) {
-      this.stopT = 0.02 + 0.05 * Math.min(1, k);
-      this.stopCd = 0.13;
-    }
-    return k;
   },
   // a figure rising from somebody. Blows on one body in quick succession add up
   tell(v, s, st, z, sub, up = 0) {
@@ -630,31 +626,37 @@ Object.assign(Field.prototype, {
             y: e.y,
             c: e.c,
             cells: e.cells,
+            swing: e.swing,
             ty: e.ty,
             dir: e.dir
           };
-        m?.B.strike(e.swing ? '' : 'cast');
-        sfx('cast_' + (e.ty || 'phys'));
+        // a card with a blow in it: he draws back, longer for a heavier one, and what he does goes out at the end of that
+        const z = e.z || 0,
+          W = this.cm ? 60 : [70, 95, 125, 155][z],
+          fx = ms => (ms / 1000) * XR;
+        if (m) this.coil(m, e.y === m.y && e.c === m.c ? null : this.at(e.y, e.c), W, e.swing ? '' : 'cast', e.swing ? 1 : 0.5);
+        sfx('cast_' + (e.ty || 'phys'), { v: z === 1 ? 0.8 : 1 });
+        w = W;
         if (!g) break;
         if (e.swing && m) {
           const p = this.at(e.y, e.c),
             a = Math.atan2((p.y - h.y) * 1.5, p.x - h.x);
-          X.slash(h.x, h.y - U * 0.3, U * 1.15, a - 1.1, 2.2, 0.3, c, 0.42, { fy: 0.7 });
-          X.light(p.x, p.y, U * 2, c, 0.8);
-          if (e.area !== 'one') X.cast(look);
-          w = 110;
+          X.after(fx(W - 30), () => {
+            if (e.area === 'one') X.slash(h.x + Math.cos(a) * U * 0.2, h.y - U * 0.34 + Math.sin(a) * U * 0.2, U * (z > 1 ? 1.2 : 1.05), a - 1.1, 2.2, z > 1 ? 0.34 : 0.22, c, 0.36, { fy: 0.7 });
+            if (e.area !== 'one') X.cast(look);
+          });
         } else if (LOOKS[e.look]) {
-          X.cast(look);
+          X.after(fx(W - 40), () => X.cast(look));
           (e.ids || []).forEach((i, n) => {
             const t = V.get(i);
             if (!t) return;
             const o = { id: e.look, to: [t.Y, t.X], ty: e.ty };
-            X.after(n * 0.06, () => (LOOKS[e.look] === 'arc' ? X.arc(o) : X.proj(o)));
+            X.after(fx(W - 40) + n * 0.03, () => (LOOKS[e.look] === 'arc' ? X.arc(o) : X.proj(o)));
           });
-          w = 150;
+          w = W + 45;
         } else {
-          X.cast(look);
-          w = 170;
+          X.after(fx(W - 40), () => X.cast(look));
+          w = z ? W + 50 : W;
         }
         break;
       }
@@ -664,31 +666,43 @@ Object.assign(Field.prototype, {
             by = V.get(e.by);
           v.hp = Math.max(0, v.hp - l);
           v.g = Math.max(0, v.g - e.g);
-          v.hit = 1;
-          v.hc = LC[e.ty] || LC.white;
           v.last = e.ty;
           this.act = v.me ? e.by : this.act;
           if (v.me) this.hurtMe(e, l, by);
           else {
-            const k = this.heft(v, l);
-            this.knock(v, { ty: e.ty, crit: e.back });
+            const k = clamp(l / Math.max(1, v.max), 0, 1),
+              s = e.z || 1;
             if (!e.d && !e.g && this.wardBreak(v)) {
-              w = 90;
+              this.jar(v, this.wayOf(v, by), 1, e.ty);
+              w = 60;
               break;
             }
-            if (g) X.hit(v, { ty: e.ty, crit: e.back, d: e.d });
-            const z = Math.round(17 + 15 * Math.min(1, k * (v.boss ? 3 : 1)));
-            if (l || !e.g)
-              this.tell(
+            if (e.g) this.clang(v, by, this.wayOf(v, by), l > 0);
+            if (l || !e.g) this.blow(v, by, e, s);
+            else {
+              v.hit = 0.4;
+              v.hz = 1;
+              v.hc = LC.gold;
+              this.hold(45);
+            }
+            const z = Math.round([0, 17, 23, 31][s] + 7 * Math.min(1, k * (v.boss ? 3 : 1)));
+            if (l || !e.g) {
+              const n = this.tell(
                 v,
                 String(l),
                 e.back ? 'crit' : v.ally ? 'ouch' : Glyph.st[e.ty] ? e.ty : 'phys',
                 z + (e.back ? 5 : 0),
                 e.back ? 'from behind' : e.shell ? 'shell' : ''
               );
-            if (e.g) this.tell(v, l ? e.g + ' blocked' : 'blocked', KC.guard, 14, '', l ? 20 : 0);
-            sfx(e.back ? 'crit' : 'hit', { ty: e.ty, ...pan });
-            w = v.ally ? 160 : 55;
+              n.vx = (v.kd?.[0] || 0) * 46;
+              if (s > 2) n.crit = 1;
+            }
+            if (e.g) {
+              this.tell(v, l ? e.g + ' blocked' : 'blocked', KC.guard, 14, '', l ? -20 : 0);
+              this.clank(0);
+            }
+            if (l || !e.g) this.ring_(v, e, s, pan);
+            /* several bodies in one sweep are struck as good as together; the last one is given its moment */ w = v.ally ? 110 : this.q[0]?.t === 'die' ? 12 : this.more(/^(hit|cast|blow|tick|bump)$/) ? 28 : 120;
           }
         }
         break;
@@ -700,7 +714,9 @@ Object.assign(Field.prototype, {
           v.g -= gg;
           v.hp = Math.max(0, v.hp - l);
           v.hit = 0.7;
-          v.hc = e.k === 'burn' ? LC.fire : e.k === 'poison' ? LC.dot : LC.blood;
+          v.hz = 1;
+          if (blunt) this.blow(v, null, { d: e.d, w: this.bw }, e.z || 1);
+          v.hc = e.k === 'burn' ? LC.fire : e.k === 'poison' ? LC.dot : blunt ? LC.gold : LC.blood;
           if (g) X.hit(v, { ty: 'dot', d: e.d });
           this.tell(
             v,
@@ -711,21 +727,22 @@ Object.assign(Field.prototype, {
           );
           if (v.me) this.hurt = Math.max(this.hurt, 0.4);
           sfx(/burn|poison|bleed/.test(e.k) ? e.k : 'hit', { ty: 'phys', ...pan });
-          w = v.me ? 200 : 90;
+          w = v.me ? 110 : this.q[0]?.t === 'die' ? 15 : 40;
         }
         break;
       case 'die':
         if (v && !v.dead) {
           v.hp = 0;
           v.dead = 0.001;
+          this.thrown(v, v.hz);
           this.fell2(v, e);
           if (g) X.die(v, e);
           if (v.boss) {
-            this.shake = 22;
-            this.flash = 0.25;
-            if (!this.cm) this.slow = 0.8;
+            this.great(v);
+            this.shake = 18;
+            this.flash = 0.2;
             sfx('bossdie');
-            w = this.cm ? 500 : 1300;
+            w = this.cm ? 400 : 850;
           } else if (v.me) {
             sfx('portal');
             this.flash = 0.5;
@@ -734,8 +751,7 @@ Object.assign(Field.prototype, {
           } else {
             sfx('die', { r: v.r, ...pan });
             if (v.ally && !v.thing) this.tell(v, 'falls', '#ff9a82', 18);
-            if (!this.cm && this.speed < 3 && this.rush === 1) this.stopT = Math.max(this.stopT, 0.06);
-            w = v.ally ? 260 : 60;
+            w = v.ally ? (v.thing ? 60 : 170) : this.more(/^(hit|cast|blow|tick|move|theirs)$/) ? 25 : 130;
           }
         }
         break;
@@ -775,7 +791,7 @@ Object.assign(Field.prototype, {
                 X.ev(0.9, q => X.ring(LG, p.x, p.y, p.s * (0.2 + eo(q) * 0.9), [0.72, 0.92, 0.92], 1 - q, 0.88, 0.06, 0.3, 0.4));
               });
           }
-          w = 200;
+          w = 160;
         }
         break;
       case 'st':
@@ -790,7 +806,7 @@ Object.assign(Field.prototype, {
           } else if (!near) v.stL = this.tell(v, w_, KC[e.k], 14, '', -18);
           if (e.k === 'chill' && v.st.chill >= 3 && !v.me && g) X.iceBurst(this.foot(v).x, this.foot(v).y, U * 0.7, 0.8);
           sfx({ burn: 'burn', poison: 'poison', bleed: 'bleed', chill: 'chill', shock: 'shock' }[e.k] || 'hex', { v: 0.7, ...pan });
-          w = 35;
+          w = 10;
         }
         break;
       case 'out':
@@ -803,13 +819,18 @@ Object.assign(Field.prototype, {
         if (v) {
           v.g += e.n;
           v.gf = 1;
-          this.tell(v, '+' + e.n, KC.guard, v.me ? 21 : 15);
+          if (v.me) {
+            // yours is said beside the shield it goes into
+            const p = this.at(v.Y, v.X),
+              n = { x: p.x + p.s * 0.72, y: p.y + p.s * 0.2, s: '+' + e.n, st: KC.guard, z: Math.round(19 * this.big_()), crit: 0, t: 0, vx: 0, d: 0.75 };
+            this.N.push(n);
+          } else this.tell(v, '+' + e.n, KC.guard, 15).d = 0.7;
           sfx('ward', { v: 0.9, ...pan });
           if (g) {
             const p = this.foot(v);
             X.ev(0.4, q => X.ring(LG, p.x, p.y + p.s * 0.06, p.s * (0.75 - eo(q) * 0.29), [1, 0.7, 0.34], 1 - q * 0.4, 0.85, 0.1, 0.4, 0.5));
           }
-          w = v.me ? 130 : 50;
+          w = v.me ? (this.more(/^(hit|theirs|cast)$/) ? 45 : 110) : 35;
         }
         break;
       case 'drop':
@@ -819,7 +840,7 @@ Object.assign(Field.prototype, {
           if (lost > 0) {
             this.shatter(v.y0 ?? v.y, v.c0 ?? v.c);
             if (v.me) this.tell(v, `-${lost} Guard`, KC.guard, 16);
-            w = v.me ? 110 : 30;
+            w = v.me ? 60 : 20;
           }
         }
         break;
@@ -845,7 +866,13 @@ Object.assign(Field.prototype, {
             v.Y = v.y;
           }
           if (e.how === 'walk') sfx('step', { v: v.me ? 1 : 0.6, ...pan });
-          w = v.me ? (this.q[0]?.t === 'scroll' ? 90 : 95) : e.how === 'follow' || e.how === 'swap' ? 10 : 62;
+          const on = this.q.find(x => x.t !== 'turnto' && x.t !== 'plan'),
+            own = on && on.id === v.id; /* while he walks, somebody whose business it is not may already begin his */
+          w = v.me ? (this.q[0]?.t === 'scroll' ? 90 : 95) : e.how === 'follow' || e.how === 'swap' ? 10 : own ? (on.t === 'blow' ? 85 : 62) : 24;
+          if (e.how === 'push') {
+            v.shv = 1; /* he flies, and is there when the rock is */
+            w = own && /^(move|bump)$/.test(on.t) ? 72 : 60;
+          }
         }
         break;
       case 'bump':
@@ -853,20 +880,9 @@ Object.assign(Field.prototype, {
           const gg = Math.min(v.g, e.d);
           v.g -= gg;
           v.hp = Math.max(0, v.hp - e.d + gg);
-          v.hit = 1;
-          v.hc = LC.white;
-          const p = this.at(e.y, e.c);
-          this.tell(v, String(e.d - gg), 'phys', 22, 'crash');
-          v.B.hit(e.c > v.c ? 1 : e.c < v.c ? -1 : 0.3, -1, 1.4, this.face(v));
-          if (g) {
-            X.flash(p.x, p.y - U * 0.4, U * 0.7, LC.gold, 1, 0.14, A.STAR);
-            X.sparks(p.x, p.y - U * 0.3, 10, 280, LC.phys);
-            X.chunks(p.x, p.y - U * 0.2, 5, 200, [4, 7], U * 0.16);
-          }
-          sfx('slam', { v: 0.9 });
-          this.kick(9);
-          if (!this.cm) this.stopT = 0.05;
-          w = 150;
+          this.crash(v, e);
+          this.tell(v, String(e.d - gg), 'phys', 25, 'crash');
+          w = this.q[0]?.t === 'die' ? 60 : 110;
         }
         break;
       case 'stuck':
@@ -894,14 +910,14 @@ Object.assign(Field.prototype, {
           }
         }
         this.kick(9);
-        w = 220;
+        w = 140;
         break;
       case 'boom': {
         const p = this.at(e.y, e.c);
         if (g) X.boom(p.x, p.y, p.s * (e.r * 1.1 + 0.55), LC[e.ty] ? e.ty : 'fire', 1);
         sfx('boom', { ty: e.ty, x: p.x / this.W });
         this.kick(8);
-        w = 120;
+        w = 60;
         break;
       }
       case 'fire':
@@ -928,7 +944,7 @@ Object.assign(Field.prototype, {
             X.motes(p.x, p.y - U * 0.3, 9, 90, v.ally ? [1, 0.5, 0.4] : [0.45, 1, 0.55]);
           }
           sfx('mend', pan);
-          w = 110;
+          w = v.me ? 60 : 35;
         }
         break;
       case 'flask':
@@ -952,25 +968,26 @@ Object.assign(Field.prototype, {
         if (v) {
           this.act = v.id;
           const t = V.get(e.at);
-          v.B.strike(e.t === 'mswing' ? '' : v.B.R.d.way === 'shoot' ? '' : 'cast');
+          const W = this.cm ? 60 : [100, 100, 125, 140][e.z || 0];
+          this.coil(v, t && this.at(t.Y, t.X), W, e.t === 'mswing' ? '' : v.B.R.d.way === 'shoot' ? '' : 'cast', e.t === 'mswing' ? 1 : 0.4);
           if (t && g) {
             const a = this.head(v),
               b = this.foot(t);
             if (e.t === 'mshot') {
-              X.after(0.05, () => (X.bolted ? X.bolted(a.x, a.y - a.S * 0.45, b.x, b.y - b.S * 0.4, 'phys', 0.14, 0.8) : 0));
+              X.after((W / 1000) * XR, () => (X.bolted ? X.bolted(a.x, a.y - a.S * 0.45, b.x, b.y - b.S * 0.4, 'phys', 0.14, 0.8) : 0));
             } else {
               const an = Math.atan2((b.y - a.y) * 1.5, b.x - a.x);
-              X.slash(a.x, a.y - U * 0.3, U, an - 1, 2, 0.26, LC.phys, 0.36, { fy: 0.7 });
+              X.after(((W - 25) / 1000) * XR, () => X.slash(a.x, a.y - U * 0.3, U, an - 1, 2, 0.26, LC.phys, 0.36, { fy: 0.7 }));
             }
           }
           sfx(e.t === 'mshot' ? 'shot' : 'cast_phys', { v: 0.8, ...pan });
-          w = 170;
+          w = W + (e.t === 'mshot' ? 85 : 0);
         }
         break;
       case 'theirs':
         this.act = null;
-        this.pc = Math.min(1, 4.6 / Math.max(1, this.foes().length));
-        w = 90;
+        this.pc = clamp((TURN_MS + Math.max(0, this.foes().length - 5) * 260) / Math.max(1, e.ms || 1), 0.42, 1);
+        w = 50;
         break; // the more of them there are, the quicker each has his say
       case 'blow':
         if (v) {
@@ -994,9 +1011,10 @@ Object.assign(Field.prototype, {
             if (e.k === 'slam' || e.k === 'arc' || big) sfx('slam', { v: big ? 1 : 0.8 });
             if (e.k === 'shot') sfx('shot', pan);
           };
-          if (lag > 0.02 && g) X.after(lag * XR, go);
+          if (lag > 0.02 && g) X.after(Math.max(0, lag - 0.02) * XR, go);
           else go();
-          w = lag * 1000 + (o.rng ? 130 : 30);
+          this.wait += lag * 1000;
+          w = o.rng ? 115 : 12;
         }
         break;
       case 'miss':
@@ -1005,7 +1023,7 @@ Object.assign(Field.prototype, {
           if (e.t === 'miss') {
             this.tell(v, 'hits nobody', '#b3ad9c', 14);
             sfx('miss', { v: 0.6 });
-            w = 70;
+            w = 55;
           } else w = 30; /* the grey figure over him said so already */
         }
         break;
@@ -1014,14 +1032,14 @@ Object.assign(Field.prototype, {
           this.tell(v, 'frozen', KC.chill, 16);
           if (g) X.shards(this.head(v).x, this.head(v).y - U * 0.3, 7, 200);
           sfx('freeze', { v: 0.7 });
-          w = 150;
+          w = 60;
         }
         break;
       case 'wind':
         if (v) {
           this.glint(v);
           sfx('charge', { v: 0.5, ...pan });
-          w = 90;
+          w = v.boss ? 90 : 35;
         }
         break;
       case 'beam': {
@@ -1036,7 +1054,7 @@ Object.assign(Field.prototype, {
               this.thread(x.x, x.y - x.S * 0.6, y.x, y.y - y.S * 0.5, LC.gold, 1 - p, 3.4, -0.3);
             });
           sfx('cast_rite', { v: 0.6 });
-          w = 200;
+          w = 110;
         }
         break;
       }
@@ -1050,7 +1068,7 @@ Object.assign(Field.prototype, {
             X.shock(p.x, p.y, U * 0.9, LC.mint, 0.45, 0.9);
           }
           sfx(e.how === 'called' ? 'summon' : 'spawn', { v: 1.2 });
-          w = 110;
+          w = 45;
         }
         break;
       case 'pack':
@@ -1089,7 +1107,7 @@ Object.assign(Field.prototype, {
           }
           sfx(e.fine ? 'drop2' : 'drop1', { x: p.x / this.W });
         }
-        w = 90;
+        w = 40;
         break;
       case 'tide':
         this.big('The tide turns', '#8fe6d2', 'They hit harder every turn now', 0);
@@ -1101,6 +1119,14 @@ Object.assign(Field.prototype, {
         this.pc = 1;
         sfx('turn', { v: 0.7 });
         w = 40;
+        break;
+      case 'rush':
+        // three in one turn: said over your own head, in one line
+        if (this.hero) {
+          this.tell(this.hero, 'Rush', '#ffd27a', 25, 'one breath, one card').d = 1.1;
+          sfx('mom', { n: 4 });
+          w = 90;
+        }
         break;
       case 'undo':
         sfx('close');
@@ -1129,29 +1155,35 @@ Object.assign(Field.prototype, {
       X = this.FX,
       U = this.geo.cw,
       a = by && this.foot(by);
+    const way = this.wayOf(h, by);
     if (e.g) {
-      h.gf = 1;
-      this.tell(h, l ? e.g + ' blocked' : 'blocked ' + e.g, KC.guard, 17, '', l ? 26 : 0);
-      sfx('block');
-      if (this.g) {
-        X.ev(0.3, q => X.ring(LG, p.x, p.y + p.s * 0.06, p.s * (0.46 + q * 0.25), [1, 0.72, 0.36], 1.4 * (1 - q), 0.85, 0.1, 0.4, 0.5));
-        X.sparks(p.x, p.y - U * 0.3, 8, 260, LC.gold);
+      this.clang(h, by, way, l > 0);
+      this.clank(!l && e.g > h.max * 0.15);
+      if (!l) {
+        this.tell(h, String(e.g), KC.guard, 22, 'blocked', p.S * 0.22).d = 0.8;
+        h.hit = 0.6;
+        h.hz = 1;
+        h.hc = LC.gold;
+        this.hold(e.g > h.max * 0.15 ? 65 : 40);
+        this.kick(3);
       }
       if (!h.g) this.shatter(h.y, h.c);
     }
     if (l || !e.g) {
+      const z = e.z || 1;
       this.kick(3 + 15 * Math.min(1, k * 2.6));
       this.hurt = Math.max(this.hurt, Math.min(1, 0.16 + k * 2.6));
-      h.hit = 1;
-      h.hc = LC.blood;
-      h.B.hit(a ? clamp((p.x - a.x) / U, -1, 1) || 0.3 : 0.3, 1, 0.5 + k * 1.6, this.face(h));
-      const n = this.tell(h, '-' + l, 'ouch', Math.round(24 + 22 * Math.min(1, k * 2)), by?.n || '');
-      n.d = 1.3;
-      if (this.g) X.sparks(p.x, p.y - U * 0.5, 6 + 26 * k, 200 + 300 * k, LC.blood);
-      if (!this.cm && this.speed < 3 && this.rush === 1) this.stopT = Math.max(this.stopT, 0.03 + 0.07 * Math.min(1, k * 2));
+      this.jar(h, way, z, 'blood');
+      if (this.g) {
+        X.hit(h, { ty: 'phys', a: Math.atan2(way[1], way[0]), z });
+        this.chips(h, way, z, 'blood');
+      }
+      const n = this.tell(h, '-' + l, 'ouch', Math.round(24 + 20 * Math.min(1, k * 2)), [by?.n, e.g ? e.g + ' blocked' : ''].filter(Boolean).join(', '));
+      n.d = 1.15;
+      this.hold(z > 1 ? 70 : 45);
       sfx('ouch', { big: k > 0.2 });
     }
-    this.wait += (l ? 190 : 130) * this.pc;
+    this.wait += (this.more(/^(hit|blow|tick|move)$/) ? 110 : 150) * this.pc;
   },
   // ---------- the marks on the ground ----------
   // I: red [{y, c, d, soon, n (put the figure here)}], waves [{y, c, now}], can [{y, c, hit}], aim [[y, c]], walk [{y, c, cost}], wake [[y, c]], path [[y, c]], two [[y, c]] squares behind; lit: Set of squares a finger may mean

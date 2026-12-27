@@ -97,15 +97,20 @@ def main():
                     if how=='tap':
                         g.touchscreen.tap(cx,cy); ok(g.evaluate("()=>FIGHT.A.sel?.u")==r[0],'card lifts'); g.touchscreen.tap(x,y); ok(g.evaluate("()=>C.S.hand.length+C.S.breath*10")==n,'first touch only shows'); g.touchscreen.tap(x,y)
                     else: g.mouse.move(cx,cy); g.mouse.down(); g.mouse.move((cx+x)/2,(cy+y)/2,steps=4); g.mouse.move(x,y,steps=4); g.mouse.up()
-                    ok(g.evaluate("()=>FIGHT.A.busy"),how+' plays it'); idle(g)
+                    ok(g.evaluate("n=>FIGHT.A.busy||C.S.hand.length+C.S.breath*10!==n",n),how+' plays it'); idle(g)
                 over=g.evaluate("()=>{const f=document.querySelector('.g-board').getBoundingClientRect(),G=F.geo,L=[...document.querySelectorAll('.g-card:not(.gone),.g-orb,.g-b,.g-info')].map(e=>e.getBoundingClientRect());const x0=G.xr(0,8),x1=G.xr(7,8);return[Math.round(x0),Math.round(x1),Math.round(G.top),Math.round(G.bot),L.filter(r=>r.left<x1-3&&r.right>x0+3&&r.top<G.bot-3&&r.bottom>G.top+3).length,...[...document.querySelectorAll('.g-card:not(.gone),.g-orb,.g-b,.g-info')].filter(e=>{const r=e.getBoundingClientRect();return r.left<x1-3&&r.right>x0+3&&r.top<G.bot-3&&r.bottom>G.top+3}).map(e=>e.className)]}"); ok(over[4]==0,'something lies over the board '+str(over[4:])); ok(over[0]>=0 and over[1]<=w,'the board is cut off'); print(z,'board',over)
                 g.locator('.g-menu').click(); ok(g.locator('.g-sheet').is_visible(),'menu'); g.screenshot(path=f'{T}/{z}_menu.png'); g.locator('[data-g=leave]').click(); g.wait_for_function("()=>OVER"); e=g.evaluate("()=>ERR"); bad+=len(e); [print('  ERR',v[:500]) for v in e[:4]]
         elif a[0]=='time':
             g=page(b,690,735)
+            CLK="""async f=>{let ms=0;const o=F.step;F.step=function(d){ms+=d;return o.call(this,d)};f();const ok=FIGHT.A.busy;while(FIGHT.A.busy)await new Promise(r=>setTimeout(r,8));F.step=o;return ok?Math.round(ms*1000):0}"""; TT=[]; K=[]
             for sd in range(7,17):
                 g.evaluate(START,[H['wall14'],dict(tier=14,bio=0,packs=3,boss='b_crab',seed=sd),0]); ready(g); g.evaluate("()=>{F.skip=1}"); wake(g)
                 for _ in range(3):
-                    r=g.evaluate("""async()=>{const S=C.S;if(S.quiet||S.over||C.ahead().dead)return null;const n=FT.awake(S).length;let ms=0;const o=F.step;F.step=function(d){ms+=d;return o.call(this,d)};FIGHT.endTurn();while(FIGHT.A.busy)await new Promise(r=>setTimeout(r,8));F.step=o;return[n,Math.round(ms*1000)]}"""); r and r[0]>3 and print(r[0],'awake,',r[1],'ms at speed 1')
+                    r=g.evaluate("async()=>{const clk="+CLK+""";const S=C.S;if(S.quiet||S.over||C.ahead().dead)return null;const n=FT.awake(S).length;return[n,await clk(()=>{FIGHT.A.free=0;FIGHT.endTurn()})]}""")
+                    if r and r[0]>3 and r[1]: TT.append(r[1]); print(r[0],'awake,',r[1],'ms at speed 1',flush=True)
+                    r=g.evaluate("async()=>{const clk="+CLK+""";let S=C.S,b=null;if(S.quiet||S.over)return null;S.hand.forEach((k,i)=>{for(const a of FT.aims(S,i)){const v=FT.look(S,i,a).filter(x=>x.side==='foe').reduce((s,x)=>s+x.d,0);if(v>0&&(!b||v>b[0]))b=[v,k,a]}});if(!b)return null;const id=b[1].id;return[id,await clk(()=>FIGHT.playCard(b[1].u,b[2])),FT.awake(C.S).length]}""")
+                    if r and r[1]: K.append(r[1]); print('   card',*r,flush=True)
+            for n,L in (('turns',TT),('cards',K)): L.sort(); L and print(n,len(L),'middle',L[len(L)//2],'worst',L[-1],'ms')
         b.close()
     s.shutdown(); sys.exit(1 if bad else 0)
 # up to a whole turn by the same functions the finger uses: cards, steps and orders at random, some of them undone, then End turn, and what it said against what it cost
