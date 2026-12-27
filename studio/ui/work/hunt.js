@@ -39,6 +39,8 @@ const uHunt = (() => {
     const H = OPEN.hunt(h);
     return `<div class="ohd2"><h2>${H.out ? `${esc(who(H.it))} ${H.it.who === 'r_twins' ? 'are' : 'is'} waiting` : 'What do you want to win?'}</h2>${pips(H)}</div><p class="hqh">${X.how(H)}</p><div class="ohw">${three(H)}<p class="hqb">${till(H)}</p>${also || ''}</div>`;
   };
+  // the first sight of a shore: the three things themselves
+  X.first = () => `<div class="hf3">${OPEN.hunt(h).L.map(q => `<span><span class="it r${rar(q)}">${art(q)}</span><b>${esc(name(q))}</b></span>`).join('')}</div>`;
   X.button = () => { const H = OPEN.hunt(h); return `<button class="go hd2" data-a="ohunt">Go after ${esc(uThe(who(H.it)))}</button>`; };
   acts.hq = i => { if (OPEN.huntPick(h, +i)) { sfx('card'); save(); HB.open('slip'); } };
   // ---------- while he walks: one line that is always there, with the thing itself ----------
