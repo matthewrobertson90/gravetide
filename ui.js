@@ -835,7 +835,7 @@ const uFace = cls => `<span class="face" style="--tc:${CLASSES[cls].col}">${uPic
 // ---------- keyword help: tap an underlined word ----------
 const U_KW = {
   ...Object.fromEntries(Object.entries(WORDS).map(([k, w]) => [k, [w.n, new RegExp('\\b' + w.n.replace(/(ed|en)$/, '(ed|en)?') + '\\b'), w.d]])),
-  breath: ['Breath', /\bbreath\b/i, 'What cards cost. You have 3, and all of it comes back each turn.'],
+  breath: ['Breath', /\bbreath\b/i, `What cards and steps cost. You have ${T10.breath}, and all of it comes back each turn.`],
   strike: ['Strike', /\bStrike\b/, 'What your cards hit for. Might and what a shove into something does go by it too.'],
   craft: ['Craft', /\bCraft\b/, 'How much Burn, Poison and Bleed you leave.'],
   behind: ['From behind', /\bfrom behind\b/i, 'A hit from behind does double. Whoever is asleep counts as turned away.'],
@@ -6096,13 +6096,13 @@ function uTaleNew() {
 // ---------- what has just opened: one card a visit, in the order they open. What it is, why he wants it now, and one button that goes there. The ids are first.js TELL ----------
 let uOpen1 = -1;
 const U_OPENS = {
-  case: () => ({ n: 'Choosing a chart', art: 'item/x_invite', s: `A chart opens one place, once, and the tier on it says how strong the place is. Harder charts find better things. The one marked <b>Moves you on</b> is the next step: win it and tier ${Math.min(16, GOAL.best(h) + 2)} charts begin to turn up.`, b: 'See your charts', go: () => acts.hbcase() }),
+  case: () => ({ n: 'Choosing a chart', art: 'item/x_invite', s: `A chart opens one place, once, and the tier on it says how strong the place is. A higher tier is harder and pays better. The one marked <b>Moves you on</b> is the next step: win it and tier ${Math.min(16, GOAL.best(h) + 2)} charts begin to turn up.`, b: 'See your charts', go: () => acts.hbcase() }),
   hand: () => ({ n: 'Somebody to come along', art: uHireArt('bram'), s: 'One hired hand walks out with you. You give the orders and choose what they wear. The first asks for nothing.', b: 'See who is free', go: () => { town('gear'); acts.gpage('hand'); } }),
   sea: () => ({ n: 'The sea chart', art: 'item/x_glass', s: 'Every place there is, which of them you have won, and how far the sea has gone back. The places past those you have won are open to you.', b: 'Open the sea chart', go: () => HB.open('sea') }),
   ledger: () => ({ n: 'Your collection', art: 'item/x_pen', s: 'Every boss you have beaten and every Named and Kept thing you have found, with outlines for the rest. You can also save a whole setup now, under Prepare.', b: 'Open it', go: () => HB.open('ledger') }),
   post: () => ({ n: 'Letters', art: 'letter/l0', s: 'Monsters carry letters that never arrived. Bring one writer\u2019s whole set back and you get the very thing the page names, so it is how you hunt for one item.', b: 'Read the letters', go: () => HB.open('post') }),
   rack: () => ({ n: 'Dangers', art: 'item/x_pen', s: 'For salt you can roll dangers onto a chart. Each one changes how you have to fight and raises what the map pays. Roll one when a map has begun to feel easy.', b: 'Prepare a chart', go: () => { HB.open('slip'); HB.prep(1); } }),
-  shore: () => ({ n: 'The Long Marsh', art: 'prop/lantern', s: 'This is a shore you walk for as long as you like, from one pack to the next. Your hired hand\u2019s gear is found there, and each place on it gives a prize the first time you clear it.', b: 'Go and look', go: () => acts.hbway(1) }),
+  shore: () => ({ n: 'The Long Marsh', art: 'prop/lantern', s: 'This is a shore you walk for as long as you like, from one pack to the next. Gear for whoever fights beside you is found there, and each place on it gives a prize the first time you clear it.', b: 'Go and look', go: () => acts.hbway(1) }),
   market: () => ({ n: 'The Market', art: 'item/x_salt', s: `It sells gear for the places you are worst dressed, charts, embers and rigs. You have ${num(h.dust)} salt, and this is what salt is for. The stalls change every ${MARKET.restock} maps.`, b: 'Go to the Market', go: () => HB.open('market') }),
   ember: () => ({ n: 'Embers', art: 'item/cur_flux', s: 'An ember changes one thing you have found, and is used up. You have picked up your first. In Gear, touch what you wear, then Embers: each says what it would do before you use it.', b: 'Open Gear', go: () => town('gear') }),
   hooks: () => ({ n: 'Lures', art: 'lure/chandler2', s: 'A lure adds one thing to your next map, such as a chest or more letters, and is used up there. Set one before you go out.', b: 'Set a lure', go: () => { HB.open('slip'); HB.prep(1); } }),
@@ -6329,7 +6329,7 @@ const uSlug = s => String(s).toLowerCase().replace(/['\u2019]/g, '').replace(/[^
 function uWikiAt(kind, id) { // the address in the book
   if (!kind) return 'home'; const none = id == null || id === '';
   if (kind === 'item') { const it = typeof id === 'object' && id ? id : h && uFindIt(id); if (!it) return 'items'; return it.h ? 'hbase/' + it.b : it.kp != null ? 'kept/' + it.kp : it.u != null ? 'named/' + it.u : 'base/' + it.b; }
-  if (none) return kind + '/'; if (kind === 'word') { const k = { breath: 'how/breath', strike: 'how/amounts', craft: 'how/amounts', life: 'how/amounts', behind: 'how/behind', tide: 'how/tide', wave: 'how/waves', rig: 'rig/', lure: 'lure/', rough: 'chart/rough' }[id]; if (k) return k; }
+  if (none) return kind + '/'; if (kind === 'word') { const k = { breath: 'how/breath', strike: 'how/amounts', craft: 'how/amounts', life: 'how/amounts', behind: 'how/behind', tide: 'how/tide', wave: 'how/waves', free: 'how/free', rush: 'how/rush', light: 'how/light', marks: 'how/marks', turn: 'how/turn', prize: 'how/prize', rig: 'rig/', lure: 'lure/', rough: 'chart/rough' }[id]; if (k) return k; }
   if (kind === 'foe' && FOES[id]?.rival) return 'rival/' + id; if ((kind === 'foe' || kind === 'boss') && FOES[id]?.rival) return 'rival/' + id; if (kind === 'boss' || kind === 'foe' && BOSS[id]) return 'boss/' + (BOSSES[id]?.art || id); if (kind === 'place' && id === 'harbour') return 'boss/b_harbour'; if (kind === 'spot') { const [p, k] = String(id).split('.'), q = OPEN.all(p)?.[k]; return k === 'stair' ? 'down' : q ? `spot/${p}-${uSlug(q[0])}` : 'shore/' + p; } if (kind === 'key') return 'charts'; return `${kind}/${id}`;
 }
 const uWikiUp = () => { const b = $('book'); return !!b && !b.hidden; };
