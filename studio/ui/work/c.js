@@ -1188,6 +1188,7 @@ const FIGHT = (() => {
     if (FT.has(S, 'd_once') && S.used.includes(c.id)) return ['Once a turn', 'On this map you cannot play the same card twice in a turn.'];
     if (S.quiet) return ['', S.foes.some(e => e.hp > 0 && e.slp) && (c.v || c.by || c.fx) && !c.fool ? 'Nobody in reach.' : 'Nobody is awake. It is for a fight.'];
     if (c.redraw) return ['No other card', 'There is no other card in your hand to put back.'];
+    if (FT.whyNot(S, i)) return ['Next turn', FT.whyNot(S, i)];
     if (c.aim === 'pal') return S.K.cls === 'binder' ? ['Raise one first', 'None of your dead is standing. Raise one first.'] : ['None of yours', 'Nobody of yours is standing.'];
     if (c.aim === 'step') return ['No way there', 'There is no free square to come to.'];
     if (c.raise && S.raised && !S.graves.some(g => FT.gap(S.me, { y: Math.floor(g / S.w.w), c: g % S.w.w, s: 1 }) <= c.rng)) return S.graves.length ? ['Too far', 'Nobody has fallen within reach.'] : ['No one fell', 'Nobody has fallen here yet.'];
