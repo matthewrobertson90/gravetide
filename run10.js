@@ -55,6 +55,7 @@ class Run {
         );
         GEAR.stock(h, this.w, { up: M.up, odd: M.odd, danger: this.dn, from: M.kin, ...M.stock });
         if (aim) AIMS.stow(this.w);
+        if (typeof PEOPLE !== 'undefined') PEOPLE.lay(this);
       }
       this.S = FT.begin(this.K, this.w, R.seed, { hp: M.hp, fl: M.fl });
     }

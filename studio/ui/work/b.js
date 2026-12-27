@@ -1125,7 +1125,7 @@ const uPeople = () => {
     : `<h3 class="hh3">${d ? 'Others you can take instead' : 'Choose who comes'}</h3><div class="hrs">${who
         .filter(q => q !== k)
         .map(q => {
-          const lk = h.lvl < HIRES[q].rung,
+          const lk = h.lvl < HIRES[q].rung && !h.hired?.[q],
             pay = hirePay(h, q);
           return `<button class="bare hr1 ${lk ? 'lk' : ''}" data-a="hireo" data-v="${q}"><span class="hpc">${uPic('mon/c_' + HIRES[q].art, icon('hero'))}</span><b>${HIRES[q].n}</b><small>${lk ? `Level ${HIRES[q].rung}` : h.hired?.[q] ? 'Hired' : pay ? `${num(pay)} salt` : 'Free'}</small></button>`;
         })
@@ -1155,7 +1155,7 @@ acts.hireo = k => {
     F = uHandFig(K, k),
     why = hireOk(h, k),
     pay = hirePay(h, k),
-    lk = h.lvl < d.rung;
+    lk = h.lvl < d.rung && !h.hired?.[k];
   sheet(
     `<div class="hwho wkr">${uWikiB('hand', k, d.n)}<span class="hpic">${uPic('mon/c_' + d.art, icon('hero'))}</span><div class="htx"><h2>${d.n}</h2><p class="cxk">${d.job}</p><div class="hst"><span><b class="k-num">${F.hp}</b>life</span><span><b class="k-num">${F.atk}</b>a blow</span>${F.guard ? `<span><b class="k-num">${F.guard}</b>Guard</span>` : ''}<span><b class="k-num">${F.mv > 8 ? 'any' : F.mv}</b>steps</span></div></div></div><p>${uKwN(uHandSay(k, K))}</p><p class="ask">${U_ASK[k]}</p>${Object.keys(h.hgear).length ? '<p class="dim">They would use the gear you have for a hired hand.</p>' : ''}<button class="go wide" data-a="hirego" data-v="${k}" ${why ? 'disabled' : ''}>${lk ? `Level ${d.rung}` : h.hired?.[k] ? 'Take along' : pay ? `Hire for ${num(pay)} salt` : 'Hire, free'}</button><p class="dim cen">${why && !lk ? why : pay && !lk ? `You have ${num(h.dust)} salt. You pay once.` : lk ? '' : 'Changing who comes is free.'}</p>`,
     'hrx'

@@ -42,6 +42,7 @@ const worth = S => {
       (s.shock || 0);
   }
   for (const w of S.waves) v -= w.ks.length * 5;
+  if (S.soul) v += PEOPLE.worth(S);
   if (S.aim && FT.MODE[S.aim.k]) v += AIMS.worth(S);
   /* open marks: what they will cost, less if there is somebody to kill in time. A card up the sleeve is worth keeping for a back */ if (S.debt?.length) {
     const small = S.foes.filter(e => e.hp > 0 && !e.slp && !e.boss).length;
