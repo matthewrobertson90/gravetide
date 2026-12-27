@@ -5,7 +5,7 @@ if (typeof module !== 'undefined') Object.assign(globalThis, require('./data.js'
 // ================= lures. One is used up on the next map. fx: see FXTEXT ==================
 const LURES = [
   ['post', 'Dry Stamp', 'Twice as many letters.', { letters: 100 }], ['chart', 'Pencil Stub', 'Twice as many charts.', { charts: 100 }], ['chandler', 'Candle End', 'An ember is twice as likely.', { embers: 100 }],
-  ['magpie', 'Bright Button', 'A Named item is three times as likely.', { odd: 200 }], ['crown', 'Dented Crown', 'The boss is sure to carry something.', { bosssure: 1 }],
+  ['magpie', 'Bright Button', 'A Named item is three times as likely.', { odd: 200 }], ['crown', 'Dented Crown', 'There is sure to be something to wear.', { bosssure: 1 }],
   ['hold', 'Bent Key', 'The way forks, and a chest stands on the hard side.', { forksure: 1 }], ['gem', 'Sea Glass', 'You choose a rig when you win.', { rig: 1 }],
 ].map(([kind, n, d, fx], i) => ({ i, id: kind + '1', kind, n, d, fx, w: kind === 'magpie' || kind === 'crown' ? 6 : 10 }));
 const LURE = Object.fromEntries(LURES.map(l => [l.id, l]));
@@ -107,7 +107,7 @@ const LETTER = Object.fromEntries(LETTERS.map(l => [l.id, l])), lettersAt = id =
 // type: start (free), small (1 point), notable (2), key (4). Points: 1 for each new place, 1 for every second Rough mark
 const FXTEXT = {
   letters: '{v}% more letters', letterpair: 'Letters have a {v}% chance to come in pairs', ownpost: "+{v}% chance that a letter is one of the place's own", charts: '{v}% more charts', chartup: '+{v}% chance for a chart to be a tier higher', chartroll: '{v}% of charts come with dangers already on them', embers: 'Embers are {v}% likelier', emberfine: 'Flux Embers have a {v}% chance to be another kind', emberpair: 'Embers have a {v}% chance to come in pairs',
-  fork: '+{v}% chance that the way forks', chest: 'Chests hold {v}% more salt', chestember: 'Chests also hold an ember', bossi: '+{v}% chance that the boss carries something', odd: 'Named items are {v}% likelier', salt: '{v}% more salt', lures: '{v}% more lures', modpay: 'Dangers pay {v}% more', modskip: 'The lightest danger on each chart pays, but does nothing to you',
+  fork: '+{v}% chance that the way forks', chest: 'Chests hold {v}% more salt', chestember: 'Chests also hold an ember', bossi: '+{v}% chance of something to wear', odd: 'Named items are {v}% likelier', salt: '{v}% more salt', lures: '{v}% more lures', modpay: 'Dangers pay {v}% more', modskip: 'The lightest danger on each chart pays, but does nothing to you',
 }, fxText = fx => Object.keys(fx).map(k => (FXTEXT[k] || k).replace('{v}', Math.abs(fx[k]))).join('. ') + '.';
 // each figure is drawn as the thing it is about. p: points on paper. l: links. roles: s small, n notable, k key
 const SGROUPS = [

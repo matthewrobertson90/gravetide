@@ -939,7 +939,7 @@ const uHireDue = () => (h.cls !== 'binder' && h.lvl >= 3 && !h.hand && Object.ke
     }
     return n;
   },
-  uTroom = () => Math.max(0, Math.min(GEAR.places(h.lvl), GEAR.cardsOf(h.cls, h.lvl).length) - h.deck.filter(Boolean).length) + uRigRoom();
+  uTroom = () => Math.max(0, Math.min(GEAR.places(h.lvl), GEAR.cardsOf(h.cls, h.lvl, h).length) - h.deck.filter(Boolean).length) + uRigRoom();
 const uNav = () => {
   $('nav').innerHTML = [
     ['atlas', 'Harbour', uDue()],

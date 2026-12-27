@@ -397,7 +397,7 @@ const HB = (() => {
         .sort((a, b) => !!h.ledger.u[a.i] - !!h.ledger.u[b.i])
         .map(u => `<span class="fi">${uPicOf(u)}</span>`);
     el.setAttribute('aria-label', 'What it pays. Open the full list');
-    el.innerHTML = `<span class="sp"><small>Pays</small><span class="rwl"><span><b class="${chg('salt', D.salt)}">${D.salt}</b> salt, <b class="${chg('item', D.item)}">${D.item}%</b> something ${{ strip: 'in the wreck', run: 'on him', hold: 'for the winch' }[D.aim] || 'on the boss'}${D.rig ? ', <b>a rig</b>' : ''}</span></span></span><span class="fnd">${[...lt, ...un].slice(0, 3).join('')}</span><span class="ch" aria-hidden="true">&rsaquo;</span>`;
+    el.innerHTML = `<span class="sp"><small>Pays</small><span class="rwl"><span><b class="${chg('salt', D.salt)}">${D.salt}</b> salt, <b class="${chg('item', D.item)}">${D.item}%</b> something ${{ strip: 'in the wreck', run: 'on him', hold: 'for the winch' }[D.aim] || 'worth wearing'}${D.rig ? ', <b>a rig</b>' : ''}</span></span></span><span class="fnd">${[...lt, ...un].slice(0, 3).join('')}</span><span class="ch" aria-hidden="true">&rsaquo;</span>`;
     last = now;
   }
   // two quiet buttons, and what is behind the second one
@@ -930,7 +930,7 @@ const HB = (() => {
     const D = S.D || info(c),
       row = (n, v, d) => `<div class="k-line"><span>${n}${d ? `<small>${d}</small>` : ''}</span><b class="k-num">${v}</b></div>`,
       sec = (t, b) => (b ? `<h3 class="sec">${t}</h3>${b}` : '');
-    sheet(`<h2>What it pays</h2><p class="dim">${esc(place(c))} at tier ${D.tier}, if you win.</p>${D.warn.map(w => `<p class="dn">${esc(w)}</p>`).join('')}${row('Salt', D.salt, D.mods.length ? `${pl(D.mods.length, 'danger')} counted in` : '')}${row('The boss carries something', D.item + '%')}${row('And it is a Named thing', D.named + '%', `One comes within ${Math.max(1, GEAR.PAY.dry - h.dry)} maps at the latest`)}${D.fork ? row('Something on the hard side', 'Sure', 'And a chest with salt') : ''}${uShutT('inks') ? '' : row('An ember', D.ember + '%')}${D.rig ? row('A rig to choose', 'Sure', 'After every third map you win') : ''}${D.free ? '' : row('A chart', 'Sure', 'Often a tier deeper')}
+    sheet(`<h2>What it pays</h2><p class="dim">${esc(place(c))} at tier ${D.tier}, if you win.</p>${D.warn.map(w => `<p class="dn">${esc(w)}</p>`).join('')}${row('Salt', D.salt, D.mods.length ? `${pl(D.mods.length, 'danger')} counted in` : '')}${row('Something to wear', D.item + '%', D.aim ? '' : 'You see who has it on')}${row('And it is a Named thing', D.named + '%', `One comes within ${Math.max(1, GEAR.PAY.dry - h.dry)} maps at the latest`)}${D.fork ? row('Something on the hard side', 'Sure', 'And a chest with salt') : ''}${uShutT('inks') ? '' : row('An ember', D.ember + '%')}${D.rig ? row('A rig to choose', 'Sure', 'After every third map you win') : ''}${D.free ? '' : row('A chart', 'Sure', 'Often a tier deeper')}
     ${noPost() ? '' : sec('Letters', D.letters.map(x => odRow(fi(rwPic(x.L)), esc(cap(rwText(x.L))), `${Math.min(x.have, x.need)} of ${x.need} letters from ${esc(lo1(x.L.n).replace(/^The /, 'the '))}`, pcs(x.pct), 'hbread', x.L.id)).join(''))}${shelf(D)}`);
   };
 

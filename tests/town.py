@@ -18,16 +18,17 @@ with Town(690,735) as t:
     # home, with every find looked at: worn, sold, kept
     for a in ('wear','keep','sell'):
         if t.js("()=>!!document.querySelector('.fdo')"): t.js("a=>document.querySelector(`.fdo [data-v=${a}]`)?.click()",a); g.wait_for_timeout(150)
-    b=t.js("()=>[h.bag.length,h.dust,Object.values(acts._fs).filter(x=>x.st==='sell').length]"); t.js("()=>acts.done()"); g.wait_for_timeout(300); a=t.js("()=>[h.bag.length,h.dust]"); ok(a[0]==b[0]-b[2] and (a[1]>b[1])==(b[2]>0),f'sold when you leave {b} {a}')
+    b=t.js("()=>[h.bag.length,h.dust,Object.values(acts._fs).filter(x=>x.st==='sell').length]"); t.js("()=>acts.done()"); g.wait_for_timeout(300); owed=t.js("()=>h.cardPick&&!$('ov').hidden&&document.querySelectorAll('.cp2').length"); ok(owed==2 or not t.js("()=>!!h.cardPick"),'two cards to choose from'); a=t.js("()=>[h.bag.length,h.dust]"); ok(a[0]==b[0]-b[2] and (a[1]>b[1])==(b[2]>0),f'sold when you leave {b} {a}')
     # twelve maps, taking what is offered; every part of the harbour is drawn after each
     for i in range(12):
         t.js("()=>{BOTO.won=1;const r=()=>{while(treePoints(h)>0){const q=GEAR.TREE.find(q=>GEAR.canTake(h,q.id));if(!q)break;h.tree.push(q.id);}for(const k of GEAR.cardsOf(h.cls,h.lvl))if(h.deck.length<GEAR.places(h.lvl)&&!h.deck.includes(k))h.deck.push(k);if(h.lvl>2&&!h.hand)hire(h,'bram');changed();save();};r();HB.open('slip');}")
         t.map(200); t.js("()=>{uSkip();if($('hnx'))acts.mnext();}"); g.wait_for_timeout(250); t.js("()=>{uSkip();acts._go?.();document.querySelector('.fs1.rg')?.click();const b=document.querySelector('.pick.rigs button');if(b)b.click();}"); g.wait_for_timeout(150); ok(not t.js("()=>!!h.pick"),'the rig was taken'); t.js("()=>acts.done()")
+        while t.js("()=>!!h.cardPick"): t.tap('.cp2'); t.js("()=>!$('ov').hidden&&document.querySelector('.cp4')?.click()"); g.wait_for_timeout(200)
         for k in ('sea','post','market','ledger','sound'):
             if not t.js("k=>GUIDE.shut(k)",k): t.js("k=>HB.open(k)",k)
         for k in ('gear','skills','tree','hero','atlas'):   # each of the five really opens
             ok(t.js("k=>{town(k);return document.querySelector('#main .scr')?.dataset.k===k}",k),f'{k} opens')
-    ok(t.js("()=>h.st.maps>=12&&h.picks>0"),'rigs were chosen'); ok(t.js("()=>['gear','skills','tree','sea','post','market','ledger'].every(k=>!GUIDE.shut(k))"),'everything is open after twelve maps')
+    ok(t.js("()=>h.st.maps>=12&&h.picks>0"),'rigs were chosen'); ok(t.js("()=>h.cards0.length===2&&h.cards0.every(k=>GEAR.cardsOf(h.cls,h.lvl,h).includes(k))"),'two cards were chosen'); ok(t.js("()=>['gear','skills','tree','sea','post','market','ledger'].every(k=>!GUIDE.shut(k))"),'everything is open after twelve maps')
     # the sea has gone back: it is shown once, and closing it leads to the harbour
     t.js("()=>town('atlas')"); g.wait_for_timeout(3600)
     if t.js("()=>!!document.querySelector('.rse')"): t.js("()=>acts.riseno()"); g.wait_for_timeout(300)

@@ -145,7 +145,7 @@ const GEAR = (() => {
     ),
     p_stand2: P(
       'stand',
-      'Stand Fast gives 5 Guard less and draws a card.',
+      'Stand Fast gives {5guard} Guard less and draws a card.',
       c => {
         c.guard -= 5;
         c.draw = 1;
@@ -203,7 +203,7 @@ const GEAR = (() => {
     ),
     p_count2: P(
       'count',
-      'Keep the Count also leaves 3 Bleed.',
+      'Keep the Count also leaves {3bleed} Bleed.',
       c => {
         c.fx = { bleed: 3 };
       },
@@ -267,7 +267,7 @@ const GEAR = (() => {
     ),
     p_open1: P(
       'open',
-      'Open the Book first leaves 4 Bleed.',
+      'Open the Book first leaves {4bleed} Bleed.',
       c => {
         c.fx = { bleed: 4 };
         c.tx = 'Hit one within {rng} for {v}. {bleed} Bleed, then double it. A boss also takes it at once.';
@@ -311,7 +311,7 @@ const GEAR = (() => {
     ),
     p_wall1: P(
       'seawall',
-      'Sea Wall costs 1 and gives 32.',
+      'Sea Wall costs 1 and gives {32guard}.',
       c => {
         c.cost = 1;
         c.guard = 32;
@@ -320,7 +320,7 @@ const GEAR = (() => {
     ),
     p_wall2: P(
       'seawall',
-      'Sea Wall also hits everyone next to you for 6.',
+      'Sea Wall also hits everyone next to you for {6strike}.',
       c => {
         c.area = 'ring';
         c.rad = 1;
@@ -548,7 +548,7 @@ const GEAR = (() => {
     ),
     p_tick1: P(
       'tick',
-      'Quick Hands also gives 6 Guard.',
+      'Quick Hands also gives {6guard} Guard.',
       c => {
         c.guard = 6;
         c.tx = 'Draw a card. {g} Guard. It counts towards Thunder.';
@@ -557,7 +557,7 @@ const GEAR = (() => {
     ),
     p_rod1: P(
       'rod',
-      'Plant a Rod reaches 3 squares further and gives 9 more Guard.',
+      'Plant a Rod reaches 3 squares further and gives {9guard} more Guard.',
       c => {
         c.rng += 3;
         c.guard += 9;
@@ -610,7 +610,7 @@ const GEAR = (() => {
     ),
     p_earth1: P(
       'earth',
-      'Earth It gives 6 more for each Shocked monster.',
+      'Earth It gives {6guard} more for each Shocked monster.',
       c => {
         c.guardPer = { k: 'shock', n: 12 };
       },
@@ -653,7 +653,7 @@ const GEAR = (() => {
     ),
     p_slipby2: P(
       'slipby',
-      'Slip By also gives 6 Guard where you stop.',
+      'Slip By also gives {6guard} Guard where you stop.',
       c => {
         c.guard = 6;
         c.tx += ' {g} Guard.';
@@ -680,7 +680,7 @@ const GEAR = (() => {
     ),
     p_gut1: P(
       'gut',
-      'Gutting Knife also leaves 4 Bleed.',
+      'Gutting Knife also leaves {4bleed} Bleed.',
       c => {
         c.fx = { bleed: 4 };
       },
@@ -739,7 +739,7 @@ const GEAR = (() => {
     ),
     p_behind2: P(
       'behind',
-      'Round the Back gives 9 more Guard.',
+      'Round the Back gives {9guard} more Guard.',
       c => {
         c.guard += 9;
       },
@@ -819,7 +819,7 @@ const GEAR = (() => {
     ),
     p_kiss1: P(
       'kiss',
-      'Drowned Kiss also leaves 4 Poison.',
+      'Drowned Kiss also leaves {4poison} Poison.',
       c => {
         c.fx = { poison: 4 };
       },
@@ -862,7 +862,7 @@ const GEAR = (() => {
     ),
     p_swap1: P(
       'swap',
-      'Change Places also gives 8 Guard.',
+      'Change Places also gives {8guard} Guard.',
       c => {
         c.guard = 8;
         c.tx += ' {g} Guard.';
@@ -971,7 +971,7 @@ const GEAR = (() => {
     ),
     p_brace: P(
       'brace',
-      'Put Your Back In also hits for 4.',
+      'Put Your Back In also hits for {4strike}.',
       c => {
         c.v = 4;
         c.tx = 'Hit the 3 squares in front for {v}, shove them {push}. {g} Guard.';
@@ -987,6 +987,53 @@ const GEAR = (() => {
       'Rooted'
     )
   });
+  // ---------- small changes, one or two a card: what is on things from tier 1 to 3, so that the first thing you find already changes a card. sm: small
+  // They only ever add (c['guard'] and not c.guard =, see SETS_ in fight.js), so that they go with everything else that is worn. What the words of a card do not say, FT.text adds
+  {
+    const S = (card, id, end, nm, m) => (PATCH[`s_${card}_${id}`] = { ...P(card, `${CARDS[card].n} ${end}`, m, nm), sm: 1 }),
+      ADJ = { bleed: 'Barbed', burn: 'Singed', poison: 'Tainted', chill: 'Cool', shock: 'Crackling', weak: 'Dull' },
+      word = (c, k, n) => {
+        const f = (c.fx ??= {});
+        f[k] = (f[k] || 0) + n;
+      },
+      M = {
+        first: card => S(card, 'first', 'costs nothing the first time you play it in a fight.', 'Ready', c => void (c.once0 = 1)),
+        far: card => S(card, 'far', 'reaches a square further.', 'Reaching', c => void (c.rng += 1)),
+        walk: card => S(card, 'far', 'goes a square further.', 'Striding', c => void (c.rng += 1)),
+        long: card => S(card, 'long', `${/runfire|barrel|wave/.test(card) ? 'goes' : 'reaches'} a square further.`, 'Long', c => void (c.len += 1)),
+        wide: card => S(card, 'wide', 'reaches a square further.', 'Wide', c => {
+          c.rad += 1;
+          c.tx = c.tx.replace('next to you', 'within {rad}');
+        }),
+        shove: card => S(card, 'shove', CARDS[card].push ? 'shoves a square further.' : 'also shoves a square.', 'Shoving', c => void (c.push = (c.push || 0) + 1)),
+        body: card => S(card, 'body', 'takes one more body.', 'Greedy', c => {
+          if (c.stop) c.stop += 1;
+          if (c.most) c.most += 1;
+        }),
+        steps: card => S(card, 'steps', 'also gives a free square to walk.', 'Nimble', c => void (c.steps = (c.steps || 0) + 1)),
+        guard: (card, n) => S(card, 'guard', `gives {${n}guard} ${CARDS[card].guard ? 'more ' : ''}Guard.`, 'Padded', c => void (c['guard'] = (c.guard || 0) + n)),
+        leave: (card, k, n) => S(card, k, `leaves {${n}${k}} ${CARDS[card].fx?.[k] ? 'more ' : ''}${WORDS[k].n}.`, ADJ[k], c => word(c, k, n)),
+        // a card that is only for you also reaches whoever stands next to you
+        ring: (card, k, n) => S(card, k, `also leaves {${n}${k}} ${WORDS[k].n} on everyone next to you.`, ADJ[k], c => {
+          if (!c.area) {
+            c.area = 'ring';
+            c.rad = 1;
+            c.tx += ` Everyone next to you: {${k}} ${WORDS[k].n}.`;
+          }
+          word(c, k, n);
+        })
+      };
+    for (const l of `sweep first|sweep guard 4|sweep leave bleed 2|stand first|stand ring bleed 2|hook long|hook leave bleed 2|hook body|count first|count leave bleed 2|count shove|shoulder shove|shoulder leave bleed 2
+      lastcall wide|lastcall leave bleed 2|open far|open guard 4|quake leave bleed 2|quake guard 5|seawall ring bleed 3
+      lob far|lob first|lob shove|shutter first|shutter ring burn 2|false_ far|false_ leave burn 2|runfire long|runfire shove|runfire first|boats guard 6|slip walk|smoke far|smoke leave burn 2|stoke far|stoke guard 4|barrel shove|barrel long
+      leash far|leash shove|leash first|belt first|belt ring shock 1|rail long|rail first|rail leave bleed 2|tick guard 3|tick steps|rod far|rod guard 4|clap leave chill 1|clap guard 4|climb walk|climb guard 3|cloud far|cloud guard 5|earth guard 5
+      knives far|knives leave poison 2|knives first|slipby walk|slipby guard 3|coat first|coat ring poison 2|gut leave poison 2|gut first|gut shove|decoy far|decoy first|murk far|murk guard 4|behind far|behind guard 4|callin far|callin guard 4|lampout wide|lampout guard 4
+      raise far|raise first|raise guard 5|toll first|toll leave bleed 2|toll shove|shroud first|shroud ring chill 1|kiss long|kiss leave poison 2|kiss first|hound far|hound guard 5|bury shove|bury leave burn 2|swap guard 4|choir guard 8|grave far|grave guard 4
+      stride walk|stride guard 3|rime far|rime shove|eye far|eye leave bleed 2|bottle far|bottle guard 3|turn far|turn guard 4|volley body|volley leave bleed 2|let guard 5|brace shove|brace guard 4|digin steps|whistle guard 5|wave long|wave guard 5|stars body|stars guard 5|sweepup guard 4|ledge far|ledge shove`.split(/[|\n]/)) {
+      const [card, k, a, n] = l.trim().split(' ');
+      k === 'guard' ? M.guard(card, +a) : M[k](card, a, +n);
+    }
+  }
   // ---------- Named items. [name, base, tier, rules, card changes, the line, whose]. The number is the picture and never changes ----------
   const NAMED = (X.NAMED = {}),
     N_ = (i, n, b, t, r, p, say, cls, d) => {
@@ -1418,8 +1465,25 @@ const GEAR = (() => {
     const c = CARDS[PATCH[id].card];
     return !c.cls ? c.no !== cls : c.cls === cls;
   };
+  // kind: 'word', 'rule' (a line that changes a card) or 'small' (one that changes it a little: tiers 1 to 3)
   X.linePool = (cls, kind, not = []) =>
-    kind === 'word' ? Object.keys(LINE).filter(k => !not.includes(k)) : Object.keys(PATCH).filter(k => !not.includes(k) && forCls(cls, k));
+    kind === 'word' ? Object.keys(LINE).filter(k => !not.includes(k)) : Object.keys(PATCH).filter(k => !not.includes(k) && forCls(cls, k) && !PATCH[k].sm === (kind !== 'small'));
+  // who finds it: his deck, the cards he has open, and the lines he has already, which come again only when nothing else is left
+  X.mine = h => ({ deck: h.deck.filter(Boolean), own: X.cardsOf(h.cls, h.lvl, h), not: [...Object.values(h.gear), ...h.bag].flatMap(it => it?.l || []) });
+  // one line that changes a card: mostly one he plays, never one he has not got
+  const cardLine = (X.cardLine = (cls, small, o = {}) => {
+    const all = X.linePool(cls, small ? 'small' : 'rule').filter(k => !o.own || o.own.includes(PATCH[k].card) || o.deck?.includes(PATCH[k].card)),
+      new_ = L => (o.not && L.some(k => !o.not.includes(k)) ? L.filter(k => !o.not.includes(k)) : L),
+      my = o.deck && rn() < (small ? 0.85 : 0.6) ? all.filter(k => o.deck.includes(PATCH[k].card)) : [];
+    return ra(new_(my.length ? my : all));
+  });
+  // a thing with a name has its rules. If none of them is about a card of his, it gets a small line as well
+  X.fit = (h, it) => {
+    if (!it || it.h || it.r < 3 || it.l.some(k => PATCH[k])) return it;
+    const o = X.mine(h);
+    if (!X.uOf(it).some(u => Object.keys(NAMED[u].p || {}).some(c => o.own.includes(c)))) it.l.push(cardLine(h.cls, 1, o));
+    return it;
+  };
   X.found = (cls, t, o = {}) => {
     const h = o.h,
       B = h ? HBASE : BASE,
@@ -1434,11 +1498,7 @@ const GEAR = (() => {
     }
     if (rn() < 0.75) it.x.push([ra(Object.keys(AM)), 0.07 + rn() * 0.05]);
     if (t >= 2 && rn() < 0.55) it.l.push(ra(X.linePool(cls, 'word')));
-    if (t >= 4) {
-      const L = X.linePool(cls, 'rule'),
-        my = o.deck && rn() < 0.6 ? L.filter(k => o.deck.includes(PATCH[k].card)) : [];
-      it.l.push(ra(my.length ? my : L));
-    }
+    it.l.push(cardLine(cls, t < 4, o));
     return it;
   };
   X.named = (i, t) => ({ id: nid(), b: NAMED[i].b, t: Math.max(t, NAMED[i].t), r: 3, roll: 1 + rn() * 0.1, x: [], l: [], u: i });
@@ -1494,7 +1554,7 @@ const GEAR = (() => {
     const ok = it => it && it.u != null && it.u2 == null && it.kp == null && !it.h;
     return ok(a) && (!b || (ok(b) && a.u !== b.u && X.kind(a) === X.kind(b)));
   };
-  X.blended = (a, b) => ({ ...a, u2: b.u, t: Math.max(a.t, b.t), roll: Math.max(a.roll, b.roll) });
+  X.blended = (a, b) => ({ ...a, u2: b.u, l: [...new Set([...(a.l || []), ...(b.l || [])])], t: Math.max(a.t, b.t), roll: Math.max(a.roll, b.roll) });
   X.lines = (it, s) => {
     const x = (k, n) => (k ? (k === 'life' ? Math.round((n * s.life) / T10.life) : Math.round((n * s[k]) / 10)) : n),
       o = (it.l || []).map(k => lineText(k, s));
@@ -1505,7 +1565,7 @@ const GEAR = (() => {
   };
 
   // ---------- the tree: 15 places, one great stone in the middle of each, six stones and six small ones round it ----------
-  // node: { id, k: small | stone | great | start, x, y, adj, w (place), r (rule) or a (amount) }
+  // node: { id, k: small | stone | great | start, x, y, adj, w (place), r (rule) or a (amount), or both on the small ones where a class begins }
   const TREE_ = (X.TREE = []);
   X.START = {};
   const SMALL = (X.SMALL = { strike: 1, guard: 1, craft: 1, life: 6 });
@@ -1568,6 +1628,7 @@ const GEAR = (() => {
       const s = add({ k: 'start', w: id, cls: CLS[id], x: Math.round(W[id].x * 0.42), y: Math.round(W[id].y * 0.42) });
       X.START[CLS[id]] = s.id;
       tie(s, ring[id][0]);
+      [0, 2, 10].forEach((n, i) => (ring[id][n].r = W[id].o[i])); // the first is the door: an amount and a rule
     });
     const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y),
       near2 = (A, B) => {
@@ -1625,9 +1686,10 @@ const GEAR = (() => {
   X.places = lvl => (lvl >= OPENS_[1] ? 6 : lvl >= OPENS_[0] ? 5 : 4);
   const OPENS_ = [4, 9];
   X.rigPlaces = lvl => (lvl >= 34 ? 3 : lvl >= 20 ? 2 : lvl >= 5 ? 1 : 0);
-  X.cardsOf = (cls, lvl) =>
+  // the cards somebody of this level has. h: and those he was given before their level (h.cards0)
+  X.cardsOf = (cls, lvl, h) =>
     Object.values(CARDS)
-      .filter(c => (!c.cls || c.cls === cls) && c.no !== cls && (c.rung || 1) <= lvl)
+      .filter(c => (!c.cls || c.cls === cls) && c.no !== cls && ((c.rung || 1) <= lvl || !!h?.cards0?.includes(c.id)))
       .map(c => c.id);
   const START_ = (X.STARTDECK = {
     reaver: ['sweep', 'stand', 'hook', 'count'],
@@ -1636,6 +1698,14 @@ const GEAR = (() => {
     stalker: ['knives', 'coat', 'gut', 'slipby'],
     binder: ['raise', 'shroud', 'toll', 'kiss']
   });
+  // after the first map won, and after the second, one of two cards to keep (engine.js dealCards). The two never do the same job
+  X.PICKS = {
+    reaver: [['lastcall', 'ledge'], ['open', 'quake']], // in among them for Might, or off the edge from a distance; one big Bleed, or everybody at once
+    pyre: [['slip', 'smoke'], ['stoke', 'barrel']], // keep moving, or stay and dull their blows; feed one fire, or shove and expose
+    storm: [['climb', 'clap'], ['cloud', 'bottle']], // get away, or stand close and shove; one heavy card, or a light one that hurries Thunder
+    stalker: [['murk', 'behind'], ['callin', 'turn']], // poison them all from afar, or get behind one; cash the Poison, or let them do it to each other
+    binder: [['bury', 'swap'], ['choir', 'grave']] // spend your dead, or stand in for them; make them stronger, or hold the others back
+  };
   X.fresh = cls => ({
     cls,
     lvl: 1,
@@ -1693,7 +1763,7 @@ const GEAR = (() => {
     const n = X.places(h.lvl),
       deck = [...new Set(h.deck.filter(Boolean))].slice(0, n),
       cards = {};
-    for (const k of [...START_[h.cls], ...X.cardsOf(h.cls, h.lvl)]) if (deck.length < n && !deck.includes(k)) deck.push(k);
+    for (const k of [...START_[h.cls], ...X.cardsOf(h.cls, h.lvl, h)]) if (deck.length < n && !deck.includes(k)) deck.push(k);
     for (const id of deck) cards[id] = FT.make(id, (h.rigs[id] || []).slice(0, X.rigPlaces(h.lvl)), pt[id] || []);
     if (r.d_wet)
       for (const id in cards) {
@@ -1746,16 +1816,16 @@ const GEAR = (() => {
     };
   };
   // your strength, on the same scale as the tiers. Fitted to what bots win: studio/ten/tools/fit.js
-  const FIT = (X.FIT = { a: 1, rule: 0.14, great: 0.45, rig: 0.1, line: 0.1, base: 3.35, step: 1.215 });
+  const FIT = (X.FIT = { a: 1, rule: 0.14, great: 0.45, rig: 0.1, line: 0.1, small: 0.05, base: 3.35, step: 1.215 });
   X.might = (h, K = X.kit(h)) => {
     const g = v => Math.log(Math.max(0.3, v / 10)) / Math.log(FIT.step),
       c = K.cls,
       off = c === 'reaver' ? 0.85 * g(K.s.strike) + 0.15 * g(K.s.craft) : 0.6 * g(K.s.strike) + 0.4 * g(K.s.craft),
       def = 0.5 * g((K.s.life - LIFE[c] + 57) / 6) + 0.5 * g(K.s.guard);
     let n = 0;
-    for (const k in K.r) n += (RULES[k].great ? FIT.great : FIT.rule) * (RULES[k].f ? 1 : Math.min(2, K.r[k]));
+    for (const k in K.r) n += (RULES[k].great ? FIT.great : RULES[k].small ? FIT.small : FIT.rule) * (RULES[k].f ? 1 : Math.min(2, K.r[k]));
     for (const id in h.rigs) n += Math.min(X.rigPlaces(h.lvl), h.rigs[id].filter(Boolean).length) * FIT.rig;
-    for (const sl in h.gear) for (const l of h.gear[sl]?.l || []) if (PATCH[l]) n += h.deck.includes(PATCH[l].card) ? FIT.line : 0;
+    for (const sl in h.gear) for (const l of h.gear[sl]?.l || []) if (PATCH[l]) n += h.deck.includes(PATCH[l].card) ? (PATCH[l].sm ? FIT.small : FIT.line) : 0;
     return Math.max(0, FIT.base + FIT.a * (0.5 * off + 0.5 * def) + n);
   };
 
@@ -1771,17 +1841,17 @@ const GEAR = (() => {
       p = PAY.rare * odd;
     if (t >= PAY.keptT && rn() < PAY.kept * odd) {
       const K = KEPT_.map((_, i) => i).filter(i => !own.has('k' + i));
-      if (K.length) return X.kept(ra(K), t);
+      if (K.length) return X.fit(h, X.kept(ra(K), t));
     }
     if (pool.length && (must || rn() < p)) {
       const F = pool.filter(n => !own.has('u' + n.i)),
         O = from && rn() < 0.7 ? F.filter(n => from.includes(n.n)) : [];
-      if (F.length) return X.named(ra(O.length ? O : F).i, t);
+      if (F.length) return X.fit(h, X.named(ra(O.length ? O : F).i, t));
     }
-    const it = X.found(h.cls, t, { deck: h.deck });
-    /* the first thing anybody finds changes a card he has */ if (!(h.st ? h.st.maps : h.maps) && t <= 2 && !it.l.length) {
+    const it = X.found(h.cls, t, X.mine(h));
+    /* the first thing anybody finds changes a card he has, and by a lot */ if (!(h.st ? h.st.maps : h.maps) && t <= 2) {
       const L = X.linePool(h.cls, 'rule').filter(k => h.deck.includes(PATCH[k].card));
-      if (L.length) it.l.push(ra(L));
+      if (L.length) it.l = [...it.l.filter(k => !PATCH[k]), ra(L)];
     }
     return it;
   };
@@ -1806,16 +1876,23 @@ const GEAR = (() => {
       rest = w.packs.filter(P => !P.boss && !P.opt),
       k = o.half ? 0.5 : 1,
       put = (e, it) => {
-        if (it && !(o.nogear && it.r === 2)) e.carry = { k: 'item', it };
+        if (it && !(o.nogear && it.r === 2)) e.wears = it;
       };
     if (boss && (must || o.sure || rn() < ((w.tier <= 4 ? PAY.early : PAY.boss) + d * 0.1 + (o.bossi || 0)) * k)) put(boss.mem[0], X.drop(h, t, odd * 1.5, must, o.from));
     if (rest.length && (hard || rn() < PAY.second * k)) {
       const P = hard || ra(rest);
       put(P.mem[0], X.drop(h, hard ? t + 1 : t, odd));
     }
+    // the leader of a pack wears it, where it can be seen and won on the way. A thing with a name stays on the boss, and what an aim pays stays where it is
+    if (rest.length && !w.aim && boss?.mem[0].wears?.r === 2 && !w.packs.some(P => P !== boss && P.mem.some(m => m.wears))) {
+      const P = ra(rest),
+        e = P.mem.find(m => m.lead) || P.mem.reduce((a, b) => (FOES[b.k].hp * (1 + (b.r || 0)) > FOES[a.k].hp * (1 + (a.r || 0)) ? b : a));
+      e.wears = boss.mem[0].wears;
+      delete boss.mem[0].wears;
+    }
     const Q = ra(rest.length ? rest : w.packs),
       e = Q.mem[Q.mem.length - 1];
-    if (!e.carry && rn() < (PAY.ember + d * 0.15) * (o.ember || 1) * k) {
+    if (!e.wears && rn() < (PAY.ember + d * 0.15) * (o.ember || 1) * k) {
       let c = ra(t < 4 ? ['flux', 'flux', 'zenith'] : ['flux', 'flux', 'graft', 'graft', 'zenith', 'hollow']);
       if (c === 'flux' && rn() < (o.fine || 0)) c = ra(['graft', 'zenith', 'hollow']);
       e.carry = { k: 'ember', c, n: rn() < (o.pair || 0) ? 2 : 1 };
@@ -1843,7 +1920,7 @@ const GEAR = (() => {
       .filter(x => Array.isArray(x) && AM[x[0]] && Number.isFinite(x[1]))
       .slice(0, 2)
       .map(x => [x[0], num(x[1], 0, 0.15, 0.07)]);
-    it.l = it.r > 2 ? [] : [...new Set(A(it.l))].filter(k => (it.h ? HLINE[k] : LINE[k] || PATCH[k])).slice(0, 4);
+    it.l = [...new Set(A(it.l))].filter(k => (it.h ? HLINE[k] : LINE[k] || PATCH[k])).slice(0, 4);
     return it;
   };
   // the kinds of thing this character is worst off for, worst first: what the Market brings

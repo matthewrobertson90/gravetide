@@ -85,7 +85,7 @@ function uMarks(id, G = h.gear) {
   for (const s in G) {
     const it = G[s];
     if (!it) continue;
-    for (const l of it.l || []) if (GEAR.PATCH[l]?.card === id) o.push({ it, l, d: uCut(GEAR.PATCH[l].d, id) });
+    for (const l of it.l || []) if (GEAR.PATCH[l]?.card === id) o.push({ it, l, d: uCut(GEAR.lineText(l, P0?.K.s), id) });
     for (const u of GEAR.uOf(it)) {
       const N = GEAR.NAMED[u];
       if (N?.p?.[id]) o.push({ it, d: uCut(N.d, id) });
@@ -233,7 +233,7 @@ const U_MORE1 = `<div class="more1" aria-hidden="true" hidden>More below${U_CHEV
     f();
   };
 function vSkills() {
-  const spare = GEAR.cardsOf(h.cls, h.lvl).filter(k => !h.deck.includes(k)),
+  const spare = GEAR.cardsOf(h.cls, h.lvl, h).filter(k => !h.deck.includes(k)),
     pl = GEAR.places(h.lvl),
     ids = uDeckIds(),
     was = U_SEEN?.h === h ? U_SEEN.t : null,
@@ -377,7 +377,7 @@ const uSwapK = (id, to) => {
   return { D, R, q, K: GEAR.kit({ ...h, deck: D, rigs: q }) };
 };
 function uSwapTab(id) {
-  const can = GEAR.cardsOf(h.cls, h.lvl),
+  const can = GEAR.cardsOf(h.cls, h.lvl, h),
     all = GEAR.cardsOf(h.cls, 99),
     D = uDeckIds(),
     row = k => {
@@ -469,7 +469,7 @@ const uDeckTick = id => {
 };
 acts.cswap = k => {
   const id = uDeckIds()[cS.i];
-  if (!GEAR.cardsOf(h.cls, h.lvl).includes(k)) return;
+  if (!GEAR.cardsOf(h.cls, h.lvl, h).includes(k)) return;
   if (k !== id) {
     if (uDeckIds().includes(k)) return;
     const S = uSwapK(id, k);
@@ -971,7 +971,7 @@ function uBench(it, note) {
             b = my && uCardSay(K1, P.card),
             x = K0 && K0.cards[P.card].cost,
             y = K1 && K1.cards[P.card].cost;
-          return `<button data-a="grtake" data-v="${l}" class="bare"><span class="kd th t-${CARDS[P.card].ty}"><span class="kart">${uPic(uCardArt(P.card), icon('cards'))}</span></span><span class="sp"><b>${esc(P.d)}</b>${my ? (a !== b || x !== y ? `<span>${esc(CARDS[P.card].n)} would say: ${x !== y ? `<b class="up">${y ? uPl(y, 'breath', 'breath') : 'No breath'}.</b> ` : ''}${uDiff(a, b)[1]}</span>` : '') : `<span class="dim">${CARDS[P.card].rung > h.lvl ? `${esc(CARDS[P.card].n)} opens at level ${CARDS[P.card].rung}.` : `You do not play ${esc(CARDS[P.card].n)}.`}</span>`}</span></button>`;
+          return `<button data-a="grtake" data-v="${l}" class="bare"><span class="kd th t-${CARDS[P.card].ty}"><span class="kart">${uPic(uCardArt(P.card), icon('cards'))}</span></span><span class="sp"><b>${esc(GEAR.lineText(l, P0.K.s))}</b>${my ? (a !== b || x !== y ? `<span>${esc(CARDS[P.card].n)} would say: ${x !== y ? `<b class="up">${y ? uPl(y, 'breath', 'breath') : 'No breath'}.</b> ` : ''}${uDiff(a, b)[1]}</span>` : '') : `<span class="dim">${CARDS[P.card].rung > h.lvl ? `${esc(CARDS[P.card].n)} opens at level ${CARDS[P.card].rung}.` : `You do not play ${esc(CARDS[P.card].n)}.`}</span>`}</span></button>`;
         })
         .join('')}</div><div class="foot ift"><button data-a="grkeep">Keep it as it was<small>The ember is spent</small></button></div>`,
       'itx r' + it.r
@@ -1059,7 +1059,7 @@ acts.grtake = l => {
   delete it.gr;
   GEAR.ember(h, 'graft', it, l);
   iS.e = 'list';
-  uForge(it, `Now: ${esc(GEAR.PATCH[l].d)}`);
+  uForge(it, `Now: ${esc(GEAR.lineText(l, P0.K.s))}`);
 };
 acts.grkeep = () => {
   const it = uFindIt(iS.id);

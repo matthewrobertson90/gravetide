@@ -17,7 +17,7 @@ var GUIDE = (() => {
   const SHOW = {
       gear: () => maps() >= 1,
       tree: () => h.lvl >= 2,
-      skills: () => h.lvl >= 3,
+      skills: () => h.lvl >= 3 || h.cards0?.length > 0,
       case: () => maps() >= 3,
       sea: () => maps() >= 3,
       post: () => maps() >= 6,
@@ -109,6 +109,7 @@ var GUIDE = (() => {
       room = uTroom(),
       full = !shut('post') && LETTERS.find(l => (h.letters[l.id] || 0) >= l.need);
     if (h.pick?.length) return { t: 'Choose a rig', go: () => uOwed() };
+    if (h.cardPick) return { t: 'Choose a card', go: () => uOwed() };
     if (nw && !shut('gear')) return { t: nw === 1 ? 'Look at what you found' : `Look at ${nw} new finds`, go: to('gear') };
     if (h.lvl >= 3 && !h.hand && uHireDue() && !shut('gear')) return { t: 'Hire somebody to come along', go: to('gear') };
     if (tp > 0 && !shut('tree')) return { t: `Spend ${tp} point${tp > 1 ? 's' : ''} on the tree`, go: to('tree') };

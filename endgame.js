@@ -775,7 +775,7 @@ const EG = (() => {
       for (let i = 0; i < s.n; i++) {
         const o = { k: s.k, who: s.who, sold: 0 };
         if (s.k === 'item') {
-          o.it = GEAR.found(h.cls, t, { kind: kinds[i % kinds.length] });
+          o.it = GEAR.found(h.cls, t, { ...GEAR.mine(h), kind: kinds[i % kinds.length] });
           o.price = price(PRICE.item);
         }
         if (s.k === 'rig') {
@@ -936,17 +936,17 @@ const EG = (() => {
     const W = { kind: r.k, n: r.count };
     let it = null;
     if (r.k === 'named') {
-      it = GEAR.named(pick(r.us), t);
+      it = GEAR.fit(h, GEAR.named(pick(r.us), t));
       addN(h.ledger.u, it.u);
       h.dry = 0;
     }
     if (r.k === 'kept') {
-      it = GEAR.kept(r.i, t);
+      it = GEAR.fit(h, GEAR.kept(r.i, t));
       addN(h.ledger.k, r.i);
     }
     if (r.k === 'found') {
       const deck = r.lines;
-      it = GEAR.found(h.cls, Math.max(4, t), { kind: r.slot });
+      it = GEAR.found(h.cls, Math.max(4, t), { ...GEAR.mine(h), kind: r.slot });
       it.roll = 1.12;
       if (deck.length) it.l = [...it.l.filter(k => !GEAR.PATCH[k]), pick(deck)];
     }
