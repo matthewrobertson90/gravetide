@@ -16,9 +16,9 @@ const MANY_NO = /(Wool|Wax|Glass|Dividers|Earring|Rust|Lead)$/, manyOf = (n, s) 
 // s: how many tiers harder it makes the map, measured with a careful bot (studio/ten/tools/dangers.js). w: how often it is rolled. lvl: from which tier. rule: a rule on you (RULES). Without one it is read by name in fight.js or shore10.js
 // each also pays, by how much harder it is: 12% more salt for every half tier, a better chance that the boss carries something and that an ember lies there, and Named items a tenth likelier
 const CHARTMODS = [
-  { id: 'strong', n: 'Worked Up', t: 'They wake with 3 Might', s: .5, w: 10, lvl: 1 },
+  { id: 'strong', n: 'Worked Up', t: 'They wake with Might', s: .5, w: 10, lvl: 1 },
   { id: 'early', n: 'Early Tide', t: 'From turn 4 of a fight they gain Might every turn, not from turn 9', s: .5, w: 10, lvl: 1 },
-  { id: 'numb', n: 'Numb Fingers', t: 'You draw 3 cards, and begin each fight with 5 Guard', s: .25, w: 8, lvl: 1, rule: 'd_numb' },
+  { id: 'numb', n: 'Numb Fingers', t: 'You draw a card less each turn, and begin each fight with a little Guard', s: .25, w: 8, lvl: 1, rule: 'd_numb' },
   { id: 'second', n: 'No Queue', t: 'More of them come behind every pack', s: .5, w: 8, lvl: 3 },
   { id: 'wet', n: 'Wet Ground', t: 'No Guard stays overnight. Guard cards give a quarter more', s: .25, w: 8, lvl: 1, rule: 'd_wet' },
   { id: 'light', n: 'Light Sleepers', t: 'They are awake as soon as you see them', s: .25, w: 10, lvl: 1 },
@@ -28,11 +28,11 @@ const CHARTMODS = [
   { id: 'guards', n: 'Bodyguards', t: 'Whoever leads a pack takes half while somebody stands next to him', s: .25, w: 8, lvl: 3 },
   { id: 'mend', n: 'Quick Healers', t: 'Whoever you leave alone for a turn heals a quarter of his life', s: .25, w: 8, lvl: 4 },
   { id: 'crust', n: 'Barnacled', t: 'They begin a fight with Guard. It is gone when they walk or are moved', s: .25, w: 8, lvl: 2 },
-  { id: 'cuts', n: 'Open Wounds', t: 'Whatever gets through your Guard also leaves 2 Bleed', s: .75, w: 8, lvl: 4 },
+  { id: 'cuts', n: 'Open Wounds', t: 'Whatever gets through your Guard also leaves Bleed', s: .75, w: 8, lvl: 4 },
   { id: 'hot', n: 'Hot Hands', t: 'Their blows leave the square burning for a turn', s: .5, w: 8, lvl: 5 },
   { id: 'thin', n: 'Thin Coat', t: 'You begin every fight Exposed for 2 turns', s: .5, w: 8, lvl: 3, rule: 'd_thin' },
   { id: 'boots', n: 'Rubber Boots', t: 'Nobody can be shoved or dragged more than one square', s: .25, w: 7, lvl: 4 },
-  { id: 'still', n: 'Dead Calm', t: 'You have no free square. The first turn of a fight you have 1 breath more', s: .5, w: 7, lvl: 5, rule: 'd_still' },
+  { id: 'still', n: 'Dead Calm', t: 'No square is free, not even before your first card. The first turn of a fight you have 1 breath more', s: .5, w: 7, lvl: 5, rule: 'd_still' },
   { id: 'proof', n: 'Strong Stomach', t: 'Burn, Poison and Bleed on them fall by half each turn', s: .25, w: 6, lvl: 5 },
   { id: 'once', n: 'Butterfingers', t: 'You cannot play the same card twice in a turn', s: .25, w: 7, lvl: 6, rule: 'd_once' },
   { id: 'full', n: 'Full House', t: 'One more in every pack', s: .25, w: 8, lvl: 4 },

@@ -14,10 +14,11 @@ const AIMS = (() => {
       run: { x: 1, w: t => 1.8 + t * 0.07 },
       hold: { need: 5, w: t => 1.5 + t * 0.05, x: 0.8 }
     });
+  const NUMS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'];
   X.INFO = {
-    strip: { n: 'Strip the wreck', d: 'No boss. Stand on the wreck for four turns while they come. Stay longer and it pays more.', art: 'wreck' },
+    strip: { n: 'Strip the wreck', d: `No boss. Stand on the wreck for ${NUMS[K.strip.need]} turns while they come. Stay longer and it pays more.`, art: 'wreck' },
     run: { n: 'The runner', d: 'No boss. Somebody is making for his boat, one square a turn. Kill him before he gets there.', art: 'jetty' },
-    hold: { n: 'Hold the winch', d: 'No boss. The winch turns while one of you stands next to it and none of them does. It has to turn five times.', art: 'winch' }
+    hold: { n: 'Hold the winch', d: `No boss. The winch turns while one of you stands next to it and none of them does. It has to turn ${NUMS[K.hold.need]} times.`, art: 'winch' }
   };
   X.IDS = Object.keys(X.INFO);
   X.ok = k => X.IDS.includes(k);

@@ -74,8 +74,8 @@ const GEAR = (() => {
   ]);
   // lines a hired hand's piece can carry
   const HLINE = (X.HLINE = {
-    hbleed: { d: 'What they hit takes 2 Bleed.', on: { bleed: 2 } },
-    hburn: { d: 'What they hit takes 2 Burn.', on: { burn: 2 } },
+    hbleed: { d: 'What they hit also takes Bleed.', on: { bleed: 2 } },
+    hburn: { d: 'What they hit also takes Burn.', on: { burn: 2 } },
     hchill: { d: 'What they hit takes 1 Chill.', on: { chill: 1 } },
     hshock: { d: 'What they hit takes 1 Shock.', on: { shock: 1 } },
     hweak: { d: 'What they hit is Weakened.', on: { weak: 1 } },
@@ -117,7 +117,7 @@ const GEAR = (() => {
     ),
     p_sweep2: P(
       'sweep',
-      'Flensing Sweep leaves twice the Bleed and hits for half.',
+      'Flensing Sweep leaves twice the Bleed and hits less than half as hard.',
       c => {
         c.v = 4;
         c.fx.bleed = 6;
@@ -523,7 +523,7 @@ const GEAR = (() => {
     ),
     p_belt2: P(
       'belt',
-      'Safety Belt gives twice as much as your third card.',
+      `Safety Belt gives {50guard} Guard more as your third card, not {${CARDS.belt.third.guard}guard}.`,
       c => {
         c.third = { guard: 50 };
       },
@@ -799,7 +799,7 @@ const GEAR = (() => {
     ),
     p_shroud1: P(
       'shroud',
-      'Shroud also heals your dead for 5.',
+      'Shroud also heals your dead.',
       c => {
         c.palHeal = 5;
         c.always = 1;
@@ -1155,7 +1155,7 @@ const GEAR = (() => {
     },
     'Peg Marrable lit the tar boiler with it.',
     'pyre',
-    'Emberlob costs 2 and leaves 12 more Burn.'
+    'Emberlob costs 2 and leaves {12burn} more Burn.'
   );
   N_(
     1,
@@ -1373,7 +1373,7 @@ const GEAR = (() => {
     },
     'One good knife. She lost the other forty in a card game.',
     'stalker',
-    'Eel Knives costs 2, hits twice as hard and leaves 9 Poison.'
+    'Eel Knives costs 2, hits twice as hard and leaves {9poison} Poison.'
   );
   N_(69, 'The Long Cellar', 'Vial Sash', 7, { flaskfull: 1 }, 0, 'It runs from the inn to the church, and nobody has ever said so.');
   N_(
@@ -1439,7 +1439,7 @@ const GEAR = (() => {
     },
     'Nobody has ever paid him with anything else.',
     'binder',
-    'Change Places also gives 12 Guard.'
+    'Change Places also gives {12guard} Guard.'
   );
   N_(76, 'The Parish Register', 'Grave Idol', 13, { fourdead: 1, hguard: 1 }, 0, 'Six hundred and twelve names. Mr Pellow left room for more.', 'binder');
   // the nine Kept: what somebody plays a hundred maps for
@@ -1529,15 +1529,15 @@ const GEAR = (() => {
             .filter(Boolean)
             .join(' ');
   // what a line says, with this character's figures. s: the amounts it would be worn with
-  const lineText = (X.lineText = (k, s) => {
-    const L = LINE[k] || PATCH[k] || HLINE[k];
-    return L
-      ? L.d.replace(/\{(\d+)(\w+)\}/g, (_, n, w) => {
-          const st = { bleed: 'craft', burn: 'craft', poison: 'craft', guard: 'guard', strike: 'strike', life: 'life' }[w];
-          return st && s ? Math.max(1, Math.round(n * (st === 'life' ? s.life / T10.life : s[st] / 10))) : n;
-        })
-      : '';
-  });
+  const fill = (X.fill = (d, s) =>
+      d.replace(/\{(\d+)(\w+)\}/g, (_, n, w) => {
+        const st = { bleed: 'craft', burn: 'craft', poison: 'craft', guard: 'guard', strike: 'strike', life: 'life' }[w];
+        return st && s ? Math.max(1, Math.round(n * (st === 'life' ? s.life / T10.life : s[st] / 10))) : n;
+      })),
+    lineText = (X.lineText = (k, s) => {
+      const L = LINE[k] || PATCH[k] || HLINE[k];
+      return L ? fill(L.d, s) : '';
+    });
   // a blend carries both: what both have counts once
   X.rulesOf = it => {
     if (it.kp != null) return KEPT_[it.kp].r;
@@ -1560,7 +1560,7 @@ const GEAR = (() => {
       o = (it.l || []).map(k => lineText(k, s));
     const R = X.rulesOf(it);
     for (const k in R) o.push(ruleText(k, x));
-    for (const u of X.uOf(it)) if (NAMED[u].d) o.push(NAMED[u].d);
+    for (const u of X.uOf(it)) if (NAMED[u].d) o.push(fill(NAMED[u].d, s));
     return o;
   };
 

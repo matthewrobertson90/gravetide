@@ -14,6 +14,8 @@ const SIGS = {
   storm: { k: 'store', n: 'Charged Rods', d: 'Cards played since your last Thunder stay in your rods when the turn ends, 2 at most, and the next Thunder strikes the squares between the rods once for each.' },
   binder: { k: 'take', n: 'As They Were', d: 'Whoever you raise where a monster fell keeps what that monster was good at.' },
 };
+// what a signature says with its figures: for somebody with so much life, or as a share of it when nobody in particular is meant
+const sigText = (cls, life) => SIGS[cls].d.replace(/\{(x|h)\}( life)?/g, (_, k, w) => { const v = k === 'x' ? T10.debt : T10.paid || 0; return life ? Math.max(1, Math.round(life * v)) + (w || '') : Math.round(v * 100) + '% of your life'; });
 // what the raised keep of the monster they were (p.trait = its kind). Kinds that are not here give a plain Husk. mv, atk (times), reach and on change the pal itself (def in fight.js), the rest is read by name
 const TAKES = {
   crab: { n: 'Shell', shell: 1, d: 'Its shell takes 70% off every blow from the front.' },
@@ -82,7 +84,7 @@ const CARDS = {
   slipby: { n: 'Slip By', cls: 'stalker', cost: 0, ty: 'move', art: 'slipstream', aim: 'step', rng: 2, draw: 1, drawIf: 'back', tx: 'Walk up to {rng}. Draw a card if you end beside somebody who is not facing you.' },
   coat: { n: 'Collar Up', cls: 'stalker', cost: 1, ty: 'guard', art: 'frostherald', look: 'bastion', aim: 'self', guard: 24, carry: 1, tx: '{g} Guard. It comes with you if you walk this turn.' },
   gut: { n: 'Gutting Knife', cls: 'stalker', cost: 1, ty: 'hit', art: 'bonecyclone', look: 'venomfang', aim: 'near', area: 'one', v: 8, backX: 3, tx: 'Hit one next to you for {v}. From behind, three times as much, not twice.' },
-  decoy: { n: 'Set a Decoy', cls: 'stalker', cost: 1, ty: 'move', art: 'cr_decoy', look: 'hex', aim: 'far', rng: 3, area: 'spot', rad: 0, empty: 1, decoy: 7, rung: 3, tx: 'Stand a decoy within {rng}. It has {decoy} life. Everyone within 2 of it goes for it.' },
+  decoy: { n: 'Set a Decoy', cls: 'stalker', cost: 1, ty: 'move', art: 'cr_decoy', look: 'hex', aim: 'far', rng: 3, area: 'spot', rad: 0, empty: 1, decoy: 7, rung: 3, tx: 'Stand a decoy within {rng}. It has {decoy} life. Everyone within 2 of it goes for it. A boss turns to it.' },
   murk: { n: 'Murkbloom', cls: 'stalker', cost: 1, ty: 'hit', el: 'void', art: 'plaguebloom', aim: 'far', rng: 3, area: 'spot', rad: 1, fx: { poison: 3 }, rung: 6, tx: 'Everyone round a square: {poison} Poison.' },
   behind: { n: 'Round the Back', cls: 'stalker', cost: 1, ty: 'move', art: 'roundback', look: 'slipstream', aim: 'foe', rng: 4, blink: 1, draw: 1, guard: 8, rung: 9, tx: 'Come up behind one within {rng}. {g} Guard. Draw a card.' },
   callin: { n: 'Call It In', cls: 'stalker', cost: 1, ty: 'hit', el: 'void', art: 'callin', look: 'detonate', aim: 'foe', rng: 4, area: 'one', need: 'poison', by: 'poison', mul: 3, clear: 'poison', rung: 12, tx: 'One within {rng} takes {mul} times its Poison at once. Then it is gone.' },
@@ -111,7 +113,7 @@ const CARDS = {
   wave: { n: 'Rimewave', cost: 2, ty: 'move', el: 'cold', art: 'rimewave', aim: 'dir', area: 'wide', len: 3, v: 4, fx: { chill: 1 }, push: 1, rung: 13, tx: 'A wave 3 wide and {len} deep: {v}, 1 Chill, shoved {push}.' },
   stars: { n: 'Wrong Stars', cost: 2, ty: 'hit', el: 'fire', art: 'starfall', aim: 'self', area: 'nearest', most: 6, rad: 9, v: 4, fx: { burn: 2 }, rung: 15, tx: 'Hit the {most} nearest, anywhere, for {v}. {burn} Burn.' },
   sweepup: { n: 'Second Look', cost: 0, ty: 'set', art: 'soulrend', look: 'slipstream', aim: 'self', redraw: 1, exh: 1, rung: 14, tx: 'Put your hand back and draw as many. Once a fight.' },
-  ledge: { n: 'Mind the Edge', cost: 1, ty: 'move', art: 'undertow', look: 'undertow', aim: 'foe', rng: 3, area: 'one', push: 3, rung: 9, tx: 'Shove one within {rng} back {push}. Into deep water, it drowns.' },
+  ledge: { n: 'Mind the Edge', cost: 1, ty: 'move', art: 'undertow', look: 'undertow', aim: 'foe', rng: 3, area: 'one', push: 3, rung: 9, tx: 'Shove one within {rng} back {push}. In deep water, anybody small and ordinary drowns.' },
 };
 for (const k in CARDS) CARDS[k].id = k;
 
@@ -398,4 +400,4 @@ const ruleText = (k, x = (s, n) => n) => {
   const L = R.do.map(([a, n, t]) => { const q = x({ guard: 'guard', mguard: 'guard', hit: 'strike', might: 'strike', tmight: 'strike', heal: 'life', mheal: 'life', burn: 'craft', poison: 'craft', bleed: 'craft' }[a] || '', n); return { breath: `${q} breath`, nbreath: `${q} breath next turn`, draw: q > 1 ? `draw ${q} cards` : 'draw a card', guard: `${q} Guard`, might: `${q} Might`, tmight: `${q} Might until your next turn`, heal: `heal ${q}`, flask: 'a flask fills again', mheal: `they heal ${q}`, step: `${q} free ${q > 1 ? 'squares' : 'square'} to walk`, hit: `${q} damage to ${who[t]}`, mstrike: 'they strike at once if anybody is in reach' }[a] || (W[a] ? `${q} ${W[a].n} on ${who[t]}` : a); });
   if (R.if === 'third') return 'If a Guard card is your third card in a turn, ' + L.join(' and ') + '.'; return `${on_}: ${L.join(' and ')}.` + (R.lim ? ` ${R.lim === 1 ? 'Once' : R.lim === 2 ? 'Twice' : R.lim + ' times'} a turn.` : '');
 };
-if (typeof module !== 'undefined') module.exports = { T10, SIGS, TAKES, LIFE, WORDS, CARDS, RIGS, FOES, BOSS, TRAITS, HIRES, OATHS, RULES, WARDS, ruleText };
+if (typeof module !== 'undefined') module.exports = { T10, SIGS, sigText, TAKES, LIFE, WORDS, CARDS, RIGS, FOES, BOSS, TRAITS, HIRES, OATHS, RULES, WARDS, ruleText };
