@@ -35,3 +35,5 @@ Everything in the last column of the first six has been changed since, except th
 - Weak charts and the first two maps are won without thinking, by everyone.
 - Signs and life bars pile up when five stand together.
 - Nobody has played it on a real phone but Matt; Safari, live sign-in and sound by ear are not checked.
+
+11.2 (28 Dec 2026): a shore against charts, strength won in 70 turns at tiers 5, 8, 11, 14, 16: charts 1.71 1.22 0.83 0.88 0.69, a shore already beaten once 1.33 1.10 0.98 0.66 0.56 (before the hunt 0.39 at tier 5 and 0.13 at 11). `studio/open/worth.js`.

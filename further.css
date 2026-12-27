@@ -163,3 +163,12 @@ body.upback #gnext{display:none}
 #sheet.urise .rhn{display:block}
 @media(max-height:660px){.hf3 .it{width:46px;height:46px}}@media(max-height:470px){.hf3 .it{width:36px;height:36px}.hf3{gap:6px}.hf3 b{font-size:13px}
 .hun .ohm,.hun .hqt small,.hun .hqa .hqf{display:none!important}.hb .osg.hun .hq{grid-template-columns:auto minmax(0,1fr);justify-items:start;align-items:center;text-align:left;padding:3px 7px;gap:7px}.hun .hqa,.hun .hqa .it{width:34px;height:34px}.hun .hq3{margin:3px 0;gap:6px}.hun .hqt b{font-size:13.5px}.hun .hqd,.hun .hqh,.hun .hqb{font-size:13.5px!important;margin:2px 0!important;line-height:1.2}.hun .ohd2 h2{font-size:20px!important}}
+#fight .g-end.go:has(small:not(:empty)){border-image-width:13px 15px;gap:0;padding-top:9px;padding-bottom:7px}
+@media(max-width:599px){#fight .g-hs .hqw{display:none}#fight .g-hs{padding-inline:18px}}
+.hqs{color:#f3b561!important;font-weight:700}
+#fight .g-hz{text-align:center;justify-items:center;width:min(460px,100%)}.g-hz>small{font:600 15px/1.2 "Gravetide Text",sans-serif;color:#c9c0ac}.g-hz>.it{width:132px;height:132px;margin:14px auto 10px;display:grid;place-items:center;filter:drop-shadow(0 0 26px #f2a03a77)}.g-hz>.it .pic,.g-hz>.it img{max-width:100%;max-height:100%;object-fit:contain}#fight .g-hz h2{margin:0 0 6px}.g-hz .hqd{text-align:center;font-size:16.5px!important}#fight .g-hz .g-hb{width:100%}
+@media(max-height:470px){.g-hz>.it{width:70px;height:70px;margin:4px auto}}
+#fight .g-info .g-do{display:inline-flex;flex-direction:row;align-items:center;gap:8px;white-space:nowrap;max-width:100%;padding:3px 14px}#fight .g-info .g-do small{display:inline;margin:0;font-size:13px}
+#fight.g-short .g-hunt :is(.hpp,small){display:none}#fight.g-short .g-hunt{padding-right:6px}#fight.g-short .g-info .g-do{white-space:normal}#fight.g-short .g-info .g-do small{white-space:normal}
+#fight.g-wide .g-hunt{flex-wrap:wrap}#fight.g-wide .g-hunt .ght{flex:1 1 130px}#fight.g-wide .g-hunt .hpp{margin-left:50px}
+@media(max-width:599px),(max-height:660px),(max-width:999px) and (max-height:800px){.osg.hun .hqx{display:none}}

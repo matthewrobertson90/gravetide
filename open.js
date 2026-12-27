@@ -26,7 +26,7 @@ const OPEN = (() => {
       guard: t => 3 + t * 0.09,
       weak: 1,
       // the hunt. need: what has to be beaten before he comes out (OPEN.worth). big: every so manieth all three have something with a name, and it takes longer. x, w: his own life, and who is with him. far: he comes out no nearer than that
-      hunt: { need: 5, big: 6, bigNeed: 8, x: 1.15, w: t => 1.7 + t * 0.05, far: 6, salt: 0.3, xp: 0.3 }
+      hunt: { need: 5, big: 6, bigNeed: 8, x: 1.6, w: t => 1.7 + t * 0.05, far: 6, salt: 0.3, xp: 0.3 }
     });
   const P0 = {
     marsh: {
@@ -1200,7 +1200,7 @@ const OPEN = (() => {
   // the places of the body, worst dressed first
   const thin = h =>
     Object.keys(GEAR.SLOT)
-      .map(s => [h.gear?.[s] ? h.gear[s].t + h.gear[s].r * 1.5 - 3 : -9, GEAR.KIND(s)])
+      .map(s => [Math.max(-9, ...[h.gear?.[s], ...h.bag.filter(it => !it.h && GEAR.kind(it) === GEAR.KIND(s))].filter(Boolean).map(it => it.t + it.r * 1.5 - 3)), GEAR.KIND(s)])
       .sort((a, b) => a[0] - b[0])
       .map(q => q[1])
       .filter((k, i, L) => L.indexOf(k) === i);
@@ -1211,8 +1211,11 @@ const OPEN = (() => {
       S = huntS(h),
       big = w % K.hunt.big === K.hunt.big - 1,
       who = HWHO.slice().sort(() => rn() - 0.5),
+      had = [], // no two of them with the same line
       gear = kind => {
-        const it = GEAR.found(h.cls, t, { ...GEAR.mine(h), kind });
+        const M = GEAR.mine(h),
+          it = GEAR.found(h.cls, t, { ...M, not: [...M.not, ...had], kind });
+        had.push(...it.l);
         it.roll = 1.04 + rn() * 0.08;
         return { k: 'item', it };
       };
@@ -1314,6 +1317,7 @@ const OPEN = (() => {
     const H = X.hunt(h),
       who = FOES[H.it.who].n;
     R.S.ev.push({ t: 'hunt', n: H.n, need: H.need, out: H.out });
+    if (n > 1 && !H.out) note(R, `That was as good as ${n === 2 ? 'two' : 'three'} places`, { n: `${H.n} of ${H.need}` });
     if (H.out) {
       const p = huntOut(R);
       if (p) note(R, `${X.huntThing(H.it).replace(/^./, c => c.toUpperCase())} is yours if you win`, { n: `${who} ${H.it.who === 'r_twins' ? 'are' : 'is'} at ${the(P0[R.w.o.p].spots[p.at][0])}`, big: 1 });
@@ -1367,10 +1371,13 @@ const OPEN = (() => {
     p.n = '';
     X.bank(R);
     o.tot.hunts = (o.tot.hunts || 0) + 1;
+    const won = H.L[H.on];
     h.open.hunt = { w: H.w + 1 };
     X.hunt(h);
-    R.S.ev.push({ t: 'hunt', won: 1 });
-    note(R, 'It is yours, and all you carried is safe. Three others have something now', { n: `${FOES[H.L[H.on].who].n} is beaten`.replace('Tarn is', 'Tarn are') });
+    // the whole shore is up again, so that the next hunt begins with somewhere to go
+    for (const k in o.back) o.back[k] = Math.min(o.back[k], o.fights);
+    R.S.ev.push({ t: 'hunt', won });
+    note(R, 'All you carried is safe. The places you beat have filled up again', { n: `${FOES[H.L[H.on].who].n} is beaten`.replace('Tarn is', 'Tarn are') });
   };
 
   // ================= finding the way =================

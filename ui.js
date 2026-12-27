@@ -2743,6 +2743,7 @@ const FIGHT = (() => {
       return { s: GEAR.itemName(w.it), sub: (r > 2 && L[1]) || L[0] || '', r, z: r > 2 ? 4 : r > 1 ? 3 : 2, ks: typeof uArtList === 'function' ? uArtList(w.it) : [] };
     }
     if (w.k === 'ember') return { s: `${w.n > 1 ? w.n + ' x ' : ''}${GEAR.EMBER[w.c]?.n || 'An ember'}`, sub: 'For your gear, at Home', r: 2, z: 2, ks: ['item/cur_' + w.c] };
+    if (w.k === 'rig' && !w.r) return { s: 'A rig', sub: 'You choose it, one of three, when you are home', r: 2, z: 2, ks: ['item/cur_radiant'] };
     if (w.k === 'rig' && w.r) return { s: RIGS[w.r].n, sub: RIGS[w.r].d, r: 2, z: 3, ks: ['sup/' + RIGS[w.r].ic] };
     return { s: uCap(String(w.n && isNaN(w.n) ? w.n : w.k)), sub: w.k === 'chart' ? 'A new map to set out for' : '', r: 1, z: 2, ks: ['item/cur_' + (w.k === 'chart' ? 'chart' : 'radiant')] };
   };
@@ -3505,7 +3506,7 @@ const FIGHT = (() => {
       const p = FT.steps(S)[FT.key(S, sl.y, sl.c)];
       const ch = chestAt(sl.y, sl.c);
       s = `${ch ? `<h3>A chest</h3><p class="tx">${ch}</p>` : ''}<p class="do">${p ? `${!S.quiet && A.walk ? capt(costsT(C.ahead(), A.walk)) + '. ' : ''}<u>Tap again to walk there</u>${!S.quiet && p.cost && FT.whyStep?.(S) ? `. ${FT.whyStep(S)}` : ''}` : FT.wall(S, sl.y, sl.c) ? 'This is in the way. Nobody walks or shoots through it.' : FT.wet(S, sl.y, sl.c) ? (S.w.open && uShr.wet(C, sl.y, sl.c)) || 'Deep water. Anyone small shoved in drowns.' : 'Too far for the breath you have.'}</p>`;
-    } else if (S.quiet && S.w.open) s = onBtn() + uShr.say(C, notes);
+    } else if (S.quiet && S.w.open) s = onBtn() + uShr.say(C, notes, !!onNext());
     else if (C.ask) s = '';
     else if (S.quiet && S.aim && AIMS.ok(S.aim.k) && S.top === 0) s = `${onBtn()}<p class="do">${AIMS.say(S).s}.</p>`;
     else if (S.quiet) {
@@ -6280,7 +6281,7 @@ const FOLK = (() => {
     if (w && (!d.prize || X.told === C)) {
       d.prize = 1;
       X.told = C;
-      if (!FIGHT.A.sel && !GUIDE.up()) I.prize = { id: w.id, s: 'He wears what you will win. Tap it.' };
+      if (!FIGHT.A.sel && !GUIDE.up()) I.prize = { id: w.id, s: 'This one has what you will win. Tap it.' };
     }
     if (!has()) return;
     if (s?.st === 'wait' && !S.quiet) I.near = FT.box(S, s.y, s.c, 1).filter(([y, c]) => (y !== s.y || c !== s.c) && FT.on(S, y, c) && !FT.wall(S, y, c) && !FT.wet(S, y, c));
@@ -6322,7 +6323,7 @@ const FOLK = (() => {
       const c = uTchange(it),
         k = c.cards[0],
         a = c.amounts[0],
-        rule = GEAR.lines(it, P0.K.s),
+        rule = GEAR.lines(it, c.K1.s),
         chg = k ? `${esc(k.n)}${k.ca !== k.cb ? ` costs <b class="up">${k.cb}</b>, not ${k.ca}.` : ':'} ${news(k.a, k.b)}${c.cards.length > 1 ? ` <em>and ${c.cards.length - 1} more of your cards</em>` : ''}` : a ? `${a.n} ${a.a} to <b class="${a.b > a.a ? 'up' : 'dn'}">${a.b}</b>` : '';
       s += `<div class="g-worn r${it.r}"><span class="it r${it.r}">${itArt(it)}</span><span><b class="nmx">${esc(GEAR.itemName(it))}</b>${rule.length ? `<span>${esc(rule.slice(0, 2).join(' '))}</span>` : ''}${chg ? `<small>${chg}</small>` : ''}</span></div>`;
     }
@@ -6561,7 +6562,7 @@ const uHunt = (() => {
     who = q => FOES[q.who].n;
   X.name = name;
   // what it is, in a word or two: where it is worn, or what kind of thing
-  const kind = q => (q.k === 'item' ? GEAR.SLOT[GEAR.kind(q.it) === 'ring' ? 'ring1' : GEAR.kind(q.it)][0] : q.k === 'rig' ? 'Rig' : 'Embers');
+  const kind = q => (q.k === 'item' ? GEAR.SLOT[GEAR.kind(q.it) === 'ring' ? 'ring1' : GEAR.kind(q.it)][0] + (uTslots(q.it).some(s => !uTin(s)) ? ', empty now' : '') : q.k === 'rig' ? 'Rig' : 'Embers');
   // what it would do for him, with his own cards and figures
   const does = q => {
     if (q.k === 'rig') {
@@ -6569,19 +6570,22 @@ const uHunt = (() => {
       return `${esc(RIGS[q.r].d)} <em>Fits ${esc(uAnd(L.length > 3 ? [...L.slice(0, 2), `${L.length - 2} more`] : L))}.</em>`;
     }
     if (q.k === 'ember') return 'Embers change something you have found, for good. In Gear, touch what you wear, then Embers.';
-    const L = GEAR.lines(q.it, P0.K.s),
-      c = uTchange(q.it),
+    const c = uTchange(q.it),
+      S = c.K1.s,
+      L = GEAR.lines(q.it, S),
       am = c.amounts.map(a => `${a.n} ${a.a} to <b class="${a.b > a.a ? 'up' : 'dn'}">${a.b}</b>`).join(', '),
       own = (q.it.l || []).filter(k => GEAR.PATCH[k]).pop(),
-      say = q.it.r > 2 ? L.slice(0, 2).join(' ') : own ? GEAR.lineText(own, P0.K.s) : L[L.length - 1] || '';
-    return `${esc(say)}${am ? ` <em>${am}.</em>` : ''}`;
+      say = q.it.r > 2 ? L.slice(0, 2).join(' ') : own ? GEAR.lineText(own, S) : L[L.length - 1] || '',
+      m0 = P0.might,
+      m1 = Math.max(1, Math.round(GEAR.might({ ...h, gear: { ...h.gear, [c.slot]: q.it } }, c.K1) * 10) / 10);
+    return `${m1 > m0 ? `<b class="hqs">Strength ${MIGHT.fmt(m0)} to ${MIGHT.fmt(m1)}.</b> ` : ''}${esc(say)}${am ? ` <em>${am}.</em>` : ''}`;
   };
   const pips = H => `<span class="hpp" role="img" aria-label="${H.n} of ${H.need}">${Array.from({ length: H.need }, (_, i) => `<i class="${i < H.n ? 'on' : ''}"></i>`).join('')}</span>`;
   X.pips = pips;
   const till = H => (H.big ? 'This time all three have a Named item.' : H.till === 1 ? 'Win this one, and next time all three have a Named item.' : `After ${H.till} hunts, all three have a Named item.`);
   X.how = H => {
     const q = H.it, left = H.need - H.n;
-    return H.out ? `<b>${esc(who(q))} ${q.who === 'r_twins' ? 'are' : 'is'} out on the shore.</b> Win, and it is yours.` : `<b>Beat ${left}${H.n ? ' more' : ''} place${left > 1 ? 's' : ''}</b> and ${OPEN.huntHas(q, 'comes').replace(/^./, c => c.toLowerCase())} out to fight you for it.`;
+    return H.out ? `<b>${esc(who(q))} ${q.who === 'r_twins' ? 'are' : 'is'} out on the shore.</b> Win, and it is yours.` : `<b>Beat ${left}${H.n ? ' more' : ''} place${left > 1 ? 's' : ''}</b> and ${OPEN.huntHas(q, 'comes').replace(/^./, c => c.toLowerCase())} out to fight you for it.${q.k === 'item' && q.it.t > OPEN.sea(h) ? ` <span class="hqx">It is tier ${q.it.t}, a tier above your best chart.</span>` : ''}`;
   };
   // the three of them. in a fight's window the same buttons speak to it (data-g) and not to the town (data-a)
   const three = (H, on) =>
@@ -6603,33 +6607,43 @@ const uHunt = (() => {
   // the same three over the board: to change your mind, and after a win. won: what was just won
   X.sheet = (R, ask, won) => {
     const H = OPEN.hunt(R.h);
-    ask.innerHTML = `<div class="g-sheet g-hs"><div class="ohd2"><h2>${won ? 'Who is next?' : H.out ? `${esc(who(H.it))} ${H.it.who === 'r_twins' ? 'are' : 'is'} waiting` : 'What do you want to win?'}</h2>${won ? '' : pips(H)}</div><p class="hqh">${X.how(H)}</p>${three(H, 1)}<p class="hqb">${till(H)}</p><div class="g-hb">${won ? '<button class="bare g-b g-big" data-g="p:home">Go home</button>' : ''}<button class="bare g-b g-big go" data-g="close">${won ? `Go after ${esc(uThe(who(H.it)))}` : 'Go on'}</button></div></div>`;
+    ask.innerHTML = `<div class="g-sheet g-hs"><div class="ohd2"><h2>${won ? 'Who is next?' : H.out ? `${esc(who(H.it))} ${H.it.who === 'r_twins' ? 'are' : 'is'} waiting` : 'What do you want to win?'}</h2>${won ? '' : pips(H)}</div><p class="hqh">${X.how(H)}</p>${three(H, 1)}<p class="hqb">${till(H)}</p><div class="g-hb">${won ? '<button class="bare g-b g-big" data-g="p:home">Go home</button>' : ''}<button class="bare g-b g-big go" data-g="close">Go on</button></div></div>`;
     ask.hidden = false; X.won = won;
   };
-  X.pick = (R, i, ask) => { if (OPEN.huntPick(R.h, i)) sfx('card'); X.sheet(R, ask, X.won); };
+  X.pick = (R, i, ask) => { if (OPEN.huntPick(R.h, i)) { sfx('card'); FIGHT.paint(); } X.sheet(R, ask, X.won); };
+  // the moment itself: the thing, alone, and put on here if it is something to wear. Only then the next three
+  X.prize = (R, ask, q) => {
+    const it = q.k === 'item' && R.h.bag.find(x => x.id === q.it.id);
+    ask.innerHTML = `<div class="g-sheet g-hs g-hz"><small>${esc(who(q))} ${q.who === 'r_twins' ? 'are' : 'is'} beaten</small><span class="it r${rar(q)}">${art(q)}</span><h2>${esc(name(q))}</h2><p class="hqd">${does(it ? { ...q, it } : q)}</p><div class="g-hb">${it ? `<button class="bare g-b g-big" data-g="p:hw:0">Keep it for later</button><button class="bare g-b g-big go" data-g="p:hw:1">Wear it now</button>` : `<button class="bare g-b g-big go" data-g="p:hw:0">Go on</button>`}</div></div>`;
+    ask.hidden = false; X.got = it || null;
+  };
+  X.wear = (R, on, ask) => {
+    if (+on && X.got && R.quiet) { uTwear(X.got); R.kit(); FT.refit(R.S, R.K); sfx('unlock'); buzz('good'); FIGHT.hand(); }
+    X.got = null; pend(); FIGHT.paint(); X.sheet(R, ask, 1);
+  };
   // what the picture is told: he comes out, and it is won
   let due = null;
-  X.ev = e => { due = e.out ? 'out' : e.won ? 'won' : due; if (!e.out && !e.won) sfx('drop1'); };
+  X.ev = e => { due = e.out ? 'out' : e.won || due; if (!e.out && !e.won) sfx('drop1'); };
   X.rest = (R, ask) => {
     const d = due; due = null; if (!d || R.over) return;
     if (d === 'out') { const q = OPEN.hunt(R.h).it; F?.big?.(`${who(q)} ${q.who === 'r_twins' ? 'are' : 'is'} out`, '#f3b561', cap(OPEN.huntThing(q))); sfx('a_bell'); buzz('rare'); }
-    else setTimeout(() => { if (C === R && R.quiet && !R.over && ask.hidden) { sfx('open'); X.sheet(R, ask, 1); } }, calm() ? 300 : 1500);
+    else setTimeout(() => { if (C === R && R.quiet && !R.over && ask.hidden) { sfx('drop3'); X.prize(R, ask, d); } }, calm() ? 200 : 700);
   };
   return X;
 })();
 // ================= open shores on the screen (10.0): what stands under the board while nobody is awake, the plan, the way out and home. Rules: open.js. The fight itself is c.js =================
 const uShr = (() => {
-  const X = {}, q = (s, r = document) => r.querySelector(s), low = n => String(n).replace(/^The /, 'the '), up = s => String(s).replace(/^./, c => c.toUpperCase()), nt = e => `${e.n ? `<b>${esc(e.n)}.</b> ` : ''}${esc(e.s)}.`;
+  const X = {}, q = (s, r = document) => r.querySelector(s), low = n => String(n).replace(/^The /, 'the '), up = s => String(s).replace(/^./, c => c.toUpperCase()), nt = e => `${e.n ? `<b>${esc(e.n)}.</b> ` : ''}${esc(e.s)}${/[.\u201d]$/.test(e.s) ? '' : '.'}`;
   const O = R => R.w.o, open = R => !!R.map.open, unsafe = R => R.S.got.slice(O(R).bank).filter(g => g.k !== 'salt').length;
   const COL = { amber: '#f3b561' }, seaOf = R => O(R).sea, sunkSay = (p, k) => `Under water. Win a tier ${OPEN.need(p, k)} chart.`;
   // ---------- what c.js asks for ----------
   X.note = L => L.slice(-2).map(e => `<b class="ok">${nt(e)}</b>`).join(' '); X.callable = R => open(R) && !R.quiet ? OPEN.canCall(R) : null;
-  X.say = (R, L) => { if (L.length) return `${uHunt.strip(R)}<p class="do">${L.slice(-2).map(nt).join(' ')}</p>`; const g = OPEN.stepText(R.h), m = R.h.open.ms, here = m && OPEN.MISSIONS[m.id].p === O(R).p, n = unsafe(R), q = here && OPEN.goal(R); return `${uHunt.strip(R)}<p class="do">${g && here ? `<b class="wrn">${esc(g)}.</b> ${q?.wait ? `Nobody is there now. They are back after ${q.wait} more fight${q.wait > 1 ? 's' : ''}, or on your next trip. ` : ''}` : ''}${n ? `${n} ${n === 1 ? 'thing' : 'things'} you carry ${n === 1 ? 'is' : 'are'} only safe at a landing.` : 'Tap a square to walk. Life comes back only at landings.'}</p>`; };
+  X.say = (R, L, bare) => { const strip = bare ? '' : uHunt.strip(R); if (L.length) return `${strip}<p class="do">${L.slice(-2).map(nt).join(' ')}</p>`; const g = OPEN.stepText(R.h), m = R.h.open.ms, here = m && OPEN.MISSIONS[m.id].p === O(R).p, n = unsafe(R), q = here && OPEN.goal(R); return `${strip}<p class="do">${g && here ? `<b class="wrn">${esc(g)}.</b> ${q?.wait ? `Nobody is there now. They are back after ${q.wait} more fight${q.wait > 1 ? 's' : ''}, or on your next trip. ` : ''}` : ''}${n ? `${n} ${n === 1 ? 'thing' : 'things'} you carry ${n === 1 ? 'is' : 'are'} only safe at a landing.` : 'Tap a square to walk. Life comes back only at landings.'}</p>`; };
   const pw = n => `<button class="bare g-kwb" data-a="kw" data-v="power">Strength ${n}</button>`;
   const target = R => OPEN.targets(R, 9)[0];
   X.end = R => { const t = target(R); return t ? ['go', t.k === 'land' ? 'To the landing' : 'Walk on', `${uCap1(uThe(t.n))}${t.k === 'pack' ? ` ${parseInt(t.s)}` : ''}`] : ['go', 'Go home', 'Nobody is left here for you now']; };
   X.go = R => { const L = OPEN.targets(R, 9); if (!L.length) FIGHT.act(R => OPEN.home(R)); else FIGHT.act(R => L.some(t => OPEN.walk(R, t.y, t.c, 1)) || OPEN.call(R)); };
-  X.marks = R => open(R) ? unsafe(R) ? `<span class="g-uns">${unsafe(R)} lost if you fall</span>` : '' : R.way.pw.map(k => `<button class="bare g-pw" data-g="p:pow" data-v="${k}" aria-label="${esc(RULES[k].n)}">${uPic('skill/' + RULES[k].art, '')}</button>`).join('');
+  X.marks = R => open(R) ? unsafe(R) ? `<span class="g-uns">${unsafe(R)} thing${unsafe(R) > 1 ? 's' : ''} lost if you fall</span>` : '' : R.way.pw.map(k => `<button class="bare g-pw" data-g="p:pow" data-v="${k}" aria-label="${esc(RULES[k].n)}">${uPic('skill/' + RULES[k].art, '')}</button>`).join('');
   X.floor = R => { if (open(R)) { const T = R.S.quiet ? 0 : Math.max(0, ...FT.awake(R.S).map(e => R.w.packs[e.pk]?.S || 0)); return R.S.quiet ? '' : `${T ? `${pw(T)}, t` : 'T'}urn ${R.S.turn}`; } return `${pw(R.map.tier)}${R.S.quiet ? '' : `, turn ${R.S.turn}`}`; };
   // names over what lies in view: the strength and the word over whoever sleeps, and what opens what is under water
   X.names = R => { const S = R.S, p = O(R).p, o = []; for (const q of R.w.packs) if (S.ps[q.i] === 1 && q.mem.length) { const m = q.mem.reduce((a, b) => b.y < a.y ? b : a); if (FT.on(S, m.y, m.c)) o.push({ y: m.y, c: m.c, s: [q.n, `${q.S}, ${MIGHT.word(R.h, q.S).n}`] }); } for (const t of R.w.things) if ((t.k === 'sunk' || t.k === 'stair_shut' || t.k === 'stair') && FT.on(S, t.y, t.c)) o.push({ y: t.y, c: t.c, s: t.k === 'stair' ? [t.n] : [t.n, sunkSay(p, t.id)] }); return o; };
@@ -6666,7 +6680,7 @@ const uShr = (() => {
   }
   // ---------- buttons ----------
   X.press = (R, k, b) => {
-    const ask = q('#fight .g-ask'), v = k.split(':'); if (v[0] === 'pow') return toast(`${RULES[b.dataset.v].n}. ${DOWN.say(b.dataset.v)}`, 3600); if (v[0] === 'hunt') { sfx('open'); return uHunt.sheet(R, ask); } if (v[0] === 'hq') return uHunt.pick(R, +v[1], ask); if (v[0] === 'at') { sel = v[1]; sfx('ui'); return big(R, ask); } if (v[0] === 'down') { X.town('atlas'); return acts.down(); } if (v[0] === 'plan') { sel = null; sfx('open'); return big(R, ask); } ask.hidden = true;
+    const ask = q('#fight .g-ask'), v = k.split(':'); if (v[0] === 'pow') return toast(`${RULES[b.dataset.v].n}. ${DOWN.say(b.dataset.v)}`, 3600); if (v[0] === 'hunt') { sfx('open'); return uHunt.sheet(R, ask); } if (v[0] === 'hw') return uHunt.wear(R, v[1], ask); if (v[0] === 'hq') return uHunt.pick(R, +v[1], ask); if (v[0] === 'at') { sel = v[1]; sfx('ui'); return big(R, ask); } if (v[0] === 'down') { X.town('atlas'); return acts.down(); } if (v[0] === 'plan') { sel = null; sfx('open'); return big(R, ask); } ask.hidden = true;
     if (v[0] === 't') { const [y, c] = v[1].split(',').map(Number); return FIGHT.act(R => OPEN.walk(R, y, c, 1)); } if (v[0] === 'jump') return FIGHT.act(R => OPEN.jump(R, v[1])); if (v[0] === 'call') return FIGHT.act(R => OPEN.call(R)); if (v[0] === 'ring') { sfx('a_bell'); return FIGHT.act(R => OPEN.ring(R)); } if (v[0] === 'take') return FIGHT.act(R => OPEN.takeBell(R));
     if (v[0] === 'home') return FIGHT.act(R => OPEN.home(R)); if (v[0] === 'town') return X.town(v[1]); if (v[0] === 'quit') { DOWN.giveUp(R); return FIGHT.over(0); }
   };

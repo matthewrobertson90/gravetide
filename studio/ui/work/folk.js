@@ -47,7 +47,7 @@ const FOLK = (() => {
     if (w && (!d.prize || X.told === C)) {
       d.prize = 1;
       X.told = C;
-      if (!FIGHT.A.sel && !GUIDE.up()) I.prize = { id: w.id, s: 'He wears what you will win. Tap it.' };
+      if (!FIGHT.A.sel && !GUIDE.up()) I.prize = { id: w.id, s: 'This one has what you will win. Tap it.' };
     }
     if (!has()) return;
     if (s?.st === 'wait' && !S.quiet) I.near = FT.box(S, s.y, s.c, 1).filter(([y, c]) => (y !== s.y || c !== s.c) && FT.on(S, y, c) && !FT.wall(S, y, c) && !FT.wet(S, y, c));
@@ -89,7 +89,7 @@ const FOLK = (() => {
       const c = uTchange(it),
         k = c.cards[0],
         a = c.amounts[0],
-        rule = GEAR.lines(it, P0.K.s),
+        rule = GEAR.lines(it, c.K1.s),
         chg = k ? `${esc(k.n)}${k.ca !== k.cb ? ` costs <b class="up">${k.cb}</b>, not ${k.ca}.` : ':'} ${news(k.a, k.b)}${c.cards.length > 1 ? ` <em>and ${c.cards.length - 1} more of your cards</em>` : ''}` : a ? `${a.n} ${a.a} to <b class="${a.b > a.a ? 'up' : 'dn'}">${a.b}</b>` : '';
       s += `<div class="g-worn r${it.r}"><span class="it r${it.r}">${itArt(it)}</span><span><b class="nmx">${esc(GEAR.itemName(it))}</b>${rule.length ? `<span>${esc(rule.slice(0, 2).join(' '))}</span>` : ''}${chg ? `<small>${chg}</small>` : ''}</span></div>`;
     }

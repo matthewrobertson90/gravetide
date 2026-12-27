@@ -1,4 +1,5 @@
-# START HERE: after 11.1.1 (27 Dec 2026)
+# START HERE: after 11.2 (28 Dec 2026)
+11.2 gave the open shore a reason: the hunt (`studio/open/DESIGN.md`, last section). **Ask the owner:** does he go there by himself now, is five places the right length, and is the win worth it?
 11.0 answers the owner's thirty orders of 27 December: `studio/eleven/ORDERS.md`. How it all works: `studio/HANDBOOK.md`. Figures: `studio/eleven/BALANCE.md`. What players who knew nothing said: `studio/eleven/PLAYERS.md`. To go back: branch `release-10.0`.
 **Ask the owner first:** does a chest or a find now feel like something, is it too long the twentieth time, and how do the sounds and the buzz feel on his phone? did he stand in a red square on purpose? Did he try to reach somebody, and was it worth it? Which of Dot's four voices (sent to him with the release)? Has he a Suno theme?
 
@@ -19,3 +20,4 @@ Figures always true. Readable on his Fold (690x735, with browser bars 690x600). 
 7. A Steeplejack starts without a rod, so his signature (Charged Rods) does nothing until he finds Plant a Rod. Ask the owner whether he should start with one.
 8. A Wakekeeper can get behind a boss with a hit left on about 5% of boss turns, the other classes on about 30 to 40% (`FT.wayBehind`). Ask whether his dead should count for more there. The corners behind small monsters count but are not marked.
 9. Controller for the ROG Ally X; Safari; live Google sign-in.
+10. The shore after 11.2: an emptied chest that still looked full; "Move free" where farther squares cost breath; name plates over people at the edge of the window; the Marsh has little to do above tier 11.

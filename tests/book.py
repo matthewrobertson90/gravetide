@@ -32,7 +32,7 @@ with T(690,735) as t:
     for i,k in enumerate(('base/','named/3','kept/2','hbase/')): t.js("i=>acts.item(h.bag[i].id)",i); go('#sheet .ith .wkb','#'+k); t.js("()=>shut()")
     t.js("()=>{town('gear');acts.gpage('hand')}"); go('.hnd .wkb','#hand/bram'); t.js("()=>acts.embers()"); go('#sheet .wkb','#ember/'); t.js("()=>shut()")
     t.js("()=>{HB.S.sel='m18';HB.open('sea')}"); g.wait_for_timeout(500); go('.locd .wkb','#place/m18'); t.js("()=>{HB.S.sel=null;HB.S.lg='b';HB.open('ledger')}"); go('.fig .wkb','#boss/b_crab'); t.js("()=>acts.hbread('l1')"); go('.hbx .wkb','#letter/l1','esc'); t.js("()=>acts.hbx()"); g.wait_for_timeout(250)
-    t.js("()=>{h.market=null;HB.open('market');acts.hbbuy(0)}"); go('.mkt1 .wkb','#base/'); t.js("()=>{h.hb={way:1};HB.open('slip')}"); go('.ost .wkb','#spot/'); t.js("()=>{h.hb={};town('atlas');acts.menu()}"); go('#sheet [data-a=wiki]','#home'); t.js("()=>shut()")
+    t.js("()=>{h.market=null;HB.open('market');acts.hbbuy(0)}"); go('.mkt1 .wkb','#base/'); t.js("()=>{h.hb={way:1};HB.open('slip');acts.shrat('A')}"); go('.ost .wkb','#spot/'); t.js("()=>{h.hb={};town('atlas');acts.menu()}"); go('#sheet [data-a=wiki]','#home'); t.js("()=>shut()")
     # turning pages inside leaves the way back alone
     t.js("()=>uWiki('card','stand')"); g.wait_for_timeout(200); f=fr(); a=t.js("()=>history.length")
     for q in ('#cards','#home','#foes'): f.evaluate("q=>{const a=document.createElement('a');a.href=q;document.body.append(a);a.click();a.remove()}",q); g.wait_for_timeout(60)

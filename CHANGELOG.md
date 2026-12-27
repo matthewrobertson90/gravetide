@@ -1,6 +1,20 @@
 # Changelog
 Newest first. Every session that changes the game adds an entry here before it releases: what changed for the player, anything a later session must know, and what is still open.
 
+## 11.2 (28 Dec 2026)
+Why: the owner asked whether the open shore really makes a player want to go, whether he knows it is worth his time, and whether it is. Measured: it was not. With its first prizes gone a shore made a character 0.13 to 0.39 stronger in 70 turns, charts 0.76 to 1.27. It gave gear only for the hired hand, and a trip had no aim and no end.
+- **The hunt: a chart gives what it gives, on a shore you choose.** Three people have one thing each (gear for where you are worst dressed, a rig that fits your deck, embers or more gear), shown with what it does for your own cards and your strength. Say whom you go after, beat places worth 5, and that one comes out on the shore wearing it. Beat him and it is yours at once.
+- **Nothing is ever lost of it**: what you have beaten stays counted at home, after a fall and on either shore, and if he beats you he is still out.
+- **Every sixth hunt all three have a Named item**, and it takes 8.
+- **The win is a moment**: the thing alone, what it changes, "Wear it now" on the spot. Then the next three, and the shore has filled up again.
+- **The game sends you there when it is worth it**: the Next line says who has what, once at the beginning, when somebody is out, after a chart that beat you, and when nothing else is a match.
+- Set out opens on the hunt; a place on the map still shows its own prize. The first sight of a shore shows the three things. While you walk one line says how far you are.
+- Repaired on the way: the words on Walk on and in the rows beside the plan lay on the bronze; the second line of Call was cut off; a shore where only people far beneath you were left never filled up again; the plan broke if the burial party was tapped.
+A shore is now worth about 80 to 119% of the same turns on charts, and a hunt is as long as a chart (about 17 turns). Charts keep the tiers, most charts, letters, lures and the rig after every third.
+Two players who knew nothing each won a hunt and said they would do another. What they named and what was done: the prize undersold itself (now strength before and after, and "empty now"), the win went by unseen (now its own moment), the line named the wrong person after a change of mind, he fell too fast to a strong build (more life), offers repeated each other. They have not played it since.
+A later session must know: rules `OPEN.hunt huntPick huntUp worth huntShore`, figures `OPEN.K.hunt`, state `h.open.hunt`; pack kind 6; `hunt` on a foe; screens `studio/ui/work/hunt.js`; `tests/hunt.js`; `studio/open/worth.js` compares a shore with charts. No character was reset.
+Open: above tier 11 little on the Marsh counts, so hunts lead to the Ribs. The players also said: "Move free" often costs breath for farther squares; name plates cover people at the edge of the window; an emptied chest still looked full to one of them.
+
 ## 11.1.1 (27 Dec 2026)
 Why: the owner sent a picture of "The sea goes back" on his Fold: "I have no idea what its trying to tell me". The words scrolled over the title, the explanation stood in the pink of a warning, the foot was cut off, and it named fourteen places at once.
 - **It says one thing**: a new shore is called by its name ("The Long Marsh is open"), one map instead of two, three lines (what the numbers are and what yours is, prizes, that it takes no chart), one place to begin with, one button. Later tides: what you beat, what is dry, the best match. Nothing scrolls. The way down is left out: it has its own scene next.

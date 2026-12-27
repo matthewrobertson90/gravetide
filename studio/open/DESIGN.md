@@ -48,3 +48,15 @@ Three papers, one merged design, one round of attack on it. What the attack chan
 
 ## Why a second shore, and why this one
 The Marsh passed (kills and variety against a map, every class), so it was grown by one place, not by copies. The Ribs is open ground with few walls where the Marsh is causeways, and its event is the opposite: the coffin walks and you choose when to meet it, the bell stands still and you choose how much to bring down on yourself.
+
+## 11.2: the hunt (28 Dec 2026)
+The owner: is an open shore set up so that a player wants to jump in, knows it is worth his time, and is it? Measured first (`studio/open/worth.js`: the same character, 70 turns on charts of his strength or on a shore). It was not. With the first prizes gone a shore made him 0.13 to 0.39 stronger, charts 0.76 to 1.27: nothing for himself, no rigs, only the hired hand's gear. And a trip had no aim and no end.
+**A chart gives what it gives. On a shore you choose.** Three people have one thing each, shown with what it would do for his own cards: gear for the place where he is worst dressed, a rig that fits his deck, and a third. He says whom he goes after. Places worth 5 (a crowd 1, guards and the burial party 2, the corner 3) and that one comes out on the shore with the thing on him. Beat him and it is his at once.
+- Progress is for good, on both shores, home or fallen: a short sitting is never wasted, and there is nothing to keep up. If he beats you he is still out.
+- What they have grows with the sea until he is out, so an old offer never goes stale.
+- Every sixth hunt all three have a Named item, and it takes 8.
+- It is as long as a chart (about 17 turns) and worth 80 to 119% of one in strength. Charts keep the tiers, most charts, letters, lures and the rig after every third.
+- The Next line sends him there once when nobody has been hunted, whenever somebody is out, after a chart that beat him, and when nothing else is a match.
+- A place where everybody left has waded off fills again. Above tier 11 the Marsh has little that counts, so the Next line leads to the Ribs.
+Not done on purpose: no price for other offers, no clock on them, no word on which is best.
+
