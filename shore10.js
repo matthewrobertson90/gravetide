@@ -70,8 +70,8 @@ const SHORE = (() => {
     // the Tallyman stands fast and counts: here he has to move
     reaver: [
       { n: 'Cross and bow', t: 1, k: ['acolyte', 'archer'] },
-      { n: 'Two crosses', t: 2, k: ['acolyte', 'acolyte'] },
-      { n: 'Net and cross', t: 3, k: ['netter', 'acolyte'] }
+      { n: 'Pot and bow', t: 3, k: ['potter', 'archer'] },
+      { n: 'Net and bow', t: 3, k: ['netter', 'archer'] }
     ],
     // the Wrecklight calls them off for nothing: these do not have to walk
     pyre: [
