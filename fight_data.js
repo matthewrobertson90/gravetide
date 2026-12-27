@@ -2,13 +2,13 @@
 // GRAVETIDE 10: everything a fight is made of, as plain data. The rules that read it are in fight.js. No screen, no save.
 // Numbers are written for somebody with Strike 10, Guard 10 and Craft 10 (level 1, bare hands). What is shown and dealt is n * stat / 10, rounded.
 // Strike: what your cards hit for, Might, and what a shove into something does. Guard: how much Guard you gain. Craft: Burn, Poison and Bleed.
-const T10 = { grow: 1.125, growL: 1.225, growB: 1.206, lifeAt1: .66, lifeAt5: 1.8, blowAt1: 1.2, blowAt5: 2.8, breath: 3, draw: 4, free: 1, rest: 2, back: 2, exposed: 1.5, weak: .7, shell: .3, bump: 4, deep: 14, freeze: 3, keepGuard: .5, wake: 3, most: 5, rush: 3, flask: .3, flasks: 2, life: 60, thunder: 4, store: 2, debt: .12, dry: 3, late: 12, last: 25, lone: .5, slams: 3, watch: 2, bossLow: .7, bossFlat: 4, bossTo: 9, spoil: 1 / 3 };
+const T10 = { grow: 1.125, growL: 1.225, growB: 1.206, lifeAt1: .66, lifeAt5: 1.8, blowAt1: 1.2, blowAt5: 2.8, breath: 3, draw: 4, free: 1, rest: 2, back: 2, exposed: 1.5, weak: .7, shell: .3, bump: 4, deep: 14, freeze: 3, keepGuard: .5, wake: 3, most: 5, rush: 3, flask: .3, flasks: 2, life: 60, thunder: 4, store: 2, debt: .12, paid: .04, dry: 3, late: 12, last: 25, lone: .5, slams: 3, watch: 2, bossLow: .7, bossFlat: 4, bossTo: 9, spoil: 1 / 3 };
 // what each begins with: those who stand in front have more of it
 const LIFE = { reaver: 92, pyre: 48, storm: 53, stalker: 56, binder: 42 };
 
 // one signature a class: k what it is, n its name, d what it does. The rules are SIGX in fight.js
 const SIGS = {
-  reaver: { k: 'borrow', n: 'On the Slate', d: 'Take 1 breath now, once a turn, and leave a mark. Your next kill wipes it. A mark still open at the end of the third turn costs you {x} life, through Guard, but never your last.' },
+  reaver: { k: 'borrow', n: 'On the Slate', d: 'Take 1 breath now, once a turn, and leave a mark. Your next kill wipes it and heals you {h}. A mark still open at the end of the third turn costs you {x} life, through Guard, but never your last.' },
   stalker: { k: 'hide', n: 'Up Your Sleeve', d: 'Once a fight, hide a card. It stays in your hand until you play it, and costs nothing if everyone it hits has their back to you.' },
   pyre: { k: 'pass', n: 'Pass It On', d: 'When a burning monster dies, its Burn goes to one next to it, unless Burn the Boats has used it up.' },
   storm: { k: 'store', n: 'Charged Rods', d: 'Cards played since your last Thunder stay in your rods when the turn ends, 2 at most, and the next Thunder strikes the squares between the rods once for each.' },

@@ -214,6 +214,7 @@ const FT = (() => {
         if (u.side !== 'foe' || !S.debt?.length || src?.pal || src?.side === 'foe') return;
         S.debt = S.debt.slice(1);
         emit(S, { t: 'paid', n: S.debt.length });
+        heal(S, S.me, paidOf(S));
       },
       due: S => {
         if (!S.debt?.length || (S.clear && !awake(S).length)) return;
@@ -233,7 +234,7 @@ const FT = (() => {
       },
       sig: S => {
         const why = S.quiet || S.over ? 'Nobody is awake.' : S.lent ? 'Once a turn.' : (S.debt || []).length >= 3 ? 'Three marks are open.' : null;
-        return { can: !why, why, val: (S.debt || []).slice(), d: SIGS.reaver.d.replace('{x}', debtOf(S)) };
+        return { can: !why, why, val: (S.debt || []).slice(), d: SIGS.reaver.d.replace('{x}', debtOf(S)).replace('{h}', paidOf(S)) };
       }
     },
     // one card up the sleeve: { id, u, hid: 1 }
@@ -294,6 +295,7 @@ const FT = (() => {
     return Q ? { ...SIGS[c], can: false, why: null, val: 0, ...Q.sig?.(S) } : null;
   };
   const debtOf = S => Math.max(1, Math.round(S.K.s.life * R.debt)),
+    paidOf = S => Math.max(1, Math.round(S.K.s.life * R.paid)),
     popOf = (S, kind) => Math.round((TAKES[kind].pop * S.K.ps.strike) / 10);
   X.borrow = S => {
     if (S.K.cls !== 'reaver' || !X.sig(S).can) return false;
