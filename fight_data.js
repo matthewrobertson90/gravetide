@@ -2,7 +2,7 @@
 // GRAVETIDE 10: everything a fight is made of, as plain data. The rules that read it are in fight.js. No screen, no save.
 // Numbers are written for somebody with Strike 10, Guard 10 and Craft 10 (level 1, bare hands). What is shown and dealt is n * stat / 10, rounded.
 // Strike: what your cards hit for, Might, and what a shove into something does. Guard: how much Guard you gain. Craft: Burn, Poison and Bleed.
-const T10 = { grow: 1.125, growL: 1.225, growB: 1.206, lifeAt1: .66, lifeAt5: 1.8, blowAt1: 1.2, blowAt5: 2.8, breath: 3, draw: 4, free: 1, rest: 2, back: 2, exposed: 1.5, weak: .7, shell: .3, bump: 4, deep: 14, freeze: 3, keepGuard: .5, wake: 3, most: 8, flask: .3, flasks: 2, life: 60, thunder: 4, debt: .12, dry: 3, late: 12, last: 25 };
+const T10 = { grow: 1.125, growL: 1.225, growB: 1.206, lifeAt1: .66, lifeAt5: 1.8, blowAt1: 1.2, blowAt5: 2.8, breath: 3, draw: 4, free: 1, rest: 2, back: 2, exposed: 1.5, weak: .7, shell: .3, bump: 4, deep: 14, freeze: 3, keepGuard: .5, wake: 3, most: 8, flask: .3, flasks: 2, life: 60, thunder: 4, store: 2, debt: .12, dry: 3, late: 12, last: 25 };
 // what each begins with: those who stand in front have more of it
 const LIFE = { reaver: 84, pyre: 48, storm: 53, stalker: 56, binder: 42 };
 
@@ -10,6 +10,8 @@ const LIFE = { reaver: 84, pyre: 48, storm: 53, stalker: 56, binder: 42 };
 const SIGS = {
   reaver: { k: 'borrow', n: 'On the Slate', d: 'Take 1 breath now, once a turn, and leave a mark. Your next kill wipes it. A mark still open at the end of the third turn costs you {x} life, through Guard.' },
   stalker: { k: 'hide', n: 'Up Your Sleeve', d: 'Once a fight, hide a card. It stays in your hand until you play it, and costs nothing if everyone it hits has their back to you.' },
+  pyre: { k: 'pass', n: 'Pass It On', d: 'When a burning monster dies, its Burn goes to one next to it, unless Burn the Boats has used it up.' },
+  storm: { k: 'store', n: 'Charged Rods', d: 'Cards played since your last Thunder stay in your rods when the turn ends, 2 at most, and the next Thunder strikes the squares between the rods once for each.' },
   binder: { k: 'take', n: 'As They Were', d: 'Whoever you raise where a monster fell keeps what that monster was good at.' },
 };
 // what the raised keep of the monster they were (p.trait = its kind). Kinds that are not here give a plain Husk. mv, atk (times), reach and on change the pal itself (def in fight.js), the rest is read by name
@@ -67,7 +69,7 @@ const CARDS = {
   barrel: { n: 'Tar Barrel', cls: 'pyre', cost: 1, ty: 'move', art: 'tar', look: 'tar', aim: 'dir', area: 'line', len: 5, stop: 1, v: 4, fx: { exposed: 2 }, push: 2, rung: 16, tx: 'First in a line of {len}: {v}, 2 Exposed, shoved {push}.' },
   // the Steeplejack: Shock, lines, rods. The third card in a turn brings Thunder
   leash: { n: 'Stormleash', cls: 'storm', cost: 1, ty: 'hit', el: 'light', art: 'stormleash', aim: 'foe', rng: 3, area: 'one', v: 5, fx: { shock: 1 }, tx: 'Hit one within {rng} for {v}. {shock} Shock.' },
-  belt: { n: 'Safety Belt', cls: 'storm', cost: 1, ty: 'guard', art: 'tidewall', look: 'bastion', aim: 'self', guard: 18, third: { guard: 12 }, tx: '{g} Guard, {g3} as your third card or later.' },
+  belt: { n: 'Safety Belt', cls: 'storm', cost: 1, ty: 'guard', art: 'tidewall', look: 'bastion', aim: 'self', guard: 16, third: { guard: 10 }, tx: '{g} Guard, {g3} as your third card or later.' },
   rail: { n: 'Live Wire', cls: 'storm', cost: 1, ty: 'hit', el: 'light', art: 'railshot', aim: 'dir', area: 'line', len: 5, v: 4, fx: { shock: 1 }, tx: 'Hit everyone in a line of {len} for {v}. {shock} Shock.' },
   tick: { n: 'Quick Hands', cls: 'storm', cost: 0, ty: 'set', art: 'zeal', look: 'slipstream', aim: 'self', draw: 1, exh: 0, tx: 'Draw a card. It counts towards Thunder.' },
   rod: { n: 'Plant a Rod', cls: 'storm', cost: 1, ty: 'set', art: 'cr_rod', look: 'hex', aim: 'far', rng: 3, area: 'spot', rad: 0, empty: 1, rod: 1, guard: 7, rung: 3, tx: 'Stand a rod within {rng}. Thunder also hits all next to it. {g} Guard. Two rods at most.' },
