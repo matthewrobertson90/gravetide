@@ -80,3 +80,4 @@
 .hbrt.c2 .hl2{width:46px}.hbrt.c2 .hl2 small,.hbrt.c2 .hl1.r2 figcaption{display:none}.hbrt.c2 .hl1.r2{width:calc(var(--hs)*var(--hk,1))}
 @media(max-width:480px) and (max-height:800px){#sheet.uhaul .hw>header>h1{grid-column:1/-1}#sheet.uhaul .hw>header>.hf{grid-column:1/-1;padding:0}}
 #sheet.grw .hw{overflow-x:hidden}
+#fight.g-short .g-spd,#fight.g-short .g-menu{min-width:34px}#fight.g-short .g-pack{min-width:38px}#fight.g-short .g-top{gap:1px}

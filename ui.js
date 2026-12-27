@@ -5865,10 +5865,21 @@ function finish(run = C) {
     );
     if (!calm()) setTimeout(() => uCount($('ht'), r.salt), 700);
     let laid = !(T.length + R.length);
-    const next = () => {
+    const fit = () => {
+        const S = $('sheet').querySelector('.hw');
+        if (!S?.querySelector('.hbrt')) return;
+        // all of it in view at once, on any screen
+        for (const [k, c] of [[1], [0.85], [0.7], [0.7, 'c1'], [0.56, 'c1'], [0.56, 'c1 c2'], [0.42, 'c1 c2']]) {
+          S.style.setProperty('--hk', k);
+          S.querySelector('.hbrt').className = S.querySelector('.hbrt').className.replace(/ c[12]/g, '') + (c ? ' ' + c : '');
+          if (S.scrollHeight <= S.clientHeight + 1) break;
+        }
+      },
+      next = () => {
         $('hnh')?.remove();
         const b = $('hnx');
         if (b) b.hidden = false;
+        fit();
       },
       lay = () => {
         laid = true;
@@ -5878,12 +5889,7 @@ function finish(run = C) {
         S.insertAdjacentHTML('beforeend', uLayHtml(R, T));
         if (!$('hnh')) $('hnx').insertAdjacentHTML('beforebegin', '<p class="hint" id="hnh">Tap to skip</p>');
         $('hnx').hidden = true;
-        // all of it in view at once, on any screen
-        for (const [k, c] of [[1], [0.85], [0.7], [0.7, 'c1'], [0.56, 'c1'], [0.56, 'c1 c2'], [0.42, 'c1 c2']]) {
-          S.style.setProperty('--hk', k);
-          S.querySelector('.hbrt').className = S.querySelector('.hbrt').className.replace(/ c[12]/g, '') + (c ? ' ' + c : '');
-          if (S.scrollHeight <= S.clientHeight + 1) break;
-        }
+        fit();
         uLayOut(R, held, next);
       };
     // to the page where he decides, from wherever this one stands
