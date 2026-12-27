@@ -200,6 +200,78 @@ const FT = (() => {
   const near = (S, u) => S.foes.filter(e => e.hp > 0 && e !== u && gap(e, u) <= 1),
     froze = (X.froze = e => (e.st.chill || 0) >= R.freeze || e.ice > 0);
 
+  // ---------- one signature a class: SIGX[class][when](S, ...) is called by sigs(S, when, ...). Words in SIGS (fight_data.js) ----------
+  // signatures
+  const SIGX = (X.SIGX = {
+    // fire that is passed on: to one next to the dead, straight beside before slantwise, then the one with most life left. No word rules, so nothing doubles it
+    pyre: {
+      dies: (S, u) => {
+        const t = passTo(S, u);
+        if (!t) return;
+        emit(S, { t: 'pass', a: u.id, b: t.id, n: u.st.burn });
+        give(S, t, 'burn', u.st.burn);
+      },
+      sig: S => ({ val: awake(S).filter(e => passTo(S, e)).length })
+    },
+    // Thunder nobody used waits in the rods. end: put away. take: what the next Thunder brings along. dies: the last rod takes it with him
+    storm: {
+      end: S => {
+        const n = storing(S);
+        if (!n) return;
+        S.store = (S.store || 0) + n;
+        emit(S, { t: 'store', n: S.store });
+      },
+      dies: S => {
+        if (!rodsOf(S).length) S.store = 0;
+      },
+      sig: S => ({ val: S.store || 0, more: storing(S) })
+    }
+  });
+  const sigs = (S, on_, ...a) => SIGX[S.K.cls]?.[on_]?.(S, ...a);
+  X.sig = S => {
+    const c = S.K.cls,
+      Q = SIGX[c];
+    return Q ? { ...SIGS[c], can: false, why: null, val: 0, ...Q.sig?.(S) } : null;
+  };
+  const passTo = (X.passTo = (S, u) => {
+    if (S.K.cls !== 'pyre' || u.side !== 'foe' || !u.st.burn) return null;
+    const far = e => {
+      const [y, c] = mid(e),
+        [q, r] = mid(u);
+      return Math.abs(y - q) + Math.abs(c - r);
+    };
+    return (
+      near(S, u)
+        .filter(e => !e.slp)
+        .sort((a, b) => far(a) - far(b) || b.hp - a.hp)[0] || null
+    );
+  });
+  const rodsOf = S => S.pals.filter(p => p.hp > 0 && p.k === 'rod');
+  // cards since the last Thunder of this turn: what End turn would put away
+  const storing = S => {
+    if (S.K.cls !== 'storm' || S.quiet || !rodsOf(S).length) return 0;
+    const n = S.nc >= 3 ? S.nc - 3 : has(S, 'thunder2') && S.nc === 2 ? 0 : S.nc;
+    return Math.min(R.store - (S.store || 0), n);
+  };
+  // the squares stored Thunder strikes. Two rods: along the row of the upper one, then straight down to the lower. One rod, or two side by side: all next to them
+  X.arcCells = S => {
+    const [a, b] = rodsOf(S).sort((p, q) => p.y - q.y || p.c - q.c);
+    if (!a) return [];
+    const o = [];
+    if (b) {
+      const d = Math.sign(b.c - a.c);
+      for (let c = a.c; c !== b.c; c += d) o.push([a.y, c]);
+      for (let y = a.y; y <= b.y; y++) o.push([y, b.c]);
+    }
+    const L = o.length > 2 ? o : rodsOf(S).flatMap(p => box(S, p.y, p.c, 1)),
+      seen = {};
+    return L.filter(p => {
+      const k = key(S, ...p);
+      if (seen[k] || wall(S, ...p) || [a, b].some(r => r && r.y === p[0] && r.c === p[1])) return false;
+      return (seen[k] = true);
+    });
+  };
+
   // ---------- what sets off what ----------
   const count = (S, rid, lim) => {
     const n = S.cnt[rid] || 0;
@@ -355,6 +427,7 @@ const FT = (() => {
       S.over = 'lost';
       return;
     }
+    sigs(S, 'dies', u, why, src);
     if (u.side === 'us') {
       if (!u.thing) fire_(S, 'mfall', src || u);
       return;
@@ -1105,12 +1178,24 @@ const FT = (() => {
   const thunder = S => {
     const v = sc(S, 'strike', R.thunder),
       rods = S.pals.filter(p => p.hp > 0 && p.k === 'rod'),
-      L = awake(S).filter(e => e.st.shock || rods.some(r => gap(r, e) <= 1) || has(S, 'thunderall'));
+      L = awake(S).filter(e => e.st.shock || rods.some(r => gap(r, e) <= 1) || has(S, 'thunderall')),
+      arcs = S.store || 0,
+      A = arcs ? X.arcCells(S) : [];
+    S.store = 0;
     emit(S, { t: 'thunder', ids: L.map(e => e.id) });
     for (const e of L) {
       delete e.st.shock;
       hit(S, S.me, e, v, { ty: 'light' });
       if (S.over) return;
+    }
+    // what was stored strikes along the rods as they stood when it began
+    for (let i = 0; i < arcs; i++) {
+      const T = bodies(S, A).filter(e => e.side === 'foe' && !e.slp);
+      emit(S, { t: 'arc', cells: A, ids: T.map(e => e.id) });
+      for (const e of T) {
+        hit(S, S.me, e, v, { ty: 'light' });
+        if (S.over) return;
+      }
     }
   };
   const raise = (S, k, y, c) => {
@@ -1454,6 +1539,7 @@ const FT = (() => {
     inside(S, L);
     if (was) {
       S.order = null;
+      S.store = 0;
       S.tmight = 0;
       S.stood = 0;
       S.nguard = 0;
@@ -1525,6 +1611,7 @@ const FT = (() => {
       if (p.thing) p.hp = 0;
     }
     S.pals = S.pals.filter(p => p.hp > 0);
+    S.store = 0;
     fresh(S);
     emit(S, { t: 'quiet' });
     scroll(S);
@@ -2214,6 +2301,7 @@ const FT = (() => {
     S.hand = kept;
     S.keep = 0;
     S.left += S.breath;
+    sigs(S, 'end');
     S.mine = 0;
     S.hitme = 0;
     for (const p of [...S.pals]) {
@@ -2392,6 +2480,7 @@ const FT = (() => {
       late: [],
       graves: [],
       raised: 0,
+      store: 0,
       got: [],
       foes: [],
       pals: [],
@@ -2471,6 +2560,7 @@ const FT = (() => {
       graves: [],
       fire: {},
       clear: 0,
+      store: 0,
       quiet: 1,
       turn: 0,
       wk: undefined
