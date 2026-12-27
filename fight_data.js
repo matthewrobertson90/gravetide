@@ -2,9 +2,30 @@
 // GRAVETIDE 10: everything a fight is made of, as plain data. The rules that read it are in fight.js. No screen, no save.
 // Numbers are written for somebody with Strike 10, Guard 10 and Craft 10 (level 1, bare hands). What is shown and dealt is n * stat / 10, rounded.
 // Strike: what your cards hit for, Might, and what a shove into something does. Guard: how much Guard you gain. Craft: Burn, Poison and Bleed.
-const T10 = { grow: 1.125, growL: 1.225, growB: 1.206, lifeAt1: .66, lifeAt5: 1.8, blowAt1: 1.2, blowAt5: 2.8, breath: 3, draw: 4, free: 1, rest: 2, back: 2, exposed: 1.5, weak: .7, shell: .3, bump: 4, deep: 14, freeze: 3, keepGuard: .5, wake: 3, most: 8, flask: .3, flasks: 2, life: 60, thunder: 4, dry: 3, late: 12, last: 25 };
+const T10 = { grow: 1.125, growL: 1.225, growB: 1.206, lifeAt1: .66, lifeAt5: 1.8, blowAt1: 1.2, blowAt5: 2.8, breath: 3, draw: 4, free: 1, rest: 2, back: 2, exposed: 1.5, weak: .7, shell: .3, bump: 4, deep: 14, freeze: 3, keepGuard: .5, wake: 3, most: 8, flask: .3, flasks: 2, life: 60, thunder: 4, debt: .12, dry: 3, late: 12, last: 25 };
 // what each begins with: those who stand in front have more of it
 const LIFE = { reaver: 84, pyre: 48, storm: 53, stalker: 56, binder: 42 };
+
+// one signature a class: k what it is, n its name, d what it does. The rules are SIGX in fight.js
+const SIGS = {
+  reaver: { k: 'borrow', n: 'On the Slate', d: 'Take 1 breath now, once a turn, and leave a mark. Your next kill wipes it. A mark still open at the end of the third turn costs you {x} life, through Guard.' },
+  stalker: { k: 'hide', n: 'Up Your Sleeve', d: 'Once a fight, hide a card. It stays in your hand until you play it, and costs nothing if everyone it hits has their back to you.' },
+  binder: { k: 'take', n: 'As They Were', d: 'Whoever you raise where a monster fell keeps what that monster was good at.' },
+};
+// what the raised keep of the monster they were (p.trait = its kind). Kinds that are not here give a plain Husk. mv, atk (times), reach and on change the pal itself (def in fight.js), the rest is read by name
+const TAKES = {
+  crab: { n: 'Shell', shell: 1, d: 'Its shell takes 70% off every blow from the front.' },
+  bloater: { n: 'Burst', pop: 12, d: 'Goes off when it falls: {pop} to every monster next to it.' },
+  stoker: { n: 'Burst', pop: 20, d: 'Goes off when it falls: {pop} to every monster next to it.' },
+  hound: { n: 'Long Legs', mv: 2, d: 'Walks 2 squares further.' },
+  archer: { n: 'Bow', reach: 'line', d: 'Shoots in a straight line at any distance.' },
+  whaler: { n: 'Harpoon', reach: 'line', d: 'Shoots in a straight line at any distance.' },
+  skitter: { n: 'A Pair', two: 1, d: 'Two get up, with half the life each.' },
+  brute: { n: 'Heavy Hand', atk: 2, mv: -1, d: 'Hits twice as hard, but walks 1 square less.' },
+  acolyte: { n: 'Curse', on: { exposed: 2 }, d: 'What it hits is Exposed for 2 turns.' },
+  leech: { n: 'Thirst', latch: 1, d: 'Heals by as much as it hurts.' },
+  bearer: { n: 'Not Yet', again: 1, d: 'The first time it falls, it gets up again with half its life.' },
+};
 
 const WORDS = {
   guard: { n: 'Guard', good: 1, d: 'Takes damage before life does. Half of it stays each turn. All of it goes when you leave the square, half of it when somebody drags or shoves you off it. Whoever fights for you takes theirs along.' },
@@ -365,4 +386,4 @@ const ruleText = (k, x = (s, n) => n) => {
   const L = R.do.map(([a, n, t]) => { const q = x({ guard: 'guard', mguard: 'guard', hit: 'strike', might: 'strike', tmight: 'strike', heal: 'life', mheal: 'life', burn: 'craft', poison: 'craft', bleed: 'craft' }[a] || '', n); return { breath: `${q} breath`, nbreath: `${q} breath next turn`, draw: q > 1 ? `draw ${q} cards` : 'draw a card', guard: `${q} Guard`, might: `${q} Might`, tmight: `${q} Might until your next turn`, heal: `heal ${q}`, flask: 'a flask fills again', mheal: `they heal ${q}`, step: `${q} free ${q > 1 ? 'squares' : 'square'} to walk`, hit: `${q} damage to ${who[t]}`, mstrike: 'they strike at once if anybody is in reach' }[a] || (W[a] ? `${q} ${W[a].n} on ${who[t]}` : a); });
   if (R.if === 'third') return 'If a Guard card is your third card in a turn, ' + L.join(' and ') + '.'; return `${on_}: ${L.join(' and ')}.` + (R.lim ? ` ${R.lim === 1 ? 'Once' : R.lim === 2 ? 'Twice' : R.lim + ' times'} a turn.` : '');
 };
-if (typeof module !== 'undefined') module.exports = { T10, LIFE, WORDS, CARDS, RIGS, FOES, BOSS, TRAITS, HIRES, OATHS, RULES, WARDS, ruleText };
+if (typeof module !== 'undefined') module.exports = { T10, SIGS, TAKES, LIFE, WORDS, CARDS, RIGS, FOES, BOSS, TRAITS, HIRES, OATHS, RULES, WARDS, ruleText };

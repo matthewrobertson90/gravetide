@@ -33,6 +33,8 @@ const FT = (() => {
     waves: S.waves.map(w => ({ ...w })),
     late: S.late.slice(),
     graves: S.graves.slice(),
+    graveOf: { ...S.graveOf },
+    debt: (S.debt || []).slice(),
     spent: { ...S.spent },
     got: S.got.slice(),
     order: S.order ? { ...S.order } : null,
@@ -200,6 +202,96 @@ const FT = (() => {
   const near = (S, u) => S.foes.filter(e => e.hp > 0 && e !== u && gap(e, u) <= 1),
     froze = (X.froze = e => (e.st.chill || 0) >= R.freeze || e.ice > 0);
 
+  // ---------- one signature a class: SIGX[class][when](S, ...) is called by sigs(S, when, ...). Words in SIGS (fight_data.js) ----------
+  // signatures
+  const SIGX = (X.SIGX = {
+    // breath on the slate. S.debt: for each open mark the turns left. due: end of the round. Whoever falls by your hand, your words or your shoves pays the oldest
+    reaver: {
+      dies: (S, u, why, src) => {
+        if (u.side !== 'foe' || !S.debt?.length || src?.pal || src?.side === 'foe') return;
+        S.debt = S.debt.slice(1);
+        emit(S, { t: 'paid', n: S.debt.length });
+      },
+      due: S => {
+        if (!S.debt?.length || (S.clear && !awake(S).length)) return;
+        const L = S.debt.map(n => n - 1),
+          v = debtOf(S);
+        S.debt = L.filter(n => n > 0);
+        for (const n of L)
+          if (n <= 0 && !S.over) {
+            emit(S, { t: 'due', d: v });
+            lose(S, S.me, v, 'debt');
+            if (S.over) S.by = 'The slate';
+          }
+      },
+      rest: S => {
+        if (S.debt?.length) emit(S, { t: 'paid', n: 0 });
+        S.debt = [];
+      },
+      sig: S => {
+        const why = S.quiet || S.over ? 'Nobody is awake.' : S.lent ? 'Once a turn.' : (S.debt || []).length >= 3 ? 'Three marks are open.' : null;
+        return { can: !why, why, val: (S.debt || []).slice(), d: SIGS.reaver.d.replace('{x}', debtOf(S)) };
+      }
+    },
+    // one card up the sleeve: { id, u, hid: 1 }
+    stalker: {
+      sig: S => {
+        const why = S.quiet || S.over ? 'Nobody is awake.' : S.hidden ? 'Once a fight.' : !S.hand.length ? 'No card to hide.' : null;
+        return { can: !why, why, val: S.hand.find(k => k.hid)?.u || 0 };
+      }
+    },
+    // the raised keep one thing (TAKES). falls: gives 1 if he gets up again
+    binder: {
+      falls: (S, u) => {
+        if (!TAKES[u.trait]?.again || u.again) return 0;
+        u.again = 1;
+        u.hp = Math.ceil(u.max / 2);
+        emit(S, { t: 'saved', id: u.id });
+        return 1;
+      },
+      dies: (S, u) => {
+        if (u.side === 'foe') {
+          if (!wet(S, u.y, u.c)) S.graveOf = { ...S.graveOf, [key(S, u.y, u.c)]: u.k };
+          return;
+        }
+        if (!TAKES[u.trait]?.pop) return;
+        emit(S, { t: 'boom', y: u.y, c: u.c, r: 1, ty: 'fire' });
+        for (const e of near(S, u)) if (!e.slp && !S.over) hit(S, u, e, popOf(S, u.trait), { ty: 'fire' });
+      },
+      sig: S => ({ val: S.graves.filter(k => TAKES[S.graveOf?.[k]]).length })
+    }
+  });
+  const sigs = (S, on_, ...a) => SIGX[S.K.cls]?.[on_]?.(S, ...a);
+  X.sig = S => {
+    const c = S.K.cls,
+      Q = SIGX[c];
+    return Q ? { ...SIGS[c], can: false, why: null, val: 0, ...Q.sig?.(S) } : null;
+  };
+  const debtOf = S => Math.max(1, Math.round(S.K.s.life * R.debt)),
+    popOf = (S, kind) => Math.round((TAKES[kind].pop * S.K.ps.strike) / 10);
+  X.borrow = S => {
+    if (S.K.cls !== 'reaver' || !X.sig(S).can) return false;
+    S.lent = 1;
+    S.debt = [...(S.debt || []), 3];
+    S.breath++;
+    emit(S, { t: 'mark', n: S.debt.length });
+    return true;
+  };
+  X.hide = (S, i) => {
+    const k = S.hand[i];
+    if (S.K.cls !== 'stalker' || !k || !X.sig(S).can) return false;
+    S.hidden = 1;
+    S.hand[i] = { ...k, hid: 1 };
+    emit(S, { t: 'hide', id: k.id, u: k.u });
+    return true;
+  };
+  // who lies on a square and what he would keep, with its figure. null: a plain Husk
+  X.takesAt = (S, y, c) => {
+    const kind = S.K.cls === 'binder' && S.graves.includes(key(S, y, c)) && S.graveOf?.[key(S, y, c)];
+    return TAKES[kind] ? { kind, who: FOES[kind].n, n: TAKES[kind].n, d: X.traitText(S, kind) } : null;
+  };
+  X.traitText = (S, kind) => TAKES[kind].d.replace('{pop}', TAKES[kind].pop && popOf(S, kind));
+
   // ---------- what sets off what ----------
   const count = (S, rid, lim) => {
     const n = S.cnt[rid] || 0;
@@ -322,6 +414,10 @@ const FT = (() => {
     if (!mine && has(S, 'p_swell') && src.id) v *= 2;
     if (!mine && foe && has(S, 'triple')) v *= 3;
     if (mine && foe && t.lead && dng(S, 'guards') && S.foes.some(e => e !== t && e.hp > 0 && gap(e, t) <= 1)) v *= 0.5;
+    if (t.trait && TAKES[t.trait].shell && !mine && src.id && side(t, ...mid(src)) > 0) {
+      v *= R.shell;
+      sd = 1;
+    }
     if (t.tr === 'warded' && !t.wd) v = 0;
     return [Math.max(0, Math.round(v)), sd];
   });
@@ -350,11 +446,13 @@ const FT = (() => {
     return l;
   });
   const dies = (S, u, why, src) => {
+    if (u.pal && sigs(S, 'falls', u)) return;
     emit(S, { t: 'die', id: u.id, why, y: u.y, c: u.c });
     if (u === S.me) {
       S.over = 'lost';
       return;
     }
+    sigs(S, 'dies', u, why, src);
     if (u.side === 'us') {
       if (!u.thing) fire_(S, 'mfall', src || u);
       return;
@@ -484,6 +582,7 @@ const FT = (() => {
     emit(S, { t: 'hit', id: t.id, by: src.id, d: v, g, back: sd < 0, shell: sd > 0, ty: o.ty || 'phys' });
     const l = lose(S, t, v, 'hit', src);
     if (o.cid && foe && D(t).learn) t.knows = [...(t.knows || []), o.cid];
+    if (l > 0 && src.trait && TAKES[src.trait].latch) heal(S, src, l);
     if (src.side === 'foe' && src.hp > 0) {
       if (t === S.me) S.by = D(src)?.n || src.n;
       if (g && t === S.me && src.hk === S.turn && has(S, 'spike')) {
@@ -711,6 +810,15 @@ const FT = (() => {
     if (has(S, 'bfree') && S.turn > 0 && S.turn % 4 === 0 && !S.nc) n = 0;
     return Math.max(0, n);
   });
+  // the same, aimed: a hidden card costs nothing if everyone it touches would have it from behind
+  const costOf = (X.costOf = (S, k, a) => {
+    const n = cost(S, k);
+    if (!k.hid || !a || !n) return n;
+    const c = C(S, k),
+      e = c.blink && at(S, a.y, a.c),
+      T = e ? [e] : targets(S, c, a.y, a.c, a.dir);
+    return T.length && T.every(e => (e.slp ? !dng(S, 'light') : side(e, S.me.y, S.me.c) < 0 || (c.fresh && e.hp === e.max))) ? 0 : n;
+  });
   // the squares a card touches, played at (y, c) or that way
   const cells = (X.cells = (S, c, y, x, d) => {
     const m = S.me;
@@ -774,12 +882,13 @@ const FT = (() => {
     if (c.only) L = L.sort((a, b) => a.hp - b.hp).slice(-1);
     return L;
   };
-  const aims = (X.aims = (S, i) => {
+  const aims = (X.aims = (S, i) => (S.hand[i].hid ? aims_(S, i).filter(a => costOf(S, S.hand[i], a) <= S.breath) : aims_(S, i)));
+  const aims_ = (S, i) => {
     const k = S.hand[i],
       c = C(S, k),
       m = S.me,
       o = [];
-    if (cost(S, k) > S.breath || S.over || (has(S, 'd_once') && S.used.includes(c.id))) return o;
+    if ((!k.hid && cost(S, k) > S.breath) || S.over || (has(S, 'd_once') && S.used.includes(c.id))) return o;
     const quiet = S.quiet;
     const add = (y, x, d, L) => {
       if (quiet && !bodies(S, L).some(u => u.side === 'foe')) return;
@@ -830,7 +939,7 @@ const FT = (() => {
       )
         for (const p of cellsOf(e)) o.push({ y: p[0], c: p[1], cells: c.area === 'front1' ? cells(S, c, ...p) : cellsOf(e), id: e.id });
     return o;
-  });
+  };
   const backOf = (S, e) => {
     const [a, b] = e.f,
       L =
@@ -963,9 +1072,10 @@ const FT = (() => {
     return [n, T];
   };
   const play = (X.play = (S, i, a) => {
-    const k = S.hand[i],
+    const h = S.hand[i],
+      k = h?.hid ? { id: h.id, u: h.u } : h,
       c = k && C(S, k),
-      pay = k && cost(S, k);
+      pay = k && costOf(S, h, a);
     if (S.over || !a || !c || pay > S.breath || (has(S, 'd_once') && S.used.includes(c.id))) return false;
     const free1 = has(S, 'first') && S.turn <= 1 && !S.nc && !S.firstDone;
     S.breath -= pay;
@@ -974,7 +1084,7 @@ const FT = (() => {
     S.used = [...S.used, c.id];
     S.nc++;
     if (free1) S.firstDone = 1;
-    emit(S, { t: 'card', id: c.id, u: k.u, n: S.nc });
+    emit(S, { t: 'card', id: c.id, u: k.u, n: S.nc, ...(h.hid ? { hid: 1 } : {}) });
     if (S.keep === k.u) S.keep = 0;
     const m = S.me,
       g0 = m.g,
@@ -1005,7 +1115,10 @@ const FT = (() => {
       const p = pals(S).find(p => p.y === a.y && p.c === a.c);
       if (p) {
         p.hp = 0;
-        emit(S, { t: 'die', id: p.id, y: p.y, c: p.c });
+        if (!sigs(S, 'falls', p)) {
+          emit(S, { t: 'die', id: p.id, y: p.y, c: p.c });
+          sigs(S, 'dies', p);
+        }
       }
     }
     for (let r = 0; r < rep && !S.over; r++) {
@@ -1061,10 +1174,10 @@ const FT = (() => {
       if (has(S, 'czero') && !c.cost) give(S, m, 'guard', sc(S, 'guard', 3));
       if (has(S, 'bspend') && c.cost >= 2) give(S, m, 'guard', sc(S, 'guard', 5));
       if (c.redraw) {
-        const n = S.hand.length;
-        S.disc.push(...S.hand);
-        S.hand = [];
-        S.owe += n;
+        const L = S.hand.filter(k => !k.hid);
+        S.disc.push(...L);
+        S.hand = S.hand.filter(k => k.hid);
+        S.owe += L.length;
       }
       if (c.ty === 'guard') {
         const d = m.g - g0;
@@ -1114,6 +1227,7 @@ const FT = (() => {
     }
   };
   const raise = (S, k, y, c) => {
+    const T = X.takesAt(S, y, c);
     S.raised = 1;
     S.graves = S.graves.filter(q => q !== key(S, y, c));
     const L = pals(S);
@@ -1122,8 +1236,13 @@ const FT = (() => {
       heal(S, w, w.max);
       return;
     }
+    const two = T && TAKES[T.kind].two && box(S, y, c, 1).find(p => !at(S, ...p) && !wall(S, ...p) && !wet(S, ...p) && (p[0] !== y || p[1] !== c));
+    getUp(S, k, y, c, T?.kind, two ? 2 : 1);
+    if (two && L.length + 1 < 3 + has(S, 'fourdead')) getUp(S, k, ...two, T.kind, 2);
+  };
+  const getUp = (S, k, y, c, trait, part) => {
     const d = DEAD[k],
-      n = Math.round((d.hp * S.K.ps.life) / 10);
+      n = Math.ceil(Math.round((d.hp * S.K.ps.life) / 10) / part);
     S.pals.push({
       id: 'p' + ++S.eid,
       side: 'us',
@@ -1140,9 +1259,10 @@ const FT = (() => {
       st: {},
       f: [-1, 0],
       int: null,
-      oaths: S.K.hand?.oaths || []
+      oaths: S.K.hand?.oaths || [],
+      ...(trait ? { trait } : {})
     });
-    emit(S, { t: 'spawn', id: 'p' + S.eid, how: 'rise' });
+    emit(S, { t: 'spawn', id: 'p' + S.eid, how: 'rise', ...(trait ? { trait } : {}) });
   };
   const DEAD = (X.DEAD = { husk: { hp: 11, atk: 4, mv: 2, reach: 'near', guard: 0 }, hound: { hp: 7, atk: 3, mv: 4, reach: 'near', guard: 0, on: { burn: 2 } } });
   const thing = (S, k, y, c, most, hp = 1) => {
@@ -1461,6 +1581,10 @@ const FT = (() => {
       S.quiet = 0;
       S.turn = 1;
       S.graves = [];
+      S.graveOf = {};
+      S.debt = [];
+      S.lent = 0;
+      S.hidden = 0;
       S.raised = 0;
       S.n0 = 0;
       S.fled = 0;
@@ -1509,6 +1633,7 @@ const FT = (() => {
     if (awake(S).length || S.waves.length) return;
     const m = S.me;
     S.tmight = 0;
+    sigs(S, 'rest');
     fire_(S, 'packdown', m);
     S.quiet = 1;
     S.turns += S.turn;
@@ -1582,7 +1707,7 @@ const FT = (() => {
   };
   X.hands = hands;
   const fresh = (X.fresh = S => {
-    S.draw = mix_(S, [...S.draw, ...S.disc, ...S.hand, ...S.gone]);
+    S.draw = mix_(S, [...S.draw, ...S.disc, ...S.hand.map(k => (k.hid ? { id: k.id, u: k.u } : k)), ...S.gone]);
     S.disc = [];
     S.hand = [];
     S.gone = [];
@@ -1916,7 +2041,8 @@ const FT = (() => {
   });
 
   // ---------- whoever fights beside you: acts by itself when you end the turn, and shows it first ----------
-  const def = p => HIRES[p.k] || DEAD[p.k],
+  const def = (X.palDef = p => HIRES[p.k] || (p.trait ? dressed(DEAD[p.k], TAKES[p.trait]) : DEAD[p.k])),
+    dressed = (d, T) => ({ ...d, mv: d.mv + (T.mv || 0), atk: d.atk * (T.atk || 1), reach: T.reach || d.reach, on: { ...d.on, ...T.on } }),
     pst = (X.pst = (S, p, k) => {
       const d = def(p),
         H = S.K.hand || {};
@@ -2108,6 +2234,7 @@ const FT = (() => {
     S.back1 = 0;
     S.drank = 0;
     S.carry = 0;
+    S.lent = 0;
     if (S.tmight) {
       S.me.st.might = Math.max(0, (S.me.st.might || 0) - S.tmight);
       if (!S.me.st.might) delete S.me.st.might;
@@ -2207,7 +2334,7 @@ const FT = (() => {
       if (S.clear && !awake(S).length && !S.waves.length) return rest(S);
     }
     const n = has(S, 'keep2') ? 3 : 1,
-      stay = S.hand.filter(k => C(S, k).stay),
+      stay = S.hand.filter(k => k.hid || C(S, k).stay),
       rest_ = S.hand.filter(k => !stay.includes(k)).sort((a, b) => (b.u === S.keep) - (a.u === S.keep) || C(S, b).cost - C(S, a).cost),
       kept = [...rest_.slice(0, n), ...stay];
     S.disc.push(...S.hand.filter(k => !kept.includes(k)));
@@ -2308,6 +2435,8 @@ const FT = (() => {
         .filter(e => e.st.burn)
         .map(e => [e, e.st.burn]))
         for (const x of near(S, e)) if (!x.slp && (x.st.burn || 0) < n) give(S, x, 'burn', n - (x.st.burn || 0), 1);
+    sigs(S, 'due');
+    if (S.over) return;
     mode(S, 'end');
     if (S.over) return;
     S.turn++;
@@ -2345,6 +2474,7 @@ const FT = (() => {
       if (e.t === 'turn') break;
       if (e.t === 'hit' && (e.id === 'me' || e.id[0] === 'p')) hits.push({ by: e.by, id: e.id, d: e.d, g: e.g, burst: e.burst });
       if (e.t === 'tick' && e.id === 'me') hits.push({ by: e.k, id: 'me', d: e.d, g: 0 });
+      if (e.t === 'due') hits.push({ by: 'debt', id: 'me', d: e.d, g: 0 });
       if (e.t === 'die') fell.push(e.id);
     }
     return { hits, fell, N, all: diff(S, N), me: S.me.hp - Math.max(0, N.me.hp), dead: N.over === 'lost', won: N.over === 'won' || !!N.quiet };
@@ -2391,7 +2521,11 @@ const FT = (() => {
       waves: [],
       late: [],
       graves: [],
+      graveOf: {},
       raised: 0,
+      debt: [],
+      lent: 0,
+      hidden: 0,
       got: [],
       foes: [],
       pals: [],
@@ -2469,6 +2603,8 @@ const FT = (() => {
       waves: [],
       late: [],
       graves: [],
+      graveOf: {},
+      debt: [],
       fire: {},
       clear: 0,
       quiet: 1,
@@ -2513,7 +2649,8 @@ const FT = (() => {
     return c;
   };
   // its words, with the figures it has now
-  X.text = (S, c) => {
+  // a: where it is aimed. Raise then says what that one keeps
+  X.text = (S, c, a) => {
     const s = (k, n) => sc(S, k, n || 0),
       f = c.fx || {};
     const v = c.by === 'guard' ? S.me.g : c.v ? s('strike', c.v) + (S.me.st.might || 0) : 0,
@@ -2551,6 +2688,8 @@ const FT = (() => {
     if (c.push && no(/[Ss]hove/)) t += ` Shoved ${c.push}.`;
     if (c.draw && no(/[Dd]raw/)) t += c.draw > 1 ? ` Draw ${c.draw} cards.` : ' Draw a card.';
     if (c.guard && no(/Guard/)) t += ` ${M.g} Guard.`;
+    const T = c.raise && a && X.takesAt(S, a.y, a.c);
+    if (T) t += ` From a ${T.who}: ${T.d}`;
     return t;
   };
   return X;

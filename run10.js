@@ -105,6 +105,12 @@ class Run {
   step(y, c) {
     return this.act(S => FT.step(S, y, c));
   }
+  borrow() {
+    return this.act(S => FT.borrow(S));
+  }
+  hide(i) {
+    return this.act(S => FT.hide(S, i));
+  }
   drink() {
     return this.act(S => FT.drink(S));
   }
