@@ -603,6 +603,16 @@ const FT = (() => {
       }
   };
   // a pack breaks. Weaker than you: when half of it is down the rest run. Anybody: one hurt body left alone runs. What they carried they drop
+  // whether the rest run once half of them are down, and why not. left: with how many still up
+  X.runsAt = S => {
+    const no = why => ({ will: false, why, left: 0 });
+    if (S.over || S.quiet) return no('Nobody is awake.');
+    if (awake(S).some(e => e.boss)) return no('With a boss nobody runs.');
+    if (S.waves.length || mode(S, 'more')) return no('More are on their way.');
+    if (awake(S).some(e => e.run)) return no('One of them is running already.');
+    if (!(S.wk ?? S.w.weak)) return no('They are not weaker than you.');
+    return S.n0 < 2 ? no('There is only one.') : { will: true, why: '', left: Math.floor(S.n0 / 2) };
+  };
   const settle_ = S => {
     if (S.over || S.quiet) return;
     const L = awake(S);
@@ -622,19 +632,19 @@ const FT = (() => {
         S.kills++;
         S.fled++;
         drops(S, e);
-        emit(S, { t: 'flee', id: e.id });
+        emit(S, { t: 'flee', id: e.id, why: 'harmless' });
       } /* nobody left who could hurt anybody */
     else if (L.length && (!more || (full && S.turn >= R.last))) {
       const lone = !more && L.length === 1 && !D(L[0]).big && !D(L[0]).shell && !L[0].r && D(L[0]).w <= 1 && L[0].hp <= L[0].max * 0.5 && S.n0 > 1,
         late = (!more && L.length === 1 && S.turn >= R.late) || S.turn >= R.last /* no fight without a boss goes on for ever */,
-        half = !more && (S.wk ?? S.w.weak) && L.filter(e => !D(e).small).length <= S.n0 / 2 && L.length <= S.n0 / 2;
+        half = X.runsAt(S).will && L.length <= S.n0 / 2;
       if (lone || half || late)
         for (const e of L) {
           e.hp = 0;
           S.kills++;
           S.fled++;
           drops(S, e);
-          emit(S, { t: 'flee', id: e.id });
+          emit(S, { t: 'flee', id: e.id, why: half ? 'half' : lone ? 'lone' : 'late' });
         }
     }
     if (!awake(S).length && !more) S.clear = 1;
@@ -1101,7 +1111,7 @@ const FT = (() => {
       return o;
     }
     if (c.aim === 'pal') {
-      for (const p of pals(S)) o.push({ y: p.y, c: p.c, cells: c.area ? box(S, p.y, p.c, c.rad) : [[p.y, p.c]] });
+      for (const p of pals(S)) if (!(c.bury && p.risen)) o.push({ y: p.y, c: p.c, cells: c.area ? box(S, p.y, p.c, c.rad) : [[p.y, p.c]] });
       return o;
     }
     if (c.aim === 'far') {
@@ -1124,6 +1134,12 @@ const FT = (() => {
       )
         for (const p of cellsOf(e)) o.push({ y: p[0], c: p[1], cells: c.area === 'front1' ? cells(S, c, ...p) : cellsOf(e), id: e.id });
     return o;
+  };
+  // why a card finds nobody though somebody of yours stands there. '' if that is not the reason
+  X.whyNot = (S, i) => {
+    const c = S.hand[i] && C(S, S.hand[i]),
+      L = pals(S);
+    return c?.bury && L.length && L.every(p => p.risen) ? 'Not in the turn they get up.' : '';
   };
   const backOf = (S, e) => {
     const [a, b] = e.f,
@@ -1148,6 +1164,24 @@ const FT = (() => {
     return c.by && c.v ? v + sc(S, 'strike', c.v) : v;
   });
   const wordN = (S, k, n) => (CR[k] ? Math.max(1, sc(S, 'craft', n)) : n);
+  // Turncoat. Whom he strikes: a friend beside him his blow can reach, whether he strikes or winds up. onto: turns him, or where it lands, that way
+  const onto = (S, e, t) => {
+      e.f = way(e, t);
+      if (PLACED.includes(e.int.k)) e.int.at = [t.y, t.c];
+    },
+    beside = (S, e) => {
+      const L = near(S, e).filter(x => !x.slp && x !== e);
+      if (e.int.go) return L[0];
+      const f = e.f,
+        at_ = e.int.at,
+        t = L.find(x => (onto(S, e, x), bodies(S, blowCells(S, e), e).includes(x)));
+      e.f = f;
+      e.int.at = at_;
+      return t;
+    };
+  // why he cannot be made to strike a friend. '' if he can
+  X.whyFool = (S, e) =>
+    e.boss ? 'A boss has no friends.' : e.run ? 'He only runs.' : froze(e) ? 'Frozen.' : !near(S, e).some(x => !x.slp && x !== e) ? 'No friend beside him.' : !e.int?.d || !beside(S, e) ? 'His blow reaches no friend.' : '';
   const once = (S, c, a, half) => {
     const m = S.me;
     let T = targets(S, c, a.y, a.c, a.dir);
@@ -1194,11 +1228,15 @@ const FT = (() => {
       else {
         if (e.slp) wake(S, e.pk, 'hit');
         if (c.fool) {
-          if (e.boss || !e.int || !e.int.go || !near(S, e).some(x => !x.slp && x !== e)) {
+          if (X.whyFool(S, e)) {
             give(S, e, 'weak', 2, 1);
             give(S, e, 'exposed', 2, 1);
           } else {
             e.fool = 1;
+            if (!e.int.go) {
+              e.int.n = 1; /* what he winds up comes down this turn, on his friend */
+              onto(S, e, beside(S, e));
+            }
             emit(S, { t: 'ring', id: e.id, r: 1 });
           }
         }
@@ -1474,6 +1512,7 @@ const FT = (() => {
       f: [-1, 0],
       int: null,
       oaths: S.K.hand?.oaths || [],
+      risen: 1 /* got up this turn: not to be buried yet */,
       ...(trait ? { trait } : {})
     });
     emit(S, { t: 'spawn', id: 'p' + S.eid, how: 'rise', ...(trait ? { trait } : {}) });
@@ -1512,8 +1551,10 @@ const FT = (() => {
       const turned = v && v.hp > 0 && ((v.boss && v.int?.turned) || N.cnt['_round' + v.id]) && (v.f[0] !== u.f[0] || v.f[1] !== u.f[1]) ? v.f : null;
       /* off: what he was about to do comes to nothing. The Might he would have given, or 'call' */
       const off = v?.int?.off && !u.int?.off ? u.int.might || 'call' : null;
-      if (d || turned || off || Object.keys(st).length || (v && (v.y !== u.y || v.c !== u.c)))
-        o.push({ id: u.id, side: u.side, d, dead: !v || v.hp <= 0, st, y: v?.y, c: v?.c, ...(turned ? { turned } : {}), ...(off ? { off } : {}) });
+      /* fool: he will strike a friend now */
+      const fool = v?.fool && !u.fool ? 1 : 0;
+      if (d || turned || off || fool || Object.keys(st).length || (v && (v.y !== u.y || v.c !== u.c)))
+        o.push({ id: u.id, side: u.side, d, dead: !v || v.hp <= 0, st, y: v?.y, c: v?.c, ...(turned ? { turned } : {}), ...(off ? { off } : {}), ...(fool ? { fool } : {}) });
     }
     return o;
   });
@@ -1572,6 +1613,8 @@ const FT = (() => {
     for (const [k, p] of Object.entries(walks(S, S.me, S.quiet ? 40 : S.free + S.breath))) if (p.n) o[k] = { ...p, cost: S.quiet ? 0 : Math.max(0, p.n - S.free) };
     return o;
   });
+  // breath the next square costs: 0 or 1
+  X.stepCost = S => (S.quiet || S.over || S.free > 0 ? 0 : 1);
   X.step = (S, y, c) => {
     const p = steps(S)[key(S, y, c)];
     if (!p) return false;
@@ -1822,6 +1865,7 @@ const FT = (() => {
       S.turn = 1;
       S.graves = [];
       S.graveOf = {};
+      for (const p of S.pals) p.risen = 0;
       S.debt = [];
       S.lent = 0;
       S.hidden = 0;
@@ -1860,7 +1904,8 @@ const FT = (() => {
       if (dng(S, 'strong')) for (const e of awake(S)) give(S, e, 'might', Math.round(3 * S.B));
       S.mine = m;
     }
-    folk(S, 'wake', pk);
+    if (S.mine || how === 'hit') S.call = [...(S.call || []), pk]; /* once the card or step that woke them has been played out: nobody is shoved onto them */
+    else folk(S, 'wake', pk);
     fire_(S, 'wakes', S.me);
     if (!S.mine && how !== 'hit') crowd(S);
   });
@@ -1895,12 +1940,19 @@ const FT = (() => {
     if (S.over || S.quiet) return;
     S.yet = S.acts = 0;
     crowd(S);
+    if (S.call) {
+      const L = S.call;
+      S.call = null;
+      for (const pk of L) folk(S, 'wake', pk);
+    }
     if (!S.clear) {
       rouse(S);
       return;
     }
     S.clear = 0;
     if (awake(S).length || S.waves.length) return;
+    S.graves = [];
+    S.graveOf = {};
     const m = S.me;
     S.tmight = 0;
     sigs(S, 'rest');
@@ -2670,11 +2722,13 @@ const FT = (() => {
       if (S.over) return;
     }
     if (S.clear) return rest(S);
+    for (const p of S.pals) p.risen = 0;
     S.held = !S.moved;
     S.walked1 = S.walked === 1 ? 1 : 0;
     if (S.held) S.holds++;
     emit(S, { t: 'theirs' });
-    for (const e of [...S.foes]) {
+    /* a slam turned on a friend comes down before the friend walks off */ const slow = e => (e.fool && e.int && !e.int.go ? 0 : 1);
+    for (const e of [...S.foes].sort((a, b) => slow(a) - slow(b))) {
       if (e.hp <= 0 || e.slp || S.over) continue;
       if (e.isnew) {
         e.isnew = 0;
@@ -2981,6 +3035,7 @@ const FT = (() => {
       top: w.top,
       col: w.left || 0,
       aim: w.aim ? { ...w.aim } : null,
+      call: null, // packs a card of this turn has just woken
       soul: null,
       turn: 0,
       turns: 0,
@@ -3198,6 +3253,15 @@ const FT = (() => {
     if (c.once0 && c.cost) t += ' The first in a fight costs nothing.';
     // how many bodies it takes is counted, never written
     if (c.also && c.area === 'one' && c.aim === 'foe') t = t.replace(/\b(one|two|three|four)(?= within)/i, w => ((w[0] < 'a' ? q => q[0].toUpperCase() + q.slice(1) : q => q)(NUM[1 + c.also] || 1 + c.also + '')));
+    // and what is said of one is said of several
+    if (c.also && c.area === 'one')
+      t = t
+        .replace(/ takes (.+?) its Poison/, ' each take $1 their Poison')
+        .replace(' strikes a friend beside it', ' each strike a friend beside them')
+        .replace('double its Bleed', 'double their Bleed')
+        .replace('Your dead go and strike it now', 'Your dead go and strike the first of them now')
+        .replace('It turns its back', 'They turn their backs')
+        .replace('Drags it a square', 'Drags them a square');
     if (c.stop > 1) t = t.replace(/^First( \w+)? in a line/, `First ${NUM[c.stop] || c.stop} in a line`).replace('drag it', 'drag them');
     return t;
   };
