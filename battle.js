@@ -865,7 +865,7 @@ Object.assign(Field.prototype, {
   // ----- the pose table -----
   pack(G, B) {
     const L = this.ord; L.length = 0; const put = v => { v.lay = this.layerOf(v); v.key = v.lay * 100 + (v.kid ?? (v.kid = v.boss ? 0 : 1 + [...v.ty].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 89, 7))) + v.Y * .01; L.push(v); }; for (const v of this.V.values()) put(v); this.standing(L); for (let i = 1; i < L.length; i++) { const v = L[i]; let j = i - 1; while (j >= 0 && L[j].key > v.key) { L[j + 1] = L[j]; j--; } L[j + 1] = v; }
-    this.rn = 0; for (const v of L) if (v.thing && v.wy != null) this.still(G, v, B); else this.rows(G, v, B); this.rs = this.rn; G.pn = this.rn;
+    this.rn = 0; for (const v of L) if (v.thing && !v.B) this.still(G, v, B); else this.rows(G, v, B); this.rs = this.rn; G.pn = this.rn;
   },
   row(G, pic, r, body, k) { const q = this.rw[this.rn]; if (this.rn >= G.PN) return 0; q.t = pic.t; q.m = pic.m; q.r = r; const o = this.rn++ * RW * 4; body.write(G.pa, o + RH * 4, k); G.pa.set(HD, o); return 1; },
         shadows(G, gl, B) {
