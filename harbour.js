@@ -384,7 +384,7 @@ const HB = (() => {
     const o = !uShr.shut(),
       d = DOWN.opens(h);
     return o || d
-      ? `<nav class="wsw" aria-label="Where to"><button class="n ${h.hb?.way && o ? '' : 'on'}" data-a="hbway" data-v="0">Charts</button>${o ? `<button class="n ${h.hb?.way ? 'on' : ''}" data-a="hbway" data-v="1">Open shore${h.open?.trips ? '' : '<i class="bdg dot" aria-label="new"></i>'}</button>` : ''}${d ? '<button class="n" data-a="down">The way down</button>' : ''}</nav>`
+      ? `<nav class="wsw" aria-label="Where to"><button class="n ${h.hb?.way && o ? '' : 'on'}" data-a="hbway" data-v="0">Charts</button>${o ? `<button class="n ${h.hb?.way ? 'on' : ''}" data-a="hbway" data-v="1">Open shore${h.open?.hunt?.w || h.open?.hunt?.n ? '' : '<i class="bdg dot" aria-label="new"></i>'}</button>` : ''}${d ? '<button class="n" data-a="down">The way down</button>' : ''}</nav>`
       : '';
   };
   acts.hbway = v => {

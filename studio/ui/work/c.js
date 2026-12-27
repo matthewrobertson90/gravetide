@@ -276,6 +276,7 @@ const FIGHT = (() => {
       return { s: GEAR.itemName(w.it), sub: (r > 2 && L[1]) || L[0] || '', r, z: r > 2 ? 4 : r > 1 ? 3 : 2, ks: typeof uArtList === 'function' ? uArtList(w.it) : [] };
     }
     if (w.k === 'ember') return { s: `${w.n > 1 ? w.n + ' x ' : ''}${GEAR.EMBER[w.c]?.n || 'An ember'}`, sub: 'For your gear, at Home', r: 2, z: 2, ks: ['item/cur_' + w.c] };
+    if (w.k === 'rig' && w.r) return { s: RIGS[w.r].n, sub: RIGS[w.r].d, r: 2, z: 3, ks: ['sup/' + RIGS[w.r].ic] };
     return { s: uCap(String(w.n && isNaN(w.n) ? w.n : w.k)), sub: w.k === 'chart' ? 'A new map to set out for' : '', r: 1, z: 2, ks: ['item/cur_' + (w.k === 'chart' ? 'chart' : 'radiant')] };
   };
   function drain() {
@@ -2262,7 +2263,8 @@ const FIGHT = (() => {
       F.big(`${uCap(e.n)} beaten`, '#f3b561');
       say('drop3');
       hap('rare');
-    } else if (e.t === 'quiet') A.lull = 1;
+    } else if (e.t === 'hunt') uHunt.ev(e);
+    else if (e.t === 'quiet') A.lull = 1;
     else if (e.t === 'flee' && !A.fled) {
       A.fled = 1;
       setTimeout(() => {

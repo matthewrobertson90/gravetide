@@ -611,6 +611,7 @@ const FT = (() => {
     const no = why => ({ will: false, why, left: 0 });
     if (S.over || S.quiet) return no('Nobody is awake.');
     if (awake(S).some(e => e.boss)) return no('With a boss nobody runs.');
+    if (awake(S).some(e => e.hunt)) return no('Nobody runs while the one you hunt still stands.');
     if (S.waves.length || mode(S, 'more')) return no('More are on their way.');
     if (awake(S).some(e => e.run)) return no('One of them is running already.');
     if (!(S.wk ?? S.w.weak)) return no('They are not weaker than you.');
@@ -1698,6 +1699,7 @@ const FT = (() => {
       ...(o.bx ? { bx: o.bx } : {}),
       ...(o.run ? { run: 1, mv: 1 } : {}),
       ...(o.goer ? { goer: 1 } : {}),
+      ...(o.hunt ? { hunt: 1 } : {}),
       ...(o.watch ? { watch: 1 } : {})
     };
   });
