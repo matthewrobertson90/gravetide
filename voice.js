@@ -48,11 +48,12 @@ const dotSays = (() => {
       if (!SND || said.has(id) || !AU.live()) return false; if (!have) list();
       const t = now(); if (t < until) { if (!q.p || next && DOT_LINES[next.id].p) return false; next = { id, by: until + 1 }; clearTimeout(timer); timer = setTimeout(() => { const n = next; next = null; if (n && now() < n.by && SND) says(n.id); }, (until - t) * 1000 + 60); return true; }
       if (!q.p && t < until + REST && until) return false; // she shuts up in between
-      if (!have) { said.add(id); const me = cur = {}; until = t + 1; list().then(() => { if (cur === me && SND) speak(id); }); } else speak(id);
+      if (!have) { said.add(id); const me = cur = {}; until = t + 6; list().then(() => { if (cur !== me) return; until = 0; if (SND) speak(id); }); } else speak(id);
       if (!warm && !(navigator.connection && navigator.connection.saveData)) { warm = 1; setTimeout(() => list().then(() => Object.keys(have).reduce((p, k) => p.then(() => get(k)).catch(() => { }), Promise.resolve())), 6000); } // the rest, quietly, one at a time
       return true;
     } catch (e) { return false; }
   }
+  if (typeof document !== 'undefined') addEventListener('load', () => setTimeout(list, 2500), { once: true });
   says.hush = () => { cur = null; next = null; clearTimeout(timer); until = Math.min(until, now()); try { AU.hushVoice(); } catch (e) { } };
   says.fresh = () => { said = new Set(); on = outing(); until = 0; };
   says.busy = () => now() < until;

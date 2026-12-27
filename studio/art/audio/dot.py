@@ -4,7 +4,7 @@
   python3 studio/art/audio/dot.py --hear DIR           the same three lines in every candidate: DIR/dot_A.mp3 ...
   python3 studio/art/audio/dot.py --voice B --only low,rush
 
-Once:  pip install kokoro-onnx soundfile soxr scipy pyloudnorm ;  and into the folder MODEL (default /tmp/dot, or DOT_MODEL):
+Once:  pip install kokoro-onnx soundfile soxr scipy ; and into the folder MODEL (default /tmp/dot, or DOT_MODEL):
   https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx  and  voices-v1.0.bin
 Dry readings are kept in MODEL/dry, so only changed words are spoken again. Another voice altogether (an actor, say): put ID.wav files in a folder and add --dry FOLDER; the room and the level are the same."""
 import argparse,hashlib,json,os,re,subprocess,sys

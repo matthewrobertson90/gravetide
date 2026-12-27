@@ -26,7 +26,7 @@ const AU = (() => {
   def('rift', { p: 8, b: 'L', dk: [.5, .9, 1], late: .5 }); def('vault rival', { p: 7, b: 'L', vr: 0, dk: [.35, .8, .8], late: .5 }); def('shrine boon', { p: 6, b: 'L', vr: 0, dk: [.25, .6, .8], late: .5 }); def('enter', { p: 7, b: 'L', vr: 0, dk: [.4, 1, 1], late: .6 }); def('portal', { p: 9, b: 'L', vr: 0, dk: [.85, 1.8, 1.6], late: .5 });
   def('drop0', { p: 1, gap: .05, b: 'S' }); def('drop1', { p: 4, gap: .05, b: 'S', vr: 0 }); def('dropc', { p: 5, gap: .05, b: 'S', vr: 0 }); def('dropg', { p: 7, gap: .06, vr: 0, dk: [.12, .15, .4] }); def('drop2', { p: 7, gap: .1, b: 'L', vr: 0, dk: [.35, .7, .9], late: .4 }); def('drop3', { p: 10, gap: .4, b: 'L', vr: 0, dk: [.96, 3.2, 2.6], late: .6 });
   def('boss', { p: 9, gap: .3, b: 'L', vr: .02, dk: [.75, 1.6, 1.4], late: .8 }); def('bossdie', { p: 10, gap: .3, b: 'L', vr: 0, dk: [.9, 2.2, 2], late: .6 }); def('a_creak a_drip a_chain a_cry a_pop a_whisper a_whale a_thunder', { p: 2, gap: .06 }); def('a_bell a_chime', { p: 4, gap: .08, vr: 0 });
-  for (const n in T.snd) if (n.startsWith('bv_')) def(n, n.endsWith('wind') ? { p: 7, gap: 1.5, b: 'L', vr: 0, dk: [.3, 1, .9], late: .5 } : { p: 10, gap: 1, b: 'L', vr: 0, dk: n.endsWith('wake') ? [.8, 3.4, 2] : [.7, 2.4, 1.8], late: 1.5 }); else if (n.startsWith('boss_')) def(n, { p: 10, gap: .3, b: 'L', vr: 0, dk: [.85, 2, 1.6], late: 1.2 }); else if (!FX[n]) def(n, {});
+  for (const n in T.snd) if (n.startsWith('bv_')) def(n, n.endsWith('wind') ? { p: 7, gap: 1.5, b: 'L', vr: 0, dk: [.3, 1, .9], late: .5 } : { p: 10, gap: 1, b: 'L', vr: 0, dk: n.endsWith('wake') ? [.8, 3.4, 2] : [.7, 2.4, 1.8], late: 2.5 }); else if (n.startsWith('boss_')) def(n, { p: 10, gap: .3, b: 'L', vr: 0, dk: [.85, 2, 1.6], late: 1.2 }); else if (!FX[n]) def(n, {});
   const TUNED = { a_bell: [0, 7], mom: [0, 0], chain: [0, 0], drop1: [0, 0, 0], dropc: [7, 7, 7] }, KEY = [0, 3, 5, 7, 10]; // notes above D that each take sounds, and the ones allowed: nothing tuned leaves D minor
   const snap = (r, base) => { const s = 12 * Math.log2(r) + base; let b = 0, m = 99; for (let o = -24; o <= 24; o += 12) for (const k of KEY) if (Math.abs(o + k - s) < m) { m = Math.abs(o + k - s); b = o + k; } return rate(b - base); };
 
@@ -169,7 +169,7 @@ const AU = (() => {
   // ---------- heartbeat
   let lt = 0, lastI = -1;
   function tick() {
-    if (!live()) return; const t = AC.currentTime, dt = Math.min(1, Math.max(0, t - lt)); lt = t; if (G.snd !== SND) { G.snd = SND; G.fx.gain.setTargetAtTime(SND ? 1 : 0, t, .05); } if (G.mu !== MUS) { G.mu = MUS; G.mus.gain.setTargetAtTime(MUS ? 1 : 0, t, .15); }
+    if (!live()) return; const t = AC.currentTime, dt = Math.min(1, Math.max(0, t - lt)); lt = t; if (G.snd !== SND) { G.snd = SND; if (!SND) hushVoice(); G.fx.gain.setTargetAtTime(SND ? 1 : 0, t, .05); } if (G.mu !== MUS) { G.mu = MUS; G.mus.gain.setTargetAtTime(MUS ? 1 : 0, t, .15); }
     if (pend && t > stingEnd) { const p = pend; pend = null; music(...p); } heat = cl(heat * Math.exp(-dt * .28), 0, 1); if (state && state[0] === 'town' && TAB && !busy) sync();
     if (st && st.next && t > st.next.t - 8) { const q = st.next; st.next = null; pass(st, Math.max(q.t, t + .01), q.from, st.xf); } // laid down eight seconds early
     // danger opens the score up: quieter and darker while the field sleeps, everything when it burns
