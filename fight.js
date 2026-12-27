@@ -1772,11 +1772,8 @@ const FT = (() => {
     if (awake(S).length || S.waves.length) return;
     const m = S.me;
     S.tmight = 0;
-<<<<<<< HEAD
     sigs(S, 'rest');
-=======
     folk(S, 'rest');
->>>>>>> w/people
     fire_(S, 'packdown', m);
     S.quiet = 1;
     S.turns += S.turn;
