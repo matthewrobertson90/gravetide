@@ -28,7 +28,7 @@ const BFX = [ // per biome: fog colour, wetness, light shafts, ambient kinds, gr
   { fog: [.26, .44, .48], wet: 1, shaft: [.55, 1, 1, .36], amb: ['snow', 'fly'], gain: [1, 1, 1.01], lift: [.0, .010, .020], sat: 1, gr: [.9, 1], imm: 0.034, st: 'wet', sun: [0.4, 0.18] },
 ];
 // materials understood by the batch shader
-const M = { ATLAS: 0, PROP: 1, BOOM: 2, SMOKE: 3, FLAME: 4, BOLT: 5, SLASH: 6, RING: 7, FWALL: 8, ICEW: 9, BEAM: 10, DECAL: 11, FROST: 12, TENDRIL: 13, LOOT: 14, SHAFT: 15, MIST: 16, DOME: 17, UNDER: 18, FORE: 19 };
+const M = { ATLAS: 0, PROP: 1, BOOM: 2, SMOKE: 3, FLAME: 4, BOLT: 5, SLASH: 6, RING: 7, FWALL: 8, ICEW: 9, BEAM: 10, DECAL: 11, FROST: 12, TENDRIL: 13, LOOT: 14, SHAFT: 15, MIST: 16, DOME: 17, UNDER: 18, FORE: 19, SOFT: 20 };
 const A = { GLOW: 0, CORE: 1, STREAK: 2, FLARE: 3, ANA: 4, EMBER: 5, PUFF: 6, DROP: 7, FLAKE: 8, SPORE: 9, BUBBLE: 10, ASH: 11, RING: 12, RING2: 13, SHARD: 14, SHAFT: 15, RUNE: 16, EYE: 24, STAR: 25, SPIKY: 26, CURL: 27, CLAW: 28, RAIN: 29, BEAD: 30, WISP: 31, FOG: 32 };
 const D = { CRACK: 0, SCORCH: 1, FROST: 2, ROT: 3, SIGIL: 4, EYE: 5, WARD: 6, ELEC: 7, FOAM: 8 };
 const LG = 0, LF = ROWS + 1, LN = ROWS + 3, WR = 80, CX = 6, WC = 30; // layers: ground, one for every row, front. NSQ squares. WR rows of the place the ground sheet holds, CX points to a square on it
@@ -72,6 +72,7 @@ void main(){ int m=int(vM.x+.5); vec3 c=vC.rgb; float a=vC.a; vec2 u=vU;
  else if(m==16){ float n=texture(tN,vS*vec2(.7,.5)+vec2(uT*.012+vM.z,vM.z)).r; float t=texture(tA,u).r*(.45+n*1.1); vec3 L=lit(texture(tL,vS).rgb); o=vec4((c+L*.5)*t*a,t*a*vM.y); }
  else if(m==18){ float n=texture(tN,vec2(u.x*.55+uT*.05,u.y*.4+uT*.4)).r,g=texture(tN,vec2(u.x*.9-uT*.1,u.y*.55+uT*.55)).g; float v=u.y; float cr=smoothstep(.62,.95,v+(n-.5)*.35); float al=smoothstep(0.,.45,v)*smoothstep(1.,.9,v)*.85; vec3 L=lit(texture(tL,vS).rgb); vec3 w=mix(vec3(.01,.12,.15),c*.7,v*n*1.6)+c*pow(g,4.)*.8+vec3(.85,1.,1.)*cr*(.35+n)+L*.3; o=vec4(w*al,al)*a; }
  else if(m==19){ vec4 t=texture(tO,u,vM.y); vec3 L=lit(texture(tL,vS).rgb); o=vec4((t.rgb*c*1.25+t.rgb*L*.9*vM.z),t.a)*a; }
+ else if(m==20){ float v=u.y; float n=texture(tN,vS*vec2(5.,7.)).r; o=vec4(c*exp(-v*v*vM.y)*smoothstep(1.,.8,abs(v))*(.55+.9*n)*a,0.); } // light lying on the ground, no brighter in its middle than its colour
  else { float d=length(u); float n=texture(tN,u*.35+vec2(0.,-uT*.12)).g,n2=texture(tN,u*.5+vec2(uT*.05,uT*.09)).b; float r=smoothstep(.74,.98,d)*smoothstep(1.,.975,d); float in_=smoothstep(1.,.96,d); float hit=exp(-sq((d-vM.y)/.09)); o=vec4((c*(r*1.1+in_*(.05+pow(n,2.)*.5*(.25+d)+n2*n2*.25)+hit*.8*in_)+vec3(1.)*pow(r,4.)*.5)*a,in_*.07*a); }
  // soft clamp: bright light covers rather than piling up
  float mc=max(o.r,max(o.g,o.b)); o.rgb*=1./(1.+max(0.,mc-.9)*.55); o.a=max(o.a,min(m==0||m==7?.45:.75,mc*mc*(m==0||m==7?.2:.42))); }`;
@@ -81,16 +82,16 @@ void main(){ vec2 d; if(vM.x<.5){ float l=length(vU); float x=(l-vM.y)/vM.z; d=v
 // creatures: a mesh bent by its bones. Everything about each one sits in one row of a table, so a pack of the same kind goes down in a single call
 const VS_SPR = `#version 300 es
 precision highp float; precision highp sampler2D; precision highp int;
-layout(location=0) in vec4 aP; layout(location=1) in uvec4 aB; layout(location=2) in vec4 aW; uniform vec4 uV,uW; uniform float uT,uMode; uniform vec2 uSun; uniform int uI0; uniform sampler2D tL,tP;
-out vec4 vU4; out vec4 vS4; out vec4 vL4; flat out vec4 uQ,uA,uB,uO,uD,uF,uTn,uHt,uX; flat out float uTurn;
+layout(location=0) in vec4 aP; layout(location=1) in uvec4 aB; layout(location=2) in vec4 aW; uniform vec4 uV,uW; uniform float uT,uMode; uniform vec2 uSun; uniform int uI0; uniform sampler2D tL,tP,tW;
+out vec4 vU4; out vec4 vS4; out vec4 vL4; flat out vec4 uQ,uA,uB,uO,uD,uF,uTn,uHt,uX; flat out float uTurn; flat out vec4 uL,uK;
 #define H(i) texelFetch(tP,ivec2(i,r),0)
-void main(){ int r=uI0+gl_InstanceID; vec4 P=H(0),K=H(2); uQ=H(1); uA=H(3); uB=H(4); uO=H(5); uD=H(6); uF=H(7); uTn=H(8); uHt=H(9); uX=H(10); uTurn=H(11).x; vec3 q3=vec3(aP.xy,1.); vec4 w=uX.w>.5?vec4(1,0,0,0):aW; vec2 q=vec2(0.);
- for(int i=0;i<4;i++) if(w[i]>0.){ int b=12+int(aB[i])*2; q+=w[i]*vec2(dot(H(b).xyz,q3),dot(H(b+1).xyz,q3)); }
+void main(){ int r=uI0+gl_InstanceID; vec4 P=H(0),K=H(2); uQ=H(1); uA=H(3); uB=H(4); uO=H(5); uD=H(6); uF=H(7); uTn=H(8); uHt=H(9); uX=H(10); uTurn=H(11).x; uL=vec4(H(11).yzw,0.); uK=H(12); { vec2 z=(P.xy-uW.xy)*uV.z+uW.xy+uW.zw; uL.w=min(1.,textureLod(tW,vec2(z.x*uV.x,1.-z.y*uV.y),0.).r); } vec3 q3=vec3(aP.xy,1.); vec4 w=uX.w>.5?vec4(1,0,0,0):aW; vec2 q=vec2(0.);
+ for(int i=0;i<4;i++) if(w[i]>0.){ int b=13+int(aB[i])*2; q+=w[i]*vec2(dot(H(b).xyz,q3),dot(H(b+1).xyz,q3)); }
  float feet=uTn.w, h=max(0.,(feet-aP.y)/feet); q.x+=aP.z*sin(uT*3.1+aP.y*17.+uQ.w)*.011*K.w; q.y+=aP.z*sin(uT*2.3+aP.x*21.+uQ.w)*.004*K.w; float x=(q.x-.5)*uQ.z, y=feet-q.y; x*=K.x; y*=K.y; x+=K.z*y;
  if(uX.y>0.){ float m=uX.y; x*=1.+m*max(0.,.55-y)*2.6; x+=sin(y*38.+uT*7.+uQ.w)*.018*m; y*=1.-m*(.86+.1*sin(q.x*31.)); } y-=P.w; 
- vec2 p; float S=P.z; if(uMode<.5) p=P.xy+vec2(x,-y)*S; else if(uMode<1.5) p=P.xy+vec2(x+y*uSun.x,y*uSun.y)*S; else p=P.xy+vec2(x+(sin(y*41.+uT*2.2)+.6*sin(y*87.-uT*1.5))*(.003+.026*max(y,0.)),y*.62+.004)*S;
+ vec2 p; float S=P.z; if(uMode<.5) p=P.xy+vec2(x,-y)*S; else if(uMode<1.5) { vec2 m=vec2(x+y*uSun.x,y*uSun.y); if(dot(uL.yz,uL.yz)>0.){ vec2 g=normalize(uL.yz); m=mix(m,x*vec2(mix(.55,1.,abs(g.y)),g.x*.34)+y*uL.yz,min(1.,uL.x)); } p=P.xy+m*S; } else p=P.xy+vec2(x+(sin(y*41.+uT*2.2)+.6*sin(y*87.-uT*1.5))*(.003+.026*max(y,0.)),y*.62+.004)*S;
  p=(p-uW.xy)*uV.z+uW.xy+uW.zw; gl_Position=vec4(p.x*uV.x*2.-1.,1.-p.y*uV.y*2.,0,1); vS4.xy=gl_Position.xy*.5+.5; vU4=vec4(aP.xy,h,y); vec2 s=clamp(vS4.xy,.01,.99); vec3 L=textureLod(tL,s,0.).rgb; L/=1.+max(L.r,max(L.g,L.b))*.75; vL4=vec4(L,aP.w); float e=.035; vec3 z=vec3(1); vec2 g=vec2(dot(textureLod(tL,s+vec2(e,0),0.).rgb-textureLod(tL,s-vec2(e,0),0.).rgb,z),dot(textureLod(tL,s+vec2(0,e),0.).rgb-textureLod(tL,s-vec2(0,e),0.).rgb,z)); vS4.zw=g/(length(g)+.08)*vec2(sign(uQ.z),-1.); }`;
-const SPR_IN = `in vec4 vU4; in vec4 vS4; in vec4 vL4; flat in vec4 uQ,uA,uB,uO,uD,uF,uTn,uHt,uX; uniform sampler2D tX,tN; uniform float uT;
+const SPR_IN = `in vec4 vU4; in vec4 vS4; in vec4 vL4; flat in vec4 uQ,uA,uB,uO,uD,uF,uTn,uHt,uX,uL,uK; uniform sampler2D tX,tN; uniform float uT,uNt;
 #define vU vU4.xy
 #define vH vU4.z
 #define vS vS4.xy
@@ -105,6 +106,11 @@ void main(){ if(uX.w>.5){ vec2 dx=dFdx(vU4.xy),dy=dFdy(vU4.xy); if(abs(vL4.a-flo
  float b=(textureLod(tX,clamp(u,0.,1.),uLod).a+textureLod(tX,clamp(u,0.,1.),uLod+1.).a)*.5; vec2 of=max(vec2(0.),max(-u,u-1.)); b*=exp(-dot(of,of)*380.)*hd; if(a<.003&&b<.003){ o=vec4(0.); return; } float lum=dot(c,vec3(.3,.55,.15)); float rimA=clamp(a-textureLod(tX,u+vG*.03,1.5).a,0.,1.);
  float ry=clamp(a-textureLod(tX,u+vec2(sign(uQ.z)*.022,-.018)*uQ.x,1.2+(1.-uQ.x)*1.2).a,0.,1.); c=c*uTn.rgb*uB.z*(1.+vL*.42)+vL*rimA*.5+vec3(.62,.72,.78)*ry*.05*smoothstep(.05,.4,vH); c*=mix(.62,1.,smoothstep(-.01,.12,vH)); c=mix(c,uF.rgb*a,uF.a*(.75+.25*(1.-vH)));
  float n=texture(tN,nu*.9).r; vec4 nz=texture(tN,nu*1.7+vec2(0.,uT*.11));
+ // one lantern. Whoever it does not reach is cool and dim with a cold edge; whoever it reaches is lit from its side, with his far side in the dark
+ { float dk=uNt*(1.-min(1.,uL.x))*(1.-.6*uL.w); if(dk>.004){ float q=dot(c,vec3(.3,.55,.15)); vec3 d=mix(vec3(q),c,.48)*vec3(.47,.60,.71)+vec3(.20,.37,.46)*ry*(.35+.5*vH); c=mix(c,d,dk); }
+  if(uL.x>.004){ vec2 e=vec2(.026,0.); float A3=textureLod(tX,u+e.xy,uLod-.6).a-textureLod(tX,u-e.xy,uLod-.6).a,A4=textureLod(tX,u+e.yx,uLod-.6).a-textureLod(tX,u-e.yx,uLod-.6).a; vec2 e2=vec2(.011,0.); vec3 w=vec3(.4,.5,.1); float l1=dot(textureLod(tX,u+e2.xy,2.).rgb-textureLod(tX,u-e2.xy,2.).rgb,w),l2=dot(textureLod(tX,u+e2.yx,2.).rgb-textureLod(tX,u-e2.yx,2.).rgb,w);
+   vec3 N=normalize(vec3(-vec2(A3,A4)*1.5-vec2(l1,l2)*.85,.62)); vec3 ld=normalize(vec3(-uL.y*sign(uQ.z)*1.25,-uL.z*1.5+.10,.62)); float nl=dot(N,ld),key=smoothstep(-.15,1.,nl),lum1=dot(c,w); float low=mix(1.12,.80,smoothstep(.2,1.,vH)); vec3 H_=normalize(ld+vec3(0.,0.,1.)); float sp=pow(max(dot(N,H_),0.),16.)*smoothstep(.05,.5,lum1);
+   vec3 lt=mix(vec3(dot(c,vec3(.3,.55,.15))),c,.86)*(vec3(.30,.31,.34)+vec3(1.72,1.22,.72)*key*low)+vec3(1.,.66,.30)*(sp*.34+clamp(a-textureLod(tX,u+ld.xy*.030,1.6).a,0.,1.)*.62*smoothstep(-.2,.4,nl))*a*low; c=mix(c,lt,min(1.,uL.x)); } }
  if(uA.x>.01){ float cov=smoothstep(0.,.12,uA.x*1.45-vH*.8-n*.4); float ln=nz.g*0.+texture(tN,nu*1.35).g; vec3 ice=mix(vec3(.03,.2,.34),vec3(.62,.93,1.08),smoothstep(.03,.62,lum+pow(ln,3.)*.16))*a; ice+=vec3(.75,.95,1.)*pow(ln,4.)*.55*a+vec3(.8,1.,1.1)*clamp(a-b+.12,0.,1.)*a*1.15; ice+=vec3(1.)*pow(max(0.,sin((u.x+u.y*1.4)*5.-uT*1.3)),60.)*.5*a; c=mix(c,c*.35+ice*(.7+vL*.5)*.72,cov*.8); }
  if(uA.y>.01){ float f=texture(tN,vec2(nu.x*1.9,nu.y*1.1+uT*.62)).r*.6+texture(tN,vec2(nu.x*3.4,nu.y*1.9+uT*1.05)).r*.55; float h=clamp((f-.56-smoothstep(.0,.16,vH)*.5)*3.,0.,1.); c=mix(c,c*vec3(1.05,.92,.86),uA.y*.4); c+=ramp(h,vec3(1.,.42,.1))*a*uA.y*.45+vec3(1.,.36,.08)*ry*.2*uA.y; }
  if(uA.z>.01){ float dr=smoothstep(.55,.95,texture(tN,vec2(nu.x*2.6,nu.y*.55-uT*.13)).b); c=mix(c,c*vec3(.86,1.06,.7),uA.z*.6); c+=vec3(.36,.85,.12)*dr*a*.42*uA.z*smoothstep(.75,.2,vH)+vec3(.35,.8,.15)*ry*.35*uA.z; }
@@ -115,13 +121,19 @@ void main(){ if(uX.w>.5){ vec2 dx=dFdx(vU4.xy),dy=dFdy(vU4.xy); if(abs(vL4.a-flo
  c=mix(c,(uHt.rgb*.55+vec3(.75))*a*(.75+lum),uHt.a);
  float dh=smoothstep(.0,.55,b)*(1.-a)*.34*uB.w; float al=a+max(oa,dh); if(uD.a>.001){ float dn=n*.62+texture(tN,nu*2.7).r*.2+vH*.18; float k=uD.a*1.12; float vis=smoothstep(k-.01,k+.02,dn); float eg=smoothstep(k+.075,k+.005,dn)*a; c=c*vis+(uD.rgb*1.7*eg+vec3(1.,.95,.85)*smoothstep(k+.022,k,dn)*a*1.2)*vis; al*=vis; }
  if(uX.z>.001){ float d=smoothstep(uX.z*1.05,uX.z*.25,zz); float ln=exp(-sq((zz-uX.z*.95)/.006)); c=mix(c,uF.rgb*(.35+vL)*a,d*.62)+ (uF.rgb*.8+vec3(.25)+vL*.5)*ln*a*.55; al*=1.-d*.72; c*=1.-d*.55; }
- o=vec4(c,al)*uB.w; }`;
+
+ // a ward: a skin of pearl over him, thin as oil on water, thickest where it turns away
+ if(uK.x>.01||uK.y>.01){ float th=texture(tN,nu*.42+vec2(uT*.017,-uT*.031)).r*2.1+vH*1.1+(1.-b)*1.3; vec3 ir=.5+.5*cos(6.2832*(th+vec3(0.,.33,.67))); vec3 pr=mix(vec3(.80,.92,.96),ir*vec3(1.15,1.05,1.2),.55); float sk=exp(-sq((b-.30)/.13))*(1.-a),fr=smoothstep(1.02,.45,b)*a,sw=smoothstep(.56,.80,texture(tN,nu*.8+vec2(-uT*.05,uT*.035)).g)*a,ln=pow(max(0.,sin(vH*5.2+u.x*3.-uT*.9)),24.)*a; float k=uK.x; c+=pr*(sk*.95+fr*.34+sw*.16+ln*.30+.045*a)*k; al=max(al,sk*.50*k); float br=uK.y; if(br>.01){ float cr=smoothstep(.70,.98,texture(tN,nu*1.2+.3).g); c+=vec3(.85,1.,1.05)*(cr*a*1.3+sk*1.4)*br; } }
+ // stone grown over him
+ if(uK.w>.01){ float m=smoothstep(.40,.56,texture(tN,nu*.75+.17).r+.18*(1.-vH))*a,ck=pow(texture(tN,nu*1.5+.4).g,3.); float q=dot(c,vec3(.34,.5,.16)); c=mix(c,(vec3(q)*vec3(1.02,1.05,1.02)*1.12+vec3(.035,.045,.045)*a)*(1.-ck*.55),m*.78*uK.w); }
+ // gone thin: the inside goes, the outline stays, so he can still be read. Before a square he only covers with his head, only the head goes
+ float th_=uK.z<0.?mix(1.+uK.z,sqrt(1.+uK.z),smoothstep(1.,.45,b)*smoothstep(.2,.9,a)):1.-uK.z*smoothstep(.34,.62,zz); o=vec4(c,al)*uB.w*th_; }`;
 const FS_SHD = HEAD + SPR_IN + `uniform float uMode,uBr;
-void main(){ if(vU4.w<0.||uX.w>.5&&abs(vL4.a-floor(vL4.a+.5))>.03) discard; vec2 u=vU; float hh=vU4.w; if(uMode<1.5){ float a=textureLod(tX,u,uLod-1.5+hh*3.2).a; a*=.72*(1.-smoothstep(0.,1.05,hh)*.85)*uB.w*(1.-uD.a); a/=1.+dot(vL,vec3(.9)); o=vec4(vec3(.018,.048,.072)*a,a); } else { float f=1.-smoothstep(.04,.44,hh); if(f<.004) discard; vec4 t=textureLod(tX,u,.8+hh*4.5); float n=texture(tN,vS*vec2(1.3,7.)+vec2(.13,uT*.012)).r; float k=(.45+.55*smoothstep(.32,.6,n))*f*uB.w*(1.-uD.a)*uBr; o=vec4(mix(vec3(dot(t.rgb,vec3(.3,.55,.15))),t.rgb,.7)*vec3(.80,1.02,1.16)*(.72+vL),t.a*.78)*k; } }`;
+void main(){ if(vU4.w<0.||uX.w>.5&&abs(vL4.a-floor(vL4.a+.5))>.03) discard; vec2 u=vU; float hh=vU4.w; if(uMode<1.5){ float a=textureLod(tX,u,uLod-1.5+hh*3.2).a; a*=.72*(1.-smoothstep(0.,1.05,hh)*.85)*uB.w*(1.-uD.a); a/=1.+dot(vL,vec3(.9)); if(uL.x>.01){ float z=textureLod(tX,u,uLod-2.2+hh*2.4).a*.86*(1.-smoothstep(.25,1.02,hh)*.72)*uB.w*(1.-uD.a)*smoothstep(-.02,.06,hh); a=mix(a,z,min(1.,uL.x)); } o=vec4(mix(vec3(.018,.048,.072),vec3(.020,.016,.018),min(1.,uL.x))*a,a); } else { float f=1.-smoothstep(.04,.44,hh); if(f<.004) discard; vec4 t=textureLod(tX,u,.8+hh*4.5); float n=texture(tN,vS*vec2(1.3,7.)+vec2(.13,uT*.012)).r; float k=(.45+.55*smoothstep(.32,.6,n))*f*uB.w*(1.-uD.a)*uBr; vec3 rf=mix(vec3(dot(t.rgb,vec3(.3,.55,.15))),t.rgb,.7); o=vec4(rf*mix(vec3(.80,1.02,1.16)*mix(1.,.42,uNt),vec3(2.3,1.45,.72),min(1.,uL.x))*(.72+vL),t.a*.78)*k; } }`;
 const VS_FULL = `#version 300 es
 precision highp float;
 out vec2 vS; void main(){ vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.); vS=p*.5+.5; gl_Position=vec4(p,0,1); }`;
-const FS_BG = HEAD + `in vec2 vS; uniform sampler2D tX,tN,tL,tG; uniform vec4 uV,uW; uniform vec2 uR; uniform vec4 uI; uniform vec4 uCam; uniform float uT,uWet,uHz,uFl,uFk; uniform vec3 uFog; uniform vec3 uGr;
+const FS_BG = HEAD + `in vec2 vS; uniform sampler2D tX,tN,tL,tG,tW; uniform float uNt; uniform vec4 uV,uW; uniform vec2 uR; uniform vec4 uI; uniform vec4 uCam; uniform float uT,uWet,uHz,uFl,uFk; uniform vec3 uFog; uniform vec3 uGr;
 // the shore under everybody's feet. uP: far edge, near edge, how much narrower the far edge is, where the board's plane meets the sky. uS: the row of the place that lies at the far edge, width of a square, half the screen, drop a row at the far edge
 // uK: squares in one piece of the ground picture, 1 when a square is one flagstone, how much of the painting's own ground stays, how far the skyline has come nearer
 uniform vec4 uP,uS,uK; uniform vec2 uX; uniform float uHi; // uX: the column of the place at the window's left edge, how many columns the place has
@@ -130,20 +142,22 @@ void main(){ vec2 s=vec2(vS.x*uR.x,(1.-vS.y)*uR.y); vec2 p=(s-uW.xy-uW.zw)/uV.z+
  float a=1.-uP.z,q=1.,sc,row; if(p.y>uP.x){ sc=uP.z+a*(p.y-uP.x)/(uP.y-uP.x); row=8.*(1.-uP.z/sc)/a; } else { float g=uP.x-uP.w; q=clamp((p.y-uP.w)/g,.004,1.); sc=uP.z*(1.-.5*(1.-q)*(1.-q)); row=g/uS.w*log(q); }
  vec2 w=vec2((p.x-uS.z)/(uS.y*sc)+3.5+uX.x,row+uS.x); vec4 n=texture(tN,w*vec2(.052,.047)+vec2(uT*.004,uT*.006)); vec4 n2=texture(tN,w*vec2(.13,.115)+vec2(-uT*.013,uT*.010)); float gd=smoothstep(0.,.05,v);
  vec3 c=texture(tX,uv,-.6).rgb; float lum=dot(c,vec3(.3,.55,.15)); float mxc=max(c.r,max(c.g,c.b)),hot=smoothstep(.5,.85,mxc)*smoothstep(.25,.6,mxc-min(c.r,min(c.g,c.b))); c=mix(vec3(lum),c,mix(uGr.z,1.,hot));
- float side=smoothstep(-1.9,-.35,w.x)*smoothstep(uX.y+1.9,uX.y+.35,w.x),m=smoothstep(.02,.85,q)*side*uHi*step(uP.w,p.y); float sh=lum;
+ float side=smoothstep(-1.9,-.35,w.x)*smoothstep(uX.y+1.9,uX.y+.35,w.x),m=smoothstep(.02,.85,q)*side*uHi*step(uP.w,p.y); float sh=lum,wp=uWet*.35;
  if(m>.002){ // the painting keeps its light, the ground moves under it
   vec3 lp=texture(tX,uv,5.).rgb*.7+texture(tX,uv,6.2).rgb*.3; float ll=dot(lp,vec3(.3,.55,.15)); lp=mix(vec3(ll),lp,mix(uGr.y,1.,.35)); float mid=1.-smoothstep(2.3,4.3,abs(w.x-uX.x-3.5)),bs=mid*.8; vec2 t=w/uK.x; vec3 d=texture(tG,t,bs).rgb; vec2 nk=uK.y>.5?(floor(w)+.5)*.137:w*.047; float k=smoothstep(.44,.56,texture(tN,nk+.31).r); vec3 d2=texture(tG,(vec2(-w.x,w.y)+vec2(1.,2.))/uK.x,bs).rgb; d=mix(d,d2,k)*2.5; float dl=dot(d,vec3(.3,.55,.15)); d=mix(vec3(1.),d,smoothstep(.05,.95,q)*uK.z*(1.-.42*mid));
   vec3 g=(lp*.80+uFog*.026)*d*(1.-.14*mid)*(.86+.30*texture(tN,w*.021+.6).r); float pud=smoothstep(.50,.72,texture(tN,w*vec2(.085,.10)+.17).r+(1.-dl)*.16)*uWet; // standing wet: it is darker, and the sky lies in it
-  vec2 ru=vec2(uv.x+(n2.r-.5)*.02,uh-(uv.y-uh)*.40-(n2.b-.5)*.03); vec3 rf=texture(tX,ru,2.6).rgb; g=mix(g,g*.42+rf*(.30+.34*exp(-max(v,0.)*2.2)),pud*.82); g+=rf*pow(clamp(dl-.95,0.,1.),1.4)*.5*uWet*(1.-.6*mid); c=mix(c,g,m); sh=mix(lum,dot(g,vec3(.3,.55,.15)),m); }
+  vec2 ru=vec2(uv.x+(n2.r-.5)*.02,uh-(uv.y-uh)*.40-(n2.b-.5)*.03); vec3 rf=texture(tX,ru,2.6).rgb; g=mix(g,g*.42+rf*(.30+.34*exp(-max(v,0.)*2.2)),pud*.82); wp=pud*.85+.15*uWet; g+=rf*pow(clamp(dl-.95,0.,1.),1.4)*.5*uWet*(1.-.6*mid); c=mix(c,g,m); sh=mix(lum,dot(g,vec3(.3,.55,.15)),m); }
  c*=mix(1.,.62,(1.-side)*uHi*smoothstep(-.02,.22,v)); float pl=smoothstep(-.04,.10,v)*smoothstep(uGr.x*1.18,uGr.x*.72,abs(p.x/uR.x-.5)); c=mix(c,c*.9,pl);
  c*=mix(1.,(.84+.24*n.r),gd*uCam.z); float ca=texture(tN,w*vec2(.105,.10)+vec2(uT*.017,-uT*.008)).g; float gl=pow(ca*n2.g,1.6); c+=(c*1.6+uFog*.35)*gl*uWet*gd*smoothstep(.12,.5,sh)*.26*(1.-.45*side*uHi)*(.3+n.r);
+ { // night, and what your lamp makes of it
+  float wl=texture(tW,vS).r,q=dot(c,vec3(.3,.55,.15)); c=mix(c,mix(vec3(q),c,.6)*vec3(.55,.67,.77),uNt*(1.-min(1.,wl*1.15))*mix(.62,1.,smoothstep(-.06,.10,v))); if(wl>.004){ float r1=smoothstep(.30,.78,n2.r*.65+n.b*.5); vec2 j=vec2((n2.r-.5)*.05,(n2.b-.5)*.10); float w2=texture(tW,vS+j).r; c+=(c*1.35+vec3(.070,.066,.060))*vec3(1.72,1.06,.50)*wl*(.72+.55*r1)*1.55; float gt=pow(max(0.,1.-abs(n2.g+ca-1.)*3.4),4.); c+=vec3(1.,.60,.25)*w2*w2*(gt*.55+.05)*wp; } }
  vec3 L=lit(texture(tL,vS).rgb); c+=(c*L*.95+L*.025*(1.+gd))*mix(.3,1.,gd);
  float sk=1.-smoothstep(-.02,.06,v); c+=vec3(.62,.72,1.)*uFl*sk*(.25+lum)+c*uFl*.35*(1.-sk);
  float f=exp(-abs(v)*(v>0.?6.5:9.))*(.3+n2.r*.75)+smoothstep(.15,.95,n.r*n2.r*2.1)*.30*gd*(1.-v*.6); c=mix(c,uFog*(1.+uFl)+L*.4,clamp(f*.10,0.,.2)*uCam.w); if(uHi>.5) c=mix(c,uFog*(1.05+.5*n2.r)+L*.3,exp(-sq((q-.30)/.42))*step(0.,v)*.42*side); if(uFk>.001){ vec4 fn=texture(tN,vec2(p.x/uR.x*.5+uT*.006,p.y/uR.y*.62-uT*.003)); float w=clamp(uFk*(.35+1.15*exp(-max(v,0.)*2.4))*(.66+.6*fn.r)+smoothstep(.55,1.,uFk)*.12,0.,.94); c=mix(c,(uFog*.42+vec3(.36,.40,.40))*(.72+.4*fn.b)+L*.35,w); } o=vec4(max(c,0.),1.); }`;
 const VS_GRID = `#version 300 es
 precision highp float;
 layout(location=0) in vec4 aG; uniform vec4 uV,uW; out vec2 vG; out vec2 vS; void main(){ vec2 p=(aG.xy-uW.xy)*uV.z+uW.xy+uW.zw; gl_Position=vec4(p.x*uV.x*2.-1.,1.-p.y*uV.y*2.,0,1); vS=gl_Position.xy*.5+.5; vG=aG.zw; }`;
-const FS_GRID = HEAD + `in vec2 vG; in vec2 vS; uniform sampler2D tN,tL,tC,tE,tM; uniform float uT,uPx,uOf,uOy,uSea,uMk; uniform vec3 uX; uniform vec3 uInk;
+const FS_GRID = HEAD + `in vec2 vG; in vec2 vS; uniform sampler2D tN,tL,tC,tE,tM,tW; uniform float uT,uPx,uOf,uOy,uSea,uMk,uNt; uniform vec3 uX; uniform vec3 uInk;
 // tC, tE: what lies on the ground, six points to a square, smooth. tM: the marks of the fight, painted flat by Field.paint (6_ten.js)
 vec2 cu(vec2 w){ return vec2((w.x+1.)/WCF,w.y/WRF); }
 float rim(float v,float a,float b,float c,float d){ return smoothstep(a,b,v)*(1.-smoothstep(c,d,v)); }
@@ -166,8 +180,14 @@ void main(){ vec2 g=vec2(vG.x-uX.x,vG.y-uOf),w=vec2(g.x+uX.y,g.y+uOy),i=floor(g)
  // the squares, worn into the ground
  float jx=(n2.r-.5)*.035; float ln=max(smoothstep(wd,wd*.25,abs(e.x+jx)),smoothstep(wd,wd*.25,abs(e.y+jx))); float hl=max(smoothstep(wd,0.,abs(e.x+jx-.035)),smoothstep(wd,0.,abs(e.y+jx-.035)));
  float dk=ln*.42*mix(wear,1.,.35)*fade; OVER(vec3(.012,.030,.036),dk); c+=(uInk*.55+L*.5)*hl*.085*wear*fade;
+ { float wl=min(1.,texture(tW,vS).r); c*=mix(vec3(1.),vec3(.42,.55,.66),uNt*(1.-wl)*.85)+vec3(1.5,.85,.35)*wl*.8; }
  if(in_){ vec4 m=texture(tM,vec2(g.x/7.,g.y/8.))*uMk; c=c*(1.-m.a)+m.rgb*1.12; al=max(al,m.a); }
  o=vec4(c,al)*smoothstep(-1.1,-.1,vG.y); }`.replace('WRF', WR + '.').replace('WCF', (WC + 2) + '.');
+// your lamp on the ground, small and soft: a pool at your feet, one round each it reaches, drawn out away from you, and the way there. uH: where you stand, a square, how bright. uF: the same of each
+const FS_LAMP = HEAD + `in vec2 vS; uniform vec4 uV,uW,uH; uniform vec4 uF[8]; uniform int uN; uniform vec2 uR;
+void main(){ vec2 s=vec2(vS.x*uR.x,(1.-vS.y)*uR.y),p=(s-uW.xy-uW.zw)/uV.z+uW.xy,K=vec2(1.,1.42); vec2 h=(p-uH.xy)*K/uH.z; float e=exp(-dot(h,h)*.85)*uH.w;
+ for(int i=0;i<8;i++){ if(i>=uN) break; vec4 f=uF[i]; vec2 q=(p-f.xy)*K/f.z,d=(f.xy-uH.xy)*K/f.z; float D=max(length(d),.05); vec2 n=d/D; float al=dot(q,n),ac=abs(dot(q,vec2(-n.y,n.x))); float r=length(vec2(al>0.?al/2.0:al/1.0,ac/(1.+.18*max(al,0.)))); float pool=smoothstep(1.35,.10,r); float t=(al+D)/D,w=mix(.22,.72,clamp(t,0.,1.)); float way=smoothstep(w*1.5,0.,ac)*smoothstep(-.05,.18,t)*smoothstep(1.25,.85,t)*.50; float g=max(pool,way)*f.w; e=e+g-min(e,1.)*g; }
+ o=vec4(e,0.,0.,1.); }`;
 const FS_DOWN = HEAD + `in vec2 vS; uniform sampler2D tX; uniform vec2 uR; uniform float uK; void main(){ vec2 d=uR; vec3 c=texture(tX,vS+d*vec2(-1,-1)).rgb+texture(tX,vS+d*vec2(1,-1)).rgb+texture(tX,vS+d*vec2(-1,1)).rgb+texture(tX,vS+d*vec2(1,1)).rgb; c=clamp(c*.25,0.,64.); if(uK>0.){ float l=max(c.r,max(c.g,c.b)); c*=smoothstep(uK,uK+.75,l); c=min(c,vec3(2.2)); } o=vec4(c,1.); }`;
 const FS_UP = HEAD + `in vec2 vS; uniform sampler2D tX; uniform vec2 uR; uniform float uK; void main(){ vec2 d=uR; vec3 c=texture(tX,vS).rgb*4.; c+=(texture(tX,vS+vec2(d.x,0)).rgb+texture(tX,vS-vec2(d.x,0)).rgb+texture(tX,vS+vec2(0,d.y)).rgb+texture(tX,vS-vec2(0,d.y)).rgb)*2.; c+=texture(tX,vS+d).rgb+texture(tX,vS-d).rgb+texture(tX,vS+vec2(d.x,-d.y)).rgb+texture(tX,vS+vec2(-d.x,d.y)).rgb; o=vec4(c/16.*uK,1.); }`;
 const FS_COMP = HEAD + `in vec2 vS; uniform sampler2D tX,tG,tZ,tN; uniform float uT,uBl,uDs,uHurt,uFlash,uVig,uSat,uCA,uFocus; uniform vec3 uGain,uLift,uFlC; uniform vec2 uR,uFp; uniform vec3 uVc;
@@ -197,7 +217,7 @@ class Gfx {
     const g = cv.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance' }); if (!g) throw Error('no webgl2'); this.g = g; this.cv = cv;
     this.hdr = !!g.getExtension('EXT_color_buffer_float') || !!g.getExtension('EXT_color_buffer_half_float') && false; this.T = new Map(); this.L = Array.from({ length: LN }, () => new Batch()); this.B = { light: new Batch(64), dist: new Batch(32) };
     this.white = this.tex(null, 1); this.fx = {};
-    const P = this.P = {}; P.fx = this.prog(VS, FS_FX, ['tA', 'tD', 'tN', 'tF', 'tK', 'tB', 'tR', 'tL', 'tO']); P.light = this.prog(VS, FS_LIGHT, []); P.dist = this.prog(VS, FS_DIST, ['tN']); P.spr = this.prog(VS_SPR, FS_SPR, ['tX', 'tN', 'tL', 'tP']); P.shd = this.prog(VS_SPR, FS_SHD, ['tX', 'tN', 'tL', 'tP']); P.bg = this.prog(VS_FULL, FS_BG, ['tX', 'tN', 'tL', 'tG']); P.grid = this.prog(VS_GRID, FS_GRID, ['tN', 'tL', 'tC', 'tE', 'tM']); P.down = this.prog(VS_FULL, FS_DOWN, ['tX']); P.up = this.prog(VS_FULL, FS_UP, ['tX']); P.comp = this.prog(VS_FULL, FS_COMP, ['tX', 'tG', 'tZ', 'tN']);
+    const P = this.P = {}; P.fx = this.prog(VS, FS_FX, ['tA', 'tD', 'tN', 'tF', 'tK', 'tB', 'tR', 'tL', 'tO']); P.light = this.prog(VS, FS_LIGHT, []); P.dist = this.prog(VS, FS_DIST, ['tN']); P.spr = this.prog(VS_SPR, FS_SPR, ['tX', 'tN', 'tL', 'tP', 'tW']); P.shd = this.prog(VS_SPR, FS_SHD, ['tX', 'tN', 'tL', 'tP', 'tW']); P.bg = this.prog(VS_FULL, FS_BG, ['tX', 'tN', 'tL', 'tG', 'tW']); P.grid = this.prog(VS_GRID, FS_GRID, ['tN', 'tL', 'tC', 'tE', 'tM', 'tW']); P.lamp = this.prog(VS_FULL, FS_LAMP, []); P.down = this.prog(VS_FULL, FS_DOWN, ['tX']); P.up = this.prog(VS_FULL, FS_UP, ['tX']); P.comp = this.prog(VS_FULL, FS_COMP, ['tX', 'tG', 'tZ', 'tN']);
     this.vb = g.createBuffer(); this.vcap = 0; const N = 16000, ix = new Uint16Array(N * 6); for (let i = 0; i < N; i++) ix.set([i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3], i * 6); this.ib = g.createBuffer(); 
     this.va = g.createVertexArray(); g.bindVertexArray(this.va); g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, this.ib); g.bufferData(g.ELEMENT_ARRAY_BUFFER, ix, g.STATIC_DRAW); g.bindBuffer(g.ARRAY_BUFFER, this.vb); for (let i = 0; i < 4; i++) g.enableVertexAttribArray(i);
     // the pose table: one row for each creature drawn
@@ -227,7 +247,7 @@ class Gfx {
   pic(k, make, opt) { let t = this.T.get(k); if (t) { t.used = this.fr; return t; } if (this.ups > (this.fr < this.rush ? 2 : 0)) return null; const im = make(); if (!im) return null; this.ups++; if (k.startsWith('mon/')) this.mesh(k, im); else if (k.startsWith('v:')) this.mesh(k, im); else if (k.startsWith('prop/') || k.startsWith('p:')) this.card(k); t = this.up(im, opt); t.used = this.fr; this.T.set(k, t); if (BM.has(k)) { BM.delete(k); im.close?.(); } return t; }
   drop(k) { const m = this.M.get(k); if (m) { this.g.deleteVertexArray(m.va); this.g.deleteBuffer(m.vb); this.g.deleteBuffer(m.ib); this.M.delete(k); } const t = this.T.get(k); if (t) { this.g.deleteTexture(t); this.T.delete(k); } }
   fbo(o, w, h, hdr) { const g = this.g; w = Math.max(2, Math.round(w)); h = Math.max(2, Math.round(h)); if (o && o.w === w && o.h === h) return o; if (o) { g.deleteTexture(o.t); g.deleteFramebuffer(o.f); } const t = this.tex(1, 1), f = g.createFramebuffer(); if (hdr && this.hdr) g.texImage2D(g.TEXTURE_2D, 0, g.R11F_G11F_B10F, w, h, 0, g.RGB, g.HALF_FLOAT, null); else g.texImage2D(g.TEXTURE_2D, 0, g.RGBA8, w, h, 0, g.RGBA, g.UNSIGNED_BYTE, null); g.bindFramebuffer(g.FRAMEBUFFER, f); g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, t, 0); if (hdr && this.hdr && g.checkFramebufferStatus(g.FRAMEBUFFER) !== g.FRAMEBUFFER_COMPLETE) { this.hdr = false; g.deleteTexture(t); g.deleteFramebuffer(f); return this.fbo(null, w, h, false); } g.clearColor(0, 0, 0, 1); g.clear(g.COLOR_BUFFER_BIT); return { t, f, w, h }; }
-  size(W, H, rs) { this.W = W; this.H = H; const w = Math.round(W * rs), h = Math.round(H * rs); if (this.cv.width !== w || this.cv.height !== h) { this.cv.width = w; this.cv.height = h; } this.w = w; this.h = h; this.sc = this.fbo(this.sc, w, h, true); this.li = this.fbo(this.li, W / 7, H / 7, true); this.di = this.fbo(this.di, w / 4, h / 4); this.bl = this.bl || []; let a = w / 4, b = h / 4; for (let i = 0; i < 4; i++) { this.bl[i] = this.fbo(this.bl[i], a, b, true); a /= 2; b /= 2; } }
+  size(W, H, rs) { this.W = W; this.H = H; const w = Math.round(W * rs), h = Math.round(H * rs); if (this.cv.width !== w || this.cv.height !== h) { this.cv.width = w; this.cv.height = h; } this.w = w; this.h = h; this.sc = this.fbo(this.sc, w, h, true); this.li = this.fbo(this.li, W / 7, H / 7, true); this.lw = this.fbo(this.lw, W / 7, H / 7, true); this.di = this.fbo(this.di, w / 4, h / 4); this.bl = this.bl || []; let a = w / 4, b = h / 4; for (let i = 0; i < 4; i++) { this.bl[i] = this.fbo(this.bl[i], a, b, true); a /= 2; b /= 2; } }
   grid(G) { const g = this.g, v = [], X = 10, Y = 48, m = Math.max(1.2, (this.W * .55 / (G.cw * G.sr(-4)) - COLS / 2) + .6), at = (i, j) => { const c = -m + (COLS + 2 * m) * i / X, r = j < 12 ? -4.2 + 4.2 * j / 12 : (ROWS + .7) * (j - 12) / (Y - 12); return [G.xr(c, r), G.yr(r), c, r]; }; for (let j = 0; j < Y; j++) for (let i = 0; i < X; i++) { const a = at(i, j), b = at(i + 1, j), c = at(i + 1, j + 1), d = at(i, j + 1); v.push(...a, ...b, ...c, ...a, ...c, ...d); } this.gn = v.length / 4; g.bindVertexArray(this.gva); g.bindBuffer(g.ARRAY_BUFFER, this.gb); g.bufferData(g.ARRAY_BUFFER, new Float32Array(v), g.STATIC_DRAW); g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 4, g.FLOAT, false, 0, 0); g.bindVertexArray(null); }
   use(P, tx) { const g = this.g; g.useProgram(P.p); tx.forEach((t, i) => { g.activeTexture(g.TEXTURE0 + i); g.bindTexture(g.TEXTURE_2D, t); }); const u = P.u, v = this.view; if (u.uV) g.uniform4f(u.uV, 1 / this.W, 1 / this.H, v.z, 0); if (u.uW) g.uniform4f(u.uW, v.x, v.y, v.sx, v.sy); if (u.uT) g.uniform1f(u.uT, this.t); return u; }
   // fresh: the old contents are about to be painted over, so tell a phone's tiled GPU not to load them back
@@ -370,7 +390,7 @@ for (const [k, way, gait, sp, die, wt] of [['potter', 'swing', 'heavy', 1.9, 'cr
 // a list of [angle, reach] read off all the way round, for the wheel shader
 const DN = 64, round = L => { const Q = L.map(q => [q[0], q[1] / 100]).sort((a, b) => a[0] - b[0]), n = Q.length; return Array.from({ length: DN }, (_, i) => { const a = i / DN * 360; let j = Q.findIndex(q => q[0] > a); const b = Q[(j < 0 ? 0 : j)], p = Q[((j < 0 ? 0 : j) + n - 1) % n], w = (b[0] - p[0] + 360) % 360 || 360; return lerp(p[1], b[1], ((a - p[0] + 360) % 360) / w); }); };
 const wrap = a => { while (a > Math.PI) a -= TAU; while (a < -Math.PI) a += TAU; return a; };
-const MAXB = 20, RH = 12, RW = RH + MAXB * 2; // bones, header texels, texels in a row of the pose table
+const MAXB = 20, RH = 13, RW = RH + MAXB * 2; // bones, header texels, texels in a row of the pose table
 class Rig {
   static m = new Map();
   static of(ty) { let r = this.m.get(ty); if (!r) { const d = RIGS[ty] || RIG0; for (const [t, q] of this.m) if (q.d === d && !d.auto) r = q; r = r || new Rig(d); this.m.set(ty, r); } return r; }
@@ -761,7 +781,7 @@ class Field {
     // weather, mist and shafts of light
   ambient(dt, B) {
     const X = this.FX, W = this.W, H = this.H, T = this.t, U = this.geo.cw, q = [.25, .5, .75, 1, 1][this.Q] * (this.cm ? .3 : 1), hz = this.geo.top - H * .012; if (this.flash < .02) this.fc = LC.white;
-    if (this.Q > 0) for (let i = 0; i < 3; i++) { const c = B.shaft, x = W * (.02 + i * .34) + Math.sin(T * .05 + i * 2) * 26, w = W * (.36 + .1 * Math.sin(i * 5)), k = c[3] * (.55 + .45 * Math.sin(T * .23 + i * 2.4)) * .45, y1 = H * (.86 - i * .07); X.g.L[LG].q(x - W * .20, -10, x - W * .20 + w * .55, -10, x + w * .95 + W * .16, y1, x + W * .10, y1, 0, 0, 1, 1, c[0] * k, c[1] * k, c[2] * k, i ? .55 : .35, M.SHAFT, i * .37, 0, 0); }
+    if (this.Q > 0) for (let i = 0; i < 3; i++) { const c = B.shaft, x = W * (.02 + i * .34) + Math.sin(T * .05 + i * 2) * 26, w = W * (.36 + .1 * Math.sin(i * 5)), k = c[3] * (.55 + .45 * Math.sin(T * .23 + i * 2.4)) * .45 * (1 - .55 * (this.nt || 0)), y1 = H * (.86 - i * .07); X.g.L[LG].q(x - W * .20, -10, x - W * .20 + w * .55, -10, x + w * .95 + W * .16, y1, x + W * .10, y1, 0, 0, 1, 1, c[0] * k, c[1] * k, c[2] * k, i ? .55 : .35, M.SHAFT, i * .37, 0, 0); }
     // low mist drifting across: some behind the packs, one bank in front
     const n = this.Q > 1 ? 6 : 3; for (let i = 0; i < n; i++) { const d = (((i + .5) / n + this.cum * .11) % 1 + 1) % 1, y = lerp(hz + U * .25, H * .97, d), sp = 5 + d * 13, w = W * (.6 + d * .55), x = ((i * .618 + T * sp / (W * 2)) % 1) * (W + w * 1.2) - w * .6; X.mist(LG, x, y, w, U * (1 + d * 1.1), 0, B.fog, .5, .1 * Math.min(1, d * 7, (1 - d) * 7) * (.7 + .3 * Math.sin(T * .3 + i)), .6, (i * .29) % 1); }
     X.mist(LG, W * .5, H + U * .15, W * 1.5, U * 1.5, 0, B.fog.map(v => v * .3), 1, .4, .9, .3);
@@ -805,18 +825,18 @@ Object.assign(Field.prototype, {
     const G = this.g, gl = G.g, X = this.FX, W = this.W, H = this.H, B = this.air(), T = this.t, Q = this.Q, f = G.fx; G.t = T % 600; G.ups = 0; G.fr = (G.fr || 0) + 1;
     const sh = this.cm ? 0 : this.shake * .75, a = T * 47; this.cam[0] += ((this.cm ? 0 : Math.sin(T * .21) * 9 + Math.sin(T * .093) * 6) - this.cam[0]) * .05; this.cam[1] += ((this.cm ? 0 : Math.sin(T * .17) * 3) - this.cam[1]) * .05;
     this.lens(dt); const fc = this.foc; G.view = { x: fc.x, y: fc.y, z: fc.z + (this.cm ? 0 : this.zm * .03), sx: sh * (Math.sin(a * 1.13) + Math.sin(a * 2.71 + 1)) * .5, sy: sh * (Math.sin(a * 1.37 + 2) + Math.sin(a * 2.33)) * .5 + this.by };
-    X.run(dt); this.ambient(dt, B); this.auras(dt); this.shoreFx(dt); this.wings(dt); this.planFx(dt);
+    X.run(dt); this.lamp(dt); this.ambient(dt, B); this.auras(dt); this.shoreFx(dt); this.wings(dt); this.planFx(dt);
     if (this.skip) return this.text(dt); // tests step the clock without paying for the picture
     G.send(); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
     // light pools, then the refraction map
-    G.to(G.li); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); G.use(G.P.light, []); G.bat(G.B.light); const warp = Q > 1 && G.B.dist.n && !this.cm; if (warp) { G.to(G.di); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); G.use(G.P.dist, [f.noise]); G.bat(G.B.dist); }
+    G.to(G.li); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); G.use(G.P.light, []); G.bat(G.B.light); const warp = Q > 1 && G.B.dist.n && !this.cm; if (warp) { G.to(G.di); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); G.use(G.P.dist, [f.noise]); G.bat(G.B.dist); } this.lampPass(G, gl);
     // ground
-    const bio = this.C.bio, sc = this.scene, art = G.pic('bio/' + sc, () => artPx('bio/' + sc)), bg = art || (T - this.t0 < 5 ? G.white : null) || G.pic('scn', () => scenery(Math.round(W), Math.round(H), bio, this.geo), { mip: false }); this.ahead(G); G.to(G.sc, 1); gl.disable(gl.BLEND); const fl = art && this.floorPic(G); let u = G.use(G.P.bg, [bg || G.white, f.noise, G.li.t, fl || G.white]); this.floorSet(gl, u, fl); const hz = this.geo.top - H * .012;
+    const bio = this.C.bio, sc = this.scene, art = G.pic('bio/' + sc, () => artPx('bio/' + sc)), bg = art || (T - this.t0 < 5 ? G.white : null) || G.pic('scn', () => scenery(Math.round(W), Math.round(H), bio, this.geo), { mip: false }); this.ahead(G); G.to(G.sc, 1); gl.disable(gl.BLEND); const fl = art && this.floorPic(G); let u = G.use(G.P.bg, [bg || G.white, f.noise, G.li.t, fl || G.white, G.lw.t]); gl.uniform1f(u.uNt, this.nt); this.floorSet(gl, u, fl); const hz = this.geo.top - H * .012;
     const fr = this.frame(art); const D = this.dol, ax = art ? .5 - W / 2 / fr.w : .015, ay = art ? -fr.y / fr.h : .01, bx = art ? 1 / fr.w : .97 / W, by = art ? 1 / fr.h : .98 / H; gl.uniform4f(u.uI, ax + bx * (W / 2 - W / 2 / D.k), ay + by * (D.hz - D.hz / D.k), bx / D.k, by / D.k); 
     gl.uniform3f(u.uG, art ? fr.ky : 1, art ? fr.st : 0, fr.T); gl.uniform2f(u.uR, W, this.Hc); gl.uniform4f(u.uCam, this.cam[0] * (art ? 1 : .4), this.cam[1] * (art ? 1 : .4), art ? 1 : .8, art ? 1 : .8); gl.uniform1f(u.uWet, B.wet); gl.uniform1f(u.uHz, D.hz + ((art ? fr.hz : hz) - D.hz) * D.k); gl.uniform3f(u.uGr, Math.min(.62, this.geo.cw * 3.6 / W), B.gr[0], art ? B.gr[1] : 1); gl.uniform1f(u.uFl, this.cm ? 0 : X.sky * (.6 + .4 * Math.sin(T * 70))); gl.uniform3fv(u.uFog, B.fog); gl.uniform1f(u.uFk, this.fogK); G.tri();
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); this.drawGrid(G, gl, B); G.layer(LG);
     // creatures, far to near, with effects threaded between the rows
-    this.pack(G, B); G.poses(); this.shadows(G, gl, B); let r = 1; for (let i = 0; i < this.rn;) { const q = this.rw[i]; while (r < q.r) G.layer(r++); let j = i + 1; while (j < this.rn && this.rw[j].m === q.m && this.rw[j].r === q.r) j++; const u = G.use(G.P.spr, [q.t, f.noise, G.li.t, G.pt]); gl.uniform1f(u.uMode, 0); G.bodies(u, q.m, q.t, i, j - i); i = j; } while (r < LF) G.layer(r++); G.layer(LF); G.layer(LN - 1);
+    this.pack(G, B); G.poses(); this.shadows(G, gl, B); let r = 1; for (let i = 0; i < this.rn;) { const q = this.rw[i]; while (r < q.r) G.layer(r++); let j = i + 1; while (j < this.rn && this.rw[j].m === q.m && this.rw[j].r === q.r) j++; const u = G.use(G.P.spr, [q.t, f.noise, G.li.t, G.pt, G.lw.t]); gl.uniform1f(u.uMode, 0); gl.uniform1f(u.uNt, this.nt); G.bodies(u, q.m, q.t, i, j - i); i = j; } while (r < LF) G.layer(r++); G.layer(LF); G.layer(LN - 1);
     // glow, then the final grade
     gl.disable(gl.BLEND); const bl = Q > 0; if (bl) { u = G.use(G.P.down, [G.sc.t]); const lv = Q > 2 ? 4 : 3; let src = G.sc; for (let i = 0; i < lv; i++) { G.to(G.bl[i], 1); gl.bindTexture(gl.TEXTURE_2D, src.t); gl.uniform2f(u.uR, .5 / G.bl[i].w, .5 / G.bl[i].h); gl.uniform1f(u.uK, i ? 0 : .95); G.tri(); src = G.bl[i]; } gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); u = G.use(G.P.up, [G.sc.t]); for (let i = lv - 1; i > 0; i--) { G.to(G.bl[i - 1]); gl.bindTexture(gl.TEXTURE_2D, G.bl[i].t); gl.uniform2f(u.uR, 1 / G.bl[i].w, 1 / G.bl[i].h); gl.uniform1f(u.uK, .95); G.tri(); } gl.disable(gl.BLEND); }
     G.to(null); u = G.use(G.P.comp, [G.sc.t, G.bl[0].t, G.di.t, f.noise]); gl.uniform1f(u.uBl, bl ? .3 : 0); gl.uniform1f(u.uDs, warp ? 1 : 0); gl.uniform1f(u.uHurt, Math.min(1, this.hurt)); gl.uniform1f(u.uFlash, this.cm ? 0 : Math.min(.85, this.flash * .7)); gl.uniform3fv(u.uFlC, this.fc); gl.uniform1f(u.uVig, 1); gl.uniform3f(u.uVc, .10, .19, .22); gl.uniform1f(u.uSat, B.sat); gl.uniform1f(u.uCA, this.cm || Q < 2 ? 0 : this.ca); gl.uniform1f(u.uFocus, this.cm ? 0 : sm(0, .5, X.focus) * .8); gl.uniform2fv(u.uFp, X.fp); const dk = 1 - this.dk * (this.cm ? .4 : .76); gl.uniform3f(u.uGain, B.gain[0] * dk, B.gain[1] * dk, B.gain[2] * dk); gl.uniform3fv(u.uLift, B.lift); gl.uniform2f(u.uR, W, this.Hc); G.tri(); this.text(dt);
@@ -849,7 +869,7 @@ Object.assign(Field.prototype, {
   },
   row(G, pic, r, body, k) { const q = this.rw[this.rn]; if (this.rn >= G.PN) return 0; q.t = pic.t; q.m = pic.m; q.r = r; const o = this.rn++ * RW * 4; body.write(G.pa, o + RH * 4, k); G.pa.set(HD, o); return 1; },
         shadows(G, gl, B) {
-    if (!this.rs) return; const u = G.use(G.P.shd, [G.white, G.fx.noise, G.li.t, G.pt]); gl.uniform2f(u.uSun, B.sun[0], B.sun[1]); gl.uniform1f(u.uBr, (.50 + B.wet * .34)); for (let md = B.wet > .3 && this.Q > 1 ? 2 : 1; md > 0; md--) { gl.uniform1f(u.uMode, md); for (let i = 0; i < this.rs;) { const q = this.rw[i]; let j = i + 1; while (j < this.rs && this.rw[j].m === q.m) j++; G.bodies(u, q.m, q.t, i, j - i); i = j; } }
+    if (!this.rs) return; const u = G.use(G.P.shd, [G.white, G.fx.noise, G.li.t, G.pt, G.lw.t]); gl.uniform1f(u.uNt, this.nt); gl.uniform2f(u.uSun, B.sun[0], B.sun[1]); gl.uniform1f(u.uBr, (.50 + B.wet * .34)); for (let md = B.wet > .3 && this.Q > 1 ? 2 : 1; md > 0; md--) { gl.uniform1f(u.uMode, md); for (let i = 0; i < this.rs;) { const q = this.rw[i]; let j = i + 1; while (j < this.rs && this.rw[j].m === q.m) j++; G.bodies(u, q.m, q.t, i, j - i); i = j; } }
   },
   // ----- the ground answers -----
       // ----- coming in -----
@@ -902,7 +922,7 @@ Object.assign(Field.prototype, {
   rows(G, v, B) {
     const o = this.place(v); if (o.al <= 0 || v.in <= 0) return; const Y = v.B, m = Y.m, xf = Y.R.d.xf, f = clamp((m - (xf ? xf[0] : .34)) / (xf ? xf[1] : .3), 0, 1), A0 = f < 1 ? this.look(G, v.ty, 0) : null, A1 = f > 0 ? this.look(G, v.ty, 1) : null; if (!A0 && !A1) { const z = this.look(G, v.ty, 0); if (!z) return; return this.head2(G, v, B, o, z, 0, 1); }
     const s = Y.mt, t = Y.R.d.t; if (this.g && !this.cm && s > t[0] && s < t[0] + t[1] + .05 && Y.gh && this.Q > 0) { const z = A1 || A0, oo = this.rn * RW * 4; if (Y.ghk === (A1 ? 1 : 0) && this.head2(G, v, B, o, z, Y.ghk, .26)) { G.pa.set(Y.gh, oo + RH * 4); G.pa[oo + 36] = 1; G.pa[oo + 37] = .95; G.pa[oo + 38] = .85; G.pa[oo + 39] = .45; } }
-    if (A0) this.head2(G, v, B, o, A0, 0, A1 ? 1 - sm(.55, 1, f) : 1); if (A1) { const i = this.rn; this.head2(G, v, B, o, A1, 1, A0 ? sm(0, .5, f) : 1); if (this.rn > i) { (Y.gh || (Y.gh = new Float32Array(MAXB * 8))).set(G.pa.subarray(i * RW * 4 + RH * 4, i * RW * 4 + RH * 4 + MAXB * 8)); Y.ghk = 1; } } else Y.ghk = -1;
+    if (A0) this.head2(G, v, B, o, A0, 0, A1 ? 1 - sm(.55, 1, f) : 1); if (A1) { const i = this.rn; this.head2(G, v, B, o, A1, 1, A0 ? sm(0, .5, f) : 1); if (this.rn > i) { (Y.gh || (Y.gh = new Float32Array(MAXB * 8))).set(G.pa.subarray(i * RW * 4 + RH * 4, i * RW * 4 + RH * 4 + MAXB * 8)); Y.ghk = 1; } } else Y.ghk = -1; if (v.me) this.lantern(G, v);
   },
   head2(G, v, B, o, pic, k, al) {
     let t = v.tn; const h = HD, S = o.S * pic.k, a = v.ax, am = v.boss ? .45 : 1, st = v.stg ? .85 : 1, sp = v.tint, fly = v.B.R.d.gait === 'float' || v.B.R.d.gait === 'flap', fk = this.fogK || 0;
@@ -910,7 +930,7 @@ Object.assign(Field.prototype, {
     const oc = v.boss ? (v.stg ? LC.gold : LC[v.elt]) : v.ally ? v.me ? LC.gold : LC.mint : RL[v.r], oa = v.dead ? 0 : v.ally ? v.me ? .34 : .3 : v.boss ? (v.chg ? 1.2 + Math.sin(this.t * 14) * .4 : v.stg ? .8 : 0) : v.r === 2 ? .95 : v.r === 1 ? .55 : 0, dc = v.dead ? v.dc || LC.white : v.boss ? LC[v.elt] : [.4, .75, .72]; h[20] = oc[0]; h[21] = oc[1]; h[22] = oc[2]; h[23] = oa; h[24] = dc[0]; h[25] = dc[1]; h[26] = dc[2]; h[27] = o.dis;
     // distance: far rows sit back in the air of the place
     const vy = v.Y + this.off, far = v.boss ? 0 : clamp(1 - vy / (ROWS - 1), 0, 1); h[28] = B.fog[0]; h[29] = B.fog[1]; h[30] = B.fog[2]; h[31] = Math.min(.8, (v.boss ? .02 : .04 + far * far * .17) + o.haze + fk * (v.boss ? .22 : .12 + far * .5) + (vy < 0 ? Math.min(.62, .16 - vy * .22) : 0) + (v.slk || 0) * .03); const bt = B.tint || (B.tint = B.fog.map(q => lerp(1, q / (.3 * B.fog[0] + .55 * B.fog[1] + .15 * B.fog[2]), .1))); if (v.slk > .02 && !v.boss) { /* asleep: a cold thin edge that comes and goes with his breath; whoever carries something wears its colour */ const c = v.r ? RL[v.r] : SLEEPC, q = this.cm ? .5 : .5 + .5 * Math.sin(this.t * 1.25 + v.ph); h[20] = c[0]; h[21] = c[1]; h[22] = c[2]; h[23] = lerp(h[23], (v.r ? .8 : .62) + .22 * q, v.slk); } h[32] = t[0] * st * bt[0]; h[33] = t[1] * st * bt[1]; h[34] = t[2] * st * bt[2]; if (sp) { h[32] *= sp[0]; h[33] *= sp[1]; h[34] *= sp[2]; } h[35] = .94;
-    const hc = v.hc || LC.white, ht = this.cm ? v.hit * .3 : Math.min(v.boss ? .12 : .3, v.hit * v.hit * v.hit * (v.boss ? .15 : .36)); h[36] = hc[0]; h[37] = hc[1]; h[38] = hc[2]; h[39] = ht; h[40] = o.sink > .001 || v.dead ? 1 : 0; h[41] = o.melt; h[42] = fly || v.B.bits ? 0 : B.imm * (v.boss ? .55 : 1); h[44] = v.B.turn + (v.B.R.disc ? v.B.R.disc[k].off : 0); h[43] = v.B.bits ? S * (G.w / G.W) : 0; return this.row(G, pic, v.lay, v.B, k);
+    const hc = v.hc || LC.white, ht = this.cm ? v.hit * .3 : Math.min(v.boss ? .12 : .3, v.hit * v.hit * v.hit * (v.boss ? .15 : .36)); h[36] = hc[0]; h[37] = hc[1]; h[38] = hc[2]; h[39] = ht; h[40] = o.sink > .001 || v.dead ? 1 : 0; h[41] = o.melt; h[42] = fly || v.B.bits ? 0 : B.imm * (v.boss ? .55 : 1); h[44] = v.B.turn + (v.B.R.disc ? v.B.R.disc[k].off : 0); h[43] = v.B.bits ? S * (G.w / G.W) : 0; this.lampOn(v, h); return this.row(G, pic, v.lay, v.B, k);
   },
   grounds(v, l, a) {
     const X = this.FX, o = this.place(v), S = o.S * (v.boss ? 1 : 1.06), R = v.B.R, fl = R.d.gait === 'float' || R.d.gait === 'flap', t = this.tp, k = a * (1 - Math.min(1, o.sink * 1.2)) * (v.B.bits ? .4 : 1), gy = v.boss && v.in < 1 && ENTER[v.ty] === 'descend' ? o.p.y + o.p.s * .1 : o.y; const w = v.boss ? .92 : R.d.wt > .6 ? .95 : .78; X.spr(LG, A.GLOW, o.p.x + S * .05, gy + S * .01, S * w * XR, S * w * .42, 0, [.016, .043, .066], 1, k * (fl ? .5 : .8), 1); if (!fl) X.spr(LG, A.GLOW, o.p.x, gy, S * w * .72, S * w * .2, 0, [.010, .028, .044], 1, k * .9, 1);
@@ -1229,6 +1249,16 @@ const SG = {
     pull: 'M58 8v22c0 14-10 24-24 24-8 0-14-3-19-8l-9 8V30h24l-9 8c3 3 8 5 13 5 8 0 13-6 13-13V8z',
     mend: 'M26 6h12v20h20v12H38v20H26V38H6V26h20z',
     skull: IC.skull,
+    wind: 'M14 4h36v7h-4c0 10-5 15-10 21 5 6 10 11 10 21h4v7H14v-7h4c0-10 5-15 10-21-5-6-10-11-10-21h-4z',
+    burn: IC.flame,
+    bleed: IC.drop,
+    poison: IC.spore,
+    chill: IC.spike,
+    shock: IC.bolt,
+    exposed: IC.eye,
+    weak: IC.rend,
+    cage: IC.cards,
+    latch: IC.life,
     foot: 'M18 4h20v28c4 6 20 6 20 18v8H16zM16 60h42v3H16z'
   },
   SGP = {},
@@ -1299,7 +1329,7 @@ Object.assign(Field.prototype, {
     this.lights(v.fire);
     const two = k => ['mon/' + k, 'mon/' + k + '_a'],
       gk = this.floorKey(),
-      first = [`bio/${this.scene}`, gk, ...v.units.flatMap(u => two(u.ty)), ...[1, 2, 3].map(n => `prop/${v.bio}_rock${n}`), 'prop/chest', 'prop/chest_open'],
+      first = [`bio/${this.scene}`, gk, ...v.units.flatMap(u => two(u.ty)), ...[1, 2, 3].map(n => `prop/${v.bio}_rock${n}`), 'prop/chest', 'prop/chest_open', 'prop/lantern'],
       keep = new Set([...first, ...v.pre.flatMap(two)]);
     const old = k => ((k.startsWith('bio') || k.startsWith('mon/b_')) && !keep.has(k)) || k.startsWith('v:') || k === 'scn';
     if (this.g) for (const k of [...this.g.T.keys()]) if (old(k)) this.g.drop(k);
@@ -1538,7 +1568,7 @@ Object.assign(Field.prototype, {
       }
       const { hp, max, g, y, c, f, slp, r } = u;
       if (v.y !== y || v.c !== c) v.wp = null;
-      Object.assign(v, { hp, max, g, y, c, f, slp, r, st: { ...u.st }, chg: u.chg, pose: u.pose, drown: 0 });
+      Object.assign(v, { hp, max, g, y, c, f, slp, r, st: { ...u.st }, chg: u.chg, pose: u.pose, tr: u.tr, drown: 0 });
       v.w = v.h = v.s = u.s;
     }
     for (const v of this.V.values()) if (!seen.has(v.id) && !v.dead && !v.leave) this.V.delete(v.id);
@@ -1639,16 +1669,41 @@ Object.assign(Field.prototype, {
       }
     }
   },
-  // whoever stands straight in front of somebody goes thin, so that both can be read. A figure never leaves its square for it
+  // Whoever stands in front of something that matters goes thin: another body, a square you can aim at or have touched, the end of a way.
+  // Before a square you could merely walk to only his head and shoulders do, so that he keeps his feet on the ground. A figure never leaves its square for it
   apart() {
     const k = Math.min(1, this.rdt * 8),
       L = [...this.V.values()].filter(v => !v.dead && !v.leave),
-      hot = this.I.look;
-    const over = (o, y, c, w, h, tall) => L.some(t => t !== o && t.y + t.h - 1 < y && t.y + t.h - 1 >= y - tall && t.c < c + w && t.c + t.w > c);
+      I = this.I,
+      hot = I.look;
+    if (this.apI !== I) {
+      const F = (this.apF = new Set()),
+        W = (this.apW = new Set()),
+        a = (S, y, c) => S.add(y * 100 + c);
+      this.apI = I;
+      for (const p of I.can || []) a(F, p.y, p.c);
+      for (const p of I.aim || []) a(F, p[0], p[1]);
+      for (const p of I.price || []) a(W, p.y, p.c);
+      for (const p of I.walk || []) a(p.cost ? F : W, p.y, p.c);
+      if (I.path?.length) a(F, ...I.path[I.path.length - 1]);
+      if (I.go) a(F, ...I.go[1]);
+      if (I.say) a(F, I.say.y, I.say.c);
+    }
+    const over = (o, y, c, w, h, tall) => L.some(t => t !== o && t.y + t.h - 1 < y && t.y + t.h - 1 >= y - tall && t.c < c + w && t.c + t.w > c),
+      hides = (S, v, tall) => {
+        if (S.size) for (let y = v.y - tall; y < v.y; y++) for (let c = v.c; c < v.c + v.w; c++) if (S.has(y * 100 + c)) return 1;
+        return 0;
+      };
     for (const v of L) {
-      const n = v.id !== hot && v.id !== this.act && over(v, v.y, v.c, v.w, v.h, v.boss ? 2 : 1) ? (v.me ? 0.3 : v.boss ? 0.42 : 0.46) : 0;
+      const big = v.me || v.boss || v.r || (TALL[v.ty] || 0) >= 1.8,
+        tall = v.boss ? 2 : 1,
+        free = v.id !== hot && v.id !== this.act,
+        n = !free ? 0 : big && hides(this.apF, v, tall) ? 0.65 : over(v, v.y, v.c, v.w, v.h, tall) ? (v.me || v.boss ? 0.65 : v.lit > 0.5 ? 0.42 : 0.5) : 0,
+        m = free && !n && big && hides(this.apW, v, tall) ? 0.6 : 0;
       v.fd = (v.fd || 0) + (n - (v.fd || 0)) * k;
       if (v.fd < 0.004) v.fd = 0;
+      v.fh = (v.fh || 0) + (m - (v.fh || 0)) * k;
+      if (v.fh < 0.004) v.fh = 0;
     }
     for (const p of this.gp)
       if (p.k === 'rock') {
@@ -1827,6 +1882,10 @@ Object.assign(Field.prototype, {
           else {
             const k = this.heft(v, l);
             this.knock(v, { ty: e.ty, crit: e.back });
+            if (!e.d && !e.g && this.wardBreak(v)) {
+              w = 90;
+              break;
+            }
             if (g) X.hit(v, { ty: e.ty, crit: e.back, d: e.d });
             const z = Math.round(17 + 15 * Math.min(1, k * (v.boss ? 3 : 1)));
             if (l || !e.g)
@@ -2386,7 +2445,21 @@ Object.assign(Field.prototype, {
         x.stroke();
         x.setLineDash([]);
       },
-      P = L => L.map(p => [p.y, p.c]);
+      P = L => L.map(p => [p.y, p.c]),
+      // a glow that lies inside a patch of squares, strongest at its border
+      ember = (L, col, a) => {
+        x.save();
+        x.beginPath();
+        for (const [y, c] of L) if (on(y)) x.rect(c * Q, (y - T) * Q, Q, Q);
+        x.clip();
+        x.globalAlpha = a;
+        x.shadowColor = col;
+        x.shadowBlur = 38;
+        edge(L, col, 5);
+        x.shadowBlur = 14;
+        edge(L, col, 3);
+        x.restore();
+      };
     const txt = (s, X, Y, z, col) => {
       x.font = `700 ${z}px ${FG}`;
       x.lineWidth = z * 0.22;
@@ -2436,10 +2509,10 @@ Object.assign(Field.prototype, {
       x.beginPath();
       for (const p of soon) x.rect(p.c * Q, (p.y - T) * Q, Q, Q);
       x.clip();
-      x.fillStyle = 'rgba(120,52,14,.20)';
+      x.fillStyle = 'rgba(104,48,16,.16)';
       x.fill();
-      x.strokeStyle = 'rgba(232,120,52,.36)';
-      x.lineWidth = 9;
+      x.strokeStyle = 'rgba(232,128,62,.20)';
+      x.lineWidth = 7;
       for (let i = -ROWS * Q; i < COLS * Q; i += 32) {
         x.beginPath();
         x.moveTo(i, 0);
@@ -2447,11 +2520,14 @@ Object.assign(Field.prototype, {
         x.stroke();
       }
       x.restore();
-      edge(P(soon), 'rgba(240,140,70,.85)', 4);
+      ember(P(soon), 'rgb(226,122,56)', 0.4);
+      edge(P(soon), 'rgba(240,150,84,.7)', 3);
     }
     if (now.length) {
-      fill(P(now), 'rgba(190,38,22,.46)');
-      edge(P(now), '#ff5a3e', 6);
+      const L = P(now);
+      fill(L, 'rgba(138,26,16,.22)');
+      ember(L, 'rgb(236,58,30)', 0.75);
+      edge(L, 'rgba(255,112,80,.9)', 3.5);
     }
     for (const w of I.waves || [])
       if (on(w.y)) {
@@ -2577,7 +2653,7 @@ Object.assign(Field.prototype, {
       this.mkA = Math.min(this.mkA ?? 0, 0.35);
     }
     this.mkA = Math.min(1, (this.mkA ?? 0) + this.rdt * 7);
-    const u = G.use(G.P.grid, [G.fx.noise, G.li.t, G.sheets[0], G.sheets[1], this.mtx]),
+    const u = G.use(G.P.grid, [G.fx.noise, G.li.t, G.sheets[0], G.sheets[1], this.mtx, G.lw.t]),
       V = G.view,
       W = ((this.top % WR) + WR) % WR;
     gl.uniform4f(u.uV, 1 / G.W, 1 / G.H, V.z, 0);
@@ -2586,6 +2662,7 @@ Object.assign(Field.prototype, {
     gl.uniform3f(u.uX, this.left - this.cx, this.left, this.wd);
     gl.uniform1f(u.uOy, W);
     gl.uniform1f(u.uSea, 999);
+    gl.uniform1f(u.uNt, this.nt);
     gl.uniform1f(u.uMk, this.mkA * (this.cm ? 1 : 0.93 + 0.07 * Math.sin(this.t * 3.4)));
     gl.uniform1f(u.uPx, 1 / this.geo.cw / (G.w / G.W));
     gl.uniform3f(u.uInk, 0.55 + B.fog[0], 0.55 + B.fog[1], 0.5 + B.fog[2]);
@@ -2618,49 +2695,42 @@ Object.assign(Field.prototype, {
         if (v.me) X.light(p.x, p.y - p.s * 0.4, p.s * 1.5, [1, 0.74, 0.42], 0.42);
         continue;
       }
+      // light on the ground, not a ring: warm before those who will strike you, a cold trace before the rest
       const A0 = v.fa,
         n = 11,
-        wd = v.slk > 0.5 ? 0.5 : 1,
-        c = v.slk > 0.5 ? [1.1, 1.5, 1.6] : this.I.look === v.id ? [5, 3.4, 1.6] : [4.6, 1.5, 0.8];
+        hot = this.I.look === v.id,
+        q0 = Math.max(v.lit || 0, hot ? 0.8 : 0),
+        a = v.slk > 0.5 ? 0.45 : 0.6 + 0.6 * q0,
+        c = [0.36 + 0.84 * q0, 0.6 - 0.1 * q0, 0.7 - 0.52 * q0],
+        S = p.s * (v.boss ? 1.5 : 1);
       for (let i = 0; i < n; i++) {
-        const a = A0 + (i / (n - 1) - 0.5) * 3.3;
+        const a = A0 + (i / (n - 1) - 0.5) * 2.7;
         q[i * 2] = p.x + Math.cos(a) * R;
         q[i * 2 + 1] = y + Math.sin(a) * R * fy;
       }
       X.strip(
         LG,
         q.subarray(0, n * 2),
-        u => p.s * 0.05 * wd * (1 - Math.pow(Math.abs(u * 2 - 1), 4) * 0.8),
-        u => 1 - Math.pow(Math.abs(u * 2 - 1), 3) * 0.8,
+        () => S * 0.085,
+        u => a * Math.pow(Math.sin(u * Math.PI), 1.5),
         c,
-        M.TENDRIL,
-        -0.97,
-        0.3,
-        0.6
+        M.SOFT,
+        3.2,
+        0,
+        0
       );
-      const h = p.s * (v.boss ? 0.24 : 0.17),
-        cx = p.x + Math.cos(A0) * (R + h * 0.45),
-        cy = y + Math.sin(A0) * (R + h * 0.45) * fy;
+      const h = p.s * (v.boss ? 0.26 : 0.17),
+        cx = p.x + Math.cos(A0) * (R + h * 0.5),
+        cy = y + Math.sin(A0) * (R + h * 0.5) * fy;
       for (const s of [-1, 1]) {
         q[0] = cx + Math.cos(A0) * h;
         q[1] = cy + Math.sin(A0) * h * fy;
-        q[2] = cx + Math.cos(A0 + s * 1.57) * h * 0.55;
-        q[3] = cy + Math.sin(A0 + s * 1.57) * h * 0.55 * fy;
-        q[4] = cx + Math.cos(A0 + s * 2.2) * h * 0.9;
-        q[5] = cy + Math.sin(A0 + s * 2.2) * h * 0.9 * fy;
-        X.strip(
-          LG,
-          q.subarray(0, 6),
-          () => p.s * 0.045 * (0.5 + wd / 2),
-          () => 1,
-          c,
-          M.TENDRIL,
-          -0.97,
-          0.1,
-          0.6
-        );
+        q[2] = cx + Math.cos(A0 + s * 1.57) * h * 0.8 + Math.cos(A0) * h * 0.1;
+        q[3] = cy + Math.sin(A0 + s * 1.57) * h * 0.8 * fy + Math.sin(A0) * h * 0.1 * fy;
+        X.strip(LG, q.subarray(0, 4), () => S * 0.07, u => a * (1.1 - u * 0.7), c, M.SOFT, 3.2, 0, 0);
       }
     }
+    this.turnFx();
   },
   // ---------- over the picture ----------
   text(dt) {
@@ -2794,103 +2864,104 @@ Object.assign(Field.prototype, {
     }
     x.globalAlpha = 1;
   },
-  // over somebody's head: what he means to do, to whom and for how much. Where the signs go is worked out once for a picture: those that find you first, and never over a head or each other
-  // full: verb and figure, below it what comes with it. mid: verb and figure. mini: a mark and the figure
-  signBox(x, s, form, z) {
-    const big = s.to === 'me',
-      f1 = `700 ${Math.round((big ? 15 : 13) * z)}px ${FN}`,
-      f2 = `700 ${Math.round((big ? 18 : 14.5) * z)}px ${FG}`,
+  // over somebody's head. Three kinds: a figure for a blow that lands on you or yours, with one mark for the word it leaves; one mark alone for what else matters; the words, only over whoever is touched.
+  // Where they go is worked out once for a picture, all together: none may lie on another, on a life bar, on your own total or on a figure that is being weighed
+  signBox(x, s, z, full) {
+    const me = s.to === 'me',
+      f1 = `700 ${Math.round(13 * z)}px ${FN}`,
+      f2 = `700 ${Math.round((me ? 19 : 16) * z)}px ${FG}`,
       f3 = `600 ${Math.round(11.5 * z)}px ${FN}`,
       n = s.n == null ? '' : String(s.n),
-      v = form === 'mini' ? s.m || '' : s.v || '',
-      sub = form === 'full' ? s.x || '' : '',
-      ic = ((form === 'mini' && !v) || !v || s.k === 'skull' || s.k === 'ice') && s.k ? (big ? 16 : 15) * z : 0;
+      v = full ? s.v || '' : '',
+      sub = full ? s.x || '' : '',
+      ic = !full && !n ? 15 * z : 0,
+      wi = !full && n && s.w ? 13 * z : 0;
     x.font = f1;
     const wv = v ? x.measureText(v).width : 0;
     x.font = f2;
     const wn = n ? x.measureText(n).width : 0;
     x.font = f3;
-    const ws = sub ? x.measureText(sub).width : 0;
-    const g = 4 * z,
-      row = ic + wv + wn + g * ([ic, wv, wn].filter(Boolean).length - 1),
-      w = Math.max(row, ws) + 12 * z,
-      h = (big ? 22 : 18) * z + (sub ? 13 * z : 0);
-    return { form, f1, f2, f3, n, v, sub, ic, wv, wn, row, w, h, g, z };
+    const ws = sub ? x.measureText(sub).width : 0,
+      g = 3.5 * z,
+      row = ic + wv + wn + wi + g * ([ic, wv, wn, wi].filter(Boolean).length - 1),
+      w = Math.max(row, ws) + (ic ? 7 : 11) * z,
+      h = (ic ? 21 : me ? 22 : 19) * z + (sub ? 13 * z : 0);
+    return { f1, f2, f3, n, v, sub, ic, wi, wv, wn, row, w, h, g, z };
+  },
+  // the rows of a life bar and what hangs under it
+  barBox(v, z) {
+    const p = this.at(v.Y, v.X),
+      w = p.s * (v.boss ? 1.6 : 0.7),
+      y = p.y + p.s * (v.boss ? 0.36 : 0.23),
+      hot = this.I.look === v.id || this.I.pv?.get(v.id)?.d,
+      st = Object.keys(v.st).some(k => v.st[k] > 0 && k !== 'guard');
+    return { x0: p.x - w / 2 - (v.g && !v.me ? 11 * z : 2), x1: p.x + w / 2 + (v.g && v.me ? 14 * z : 2), y0: y - (v.g ? 6 * z : 2), y1: y + (hot ? 12 : v.boss ? 9 : 6.5) * z + (st ? (hot || v.me ? 19 : 11) * z : 0), bar: v.id };
   },
   signLay(x) {
     const I = this.I,
       z = this.big_(),
       G = this.geo,
       R = this.R,
+      m = this.hero,
       L = [...this.V.values()].filter(v => !v.dead && !v.leave && v.in > 0.4),
       U = [],
-      heads = [],
-      top = v => {
-        const o = this.place(v);
-        return { x: o.p.x, y: o.y - o.S * (LOW[v.ty] ? 0.74 : v.boss ? 0.86 : 0.93) - 2 * z, S: o.S, f: o.y };
-      };
-    for (const v of L) {
-      const t = top(v),
-        hw = t.S * (v.boss ? 0.2 : 0.13);
-      heads.push({ id: v.id, x0: t.x - hw, x1: t.x + hw, y0: t.y, y1: t.y + t.S * (LOW[v.ty] ? 0.3 : 0.34), k: v.me ? 3 : 2 });
-      const s = I.sign?.get(v.id),
-        pv = I.pv?.get(v.id);
-      if (pv && (pv.d || pv.dead || pv.g)) {
-        heads.push({ x0: t.x - 24 * z, x1: t.x + 24 * z, y0: t.y - 26 * z, y1: t.y, k: 6 });
-        continue;
-      }
-      if (s) U.push({ v, s, t });
-    }
-    const m = this.hero,
+      hard = [],
+      soft = [],
       out = [],
-      crowd = U.length > 4,
-      rank = u => (u.s.to === 'me' ? 0 : u.s.to ? 1 : u.s.late || u.s.off ? 2 : 3);
-    if (m && I.mine) {
-      const p = this.at(m.Y, m.X);
-      out.push(this.mineBox(x, p, z));
+      lap = (a, b) => Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0)) * Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0));
+    for (const v of L) {
+      const o = this.place(v),
+        t = { x: o.p.x, y: o.y - o.S * (LOW[v.ty] ? 0.74 : v.boss ? 0.86 : 0.93) - 2 * z, S: o.S },
+        hw = t.S * (v.boss ? 0.2 : 0.13),
+        s = I.sign?.get(v.id),
+        pv = I.pv?.get(v.id),
+        hot = I.look === v.id;
+      soft.push({ id: v.id, x0: t.x - hw, x1: t.x + hw, y0: t.y, y1: t.y + t.S * 0.34, k: v.me ? 3 : 1.6 });
+      if (!(v.thing && v.ty === 'c_rod') && (v.slk < 0.5 || hot || pv)) hard.push(this.barBox(v, z));
+      if (pv && (pv.d || pv.dead || pv.g)) hard.push({ x0: t.x - 24 * z, x1: t.x + 24 * z, y0: Math.max(R.y, t.y - 26 * z), y1: Math.max(R.y, t.y - 26 * z) + 27 * z });
+      else if (s && (s.to || s.m || hot)) U.push({ v, s, t, hot });
     }
     for (const p of I.red || [])
       if (p.n) {
         const q = this.at(p.y, p.c),
           o = p.n === 1 ? 0 : q.s * 0.24;
-        heads.push({ x0: q.x + o - 15 * z, x1: q.x + o + 15 * z, y0: q.y - 12 * z, y1: q.y + 11 * z, k: 1.5 });
+        soft.push({ x0: q.x + o - 15 * z, x1: q.x + o + 15 * z, y0: q.y - 12 * z, y1: q.y + 11 * z, k: 5 });
       }
+    if (m && I.mine) {
+      const q = this.mineBox(x, this.at(m.Y, m.X), z, hard, [...soft, ...L.filter(v => !v.me).map(v => this.place(v)).map(o => ({ x0: o.p.x - o.S * 0.2, x1: o.p.x + o.S * 0.2, y0: o.y - o.S * 0.8, y1: o.y, k: 1 }))], lap);
+      out.push(q);
+      hard.push(q);
+    }
+    const rank = u => (u.hot ? 0 : u.s.to === 'me' ? 1 : u.s.to ? 2 : 3);
     U.sort((a, b) => rank(a) - rank(b) || b.v.Y - a.v.Y);
-    const hit = (a, b) => Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0)) * Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0));
+    // near his head first, then in widening rings: beside it, over it, down his side
+    const D = [[0, 0]];
+    for (const r of [0.22, 0.36, 0.52, 0.7, 0.9]) for (const [a, b] of [[0, -0.7], [-0.7, -0.35], [0.7, -0.35], [-1, 0.1], [1, 0.1], [-0.95, 0.55], [0.95, 0.55], [-0.8, 1], [0.8, 1]]) D.push([a * r, b * r]);
     for (const u of U) {
-      const r = rank(u),
-        forms = r === 0 ? ['full', 'mid', 'mini'] : crowd && r > 1 ? ['mini'] : crowd ? ['mid', 'mini'] : ['full', 'mid', 'mini'];
+      const S = u.t.S * (u.v.boss ? 0.7 : 1);
       let best = null;
-      for (const [fi, form] of forms.entries()) {
-        const b = this.signBox(x, u.s, form, r ? z * (crowd && r > 1 ? 0.92 : 1) : z),
-          S = u.t.S;
-        for (const [dx, dy] of [
-          [0, 0],
-          [-0.28, 0],
-          [0.28, 0],
-          [0, -0.2],
-          [-0.3, -0.2],
-          [0.3, -0.2],
-          [-0.5, 0.3],
-          [0.5, 0.3],
-          [0, -0.42],
-          [-0.55, 0.1],
-          [0.55, 0.1],
-          [-0.6, 0.55],
-          [0.6, 0.55]
-        ]) {
-          const cx = clamp(u.t.x + dx * S + Math.sign(dx) * (Math.abs(dx) > 0.4 ? b.w * 0.5 : 0), R.x + b.w / 2 + 2, R.x + R.w - b.w / 2 - 2),
-            cy = Math.max(R.y - 4 + b.h / 2, u.t.y - 5 * z - b.h / 2 + dy * S),
-            q = { x0: cx - b.w / 2 - 1, x1: cx + b.w / 2 + 1, y0: cy - b.h / 2 - 1, y1: cy + b.h / 2 + 1 };
-          let c = fi * (r ? 90 : 260) + Math.hypot(cx - u.t.x, (cy + b.h / 2 - u.t.y) * 1.2) * 4;
-          for (const h of heads) c += hit(q, h) * (h.k || 1) * (h.id === u.v.id ? 0.7 : 1);
-          for (const o of out) c += hit(q, o) * 14;
+      for (const f of [1, 0.86]) {
+        const b = this.signBox(x, u.s, z * f, u.hot);
+        for (const [dx, dy] of D) {
+          const cx = clamp(u.t.x + dx * S + Math.sign(dx) * (Math.abs(dy) < 0.3 && dy > -0.1 ? b.w * 0.5 : 0), R.x + b.w / 2 + 3, R.x + R.w - b.w / 2 - 3),
+            cy = Math.max(R.y - 4 + b.h / 2, u.t.y - 3 * z - b.h / 2 + dy * S),
+            q = { x0: cx - b.w / 2 - 2, x1: cx + b.w / 2 + 2, y0: cy - b.h / 2 - 2, y1: cy + b.h / 2 + 2 };
+          let c = (1 - f) * 900 + Math.hypot(cx - u.t.x, (cy + b.h / 2 - u.t.y) * 1.2) * 3;
+          for (const h of hard) {
+            const l = lap(q, h);
+            if (l > 0) c += 4000 + l * 20;
+          }
+          for (const h of soft) c += lap(q, h) * (h.id === u.v.id ? 0.35 : h.k);
+          /* nearer to somebody else's head it would be read as his */ const d0 = Math.hypot(cx - u.t.x, cy - u.t.y);
+          for (const o of U) if (o !== u && Math.hypot(cx - o.t.x, cy - o.t.y) < d0) c += 500;
           if (!best || c < best.c) best = { c, ...q, cx, cy, b, u };
         }
+        if (best.c < 3000) break;
       }
       out.push(best);
+      hard.push(best);
     }
-    this.sl = { I, z, cw: G.cw, cy: this.cy, L: out };
+    this.sl = { I, z, cw: G.cw, cy: this.cy, L: out, hard };
     return this.sl;
   },
   sign(x, v, calm_) {
@@ -2930,13 +3001,14 @@ Object.assign(Field.prototype, {
       D =
         s0 && s0.I === this.I && s0.z === this.big_() && s0.cw === this.geo.cw && Math.abs(s0.cy - this.cy) < 0.01 && Math.abs(s0.at - at) < 0.02 ? s0 : this.signLay(x);
     D.at = at;
+    // plates of dark glass; only those over whoever finds you are warm
     const C = {
-      me: ['#8f1f14', '#ff8a6b', '#ffe9e2', '#fff'],
-      pal: ['#4a3414', '#c99a50', '#ffe2b0', '#ffe2b0'],
-      good: ['rgba(8,38,38,.9)', 'rgba(143,211,203,.55)', '#bfeee6', '#bfeee6'],
-      late: ['rgba(52,26,8,.93)', '#d98a4a', '#ffcf9c', '#ffcf9c'],
-      off: ['rgba(9,12,13,.88)', 'rgba(255,122,92,.7)', '#ffc2b0', '#ffc2b0'],
-      help: ['rgba(9,12,13,.88)', 'rgba(243,198,119,.6)', '#f3d9a6', '#f3d9a6']
+      me: ['rgba(74,14,8,.88)', 'rgba(255,150,104,.62)', '#ffd2ba', '#fff1e4'],
+      pal: ['rgba(38,26,10,.86)', 'rgba(201,154,80,.5)', '#eacb94', '#f6dcab'],
+      good: ['rgba(6,20,22,.82)', 'rgba(143,211,203,.4)', '#bfe6df', '#bfe6df'],
+      late: ['rgba(24,15,8,.86)', 'rgba(232,150,84,.55)', '#ffc48e', '#ffc48e'],
+      off: ['rgba(9,12,13,.86)', 'rgba(200,150,130,.4)', '#dcc4b8', '#dcc4b8'],
+      help: ['rgba(9,14,16,.84)', 'rgba(210,190,150,.42)', '#e6d6b2', '#e6d6b2']
     };
     x.textBaseline = 'middle';
     for (const q of D.L)
@@ -2945,38 +3017,36 @@ Object.assign(Field.prototype, {
           s = u.s,
           z = b.z,
           [bg, ed, c1, c2] = C[s.to || (s.good ? 'good' : s.late ? 'late' : s.off ? 'off' : 'help')],
-          hot = this.I.look === u.v.id,
           X = cx - b.w / 2,
-          Y = cy - b.h / 2;
+          Y = cy - b.h / 2,
+          far = Math.hypot(cx - u.t.x, cy + b.h / 2 - u.t.y) > 16 * z;
         x.globalAlpha = 1;
-        const far = Math.hypot(cx - u.t.x, cy + b.h / 2 - u.t.y) > 12 * z;
-        x.strokeStyle = ed;
-        x.fillStyle = ed;
         if (far) {
-          x.lineWidth = 2;
+          // a hair of light from the plate to his head
+          x.strokeStyle = ed;
+          x.lineWidth = 1.3;
           x.beginPath();
-          x.moveTo(cx, cy);
-          x.lineTo(u.t.x, u.t.y + u.t.S * 0.1);
+          x.moveTo(clamp(u.t.x, X + 4, X + b.w - 4), clamp(u.t.y, Y, Y + b.h));
+          x.lineTo(u.t.x, u.t.y + u.t.S * 0.09);
           x.stroke();
-        } else {
-          x.beginPath();
-          x.moveTo(clamp(u.t.x, X + 8, X + b.w - 8) - 5, Y + b.h - 0.5);
-          x.lineTo(clamp(u.t.x, X + 8, X + b.w - 8), Y + b.h + 5);
-          x.lineTo(clamp(u.t.x, X + 8, X + b.w - 8) + 5, Y + b.h - 0.5);
-          x.fill();
         }
         x.fillStyle = bg;
-        x.lineWidth = hot ? 2.4 : 1.4;
+        x.strokeStyle = ed;
+        x.lineWidth = 1.1;
         x.beginPath();
-        x.roundRect(X, Y, b.w, b.h, 4);
+        x.roundRect(X, Y, b.w, b.h, b.sub ? 5 : b.h / 2.6);
         x.fill();
         x.stroke();
-        let l = cx - b.row / 2,
-          y1 = Y + (s.to === 'me' ? 11.5 : 9.5) * z;
+        let l = cx - b.row / 2;
+        const y1 = b.sub ? Y + 10.5 * z : cy;
         x.textAlign = 'left';
         if (b.ic) {
-          this.ico(x, s.k, l + b.ic / 2, y1, b.ic, c1);
-          l += b.ic + b.g;
+          x.save();
+          x.translate(l, y1 - b.ic / 2);
+          x.scale(b.ic / 64, b.ic / 64);
+          x.fillStyle = c1;
+          x.fill(sgp(s.k), 'evenodd');
+          x.restore();
         }
         if (b.v) {
           x.font = b.f1;
@@ -2987,7 +3057,16 @@ Object.assign(Field.prototype, {
         if (b.n) {
           x.font = b.f2;
           x.fillStyle = c2;
-          x.fillText(b.n, l, y1 + 1);
+          x.fillText(b.n, l, y1 + 1.2 * z);
+          l += b.wn + b.g;
+        }
+        if (b.wi) {
+          x.save();
+          x.translate(l, y1 - b.wi / 2);
+          x.scale(b.wi / 64, b.wi / 64);
+          x.fillStyle = KC[s.w] || c1;
+          x.fill(sgp(s.w), 'evenodd');
+          x.restore();
         }
         x.textAlign = 'center';
         if (b.sub) {
@@ -3001,7 +3080,7 @@ Object.assign(Field.prototype, {
     x.textBaseline = 'alphabetic';
   },
   // your own square: all that lands on it, what Guard takes of that, and what is left for you to lose
-  mineBox(x, p, z) {
+  mineBox(x, p, z, hard = [], soft = [], lap) {
     const M = this.I.mine,
       T =
         M.hit || M.lose
@@ -3015,15 +3094,40 @@ Object.assign(Field.prototype, {
     x.font = `700 ${Math.round(12.5 * z)}px ${FN}`;
     const w = Math.max(a, T[1] ? x.measureText(T[1]).width : 0) + 12 * z,
       h = (T[1] ? 35 : M.hit ? 21 : 17) * z,
-      words = this.hero && Object.keys(this.hero.st).some(k => this.hero.st[k] > 0 && k !== 'guard'),
       G = this.R,
-      y0 = Math.min(p.y + p.s * 0.23 + (words ? 26 : 9) * z, G.y + G.h - h + 3),
-      h_ = this.hero,
-      by = h_ && [...this.V.values()].filter(v => v !== h_ && !v.dead && !v.leave && v.y === h_.y + 1),
-      full = c => by && by.some(v => c >= v.c && c < v.c + v.w),
-      sd = !full(h_?.c) ? 0 : !full(h_.c + 1) && h_.c < this.left + COLS - 1 ? 1 : !full(h_.c - 1) ? -1 : 0,
-      cx = clamp(p.x + sd * (w / 2 + p.s * 0.34), G.x + w / 2 + 2, G.x + G.w - w / 2 - 2);
-    return { mine: M, T, x0: cx - w / 2, x1: cx + w / 2, y0, y1: y0 + h, cx, z };
+      own = hard.find(b => b.bar === 'me' || b.bar === this.hero?.id),
+      y0 = (own ? own.y1 : p.y + p.s * 0.3) + 4 * z;
+    let best = null;
+    for (const [dx, y] of [
+      [0, y0],
+      [1, y0],
+      [-1, y0],
+      [1, p.y - p.s * 0.1],
+      [-1, p.y - p.s * 0.1],
+      [1, p.y - p.s * 0.5],
+      [-1, p.y - p.s * 0.5],
+      [1, y0 + h * 0.6],
+      [-1, y0 + h * 0.6],
+      [0, y0 + h * 0.7],
+      [1.9, y0],
+      [-1.9, y0],
+      [1, p.y - p.s],
+      [-1, p.y - p.s]
+    ]) {
+      const cx = clamp(p.x + dx * (w / 2 + p.s * 0.36), G.x + w / 2 + 2, G.x + G.w - w / 2 - 2),
+        Y = Math.min(y, G.y + G.h - h + 3),
+        q = { x0: cx - w / 2, x1: cx + w / 2, y0: Y, y1: Y + h };
+      let c = Math.hypot(cx - p.x, Y - y0) * 3;
+      if (lap) {
+        for (const b of hard) {
+          const l = lap(q, b);
+          if (l > 0) c += 4000 + l * 20;
+        }
+        for (const b of soft) c += lap(q, b) * b.k;
+      }
+      if (!best || c < best.c) best = { c, mine: M, T, ...q, cx, z };
+    }
+    return best;
   },
   mineTag(x, q) {
     const { mine: M, T, z } = q,
@@ -3044,69 +3148,67 @@ Object.assign(Field.prototype, {
       x.fillText(T[1], q.cx, q.y0 + 27 * z);
     }
   },
-  // a thread from whoever strikes to whom he finds: red for you, bronze for your people, broken when it is not due yet
+  // a thread from whoever strikes you to you, thin as a spider's: it glows where it lands. Anybody else's only while he is touched
   threads(x) {
-    const K = { me: ['#ff5a3e', 3.4], pal: ['#e0a95a', 2.2], own: ['#8fd3cb', 2.2], late: ['#e8914e', 2.4], off: ['rgba(255,110,80,.75)', 2] },
-      L = this.I.links || [],
-      pv = this.I.pv?.size;
-    for (const l of L) {
+    const K = { me: '255,128,84', pal: '224,169,90', own: '143,211,203', late: '232,145,78', off: '255,140,110' },
+      I = this.I,
+      pv = I.pv?.size;
+    for (const l of I.links || []) {
+      if (l.c !== 'me' && I.look !== l.a) continue;
       const a = this.V.get(l.a),
         t = l.b && this.V.get(l.b);
       if (!a || a.dead || (!t && !l.at)) continue;
       const p = this.foot(a),
         q = t ? this.foot(t) : this.at(...l.at),
-        [c, w] = K[l.c],
         ax = p.x,
-        ay = p.y - p.s * (a.boss ? 0.5 : 0.3);
+        ay = p.y - p.s * (a.boss ? 0.5 : 0.34);
       let bx = q.x,
-        by = q.y - (t ? q.s * 0.28 : 0);
+        by = q.y - (t ? q.s * 0.3 : 0);
       const dx = bx - ax,
         dy = by - ay,
         d = Math.hypot(dx, dy) || 1,
-        stop = t ? q.s * (t.boss ? 0.7 : 0.3) : 6;
-      if (d < stop + 8) {
-        bx = q.x - (dx / d) * 4;
-        by = q.y - (dy / d) * 4;
-      } else {
-        bx -= (dx / d) * stop;
-        by -= (dy / d) * stop;
-      }
+        stop = t ? q.s * (t.boss ? 0.7 : 0.34) : 6;
+      if (d < stop + 26) continue; /* side by side needs no thread */
+      bx -= (dx / d) * stop;
+      by -= (dy / d) * stop;
       const bend = Math.min(20, d * 0.12) * (dx >= 0 ? 1 : -1),
         mx = (ax + bx) / 2 - (dy / d) * bend,
-        my = (ay + by) / 2 + (dx / d) * bend * 0.4 - Math.min(14, d * 0.08);
-      x.globalAlpha = (l.c === 'me' ? 1 : 0.85) * (pv ? 0.45 : 1);
+        my = (ay + by) / 2 + (dx / d) * bend * 0.4 - Math.min(14, d * 0.08),
+        c = K[l.c],
+        g = x.createLinearGradient(ax, ay, bx, by);
+      g.addColorStop(0, `rgba(${c},0)`);
+      g.addColorStop(0.3, `rgba(${c},.35)`);
+      g.addColorStop(1, `rgba(${c},.95)`);
+      x.globalAlpha = pv ? 0.4 : 0.9;
       x.lineCap = 'round';
-      for (const [lw, col] of [
-        [w + 3.4, 'rgba(10,3,2,.8)'],
-        [w, c]
+      x.strokeStyle = g;
+      x.setLineDash(l.c === 'late' ? [7, 7] : l.c === 'off' ? [2, 6] : []);
+      for (const [w, al] of [
+        [5, 0.16],
+        [1.7, 1]
       ]) {
-        x.lineWidth = lw;
-        x.strokeStyle = col;
-        x.setLineDash(l.c === 'late' ? [8, 7] : l.c === 'off' ? [2, 6] : []);
+        x.lineWidth = w;
+        x.globalAlpha = (pv ? 0.4 : 0.9) * al;
         x.beginPath();
         x.moveTo(ax, ay);
         x.quadraticCurveTo(mx, my, bx, by);
         x.stroke();
       }
       x.setLineDash([]);
-      if (l.c !== 'off') {
-        const an = Math.atan2(by - my, bx - mx),
-          s = l.c === 'me' ? 9 : 7;
-        x.save();
-        x.translate(bx, by);
-        x.rotate(an);
-        x.beginPath();
-        x.moveTo(s, 0);
-        x.lineTo(-s * 0.7, -s * 0.75);
-        x.lineTo(-s * 0.7, s * 0.75);
-        x.closePath();
-        x.lineWidth = 3;
-        x.strokeStyle = 'rgba(10,3,2,.8)';
-        x.stroke();
-        x.fillStyle = c;
-        x.fill();
-        x.restore();
-      }
+      x.globalAlpha = pv ? 0.4 : 0.95;
+      const an = Math.atan2(by - my, bx - mx);
+      x.save();
+      x.translate(bx, by);
+      x.rotate(an);
+      x.beginPath();
+      x.moveTo(6, 0);
+      x.lineTo(-4, -4);
+      x.lineTo(-2, 0);
+      x.lineTo(-4, 4);
+      x.closePath();
+      x.fillStyle = `rgb(${c})`;
+      x.fill();
+      x.restore();
     }
     x.globalAlpha = 1;
   },
@@ -3297,6 +3399,21 @@ Object.assign(Field.prototype, {
       x.lineTo(G.xr(COLS, r), G.yr(r));
     }
     x.stroke();
+    this.lamp(dt);
+    for (const v of this.V.values())
+      if (v.lit) {
+        const p = this.foot(v),
+          r = p.s * (v.boss ? 2 : 1.1),
+          g = x.createRadialGradient(0, 0, 0, 0, 0, r);
+        g.addColorStop(0, `rgba(255,170,80,${0.5 * v.lit})`);
+        g.addColorStop(1, 'rgba(255,150,60,0)');
+        x.save();
+        x.translate(p.x, p.y);
+        x.scale(1, 0.7);
+        x.fillStyle = g;
+        x.fillRect(-r, -r, r * 2, r * 2);
+        x.restore();
+      }
     const L = [...this.V.values(), ...this.gp.filter(p => p.wy >= this.top && p.wy < this.top + ROWS)].sort((a, b) => (a.Y ?? a.wy) - (b.Y ?? b.wy));
     for (const v of L) {
       if (v.thing && v.wy != null) {
@@ -3307,6 +3424,7 @@ Object.assign(Field.prototype, {
         im = ART.get('mon/' + v.ty + (v.B.m > 0.5 ? '_a' : '')) || ART.get('mon/' + v.ty);
       if (!im) continue;
       x.save();
+      if (!v.ally && !v.lit) x.filter = 'brightness(.62) saturate(.6)';
       x.globalAlpha = (1 - (v.fd || 0)) * (v.dead ? Math.max(0, 1 - v.dead) : v.in);
       x.translate(o.p.x, o.y);
       x.scale(this.face(v), 1);
@@ -3333,6 +3451,252 @@ Object.assign(Field.prototype, {
   }
 });
 const CRN = { burn: 1, poison: 1, bleed: 1, might: 1, chill: 1, shock: 1 };
+// ================= one lantern: yours. It falls on whoever will hit you if you end the turn now; everybody else stands in the cold and the dark =================
+// v.lit goes to 1 for him. The light itself is made in the shaders (1_gl.js: FS_LAMP lays it on the ground, FS_SPR on the bodies, FS_SHD throws the shadow); here is only who, where and how much.
+// the lamp itself, cut from the post it hangs on along the shore
+const lanternArt = im => {
+  const cv = Object.assign(document.createElement('canvas'), { width: 128, height: 128 }),
+    x = cv.getContext('2d'),
+    W = im.naturalWidth || im.width;
+  x.beginPath();
+  x.rect(38, 2, 88, 124);
+  x.clip();
+  x.drawImage(im, W * 0.427, W * 0.158, W * 0.36, W * 0.36, 0, 0, 128, 128);
+  return cv;
+};
+Object.assign(Field.prototype, {
+  // who is lit: those whose blow finds you, as the marks say. While things are being played out it stays as it was, and whoever strikes is lit
+  lampOf(I) {
+    if (!I.sign) return;
+    this.lampS = I.sign;
+  },
+  lamp(dt) {
+    const k = 1 - Math.pow(0.0025, this.rdt),
+      k1 = 1 - Math.pow(0.03, this.rdt),
+      S = this.lampS,
+      h = this.hero;
+    let up = 0,
+      n = 0;
+    for (const v of this.V.values()) {
+      if (v.ally || v.dead) continue;
+      if (v.slk < 0.5 && !v.leave) up = 1;
+      const on = !v.leave && (S?.get(v.id)?.to === 'me' || (this.act === v.id && this.busy())) ? 1 : 0;
+      v.lit = (v.lit || 0) + (on - (v.lit || 0)) * (on ? k : k1);
+      if (v.lit < 0.004) v.lit = 0;
+      n = Math.max(n, v.lit);
+    }
+    const to = up ? 1 : 0.3;
+    this.nt = this.nt == null || this.open ? to : this.nt + (to - this.nt) * k1;
+    // where it hangs: in your hand, on the side of the nearest of them
+    const L = this.lp || (this.lp = { x: 0, y: 0, gx: 0, gy: 0, s: 1, k: 1, n: 0, F: new Float32Array(32), sd: 1 });
+    if (!h) return;
+    const p = this.foot(h),
+      cm = this.cm,
+      T = this.t,
+      o = this.place(h);
+    L.k = cm ? 1 : 0.95 + 0.035 * Math.sin(T * 5.3) + 0.025 * Math.sin(T * 11.7 + 1);
+    L.gx = p.x;
+    L.gy = p.y + p.s * 0.06;
+    L.s = p.s;
+    L.x = p.x + p.S * 0.19;
+    L.y = o.y - o.S * 0.3 + (cm ? 0 : Math.sin(T * 1.7) * 1.2);
+    L.n = 0;
+    const X = this.FX,
+      live = h.dead ? Math.max(0, 1 - h.dead * 2) : h.in;
+    L.own = (0.62 + 0.2 * n) * live * L.k * (0.35 + 0.65 * this.nt);
+    if (!live || this.g == null) return;
+    // the flame itself, and what the wet ground gives back of it
+    const f = (0.55 + 0.45 * n) * live * L.k * (0.4 + 0.6 * this.nt) * (1 - 0.7 * (h.fd || 0)),
+      U = p.s,
+      l = this.layerOf(h);
+    X.spr(l, A.GLOW, L.x, L.y, U * 0.95, U * 0.95, 0, LAMP, 0.24 * f, 1);
+    X.spr(l, A.CORE, L.x, L.y, U * 0.17, U * 0.21, 0, [1, 0.8, 0.46], 1.6 * f, 1);
+    X.spr(LG, A.GLOW, L.x, p.y + U * 0.42, U * 0.34, U * 0.95, 0, LAMP, 0.32 * f, 1);
+    for (const v of this.V.values()) {
+      if (!v.lit || L.n > 7) continue;
+      const q = this.foot(v),
+        a = v.lit * live * (v.dead ? Math.max(0, 1 - v.dead * 1.5) : v.in) * L.k,
+        r = q.s * (v.boss ? 1.85 : 0.92 + 0.12 * (BIG(v) - 1.6)),
+        i = L.n++ * 4;
+      L.F[i] = q.x;
+      L.F[i + 1] = (v.boss ? this.at(v.Y - 0.45, v.X).y : q.y) + q.s * 0.02;
+      L.F[i + 2] = r;
+      L.F[i + 3] = a * 1.12;
+      // the light in the air between you and him: broad, faint, with the damp drifting through it
+      const S = q.S,
+        tx = q.x,
+        ty = q.y - S * (v.boss ? 0.36 : 0.42),
+        dx = tx - L.x,
+        dy = ty - L.y,
+        D = Math.hypot(dx, dy) || 1,
+        nx = -dy / D,
+        ny = dx / D,
+        w0 = U * 0.05,
+        w1 = S * (v.boss ? 0.3 : 0.32),
+        al = 0.2 * a * Math.min(1, D / (U * 0.9)) * (0.75 + 0.25 / Math.max(1, n));
+      for (let j = 0; j < 5; j++) {
+        const u0 = j / 5,
+          u1 = (j + 1) / 5,
+          a0 = w0 + (w1 - w0) * u0,
+          a1 = w0 + (w1 - w0) * u1,
+          B = X.g.L[l > this.layerOf(v) ? l - 1 || 1 : l];
+        B.q(L.x + dx * u0 - nx * a0, L.y + dy * u0 - ny * a0, L.x + dx * u0 + nx * a0, L.y + dy * u0 + ny * a0, L.x + dx * u1 + nx * a1, L.y + dy * u1 + ny * a1, L.x + dx * u1 - nx * a1, L.y + dy * u1 - ny * a1, 0, u0 * 0.97 + 0.03, 1, u1 * 0.97 + 0.03, LAMP[0], LAMP[1], LAMP[2], al, M.SHAFT, (v.ph * 0.37) % 1, 0, 0);
+      }
+      if (!cm && Math.random() < dt * 2.2 * a) {
+        const u = rnd(0.2, 0.9);
+        X.p({ x: L.x + dx * u + rnd(-0.12, 0.12) * S, y: L.y + dy * u + rnd(-0.1, 0.1) * S, vx: rnd(-7, 7), vy: rnd(-12, 2), m: rnd(0.9, 1.7), s: rnd(2.5, 4.5), cell: A.GLOW, c: [1, 0.74, 0.42], k: 1.3, a: 0.75, fade: 1, wb: 7, l: LF });
+      }
+    }
+  },
+  // the lantern at your belt, the same casting as the one on the shore. It swings a little
+  lantern(G, v) {
+    const pic = G.pic('p:lantern', () => ART.get('prop/lantern') && lanternArt(ART.get('prop/lantern'))),
+      L = this.lp,
+      q = this.rw[this.rn];
+    if (!pic || !L || this.rn >= G.PN || v.dead) return;
+    const o = this.place(v),
+      h = HD,
+      S = o.S * 0.27;
+    q.t = pic;
+    q.m = G.M.get('p:lantern');
+    q.r = v.lay;
+    const at = this.rn++ * RW * 4;
+    h.fill(0);
+    h[0] = L.x;
+    h[1] = L.y + S * 0.46;
+    h[2] = S;
+    h[4] = 1;
+    h[5] = Math.log2(pic.w / 40);
+    h[6] = h[8] = h[9] = 1;
+    h[10] = this.cm ? 0 : Math.sin(this.t * 1.7 + 0.6) * 0.07 - (v.vx || 0) * 0.12;
+    h[18] = 1.25;
+    h[19] = (1 - (v.fd || 0)) * v.in;
+    h[32] = 1.25;
+    h[33] = 1.05;
+    h[34] = 0.85;
+    h[35] = 0.9;
+    h[45] = 0.2;
+    G.pa.set(h, at);
+    for (let i = 0; i < 8; i++) G.pa[at + RH * 4 + i] = i === 0 || i === 5 ? 1 : 0;
+  },
+  // which way they would turn if you stood on the square you have touched: a bow of light on the ground from where he looks now to where he will look, with its head there.
+  // I.turns: [{ id, f: [dy, dx] }]
+  turnFx() {
+    const X = this.FX,
+      q = this.tq || (this.tq = new Float32Array(40));
+    for (const w of this.I.turns || []) {
+      const v = this.V.get(w.id);
+      if (!v || v.dead || v.leave) continue;
+      const p = this.at(v.Y - (v.boss ? 0.5 : 0), v.X),
+        y = p.y + p.s * 0.02,
+        R = p.s * (v.boss ? 1.42 : 0.66),
+        fy = 0.74,
+        A0 = Math.atan2(v.f[0], v.f[1]);
+      let d = Math.atan2(w.f[0], w.f[1]) - A0;
+      d = Math.atan2(Math.sin(d), Math.cos(d));
+      if (Math.abs(d) < 0.2) continue;
+      const A1 = A0 + d,
+        n = 16,
+        T = this.cm ? 1 : (this.t * 0.55) % 1.35,
+        c = [1.25, 0.72, 0.26],
+        k = p.s * (v.boss ? 0.15 : 0.1);
+      const e = A0 + d * 0.9;
+      for (let i = 0; i < n; i++) {
+        const a = A0 + ((e - A0) * i) / (n - 1);
+        q[i * 2] = p.x + Math.cos(a) * R;
+        q[i * 2 + 1] = y + Math.sin(a) * R * fy;
+      }
+      X.strip(LG, q.subarray(0, n * 2), u => k * (0.5 + 0.8 * u), u => Math.min(1, u * 1.8) * (0.62 + 0.55 * Math.exp(-Math.pow((u - T) * 5, 2))), c, M.SOFT, 2.4, 0, 0);
+      // its head
+      const s = Math.sign(d),
+        hx = p.x + Math.cos(A1) * R,
+        hy = y + Math.sin(A1) * R * fy,
+        tx = -Math.sin(A1) * s,
+        ty = Math.cos(A1) * s,
+        l = p.s * (v.boss ? 0.42 : 0.26);
+      for (const z of [-1, 1]) {
+        q[0] = hx + tx * l * 0.35;
+        q[1] = hy + ty * l * 0.35 * fy;
+        q[2] = hx - tx * l * 0.55 + Math.cos(A1) * z * l * 0.62;
+        q[3] = hy - ty * l * 0.55 * fy + Math.sin(A1) * z * l * 0.62 * fy;
+        X.strip(LG, q.subarray(0, 4), () => k * 1.15, u => 1.15 - u * 0.5, c, M.SOFT, 2.4, 0, 0);
+      }
+      X.light(hx, hy, p.s * (v.boss ? 1.3 : 0.8), LAMP, 0.5);
+    }
+  },
+  lampPass(G, gl) {
+    const L = this.lp,
+      u = (gl.disable(gl.BLEND), G.to(G.lw, 1), G.use(G.P.lamp, []));
+    gl.uniform2f(u.uR, this.W, this.Hc);
+    gl.uniform4f(u.uH, L.gx, L.gy, L.s * 1.15, this.hero ? L.own : 0);
+    gl.uniform4fv(u.uF, L.F);
+    gl.uniform1i(u.uN, L.n);
+    G.tri();
+    gl.enable(gl.BLEND);
+  },
+  // the last rows of the pose table: how much lamp is on him, which way it throws his shadow, and what he wears over his skin
+  lampOn(v, h) {
+    const L = this.lp;
+    h[45] = h[46] = h[47] = 0;
+    if (v.me) h[45] = 0.5 * (0.4 + 0.6 * this.nt);
+    else if (v.ally) h[45] = 0.24 * this.nt;
+    else if (v.lit && L) {
+      const p = this.foot(v),
+        dx = p.x - L.gx,
+        dy = (p.y - (v.boss ? p.s * 0.6 : 0) - L.gy) * 1.42,
+        D = Math.hypot(dx, dy) || 1,
+        z = (v.boss ? 0.85 : 1.12) + 0.2 * Math.min(1.6, D / (L.s * 3));
+      h[45] = Math.min(1, v.lit * (0.9 + 0.1 * L.k));
+      h[46] = (dx / D) * z;
+      h[47] = (dy / D) * z * 0.72 || -0.01;
+    }
+    const w = v.tr === 'warded' && !v.dead ? 1 : 0,
+      q = 1 - Math.pow(w ? 0.05 : 0.00001, this.rdt);
+    v.wf = (v.wf || 0) + (w - (v.wf || 0)) * q;
+    v.wb = (v.wb || 0) * Math.pow(0.004, this.rdt);
+    h[48] = v.wf < 0.01 ? 0 : v.wf * (1 - (v.slk || 0) * 0.6);
+    h[49] = v.wb < 0.02 ? 0 : v.wb;
+    h[50] = v.fh || 0;
+    if (v.fd > 0 && v.fd < 0.9 && !v.leave) {
+      h[19] /= 1 - v.fd;
+      h[50] = -v.fd;
+    }
+    h[51] = v.tr === 'stone' ? 1 : 0;
+  },
+  // the first blow of a turn breaks a ward: the skin goes in pieces and he stands there without it
+  wardBreak(v) {
+    if (v.tr !== 'warded') return 0;
+    v.tr = '';
+    v.wb = 1;
+    const p = this.foot(v),
+      S = p.S,
+      X = this.FX,
+      y = p.y - S * 0.42;
+    sfx('freeze', { v: 0.6, rate: 1.35, x: p.x / this.W });
+    this.tell(v, 'ward breaks', '#dff4f2', 15);
+    if (!this.g) return 1;
+    X.ev(0.4, q => X.dome(LF, p.x, y, S * (0.34 + q * 0.16), S * (0.46 + q * 0.16), [0.8, 0.95, 1], (1 - q) * 0.8, q));
+    for (let i = X.n ? X.n(14) : 14; i-- > 0; ) {
+      const a = rnd(TAU),
+        c = i % 3 ? [0.82, 0.96, 1] : [1, 0.84, 0.95];
+      X.p({ x: p.x + Math.cos(a) * S * 0.2, y: y + Math.sin(a) * S * 0.32, vx: Math.cos(a) * rnd(40, 150), vy: Math.sin(a) * rnd(40, 110) - 40, g: 260, dr: 1.2, m: rnd(0.4, 0.85), s: rnd(6, 13), s1: 3, cell: A.SHARD, c, k: 1.1, r: a, vr: rnd(-6, 6), fl: p.y + rnd(8) });
+    }
+    return 1;
+  }
+});
+{
+  const show = Field.prototype.show,
+    start = Field.prototype.start;
+  Field.prototype.show = function (I) {
+    this.lampOf(I);
+    show.call(this, I);
+  };
+  Field.prototype.start = function (v) {
+    this.lampS = null;
+    this.nt = null;
+    start.call(this, v);
+  };
+}
 
 return { num, calm, Field };
 })();
