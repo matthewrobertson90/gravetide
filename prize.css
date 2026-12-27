@@ -91,3 +91,6 @@
 .hl2 small .k-num{position:static;text-shadow:none}
 @media(orientation:landscape) and (max-height:520px){#prize.tiny .pzx{font-size:12.5px;line-height:1.15}#prize.tiny .pzs{margin-top:1px;font-size:15px}#prize.tiny h2,#prize.z4.tiny h2{margin-top:0}}
 #prize.meas .pzt *{transform:none!important;transition:none!important}
+/* what was seen to fall is laid out, also before the place that uses it has opened; and with no finds the small things have the page to themselves */
+.hbrt .hl2.th-cur{display:grid!important}.hbrt.n0 .hls{gap:20px 30px}.hbrt.n0 .hl2{width:132px}.hbrt.n0 .hl2 .hla{width:112px}.hbrt.n0 .hl2 small{font-size:16px}.hbrt.n0 .hl2.slt .hla{width:136px}.hbrt.n0 .hl2.slt small b{font-size:30px}
+@media(max-height:520px){.hbrt.n0 .hl2 .hla,.hbrt.n0 .hl2.slt .hla{width:70px}.hbrt.n0 .hl2{width:96px}}

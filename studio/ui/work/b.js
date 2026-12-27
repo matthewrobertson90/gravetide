@@ -263,6 +263,11 @@ function vSkills() {
           .join('')}</div></section>`
       : ''
   }</div>${U_MORE1}`);
+  {
+    const s = $('main').querySelector('.skp'),
+      over = s.scrollHeight - s.clientHeight;
+    if (innerWidth > 599 && over > 0 && over < 40) for (const c of ['sn1', 'sn2']) if (s.scrollHeight > s.clientHeight) s.classList.add(c);
+  }
   uMoreCue($('main').querySelector('.skp'));
   if (uTick($('main'))) sfx('boon');
   U_SEEN = { h, t: Object.fromEntries(ids.map(id => [id, uCardSay(P0.K, id)])) };

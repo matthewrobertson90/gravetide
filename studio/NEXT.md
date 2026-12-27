@@ -22,4 +22,5 @@ Figures always true. Readable on his Fold (690x735, with browser bars 690x600). 
 8. A Wakekeeper can get behind a boss with a hit left on about 5% of boss turns, the other classes on about 30 to 40% (`FT.wayBehind`). Ask whether his dead should count for more there. The corners behind small monsters count but are not marked.
 9. Controller for the ROG Ally X; Safari; live Google sign-in.
 10. The shore after 11.2: an emptied chest that still looked full; "Move free" where farther squares cost breath; name plates over people at the edge of the window; the Marsh has little to do above tier 11.
-11. Skills at 690x640: with some gear the second row of cards ends a few pixels under the menu (the page says that it goes on). `tests/town.py` fails on it about one run in five, "all six in view"; it did so in 11.1.1 as well.
+11. Skills at 690x640: a Wakekeeper's last row still ends a few pixels under the menu in about one build in fifteen (`sn1 sn2` in `vSkills`); the page says that it goes on.
+12. A new player at the start said: "Move free, 25 squares" is free for one step only; a preview said two would die and one ran; a tip covers the boss.

@@ -2,6 +2,8 @@
 const uPrize = (() => {
   const X = { auto: 0 };
   let cur = null;
+  const hush = () => typeof GUIDE !== 'undefined' && GUIDE.up() && GUIDE.hush(); /* a tip never lies over it */
+  X.hush = hush;
   const strong = (it, all) => {
     if (it.h || (!all && !uMightOn())) return null;
     const c = uTchange(it),
@@ -44,6 +46,7 @@ const uPrize = (() => {
   // q: { r colour, z worth, art, kind, n, up: [a, b], lines, am, more, say, html }   o: { done, to() where it goes, go: 'Take it', alt: ['Keep it for later', f] }
   X.show = (q, o = {}) => {
     X.kill();
+    hush();
     const done = () => o.done?.();
     if (X.auto || !q) return done();
     if (q.z === 5 && q.it) return (cur = { z: 5 }), uKept(q.it, () => ((cur = null), done()));
@@ -372,6 +375,7 @@ const uPack = (() => {
       document.body.append(e);
       e.focus({ preventScroll: true });
     }
+    uPrize.hush();
     if (F) F.nap = 1;
     sfx('open');
     draw();

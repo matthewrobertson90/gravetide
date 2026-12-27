@@ -9,7 +9,9 @@ Why: the owner: the reward notice "is too short and doesn't feel significant"; p
 - **The end of a map lays everything out** on the page of the result, small things first, the salt counting up, the best last and largest, all of it in view; then Next. The name of a map you won lands with weight. Before, tiny pictures jumped about at the top of an empty page with Wear and Sell already under them.
 - A card you choose is held up as it goes into your deck, and the stage says in red what a find would cost you.
 - **The opening waits** on each of its four pictures for Continue.
-- Repaired on the way: a Named item said figures without itself on you ("2 Bleed" there, 3 on the next page); long names of maps broke in two on a small phone at the end of a map.
+- What you pick up is laid out at the end from the first map on: salt and embers were left out there until the Market and the bench had opened, though you had seen them fall.
+- No tip of Dot's lies over the pack or over what is held up.
+- Repaired on the way: Skills on a Fold with the browser's bars drew its last row a few pixels under the menu with some gear (now far rarer: a Wakekeeper in about one build in fifteen, and the page says that it goes on); a Named item said figures without itself on you ("2 Bleed" there, 3 on the next page); long names of maps broke in two on a small phone at the end of a map.
 A later session must know: how much is made of what is `worth.js` (`BEATS`), why is `studio/feel/REWARD.md`. Stage and pack: `studio/ui/work/prize.js` (`uPrize uPack`), styles `prize.css`. In the field a find is only a light (`orb` in `6_take.js`); `F.give` holds it up, `F.pin` stops the queue, `F.nap` stops the picture under the pack. `UT.peek(el)` is the tree to read. `sh` on what lies in `S.got`: it has been held up. Tests that play through the screen must take what is held up (`#prize .go`). `tests/prize.py`. `#uni`, `uMoment`, `uUnique`, `uReveal` are gone.
 Open: sounds are those there are, in a new order, heard by nobody; a power of the way down is shown on the board, not on the stage.
 
