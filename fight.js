@@ -734,7 +734,7 @@ const FT = (() => {
     emit(S, { t: 'st', id: u.id, k, n });
     if (mine && u.side === 'foe') fire_(S, 'word', u, k);
   });
-  const catches = (S, u) => give(S, u, 'burn', Math.max(1, Math.round((S.w.foefire && !S.mineFire ? S.B * 2 : sc(S, 'craft', 2)) * (u.st.burn ? 0.5 : 1))), 1);
+  const catches = (S, u) => give(S, u, 'burn', Math.max(1, Math.round((S.foefire && !S.mineFire ? S.B * 2 : sc(S, 'craft', 2)) * (u.st.burn ? 0.5 : 1))), 1);
   const light = (X.light = (S, L, n = 2, foe) => {
     const done = [];
     for (const p of L)
@@ -802,7 +802,7 @@ const FT = (() => {
     }
     if (u.hp > 0 && S.fire[key(S, y, c)] && !u.pal) {
       if (u.side === 'foe') catches(S, u);
-      else if (S.w.foefire) give(S, u, 'burn', Math.round(2 * S.B));
+      else if (S.foefire) give(S, u, 'burn', Math.round(2 * S.B));
     }
   });
   const bumpV = S => sc(S, 'strike', has(S, 'slam') ? 10 : R.bump) + (has(S, 'yballast') ? S.me.g : 0);
@@ -2240,10 +2240,10 @@ const FT = (() => {
     }
     if (!any) emit(S, { t: 'miss', id: e.id });
     if (b.fire) {
-      S.w.foefire = 1;
+      S.foefire = 1;
       light(S, L, 3, 1);
     } else if (dng(S, 'hot') && b.d) {
-      S.w.foefire = 1;
+      S.foefire = 1;
       light(S, L, 2, 1);
     }
     if (e.st.bleed && has(S, 'bcut') && e.hp > 0) {
@@ -2389,7 +2389,7 @@ const FT = (() => {
     if (p.oaths.includes('oil') && gap(p, S.me) <= 1) give(S, S.me, 'guard', sc(S, 'guard', 5));
   };
   X.orderOk = (S, p) => {
-    if (S.order || S.quiet || S.over) return null;
+    if (S.order || S.quiet || S.over || !p || p.thing || p.hp <= 0) return null;
     const o = { ids: [], at: [] };
     for (const q of Object.values(walks(S, p, Math.max(0, pst(S, p, 'mv') - (p.st.chill || 0))))) o.at.push([q.y, q.c]);
     for (const e of awake(S)) o.ids.push(e.id);
@@ -2917,6 +2917,7 @@ const FT = (() => {
       nil: 0,
       keep: 0,
       fire: {},
+      foefire: 0,
       waves: [],
       late: [],
       graves: [],
@@ -3009,6 +3010,7 @@ const FT = (() => {
       graveOf: {},
       debt: [],
       fire: {},
+      foefire: 0,
       clear: 0,
       store: 0,
       many: 0,
