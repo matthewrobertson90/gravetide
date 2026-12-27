@@ -30,6 +30,9 @@ All scripts share one global scope: a top-level name may be declared only once (
 | **The rules of a fight**: pure functions on plain state | `fight.js` (`FT`). A figure on the screen always comes from here, played on a copy: `FT.ahead look diff danger` | itself |
 | Shores of a chart, packs, the climb of life and blows | `shore10.js` (`SHORE.SETS`, `life blow`) | itself |
 | Items, the tree, strength, what a map pays, blends | `build10.js` (`GEAR`) | itself |
+| **Somebody in danger**: who, where, what they give, what became of them | `people.js` (`PEOPLE`), screens `studio/ui/work/folk.js`, drawn by `studio/fx/src/6_soul.js` | itself, then build |
+| **Signatures of the classes**: words and figures `SIGS TAKES` (fight_data.js), rules `SIGX`, `FT.sig` (fight.js) | screen `studio/ui/work/sig.js` | itself, then build |
+| Dot's spoken lines | `voice.js`, `assets/voice/dot`, made by `studio/art/audio/dot.py --voice A` | itself |
 | One outing: Undo, saving in the middle, spoils | `run10.js` (`Run`) | itself |
 | Charts that ask for something else than a boss | `aims.js` | itself |
 | Open shores, missions, the sea going back | `open.js` | itself |
@@ -42,8 +45,8 @@ All scripts share one global scope: a top-level name may be declared only once (
 | First maps: lessons, Dot, what the harbour opens and when | `first.js` (`GUIDE`, `FIRST`), lessons in `EG.FIRST`, the cards for what opens in `tale.js` `U_OPENS` | itself |
 | Harbour, letters, Market, sea chart | `harbour.js` | itself |
 | Title, characters, accounts | `front.js`, `chron.js`, `account.js`, `account_config.js`, `lib/firebase.js` | itself |
-| **Town, Gear, Skills, the fight screen, spoils, ladder, shores, the way down, blending, the encyclopaedia's door** | `ui.js`, `index.html` | **`studio/ui/work/`** (a town, b Gear and Skills, c the fight, d spoils, ladder, tale, wide, deep, blend, word), then `python3 studio/ui/build.py --go` |
-| **The battlefield** (WebGL2), signs, threads, marks on the ground | `battle.js` | **`studio/fx/src/`** (`6_ten.js` is the part for 10.0), then `studio/fx/build.sh go` |
+| **Town, Gear, Skills, the fight screen, spoils, ladder, shores, the way down, blending, the encyclopaedia's door** | `ui.js`, `index.html` | **`studio/ui/work/`** (a town, b Gear and Skills, c the fight, sig the class's seal and the hand, d spoils, folk people, ladder, tale, wide, deep, blend, word), then `python3 studio/ui/build.py --go` |
+| **The battlefield** (WebGL2), signs, threads, marks on the ground | `battle.js` | **`studio/fx/src/`** (`6_ten.js` the board, `6_lamp.js` who is lit, `6_hit.js` how blows land, `6_soul.js` people and prizes), then `studio/fx/build.sh go` |
 | The tree's screen | `tree.js`, `tree_data.js` | itself |
 | Levels and unlocks | `moments.js` | itself |
 | **The encyclopaedia** | `wiki/` | **`studio/wiki/`**, then `node studio/wiki/build.js`. Made from the game's own data: run it after any change of numbers |
@@ -53,7 +56,7 @@ All scripts share one global scope: a top-level name may be declared only once (
 The rows in bold on the right are generated. Editing the result loses the change at the next build.
 
 ## Documents
-`studio/creative/BRAND.md` first, before any visual or written change. `studio/ten/`: `BRIEF.md`, `CLEAR.md`, `ENDGAME.md` (what the owner asked for), `DESIGN.md` (why it is as it is), `TABLES.md` (every figure, made by `tools/tables.js`), `CONTRACT.md` (how the parts talk), `BALANCE.md` (what stood out and what was done), `PROGRESS.md`. `studio/creative/BIBLE.md` world and names. `studio/descent/STORY.md`. `studio/front/RESET.md` the resets. Folders `fight balance feel open endgame` under `studio` are about games before 10.0.
+`studio/creative/BRAND.md` first, before any visual or written change. `studio/eleven/`: `ORDERS.md` (what the owner asked for in 11.0, and the names every part uses), `BALANCE.md` (the figures of 11.0). `studio/ten/`: `BRIEF.md`, `CLEAR.md`, `ENDGAME.md` (what the owner asked for), `DESIGN.md` (why it is as it is), `TABLES.md` (every figure, made by `tools/tables.js`), `CONTRACT.md` (how the parts talk), `BALANCE.md` (what stood out and what was done), `PROGRESS.md`. `studio/creative/BIBLE.md` world and names. `studio/descent/STORY.md`. `studio/front/RESET.md` the resets. Folders `fight balance feel open endgame` under `studio` are about games before 10.0.
 
 ## Words the player sees
 Character (the word salvor is only for story). Class (Wrecklight `pyre`, Steeplejack `storm`, Tallyman `reaver`, Smuggler `stalker`, Wakekeeper `binder`). Breath: mana. Rite: a utility card. Prepare: the drawer on Set out with embers, lures, saved setups and keys. Chart: a map item. Open shore: a lasting place to roam. Landing: a lantern there that heals and that you can travel to; below, every third floor, where the rope hangs. Strength: your number on the scale of the tiers. The way down: the drowned street. Keeper: the boss who holds a landing. Power: what bends a rule for one run. Prize: what comes up by the rope. Trip: from setting out to coming home. Rope: a life. Lure: like a scarab. Letters: like divination cards. Kept: the chase uniques. Salt: money. Embers: crafting currency. Soundings: atlas passives. Brace: breath kept at end of turn cuts blows by 30, 50 or 65%. Reach, move, strike, shove, red squares, air pocket, crew, knack: see the fight document.
@@ -63,12 +66,14 @@ Character (the word salvor is only for story). Class (Wrecklight `pyre`, Steeple
 - One at a time: `node studio/ten/tools/smoke.js` (every card, rig, line, Named item and all blends), `tests/ten.js` (careers and saves), `sea open aims down mission wiki .js`, `tests/town.py` (the town and every badge), `tests/book.py`, `tests/session.py [classes] [maps]` (first maps through the real screen), `tests/account.mjs` (needs the emulator in `studio/front/emu`; can never reach the live project).
 - **Figures on the screen against what happened**: `python3 studio/ten/tools/field.py true 200`. Pictures of the fight: `field.py shots fold,phone,tablet,wide crowd,eight,opt`. A finger: `field.py touch`.
 - Balance: `tools/classes.js` (all fifteen plans side by side; `G=fair,noguard,hard2,hard3,guardfirst,bash`, `TS=` tiers, `E=` tries a change), `career.js` (careers by outing), `late.js` (maps and descents, how often a find changes the build), `piece.js` (one stone with and without), `pieces.js`, `tricks.js`, `gates.js`. Bots judge balance, never fun.
+- **Eleven's own**: `tests/taps.py [fold,phone,...]` (every tap answers), `tests/folk.py PORT fold` (one rescued, one lost, a prize won), `tests/people.js loot.js lessons.js`, `studio/ten/tools/opens.js` (what opens after each map). `studio/eleven/tools/`: `turns.js bosses.js climb.js runaway.js strip.py` (a blow as a strip of pictures). `GP=PORT` gives field.py and session.py a port of their own. The harness lists its own files (`studio/ten/tools/town.py`, `field.html`): a new part goes in there too.
 - **Cold players**: `node studio/ten/tools/mkcold.js out.json plan tier`, `python3 studio/ten/tools/seat.py serve PORT out.json 690x735` ("-" for a new player), then `seat.py PORT tap X Y , wait 800`. They read nothing and look only at the picture.
 - ALWAYS look at pictures after a change to a screen: 690x735 (his Fold, open), 690x600 (the same with the browser's bars), 390x844, 820x1180, 1280x720, 844x390.
 - In node `globalThis.X` exists for every module, in a browser not for a `const`.
 - Browser flags for headless WebGL: `--no-sandbox --use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader`.
 
 ## Rules that must not be broken
+- In the drawing of the field a thing has no body (`v.B`): whatever goes into the list that is drawn is a `thing`, or it stops every picture. A picture that throws leaves the board black: play a map with a prize and a person in it before every release (`tests/folk.py`).
 - Figures on the screen are true. Nothing is rolled after the deal. No free way out of a fight. A card or a look ahead never changes the real save (`FT.copy`, `aim` is plain data).
 - Saves: `SAVE_GEN` in engine.js. Within a generation saves only gain fields: a default in `newHero`, a repair in `mendHero` (and `GEAR.mendItem`, `EG.mend`, `OPEN.mend`, `DOWN.mend`). Never remove or renumber ids. How to reset: `studio/front/RESET.md`.
 - Firestore rules: `studio/front/firestore.rules` is the master copy; a change must also be pasted into the Firebase console, or saving breaks.
