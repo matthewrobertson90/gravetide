@@ -103,3 +103,5 @@
  .hb.at-slip:not(.pre) .hero{padding-bottom:6px}}
 @container hb (min-width:600px) and (max-width:759px){.hb.at-slip:not(.pre) .wsw{margin:0 0 0 12px}.hb.at-slip:not(.pre) .flow{margin-top:-46px}}
 @container hb (max-width:599px) and (min-height:501px){.hb.at-slip:not(.pre):has(.wsw) .who{top:82px;width:min(80cqw,36cqh)}}
+/* the first words on the tree lie on dark water, not on the stones */
+#main .tvs.hi{left:0;right:0;bottom:0;padding:38px 16px 10px!important;background:linear-gradient(#05090b00,#05090bd9 42%,#05090bf2)}

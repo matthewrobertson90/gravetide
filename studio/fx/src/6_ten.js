@@ -1783,9 +1783,14 @@ Object.assign(Field.prototype, {
           o = p.n === 1 ? 0 : q.s * 0.24;
         soft.push({ x0: q.x + o - 15 * z, x1: q.x + o + 15 * z, y0: q.y - 12 * z, y1: q.y + 11 * z, k: 5 });
       }
+    for (const [y, c, b] of I.two || [])
+      if (b) {
+        const q = this.at(y, c);
+        soft.push({ x0: q.x - 20 * z, x1: q.x + 20 * z, y0: q.y - 14 * z, y1: q.y + 17 * z, k: 2 });
+      }
     if (this.so) hard.push(...this.soulBox(z)); // no sign over somebody in danger (6_soul.js)
     if (m && I.mine) {
-      const q = this.mineBox(x, this.at(m.Y, m.X), z, hard, [...soft, ...L.map(v => this.place(v)).map(o => ({ x0: o.p.x - o.S * 0.2, x1: o.p.x + o.S * 0.2, y0: o.y - o.S * 0.8, y1: o.y, k: 1 }))], lap);
+      const q = this.mineBox(x, this.at(m.Y, m.X), z, hard, [...soft, ...L.map(v => this.place(v)).map(o => ({ x0: o.p.x - o.S * 0.2, x1: o.p.x + o.S * 0.2, y0: o.y - o.S * 0.8, y1: o.y, k: o === this.hero?.o ? 4 : 1 }))], lap);
       out.push(q);
       hard.push(q);
     }
@@ -1966,7 +1971,7 @@ Object.assign(Field.prototype, {
       own = hard.find(b => b.bar === 'me' || b.bar === this.hero?.id),
       y0 = (own ? own.y1 : p.y + p.s * 0.3) + 4 * z;
     let best = null;
-    for (const [dx, y] of [
+    for (const [dx, y, up] of [
       [0, y0],
       [1, y0],
       [-1, y0],
@@ -1980,12 +1985,15 @@ Object.assign(Field.prototype, {
       [1.9, y0],
       [-1.9, y0],
       [1, p.y - p.s],
-      [-1, p.y - p.s]
+      [-1, p.y - p.s],
+      [0, p.y - p.s * 1.75 - h, 1],
+      [0.6, p.y - p.s * 1.75 - h, 1],
+      [-0.6, p.y - p.s * 1.75 - h, 1]
     ]) {
       const cx = clamp(p.x + dx * (w / 2 + p.s * 0.36), G.x + w / 2 + 2, G.x + G.w - w / 2 - 2),
         Y = Math.min(y, G.y + G.h - h + 3),
         q = { x0: cx - w / 2, x1: cx + w / 2, y0: Y, y1: Y + h };
-      let c = Math.hypot(cx - p.x, Y - y0) * 3;
+      let c = Math.hypot(cx - p.x, Y - y0) * (up ? 1.2 : 3);
       if (lap) {
         for (const b of hard) {
           const l = lap(q, b);
@@ -2219,9 +2227,17 @@ Object.assign(Field.prototype, {
   pill(x, o) {
     const z = this.big_(),
       p = this.at(o.y, o.c),
-      L = [].concat(o.s),
+      L = [],
       f = `600 ${Math.round(12.5 * z)}px ${FN}`;
     x.font = f;
+    for (const s of [].concat(o.s)) {
+      L.push('');
+      for (const w of s.split(' ')) {
+        const t = (L[L.length - 1] + ' ' + w).trim();
+        if (L[L.length - 1] && x.measureText(t).width > Math.min(this.R.w * 0.78, 300 * z)) L.push(w);
+        else L[L.length - 1] = t;
+      }
+    }
     const w = Math.max(...L.map(s => x.measureText(s).width)) + 14 * z,
       lh = 16 * z,
       h = L.length * lh + 6 * z,

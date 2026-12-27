@@ -111,6 +111,8 @@ const SOULW = 1.98,
       h[35] = o.foot ?? 0.88;
       h[40] = o.sink > 0.001 ? 1 : 0;
       h[42] = o.wet || 0;
+      h[45] = o.lit || 0;
+      if (o.lit) h[46] = 0.3, h[47] = -0.2;
       G.pa.set(h, i);
       for (let j = 0; j < 8; j++) G.pa[i + RH * 4 + j] = j === 0 || j === 5 ? 1 : 0;
       return 1;
@@ -126,7 +128,10 @@ const SOULW = 1.98,
         sink: Math.max(0.002, p.sink + bob * 0.008),
         lean: bob * 0.022 + (p.st === 'lost' ? 0.16 * sm(0, 1.6, p.end || 0) : 0),
         a: clamp((this.t - p.t0) * 3, 0, 1) * (1 - p.fd),
-        br: 0.98 + (p.y - 3) * 0.022,
+        lit: p.st === 'wait' ? 0.75 : 0,
+        br: 1.15 + (p.y - 3) * 0.022,
+        rim: [1, 0.72, 0.36],
+        rimK: p.st === 'wait' ? 0.9 + 0.35 * Math.sin(this.t * 2.6) : 0,
         haze: Math.min(0.7, 0.03 + far * far * 0.15 + (p.y < 0 ? 0.14 - p.y * 0.2 : 0)),
         wet: 0.13,
         ph: p.ph
@@ -204,7 +209,8 @@ const SOULW = 1.98,
           lx = o.up > 0.42 ? (o.ux ?? q.x) - q.S * 0.16 : q.x - q.S * 0.13 + w,
           ly = o.up > 0.42 ? (o.uy ?? q.y) - q.S * 0.34 : q.y - q.S * (0.62 - o.sink);
         if (on > 0) {
-          X.light(lx, Math.min(ly, y), s * 2.1, LAMP, 0.78 * f * on * a);
+          X.light(lx, Math.min(ly, y), s * 2.6, LAMP, 1.15 * f * on * a);
+          if (o.st === 'wait') X.ring(LG, q.x, y, s * (0.75 + 0.5 * ((T * 0.45) % 1)), [1, 0.72, 0.34], 0.8 * (1 - ((T * 0.45) % 1)) * a, 0.88, 0.05, 0.3, 0.5);
           X.spr(LF, A.GLOW, lx, Math.min(ly, y - 2), s * 0.62, s * 0.62, 0, LAMP, 0.62 * f * on * a, 1);
           if (o.st === 'wait' && Math.random() < dt * 1.6) X.motes(lx, ly, 1, 20, [1, 0.76, 0.4], { s: 0.6, l: LF });
         }

@@ -79,7 +79,7 @@ const FOLK = (() => {
       B = b.match(/[^.]+\.?/g) || [];
     return B.map((s, i) => (A.includes(s) ? '' : A.length === B.length ? uTdiff(A[i].trim(), s.trim()) : `<b class="up">${esc(s.trim())}</b>`))
       .filter(Boolean)
-      .join(' ');
+      .join(' ') || (g => (g ? `<b class="dn">without \u201c${esc(g)}\u201d</b>` : ''))(A.map(s => s.trim()).filter(s => !B.some(b => b.trim() === s)).join(' ').replace(/\.$/, ''));
   };
   // the details of a monster: what he has on him, its rule, and what it would change for you
   X.worn = e => {
