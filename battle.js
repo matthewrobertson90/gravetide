@@ -2008,7 +2008,7 @@ Object.assign(Field.prototype, {
           v.f = [-1, 0];
           v.pose = null;
           if (!this.nf++) {
-            this.big('They run', '#ffe2a0', 'Half are down. The rest are no match', 1);
+            this.big('They run', '#ffe2a0', e.why === 'half' ? 'Half are down. The rest are no match' : e.why === 'lone' ? 'Alone and hurt' : 'What they carry they drop', 1);
             sfx('tide_down', { v: 0.7 });
             sfx('a_cry', { v: 0.7 });
             w = 260;
@@ -2135,6 +2135,24 @@ Object.assign(Field.prototype, {
         break;
       case 'turnto':
         if (v && e.f) v.f = e.f;
+        /* struck from behind, and now he faces you: said, because his back is gone */ if (v && e.how === 'felt') {
+          this.tell(v, 'turns to face you', '#ffd98a', 15, '', 14);
+          sfx('a_creak', { v: 1.2 });
+          w = 90;
+        }
+        break;
+      case 'shake':
+        if (v) {
+          /* half of his Burn, Poison and Bleed is gone (fight.js) */ for (const k of ['burn', 'poison', 'bleed']) if (v.st[k] && !(v.st[k] = Math.floor(v.st[k] / 2))) delete v.st[k];
+          this.tell(v, 'shakes off half', '#e9dcc0', 17, 'Burn, Poison, Bleed');
+          sfx('hit_phys', { v: 0.8 });
+          if (g) {
+            const p = this.foot(v);
+            X.puffs(p.x, p.y - p.s * 0.5, 6, 160, U * 0.7, [0.5, 0.44, 0.36], 0.6);
+            this.kick(6);
+          }
+          w = 170;
+        }
         break;
       case 'jump': {
         const a = V.get(e.a),
@@ -2711,7 +2729,7 @@ Object.assign(Field.prototype, {
       }
     // each red place says its figure once
     for (const p of R)
-      if (p.n) {
+      if (p.n === 1) {
         const X = p.c * Q + (p.n === 1 ? Q / 2 : Q - 27),
           Y = (p.y - T) * Q + (p.n === 1 ? Q / 2 : Q - 22);
         if (p.d) txt(String(p.d), X, Y, p.n === 1 ? 46 : 36, '#fff1e6');
@@ -2857,6 +2875,7 @@ Object.assign(Field.prototype, {
       this.lines(x);
     }
     for (const v of L) this.bar(x, v);
+    if (calm_) this.onBodies(x);
     if (calm_) this.signs(x);
     this.pvB = [];
     for (const v of L) this.sign(x, v, calm_);
@@ -2865,6 +2884,36 @@ Object.assign(Field.prototype, {
     this.nums(x, dt);
     x.setTransform(d, 0, 0, d, 0, 0);
     if (this.B) this.banner(x);
+  },
+  // what a red square is hit for when somebody stands on it: a small plate over him, because the ground is hidden there
+  onBodies(x) {
+    const z = this.big_();
+    x.textBaseline = 'middle';
+    for (const p of this.I.red || []) {
+      const v = p.d || p.soon;
+      if (p.n !== 2 || !v || p.y < this.top || p.y >= this.top + ROWS) continue;
+      const q = this.at(p.y, p.c),
+        X = q.x + (p.up ? 0 : q.s * 0.27),
+        Y = q.y - q.s * (p.up ? 0.22 : 0.02);
+      x.font = `700 ${Math.round(14 * z)}px ${FG}`;
+      const w = x.measureText(v).width + (p.d ? 8 : 18) * z,
+        h = 16 * z;
+      x.fillStyle = p.d ? 'rgba(74,14,8,.92)' : 'rgba(34,20,9,.92)';
+      x.beginPath();
+      x.roundRect(X - w / 2, Y - h / 2, w, h, 3);
+      x.fill();
+      x.fillStyle = p.d ? '#fff1e6' : '#f7bd94';
+      x.fillText(v, X - (p.d ? 0 : 5 * z), Y + 0.8);
+      if (!p.d) {
+        const g = 10 * z;
+        x.save();
+        x.translate(X + w / 2 - g - 2 * z, Y - g / 2);
+        x.scale(g / 64, g / 64);
+        x.fill(sgp('wind'), 'evenodd');
+        x.restore();
+      }
+    }
+    x.textBaseline = 'alphabetic';
   },
   ico(x, k, cx, cy, s, c) {
     x.save();
@@ -3032,8 +3081,9 @@ Object.assign(Field.prototype, {
     for (const p of I.red || [])
       if (p.n) {
         const q = this.at(p.y, p.c),
-          o = p.n === 1 ? 0 : q.s * 0.24;
-        soft.push({ x0: q.x + o - 15 * z, x1: q.x + o + 15 * z, y0: q.y - 12 * z, y1: q.y + 11 * z, k: 5 });
+          o = p.n === 1 || p.up ? 0 : q.s * 0.27,
+          u = p.up ? q.s * 0.22 : 0;
+        soft.push({ x0: q.x + o - 16 * z, x1: q.x + o + 16 * z, y0: q.y - u - 12 * z, y1: q.y - u + 11 * z, k: 8 });
       }
     for (const [y, c, b] of I.two || [])
       if (b) {
@@ -4323,8 +4373,18 @@ const SOULW = 1.98,
       const lh = 17 * z,
         w = Math.max(...L.map(t => x.measureText(t).width)) + 18 * z,
         h = L.length * lh + 9 * z,
-        cx = clamp(X, this.R.x + w / 2 + 4, this.R.x + this.R.w - w / 2 - 4),
-        y = Math.max(this.R.y - 2, Y - h);
+        /* never over a sign, a figure or a life bar: to one side, over or under, where the least is hidden */ S = [...(this.busy() ? [] : this.sl?.L || []), ...(this.busy() ? [] : this.sl?.hard || [])];
+      let cx = 0,
+        y = 0,
+        least = 1e9;
+      for (const dx of [0, -0.5, 0.5, -1, 1])
+        for (const dy of [0, -h, h * 0.6, h * 1.4, h * 2.2]) {
+          const a = clamp(X + dx * w, this.R.x + w / 2 + 4, this.R.x + this.R.w - w / 2 - 4),
+            b = clamp(Y - h + dy, this.R.y - 2, this.R.y + this.R.h - h);
+          let c = Math.hypot(a - X, b + h - Y) * 0.5;
+          for (const q of S) c += Math.max(0, Math.min(a + w / 2, q.x1) - Math.max(a - w / 2, q.x0)) * Math.max(0, Math.min(b + h, q.y1) - Math.max(b, q.y0)) * 0.5;
+          if (c < least) [least, cx, y] = [c, a, b];
+        }
       x.globalAlpha = a;
       x.fillStyle = cold ? 'rgba(7,24,28,.95)' : 'rgba(26,15,6,.95)';
       x.strokeStyle = cold ? 'rgba(150,206,208,.6)' : 'rgba(243,181,97,.75)';
