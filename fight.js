@@ -36,7 +36,8 @@ const FT = (() => {
     spent: { ...S.spent },
     got: S.got.slice(),
     order: S.order ? { ...S.order } : null,
-    aim: S.aim ? { ...S.aim } : null
+    aim: S.aim ? { ...S.aim } : null,
+    soul: S.soul ? { ...S.soul } : null
   }));
   const rnd = (X.rnd = S => {
     S.seed = (S.seed + 0x6d2b79f5) | 0;
@@ -62,6 +63,8 @@ const FT = (() => {
   const MODE = (X.MODE = {}),
     mode = (S, f, ...a) => S.aim && MODE[S.aim.k]?.[f]?.(S, ...a),
     CN = (X.cols = S => S.w.cols || S.w.w);
+  // somebody in danger, S.soul: people.js has the rules (FOLK): wake, near, end, rest
+  const folk = (S, f, ...a) => X.FOLK && X.FOLK[f](S, ...a);
   // a number as this character has it
   const sc = (X.sc = (S, k, n) => Math.round(n * (k === 'life' ? S.K.s.life / R.life : (S.K.s[k] || 10) / 10))),
     CR = { burn: 1, poison: 1, bleed: 1 };
@@ -594,6 +597,7 @@ const FT = (() => {
     u.y = y;
     u.c = c;
     emit(S, { t: 'move', id: u.id, y, c, how });
+    if (S.soul && u.side === 'us') folk(S, 'near');
     if (u.g) {
       const own = u === S.me && how !== 'push' && how !== 'drag',
         kp =
@@ -1096,6 +1100,7 @@ const FT = (() => {
     return true;
   });
   const pay_ = S => {
+    folk(S, 'near');
     while (S.owe > 0 && !S.over) {
       const n = S.owe;
       S.owe = 0;
@@ -1496,6 +1501,7 @@ const FT = (() => {
       if (dng(S, 'strong')) for (const e of awake(S)) give(S, e, 'might', Math.round(3 * S.B));
       S.mine = m;
     }
+    folk(S, 'wake', pk);
     fire_(S, 'wakes', S.me);
   });
   // nobody left awake: the turn is over, everything is put back, and you may walk
@@ -1509,6 +1515,7 @@ const FT = (() => {
     if (awake(S).length || S.waves.length) return;
     const m = S.me;
     S.tmight = 0;
+    folk(S, 'rest');
     fire_(S, 'packdown', m);
     S.quiet = 1;
     S.turns += S.turn;
@@ -2330,6 +2337,7 @@ const FT = (() => {
       if (!awake(S).length && !S.waves.length) return rest(S);
       S.clear = 0;
     }
+    folk(S, 'end');
     start(S);
   });
   // what ending the turn now would do, on a copy: every hit on you, whoever falls, what is left. The figure on End turn is N.me.hp against S.me.hp and nothing else
@@ -2363,6 +2371,7 @@ const FT = (() => {
       top: w.top,
       col: w.left || 0,
       aim: w.aim ? { ...w.aim } : null,
+      soul: null,
       turn: 0,
       turns: 0,
       over: null,

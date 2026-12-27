@@ -62,7 +62,13 @@ const newHero = cls => {
     at: 0,
     born: 0,
     played: 0,
-    log: []
+    log: [],
+    // people in danger (people.js)
+    folk: {},
+    folkNew: [],
+    folkGift: null,
+    folkOwe: [],
+    folkAt: { n: 0, last: 0, lost: {} }
   };
   if (typeof EG !== 'undefined') EG.migrate(h);
   return h;
@@ -189,6 +195,7 @@ function mendHero(h) {
     }
   EG.mend(h);
   if (typeof STORY !== 'undefined') STORY.mend(h);
+  if (typeof PEOPLE !== 'undefined') PEOPLE.mend(h);
   return h;
 }
 // ---------- hiring. The first is free, the others want salt. Whoever is hired stays hired ----------
@@ -198,7 +205,7 @@ const hireOk = (h, id) =>
     ? 'The dead stand with you. You hire nobody.'
     : !HIRES[id]
       ? 'There is nobody of that name.'
-      : h.lvl < HIRES[id].rung
+      : h.lvl < HIRES[id].rung && !h.hired?.[id]
         ? `At level ${HIRES[id].rung}.`
         : h.dust < hirePay(h, id)
           ? `You are ${hirePay(h, id) - h.dust} salt short.`
@@ -411,6 +418,7 @@ function settle(h, C) {
   }
   h.last = Date.now();
   h.pending = null;
+  if (typeof PEOPLE !== 'undefined') PEOPLE.settle(h, C, res);
   if (typeof EG !== 'undefined') EG.settle(h, C, res); // the sea goes back when somebody has been let go: a boss, a runner, a winch wound, a wreck stripped. What came up is kept on him until it has been shown
   if (up) {
     h.sea = Math.max(OPEN.sea(h), Math.min(17, M.tier));

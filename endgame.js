@@ -508,6 +508,7 @@ const EG = (() => {
         dot: les.dot,
         les: les.les
       });
+    if (typeof PEOPLE !== 'undefined') PEOPLE.mark(h, m, k); // who is in danger there: m.soul, or who is among the drowned: m.ghost
     return m;
   };
   // everything the harbour shows about a chart, read off the map it would be
