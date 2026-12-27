@@ -83,7 +83,7 @@ const SHORE = (() => {
     storm: [
       { n: 'Shell and bow', t: 1, k: ['crab', 'archer'], wide: 1 },
       { n: 'Two shells', t: 2, k: ['crab', 'crab'], wide: 1 },
-      { n: 'Shell and harpoon', t: 3, k: ['crab', 'whaler'], wide: 1 }
+      { n: 'Shell and cross', t: 3, k: ['crab', 'acolyte'], wide: 1 }
     ],
     // the Smuggler hits them asleep and collars up: one is awake, or a cross reaches him anywhere
     stalker: [
