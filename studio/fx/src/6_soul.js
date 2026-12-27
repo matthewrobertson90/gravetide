@@ -157,10 +157,10 @@ const SOULW = 1.98,
     wornAt(G, v, B) {
       const o = this.place(v),
         low = LOW[v.ty] || v.slk > 0.5,
-        S = v.boss ? this.geo.cw * 0.62 : Math.max(25, o.p.s * 0.46),
+        S = v.boss ? this.geo.cw * 0.84 : Math.max(28, o.p.s * 0.54),
         f = this.cm ? 0 : Math.sin(this.t * 1.7 + v.ph),
         x = o.p.x + o.S * (v.boss ? 0.24 : 0.25),
-        y = o.y - o.S * (v.boss ? 0.44 : low ? 0.32 : 0.45) + f * S * 0.05,
+        y = o.y - o.S * (v.boss ? 0.5 : low ? 0.46 : 0.52) + f * S * 0.05,
         c = WORTH[v.wear.r] || WORTH[1];
       v.wx = x;
       v.wy_ = y;
@@ -222,7 +222,7 @@ const SOULW = 1.98,
       for (const v of this.V.values()) {
         if (!v.wear || v.dead || v.leave || v.in < 0.6 || v.wx == null) continue;
         const c = WORTH[v.wear.r] || WORTH[1],
-          S = this.geo.cw * (v.boss ? 0.62 : 0.46);
+          S = this.geo.cw * (v.boss ? 0.84 : 0.54);
         X.light(v.wx, v.wy_, S * 1.5, c, 0.42);
         const k = (T * 0.42 + v.ph) % 1;
         if (k < 0.24 && !this.cm) X.spr(LF, A.FLARE, v.wx + S * 0.16, v.wy_ - S * 0.2, S * 1.1 * Math.sin((k / 0.24) * 3.14), S * 1.1 * Math.sin((k / 0.24) * 3.14), 0.4 + k * 2, c, 1.7, 1);

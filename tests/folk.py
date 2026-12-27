@@ -71,6 +71,10 @@ def go(z,w,hh):
             if not t.js("()=>C.S.quiet"): break
             t.js("()=>FIGHT.press('end')"); idle(g)
         still(g); g.wait_for_function("()=>F.g.T.has(F.V.get(W)?.wear.ks[0])",timeout=60000); g.wait_for_timeout(600); shot('worn2'); ok(t.js("()=>!!F.V.get(W)?.wear"),f'{z}: it hangs on him'); t.js("()=>{const e=C.S.foes.find(e=>e.id===W);FIGHT.A.shut=0;FIGHT.tap(e.y,e.c)}"); g.wait_for_timeout(400); shot('worn3'); ok(t.js("()=>{const e=C.S.foes.find(e=>e.id===W);return $('fight').querySelector('.g-worn')?.innerText.includes(GEAR.itemName(e.wears))}"),f'{z}: a tap says what it is')
+        # he falls: it flies to you, and it is yours
+        t.js("()=>{FIGHT.A.sel=null;FIGHT.act(R=>R.act(S=>{const e=S.foes.find(e=>e.id===W);window.IT=e.wears.id;FT.hit(S,S.me,e,9999)}))}"); g.wait_for_function("()=>F.fly.some(o=>o.im)",timeout=20000); shot('fly'); idle(g); ok(t.js("()=>C.S.got.some(x=>x.k==='item'&&x.it.id===IT)"),f'{z}: it is his')
+        # a boss who has something on him
+        t.js("()=>{const b=C.S.foes.find(e=>e.hp>0),v=F.V.get(b.id);const n=FT.foe(C.S,'b_brute',C.S.top+1,C.S.col+3,{});n.wears=GEAR.drop(h,4,1,true);F.unit(FIGHT.unitOf(n),1);window.B=n.id}"); g.wait_for_function("()=>F.g.T.has('mon/b_brute')&&F.g.T.has(F.V.get(B)?.wear.ks[0])",timeout=60000); g.wait_for_timeout(700); shot('boss')
         E=[e for e in t.errs if '404' not in e]; ok(not E,f'{z}: no errors: '+' || '.join(E[:4]))
 for z in ZS: go(z,*SIZES[z])
 print(n,'checks',f'{len(bad)} failed' if bad else 'all well'); sys.exit(1 if bad else 0)
