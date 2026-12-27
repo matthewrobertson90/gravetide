@@ -42,6 +42,14 @@ const FOLK = (() => {
   X.paint = (I, C) => {
     const S = C.S,
       s = S.soul;
+    // the first prize anybody wears is pointed at, once a character, until the fight for it begins
+    const w = S.quiet && typeof GUIDE !== 'undefined' && h && S.foes.find(e => e.wears && e.hp > 0 && FT.on(S, e.y, e.c)),
+      d = w && GUIDE.st().d;
+    if (w && (!d.prize || X.told === C)) {
+      d.prize = 1;
+      X.told = C;
+      if (!FIGHT.A.sel) I.prize = { id: w.id, s: 'He wears what you will win. Tap it.' };
+    }
     if (!has()) return;
     if (s?.st === 'wait' && !S.quiet) I.near = FT.box(S, s.y, s.c, 1).filter(([y, c]) => (y !== s.y || c !== s.c) && FT.on(S, y, c) && !FT.wall(S, y, c) && !FT.wet(S, y, c));
     const g = PEOPLE.ghost(S);

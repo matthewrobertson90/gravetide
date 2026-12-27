@@ -352,7 +352,7 @@ const uSig = (() => {
   // N: how things stand after the card. S0: before it
   X.noDraw = (N, c, S0) => {
     const m = N.me;
-    if (!(c.cost > 0) && S0.used.includes(c.id)) return 'No card: it draws once a turn';
+    if (!(c.cost > 0) && S0.used.includes('+' + c.id)) return 'No card: it has drawn one this turn';
     if (c.drawIf) {
       const L = FT.awake(N).filter(e => FT.gap(e, m) <= 1);
       if (!L.length) return 'No card: nobody is next to you';
@@ -512,8 +512,7 @@ const uSig = (() => {
     }
     if (!s || S.quiet || S.over || typeof FIRST === 'undefined') return;
     const [id, f, t] = ONCE[s.k];
-    if (f(S, s)) return FIRST.once(id, t);
-    if (X.more(S)) FIRST.once('rush', '<b>One more this turn.</b> The third gives you 1 breath and a card.');
+    if (f(S, s)) FIRST.once(id, t);
   };
   return X;
 })();

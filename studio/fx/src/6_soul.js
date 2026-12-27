@@ -154,17 +154,25 @@ const SOULW = 1.98,
       o.uy = y;
       this.soulPut(G, B, ['prop/soul_up_' + o.sex], x, y, q.S, o.lay, { lean: this.cm ? 0 : Math.sin(o.up * 2.6 + 0.6) * 0.03, a: clamp((o.up - 0.32) * 7, 0, 1) * (1 - sm(0.86, 1, u)), br: 1.05 + u * 0.5, rim: [1, 0.8, 0.5], rimK: 0.4 + u, ph: 1 });
     },
+    // the prize: over his head, big, in a light of its own, for as long as nothing else has to stand there; at his side once he has a sign over him or somebody close behind him
     wornAt(G, v, B) {
       const o = this.place(v),
         low = LOW[v.ty] || v.slk > 0.5,
-        S = v.boss ? this.geo.cw * 0.84 : Math.max(28, o.p.s * 0.54),
-        f = this.cm ? 0 : Math.sin(this.t * 1.7 + v.ph),
-        x = o.p.x + o.S * (v.boss ? 0.24 : 0.25),
-        y = o.y - o.S * (v.boss ? 0.5 : low ? 0.46 : 0.52) + f * S * 0.05,
+        s = o.p.s,
+        side = !v.boss && (this.I.pv?.get(v.id) || (this.I.sign?.get(v.id)?.to && v.slk < 0.5) || [...this.V.values()].some(u => u !== v && !u.dead && !u.leave && v.y - (u.y + u.h - 1) > 0 && v.y - (u.y + u.h - 1) <= 1 && u.c <= v.c && u.c + u.w > v.c)) ? 1 : 0;
+      v.wk = v.wk == null ? side : v.wk + (side - v.wk) * Math.min(1, this.rdt * 7);
+      const k = v.wk,
+        S = v.boss ? this.geo.cw * 1.12 : lerp(Math.max(48, s * 1.02), Math.max(38, s * 0.8), k),
+        f = this.cm ? 0 : Math.sin(this.t * 1.5 + v.ph),
+        out = o.p.x > this.R.x + this.R.w * 0.72 ? -1 : 1,
+        top = Math.max(this.R.y + S * 0.3, o.y - o.S * (low ? 0.56 : 0.84) - S * 0.32),
+        x = v.boss ? o.p.x + o.S * 0.3 : o.p.x + out * lerp(0, s * 0.5, k),
+        y = (v.boss ? o.y - o.S * 0.5 : lerp(top, o.y - o.S * (low ? 0.36 : 0.46), k)) + f * S * 0.04,
         c = WORTH[v.wear.r] || WORTH[1];
       v.wx = x;
       v.wy_ = y;
-      this.soulPut(G, B, v.wear.ks, x, y, S, v.lay, { foot: 0.5, lean: f * 0.05, rim: c, rimK: 1.25 + 0.35 * f, br: 1.22, a: v.in * (1 - (v.fd || 0) * 0.6), ph: v.ph });
+      v.wS = S;
+      this.soulPut(G, B, v.wear.ks, x, y, S, v.lay, { foot: 0.5, lean: f * 0.05, rim: c, rimK: 1.7 + 0.5 * f, br: 1.4, a: v.in, ph: v.ph });
     },
     // ---------- light, water, glints ----------
     shoreFx(dt) {
@@ -218,18 +226,29 @@ const SOULW = 1.98,
           if (hy > 0) X.strip(o.lay, r, () => s * 0.026, () => 1 - sm(2.4, 2.8, u), [0.62, 0.46, 0.27], M.TENDRIL, -0.95, 0.4, 0.1);
         }
       }
-      // what somebody has on him catches the light now and then
+      // what a leader has on him hangs in a small light in the colour of its worth, and catches it now and then
       for (const v of this.V.values()) {
         if (!v.wear || v.dead || v.leave || v.in < 0.6 || v.wx == null) continue;
         const c = WORTH[v.wear.r] || WORTH[1],
-          S = this.geo.cw * (v.boss ? 0.84 : 0.54);
-        X.light(v.wx, v.wy_, S * 1.5, c, 0.42);
-        const k = (T * 0.42 + v.ph) % 1;
-        if (k < 0.24 && !this.cm) X.spr(LF, A.FLARE, v.wx + S * 0.16, v.wy_ - S * 0.2, S * 1.1 * Math.sin((k / 0.24) * 3.14), S * 1.1 * Math.sin((k / 0.24) * 3.14), 0.4 + k * 2, c, 1.7, 1);
+          S = v.wS,
+          p = this.at(v.Y, v.X),
+          l = this.layerOf(v),
+          f = this.cm ? 1 : 0.9 + 0.1 * Math.sin(T * 2.1 + v.ph),
+          up = 1 - (v.boss ? 1 : v.wk || 0);
+        X.light(v.wx, v.wy_, S * 2, c, 1.1 * f);
+        X.spr(LG, A.GLOW, p.x, p.y + p.s * 0.04, p.s * 2.3, p.s * 1.05, 0, c, 1.05 * f, 1);
+        X.ring(LG, p.x, p.y + p.s * 0.04, p.s * 0.54, c, 0.9 * f, 0.86, 0.06, 0.4, 0.62);
+        X.spr(l, A.GLOW, v.wx, v.wy_, S * 1.9, S * 1.9, 0, c, 0.62 * f, 1);
+        if (up > 0.05) X.g.L[l].q(v.wx - S * 0.16, v.wy_ - S * 1.5, v.wx + S * 0.16, v.wy_ - S * 1.5, v.wx + S * 0.62, v.wy_ + S * 0.62, v.wx - S * 0.62, v.wy_ + S * 0.62, 0, 0, 1, 1, ...c, 0.4 * up * f, M.SHAFT, 0.3, 0, 0);
+        const k = (T * 0.55 + v.ph) % 1;
+        if (k < 0.34 && !this.cm) X.spr(LF, A.FLARE, v.wx + S * 0.2, v.wy_ - S * 0.22, S * 1.35 * Math.sin((k / 0.34) * 3.14), S * 1.35 * Math.sin((k / 0.34) * 3.14), 0.4 + k * 2, c, 2.1, 1);
+        if (!this.cm && Math.random() < dt * 2.4) X.motes(v.wx, v.wy_, 1, 24, c, { s: 0.7, l: LF });
       }
     },
     apart() {
       was.apart.call(this);
+      // a chest that has been walked past goes out of sight: nothing that can be touched lies under the words
+      for (const p of this.gp) if (p.k === 'chest') p.fd = clamp((p.fd || 0) + (p.wy >= this.top + ROWS ? 1 : -1) * this.rdt * 4, 0, 1);
       const o = this.so;
       if (!o) return;
       const hid = [...this.V.values()].some(v => !v.dead && !v.leave && v.y + v.h - 1 <= o.wy && v.y + v.h - 1 >= o.wy - 1 && Math.abs(v.c + (v.w - 1) / 2 - o.c) < 0.9);
@@ -376,6 +395,9 @@ const SOULW = 1.98,
         const a = this.t - t0;
         if (g.say && a < 5) this.speech(x, g.say, p.p.x, y - 15 * z, z, Math.min(1, a * 4, (5 - a) * 3), 1);
       }
+      const w = this.I.prize,
+        wv = w && this.V.get(w.id);
+      if (wv && !wv.dead && !wv.leave && wv.wx != null && wv.in > 0.6) this.speech(x, w.s, wv.wx, wv.wy_ - wv.wS * 0.46, z, 1);
       const l = this.line;
       if (l) {
         l.t += this.rdt;

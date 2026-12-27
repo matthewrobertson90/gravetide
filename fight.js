@@ -1307,10 +1307,12 @@ const FT = (() => {
     if (!S.over) {
       if (
         c.draw &&
-        (c.cost > 0 || S.used.filter(k => k === c.id).length < 2) &&
+        (c.cost > 0 || !S.used.includes('+' + c.id)) &&
         (!c.drawIf || near(S, m).some(e => !e.slp && (c.drawIf === 'near' || side(e, m.y, m.c) <= 0)))
-      )
+      ) {
         S.owe += c.draw;
+        S.used.push('+' + c.id);
+      }
       if (c.breath) {
         S.breath += c.breath;
         emit(S, { t: 'gain', k: 'breath', n: c.breath });
@@ -1500,7 +1502,7 @@ const FT = (() => {
       if (u.hp <= 0 || S.over) break;
       shift(S, u, ...q, 'walk');
       if (u === S.me && S.quiet) {
-        scroll(S);
+        scroll(S, y);
         if (rouse(S)) break;
       }
     }
@@ -1666,7 +1668,7 @@ const FT = (() => {
         }
       }
   };
-  const scroll = (X.scroll = S => {
+  const scroll = (X.scroll = (S, to = 0) => {
     if (S.quiet && S.w.open) {
       const W = S.w,
         t = lim(S.me.y - 4, 0, W.h - W.rows),
@@ -1681,7 +1683,8 @@ const FT = (() => {
     }
     if (!S.quiet || S.w.fixed) return;
     const seat = S.w.seatTop ?? 0;
-    let t = Math.max(0, Math.min(S.top, S.me.y - (S.w.rows - 2)));
+    let t = Math.max(0, Math.min(S.top, Math.max(S.me.y, to) - (S.w.rows - 2)));
+    /* a side room goes out of sight only once you have gone by its door */ for (const e of asleep(S)) if (e.y > S.me.y && on(S, e.y, e.c)) t = Math.max(t, Math.min(S.top, e.y + e.s - S.w.rows, S.me.y - 4));
     if (S.me.y <= S.w.gate) t = Math.min(t, seat);
     if (t !== S.top) {
       const d = t - S.top;
