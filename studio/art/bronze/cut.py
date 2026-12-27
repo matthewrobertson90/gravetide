@@ -11,8 +11,8 @@ if sys.argv[2:]==['K4']:   # the cast words: no glass in them, each cut to its o
     sys.exit()
 RMP={1:AM,2:HOT,3:DIM,4:OFF,5:SEA}
 def ramp(t,k): p=[a for a,_ in RMP[k]]; return np.stack([np.interp(t,p,[c[i] for _,c in RMP[k]]) for i in range(3)],-1)
-for A in('K1','K2'):
-    im=np.array(Image.open(f'/tmp/kit/out/{A}.png').convert('RGBA')).astype(np.float32); z=np.load(f'/tmp/kit/out/{A}.npz'); P=json.load(open(f'/tmp/kit/out/{A}.json')); G=z['GL'].astype(np.float32); K=z['GK']; Z=im.shape[1]/dict(K1=860,K2=750)[A]
+for A in(sys.argv[2:] or('K1','K2')):   # cut.py DIR K5: the parts of the fight
+    im=np.array(Image.open(f'/tmp/kit/out/{A}.png').convert('RGBA')).astype(np.float32); z=np.load(f'/tmp/kit/out/{A}.npz'); P=json.load(open(f'/tmp/kit/out/{A}.json')); G=z['GL'].astype(np.float32); K=z['GK']; Z=im.shape[1]/dict(K1=860,K2=750,K5=346)[A]
     rng=np.random.default_rng(4); n=cv2.GaussianBlur(cv2.resize(rng.random((im.shape[0]//14,im.shape[1]//26)).astype(np.float32),(im.shape[1],im.shape[0]),interpolation=cv2.INTER_CUBIC),(0,0),3)
     for name,(x,y,w,h) in P.items():
         s=np.s_[round(y*Z):round((y+h)*Z),round(x*Z):round((x+w)*Z)]; t=im[s].copy(); g=G[s]; k=int(K[s].max()) if g.max()>.02 else 0

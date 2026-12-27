@@ -171,6 +171,14 @@ const FIGHT = (() => {
       if (e.pointerType === 'mouse' && !drag) hover(e.clientX, e.clientY);
     });
     E.hand.addEventListener('pointerdown', grab);
+    // a mouse opens a short card by resting on it
+    for (const t of ['pointerover', 'pointerleave'])
+      E.hand.addEventListener(t, e => {
+        const u = t === 'pointerover' ? +e.target.closest('.g-card:not(.gone)')?.dataset.u || 0 : 0;
+        if (e.pointerType !== 'mouse' || A.over === u) return;
+        A.over = u;
+        if (!drag && !A.busy && C) hand();
+      });
     addEventListener('pointermove', pull);
     addEventListener('pointerup', drop);
     addEventListener('pointercancel', drop);
@@ -260,6 +268,7 @@ const FIGHT = (() => {
       else if (e.t === 'turnto') e.f = byId(e.id)?.f;
       else if (e.t === 'loot') Object.assign(e, lootT(e.what));
     }
+    uSig.drained(L);
     F.show({});
     A.busy = true;
     A.hov = null;
@@ -452,6 +461,7 @@ const FIGHT = (() => {
   // the card in your hand on a copy: who loses what, and what ending the turn would cost after it
   const lookAt = (i, a) => {
     const N = FT.copy(S);
+    N.ev = [];
     FT.play(N, i, a);
     return { L: FT.diff(S, N), N, then: N.over || N.quiet || (N.hand.length && S.seen !== N.seen) ? null : FT.ahead(N) };
   };
@@ -611,6 +621,7 @@ const FIGHT = (() => {
       I.mine = null;
       I.red = I.red.map(r => ({ ...r, n: 0 }));
     }
+    uSig.show(I, C, A);
     A.I = I;
     F.show(I);
     info();
@@ -768,14 +779,15 @@ const FIGHT = (() => {
       else if (FT.card(S, S.hand[selI()] || {})?.v) o.push('Nobody stands there');
       else o.push('Nobody is in reach of it');
     }
-    return o.filter(Boolean).join('. ') + (o.some(Boolean) ? '. ' : '');
+    return o.filter(Boolean).join('. ') + (o.some(Boolean) ? '. ' : '') + uSig.seen(r, FT.card(S, S.hand[selI()] || {}));
   }
   const book = (k, id, n) => (typeof uWikiB === 'function' ? uWikiB(k, id, n) : ''); // that entry of the encyclopaedia; the fight waits under it
   function info() {
     const sl = A.sel,
       i = selI();
     let s = '';
-    if (!sl && kindOn()) {
+    if (sl?.t === 'sig') s = uSig.info(C);
+    else if (!sl && kindOn()) {
       const k = kindOn();
       s = `${optRow()}<p class="do"><u>${{ move: 'Each square says what you would then lose. Tap one', hit: 'Each card says what you would then lose. Tap one', hold: 'Each card says what you would then lose. Tap one', shove: 'Each card says what you would then lose. Tap one', hand: '' }[k]}</u></p>`;
     } else if (i >= 0) {
@@ -788,13 +800,13 @@ const FIGHT = (() => {
     else if (sl?.t === 'foe') {
       const e = byId(sl.id),
         d = FT.D(e);
-      s = `${book(e.boss ? 'boss' : 'foe', e.k, nm(e))}<h3>${esc_(nm(e))}<small>${e.hp} of ${e.max}</small></h3>${chips(e) ? `<p class="ch">${chips(e)}</p>` : ''}<p class="do"><b>${e.slp ? 'Asleep. The first blow counts as from behind.' : nextT(e)}</b></p>${loopT(e)}<p class="tx">${e.tr ? `<b>${TRAITS[e.tr].n}.</b> ${TRAITS[e.tr].d} ` : ''}${d.d.replace(/up to \d+ squares/, `up to ${e.mv} squares`)}${e.boss ? ' Too heavy to move: once a turn, a shove runs into him instead.' : ''}</p>`;
+      s = `${book(e.boss ? 'boss' : 'foe', e.k, nm(e))}<h3>${esc_(nm(e))}<small>${e.hp} of ${e.max}</small></h3>${chips(e) ? `<p class="ch">${chips(e)}</p>` : ''}<p class="do"><b>${e.slp ? 'Asleep. The first blow counts as from behind.' : nextT(e)}</b></p>${uSig.of(e)}${loopT(e)}<p class="tx">${e.tr ? `<b>${TRAITS[e.tr].n}.</b> ${TRAITS[e.tr].d} ` : ''}${d.d.replace(/up to \d+ squares/, `up to ${e.mv} squares`)}${e.boss ? ' Too heavy to move: once a turn, a shove runs into him instead.' : ''}</p>`;
     } else if (sl?.t === 'pal') {
       const p = byId(sl.id),
         r = !S.quiet && planOf(p, A.hov && orderAt(p, ...A.hov)),
         t = r?.id && byId(r.id),
         H = HIRES[p.k];
-      s = `<h3>${esc_(nm(p))}<small>${p.hp} of ${p.max}</small></h3>${chips(p) ? `<p class="ch">${chips(p)}</p>` : ''}<p class="do">${S.quiet ? (H ? H.job : 'Fights beside you.') : p.thing ? 'Stands there.' : `${r ? `${r.path.length > 1 ? `Walks ${r.path.length - 1}` : 'Stays'}${t ? ` and hits ${nm(t)}` : ''} when you end the turn. ` : ''}<u>${S.order ? 'Your order for this turn is given' : A.hov && orderAt(p, ...A.hov) ? 'Tap again to give the order' : 'Tap a square or a monster to order it'}</u>`}</p>${swapAt(p) ? `<button class="bare g-b g-do" data-g="swap">Change places<small>${swapAt(p).cost ? swapAt(p).cost + ' breath' : 'your free step'}</small></button>` : ''}`;
+      s = `<h3>${esc_(nm(p))}<small>${p.hp} of ${p.max}</small></h3>${chips(p) ? `<p class="ch">${chips(p)}</p>` : ''}<p class="do">${S.quiet ? (H ? H.job : 'Fights beside you.') : p.thing ? 'Stands there.' : `${r ? `${r.path.length > 1 ? `Walks ${r.path.length - 1}` : 'Stays'}${t ? ` and hits ${nm(t)}` : ''} when you end the turn. ` : ''}<u>${S.order ? 'Your order for this turn is given' : A.hov && orderAt(p, ...A.hov) ? 'Tap again to give the order' : 'Tap a square or a monster to order it'}</u>`}</p>${uSig.of(p)}${swapAt(p) ? `<button class="bare g-b g-do" data-g="swap">Change places<small>${swapAt(p).cost ? swapAt(p).cost + ' breath' : 'your free step'}</small></button>` : ''}`;
     } else if (sl?.t === 'me')
       s = `<h3>You<small>${S.me.hp} of ${S.me.max}</small></h3>${chips(S.me) ? `<p class="ch">${chips(S.me)}</p>` : ''}<p class="tx">${
         S.me.g
@@ -947,6 +959,7 @@ const FIGHT = (() => {
       c = FT.card(S, k),
       n = FT.cost(S, k),
       up = FT.awake(S).length;
+    if (k.hid && n > S.breath) return [`Needs ${n}`, `Needs ${n} breath, or somebody in reach with his back to you.`];
     if (n > S.breath) return [`Needs ${n}`, `Needs ${n} breath. You have ${S.breath}.`];
     if (S.quiet) return ['', 'Nobody in reach.'];
     if (c.aim === 'pal') return ['Nobody beside you', 'Nobody beside you to use it on.'];
@@ -963,7 +976,7 @@ const FIGHT = (() => {
     const g = L.reduce((a, h) => a + h.g, 0),
       nm_ = h => {
         const e = byId(h.by);
-        return WORDS[h.by] ? WORDS[h.by].n : e ? (h.burst ? `${nm(e)} bursting` : nm(e)) : 'A blow';
+        return WORDS[h.by] ? WORDS[h.by].n : h.by === 'debt' ? 'The slate' : e ? (h.burst ? `${nm(e)} bursting` : nm(e)) : 'A blow';
       };
     return `<p class="due">${L.slice(0, 6)
       .map(h => `${nm_(h)} <b>${h.d}</b>`)
@@ -1029,7 +1042,7 @@ const FIGHT = (() => {
     E.life.classList.toggle('dead', !!P?.dead);
     OM.to = Math.min(1, S.breath / Math.max(3, mb));
     uHtml(E.breath.children[1], `${S.breath}<small>breath</small>`);
-    uHtml(E.breath.children[2], S.breath && !S.quiet && !A.busy ? `kept, ${FT.sc(S, 'guard', T10.rest * S.breath)} Guard` : '');
+    uHtml(E.breath.children[2], S.breath && !S.quiet && !A.busy && !uSig.more(S) ? `unspent: ${FT.sc(S, 'guard', T10.rest * S.breath)} Guard` : uSig.more(S) && !A.busy ? `<u>one more${uSig.beads(S)}</u>` : '');
     E.breath.setAttribute('aria-label', `Breath ${S.breath}`);
     E.end.className = 'bare g-b g-end ' + cl;
     E.end.disabled = !a || A.busy || a === 'Nowhere to go';
@@ -1059,6 +1072,7 @@ const FIGHT = (() => {
         : `<b>${esc_(C.map.n || 'The shore')}</b><span>${S.w.fixed || S.w.open ? uShr.floor(C) : S.quiet ? `Tier ${C.map.tier}${S.aim && AIMS.ok(S.aim.k) ? `, ${AIMS.INFO[S.aim.k].n.replace(/^./, c => c.toLowerCase())}` : ''}` : `Turn ${S.turn}${S.turn >= (S.w.d?.early ? 4 : 9) && !S.w.open ? ', the tide is in' : ''}`}</span>`
     );
     uHtml(E.spd, `${DBS().spd || 1}x`);
+    uSig.hud(C, A);
   }
   function orbs(now) {
     orbT = requestAnimationFrame(orbs);
@@ -1118,14 +1132,23 @@ const FIGHT = (() => {
       hh = Math.min(w * 1.34, (r.h - 4) / rows - 8);
       at = j => [r.w / 2 + (j % 2 ? 4 : -w - 4), (r.h - rows * (hh + 8)) / 2 + Math.floor(j / 2) * (hh + 8)];
     }
+    // no room for every word: the name, the cost and the figures, and the one you touch opens (sig.js)
+    const few = uSig.few(M, n, w, hh);
+    if (few && M === 'tall' && r.w >= 520) {
+      w = Math.min(w, (r.w - 10) / n - 6);
+      at = j => [r.w / 2 + (j - n / 2) * (w + 6) + 3, (r.h - hh) / 2];
+    }
     H.classList.toggle('flat', M === 'tall' && r.w < 520);
     H.style.setProperty('--fz', (M === 'side' ? 13.5 : clamp_(w / 11, 12, 15)).toFixed(1) + 'px');
     H.style.setProperty('--w', w + 'px');
     H.style.setProperty('--h', hh + 'px');
-    const keepU = S.keep || kept();
+    const long = k => A.tight?.get(k.u) === `${w}.${hh}.${FT.text(S, FT.card(S, k))}`,
+      all = M === 'tall' && r.w < 520 && S.hand.some(long); /* on a phone all of them are short, or none */
+    const keepU = uSig.kept(S);
     S.hand.forEach((k, i) => {
       const c = FT.card(S, k),
-        cost = FT.cost(S, k),
+        cost = uSig.price(S, k, i),
+        why_ = uSig.costWhy(S, k, c, cost),
         L = FT.aims(S, i),
         up = A.sel?.t === 'card' && A.sel.u === k.u,
         j = slots.indexOf(k.u),
@@ -1139,21 +1162,34 @@ const FIGHT = (() => {
         el.style.transform = `translate(${r.w / 2}px,${r.h + 60}px) scale(.7)`;
         el.style.opacity = 0;
         H.append(el);
+        uSig.born(k.u, el, w, hh);
       }
       delete old[k.u];
       const rigs = (h.rigs?.[k.id] || []).filter(Boolean).length;
+      const full = FT.text(S, c),
+        tight = few || all || long(k),
+        open = tight && (up || A.over === k.u) && !drag?.on,
+        lines = tight && !open;
       uHtml(
         el,
-        `<span class="art" style="background-image:url(assets/skill/${c.art}.webp)"></span><span class="fr"></span><span class="bd"><b class="nm">${c.n}</b><span class="tx">${words(FT.text(S, c))}</span></span><span class="co">${cost}</span>${rigs ? `<span class="rg">${'<i></i>'.repeat(rigs)}</span>` : ''}${L.length || S.quiet ? '' : `<span class="wy">${why(i)[0]}</span>`}${kindOn() && !A.sel && A.ways?.card.has(k.u) ? `<span class="wy pr">${A.ways.card.get(k.u)}</span>` : ''}${S.quiet ? '' : `<span class="kp${k.u === keepU ? ' on' : ''}${c.stay ? ' st' : ''}" data-k="${k.u}">${uSvg(IC10.pin)}<em>${k.u === keepU || c.stay ? 'Kept' : 'Keep'}</em></span>`}`
+        `<span class="art" style="background-image:url(assets/skill/${c.art}.webp)"></span><span class="fr"></span><span class="bd"><b class="nm">${c.n}</b>${why_ ? `<em class="wh${cost > c.cost ? ' up' : ''}">${why_[lines ? 1 : 0]}</em>` : ''}<span class="${lines ? 'fg' : 'tx'}">${lines ? uSig.figures(S, c) : words(full)}</span>${L.length || S.quiet ? '' : `<span class="wy">${why(i)[0]}</span>`}</span><span class="co${cost > c.cost ? ' more' : cost < c.cost ? ' less' : ''}">${cost}</span>${rigs ? `<span class="rg">${'<i></i>'.repeat(rigs)}</span>` : ''}${kindOn() && !A.sel && A.ways?.card.has(k.u) ? `<span class="wy pr">${A.ways.card.get(k.u)}</span>` : ''}${uSig.cuff(k)}${uSig.pin(S, k, keepU.has(k.u))}`
       );
+      el.full = `${w}.${hh}.${full}`;
+      const O = open ? uSig.open(M, r, x, y, w, hh, k.hid) : null;
+      for (const [p, v] of [['--w', O?.w], ['--h', O?.h]]) v ? el.style.setProperty(p, v + 'px') : el.style.removeProperty(p);
+      el.classList.toggle('few', lines);
+      el.classList.toggle('slim', lines && hh < 54);
+      el.classList.toggle('open', open);
+      el.classList.toggle('hid', !!k.hid);
+      el.classList.toggle('pick', uSig.picking());
       el.classList.toggle('no', !L.length);
       el.classList.toggle('up', up);
       el.classList.toggle('way', !!(kindOn() && !A.sel && A.ways?.card.has(k.u)));
       el.classList.toggle('teach', !up && L.length > 0 && !S.quiet && typeof FIRST !== 'undefined' && FIRST.about(C, c.ty));
       el.classList.toggle('t-' + c.ty, true);
       el.setAttribute('aria-label', `${c.n}, ${cost} breath. ${FT.text(S, c)}`);
-      el.style.zIndex = up ? 30 : j + 1;
-      const [dx, dy, s] = up ? (M === 'tall' ? [0, r.w < 520 ? 0 : -Math.min(22, y + 14), 1.04] : [M === 'side' ? -12 : 0, 0, 1.04]) : [0, 0, 1],
+      el.style.zIndex = open || up ? 30 : j + 1;
+      const [dx, dy, s] = O ? [O.x - x, O.y - y, 1] : k.hid && !up ? (M === 'side' ? [-10, 0, 1] : [0, -5, 1]) : up ? (M === 'tall' ? [0, r.w < 520 ? 0 : -Math.min(22, y + 14), 1.04] : [M === 'side' ? -12 : 0, 0, 1.04]) : [0, 0, 1],
         go = () => {
           el.style.transform = `translate(${x + dx}px,${y + dy}px) scale(${s})`;
           el.style.opacity = 1;
@@ -1173,24 +1209,45 @@ const FIGHT = (() => {
   }
   // words that do not fit are set a little smaller, never below 11.5
   const fit = () => {
+    let more = 0;
     for (const el of E.hand.children) {
       const b = el.querySelector('.bd'),
-        k = E.hand.style.cssText + el._h;
-      if (!b || el.fk === k) continue;
+        k = E.hand.style.cssText + el.style.width + el._h;
+      if (!b || el.fk === k || el.classList.contains('gone')) continue;
       el.fk = k;
       b.style.fontSize = '';
       b.classList.remove('low');
-      let z = parseFloat(getComputedStyle(b).fontSize);
-      while (b.scrollHeight > b.clientHeight + 1 && z > 11.5) {
-        z = Math.max(11.5, z - 0.5);
-        b.style.fontSize = z + 'px';
-      }
-      if (b.scrollHeight > b.clientHeight + 1) b.classList.add('low');
+      // short cards: a figure that has no room is left out whole, never cut
+      const T = [...b.querySelectorAll('.fg i')],
+        fg = b.querySelector('.fg');
+      for (const t of T) t.hidden = false;
+      while (T.length > 1 && (b.scrollHeight > b.clientHeight + 1 || fg.scrollHeight > fg.clientHeight + 1)) T.pop().hidden = true;
+      const shrink = () => {
+        b.style.fontSize = '';
+        let z = parseFloat(getComputedStyle(b).fontSize);
+        while (b.scrollHeight > b.clientHeight + 1 && z > 11.5) {
+          z = Math.max(11.5, z - 0.5);
+          b.style.fontSize = z + 'px';
+        }
+        return b.scrollHeight <= b.clientHeight + 1;
+      };
+      if (shrink() || el.classList.contains('few')) continue;
+      b.classList.add('low');
+      if (shrink()) continue;
+      if (el.classList.contains('open')) {
+        // the one you hold grows until all of it can be read
+        const h0 = parseFloat(el.style.getPropertyValue('--h')),
+          h1 = Math.min(E.hand.clientHeight - 2, h0 + b.scrollHeight - b.clientHeight + 2),
+          m = /translate\(([-\d.]+)px, ?([-\d.]+)px\)/.exec(el.style.transform);
+        el.style.setProperty('--h', h1 + 'px');
+        if (m) el.style.transform = `translate(${m[1]}px,${Math.max(1, Math.min(+m[2] - (h1 - h0) / 2, E.hand.clientHeight - h1 - 1))}px) scale(1)`;
+      } else more = (A.tight ??= new Map()).set(+el.dataset.u, el.full); // still too long: it says its figures instead
     }
-  };
-  const kept = () => {
-    const L = S.hand.filter(k => !FT.card(S, k).stay).sort((a, b) => FT.card(S, b).cost - FT.card(S, a).cost);
-    return L[0]?.u;
+    if (more && !fit.on) {
+      fit.on = 1;
+      hand();
+      fit.on = 0;
+    }
   };
   const gone = (el, played) => {
     if (!el || el.classList.contains('gone')) return;
@@ -1233,6 +1290,7 @@ const FIGHT = (() => {
     if (i < 0 || !a) return false;
     const el = E.hand.querySelector(`[data-u="${u}"]`);
     A.was = slots.map((s, j) => s || A.was?.[j] || 0);
+    uSig.before(S, FT.card(S, S.hand[i]), el);
     if (!C.play(i, a)) {
       say('deny');
       return false;
@@ -1241,6 +1299,7 @@ const FIGHT = (() => {
     say('play');
     hap('pick');
     gone(el, 1);
+    uSig.after(S);
     after();
     return true;
   }
@@ -1488,7 +1547,7 @@ const FIGHT = (() => {
       return;
     }
     const i = cardI(u);
-    if (i < 0 || S.over) return;
+    if (i < 0 || S.over || uSig.pick(u)) return;
     if (A.sel?.t === 'card' && A.sel.u === u) {
       A.sel = A.hov = A.pre = null;
     } else {
@@ -1512,6 +1571,7 @@ const FIGHT = (() => {
       say('ui');
       hand();
       hud();
+      uSig.pinned(S, +k.dataset.k, el);
       drag = null;
       return;
     }
@@ -1537,6 +1597,7 @@ const FIGHT = (() => {
       p = cellAt(e.clientX, e.clientY),
       i = selI(),
       a = p && i >= 0 && FT.aimAt(S, i, ...p);
+    uSig.drag(e, 1);
     d.el.style.transform = `translate(${e.clientX - H.left - r / 2}px,${e.clientY - H.top + 26}px) scale(.62)`;
     const k = a ? p.join() : '';
     if (k !== d.k) {
@@ -1554,6 +1615,7 @@ const FIGHT = (() => {
       if (e.type === 'pointerup') tapCard(d.u);
       return;
     }
+    if (uSig.drop(d.u, e)) return;
     const i = selI(),
       L = i >= 0 ? FT.aims(S, i) : [],
       p = cellAt(e.clientX, e.clientY),
@@ -1603,6 +1665,7 @@ const FIGHT = (() => {
     if (A.turned && S.me.hp < S.me.max * 0.25 && (w?.hp ?? 0) >= S.me.max * 0.25) say('a_bell', { v: 0.9, rate: 0.6 });
   }
   function onEv(e) {
+    uSig.ev(e);
     if (e.t === 'rest') {
       A.busy = false;
       if (A.turned) A.free = performance.now();
@@ -1620,6 +1683,7 @@ const FIGHT = (() => {
       hand();
       paint();
       heard();
+      uSig.rest(C);
       if (A.did && !S.over) {
         const l = A.did;
         A.did = null;
