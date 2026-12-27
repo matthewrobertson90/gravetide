@@ -17,7 +17,9 @@ const PEOPLE = (() => {
       sure: 6, // never more maps than this without anybody
       back: 3, // maps before somebody lost can be met again
       ghost: 25,
-      bounty: 0.35 // of the map's salt
+      bounty: 0.35, // of the map's salt
+      late: 9, // cards from this level on are not taught to somebody
+      old: 7 // below this one
     });
   // n, job, g (her, him), where: goes on after the name and a comma. call: what they shout. thanks: when they are up the rope. lost: when you meet them again among the drowned
   X.list = [
@@ -104,10 +106,14 @@ const PEOPLE = (() => {
       a = Ob(h.folkAt),
       n = (a.n || 0) + 1,
       gone = a.last ? n - a.last : 99;
-    if (m.g || !m.packs || m.chart.ms || !ATL[m.id]) return m;
+    if (m.g || !m.packs || !ATL[m.id]) return m;
     const left = X.list.filter(p => !f[p.id]),
       none = left.length === X.list.length;
-    if (!m.aim && left.length && gone > 1 && h.st.maps >= K.from && (none || gone > K.sure || dice(k, 1) * 100 < K.p(m.tier))) m.soul = none ? left[0].id : left[Math.floor(dice(k, 2) * left.length)].id;
+    /* nobody met yet: on the fourth map, unless it asks for something else, and on the fifth whatever it asks. They are close to whichever pack wakes first, so nobody walks past them */
+    m.soul1 = none && h.st.maps >= K.from && (!(m.aim || m.chart.ms) || h.st.maps > K.from) ? 1 : 0;
+    if (m.soul1) m.soul = left[0].id;
+    if (m.soul1 || m.chart.ms) return m;
+    if (!m.aim && left.length && gone > 1 && h.st.maps >= K.from && (gone > K.sure || dice(k, 1) * 100 < K.p(m.tier))) m.soul = left[Math.floor(dice(k, 2) * left.length)].id;
     else if (!m.les) {
       const L = X.list.filter(p => f[p.id] === 'lost' && n - (Ob(a.lost)[p.id] || 0) >= K.back);
       if (L.length && dice(k, 3) * 100 < K.ghost) m.ghost = L[Math.floor(dice(k, 4) * L.length)].id;
@@ -120,7 +126,7 @@ const PEOPLE = (() => {
       w = R.w,
       L = w.packs.filter(p => !p.boss && !p.opt && p.mem.length),
       d = n => dice(R.seed | 0, n);
-    if (M.soul && own(BY, M.soul) && L.length) w.soul = { id: M.soul, pk: L[Math.floor(d(5) * L.length)].i };
+    if (M.soul && own(BY, M.soul) && L.length) w.soul = { id: M.soul, pk: L[Math.floor(d(5) * L.length)].i, ...(M.soul1 ? { any: 1 } : {}) };
     if (M.ghost && own(BY, M.ghost)) {
       const free = L.flatMap(p => p.mem.filter(e => !e.carry && !FOES[e.k].rival)),
         F = free.filter(e => e.lead),
@@ -177,7 +183,7 @@ const PEOPLE = (() => {
   };
   F.wake = (S, pk) => {
     const w = S.w.soul;
-    if (!w || w.pk !== pk || S.soul || !own(BY, w.id)) return;
+    if (!w || (!w.any && w.pk !== pk) || S.soul || !own(BY, w.id)) return;
     const p = X.spots(S)[0];
     if (!p) return;
     S.soul = { id: w.id, n: BY[w.id].n, y: p.y, c: p.c, t: K.turns, st: 'wait' };
@@ -209,7 +215,7 @@ const PEOPLE = (() => {
     const s = S?.soul;
     if (!s) {
       const w = S?.w?.soul;
-      return w && own(BY, w.id) && S.quiet && !S.over && S.ps[w.pk] === 1 ? { st: 'far', t: 'Somebody is calling', sub: 'They are close to the next pack.' } : null;
+      return w && own(BY, w.id) && S.quiet && !S.over && (w.any ? S.ps.includes(1) : S.ps[w.pk] === 1) ? { st: 'far', t: 'Somebody is calling', sub: 'They are close to the next pack.' } : null;
     }
     const p = BY[s.id];
     if (!p) return null;
@@ -244,6 +250,7 @@ const PEOPLE = (() => {
     a.n++;
     res.folk = res.rest = null;
     if (s && own(BY, s.id)) {
+      if (s.st === 'wait' && res.won) s.st = 'safe'; /* the boss is down, and they are out of danger with him */
       a.last = a.n;
       if (s.st !== 'wait' && !h.folk[s.id]) {
         h.folk[s.id] = s.st;
@@ -287,7 +294,7 @@ const PEOPLE = (() => {
       // one of two cards that a later level opens: from three levels on, the nearest five
       const had = new Set([...GEAR.cardsOf(h.cls, h.lvl), ...(h.cards0 || []), ...(h.cardPick || []), ...h.deck]);
       const C = GEAR.cardsOf(h.cls, 99)
-          .filter(c => !had.has(c))
+          .filter(c => !had.has(c) && (CARDS[c].rung < K.late || h.lvl >= K.old))
           .sort((a, b) => CARDS[a].rung - CARDS[b].rung),
         far = C.filter(c => CARDS[c].rung > h.lvl + 2);
       L = some((far.length > 1 ? far : C).slice(0, 5), 2).map(id => ({ k: 'card', id }));

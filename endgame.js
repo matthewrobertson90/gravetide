@@ -460,7 +460,8 @@ const EG = (() => {
       live = M.filter(m => !skip.has(m)),
       harder = fx.harder && !c.free ? 1 : 0,
       s = t + harder + live.reduce((a, m) => a + m.s, 0),
-      weak = GEAR.might(h) - s >= 2.5,
+      mine = Math.round(GEAR.might(h) * 10) / 10,
+      weak = mine - s >= 2.5,
       dn = worth_(c) * (1 + (fx.modpay || 0) / 100);
     const k = hash(c.free ? c.cid + h.st.maps : c.cid + c.id),
       les = !c.r && t < 3 && h.st.maps < FIRST.length && n && !n.g ? FIRST[h.st.maps] : null,
@@ -502,7 +503,8 @@ const EG = (() => {
       chestember: fx.chestember ? 1 : 0,
       stock: {
         bossi: (fx.bossi || 0) / 100,
-        sure: fx.bosssure || les ? 1 : 0,
+        /* a chart as strong as you are, or stronger, is sure to have something to wear on it. Run.spoils sees to it that you come home with it */
+        sure: fx.bosssure || les || (!c.free && s >= mine) ? 1 : 0,
         ember: 1 + (fx.embers || 0) / 100,
         fine: (fx.emberfine || 0) / 100,
         pair: (fx.emberpair || 0) / 100,
@@ -789,7 +791,10 @@ const EG = (() => {
   };
   E.restockIn = h => (h.market ? Math.max(0, MARKET.restock - (h.st.maps - h.market.at)) : 0);
   E.market = h => {
-    if (h.market && h.st.maps - h.market.at < MARKET.restock) return h.market.offers;
+    if (h.market && h.st.maps - h.market.at < MARKET.restock) {
+      /* what he has found since may have made a line worth nothing to him: another one in its place */ for (const o of h.market.offers) if (o.k === 'item' && !o.sold && o.it && GEAR.idle(h, o.it)) GEAR.reline(h, o.it);
+      return h.market.offers;
+    }
     const t = topT(h),
       p = pays(h),
       out = [],
@@ -923,7 +928,7 @@ const EG = (() => {
     }
     if (k === 'found') {
       P.slot = r.slot;
-      P.lines = GEAR.linePool(h.cls, 'rule').filter(q => h.deck.includes(GEAR.PATCH[q].card));
+      P.lines = GEAR.linePool(h.cls, 'rule').filter(q => h.deck.includes(GEAR.PATCH[q].card) && GEAR.helps(h, q));
       const s = `${/^(gloves|boots)$/.test(r.slot) ? 'Found' : 'A Found'} ${GEAR.SLOT[r.slot === 'ring' ? 'ring1' : r.slot]?.[0].toLowerCase() || r.slot}`;
       return say(P.lines.length ? `${s} that changes one of your cards` : s, 'Its amounts are the best a found item can have.');
     }

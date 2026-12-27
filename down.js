@@ -697,7 +697,7 @@ const DOWN = (() => {
       h.cls,
       'rule',
       t.l.filter(k => GEAR.PATCH[k])
-    ).filter(k => GEAR.PATCH[k]);
+    ).filter(k => GEAR.PATCH[k] && GEAR.helps(h, k, t));
   // o: { pw } which power, { out, to } which danger goes and which comes, { to } which line
   X.use = (h, z, t, o = {}) => {
     const L = X.state(h).prz,
