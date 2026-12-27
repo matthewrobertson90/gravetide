@@ -483,7 +483,7 @@ const EG = (() => {
       s,
       weak: weak && !les ? 1 : 0,
       rival: !les && !weak && t >= 5 && (k >> 4) % 100 < (T.rival ?? 10) ? ['r_ferryman', 'r_widow', 'r_diver', 'r_twins', 'r_magistrate', 'r_boy'][(k >> 9) % 6] : null,
-      packs: les ? les.packs : weak ? 1 + ((k >>> 8) % 2) : 2 + ((k >> 8) % 100 < T.three ? 1 : 0),
+      packs: les ? les.packs : weak ? 1 + ((k >>> 8) % 2) : 2 + ((k >>> 8) % 100 < T.three ? 1 : 0),
       fork,
       danger: Object.fromEntries(live.map(m => [m.id, 1])),
       rules: { ...Object.fromEntries(live.filter(m => m.rule).map(m => [m.rule, 1])), ...(c.kp && RULES[c.kp]?.pw ? { [c.kp]: 1 } : {}) },
