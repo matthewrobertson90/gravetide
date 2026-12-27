@@ -282,7 +282,7 @@ const SHORE = (() => {
   X.tune = { life: 1, blow: 1 };
   /* five tiers to learn in, then so much a tier for good */ X.curve = (t, a, b, g) => (t < 5 ? a * Math.pow(b / a, (t - 1) / 4) : b * Math.pow(g, t - 5));
   X.life = t => X.curve(t, T10.lifeAt1, T10.lifeAt5, T10.growL) * X.tune.life;
-  X.blow = t => X.curve(t, T10.blowAt1, T10.blowAt5, T10.growB) * X.tune.blow;
+  X.blow = t => X.curve(t, T10.blowAt1, T10.blowAt5, T10.growB) * X.tune.blow * (T10.hump[t] || 1); // hump: where a habit without a thought won too long
   return X;
 })();
 if (typeof module !== 'undefined') module.exports = { ...require('./fight.js'), SHORE };
