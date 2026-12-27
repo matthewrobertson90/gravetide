@@ -333,7 +333,7 @@ const EG = (() => {
   };
 
   // ================= the first six maps: one new thing each =================
-  // les: the one thing to do on this map, and it stays at the top of the fight until it has been done (first.js). packs and sets: how many and who. L, B: their life and their blows, as shares of what tier 1 has. bx: the boss's life. see: what it is there to teach. dot: what Dot says, and when: start, wake, or the first time a thing of that kind is coming (strike, slam, guard, boss). first.js says it
+  // odd: the last one of the second pack is NEW[class]. les: the one thing to do on this map, and it stays at the top of the fight until it has been done (first.js). packs and sets: how many and who. L, B: their life and their blows, as shares of what tier 1 has. bx: the boss's life. see: what it is there to teach. dot: what Dot says, and when: start, wake, or the first time a thing of that kind is coming (strike, slam, guard, boss). first.js says it
   const FIRST = (E.FIRST = [
     {
       packs: 1,
@@ -372,6 +372,7 @@ const EG = (() => {
       bx: 0.85,
       boss: 4,
       see: 'walk',
+      odd: 1,
       les: ['Walk', 'Be where a blow cannot reach'],
       dot: [['wake', '<b>One step a turn is free.</b> An archer shoots in a straight line. Put a rock or somebody else in the way.']]
     },
@@ -386,6 +387,7 @@ const EG = (() => {
       bx: 0.95,
       boss: 0,
       see: 'slam',
+      odd: 1,
       les: ['Red squares', 'Let one land on nobody, or on them'],
       dot: [['wake', '<b>Red squares are hit when you end the turn.</b> Whoever stands there is hit, his friends as well.']]
     },
@@ -414,10 +416,12 @@ const EG = (() => {
       bx: 1,
       boss: 1,
       see: 'hand',
+      odd: 1,
       les: ['Your hired hand', 'Tap them, then what they should do'],
       dot: [['start', '<b>Your hired hand acts after you do.</b> You see what they will do before you end the turn. Once a turn you may tell them otherwise.']]
     }
   ]);
+  const NEW = (E.NEW = { reaver: 'acolyte', pyre: 'archer', storm: 'crab', stalker: 'acolyte', binder: 'crab' });
   // ================= from a chart to a map =================
   const hash = s => {
     let n = 7;
@@ -467,6 +471,7 @@ const EG = (() => {
       danger: Object.fromEntries(live.map(m => [m.id, 1])),
       rules: { ...Object.fromEntries(live.filter(m => m.rule).map(m => [m.rule, 1])), ...(c.kp && RULES[c.kp]?.pw ? { [c.kp]: 1 } : {}) },
       aim: les || typeof AIMS === 'undefined' ? null : AIMS.of(c, k),
+      spoil: !les && h.st.maps >= 2 ? h.cls : null,
       who: c.who && FOES[c.who] ? c.who : null,
       /* a mission's chart says who runs */ dng: c.m.slice(),
       dn,
@@ -499,7 +504,8 @@ const EG = (() => {
     }
     if (les)
       Object.assign(m, {
-        sets: les.sets.map((k, i) => ({ n: 'lesson' + i, t: 1, k })),
+        /* from the third map on one body in the second pack is somebody the class would rather not meet */
+        sets: les.sets.map((k, i) => ({ n: 'lesson' + i, t: 1, k: les.odd && i ? [...k.slice(0, -1), NEW[h.cls] || k[k.length - 1]] : k })),
         L: SHORE.life(t) * les.L,
         B: SHORE.blow(t) * les.B,
         bossx: les.bx,

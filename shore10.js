@@ -64,6 +64,48 @@ const SHORE = (() => {
     { n: 'Wake', t: 7, k: ['bearer', 'leech', 'potter', 'hound'], b: 1 },
     { n: 'Works outing', t: 7, k: ['stoker', 'cart', 'crab', 'husk'], b: 1 }
   ]);
+  // from his third map on about one pack in three (T10.spoil) is one that spoils what a class does by habit. They come in place of an ordinary pack, made up to the same weight.
+  // t: from which tier. watch: one of them keeps watch, and the pack wakes from two squares further off. wide: they lie far apart
+  const SPOIL = (X.SPOIL = {
+    // the Tallyman stands fast and counts: here he has to move
+    reaver: [
+      { n: 'Cross and bow', t: 1, k: ['acolyte', 'archer'] },
+      { n: 'Two crosses', t: 2, k: ['acolyte', 'acolyte'] },
+      { n: 'Net and cross', t: 3, k: ['netter', 'acolyte'] }
+    ],
+    // the Wrecklight calls them off for nothing: these do not have to walk
+    pyre: [
+      { n: 'Two bows', t: 1, k: ['archer', 'archer'], wide: 1 },
+      { n: 'Bow and cross', t: 2, k: ['archer', 'acolyte'] },
+      { n: 'Bow and club', t: 3, k: ['brute', 'archer'] }
+    ],
+    // the Steeplejack shocks and lets it jump: too far apart, or behind a shell
+    storm: [
+      { n: 'Shell and bow', t: 1, k: ['crab', 'archer'], wide: 1 },
+      { n: 'Two shells', t: 2, k: ['crab', 'crab'], wide: 1 },
+      { n: 'Shell and harpoon', t: 3, k: ['crab', 'whaler'], wide: 1 }
+    ],
+    // the Smuggler hits them asleep and collars up: one is awake, or a cross reaches him anywhere
+    stalker: [
+      { n: 'Lookout', t: 1, k: ['hound', 'archer'], watch: 1 },
+      { n: 'Lookout and cross', t: 2, k: ['acolyte', 'hound'], watch: 1 },
+      { n: 'Lookout and club', t: 3, k: ['brute', 'acolyte'], watch: 1 }
+    ],
+    // the Wakekeeper hides behind his dead: a shell they cannot break, a burst that takes them all
+    binder: [
+      { n: 'Shell and pack', t: 1, k: ['crab', 'archer'] },
+      { n: 'Shell and gas', t: 2, k: ['crab', 'bloater'] },
+      { n: 'Gas and bow', t: 3, k: ['bloater', 'archer', 'bloater'] }
+    ]
+  });
+  // the same weight as the pack it stands in for, the rest are Husks and Tidehounds
+  X.spoil = (P, set) => {
+    const w = L => L.reduce((a, k) => a + FOES[k].w, 0),
+      ks = P.k.slice(),
+      n = w(set.k);
+    while (ks.length < 7 && w(ks) < n - 0.5) ks.push(ks.length % 2 ? 'hound' : 'husk');
+    return { ...P, k: ks };
+  };
   const WAVES = [
     ['husk', 'hound'],
     ['skitter', 'skitter', 'skitter'],
@@ -127,7 +169,9 @@ const SHORE = (() => {
           P.filter(p => p !== lead)
         ),
         F = (o.sets || SETS).filter(s => s.t <= t && (t < 6 || s.t >= t - 9 || s.k.length > 4) && (X.full || !s.b) && !used.has(s.n)),
-        set = pick(F.length ? F : SETS.filter(s => s.t <= t && (X.full || !s.b)));
+        set_ = pick(F.length ? F : SETS.filter(s => s.t <= t && (X.full || !s.b))),
+        Z = o.spoil && SPOIL[o.spoil] && !hard && !o.sets && rnd() < T10.spoil ? SPOIL[o.spoil].filter(s => s.t <= t) : [],
+        set = Z.length ? X.spoil(pick(Z), set_) : set_;
       used.add(set.n);
       let ks = [...set.k];
       if (t === 1 && o.first) ks = ks.slice(0, 2 + i);
@@ -151,6 +195,13 @@ const SHORE = (() => {
         if (!q) break;
         spots.push(q);
       }
+      if (set.wide) {
+        for (let y = y0; y < y0 + 4; y++) for (let c = 0; c < w; c++) if (rows[y] && rows[y][c] === 0 && !spots.some(s => s[0] === y && s[1] === c)) spots.push([y, c]);
+        const far = s => Math.min(...out.map(q => Math.max(Math.abs(q[0] - s[0]), Math.abs(q[1] - s[1])))),
+          out = [spots.shift()];
+        while (out.length < ks.length && spots.length) out.push(...spots.splice(spots.map(far).reduce((b, v, i, a) => (v > a[b] ? i : b), 0), 1));
+        spots.splice(0, 99, ...out);
+      }
       const mem = ks.slice(0, spots.length).map((k, j) => ({ k, y: spots[j][0], c: spots[j][1], r: 0 }));
       const r = hard ? 2 : t >= 2 && rnd() < 0.35 + t * 0.02 ? 1 : 0;
       if (r) {
@@ -161,6 +212,7 @@ const SHORE = (() => {
       if (rv === i && !hard) {
         mem[0] = { ...mem[0], k: o.rival, r: 0, tr: null };
       }
+      if (set.watch) mem[mem.length - 1].watch = 1;
       const ys = mem.map(m => m.y),
         waves =
           (o.danger?.second && !hard) || (!hard && !o.weak && t >= 3 && rnd() < (o.wave ?? 0.35)) ? [{ t: 3 + Math.floor(rnd() * 2), ks: pick(WAVES).slice() }] : [];
@@ -180,6 +232,8 @@ const SHORE = (() => {
             c = pick([0, 1, 5, 6]);
           rows[y0 + y][c] = rnd() < 0.5 ? 1 : 2;
         }
+        const Q = BOSS[o.boss]?.room || {}; // on either side of him, a square away from the edge
+        for (const [k, v] of [['rock', 1], ['deep', 2]]) for (let i = 0; i < (Q[k] || 0); i++) rows[y0 + 3 + Math.floor(rnd() * 2)][i % 2 ? 5 : 1] = v;
         packs.push({
           i: 0,
           boss: 1,

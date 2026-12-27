@@ -634,7 +634,48 @@ const FT = (() => {
     }
   });
   const bumpV = S => sc(S, 'strike', has(S, 'slam') ? 10 : R.bump) + (has(S, 'yballast') ? S.me.g : 0);
-  const push = (X.push = (S, u, [a, b], n, mine) => {
+  // a boss does not budge. A shove turns him a quarter away from where it came, a drag, a light or a decoy a quarter towards it: once a turn.
+  // to: which way he is moved, from: where that comes from, near: 1 it draws him, 0 it sends him off. What he is winding up goes with him
+  const swing = (X.swing = (S, e, to, from, near) => {
+    if (S.over || e.s !== 2 || e.hp <= 0 || e.slp || !e.int) return false;
+    const [a, b] = e.f,
+      d = a * to[0] + b * to[1];
+    let f = to;
+    if (has(S, 'yface') && (!near || from === S.me)) f = way(from, e);
+    else if (d > 0) return false;
+    else if (d < 0) {
+      const [y, c] = mid(e),
+        w = (a ? mid(from)[1] - c : mid(from)[0] - y) * (near ? 1 : -1) >= 0 ? 1 : -1;
+      f = a ? [0, w] : [w, 0];
+    }
+    if ((f[0] === a && f[1] === b) || !count(S, '_turn', 1)) return false;
+    e.f = f;
+    astray(S, e);
+    emit(S, { t: 'turnto', id: e.id, f, how: 'turned' });
+    emit(S, { t: 'plan', id: e.id });
+    return true;
+  });
+  // his blow once he has been turned: a charge runs the new way, a slam comes down in front of him, rows, columns and blades move on by one. All round him and strikes stay as they are
+  const astray = (S, e) => {
+    const b = e.int,
+      [y, c] = e.f,
+      m = S.me;
+    if (b.go) return;
+    b.turned = 1;
+    if (PLACED.includes(b.k)) {
+      const n = b.k === 'drop' || b.k === 'pot' ? 1 : 2,
+        side_ = (p, q) => (Math.abs(p - q) >= Math.abs(p + 1 - q) ? p : p + 1);
+      b.at = y ? [y > 0 ? e.y + 1 + n : e.y - n, side_(e.c, m.c)] : [side_(e.y, m.y), c > 0 ? e.c + 1 + n : e.c - n];
+    } else if (b.k === 'rows' || b.k === 'cols') b.alt = b.alt ? 0 : 1;
+    else if (b.k === 'comb') b.lane = ++e.lane % CN(S);
+    else if (b.k === 'oars') b.across = b.across ? 0 : 1;
+    else if (D(e).cut && D(e).cut.includes(b.k)) {
+      if (b.call) b.call = [b.call[0], 0];
+      if (b.might) b.might = 0;
+      b.off = 1;
+    }
+  };
+  const push = (X.push = (S, u, [a, b], n, mine, from) => {
     if (u.hp <= 0 || S.over || (u === S.me && has(S, 'moor'))) return;
     if (mine && has(S, 'yfar')) n++;
     if (dng(S, 'boots') && u.side === 'foe') n = Math.min(n, 1);
@@ -642,6 +683,7 @@ const FT = (() => {
     if (u.s === 2 && mine && count(S, '_boss', 1)) {
       const v = bumpV(S);
       fire_(S, 'shove', u);
+      swing(S, u, [a, b], from || S.me);
       emit(S, { t: 'bump', id: u.id, y: u.y + 0.5, c: u.c + 0.5, d: v });
       lose(S, u, v, 'bump');
       if (!S.over) fire_(S, 'bump', u);
@@ -681,6 +723,7 @@ const FT = (() => {
   });
   const drag = (X.drag = (S, u, to, n, mine) => {
     if (u.hp <= 0 || u.thing || (u === S.me && has(S, 'moor'))) return;
+    if (u.s === 2) return void (mine && swing(S, u, way(u, to), to, 1));
     if (dng(S, 'boots') && u.side === 'foe') n = Math.min(n, 1);
     if (mine && u.side === 'foe' && u.s !== 2) fire_(S, 'shove', u);
     for (let i = 0; i < n && u.hp > 0 && gap(u, to) > 1; i++) {
@@ -918,7 +961,9 @@ const FT = (() => {
           if (S.over) break;
         }
         if (c.face) {
+          const f = e.f;
           e.f = way(m, e);
+          if (e.boss && e.int && (f[0] !== e.f[0] || f[1] !== e.f[1]) && count(S, '_turn', 1)) astray(S, e);
           emit(S, { t: 'turnto', id: e.id });
           if (e.int?.go) e.shy = 1;
         }
@@ -938,9 +983,14 @@ const FT = (() => {
     if (c.push && !S.over) {
       const O = c.bury ? { y: a.y, c: a.c, s: 1 } : m,
         S2 = T.filter(e => e.hp > 0).sort((p, q) => gap(q, O) - gap(p, O));
-      for (const e of S2) push(S, e, a.dir && c.area !== 'front1' ? a.dir : way(O, e), c.push, 1);
+      for (const e of S2) push(S, e, a.dir && c.area !== 'front1' ? a.dir : way(O, e), c.push, 1, O);
     }
     if (c.pull && !S.over) for (const e of T.filter(e => e.hp > 0).sort((p, q) => gap(p, m) - gap(q, m))) drag(S, e, m, c.pull, 1);
+    if (c.lure)
+      for (const e of T.filter(e => e.s === 2 && e.hp > 0)) {
+        if (e.slp) wake(S, e.pk, 'hit');
+        swing(S, e, way(e, a), a, 1);
+      }
     if (c.lure)
       for (const e of T.filter(e => e.s !== 2).sort((p, q) => gapTo(p, a.y, a.c) - gapTo(q, a.y, a.c)))
         for (let i = 0; i < c.lure && e.hp > 0 && !S.over; i++) {
@@ -1031,7 +1081,10 @@ const FT = (() => {
       }
       if (c.raise) raise(S, c.raise, a.y, a.c);
       if (c.rod) thing(S, 'rod', a.y, a.c, 2);
-      if (c.decoy) thing(S, 'decoy', a.y, a.c, 1, Math.round((c.decoy * S.K.s.life) / R.life));
+      if (c.decoy) {
+        thing(S, 'decoy', a.y, a.c, 1, Math.round((c.decoy * S.K.s.life) / R.life));
+        for (const e of awake(S)) if (e.s === 2 && gapTo(e, a.y, a.c) <= 2) swing(S, e, way(e, a), a, 1);
+      }
       if (c.order) for (const p of pals(S)) palHit(S, p);
       if (c.pw) S.pw[c.pw] = (S.pw[c.pw] || 0) + 1;
     }
@@ -1172,7 +1225,10 @@ const FT = (() => {
           const n = k === 'guard' ? v.g - u.g : (v.st[k] || 0) - (u.st[k] || 0);
           if (n) st[k] = n;
         }
-      if (d || Object.keys(st).length || (v && (v.y !== u.y || v.c !== u.c))) o.push({ id: u.id, side: u.side, d, dead: !v || v.hp <= 0, st, y: v?.y, c: v?.c });
+      /* turned: a boss who has been turned looks this way now, and what he winds up has gone with him */
+      const turned = v && v.boss && v.hp > 0 && v.int?.turned && (v.f[0] !== u.f[0] || v.f[1] !== u.f[1]) ? v.f : null;
+      if (d || turned || Object.keys(st).length || (v && (v.y !== u.y || v.c !== u.c)))
+        o.push({ id: u.id, side: u.side, d, dead: !v || v.hp <= 0, st, y: v?.y, c: v?.c, ...(turned ? { turned } : {}) });
     }
     return o;
   });
@@ -1268,10 +1324,12 @@ const FT = (() => {
   };
 
   // ---------- the shore: who sleeps, who wakes ----------
+  // early bosses have less life than their tier would give them: T10.bossLow of it up to tier T10.bossFlat, all of it from T10.bossTo on
+  const bossLife = (X.bossLife = t => (t >= 1 && t < R.bossTo ? R.bossLow + (1 - R.bossLow) * Math.max(0, (t - R.bossFlat) / (R.bossTo - R.bossFlat)) : 1));
   const mk = (X.foe = (S, k, y, c, o = {}) => {
     const d = FOES[k] || BOSS[k],
       rare = o.r || 0,
-      hp = Math.max(1, Math.round(d.hp * (o.L || S.L) * [1, 1.5, 2.2][rare] * (o.x || 1)));
+      hp = Math.max(1, Math.round(d.hp * (o.L || S.L) * [1, 1.5, 2.2][rare] * (o.x || 1) * (BOSS[k] ? bossLife(S.w.tier) : 1)));
     return {
       id: 'e' + ++S.eid,
       side: 'foe',
@@ -1297,7 +1355,8 @@ const FT = (() => {
       int: null,
       ...(o.bx ? { bx: o.bx } : {}),
       ...(o.run ? { run: 1, mv: 1 } : {}),
-      ...(o.goer ? { goer: 1 } : {})
+      ...(o.goer ? { goer: 1 } : {}),
+      ...(o.watch ? { watch: 1 } : {})
     };
   });
   const near_ = (S, P) => P.mem.some(m => m.y >= S.top - 2 && m.y < S.top + S.w.rows + 2 && m.c >= S.col - 2 && m.c < S.col + CN(S) + 2);
@@ -1425,7 +1484,7 @@ const FT = (() => {
     const o = {},
       F = flood(S, { y, c, s: 1 }, 1),
       w = R.wake + (dng(S, 'light') ? 6 : 0) - (has(S, 'ghush') ? 1 : 0);
-    for (const e of asleep(S)) if (o[e.pk] === undefined && cellsOf(e).some(p => (F[key(S, ...p)] ?? 99) <= w + (e.boss ? 1 : 0))) o[e.pk] = e.id;
+    for (const e of asleep(S)) if (o[e.pk] === undefined && cellsOf(e).some(p => (F[key(S, ...p)] ?? 99) <= w + (e.boss ? 1 : 0) + (e.watch ? R.watch : 0))) o[e.pk] = e.id;
     return o;
   };
   const rouse = S => {
@@ -1645,7 +1704,7 @@ const FT = (() => {
       for (let y = S.top; y < S.top + S.w.rows; y++) for (let c = S.col; c < S.col + CN(S); c++) if (!wall(S, y, c) && !is(e, y, c)) o.push([y, c]);
       return o;
     };
-    if (K === 'oars') return board().filter(p => p[0] !== e.y && p[0] !== e.y + 1);
+    if (K === 'oars') return board().filter(p => (b.across ? p[1] !== e.c && p[1] !== e.c + 1 : p[0] !== e.y && p[0] !== e.y + 1));
     if (K === 'comb') return board().filter(p => p[1] - S.col !== (b.lane ?? 0) % CN(S));
     if (K === 'ring') return board().filter(p => gapTo(e, ...p) === 1);
     if (K === 'outer') return board().filter(p => gapTo(e, ...p) > 1);
@@ -1653,6 +1712,12 @@ const FT = (() => {
     if (K === 'cols') return board().filter(p => (p[1] - S.col + (b.odd ? 1 : 0) + (b.alt ? 1 : 0)) % 2 === 0);
     if (!b.at) return [];
     const [y, c] = b.at;
+    if (b.turned) {
+      const s = e.s - 1;
+      return (K === 'cross' ? [[y, c], ...DIR.map(([p, q]) => [y + p, c + q])] : K === 'net' || K === 'slam' ? box(S, y, c, 1) : [[y, c]]).filter(
+        p => !wall(S, ...p) && (a ? (a > 0 ? p[0] > e.y + s : p[0] < e.y) : d > 0 ? p[1] > e.c + s : p[1] < e.c)
+      );
+    }
     if (K === 'cross') return [[y, c], ...DIR.map(([p, q]) => [y + p, c + q])].filter(p => !wall(S, ...p));
     if (K === 'net' || K === 'slam') return box(S, y, c, 1).filter(p => !wall(S, ...p));
     return [[y, c]];
@@ -1661,7 +1726,7 @@ const FT = (() => {
   X.danger = S => {
     const o = {};
     for (const e of awake(S)) {
-      if (!e.int || !e.int.d || e.int.go || froze(e) || (e.int.n > 1 && PLACED.includes(e.int.k))) continue;
+      if (!e.int || !e.int.d || e.int.go || froze(e) || (e.int.n > 1 && PLACED.includes(e.int.k) && !e.int.turned)) continue;
       /* one that is still following you has no squares yet */ const Q_ = blowCells(S, e),
         v = amount(S, e, S.me, e.int.share ? Math.round(e.int.d / Math.max(1, bodies(S, Q_, e).filter(u => u !== S.me).length + 1)) : e.int.d)[0];
       for (const p of Q_) {
@@ -1704,11 +1769,13 @@ const FT = (() => {
     return b;
   });
   const reaim = (S, e) => {
+    if (e.int.turned) return;
     const t = prey(S, e);
     if (PLACED.includes(e.int.k)) e.int.at = [t.y, t.c];
     else e.f = way(e, t);
   };
   // what it means to do next. A boss's loop is given in full: he can be read a round ahead
+  const cools = (X.cools = (S, e) => box(S, e.y, e.c, 2).some(p => wet(S, ...p) && gapTo(e, ...p) === 1));
   const RUNS = { blow: { k: 'jab', d: 13, go: 1 } },
     next = (X.next = (S, e) => {
       const d = e.run ? RUNS : D(e),
@@ -1717,7 +1784,7 @@ const FT = (() => {
       if (d.loop && n && n % d.loop.length === 0) {
         give(S, e, 'might', Math.round(3 * S.B));
       }
-      if (d.heat) give(S, e, 'might', Math.round(d.heat * S.B));
+      if (d.heat && !(d.cool && cools(S, e))) give(S, e, 'might', Math.round(d.heat * S.B));
       e.turn++;
       e.int = { n: 1, ...b };
       if (b.k === 'comb') {
@@ -1872,7 +1939,7 @@ const FT = (() => {
       return fire_(S, 'short', e);
     }
     if (b.go) e.dry = 0;
-    emit(S, { t: 'blow', id: e.id, k: b.k, L, d: b.d });
+    emit(S, { t: 'blow', id: e.id, k: b.k, L, d: b.d, f: e.f });
     let any = 0;
     if (b.k === 'burst') {
       e.popped = 0;
@@ -1913,6 +1980,7 @@ const FT = (() => {
     }
     if (b.k === 'broad' || b.k === 'roll')
       for (let i = 0; i < 8 && e.hp > 0 && !S.over && fits(S, e, e.y + e.f[0], e.c + e.f[1]); i++) shift(S, e, e.y + e.f[0], e.c + e.f[1], 'walk');
+    if (b.k === 'broad' && D(e).crash && !any && e.hp > 0 && !S.over) give(S, e, 'exposed', 2);
   });
 
   // ---------- whoever fights beside you: acts by itself when you end the turn, and shows it first ----------
@@ -2348,6 +2416,30 @@ const FT = (() => {
       if (e.t === 'die') fell.push(e.id);
     }
     return { hits, fell, N, all: diff(S, N), me: S.me.hp - Math.max(0, N.me.hp), dead: N.over === 'lost', won: N.over === 'won' || !!N.quiet };
+  };
+
+  // which way a monster turns when he next acts, if you end the turn where you are, or at y, c. All of it is played on a copy.
+  // { f, y, c, cells }: how he strikes and where. now: 0 if he only winds up or cannot act. then: { f, y, c, cells }: how he stands when it is your turn again, and what is red then (his back is what you walk behind). null: he will not be there
+  X.turnsTo = (S, e, y, c) => {
+    const id = e.id || e,
+      N = copy(S);
+    if (y != null && (y !== N.me.y || c !== N.me.c)) {
+      N.ev = null;
+      const p = steps(N)[key(N, y, c)];
+      if (p) X.step(N, y, c);
+      else {
+        N.me.y = y;
+        N.me.c = c;
+      }
+    }
+    if (N.over || N.quiet) return null;
+    N.ev = [];
+    end(N);
+    const u = N.foes.find(x => x.id === id && x.hp > 0),
+      b = N.ev.find(x => x.t === 'blow' && x.id === id);
+    if (!u) return null;
+    const then = { f: u.f, y: u.y, c: u.c, cells: u.int && !u.int.go ? blowCells(N, u) : [] };
+    return { ...(b ? { f: b.f || u.f, cells: b.L, now: 1 } : { f: u.f, cells: [], now: 0 }), y: u.y, c: u.c, then };
   };
 
   // ---------- a map ----------
