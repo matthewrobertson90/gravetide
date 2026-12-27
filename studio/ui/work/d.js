@@ -177,7 +177,7 @@ const U_KN = {
   U_RAR = { 2: 'Found', 3: 'Named', 4: 'Kept' },
   uKindSay = it => `${U_RAR[it.r]} ${U_KN[GEAR.kind(it)].toLowerCase()}, tier ${it.t}`;
 // what it would change, in full: the amounts, then every card whose text is different, then the rules it brings. c: uTchange()
-const uChgHtml = c => {
+const uChgHtml = (c, it) => {
   const am = c.amounts.map(a => `<span class="am ${a.b > a.a ? 'up' : 'dn'}"><em>${a.n}</em> ${a.a} <i>to</i> <b>${a.b}</b></span>`).join(''),
     cards = c.cards
       .map(
@@ -186,15 +186,20 @@ const uChgHtml = c => {
       )
       .join(''),
     more = c.cards.length > 2;
-  return `<div class="chg">${am ? `<p class="ams">${am}</p>` : ''}${c.gain.map(l => `<p class="gn">${esc(l)}</p>`).join('')}${c.lose.map(l => `<p class="ls">You lose: ${esc(l)}</p>`).join('')}${cards ? (more ? `<details class="ccs"><summary>${c.cards.length} of your cards change</summary>${cards}</details>` : cards) : ''}${am || cards || c.gain.length ? '' : '<p class="dim">It changes nothing you use now.</p>'}</div>`;
+  return `<div class="chg">${am ? `<p class="ams">${am}</p>` : ''}${c.gain.map(l => `<p class="gn">${esc(l)}</p>`).join('')}${c.lose.map(l => `<p class="ls">You lose: ${esc(l)}</p>`).join('')}${it && !it.h ? (it.l || []).filter(l => c.K1.cards[GEAR.PATCH[l]?.card] && !c.cards.some(k => k.id === GEAR.PATCH[l].card) && uDead({ it, l }, GEAR.PATCH[l].card, c.slot)).map(l => `<p class="ls">Its line about ${esc(CARDS[GEAR.PATCH[l].card].n)} does nothing: you have that already.</p>`).join('') : ''}${cards ? (more ? `<details class="ccs"><summary>${c.cards.length} of your cards change</summary>${cards}</details>` : cards) : ''}${am || cards || c.gain.length ? '' : '<p class="dim">It changes nothing you use now.</p>'}</div>`;
 };
 // one find: the picture, its name and what it would change. What to do with it stands at the foot of the sheet (uFdo), so it is never below the fold. st: wear, keep or sell. Keep is what happens if nothing is touched
 function uFind(it, rv) {
   const F_ = acts._fs[it.id],
     st = F_.st,
     own = it.h && !h.hand;
-  return `<article class="find r${it.r} ${rv ? 'rv' : ''} ${st}" data-id="${it.id}"><header><span class="it r${it.r}">${itArt(it)}</span><span class="sp"><b class="nmx">${esc(GEAR.itemName(it))}</b><small>${uKindSay(it)}</small>${F_.c.old ? `<small>${st === 'wear' ? 'Took the place of' : 'In place of'} ${esc(GEAR.itemName(F_.c.old))}</small>` : own ? '<small>You have nobody to give it to yet.</small>' : ''}</span>${uWikiB('item', it.id, GEAR.itemName(it))}</header>${uChgHtml(F_.c)}</article>`;
+  return `<article class="find r${it.r} ${rv ? 'rv' : ''} ${st}" data-id="${it.id}"><header><span class="it r${it.r}">${itArt(it)}</span><span class="sp"><b class="nmx">${esc(GEAR.itemName(it))}</b><small>${uKindSay(it)}</small>${F_.c.old ? `<small>${st === 'wear' ? 'Took the place of' : 'In place of'} ${esc(GEAR.itemName(F_.c.old))}</small>` : own ? '<small>You have nobody to give it to yet.</small>' : st === 'wear' ? '' : `<small class="emp">${uEmptySay(it, F_.c.slot)}</small>`}</span>${uWikiB('item', it.id, GEAR.itemName(it))}</header>${uChgHtml(F_.c, it)}</article>`;
 }
+// nothing is there now: said, because a place with nothing in it is the best reason to put something on
+const uEmptySay = (it, sl) => {
+  const k = GEAR.kind(it);
+  return k === 'ring' ? (uTin('ring1') || uTin('ring2') ? 'Your second ring place is empty' : 'Both of your ring places are empty') : it.h ? 'They have none yet' : k === 'off' ? 'Your off hand is empty' : `You ${k === 'weapon' ? 'carry' : 'wear'} no ${U_KN[k].toLowerCase()} yet`;
+};
 const uFdo = it => {
   const st = acts._fs[it.id].st,
     b = (k, t) => `<button data-a="fdo" data-v="${k}" data-id="${it.id}" aria-pressed="${st === k}" class="${st === k ? 'on' : ''}">${t}</button>`;
@@ -245,6 +250,7 @@ acts.fdo = (k, el) => {
     sfx('equip');
     buzz('place');
   } else sfx(k === 'sell' ? 'got' : 'card');
+  /* what the others would change is measured against what you wear now */ for (const id in all) if (all[id].st !== 'wear') all[id].c = uTchange(uFindIt(id));
   save();
   uTownBehind();
   uSameEnd(acts._end);

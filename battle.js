@@ -926,7 +926,7 @@ Object.assign(Field.prototype, {
   },
   head2(G, v, B, o, pic, k, al) {
     let t = v.tn; const h = HD, S = o.S * pic.k, a = v.ax, am = v.boss ? .45 : 1, st = v.stg ? .85 : 1, sp = v.tint, fly = v.B.R.d.gait === 'float' || v.B.R.d.gait === 'flap', fk = this.fogK || 0;
-    h[0] = o.p.x; h[1] = o.y; h[2] = S; h[3] = o.sink; h[4] = v.boss ? .4 : 1; h[5] = Math.log2(pic.t.w / (v.boss ? 170 : 62)); h[6] = this.face(v); if (v.ally) { const w = v.me ? 1.12 : 1.04; t = t.map(q => q * w); } h[7] = v.ph; h[8] = o.sx; h[9] = o.sy; h[10] = v.boss ? 0 : v.vx * .03; h[11] = v.frz || v.B.bits ? 0 : this.cm ? .3 : v.boss ? .7 : 1; h[12] = a[0] * am; h[13] = a[1] * am; h[14] = a[2] * am; h[15] = a[3] * am; h[16] = a[4] * am; h[17] = a[5] * am; h[18] = (.97 + (v.boss ? 0 : (vy0(this, v) - 3) * .022)) * (1 - (v.slk || 0) * .16) * (this.act === v.id ? 1.2 : 1); h[19] = o.al * al * (1 - (v.fd || 0));
+    h[0] = o.p.x; h[1] = o.y; h[2] = S; h[3] = o.sink; h[4] = v.boss ? .4 : 1; h[5] = Math.log2(pic.t.w / (v.boss ? 170 : 62)); h[6] = this.face(v); if (v.ally) { const w = v.me ? 1.12 : 1.04; t = t.map(q => q * w); } h[7] = v.ph; h[8] = o.sx; h[9] = o.sy; h[10] = v.boss ? 0 : v.vx * .03; h[11] = v.frz || v.B.bits ? 0 : this.cm ? .3 : v.boss ? .7 : 1; h[12] = a[0] * am; h[13] = a[1] * am; h[14] = a[2] * am; h[15] = a[3] * am; h[16] = a[4] * am; h[17] = a[5] * am; h[18] = (.97 + (v.boss ? 0 : (vy0(this, v) - 3) * .022)) * (1 - (v.slk || 0) * .16) * (v.boss ? 1 - .16 * clamp(-Math.sin(v.fa || 0), 0, 1) : 1) * (this.act === v.id ? 1.2 : 1); h[19] = o.al * al * (1 - (v.fd || 0));
     const oc = v.boss ? (v.stg ? LC.gold : LC[v.elt]) : v.ally ? v.me ? LC.gold : LC.mint : RL[v.r], oa = v.dead ? 0 : v.ally ? v.me ? .34 : .3 : v.boss ? (v.chg ? 1.2 + Math.sin(this.t * 14) * .4 : v.stg ? .8 : 0) : v.r === 2 ? .95 : v.r === 1 ? .55 : 0, dc = v.dead ? v.dc || LC.white : v.boss ? LC[v.elt] : [.4, .75, .72]; h[20] = oc[0]; h[21] = oc[1]; h[22] = oc[2]; h[23] = oa; h[24] = dc[0]; h[25] = dc[1]; h[26] = dc[2]; h[27] = o.dis;
     // distance: far rows sit back in the air of the place
     const vy = v.Y + this.off, far = v.boss ? 0 : clamp(1 - vy / (ROWS - 1), 0, 1); h[28] = B.fog[0]; h[29] = B.fog[1]; h[30] = B.fog[2]; h[31] = Math.min(.8, (v.boss ? .02 : .04 + far * far * .17) + o.haze + fk * (v.boss ? .22 : .12 + far * .5) + (vy < 0 ? Math.min(.62, .16 - vy * .22) : 0) + (v.slk || 0) * .03); const bt = B.tint || (B.tint = B.fog.map(q => lerp(1, q / (.3 * B.fog[0] + .55 * B.fog[1] + .15 * B.fog[2]), .1))); if (v.slk > .02 && !v.boss) { /* asleep: a cold thin edge that comes and goes with his breath; whoever carries something wears its colour */ const c = v.r ? RL[v.r] : SLEEPC, q = this.cm ? .5 : .5 + .5 * Math.sin(this.t * 1.25 + v.ph); h[20] = c[0]; h[21] = c[1]; h[22] = c[2]; h[23] = lerp(h[23], (v.r ? .8 : .62) + .22 * q, v.slk); } h[32] = t[0] * st * bt[0]; h[33] = t[1] * st * bt[1]; h[34] = t[2] * st * bt[2]; if (sp) { h[32] *= sp[0]; h[33] *= sp[1]; h[34] *= sp[2]; } h[35] = .94;
@@ -978,16 +978,16 @@ const Glyph = {
 };
 Object.assign(Field.prototype, {
   // nudge a new number clear of the ones already up
-  room(n) { const w = String(n.s).length * n.z * .56; for (let k = 0; k < 6; k++) { const o = this.N.find(q => q !== n && q.t < q.d * .7 && Math.abs(q.y - 38 * eo(q.t / q.d) - n.y) < (q.z + n.z) * .46 && Math.abs(q.x - n.x) < (w + String(q.s).length * q.z * .56) / 2); if (!o) return; if (k & 1) n.y -= n.z * .8; else n.x += (n.x >= o.x ? 1 : -1) * n.z * .9; n.x = clamp(n.x, w / 2, this.W - w / 2); n.y = Math.max(46, n.y); } },
+  room(n) { const w = String(n.s).length * n.z * .56; const top = this.R ? this.R.y + 44 : 46; n.y = Math.max(top, n.y); for (let k = 0; k < 14; k++) { const o = this.N.find(q => q !== n && q.t < q.d * .7 && Math.abs(q.y - 38 * eo(q.t / q.d) - n.y) < (q.z + n.z) * .5 + (q.sub ? 12 : 0) && Math.abs(q.x - n.x) < (w + String(q.s).length * q.z * .56) / 2); if (!o) return; if (k & 1) n.y += (k & 2 ? 1 : -1) * n.z * .9 * (1 + (k >> 2)); else n.x += (n.x >= o.x ? 1 : -1) * n.z * .9; n.x = clamp(n.x, w / 2, this.W - w / 2); n.y = Math.max(top, n.y); } },
   big_() { return clamp(this.geo.cw / 52, 1, 1.45); }, // figures grow with the squares
   pop(x, y, s, st, z, crit = 0) { z = Math.round(z * this.big_()); if (this.N.length > 44) this.N.splice(0, this.N.length - 44); const n = { x, y, s, st, z, crit, t: 0, vx: (Math.random() - .5) * 60, d: crit ? 1.15 : .95 }; this.N.push(n); this.room(n); return n; },
-      big(s, c, sub, k = 0) { this.B = { s, c, sub, t: 0, k, d: k === 2 ? 2.1 : k === 3 ? 1.5 : 1.8 }; },
+      big(s, c, sub, k = 0) { if (this.B && this.B.s !== s && this.B.t < this.B.d - .25) { if ((this.BQ ??= []).length < 3) this.BQ.push([s, c, sub, k]); this.B.d = Math.min(this.B.d, Math.max(this.B.t + .5, 1.1)); return; } this.B = { s, c, sub, t: 0, k, d: k === 2 ? 2.1 : k === 3 ? 1.5 : 1.8 }; },
       nums(x, dt) { for (const n of this.N) { n.t += dt; const q = n.t / n.d; if (q >= 1 || q < 0) continue; const dg = n.dg ?? (n.dg = /^[-\d.km]+$/.test(n.s)), g = dg ? Glyph.strip(n.st, n.z) : Glyph.get(n.s, n.st, n.z), tw = dg ? Glyph.width(g, n.s) : g.tw, s = n.crit ? (n.t < .09 ? lerp(2.1, .92, n.t / .09) : n.t < .16 ? lerp(.92, 1.06, (n.t - .09) / .07) : 1.06 - q * .1) : n.t < .07 ? lerp(1.5, 1, n.t / .07) : 1 - Math.max(0, q - .6) * .5, y = n.y - (n.crit ? 46 : 38) * eo(Math.min(1, q * 1.15)) + q * q * 10, mg = tw * .5 * s + 3 + (this.foc.z - 1) * this.W * .5, X = clamp(n.x + n.vx * eo(q) * .6, mg, this.W - mg); x.globalAlpha = q > .62 ? (1 - q) / .38 : 1; if (dg) Glyph.stamp(x, g, n.s, tw, X, y - g.h * s * .72, s); else x.drawImage(g.cv, X - g.w * s / 2, y - g.h * s * .72, g.w * s, g.h * s); if (n.sub) { const u = Glyph.get(n.sub, '#e9dcc0', 14, 600), ux = clamp(X, u.w / 2, this.W - u.w / 2); x.drawImage(u.cv, ux - u.w / 2, y + n.z * .1, u.w, u.h); } } x.globalAlpha = 1; this.N = this.N.filter(n => n.t < n.d); },
   skull(x, cx, cy, s) { const q = this.sk || (this.sk = new Path2D(IC.skull)); x.save(); x.translate(cx - 32 * s, cy - 32 * s); x.scale(s, s); x.lineWidth = 13; x.strokeStyle = 'rgba(8,16,20,.92)'; x.stroke(q); x.fillStyle = '#fff6e2'; x.fill(q, 'evenodd'); x.restore(); },
         // a soft dark breath behind words, never a box
   soft(x, cx, cy, rx, ry, a) { x.save(); x.globalAlpha = a; x.translate(cx, cy); x.scale(1, ry / rx); const g = x.createRadialGradient(0, 0, 0, 0, 0, rx); g.addColorStop(0, 'rgba(3,7,9,1)'); g.addColorStop(.45, 'rgba(3,7,9,.72)'); g.addColorStop(1, 'rgba(3,7,9,0)'); x.fillStyle = g; x.fillRect(-rx, -rx, rx * 2, rx * 2); x.restore(); },
   banner(x) {
-    const b = this.B, W = this.W, H = this.H; b.t += this.rdt; const a = Math.min(1, b.t * 4, (b.d - b.t) * 2.4); if (a <= 0) { this.B = null; return; } const hero = b.k > 1, bs = b.k === 2 && this.hero, y = bs ? Math.min(H * .60, this.head(this.hero).y - this.hero.o.S * .95 - 30) : H * (hero ? .86 : .47), e = eo(Math.min(1, b.t * 2.2)); let z = Math.min(hero ? 36 : 27, W * (hero ? .086 : .066)); x.font = `700 ${z}px ${FG}`; const w0 = x.measureText(b.s).width; if (w0 > W * .86) z *= W * .86 / w0; z = Math.round(z); const g = Glyph.get(b.s, b.c, z, 700, FG), hh = z * 1.15 + (b.sub ? 20 : 4);
+    const b = this.B, W = this.W, H = this.H; b.t += this.rdt; const a = Math.min(1, b.t * 4, (b.d - b.t) * 2.4); if (a <= 0 && b.t > .1) { this.B = null; if (this.BQ?.length) this.big(...this.BQ.shift()); return; } const hero = b.k > 1, bs = b.k === 2 && this.hero, y = bs ? Math.min(H * .60, this.head(this.hero).y - this.hero.o.S * .95 - 30) : H * (hero ? .86 : .47), e = eo(Math.min(1, b.t * 2.2)); let z = Math.min(hero ? 36 : 27, W * (hero ? .086 : .066)); x.font = `700 ${z}px ${FG}`; const w0 = x.measureText(b.s).width; if (w0 > W * .86) z *= W * .86 / w0; z = Math.round(z); const g = Glyph.get(b.s, b.c, z, 700, FG), hh = z * 1.15 + (b.sub ? 20 : 4);
     this.soft(x, W / 2, y + hh / 2 - z * .7, Math.min(W * .62, 420), hh * 1.15, .86 * a); x.globalAlpha = a; 
     const s = 1 + (1 - e) * .16; x.drawImage(g.cv, W / 2 - g.w * s / 2, y - g.h * s * .74 + z * .06, g.w * s, g.h * s); if (b.sub) { x.globalAlpha = a * clamp((b.t - .18) * 5, 0, 1); x.font = `500 14px ${FN}`; x.fillStyle = '#e9dcc0'; x.fillText(b.sub, W / 2, y + z * .28 + 12, W * .92); } x.globalAlpha = 1;
   },
@@ -1185,6 +1185,17 @@ Object.assign(Field.prototype, {
     const pic = this.thingPic(G, p), q = this.rw[this.rn]; if (!pic || this.rn >= G.PN) return; const at = this.at(p.wy - this.oy, p.c - this.ox), h = HD, S = at.s * WIDE[p.k] * (p.k === 'rock' ? .94 + (p.h % 7) * .018 : 1), r = p.y, a = clamp((this.t - p.t0) * 4, 0, 1), hid = 1, far = clamp(1 - r / (ROWS - 1), 0, 1), hot = p.k === 'vent' && p.n <= 1; q.t = pic.t; q.m = pic.m; q.r = p.lay; const o = this.rn++ * RW * 4; h.fill(0);
     h[0] = at.x + (hot && !this.cm ? Math.sin(this.t * 47) * at.s * .012 : 0) + (p.jt && !this.cm && this.t - p.jt < .4 ? Math.sin(this.t * 71) * at.s * .045 * (1 - (this.t - p.jt) / .4) : 0); h[1] = at.y + at.s * .16; h[2] = S; h[4] = 1; h[5] = Math.log2(pic.t.w / 62); h[6] = p.k === 'rock' && p.h & 8 ? -1 : 1; h[7] = p.ph; h[8] = 1; h[9] = 1; h[18] = .92 + (r - 3) * .025; h[19] = a * (p.hd = (p.hd ?? 1) + (hid - (p.hd ?? 1)) * .12) * (1 - (p.fd || 0)); h[27] = 0; h[28] = B.fog[0]; h[29] = B.fog[1]; h[30] = B.fog[2]; h[31] = Math.min(.8, .05 + far * far * .2 + (this.fogK || 0) * (.12 + far * .5) + (r < 0 ? Math.min(.6, .14 - r * .2) : 0)); const w = this.sea - this.oy + this.off, wet = r + .6 > w ? .16 : B.imm * .6; h[32] = h[33] = h[34] = p.k === 'rock' ? .76 : 1; h[35] = .88; h[42] = p.k === 'rock' || r + .6 > w ? wet : 0; if ((p.k === 'chest' || p.k === 'crate') && !p.open) { h[20] = 1; h[21] = .74; h[22] = .3; h[23] = .55 + .2 * Math.sin(this.t * 2 + p.ph); } else if (LANDS.test(p.k)) { const on = !p.k.endsWith('_off'); h[20] = 1; h[21] = .74; h[22] = .3; h[23] = on ? .5 + .12 * Math.sin(this.t * 2.2 + p.ph) : .06; } else if (p.k === 'coffin' || p.k === 'ferry') { h[20] = 1; h[21] = p.k === 'ferry' ? .3 : .8; h[22] = p.k === 'ferry' ? .16 : .5; h[23] = .3 + .1 * Math.sin(this.t * 1.7 + p.ph); } else if (p.k === 'shrine') { h[20] = .3; h[21] = 1; h[22] = .74; h[23] = .5 + .2 * Math.sin(this.t * 1.6 + p.ph); } else if (p.k === 'vent') { h[20] = 1; h[21] = .4; h[22] = .1; h[23] = hot ? .9 + .3 * Math.sin(this.t * 13) : p.n === 2 ? .35 : .1; } else if (p.k === 'spore') { h[20] = .6; h[21] = 1; h[22] = .3; h[23] = .5; } G.pa.set(h, o); for (let i = 0; i < 8; i++) G.pa[o + RH * 4 + i] = i === 0 || i === 5 ? 1 : 0;
   },
+  // how high the flames of a square may stand: low wherever somebody stands on it or behind it, or something is written there, so that nobody and nothing is lost in them
+  flameAt(y, c) {
+    if (this.flF !== this.fr) {
+      this.flF = this.fr;
+      const M = (this.flM = new Map()), I = this.I, put = (y, c, k) => { const q = y * 100 + c; M.set(q, Math.min(M.get(q) ?? 1, k)); };
+      for (const v of this.V.values()) if (!v.dead && !v.leave) for (let c = v.c; c < v.c + v.w; c++) { for (let y = v.y; y < v.y + v.h; y++) put(y, c, .12); put(v.y + v.h, c, .1); put(v.y + v.h + 1, c, .4); }
+      if (!this.busy()) { for (const p of [...(I.waves || []), ...(I.red || []).filter(p => p.n), ...(I.walk || [])]) { put(p.y, p.c, .15); put(p.y + 1, p.c, .4); } for (const p of [...(I.near || []), ...(I.two || []), ...(I.aim || [])]) put(p[0], p[1], .2); }
+    }
+    const F = this.flS || (this.flS = new Map()), k = y * 100 + c, to = this.flM.get(k) ?? .8, v = F.get(k) ?? to, n = v + (to - v) * Math.min(1, this.rdt * 6);
+    F.set(k, n); return n;
+  },
   asleep(v, dt) { const X = this.FX, o = this.place(v), S = o.S, l = this.layerOf(v), k = v.slk, r = v.Y + this.off; if (r < -.6 || r > ROWS + .6) return; const br = this.cm ? .5 : .5 + .5 * Math.sin(this.t * 1.25 + v.ph), c0 = v.r ? RL[v.r] : SLEEPC, big = 1; X.spr(LG, A.GLOW, o.p.x, o.p.y + o.p.s * .08, S * 1.05 * big, S * .56 * big, 0, c0, (.20) + .06 * br, k); X.spr(LG, A.GLOW, o.p.x, o.p.y + o.p.s * .1, S * .74, S * .22, 0, [.006, .016, .024], 1, .9 * k, 1);  if (this.cm) return; const u = (this.t * .27 + v.ph) % 1, sd = v.ph > 3 ? 1 : -1, x = o.p.x + sd * S * .2, y = o.y - S * .34; for (let i = 0; i < 2; i++) { const q = u * 1.7 - i * .32; if (q <= 0 || q >= 1) continue; const z = S * (.10 + q * .13); X.spr(LF, A.CURL, x + sd * q * S * .14 + Math.sin(q * 5 + v.ph) * 3, y - q * S * .42, z * sd, z, q * .9 * sd, [.66, .84, .90], 1, Math.sin(q * 3.14) * .75 * k); } },
   stirs(e) { const X = this.FX, U = this.geo.cw; let n = 0, boss = null; for (const i of e.ids || []) { const v = this.V.get(i); if (!v) continue; v.slp = 0; n++; if (v.boss) { boss = v; continue; } const B = v.B; B.jolt = 1.4; B.hit(rnd(-.4, .4), -2.2, .9, 1); if (!this.g) continue; const p = this.foot(v), y = p.y + p.s * .1; X.after(.05 + n * .02, () => { if (!v.dead) this.glint(v); }); X.ev(.42, q => { const o = this.place(v), k = 1 - q; X.light(o.p.x, o.y - o.S * .4, o.S * 1.1, LAMP, .9 * k); X.ring(LG, o.p.x, y, U * (.25 + eo(q) * .6), [1, .74, .42], k * .9, .85, .07, .3, .4); }); X.puffs(p.x, y, 2, 70, U * .4, [.4, .42, .4], .45); }
     if (boss) { const p = this.foot(boss), y = p.y + p.s * .1, c = LC[boss.elt]; boss.B.strike('cast'); if (this.g) { X.lum(p.x, y - p.S * .4, p.S * 1.2, c, 1.1, .9); X.after(.3, () => { X.shock(p.x, y, p.S * .9, c, .7, .9, .07, 1.4); this.kick(this.cm ? 3 : 13); }); } sfx('boss', { id: boss.ty }); music('boss', { bio: this.C.bio, boss: this.C.boss }); this.wait += this.cm ? 300 : 700; }
@@ -1204,7 +1215,7 @@ Object.assign(Field.prototype, {
       else if (p.k === 'vent') { const n = p.n || 3, k = n <= 1 ? 1 : n === 2 ? .5 : .22, f = k * (.8 + .2 * Math.sin(T * (n <= 1 ? 14 : 4) + p.ph)); X.decal(LG, D.CRACK, q.x, y, s * .72, p.ph, LC.fire, .95, 1.3, .8 + k * 2.4, .8); X.light(q.x, y - s * .2, s * (1 + k * .7), LC.fire, .2 + .75 * f); X.spr(l, A.GLOW, q.x, y - s * .5, s * .7, s * .5, 0, LC.fire, .9 * f, 1); if (Math.random() < dt * (2 + k * 12)) X.embers(q.x, y - s * .5, 1, 40 + 90 * k, LC.fire, .9, l); if (Math.random() < dt * (1 + k * 3)) X.puffs(q.x, y - s * .6, 1, 16, s * .3, [.26, .22, .22], .4, { up: 34, l }); }
       else if (p.k === 'spore') { const c = this.C.bio === 3 ? [.66, .36, 1] : [.6, 1, .32], b = .6 + .4 * Math.sin(T * 1.9 + p.ph); X.decal(LG, D.ROT, q.x, y, s * .60, p.ph, c, .8, 1.3, .5 + b * .5, .6); X.light(q.x, y - s * .3, s * 1.1, c, .22 + .2 * b); if (Math.random() < dt * 2.6) X.p({ x: q.x + rnd(-.3, .3) * s, y: y - s * rnd(.3, .7), vx: rnd(-6, 6), vy: rnd(-26, -10), m: rnd(1, 1.8), s: rnd(4, 7), cell: A.SPORE, c, k: 1.5, wb: 10, l }); } }
     // fire stands on burning oil
-    const fr = Math.max(-1, Math.floor(-this.off) - 1); for (let y = fr; y < fr + ROWS + 3; y++) for (let c = 0; c < COLS; c++) if (this.gk[wrap_(this.oy + y) * WC + c + this.ox] === 5) { const q = this.at(y, c), r = y + this.off, s = q.s, l = clamp(Math.floor(r + .4), 0, ROWS - 1) + 1; if (r < -1 || r > ROWS + .6) continue; const n = this.Q > 1 ? 3 : 2; for (let i = 0; i < n; i++) { const a = h01(c * 7 + i, this.oy + y), z = s * (.42 + a * .28) * (1 + .1 * Math.sin(T * 7 + a * 20)); X.book(i === 1 ? LG : l, M.FLAME, q.x + (a - .5) * .62 * s + (i - 1) * s * .26, q.y + (i - 1) * s * .13 - z * .62, z, z * 1.7, (T * 30 + a * 35) % 35, LC.fire, .92, 1.1, .12, i & 1); } X.light(q.x, q.y - s * .2, s * 1.5, LC.fire, .42 + .08 * Math.sin(T * 19 + c * 3 + y)); if (Math.random() < dt * 1.6) X.embers(q.x, q.y - s * .3, 1, 50, LC.fire, 1, l); if (Math.random() < dt * .8) X.puffs(q.x, q.y - s * .7, 1, 18, s * .5, [.12, .11, .12], .42, { up: 40 }); }
+    const fr = Math.max(-1, Math.floor(-this.off) - 1); for (let y = fr; y < fr + ROWS + 3; y++) for (let c = 0; c < COLS; c++) if (this.gk[wrap_(this.oy + y) * WC + c + this.ox] === 5) { const q = this.at(y, c), r = y + this.off, s = q.s, l = clamp(Math.floor(r + .4), 0, ROWS - 1) + 1; if (r < -1 || r > ROWS + .6) continue; const F_ = this.flameAt(y + this.oy, c + this.ox), n = this.Q > 1 ? 3 : 2; for (let i = 0; i < n; i++) { const a = h01(c * 7 + i, this.oy + y), z = s * (.42 + a * .28) * (1 + .1 * Math.sin(T * 7 + a * 20)); X.book(i === 1 ? LG : l, M.FLAME, q.x + (a - .5) * .62 * s + (i - 1) * s * .26, q.y + (i - 1) * s * .13 - z * .62, z, z * 1.7, (T * 30 + a * 35) % 35, LC.fire, .92 * F_ * (i === 1 && F_ < .9 ? 1.3 : 1), 1.1, .12, i & 1); } X.light(q.x, q.y - s * .2, s * 1.5, LC.fire, .42 + .08 * Math.sin(T * 19 + c * 3 + y)); if (Math.random() < dt * 1.6) X.embers(q.x, q.y - s * .3, 1, 50, LC.fire, 1, l); if (Math.random() < dt * .8) X.puffs(q.x, q.y - s * .7, 1, 18, s * .5, [.12, .11, .12], .42, { up: 40 }); }
     if (this.lullT > 0) { this.lullT -= dt; const k = Math.sin(Math.min(1, this.lullT / 1.5) * 3.14), p = this.meAt(); X.light(p.x, p.y - U * .3, this.W * .85, [1, .82, .56], .42 * k); X.light(this.W / 2, this.geo.top, this.W * .8, [.62, .85, .88], .30 * k); }
   },
 });
@@ -1302,6 +1313,7 @@ Object.assign(Field.prototype, {
     this.fly = [];
     this.wait = 0;
     this.B = null;
+    this.BQ = [];
     this.hurt = this.flash = this.shake = this.slow = this.stopT = 0;
     this.t0 = this.t;
     this.act = null;
@@ -1511,7 +1523,7 @@ Object.assign(Field.prototype, {
     if (v.boss) {
       p.S = this.geo.cw * 2.75;
       p.y += p.s * 0.22 + (BOSSY[v.ty] || 0) * 1.5 * p.S;
-    } else p.S = p.s * BIG(v) * SMALL * (v.r ? 1.1 : 1);
+    } else p.S = p.s * BIG(v) * SMALL * (v.r ? 1.1 : 1) * (1 - 0.13 * (v.cr || 0));
     return p;
   },
   meAt() {
@@ -1539,11 +1551,13 @@ Object.assign(Field.prototype, {
       x = clamp(Math.floor(c + this.cx), this.left, this.left + COLS - 1),
       on = (v, y, c) => y >= v.y && y < v.y + v.h && c >= v.c && c < v.c + v.w,
       L = [...this.V.values()].filter(v => !v.dead && !v.leave && v.in > 0.5);
+    if (!this.I.lit?.size) for (const v of L) if (v.wear && v.wx != null && Math.hypot(px - v.wx, py - v.wy_) < v.wS * 0.36) return [v.y, v.c];
     if (r > -0.05 && (L.some(v => on(v, y, x)) || this.I.lit?.has(y * this.wd + x))) return [y, x];
     let b = null;
     for (const v of L) {
       if ((v.me || v.ally) && r > -0.05) continue;
-      /* your own hat never hides a square */ const o = this.place(v);
+      /* your own hat never hides a square */ if (v.boss && r > -0.05 && this.I.ok?.has(y * this.wd + x)) continue;
+      const o = this.place(v);
       if (Math.abs(px - o.p.x) < o.S * 0.26 && py < o.y + 4 && py > o.y - o.S * (LOW[v.ty] ? 0.6 : 0.86) && (!b || v.Y > b.Y)) b = v;
     }
     return b ? [b.y, b.c] : r > -0.25 ? [y, x] : null;
@@ -1574,7 +1588,7 @@ Object.assign(Field.prototype, {
       Object.assign(v, { hp, max, g, y, c, f, slp, r, st: { ...u.st }, chg: u.chg, pose: u.pose, tr: u.tr, drown: 0 });
       v.w = v.h = v.s = u.s;
     }
-    for (const v of this.V.values()) if (!seen.has(v.id) && !v.dead && !v.leave) this.V.delete(v.id);
+    for (const v of this.V.values()) if (!seen.has(v.id) && !v.dead && !v.leave) v.slp ? (v.leave = this.t) : this.V.delete(v.id);
     if (w.top !== this.top) this.top = w.top;
     if (w.left != null) this.left = w.left;
     this.lights(w.fire);
@@ -1706,7 +1720,13 @@ Object.assign(Field.prototype, {
       const big = v.me || v.boss || v.r || (TALL[v.ty] || 0) >= 1.8,
         tall = v.boss ? 2 : 1,
         free = v.id !== hot && v.id !== this.act && !(v.me && this.busy()),
-        n = !free ? 0 : (big && hides(v, tall)) || over(v, v.y, v.c, v.w, v.h, tall, v.me ? 1 : v.boss ? 2 : 0) ? (v.me ? 0.38 : v.boss ? 0.45 : v.lit > 0.5 ? 0.42 : 0.5) : 0;
+        plain = !v.me && !v.boss,
+        hid = free && big && hides(v, tall),
+        on = (free || plain) && over(v, v.y, v.c, v.w, v.h, tall, v.me ? 1 : v.boss ? 2 : 0),
+        n = !free ? 0 : hid || on ? (v.me ? 0.38 : v.boss ? 0.36 : hid ? 0.5 : 0.62) : 0;
+      /* one of a crowd: only his head goes thin before whoever stands behind him, his feet stay, and all of them draw in a little */ v.hd = plain && on && !hid ? 1 : 0;
+      const cr = plain && (on || L.some(t => t !== v && !t.me && !t.boss && t.y > v.y && t.y - v.y <= 1 && t.c === v.c)) ? 1 : 0;
+      v.cr = (v.cr ?? cr) + (cr - (v.cr ?? cr)) * k;
       v.fd = (v.fd || 0) + (n - (v.fd || 0)) * k;
       if (v.fd < 0.004) v.fd = 0;
     }
@@ -1928,16 +1948,31 @@ Object.assign(Field.prototype, {
           if (blunt) this.blow(v, null, { d: e.d, w: this.bw }, e.z || 1);
           v.hc = e.k === 'burn' ? LC.fire : e.k === 'poison' ? LC.dot : blunt ? LC.gold : LC.blood;
           if (g) X.hit(v, { ty: 'dot', d: e.d });
+          const z = !v.me && !v.ally && !blunt && v.in > 0.5 ? e.z || 1 : 1;
+          if (z > 1) {
+            const p = this.foot(v),
+              c = e.k === 'burn' ? LC.fire : e.k === 'poison' ? LC.dot : LC.blood;
+            v.hz = z;
+            this.blow(v, null, { d: e.d, w: [0, -1], ty: e.k === 'burn' ? 'fire' : 'dot' }, z);
+            if (g) {
+              X.lum(p.x, p.y - p.S * 0.4, p.S * (z > 2 ? 2.6 : 1.7), c, 1.2, 0.4);
+              if (e.k === 'burn') {
+                X.flash(p.x, p.y - p.S * 0.4, p.S * (z > 2 ? 1.2 : 0.8), c, 1.1, 0.2, A.STAR);
+                X.embers(p.x, p.y - p.S * 0.4, z > 2 ? 26 : 14, 300, c, 1.3);
+              }
+            }
+            sfx(e.k === 'burn' ? 'boom' : 'crit', { v: 0.55 + 0.2 * z, rate: 1.15, ...pan });
+          }
           this.tell(
             v,
             (v.me ? '-' : '') + l,
             KC[e.k] || (v.me ? 'ouch' : 'phys'),
-            v.me ? 22 : 17,
+            v.me ? 22 : [17, 17, 27, 36][z],
             WN[e.k] || (e.k === 'spike' ? 'spikes' : e.k === 'deep' ? 'deep water' : e.k === 'pay' ? 'paid' : '')
           );
           if (v.me) this.hurt = Math.max(this.hurt, 0.4);
           sfx(/burn|poison|bleed/.test(e.k) ? e.k : 'hit', { ty: 'phys', ...pan });
-          w = v.me ? 110 : this.q[0]?.t === 'die' ? 15 : 40;
+          w = v.me ? 110 : z > 1 ? [0, 0, 150, 420][z] : this.q[0]?.t === 'die' ? 15 : 40;
         }
         break;
       case 'die':
@@ -2500,6 +2535,18 @@ Object.assign(Field.prototype, {
       x.fillStyle = col;
       x.fillText(s, X, Y);
     };
+    // burning ground is bright: what is written on it gets dark ground of its own
+    const burn = new Set(String(this.fire0 || '').split(',')),
+      dark = (y, c, a = 0.62) => {
+        if (!burn.has(String(y * this.wd + c)) || !on(y)) return 0;
+        x.fillStyle = `rgba(5,9,12,${a})`;
+        x.beginPath();
+        x.roundRect(c * Q + 7, (y - T) * Q + 7, Q - 14, Q - 14, 14);
+        x.fill();
+        return 1;
+      };
+    for (const p of [...(I.waves || []), ...(I.red || []).filter(p => p.n)]) dark(p.y, p.c);
+    for (const p of [...(I.near || []), ...(I.two || [])]) dark(p[0], p[1], 0.5);
     if (I.wake?.length) {
       fill(I.wake, 'rgba(243,181,97,.10)');
       edge(I.wake, 'rgba(243,181,97,.75)', 4, [12, 12]);
@@ -2598,11 +2645,12 @@ Object.assign(Field.prototype, {
       if (on(p.y)) {
         const X = (p.c + 0.5) * Q,
           Y = (p.y - T + 0.5) * Q;
-        x.fillStyle = 'rgba(4,16,16,.6)';
+        const hot = burn.has(String(p.y * this.wd + p.c));
+        x.fillStyle = hot ? 'rgba(3,12,13,.92)' : 'rgba(4,16,16,.6)';
         x.beginPath();
-        x.arc(X, Y, p.cost ? 9 : 13, 0, 7);
+        x.arc(X, Y, (p.cost ? 9 : 13) + (hot ? 8 : 0), 0, 7);
         x.fill();
-        x.fillStyle = p.cost ? 'rgba(143,211,203,.55)' : '#a9f0e4';
+        x.fillStyle = p.cost && !hot ? 'rgba(143,211,203,.55)' : '#a9f0e4';
         x.beginPath();
         x.arc(X, Y, p.cost ? 6 : 9, 0, 7);
         x.fill();
@@ -2625,8 +2673,20 @@ Object.assign(Field.prototype, {
       fill(L, `rgba(${c},.34)`);
       edge(L, '#fff0cc', 6);
     }
-    for (const [y, c] of I.two || [])
-      if (on(y)) {
+    const tw = `\u00d7${I.twoN || 2}`;
+    for (const [y, c, big] of I.two || [])
+      if (on(y) && big) {
+        // behind a boss: gold ground, and what a blow from there is worth
+        const X = c * Q,
+          Y = (y - T) * Q;
+        x.fillStyle = 'rgba(243,181,97,.13)';
+        x.fillRect(X + 6, Y + 6, Q - 12, Q - 12);
+        x.strokeStyle = 'rgba(243,190,110,.85)';
+        x.lineWidth = 4;
+        x.setLineDash([10, 9]);
+        x.strokeRect(X + 8, Y + 8, Q - 16, Q - 16);
+        x.setLineDash([]);
+      } else if (on(y)) {
         const X = (c + 0.8) * Q,
           Y = (y - T + 0.26) * Q;
         x.fillStyle = 'rgba(16,10,2,.8)';
@@ -2636,7 +2696,7 @@ Object.assign(Field.prototype, {
         x.strokeStyle = '#f3b561';
         x.lineWidth = 3.5;
         x.stroke();
-        txt('\u00d72', X, Y + 2, 24, '#ffd98a');
+        txt(tw, X, Y + 2, tw.length > 2 ? 17 : 24, '#ffd98a');
       }
     for (const p of I.price || [])
       if (on(p.y)) {
@@ -2727,6 +2787,19 @@ Object.assign(Field.prototype, {
         if (v.me) X.light(p.x, p.y - p.s * 0.4, p.s * 1.5, [1, 0.74, 0.42], 0.42);
         continue;
       }
+      if (v.boss && v.slk < 0.5 && this.g) {
+        const A = v.fa,
+          n = 7,
+          C = v.lit > 0.3 ? [1.15, 0.55, 0.24] : [0.5, 0.72, 0.8],
+          k = (this.I.look === v.id ? 1.3 : 1) * (v.lit > 0.3 ? 0.62 : 0.5);
+        for (let i = 0; i < n; i++) {
+          const d = p.s * (0.35 + (i / (n - 1)) * 2.6);
+          q[i * 2] = p.x + Math.cos(A) * d;
+          q[i * 2 + 1] = y + Math.sin(A) * d * fy;
+        }
+        const wide = 1 - 0.26 * Math.abs(Math.cos(A));
+        X.strip(LG, q.subarray(0, n * 2), u => p.s * (1.15 + u * 1.75) * wide, u => k * Math.min(1, u * 5) * Math.pow(1 - u, 1.1), C, M.SOFT, 0.6, 0, 0);
+      }
       // light on the ground, not a ring: warm before those who will strike you, a cold trace before the rest
       const A0 = v.fa,
         n = 11,
@@ -2785,6 +2858,7 @@ Object.assign(Field.prototype, {
     }
     for (const v of L) this.bar(x, v);
     if (calm_) this.signs(x);
+    this.pvB = [];
     for (const v of L) this.sign(x, v, calm_);
     if (calm_) for (const o of this.I.names || []) this.pill(x, o);
     if (calm_ && this.I.say) this.pill(x, this.I.say);
@@ -2807,7 +2881,7 @@ Object.assign(Field.prototype, {
   bar(x, v) {
     if ((v.thing && v.ty === 'c_rod') || (v.slk > 0.5 && this.I.look !== v.id && !this.I.pv?.has(v.id))) return;
     const p = this.at(v.Y, v.X),
-      w = p.s * (v.boss ? 1.6 : 0.7),
+      w = p.s * (v.boss ? 1.6 : 0.7 - 0.1 * (v.cr || 0)),
       z = this.big_(),
       hot = this.I.look === v.id,
       pv = this.I.pv?.get(v.id),
@@ -2907,7 +2981,8 @@ Object.assign(Field.prototype, {
       v = full ? s.v || '' : '',
       sub = full ? s.x || '' : '',
       ic = !full && !n ? 15 * z : 0,
-      wi = !full && n && s.w ? 13 * z : 0;
+      wi = !full && n && s.w ? 13 * z : 0,
+      sk = n && s.sk ? 16 * z : 0;
     x.font = f1;
     const wv = v ? x.measureText(v).width : 0;
     x.font = f2;
@@ -2915,15 +2990,15 @@ Object.assign(Field.prototype, {
     x.font = f3;
     const ws = sub ? x.measureText(sub).width : 0,
       g = 3.5 * z,
-      row = ic + wv + wn + wi + g * ([ic, wv, wn, wi].filter(Boolean).length - 1),
+      row = ic + wv + wn + wi + sk + g * ([ic, wv, wn, wi, sk].filter(Boolean).length - 1),
       w = Math.max(row, ws) + (ic ? 7 : 11) * z,
       h = (ic ? 21 : me ? 22 : 19) * z + (sub ? 13 * z : 0);
-    return { f1, f2, f3, n, v, sub, ic, wi, wv, wn, row, w, h, g, z };
+    return { f1, f2, f3, n, v, sub, ic, wi, sk, wv, wn, row, w, h, g, z };
   },
   // the rows of a life bar and what hangs under it
   barBox(v, z) {
     const p = this.at(v.Y, v.X),
-      w = p.s * (v.boss ? 1.6 : 0.7),
+      w = p.s * (v.boss ? 1.6 : 0.7 - 0.1 * (v.cr || 0)),
       y = p.y + p.s * (v.boss ? 0.36 : 0.23),
       hot = this.I.look === v.id || this.I.pv?.get(v.id)?.d,
       st = Object.keys(v.st).some(k => v.st[k] > 0 && k !== 'guard');
@@ -2950,7 +3025,8 @@ Object.assign(Field.prototype, {
         hot = I.look === v.id;
       soft.push({ id: v.id, x0: t.x - hw, x1: t.x + hw, y0: t.y, y1: t.y + t.S * 0.34, k: v.me ? 3 : 1.6 });
       if (!(v.thing && v.ty === 'c_rod') && (v.slk < 0.5 || hot || pv)) hard.push(this.barBox(v, z));
-      if (pv && (pv.d || pv.dead || pv.g)) hard.push({ x0: t.x - 24 * z, x1: t.x + 24 * z, y0: Math.max(R.y, t.y - 26 * z), y1: Math.max(R.y, t.y - 26 * z) + 27 * z });
+      if (v.wear && v.wx != null) hard.push({ x0: v.wx - v.wS * 0.36, x1: v.wx + v.wS * 0.36, y0: v.wy_ - v.wS * 0.38, y1: v.wy_ + v.wS * 0.36 });
+      if (pv && (pv.d || pv.dead || pv.g)) hard.push({ x0: t.x - (pv.x ? 52 : 24) * z, x1: t.x + (pv.x ? 52 : 24) * z, y0: Math.max(R.y, t.y - 26 * z), y1: Math.max(R.y, t.y - 26 * z) + (pv.x ? 46 : 27) * z });
       else if (s && (s.to || s.m || hot)) U.push({ v, s, t, hot });
     }
     for (const p of I.red || [])
@@ -2959,9 +3035,14 @@ Object.assign(Field.prototype, {
           o = p.n === 1 ? 0 : q.s * 0.24;
         soft.push({ x0: q.x + o - 15 * z, x1: q.x + o + 15 * z, y0: q.y - 12 * z, y1: q.y + 11 * z, k: 5 });
       }
+    for (const [y, c, b] of I.two || [])
+      if (b) {
+        const q = this.at(y, c);
+        soft.push({ x0: q.x - 20 * z, x1: q.x + 20 * z, y0: q.y - 14 * z, y1: q.y + 17 * z, k: 2 });
+      }
     if (this.so) hard.push(...this.soulBox(z)); // no sign over somebody in danger (6_soul.js)
     if (m && I.mine) {
-      const q = this.mineBox(x, this.at(m.Y, m.X), z, hard, [...soft, ...L.filter(v => !v.me).map(v => this.place(v)).map(o => ({ x0: o.p.x - o.S * 0.2, x1: o.p.x + o.S * 0.2, y0: o.y - o.S * 0.8, y1: o.y, k: 1 }))], lap);
+      const q = this.mineBox(x, this.at(m.Y, m.X), z, hard, [...soft, ...L.map(v => this.place(v)).map(o => ({ x0: o.p.x - o.S * 0.2, x1: o.p.x + o.S * 0.2, y0: o.y - o.S * 0.8, y1: o.y, k: o === this.hero?.o ? 4 : 1 }))], lap);
       out.push(q);
       hard.push(q);
     }
@@ -3006,6 +3087,17 @@ Object.assign(Field.prototype, {
       Y = Math.max(this.R.y + 12 * z, o.y - o.S * (LOW[v.ty] ? 0.74 : v.boss ? 0.86 : 0.93) - 6 * z),
       X = clamp(o.p.x, this.R.x + 22, this.R.x + this.R.w - 22);
     if (pv.d || pv.dead || pv.g) {
+      if (pv.x) {
+        const s = `from behind \u00d7${pv.x}`,
+          y = Y + (pv.dead ? 25 : 23) * z;
+        x.font = `700 ${Math.round(12.5 * z)}px ${FN}`;
+        x.lineWidth = 4;
+        x.strokeStyle = 'rgba(6,8,10,.95)';
+        const cx = clamp(X, this.R.x + x.measureText(s).width / 2 + 3, this.R.x + this.R.w - x.measureText(s).width / 2 - 3);
+        x.strokeText(s, cx, y);
+        x.fillStyle = '#ffd27a';
+        x.fillText(s, cx, y);
+      }
       if (pv.dead) return this.ico(x, 'skull', X, Y, (28 + Math.sin(this.t * 6)) * z, '#ffe2a0');
       if (pv.g > 0) {
         this.ico(x, 'shell', X - 13 * z, Y, 17 * z, KC.guard);
@@ -3018,12 +3110,21 @@ Object.assign(Field.prototype, {
         return;
       }
       const t = (pv.d < 0 ? '+' : '-') + Math.abs(pv.d);
-      x.font = `700 ${Math.round(23 * z)}px ${FG}`;
+      x.font = `700 ${Math.round(((this.I.pv.size > 3 ? 18 : 23)) * z)}px ${FG}`;
       x.lineWidth = 5;
       x.strokeStyle = 'rgba(6,8,10,.92)';
-      x.strokeText(t, X, Y + 8 * z);
-      x.fillStyle = pv.back ? '#ffd27a' : pv.d < 0 ? '#86efb0' : '#fff6e2';
-      x.fillText(t, X, Y + 8 * z);
+      const w = x.measureText(t).width / 2 + 2;
+      let X_ = X,
+        Y_ = Y;
+      for (const [a, b] of [[0, 0], [1.1, 0], [-1.1, 0], [0, 17], [0, -17], [1.1, 17], [-1.1, 17]]) {
+        X_ = clamp(X + a * w * 2, this.R.x + w, this.R.x + this.R.w - w);
+        Y_ = Math.max(this.R.y + 12 * z, Y + b * z);
+        if (!this.pvB.some(q => Math.abs(q[0] - X_) < q[2] + w && Math.abs(q[1] - Y_) < 17 * z)) break;
+      }
+      this.pvB.push([X_, Y_, w]);
+      x.strokeText(t, X_, Y_ + 8 * z);
+      x.fillStyle = pv.x ? '#ffd27a' : pv.d < 0 ? '#86efb0' : '#fff6e2';
+      x.fillText(t, X_, Y_ + 8 * z);
     }
   },
   signs(x) {
@@ -3101,6 +3202,14 @@ Object.assign(Field.prototype, {
           x.fill(sgp(s.w), 'evenodd');
           x.restore();
         }
+        if (b.sk) {
+          x.save();
+          x.translate(l + (b.wi ? b.wi + b.g : 0), y1 - b.sk / 2);
+          x.scale(b.sk / 64, b.sk / 64);
+          x.fillStyle = '#dff5f0';
+          x.fill(sgp('skull'), 'evenodd');
+          x.restore();
+        }
         x.textAlign = 'center';
         if (b.sub) {
           x.font = b.f3;
@@ -3115,11 +3224,12 @@ Object.assign(Field.prototype, {
   // your own square: all that lands on it, what Guard takes of that, and what is left for you to lose
   mineBox(x, p, z, hard = [], soft = [], lap) {
     const M = this.I.mine,
+      /* what is on your shield now, and what the end of the turn adds to it */ gd = M.g > M.g0 && M.g0 != null ? (M.g0 ? `${M.g0}+${M.g - M.g0}` : M.g) : M.g,
       T =
         M.hit || M.lose
           ? [
               `${M.then ? 'then hit' : 'hit'} ${M.hit}`,
-              M.dead ? `${M.g ? `Guard ${M.g}, ` : ''}you fall` : M.g ? `Guard ${M.g}, lose ${M.lose}` : M.lose !== M.hit ? `lose ${M.lose}` : ''
+              M.dead ? `${M.g ? `Guard ${gd}, ` : ''}you fall` : M.g ? `Guard ${gd}, lose ${M.lose}` : M.lose !== M.hit ? `lose ${M.lose}` : ''
             ]
           : [M.then ? 'then nothing hits you' : 'nothing hits you', ''];
     x.font = `700 ${Math.round((M.hit ? 17 : 12.5) * z)}px ${M.hit ? FG : FN}`;
@@ -3131,7 +3241,7 @@ Object.assign(Field.prototype, {
       own = hard.find(b => b.bar === 'me' || b.bar === this.hero?.id),
       y0 = (own ? own.y1 : p.y + p.s * 0.3) + 4 * z;
     let best = null;
-    for (const [dx, y] of [
+    for (const [dx, y, up] of [
       [0, y0],
       [1, y0],
       [-1, y0],
@@ -3145,12 +3255,15 @@ Object.assign(Field.prototype, {
       [1.9, y0],
       [-1.9, y0],
       [1, p.y - p.s],
-      [-1, p.y - p.s]
+      [-1, p.y - p.s],
+      [0, p.y - p.s * 1.75 - h, 1],
+      [0.6, p.y - p.s * 1.75 - h, 1],
+      [-0.6, p.y - p.s * 1.75 - h, 1]
     ]) {
       const cx = clamp(p.x + dx * (w / 2 + p.s * 0.36), G.x + w / 2 + 2, G.x + G.w - w / 2 - 2),
         Y = Math.min(y, G.y + G.h - h + 3),
         q = { x0: cx - w / 2, x1: cx + w / 2, y0: Y, y1: Y + h };
-      let c = Math.hypot(cx - p.x, Y - y0) * 3;
+      let c = Math.hypot(cx - p.x, Y - y0) * (up ? 1.2 : 3);
       if (lap) {
         for (const b of hard) {
           const l = lap(q, b);
@@ -3247,6 +3360,20 @@ Object.assign(Field.prototype, {
   },
   // dotted ways: yours, your hired hand's and where a shove would leave somebody
   lines(x) {
+    // behind a boss: said over his body, which hides the ground there while he looks at you
+    for (const [y, c, big] of this.I.two || []) {
+      if (!big || y < this.top || y >= this.top + ROWS) continue;
+      const p = this.at(y, c),
+        z = this.big_();
+      x.lineWidth = 4;
+      x.strokeStyle = 'rgba(10,5,2,.9)';
+      x.fillStyle = '#ffd98a';
+      for (const [s, f, d] of [[`\u00d7${this.I.twoN || 2}`, `700 ${Math.round(18 * z)}px ${FG}`, 1], ['back', `700 ${Math.round(12 * z)}px ${FN}`, 14]]) {
+        x.font = f;
+        x.strokeText(s, p.x, p.y + d * z);
+        x.fillText(s, p.x, p.y + d * z);
+      }
+    }
     const I = this.I,
       way = (L, c, w = 3.4) => {
         x.lineCap = 'round';
@@ -3370,9 +3497,17 @@ Object.assign(Field.prototype, {
   pill(x, o) {
     const z = this.big_(),
       p = this.at(o.y, o.c),
-      L = [].concat(o.s),
+      L = [],
       f = `600 ${Math.round(12.5 * z)}px ${FN}`;
     x.font = f;
+    for (const s of [].concat(o.s)) {
+      L.push('');
+      for (const w of s.split(' ')) {
+        const t = (L[L.length - 1] + ' ' + w).trim();
+        if (L[L.length - 1] && x.measureText(t).width > Math.min(this.R.w * 0.78, 300 * z)) L.push(w);
+        else L[L.length - 1] = t;
+      }
+    }
     const w = Math.max(...L.map(s => x.measureText(s).width)) + 14 * z,
       lh = 16 * z,
       h = L.length * lh + 6 * z,
@@ -3860,6 +3995,8 @@ const SOULW = 1.98,
       h[35] = o.foot ?? 0.88;
       h[40] = o.sink > 0.001 ? 1 : 0;
       h[42] = o.wet || 0;
+      h[45] = o.lit || 0;
+      if (o.lit) h[46] = 0.3, h[47] = -0.2;
       G.pa.set(h, i);
       for (let j = 0; j < 8; j++) G.pa[i + RH * 4 + j] = j === 0 || j === 5 ? 1 : 0;
       return 1;
@@ -3875,7 +4012,10 @@ const SOULW = 1.98,
         sink: Math.max(0.002, p.sink + bob * 0.008),
         lean: bob * 0.022 + (p.st === 'lost' ? 0.16 * sm(0, 1.6, p.end || 0) : 0),
         a: clamp((this.t - p.t0) * 3, 0, 1) * (1 - p.fd),
-        br: 0.98 + (p.y - 3) * 0.022,
+        lit: p.st === 'wait' ? 0.75 : 0,
+        br: 1.15 + (p.y - 3) * 0.022,
+        rim: [1, 0.72, 0.36],
+        rimK: p.st === 'wait' ? 0.9 + 0.35 * Math.sin(this.t * 2.6) : 0,
         haze: Math.min(0.7, 0.03 + far * far * 0.15 + (p.y < 0 ? 0.14 - p.y * 0.2 : 0)),
         wet: 0.13,
         ph: p.ph
@@ -3903,17 +4043,25 @@ const SOULW = 1.98,
       o.uy = y;
       this.soulPut(G, B, ['prop/soul_up_' + o.sex], x, y, q.S, o.lay, { lean: this.cm ? 0 : Math.sin(o.up * 2.6 + 0.6) * 0.03, a: clamp((o.up - 0.32) * 7, 0, 1) * (1 - sm(0.86, 1, u)), br: 1.05 + u * 0.5, rim: [1, 0.8, 0.5], rimK: 0.4 + u, ph: 1 });
     },
+    // the prize: over his head, big, in a light of its own, for as long as nothing else has to stand there; at his side once he has a sign over him or somebody close behind him
     wornAt(G, v, B) {
       const o = this.place(v),
         low = LOW[v.ty] || v.slk > 0.5,
-        S = v.boss ? this.geo.cw * 0.84 : Math.max(28, o.p.s * 0.54),
-        f = this.cm ? 0 : Math.sin(this.t * 1.7 + v.ph),
-        x = o.p.x + o.S * (v.boss ? 0.24 : 0.25),
-        y = o.y - o.S * (v.boss ? 0.5 : low ? 0.46 : 0.52) + f * S * 0.05,
+        s = o.p.s,
+        side = !v.boss && (this.I.pv?.get(v.id) || (this.I.sign?.get(v.id)?.to && v.slk < 0.5) || [...this.V.values()].some(u => u !== v && !u.dead && !u.leave && v.y - (u.y + u.h - 1) > 0 && v.y - (u.y + u.h - 1) <= 1 && u.c <= v.c && u.c + u.w > v.c)) ? 1 : 0;
+      v.wk = v.wk == null ? side : v.wk + (side - v.wk) * Math.min(1, this.rdt * 7);
+      const k = v.wk,
+        S = v.boss ? this.geo.cw * 1.12 : lerp(Math.max(48, s * 1.02), Math.max(38, s * 0.8), k),
+        f = this.cm ? 0 : Math.sin(this.t * 1.5 + v.ph),
+        out = o.p.x > this.R.x + this.R.w * 0.72 ? -1 : 1,
+        top = Math.max(this.R.y + S * 0.3, o.y - o.S * (low ? 0.56 : 0.84) - S * 0.32),
+        x = v.boss ? o.p.x + o.S * 0.3 : o.p.x + out * lerp(0, s * 0.5, k),
+        y = (v.boss ? o.y - o.S * 0.5 : lerp(top, o.y - o.S * (low ? 0.36 : 0.46), k)) + f * S * 0.04,
         c = WORTH[v.wear.r] || WORTH[1];
       v.wx = x;
       v.wy_ = y;
-      this.soulPut(G, B, v.wear.ks, x, y, S, v.lay, { foot: 0.5, lean: f * 0.05, rim: c, rimK: 1.25 + 0.35 * f, br: 1.22, a: v.in * (1 - (v.fd || 0) * 0.6), ph: v.ph });
+      v.wS = S;
+      this.soulPut(G, B, v.wear.ks, x, y, S, v.lay, { foot: 0.5, lean: f * 0.05, rim: c, rimK: 1.7 + 0.5 * f, br: 1.4, a: v.in, ph: v.ph });
     },
     // ---------- light, water, glints ----------
     shoreFx(dt) {
@@ -3945,7 +4093,8 @@ const SOULW = 1.98,
           lx = o.up > 0.42 ? (o.ux ?? q.x) - q.S * 0.16 : q.x - q.S * 0.13 + w,
           ly = o.up > 0.42 ? (o.uy ?? q.y) - q.S * 0.34 : q.y - q.S * (0.62 - o.sink);
         if (on > 0) {
-          X.light(lx, Math.min(ly, y), s * 2.1, LAMP, 0.78 * f * on * a);
+          X.light(lx, Math.min(ly, y), s * 2.6, LAMP, 1.15 * f * on * a);
+          if (o.st === 'wait') X.ring(LG, q.x, y, s * (0.75 + 0.5 * ((T * 0.45) % 1)), [1, 0.72, 0.34], 0.8 * (1 - ((T * 0.45) % 1)) * a, 0.88, 0.05, 0.3, 0.5);
           X.spr(LF, A.GLOW, lx, Math.min(ly, y - 2), s * 0.62, s * 0.62, 0, LAMP, 0.62 * f * on * a, 1);
           if (o.st === 'wait' && Math.random() < dt * 1.6) X.motes(lx, ly, 1, 20, [1, 0.76, 0.4], { s: 0.6, l: LF });
         }
@@ -3967,18 +4116,29 @@ const SOULW = 1.98,
           if (hy > 0) X.strip(o.lay, r, () => s * 0.026, () => 1 - sm(2.4, 2.8, u), [0.62, 0.46, 0.27], M.TENDRIL, -0.95, 0.4, 0.1);
         }
       }
-      // what somebody has on him catches the light now and then
+      // what a leader has on him hangs in a small light in the colour of its worth, and catches it now and then
       for (const v of this.V.values()) {
         if (!v.wear || v.dead || v.leave || v.in < 0.6 || v.wx == null) continue;
         const c = WORTH[v.wear.r] || WORTH[1],
-          S = this.geo.cw * (v.boss ? 0.84 : 0.54);
-        X.light(v.wx, v.wy_, S * 1.5, c, 0.42);
-        const k = (T * 0.42 + v.ph) % 1;
-        if (k < 0.24 && !this.cm) X.spr(LF, A.FLARE, v.wx + S * 0.16, v.wy_ - S * 0.2, S * 1.1 * Math.sin((k / 0.24) * 3.14), S * 1.1 * Math.sin((k / 0.24) * 3.14), 0.4 + k * 2, c, 1.7, 1);
+          S = v.wS,
+          p = this.at(v.Y, v.X),
+          l = this.layerOf(v),
+          f = this.cm ? 1 : 0.9 + 0.1 * Math.sin(T * 2.1 + v.ph),
+          up = 1 - (v.boss ? 1 : v.wk || 0);
+        X.light(v.wx, v.wy_, S * 2, c, 1.1 * f);
+        X.spr(LG, A.GLOW, p.x, p.y + p.s * 0.04, p.s * 2.3, p.s * 1.05, 0, c, 1.05 * f, 1);
+        X.ring(LG, p.x, p.y + p.s * 0.04, p.s * 0.54, c, 0.9 * f, 0.86, 0.06, 0.4, 0.62);
+        X.spr(l, A.GLOW, v.wx, v.wy_, S * 1.9, S * 1.9, 0, c, 0.62 * f, 1);
+        if (up > 0.05) X.g.L[l].q(v.wx - S * 0.16, v.wy_ - S * 1.5, v.wx + S * 0.16, v.wy_ - S * 1.5, v.wx + S * 0.62, v.wy_ + S * 0.62, v.wx - S * 0.62, v.wy_ + S * 0.62, 0, 0, 1, 1, ...c, 0.4 * up * f, M.SHAFT, 0.3, 0, 0);
+        const k = (T * 0.55 + v.ph) % 1;
+        if (k < 0.34 && !this.cm) X.spr(LF, A.FLARE, v.wx + S * 0.2, v.wy_ - S * 0.22, S * 1.35 * Math.sin((k / 0.34) * 3.14), S * 1.35 * Math.sin((k / 0.34) * 3.14), 0.4 + k * 2, c, 2.1, 1);
+        if (!this.cm && Math.random() < dt * 2.4) X.motes(v.wx, v.wy_, 1, 24, c, { s: 0.7, l: LF });
       }
     },
     apart() {
       was.apart.call(this);
+      // a chest that has been walked past goes out of sight: nothing that can be touched lies under the words
+      for (const p of this.gp) if (p.k === 'chest') p.fd = clamp((p.fd || 0) + (p.wy >= this.top + ROWS ? 1 : -1) * this.rdt * 4, 0, 1);
       const o = this.so;
       if (!o) return;
       const hid = [...this.V.values()].some(v => !v.dead && !v.leave && v.y + v.h - 1 <= o.wy && v.y + v.h - 1 >= o.wy - 1 && Math.abs(v.c + (v.w - 1) / 2 - o.c) < 0.9);
@@ -4125,6 +4285,9 @@ const SOULW = 1.98,
         const a = this.t - t0;
         if (g.say && a < 5) this.speech(x, g.say, p.p.x, y - 15 * z, z, Math.min(1, a * 4, (5 - a) * 3), 1);
       }
+      const w = this.I.prize,
+        wv = w && this.V.get(w.id);
+      if (wv && !wv.dead && !wv.leave && wv.wx != null && wv.in > 0.6) this.speech(x, w.s, wv.wx, wv.wy_ - wv.wS * 0.46, z, 1);
       const l = this.line;
       if (l) {
         l.t += this.rdt;
@@ -4731,7 +4894,7 @@ Object.assign(Field.prototype, {
     h[50] = v.fh || 0;
     if (v.fd > 0 && v.fd < 0.9 && !v.leave) {
       h[19] /= 1 - v.fd;
-      h[50] = -v.fd;
+      h[50] = v.hd ? v.fd : -v.fd;
     }
     h[51] = v.tr === 'stone' ? 1 : 0;
   },

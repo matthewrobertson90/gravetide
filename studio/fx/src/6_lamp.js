@@ -208,7 +208,7 @@ Object.assign(Field.prototype, {
     h[50] = v.fh || 0;
     if (v.fd > 0 && v.fd < 0.9 && !v.leave) {
       h[19] /= 1 - v.fd;
-      h[50] = -v.fd;
+      h[50] = v.hd ? v.fd : -v.fd;
     }
     h[51] = v.tr === 'stone' ? 1 : 0;
   },
