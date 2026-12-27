@@ -690,6 +690,7 @@ const FT = (() => {
     }
     if (t.hp > 0) for (const k in o.fx || {}) give(S, t, k, o.fx[k], src.side === 'us');
     if (sd < 0 && src === S.me && foe && !S.over) {
+      if (o.card && (t.boss || D(t).rival) && t.hp > 0) t.felt = 1; /* he turns round once the card has landed: rounds */
       if (o.backFx && t.hp > 0) for (const k in o.backFx) give(S, t, k, sc(S, 'craft', o.backFx[k]), 1);
       fire_(S, 'back', t);
     }
@@ -840,23 +841,40 @@ const FT = (() => {
     return true;
   });
   // his blow once he has been turned: a charge runs the new way, a slam comes down in front of him, rows, columns and blades move on by one. All round him and strikes stay as they are
-  const astray = (S, e) => {
+  const before = (S, e) => {
     const b = e.int,
       [y, c] = e.f,
-      m = S.me;
+      m = S.me,
+      n = b.k === 'drop' || b.k === 'pot' ? 1 : 2,
+      side_ = (p, q) => (Math.abs(p - q) >= Math.abs(p + 1 - q) ? p : p + 1);
+    b.at = y ? [y > 0 ? e.y + 1 + n : e.y - n, side_(e.c, m.c)] : [side_(e.y, m.y), c > 0 ? e.c + 1 + n : e.c - n];
+  };
+  const astray = (S, e) => {
+    const b = e.int;
     if (b.go) return;
     b.turned = 1;
-    if (PLACED.includes(b.k)) {
-      const n = b.k === 'drop' || b.k === 'pot' ? 1 : 2,
-        side_ = (p, q) => (Math.abs(p - q) >= Math.abs(p + 1 - q) ? p : p + 1);
-      b.at = y ? [y > 0 ? e.y + 1 + n : e.y - n, side_(e.c, m.c)] : [side_(e.y, m.y), c > 0 ? e.c + 1 + n : e.c - n];
-    } else if (b.k === 'rows' || b.k === 'cols') b.alt = b.alt ? 0 : 1;
+    if (PLACED.includes(b.k)) before(S, e);
+    else if (b.k === 'rows' || b.k === 'cols') b.alt = b.alt ? 0 : 1;
     else if (b.k === 'comb') b.lane = ++e.lane % CN(S);
     else if (b.k === 'oars') b.across = b.across ? 0 : 1;
     else if (D(e).cut && D(e).cut.includes(b.k)) {
       if (b.call) b.call = [b.call[0], 0];
       if (b.might) b.might = 0;
       b.off = 1;
+    }
+  };
+  // a boss or a rival whom a card of yours has hit from behind turns to face you once all of that card has landed, once a turn: a back is earned each time.
+  // What he strikes the way he looks goes with him, and so does a slam that was turned before. The rest of what he is winding up stays as it is
+  const rounds = S => {
+    for (const e of S.foes) {
+      if (!e.felt) continue;
+      delete e.felt;
+      if (S.over || S.quiet || e.hp <= 0 || froze(e)) continue;
+      const f = way(e, S.me);
+      if ((f[0] === e.f[0] && f[1] === e.f[1]) || !count(S, '_round' + e.id, 1)) continue;
+      e.f = f;
+      if (e.int?.turned && PLACED.includes(e.int.k)) before(S, e);
+      emit(S, { t: 'turnto', id: e.id, f, how: 'felt' });
     }
   };
   const push = (X.push = (S, u, [a, b], n, mine, from) => {
@@ -933,11 +951,21 @@ const FT = (() => {
     const n = Math.max(0, R.free - (has(S, 'nofree') || has(S, 'd_still') ? 1 : 0) + (has(S, 'stairs') ? 1 : 0) - (S.me.st.chill || 0));
     S.foot = has(S, 'stairs') ? 0 : n;
     S.free = n + more;
+    S.shut = n || !(S.me.st.chill > 0) ? 0 : 2;
     if (S.nc) footless(S);
   };
   const footless = S => {
+    if (S.foot > 0 && S.free > 0) S.shut = 1;
     S.free = Math.max(0, S.free - (S.foot || 0));
     S.foot = 0;
+  };
+  // S.shut: 1 a card ended it, 2 Chill took it. Why no square is free, for the screen. '' while one is, or while nobody is awake. A card that only walks you ends the free square like any other: it is a way out that costs no breath already
+  X.whyStep = S => {
+    if (S.quiet || S.over || S.free > 0) return '';
+    if ((has(S, 'nofree') || has(S, 'd_still')) && !has(S, 'stairs')) return has(S, 'd_still') ? 'No square is free on this map.' : 'Hold Still leaves you no free square.';
+    if (S.shut === 2) return 'Chill has taken your free square.';
+    if (S.shut) return `${S.used[0] ? CARDS[S.used[0]].n : 'Your first card'} ended your free square. Step first, then play cards.`;
+    return S.walked ? 'You have walked your free square this turn.' : '';
   };
   const cost = (X.cost = (S, k) => {
     if (k.u && k.u === S.nil) return 0;
@@ -1348,6 +1376,7 @@ const FT = (() => {
         fire_(S, 'third', m);
       }
     }
+    rounds(S);
     if (S.nil === k.u) S.nil = 0;
     if (((c.ret && !S.back1) || (has(S, 'p_back') && S.back1 < 2)) && S.tk > tk && !S.over) {
       S.back1++;
@@ -1461,8 +1490,8 @@ const FT = (() => {
           const n = k === 'guard' ? v.g - u.g : (v.st[k] || 0) - (u.st[k] || 0);
           if (n) st[k] = n;
         }
-      /* turned: a boss who has been turned looks this way now, and what he winds up has gone with him */
-      const turned = v && v.boss && v.hp > 0 && v.int?.turned && (v.f[0] !== u.f[0] || v.f[1] !== u.f[1]) ? v.f : null;
+      /* turned: a boss who has been turned, or a boss or a rival who has turned to face you, looks this way now, and what he winds up has gone with him */
+      const turned = v && v.hp > 0 && ((v.boss && v.int?.turned) || N.cnt['_round' + v.id]) && (v.f[0] !== u.f[0] || v.f[1] !== u.f[1]) ? v.f : null;
       if (d || turned || Object.keys(st).length || (v && (v.y !== u.y || v.c !== u.c)))
         o.push({ id: u.id, side: u.side, d, dead: !v || v.hp <= 0, st, y: v?.y, c: v?.c, ...(turned ? { turned } : {}) });
     }
@@ -2496,6 +2525,7 @@ const FT = (() => {
       if (!S.over) {
         const c = C(S, l.id);
         if (c) once(S, { ...c, fire: 0 }, l.a, l);
+        rounds(S);
       }
     S.owe += Math.max(1, S.K.draw + low + S.ndraw + 2 * has(S, 'p_hands') - (has(S, 'fourth') ? 1 : 0));
     S.nbreath = S.ndraw = S.nfree = 0;
@@ -2960,6 +2990,7 @@ const FT = (() => {
       breath: 0,
       free: 1,
       foot: 1,
+      shut: 0,
       rushed: 0,
       many: 0,
       yet: 0,

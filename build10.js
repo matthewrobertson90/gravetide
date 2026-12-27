@@ -1469,13 +1469,49 @@ const GEAR = (() => {
   X.linePool = (cls, kind, not = []) =>
     kind === 'word' ? Object.keys(LINE).filter(k => !not.includes(k)) : Object.keys(PATCH).filter(k => !not.includes(k) && forCls(cls, k) && !PATCH[k].sm === (kind !== 'small'));
   // who finds it: his deck, the cards he has open, and the lines he has already, which come again only when nothing else is left
-  X.mine = h => ({ deck: h.deck.filter(Boolean), own: X.cardsOf(h.cls, h.lvl, h), not: [...Object.values(h.gear), ...h.bag].flatMap(it => it?.l || []) });
-  // one line that changes a card: mostly one he plays, never one he has not got
+  X.mine = h => ({ who: h, deck: h.deck.filter(Boolean), own: X.cardsOf(h.cls, h.lvl, h), not: [...Object.values(h.gear), ...h.bag].flatMap(it => it?.l || []) });
+  // does this line do anything for him now: is the card better in any way with it than it is with all he wears. A card that costs nothing cannot cost less. out: a thing whose own lines do not count (one that is being changed)
+  const patchesOn = (h, card, out) => {
+    const L = [];
+    for (const s in h.gear) {
+      const it = h.gear[s];
+      if (!it) continue;
+      if (it !== out) for (const k of it.l || []) if (PATCH[k]?.card === card) L.push(PATCH[k].m);
+      for (const u of X.uOf(it)) if (NAMED[u].p?.[card]) L.push(NAMED[u].p[card]);
+    }
+    if (card === 'count' && (h.tree.some(i => TREE_[i].r === 'keep') || Object.values(h.gear).some(it => it && X.rulesOf(it).keep))) L.push(PATCH.p_count1.m);
+    return L;
+  };
+  const more = (a, b) =>
+    Object.keys({ ...a, ...b }).some(k => {
+      const p = a[k],
+        q = b[k];
+      if (p === q || k === 'tx' || k === 'sit' || (k === 'once0' && !a.cost)) return false;
+      if (k === 'cost') return q < p;
+      if (k === 'stop' || k === 'clear') return true;
+      if (typeof (q ?? p) === 'number') return (q || 0) > (p || 0);
+      return typeof q === 'object' && typeof (p || {}) === 'object' ? more(p || {}, q) : true;
+    });
+  X.helps = (h, k, out) => {
+    const P = PATCH[k];
+    if (!P) return true;
+    const L = patchesOn(h, P.card, out),
+      R = (h.rigs[P.card] || []).slice(0, X.rigPlaces(h.lvl));
+    return more(FT.make(P.card, R, L), FT.make(P.card, R, [...L, P.m]));
+  };
+  // the line on it that changes a card does nothing for him any more: he has come by something since that does the same
+  X.idle = (h, it) => it.r === 2 && !it.h && it.l.some(k => PATCH[k] && !X.helps(h, k));
+  X.reline = (h, it) => {
+    it.l = [...it.l.filter(k => !PATCH[k]), cardLine(h.cls, it.t < 4, X.mine(h))];
+    return it;
+  };
+  // one line that changes a card: one he plays and one that does something for him now (o.who), so long as there is one. Never a card he has not got
   const cardLine = (X.cardLine = (cls, small, o = {}) => {
     const all = X.linePool(cls, small ? 'small' : 'rule').filter(k => !o.own || o.own.includes(PATCH[k].card) || o.deck?.includes(PATCH[k].card)),
-      new_ = L => (o.not && L.some(k => !o.not.includes(k)) ? L.filter(k => !o.not.includes(k)) : L),
-      my = o.deck && rn() < (small ? 0.85 : 0.6) ? all.filter(k => o.deck.includes(PATCH[k].card)) : [];
-    return ra(new_(my.length ? my : all));
+      does = o.who ? all.filter(k => X.helps(o.who, k)) : all,
+      my = o.deck ? does.filter(k => o.deck.includes(PATCH[k].card)) : [],
+      new_ = L => (o.not ? L.filter(k => !o.not.includes(k)) : L);
+    return ra([new_(my), my, new_(does), does, all].find(L => L.length));
   });
   // a thing with a name has its rules. If none of them is about a card of his, it gets a small line as well
   X.fit = (h, it) => {
@@ -1699,12 +1735,13 @@ const GEAR = (() => {
     binder: ['raise', 'shroud', 'toll', 'kiss']
   });
   // after the first map won, and after the second, one of two cards to keep (engine.js dealCards). The two never do the same job
+  // nothing that opens at level 9 or later: those are what a class is built round, and two of them together beat every boss on the first maps
   X.PICKS = {
-    reaver: [['lastcall', 'ledge'], ['open', 'quake']], // in among them for Might, or off the edge from a distance; one big Bleed, or everybody at once
-    pyre: [['slip', 'smoke'], ['stoke', 'barrel']], // keep moving, or stay and dull their blows; feed one fire, or shove and expose
-    storm: [['climb', 'clap'], ['cloud', 'bottle']], // get away, or stand close and shove; one heavy card, or a light one that hurries Thunder
-    stalker: [['murk', 'behind'], ['callin', 'turn']], // poison them all from afar, or get behind one; cash the Poison, or let them do it to each other
-    binder: [['bury', 'swap'], ['choir', 'grave']] // spend your dead, or stand in for them; make them stronger, or hold the others back
+    reaver: [['lastcall', 'volley'], ['turn', 'eye']], // in among them for Might, or hit three from where you stand; let one hit another, or open a crowd to every blow
+    pyre: [['slip', 'turn'], ['volley', 'eye']], // keep moving, or let one hit another; three small hits, or one opening
+    storm: [['clap', 'volley'], ['bottle', 'eye']], // stand close and shove, or hit three from a distance; a light one that hurries Thunder, or an opening
+    stalker: [['murk', 'turn'], ['rime', 'eye']], // poison them all from afar, or let them do it to each other; slow one down, or open a crowd
+    binder: [['bury', 'volley'], ['turn', 'eye']] // spend your dead, or hit them yourself; let one hit another, or open them to your dead
   };
   X.fresh = cls => ({
     cls,
@@ -1850,7 +1887,7 @@ const GEAR = (() => {
     }
     const it = X.found(h.cls, t, X.mine(h));
     /* the first thing anybody finds changes a card he has, and by a lot */ if (!(h.st ? h.st.maps : h.maps) && t <= 2) {
-      const L = X.linePool(h.cls, 'rule').filter(k => h.deck.includes(PATCH[k].card));
+      const L = X.linePool(h.cls, 'rule').filter(k => h.deck.includes(PATCH[k].card) && X.helps(h, k));
       if (L.length) it.l = [...it.l.filter(k => !PATCH[k]), ra(L)];
     }
     return it;
@@ -1959,15 +1996,18 @@ const GEAR = (() => {
     hollow: { n: 'Drowned Ember', d: 'Gives a found item a second line that changes a card. It can never be changed again.' }
   };
   X.canEmber = (h, k, it) => it && !it.cor && !it.h && (k === 'zenith' ? it.t < Math.max(h.maxTier, 1) : it.r === 2 && ((k !== 'hollow' && k !== 'graft') || it.t >= 4));
+  // three lines to choose from: cards he plays first, then others he has, and only what does something for him now
+  const linesFor = (h, it, not) => {
+    const own = X.cardsOf(h.cls, h.lvl, h),
+      L = X.linePool(h.cls, 'rule', not),
+      D_ = L.filter(k => X.helps(h, k, it));
+    return [D_.filter(k => h.deck.includes(PATCH[k].card)), D_.filter(k => own.includes(PATCH[k].card)), D_, L];
+  };
   X.graftPool = (h, it) => {
-    const has = it.l.filter(k => PATCH[k]),
-      L = X.linePool(h.cls, 'rule', has),
-      D_ = L.filter(k => h.deck.includes(PATCH[k].card)),
-      o = [];
-    if (D_.length) o.push(ra(D_));
-    while (o.length < 3 && L.length > o.length) {
-      const k = ra(L);
-      if (!o.includes(k)) o.push(k);
+    const o = [];
+    for (const P of linesFor(h, it, it.l.filter(k => PATCH[k]))) {
+      const L = P.filter(k => !o.includes(k));
+      while (o.length < 3 && L.length) o.push(L.splice(Math.floor(rn() * L.length), 1)[0]);
     }
     return o;
   };
@@ -1983,9 +2023,7 @@ const GEAR = (() => {
     }
     if (k === 'zenith') it.t++;
     if (k === 'hollow') {
-      const L = X.linePool(h.cls, 'rule', it.l),
-        D_ = L.filter(q => h.deck.includes(PATCH[q].card));
-      it.l.push(ra(D_.length ? D_ : L));
+      it.l.push(ra(linesFor(h, null, it.l).find(L => L.length)));
       it.cor = 1;
     }
     return true;

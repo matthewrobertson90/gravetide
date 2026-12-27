@@ -198,6 +198,11 @@ class Run {
       else if (g.k === 'salt') o.salt += g.n;
       else o.other.push(g);
     }
+    /* sure to be won: if you walked past the one who wore it, it is there when the boss is down */
+    if (won && this.map.stock?.sure && !o.items.length) {
+      const m = this.w.packs.flatMap(p => p.mem).find(m => m.wears);
+      if (m) o.items.push(m.wears);
+    }
     const all = this.w.packs.reduce((a, p) => a + p.mem.length, 0);
     o.xp = Math.round(GEAR.xpOf(this.map.tier, this.dn) * (this.map.xp ?? 1) * (won ? 1 : 0.4 * Math.min(1, S.kills / Math.max(1, all))));
     if (S.aim && typeof AIMS !== 'undefined') AIMS.pay(this, o);
