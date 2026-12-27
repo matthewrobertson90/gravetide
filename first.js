@@ -178,6 +178,7 @@ var GUIDE = (() => {
   acts.gnext = () => {
     if (!$('ov').hidden) return;
     const n = next();
+    /* where you can set out already, Next sets out */ if (n.pull && !$('town').hidden && tab === 'atlas' && qa('#main [data-a=hbhaul]').some(b => b.offsetWidth && !b.disabled)) return acts.hbhaul();
     n.go();
     if (n.pull) q('#hhl .hd2')?.animate([{ filter: 'none' }, { filter: 'brightness(1.35)' }, { filter: 'none' }], { duration: 520 });
   };
@@ -243,6 +244,32 @@ var GUIDE = (() => {
     clearTimeout(T);
     box.hidden = true;
   };
+  const place = (c, I) => {
+    const H = c.offsetHeight,
+      b = q('#fight .g-board')?.getBoundingClientRect(),
+      r = c.getBoundingClientRect(),
+      o = q('#cv')?.getBoundingClientRect(),
+      R = [];
+    /* on a wide screen the words stand in a column of their own, with room over them */ if (!b || !o || I.right <= b.left + 4) return Math.max(50, I.bottom - q('#fight .g-info').scrollHeight - H - 8);
+    if (F?.hero && F.geo) {
+      const m = F.meAt();
+      R.push([m.x - m.S * 0.4, m.y - m.S, m.x + m.S * 0.4, m.y + m.S * 0.3, 3]);
+      for (const x of F.sl?.L || []) R.push([x.x0, x.y0, x.x1, x.y1, x.mine ? 9 : 5]);
+      for (const v of F.V.values()) {
+        if (v.dead || v.me) continue;
+        const p = F.foot(v);
+        R.push([p.x - p.s * 0.4, p.y - p.s * 0.9, p.x + p.s * 0.4, p.y + p.s * 0.35, v.slk > 0.5 ? 1 : 2]);
+      }
+    }
+    let best = I.top - H - 6,
+      least = 1e9;
+    for (let y = I.top - H - 6; y >= Math.max(46, b.top - 40); y -= 12) {
+      let s = (I.top - H - y) * 0.6;
+      for (const [x0, y0, x1, y1, k] of R) s += Math.max(0, Math.min(x1 + o.left, r.right) - Math.max(x0 + o.left, r.left)) * Math.max(0, Math.min(y1 + o.top, y + H) - Math.max(y0 + o.top, y)) * k * 0.1;
+      if (s < least) [least, best] = [s, y];
+    }
+    return best;
+  };
   function dot(t, ms, still) {
     const c = q('.gd-gc', box),
       I = q('#fight .g-info')?.getBoundingClientRect(),
@@ -251,18 +278,22 @@ var GUIDE = (() => {
     q('[data-a=gdstop]', c).hidden = maps() > 3;
     box.hidden = false;
     c.style.left = Math.max(10, fight ? I.left + (I.width - c.offsetWidth) / 2 : (innerWidth - c.offsetWidth) / 2) + 'px';
-    const o = fight && q('#fight .g-info .g-opts')?.getBoundingClientRect(),
-      low = o && F?.hero && F.geo && F.meAt().y > o.top - c.offsetHeight - 20;
-    c.style.top = (fight ? (o ? (low ? 50 : o.top - c.offsetHeight - 6) : Math.max(60, I.bottom - c.offsetHeight)) : innerHeight - c.offsetHeight - 90) + 'px';
-    /* in a fight it lies on the strip of words over your hand; where buttons stand there, above them, or at the far edge if you stand near */ c.classList.remove('in');
+    c.style.top = (fight ? place(c, I) : innerHeight - c.offsetHeight - 90) + 'px';
+    /* in a fight never over the words under the board, over you or over what would hit you: just above the strip, or as far up as it must */ c.classList.remove('in');
     void c.offsetWidth;
     c.classList.add('in');
     own = still;
+    /* one thing at a time: what else is pointed at waits until she has gone */ if (fight && !still && FIGHT.A.I?.prize && !FIGHT.A.busy) FIGHT.paint();
     if (!still) sfx('dot');
     clearTimeout(T);
-    T = setTimeout(hush, ms || 5200 + t.length * 45);
+    T = setTimeout(said, ms || 5200 + t.length * 45);
   }
-  acts.gdok = hush;
+  // she has gone: what waited for her to finish may be said now
+  const said = () => {
+    hush();
+    if (C && !$('fight').hidden && !FIGHT.A.busy) FIGHT.paint();
+  };
+  acts.gdok = said;
   acts.gdstop = () => {
     hush();
     skip();
@@ -478,7 +509,7 @@ var GUIDE = (() => {
     }
     save();
   };
-  return { due, heard, due1, QUEUE, MET, MINE, DID, task, once, lesson, offers, about, saw, st, shut, shown: k => !shut(k), drawn, reveal, next, tick, dot, hush, skip, NAME };
+  return { due, heard, due1, QUEUE, MET, MINE, DID, task, once, lesson, offers, about, saw, st, shut, shown: k => !shut(k), drawn, reveal, next, tick, dot, up: () => !box.hidden, hush, skip, NAME };
 })();
 const FIRST = {
   once: (id, t) => GUIDE.once(id, t),

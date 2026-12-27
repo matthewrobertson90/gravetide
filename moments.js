@@ -18,9 +18,9 @@ function uOpenedPic(o) {
   if (o.k === 'card') return uPic(uCardArt(o.id), icon('cards')); if (o.k === 'hand') return uPic(uHireArt(o.id), icon('hero')); if (o.k === 'rig') return uPic('sup/piercing', icon('gem')); if (o.k === 'oath') return uPic(uHireArt(h.hand || 'bram'), ''); return `<img class="pic" src="${U_DIR}sig_${h?.cls || 'reaver'}.webp" alt="">`;
 }
 function uOpenedHtml(o, size = '', go = '') {
-  if (size === 'x') { const t = go ? 'button' : 'div'; return `<${t} class="opd xs o-${o.k} ${go ? 'bare' : ''}" ${go ? `data-a="mogo" data-v="${go}"` : ''}><span class="opp ${o.id ? 'sq' : ''}">${uOpenedPic(o)}</span><span class="opt"><b>${esc(o.n)}</b><span>${esc(o.x || (o.use ? 'In Skills' : o.d))}</span></span></${t}>`; }
-  const first = s => String(s || '').match(/^.*?[.!](?= |$)/)?.[0] || s || '', d = !size ? o.d || '' : o.k === 'card' ? 'Put it in your deck in Skills.' : first(o.d), t = go ? 'button' : 'div', sh = o.k === 'hand' ? 'rd' : o.id || o.k === 'rig' ? 'sq' : 'free';
-  return `<${t} class="opd ${size ? 'sm' : ''} o-${o.k} ${go ? 'bare' : ''}" ${go ? `data-a="mogo" data-v="${go}"` : ''}><span class="opp ${sh} ${o.k === 'place' ? 'vac' : ''}">${uOpenedPic(o)}</span><span class="opt"><em>${esc(U_OPK[o.k] || CLASSES[h.cls].n)}</em><b>${esc(o.n)}</b>${d ? `<span>${esc(d)}</span>` : ''}</span></${t}>`;
+  if (size === 'x') { const t = go ? 'button' : 'div'; return `<${t} class="opd xs o-${o.k} ${go ? 'bare' : ''}" ${go ? `data-a="mogo" data-v="${go}"` : ''}><span class="opp ${o.id ? 'sq' : ''}">${uOpenedPic(o)}</span><span class="opt"><b>${esc(o.n)}</b><span>${esc(o.x || (o.use && !uShutBy('skills') ? 'In Skills' : o.d))}</span></span></${t}>`; }
+  const first = s => String(s || '').match(/^.*?[.!](?= |$)/)?.[0] || s || '', d = !size ? o.d || '' : o.k === 'card' ? (uShutBy('skills') ? 'You can put it in your deck soon.' : 'Put it in your deck in Skills.') : first(o.d), t = go ? 'button' : 'div', sh = o.k === 'hand' ? 'rd' : o.id || o.k === 'rig' ? 'sq' : 'free';
+  return `<${t} class="opd ${size ? 'sm' : ''} o-${o.k} ${go ? 'bare' : ''}" ${go ? `data-a="mogo" data-v="${go}"` : ''}><span class="opp ${sh} ${o.k === 'place' ? 'vac' : ''}">${uOpenedPic(o)}</span><span class="opt">${U_OPK[o.k] === o.n ? '' : `<em>${esc(U_OPK[o.k] || CLASSES[h.cls].n)}</em>`}<b>${esc(o.n)}</b>${d ? `<span>${esc(d)}</span>` : ''}</span></${t}>`;
 }
 // many levels at once say the same thing once: points are added up, and what the harbour has not opened yet is not mentioned
 function uGains(L) {
