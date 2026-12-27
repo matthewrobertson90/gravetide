@@ -1,822 +1,5018 @@
 'use strict';
 // GRAVETIDE - town screens, combat input, saving.
-const $ = i => document.getElementById(i), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
-const KEY = 'gravetide.save.v' + SAVE_GEN, U_DIR = 'assets/ui/';
+const $ = i => document.getElementById(i),
+  esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const KEY = 'gravetide.save.v' + SAVE_GEN,
+  U_DIR = 'assets/ui/';
 const U_DRW = ['gr', 'sk', 'it', 'hl'];
 let HELD = null; // a trip on an open shore that waits while you are in town. The shores come back in a later stage: until then always null
-let DB = { heroes: [], cur: 0, snd: true, spd: 1, at: 0, seen: 0 }, h = null, tab = 'atlas', C = null, F = null, P0 = null, cache = new Map();
+let DB = { heroes: [], cur: 0, snd: true, spd: 1, at: 0, seen: 0 },
+  h = null,
+  tab = 'atlas',
+  C = null,
+  F = null,
+  P0 = null,
+  cache = new Map();
 
 // hooks harbour.js fills in: the bell shop, the fog prompt, and running the same chart again
-var uBell = null, uFog = null, uAgain = null;
+var uBell = null,
+  uFog = null,
+  uAgain = null;
 
 // ---------- saving: this browser first, then the account when the page is hosted on Claude ----------
-let cloud = null, cloudT = 0;
-const uAcc = () => typeof ACC !== 'undefined' && ACC.user ? ACC : null, uKey = () => uAcc()?.key() || KEY; // each account has its own drawer in this browser. Every generation of the game has drawers of its own, so an old page left open cannot write into these
+let cloud = null,
+  cloudT = 0;
+const uAcc = () => (typeof ACC !== 'undefined' && ACC.user ? ACC : null),
+  uKey = () => uAcc()?.key() || KEY; // each account has its own drawer in this browser. Every generation of the game has drawers of its own, so an old page left open cannot write into these
 // Every character carries hid (its id for good), name, born and at (when it last changed), played (seconds) and log (its journal)
-const uHid = () => 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10), uTidy = (s, n = 16) => [...String(s ?? '').normalize('NFC').replace(/[\p{C}\p{Zl}\p{Zp}]/gu, '').replace(/\s+/g, ' ').trim()].slice(0, n).join('').trim();
-const uStamp = x => { const ok = v => Number.isFinite(v) && v >= 0; if (typeof x.hid !== 'string' || !/^[\w-]{6,40}$/.test(x.hid)) x.hid = uHid(); x.name = uTidy(x.name) || CLASSES[x.cls].n; if (!ok(x.at)) x.at = 0; if (!ok(x.born)) x.born = Date.now(); if (!ok(x.played)) x.played = 0; if (!Array.isArray(x.log)) x.log = []; return x; };
-const uWas = new Map(), uBare = x => { const { at, played, last } = x; x.at = x.played = x.last = undefined; try { return JSON.stringify(x); } finally { x.at = at; x.played = played; if (last === undefined) delete x.last; else x.last = last; } }, uBase = x => { for (const q of x ? [x] : DB.heroes) { try { if (typeof CHRON !== 'undefined') CHRON.open(q); } catch (e) { console.error(e); } uWas.set(uStamp(q).hid, uBare(q)); } };
+const uHid = () => 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10),
+  uTidy = (s, n = 16) =>
+    [
+      ...String(s ?? '')
+        .normalize('NFC')
+        .replace(/[\p{C}\p{Zl}\p{Zp}]/gu, '')
+        .replace(/\s+/g, ' ')
+        .trim()
+    ]
+      .slice(0, n)
+      .join('')
+      .trim();
+const uStamp = x => {
+  const ok = v => Number.isFinite(v) && v >= 0;
+  if (typeof x.hid !== 'string' || !/^[\w-]{6,40}$/.test(x.hid)) x.hid = uHid();
+  x.name = uTidy(x.name) || CLASSES[x.cls].n;
+  if (!ok(x.at)) x.at = 0;
+  if (!ok(x.born)) x.born = Date.now();
+  if (!ok(x.played)) x.played = 0;
+  if (!Array.isArray(x.log)) x.log = [];
+  return x;
+};
+const uWas = new Map(),
+  uBare = x => {
+    const { at, played, last } = x;
+    x.at = x.played = x.last = undefined;
+    try {
+      return JSON.stringify(x);
+    } finally {
+      x.at = at;
+      x.played = played;
+      if (last === undefined) delete x.last;
+      else x.last = last;
+    }
+  },
+  uBase = x => {
+    for (const q of x ? [x] : DB.heroes) {
+      try {
+        if (typeof CHRON !== 'undefined') CHRON.open(q);
+      } catch (e) {
+        console.error(e);
+      }
+      uWas.set(uStamp(q).hid, uBare(q));
+    }
+  };
 // The whole save as text. A character's own time moves only when something about it really changed, which is how two devices agree on the newest
 function pack() {
-  const now = Date.now(), ids = new Set(), L = DB.heroes.map(x => { uStamp(x); if (ids.has(x.hid)) x.hid = uHid(); ids.add(x.hid); const s = uBare(x), w = uWas.get(x.hid); if (w === undefined ? !x.at : w !== s) x.at = Math.max(now, x.at + 1); uWas.set(x.hid, s); return `${s.slice(0, -1)},"at":${x.at},"played":${Math.round(x.played)}${x.last > 0 ? `,"last":${+x.last}` : ''}}`; }), { heroes, ...rest } = DB; return `{"heroes":[${L.join()}],${JSON.stringify(rest).slice(1)}`;
+  const now = Date.now(),
+    ids = new Set(),
+    L = DB.heroes.map(x => {
+      uStamp(x);
+      if (ids.has(x.hid)) x.hid = uHid();
+      ids.add(x.hid);
+      const s = uBare(x),
+        w = uWas.get(x.hid);
+      if (w === undefined ? !x.at : w !== s) x.at = Math.max(now, x.at + 1);
+      uWas.set(x.hid, s);
+      return `${s.slice(0, -1)},"at":${x.at},"played":${Math.round(x.played)}${x.last > 0 ? `,"last":${+x.last}` : ''}}`;
+    }),
+    { heroes, ...rest } = DB;
+  return `{"heroes":[${L.join()}],${JSON.stringify(rest).slice(1)}`;
 }
 // What the drawer in use held when this page last read or wrote it. Anything else in there now was put there by another tab
-let uHad = { k: '', s: null, ids: new Set() }; const uMark = (k, s) => { uHad = { k, s, ids: new Set(DB.heroes.map(x => x.hid)) }; }, uWrite = (k = uKey(), s = pack()) => { try { localStorage.setItem(k, s); } catch (e) { return false; } uMark(k, s); return true; };
+let uHad = { k: '', s: null, ids: new Set() };
+const uMark = (k, s) => {
+    uHad = { k, s, ids: new Set(DB.heroes.map(x => x.hid)) };
+  },
+  uWrite = (k = uKey(), s = pack()) => {
+    try {
+      localStorage.setItem(k, s);
+    } catch (e) {
+      return false;
+    }
+    uMark(k, s);
+    return true;
+  };
 // Two tabs, one drawer: take in what the other one made, changed or deleted before writing over it. The character in play here is never touched
 function uJoin() {
-  const k = uKey(); let s = null; try { s = localStorage.getItem(k); } catch (e) { } if (!s || k !== uHad.k || s === uHad.s) return false; const d = uRead(k, true); if (!d) return false;
-  const ids = new Set(d.heroes.map(x => x.hid)), cur = DB.heroes[DB.cur]?.hid, held = h && (C || !$('town').hidden) ? h : null; let n = 0;
-  for (const x of d.heroes) { const i = DB.heroes.findIndex(y => y.hid === x.hid), o = DB.heroes[i]; if (i < 0 ? !uHad.ids.has(x.hid) : o !== held && x.at > o.at) { if (i < 0) DB.heroes.push(x); else DB.heroes[i] = x; uBase(x); n++; } }
-  const L = DB.heroes.filter(y => y === held || ids.has(y.hid) || !uHad.ids.has(y.hid)); if (L.length < DB.heroes.length) { DB.heroes = L; n++; }
-  DB.old = uOlds(DB.old, d.old); if (d.told > (DB.told || 0)) DB.told = d.told; DB.cur = Math.max(0, DB.heroes.findIndex(x => x.hid === cur)); if (h && !held) h = DB.heroes.find(x => x.hid === h.hid) || DB.heroes[DB.cur] || null; uMark(k, s); return n > 0;
+  const k = uKey();
+  let s = null;
+  try {
+    s = localStorage.getItem(k);
+  } catch (e) {}
+  if (!s || k !== uHad.k || s === uHad.s) return false;
+  const d = uRead(k, true);
+  if (!d) return false;
+  const ids = new Set(d.heroes.map(x => x.hid)),
+    cur = DB.heroes[DB.cur]?.hid,
+    held = h && (C || !$('town').hidden) ? h : null;
+  let n = 0;
+  for (const x of d.heroes) {
+    const i = DB.heroes.findIndex(y => y.hid === x.hid),
+      o = DB.heroes[i];
+    if (i < 0 ? !uHad.ids.has(x.hid) : o !== held && x.at > o.at) {
+      if (i < 0) DB.heroes.push(x);
+      else DB.heroes[i] = x;
+      uBase(x);
+      n++;
+    }
+  }
+  const L = DB.heroes.filter(y => y === held || ids.has(y.hid) || !uHad.ids.has(y.hid));
+  if (L.length < DB.heroes.length) {
+    DB.heroes = L;
+    n++;
+  }
+  DB.old = uOlds(DB.old, d.old);
+  if (d.told > (DB.told || 0)) DB.told = d.told;
+  DB.cur = Math.max(
+    0,
+    DB.heroes.findIndex(x => x.hid === cur)
+  );
+  if (h && !held) h = DB.heroes.find(x => x.hid === h.hid) || DB.heroes[DB.cur] || null;
+  uMark(k, s);
+  return n > 0;
 }
 function save(now) {
-  DB.at = Date.now(); pack(); uJoin(); const all = pack(); try { localStorage.setItem(uKey(), all); uMark(uKey(), all); save.bad = 0; } catch (e) { if (!cloud && !save.bad) { save.bad = 1; toast('This browser cannot save your progress'); } }
-  if (cloud) { clearTimeout(cloudT); cloudT = setTimeout(async () => { if (cloud.busy) return save(); cloud.busy = 1; try { await cloud.doc.set({ at: DB.at, s: pack() }); } catch (e) { } cloud.busy = 0; }, now ? 50 : 2500); } uAcc()?.saved(now);
+  DB.at = Date.now();
+  pack();
+  uJoin();
+  const all = pack();
+  try {
+    localStorage.setItem(uKey(), all);
+    uMark(uKey(), all);
+    save.bad = 0;
+  } catch (e) {
+    if (!cloud && !save.bad) {
+      save.bad = 1;
+      toast('This browser cannot save your progress');
+    }
+  }
+  if (cloud) {
+    clearTimeout(cloudT);
+    cloudT = setTimeout(
+      async () => {
+        if (cloud.busy) return save();
+        cloud.busy = 1;
+        try {
+          await cloud.doc.set({ at: DB.at, s: pack() });
+        } catch (e) {}
+        cloud.busy = 0;
+      },
+      now ? 50 : 2500
+    );
+  }
+  uAcc()?.saved(now);
 }
 // what a drawer holds, or null. A save that cannot be read is put aside rather than written over
-function uRead(k, quiet) { let raw = null, d = null, n = 1; try { raw = localStorage.getItem(k); } catch (e) { } if (!raw) return null; try { const j = JSON.parse(raw); n = j.heroes.some(x => x?.gen === SAVE_GEN); d = mend(j); } catch (e) { } if (d && (d.heroes.length || !n)) return d; if (!quiet) try { localStorage.setItem(k + '.broken', raw); } catch (e) { } return null; }
+function uRead(k, quiet) {
+  let raw = null,
+    d = null,
+    n = 1;
+  try {
+    raw = localStorage.getItem(k);
+  } catch (e) {}
+  if (!raw) return null;
+  try {
+    const j = JSON.parse(raw);
+    n = j.heroes.some(x => x?.gen === SAVE_GEN);
+    d = mend(j);
+  } catch (e) {}
+  if (d && (d.heroes.length || !n)) return d;
+  if (!quiet)
+    try {
+      localStorage.setItem(k + '.broken', raw);
+    } catch (e) {}
+  return null;
+}
 // ---------- characters from before the last reset ----------
 // They are remembered, never loaded: who they were and how far they came. The old drawers and the old records online stay exactly as they were, and nothing here ever writes to them
-const uHash = x => { let a = 5381, b = 52711; for (const c of JSON.stringify(x)) { const q = c.charCodeAt(0); a = Math.imul(a, 33) ^ q; b = Math.imul(b, 31) + q | 0; } return 'm' + (a >>> 0).toString(36).padStart(7, '0') + (b >>> 0).toString(36).padStart(7, '0'); }; // a save from before ids gets the same id wherever it is opened
+const uHash = x => {
+  let a = 5381,
+    b = 52711;
+  for (const c of JSON.stringify(x)) {
+    const q = c.charCodeAt(0);
+    a = Math.imul(a, 33) ^ q;
+    b = (Math.imul(b, 31) + q) | 0;
+  }
+  return 'm' + (a >>> 0).toString(36).padStart(7, '0') + (b >>> 0).toString(36).padStart(7, '0');
+}; // a save from before ids gets the same id wherever it is opened
 // one line of the list, from a whole old character or from the few words the account keeps beside it: id, name, class, level, highest tier, deepest Fathom, beat the Gravetide, maps, last played
 function uTomb(x, sum) {
   try {
-    x = x && typeof x === 'object' && !Array.isArray(x) ? x : {}; const s = sum && typeof sum === 'object' ? sum : {}, num = (...L) => { for (const v of L) if (Number.isFinite(v) && v >= 0) return Math.floor(v); return 0; }, done = x.done && typeof x.done === 'object' ? Object.keys(x.done).filter(k => x.done[k]) : [], cls = typeof x.cls === 'string' ? x.cls : typeof s.cls === 'string' ? s.cls : ''; if (!cls) return null;
-    const maps = Math.max(num(x.st?.maps, s.maps), done.length ? 1 : 0), tier = Math.max(0, ...done.map(k => /^m\d+$/.test(k) ? Math.floor(+k.slice(1) / 3) + 1 : /^g\d$/.test(k) ? 16 : 0), maps ? num(x.maxTier, s.tier) : 0);
-    return { hid: typeof x.hid === 'string' && /^[\w-]{6,40}$/.test(x.hid) ? x.hid : uHash(x), n: uTidy(x.name || s.name), c: cls.slice(0, 20), l: clamp(num(x.lvl, s.lvl) || 1, 1, 100), t: Math.min(16, tier), d: Math.min(9999, num(x.depth)), g: done.includes('tide') ? 1 : 0, m: maps, w: num(x.last, x.at, x.born, s.born) };
-  } catch (e) { return null; }
+    x = x && typeof x === 'object' && !Array.isArray(x) ? x : {};
+    const s = sum && typeof sum === 'object' ? sum : {},
+      num = (...L) => {
+        for (const v of L) if (Number.isFinite(v) && v >= 0) return Math.floor(v);
+        return 0;
+      },
+      done = x.done && typeof x.done === 'object' ? Object.keys(x.done).filter(k => x.done[k]) : [],
+      cls = typeof x.cls === 'string' ? x.cls : typeof s.cls === 'string' ? s.cls : '';
+    if (!cls) return null;
+    const maps = Math.max(num(x.st?.maps, s.maps), done.length ? 1 : 0),
+      tier = Math.max(0, ...done.map(k => (/^m\d+$/.test(k) ? Math.floor(+k.slice(1) / 3) + 1 : /^g\d$/.test(k) ? 16 : 0)), maps ? num(x.maxTier, s.tier) : 0);
+    return {
+      hid: typeof x.hid === 'string' && /^[\w-]{6,40}$/.test(x.hid) ? x.hid : uHash(x),
+      n: uTidy(x.name || s.name),
+      c: cls.slice(0, 20),
+      l: clamp(num(x.lvl, s.lvl) || 1, 1, 100),
+      t: Math.min(16, tier),
+      d: Math.min(9999, num(x.depth)),
+      g: done.includes('tide') ? 1 : 0,
+      m: maps,
+      w: num(x.last, x.at, x.born, s.born)
+    };
+  } catch (e) {
+    return null;
+  }
 }
 // lists of them put together: each once, the furthest first
 function uOlds(...L) {
-  const M = new Map(), num = v => Number.isFinite(v) && v >= 0 ? Math.floor(v) : 0; for (const q of L.flatMap(a => Array.isArray(a) ? a : [])) { if (!q || typeof q !== 'object' || typeof q.hid !== 'string' || typeof q.c !== 'string') continue; const x = { hid: q.hid.slice(0, 40), n: uTidy(q.n), c: q.c.slice(0, 20), l: num(q.l), t: num(q.t), d: num(q.d), g: q.g ? 1 : 0, m: num(q.m), w: num(q.w) }, o = M.get(x.hid); if (!o || x.w > o.w || x.w === o.w && x.l > o.l) M.set(x.hid, x); }
-  const twin = new Set(); return [...M.values()].sort((a, b) => b.l - a.l || b.d - a.d || b.t - a.t || (a.hid < b.hid ? -1 : 1)).filter(x => { const k = [x.n, x.c, x.l, x.m, x.d].join('|'); return !twin.has(k) && twin.add(k); }).slice(0, 40);
+  const M = new Map(),
+    num = v => (Number.isFinite(v) && v >= 0 ? Math.floor(v) : 0);
+  for (const q of L.flatMap(a => (Array.isArray(a) ? a : []))) {
+    if (!q || typeof q !== 'object' || typeof q.hid !== 'string' || typeof q.c !== 'string') continue;
+    const x = { hid: q.hid.slice(0, 40), n: uTidy(q.n), c: q.c.slice(0, 20), l: num(q.l), t: num(q.t), d: num(q.d), g: q.g ? 1 : 0, m: num(q.m), w: num(q.w) },
+      o = M.get(x.hid);
+    if (!o || x.w > o.w || (x.w === o.w && x.l > o.l)) M.set(x.hid, x);
+  }
+  const twin = new Set();
+  return [...M.values()]
+    .sort((a, b) => b.l - a.l || b.d - a.d || b.t - a.t || (a.hid < b.hid ? -1 : 1))
+    .filter(x => {
+      const k = [x.n, x.c, x.l, x.m, x.d].join('|');
+      return !twin.has(k) && twin.add(k);
+    })
+    .slice(0, 40);
 }
 // which lessons somebody has had belongs to the game they were taught in. Everything else among the settings comes along
-const uUnlearn = o => { for (const k of ['seen', 'sigs', 'coach', 'gdone', 'gl', 'tw']) delete o[k]; return o; };
+const uUnlearn = o => {
+  for (const k of ['seen', 'sigs', 'coach', 'gdone', 'gl', 'tw']) delete o[k];
+  return o;
+};
 // the same drawer as an earlier generation left it, newest first: its settings, and its characters as a list. Reads only
 function uPast(k = uKey()) {
-  for (let g = SAVE_GEN - 1; g > 0; g--) { let raw = null; try { raw = localStorage.getItem(k.replace(KEY, 'gravetide.save.v' + g)); } catch (e) { } if (!raw) continue; try { const d = mend(JSON.parse(raw)); if (d) { uUnlearn(d); return Object.assign(d, { heroes: [], cur: 0, at: 0, seen: 0 }); } } catch (e) { } } return null;
+  for (let g = SAVE_GEN - 1; g > 0; g--) {
+    let raw = null;
+    try {
+      raw = localStorage.getItem(k.replace(KEY, 'gravetide.save.v' + g));
+    } catch (e) {}
+    if (!raw) continue;
+    try {
+      const d = mend(JSON.parse(raw));
+      if (d) {
+        uUnlearn(d);
+        return Object.assign(d, { heroes: [], cur: 0, at: 0, seen: 0 });
+      }
+    } catch (e) {}
+  }
+  return null;
 }
 // the drawer to play from: this generation's, or a fresh one with the settings and the names of the one before
-function uDrawer(k, more = {}) { const d = uRead(k) || uPast(k) || { heroes: [], cur: 0, snd: true, spd: 1, at: 0, seen: 0, ...more }; let s = null; try { s = localStorage.getItem(k); } catch (e) { } uHad = { k, s, ids: new Set(d.heroes.map(x => x.hid)) }; return d; }
+function uDrawer(k, more = {}) {
+  const d = uRead(k) || uPast(k) || { heroes: [], cur: 0, snd: true, spd: 1, at: 0, seen: 0, ...more };
+  let s = null;
+  try {
+    s = localStorage.getItem(k);
+  } catch (e) {}
+  uHad = { k, s, ids: new Set(d.heroes.map(x => x.hid)) };
+  return d;
+}
 // leave a fight without losing what it has dropped so far
-function uPark() { if (h) uPut2(); HELD = null; if (C) { uDeepOff(); C = null; F?.stop?.(); $('fight').hidden = true; if (typeof uFightGone === 'function') uFightGone(); try { uSkip(); } catch (e) { } } if (!$('ov').hidden && $('ov').dataset.lock) shut(); }
+function uPark() {
+  if (h) uPut2();
+  HELD = null;
+  if (C) {
+    uDeepOff();
+    C = null;
+    F?.stop?.();
+    $('fight').hidden = true;
+    if (typeof uFightGone === 'function') uFightGone();
+    try {
+      uSkip();
+    } catch (e) {}
+  }
+  if (!$('ov').hidden && $('ov').dataset.lock) shut();
+}
 // the account brought newer characters in under a running game
-function uSwapped(hid) { const i = DB.heroes.findIndex(x => x.hid === hid), at = i < 0 ? DB.cur : i, x = DB.heroes[at] || null; if (C || x && x === h) { if (x === h) DB.cur = at; return; } if ($('town').hidden) { h = x; P0 = null; cache.clear(); if ($('ov').hidden && typeof FRONT !== 'undefined') { if (FRONT.at() === 'title') FRONT.title(); else if (FRONT.at() === 'salvors') acts.salvors(); } return; } shut(); if (i < 0) { boot2(); toast('That character was deleted on another device'); } else { uPlay(at); toast('Loaded your latest progress'); } }
+function uSwapped(hid) {
+  const i = DB.heroes.findIndex(x => x.hid === hid),
+    at = i < 0 ? DB.cur : i,
+    x = DB.heroes[at] || null;
+  if (C || (x && x === h)) {
+    if (x === h) DB.cur = at;
+    return;
+  }
+  if ($('town').hidden) {
+    h = x;
+    P0 = null;
+    cache.clear();
+    if ($('ov').hidden && typeof FRONT !== 'undefined') {
+      if (FRONT.at() === 'title') FRONT.title();
+      else if (FRONT.at() === 'salvors') acts.salvors();
+    }
+    return;
+  }
+  shut();
+  if (i < 0) {
+    boot2();
+    toast('That character was deleted on another device');
+  } else {
+    uPlay(at);
+    toast('Loaded your latest progress');
+  }
+}
 // A save can be cut short, hand-edited or from another version. Anything the game no longer knows is dropped, everything else is kept, so one bad item never locks a player out
 function mend(d) {
-  if (!d || typeof d !== 'object' || !Array.isArray(d.heroes)) return null; const N = (v, a, b, f) => Number.isFinite(v) ? Math.min(b, Math.max(a, v)) : f;
-  d.old = uOlds(d.old, d.heroes.filter(h => h && typeof h === 'object' && h.gen !== SAVE_GEN).map(h => uTomb(h)).filter(Boolean)); if (!Number.isFinite(d.told)) delete d.told;
-  const hids = new Set(); d.heroes = d.heroes.filter(h => h && h.gen === SAVE_GEN && Object.hasOwn(CLASSES, h.cls)).map(h => {
-    if (typeof h.hid !== 'string' || !/^[\w-]{6,40}$/.test(h.hid)) h.hid = uHash(h); while (hids.has(h.hid)) h.hid = (h.hid + 'x').slice(-40).padStart(6, 'x') + hids.size; hids.add(h.hid);
-    h.at = N(h.at, 0, 1e15, N(d.at, 0, 1e15, 0)); mendHero(h); uStamp(h); const u = h.ui && typeof h.ui === 'object' ? h.ui : {}; h.ui = {}; for (const k of U_DRW) h.ui[k] = u[k] ? 1 : 0; return h;
-  });
-  d.spd = [1, 2, 3].includes(d.spd) ? d.spd : 1; d.snd = d.snd !== false; d.at = N(d.at, 0, 1e15, 0); d.cur = N(d.cur, 0, Math.max(0, d.heroes.length - 1), 0) | 0; return d;
+  if (!d || typeof d !== 'object' || !Array.isArray(d.heroes)) return null;
+  const N = (v, a, b, f) => (Number.isFinite(v) ? Math.min(b, Math.max(a, v)) : f);
+  d.old = uOlds(
+    d.old,
+    d.heroes
+      .filter(h => h && typeof h === 'object' && h.gen !== SAVE_GEN)
+      .map(h => uTomb(h))
+      .filter(Boolean)
+  );
+  if (!Number.isFinite(d.told)) delete d.told;
+  const hids = new Set();
+  d.heroes = d.heroes
+    .filter(h => h && h.gen === SAVE_GEN && Object.hasOwn(CLASSES, h.cls))
+    .map(h => {
+      if (typeof h.hid !== 'string' || !/^[\w-]{6,40}$/.test(h.hid)) h.hid = uHash(h);
+      while (hids.has(h.hid)) h.hid = (h.hid + 'x').slice(-40).padStart(6, 'x') + hids.size;
+      hids.add(h.hid);
+      h.at = N(h.at, 0, 1e15, N(d.at, 0, 1e15, 0));
+      mendHero(h);
+      uStamp(h);
+      const u = h.ui && typeof h.ui === 'object' ? h.ui : {};
+      h.ui = {};
+      for (const k of U_DRW) h.ui[k] = u[k] ? 1 : 0;
+      return h;
+    });
+  d.spd = [1, 2, 3].includes(d.spd) ? d.spd : 1;
+  d.snd = d.snd !== false;
+  d.at = N(d.at, 0, 1e15, 0);
+  d.cur = N(d.cur, 0, Math.max(0, d.heroes.length - 1), 0) | 0;
+  return d;
 }
 async function connect() {
   try {
-    if (!window.claude?.use) return; const [db, user] = await Promise.all([claude.use('db'), claude.use('user')]); if (!db || !user) return; const id = await user.id(); if (!id) return;
-    const at = 'data/users/' + id + '/gravetide', doc = db.doc(at + SAVE_GEN), snap = await doc.get(); if (snap.metadata?.fromCache && !snap.exists) return; cloud = { doc };
-    if (snap.exists) { let d = null; try { d = mend(JSON.parse(snap.data().s)); } catch (e) { } if (d && d.heroes.length && d.at > (DB.at || 0) + 1000 && !C) { DB = d; uBase(); toast('Loaded your latest save'); if ($('town').hidden) boot2(); else { shut(); uPlay(DB.cur); } return; } }
-    else if (!DB.told) for (let g = SAVE_GEN - 1; g > 0; g--) { const was = await db.doc(at + (g < 5 ? '' : g)).get(); if (!was.exists) { if (g < 5) break; continue; } let d = null; try { d = mend(JSON.parse(was.data().s)); } catch (e) { } if (d) { uUnlearn(d); DB = { ...d, ...DB, heroes: DB.heroes, old: uOlds(DB.old, d.old), snd: d.snd, spd: d.spd }; if (d.mus === false) DB.mus = false; if (typeof FRONT !== 'undefined' && FRONT.at() === 'title') FRONT.title(); } break; } // the copy an earlier generation kept there: read, never written
+    if (!window.claude?.use) return;
+    const [db, user] = await Promise.all([claude.use('db'), claude.use('user')]);
+    if (!db || !user) return;
+    const id = await user.id();
+    if (!id) return;
+    const at = 'data/users/' + id + '/gravetide',
+      doc = db.doc(at + SAVE_GEN),
+      snap = await doc.get();
+    if (snap.metadata?.fromCache && !snap.exists) return;
+    cloud = { doc };
+    if (snap.exists) {
+      let d = null;
+      try {
+        d = mend(JSON.parse(snap.data().s));
+      } catch (e) {}
+      if (d && d.heroes.length && d.at > (DB.at || 0) + 1000 && !C) {
+        DB = d;
+        uBase();
+        toast('Loaded your latest save');
+        if ($('town').hidden) boot2();
+        else {
+          shut();
+          uPlay(DB.cur);
+        }
+        return;
+      }
+    } else if (!DB.told)
+      for (let g = SAVE_GEN - 1; g > 0; g--) {
+        const was = await db.doc(at + (g < 5 ? '' : g)).get();
+        if (!was.exists) {
+          if (g < 5) break;
+          continue;
+        }
+        let d = null;
+        try {
+          d = mend(JSON.parse(was.data().s));
+        } catch (e) {}
+        if (d) {
+          uUnlearn(d);
+          DB = { ...d, ...DB, heroes: DB.heroes, old: uOlds(DB.old, d.old), snd: d.snd, spd: d.spd };
+          if (d.mus === false) DB.mus = false;
+          if (typeof FRONT !== 'undefined' && FRONT.at() === 'title') FRONT.title();
+        }
+        break;
+      } // the copy an earlier generation kept there: read, never written
     if (DB.heroes.length) save(1);
-  } catch (e) { }
+  } catch (e) {}
 }
 
 // ---------- helpers ----------
 // A labelled drawer stays the way this character left it: gr the bag's tools, sk a card's figures, it an item's details, hl the progress after a map
-const uOpen = k => !!h?.ui?.[k], U_CHEV = '<svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>', uDrw = (k, name) => `<button class="k-text udrw" data-a="drw" data-v="${k}" aria-expanded="${uOpen(k)}">${name}${U_CHEV}</button>`;
+const uOpen = k => !!h?.ui?.[k],
+  U_CHEV =
+    '<svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  uDrw = (k, name) => `<button class="k-text udrw" data-a="drw" data-v="${k}" aria-expanded="${uOpen(k)}">${name}${U_CHEV}</button>`;
 const U_BUZZ = { tap: 6, pick: 12, place: [10, 30, 16], deny: [20, 40, 20], good: [14, 40, 22], rare: [18, 50, 18, 50, 40], kept: [30, 90, 30, 90, 30, 260, 120] };
-const buzz = k => { if (DB.hap === false) return; try { navigator.vibrate?.(U_BUZZ[k] || 6); } catch (e) { } };
-const toast = s => { const t = $('toast'); document.body.classList.remove('wsay'); t.textContent = s; t.hidden = true; void t.offsetWidth; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, 2400); };
+const buzz = k => {
+  if (DB.hap === false) return;
+  try {
+    navigator.vibrate?.(U_BUZZ[k] || 6);
+  } catch (e) {}
+};
+const toast = s => {
+  const t = $('toast');
+  document.body.classList.remove('wsay');
+  t.textContent = s;
+  t.hidden = true;
+  void t.offsetWidth;
+  t.hidden = false;
+  clearTimeout(toast.t);
+  toast.t = setTimeout(() => (t.hidden = true), 2400);
+};
 const acts = {};
-acts.drw = k => { (h.ui ??= {})[k] = uOpen(k) ? 0 : 1; save(); if (k === 'gr' || k === 'sk') return town(); $('sheet').classList.toggle('more', uOpen(k)); $('sheet').querySelector(`.udrw[data-v="${k}"]`)?.setAttribute('aria-expanded', uOpen(k)); };
-document.addEventListener('click', e => { if (!e.target.closest('.kw,#kwt,[data-a=what],[data-a=tinfo]')) uUnkw(); const b = e.target.closest('[data-a]'); if (!b || b.disabled) { if (e.target.id === 'ov' && !$('ov').dataset.lock) shut(); return; } wakeAudio(); buzz('tap'); if (b.dataset.a !== 'tab') sfx('ui'); acts[b.dataset.a]?.(b.dataset.v, b); });
+acts.drw = k => {
+  (h.ui ??= {})[k] = uOpen(k) ? 0 : 1;
+  save();
+  if (k === 'gr' || k === 'sk') return town();
+  $('sheet').classList.toggle('more', uOpen(k));
+  $('sheet').querySelector(`.udrw[data-v="${k}"]`)?.setAttribute('aria-expanded', uOpen(k));
+};
+document.addEventListener('click', e => {
+  if (!e.target.closest('.kw,#kwt,[data-a=what],[data-a=tinfo]')) uUnkw();
+  const b = e.target.closest('[data-a]');
+  if (!b || b.disabled) {
+    if (e.target.id === 'ov' && !$('ov').dataset.lock) shut();
+    return;
+  }
+  wakeAudio();
+  buzz('tap');
+  if (b.dataset.a !== 'tab') sfx('ui');
+  acts[b.dataset.a]?.(b.dataset.v, b);
+});
 document.addEventListener('pointerdown', wakeAudio);
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') { if (!$('kwt').hidden) return uUnkw(); if (!$('ov').hidden && !$('ov').dataset.lock) shut(); }
-  if ((e.key === 'Enter' || e.key === ' ') && e.target.closest?.('g.nd')) { e.preventDefault(); acts[e.target.dataset.a]?.(e.target.dataset.v, e.target); }
-  if (e.key === 'Tab' && !$('ov').hidden) { const L = [...$('sheet').querySelectorAll('button:not(:disabled),input:not(:disabled),textarea,summary')]; if (!L.length) return; const a = document.activeElement, i = L.indexOf(a); if (i < 0 || (e.shiftKey ? i === 0 : i === L.length - 1)) { e.preventDefault(); L[e.shiftKey ? L.length - 1 : 0].focus(); } }
+  if (e.key === 'Escape') {
+    if (!$('kwt').hidden) return uUnkw();
+    if (!$('ov').hidden && !$('ov').dataset.lock) shut();
+  }
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.closest?.('g.nd')) {
+    e.preventDefault();
+    acts[e.target.dataset.a]?.(e.target.dataset.v, e.target);
+  }
+  if (e.key === 'Tab' && !$('ov').hidden) {
+    const L = [...$('sheet').querySelectorAll('button:not(:disabled),input:not(:disabled),textarea,summary')];
+    if (!L.length) return;
+    const a = document.activeElement,
+      i = L.indexOf(a);
+    if (i < 0 || (e.shiftKey ? i === 0 : i === L.length - 1)) {
+      e.preventDefault();
+      L[e.shiftKey ? L.length - 1 : 0].focus();
+    }
+  }
 });
 let backTo = null;
 const uScr = () => $('sheet').querySelector(':scope>.icard') || $('sheet'); // what scrolls inside a sheet
 // words that scroll up under the close button go behind a plain strip, so the two never sit on each other
-$('sheet').addEventListener('scroll', e => { if (e.target === uScr()) $('sheet').classList.toggle('scrd', e.target.scrollTop > 24); }, { passive: true, capture: true });
+$('sheet').addEventListener(
+  'scroll',
+  e => {
+    if (e.target === uScr()) $('sheet').classList.toggle('scrd', e.target.scrollTop > 24);
+  },
+  { passive: true, capture: true }
+);
 function sheet(html, r = '', lock) {
-  const s = $('sheet'), o = $('ov'), fresh = o.hidden; if (fresh) { backTo = document.activeElement; sfx('open'); } s.className = r; $('wrap').className = /\bfull\b/.test(r) ? 'full' : ''; s.innerHTML = (lock ? '' : '<div class="grab" aria-hidden="true"></div><button class="x" data-a="shut" aria-label="Close">&times;</button>') + html;
-  o.hidden = false; o.className = fresh ? 'in' : 'swap'; if (lock) o.dataset.lock = 1; else delete o.dataset.lock; s.scrollTop = 0; s.setAttribute('aria-label', s.querySelector('h1,h2')?.textContent || 'Details'); s.focus({ preventScroll: true });
+  const s = $('sheet'),
+    o = $('ov'),
+    fresh = o.hidden;
+  if (fresh) {
+    backTo = document.activeElement;
+    sfx('open');
+  }
+  s.className = r;
+  $('wrap').className = /\bfull\b/.test(r) ? 'full' : '';
+  s.innerHTML = (lock ? '' : '<div class="grab" aria-hidden="true"></div><button class="x" data-a="shut" aria-label="Close">&times;</button>') + html;
+  o.hidden = false;
+  o.className = fresh ? 'in' : 'swap';
+  if (lock) o.dataset.lock = 1;
+  else delete o.dataset.lock;
+  s.scrollTop = 0;
+  s.setAttribute('aria-label', s.querySelector('h1,h2')?.textContent || 'Details');
+  s.focus({ preventScroll: true });
 }
-{ let y0 = null, d = 0; const w = $('wrap'); // pull a sheet down to put it away
-  $('sheet').addEventListener('touchstart', e => { let top = 1; for (let q = e.target; q && q !== $('ov'); q = q.parentElement) if (q.scrollTop > 0) top = 0; /* a list inside the sheet that is not at its top scrolls, whatever it is called */ y0 = !$('ov').dataset.lock && top && uScr().scrollTop <= 0 && !e.target.closest('.nodrag') ? e.touches[0].clientY : null; d = 0; }, { passive: true });
-  $('sheet').addEventListener('touchmove', e => { if (y0 == null) return; d = e.touches[0].clientY - y0; if (d < 0) { y0 = null; w.style.transform = ''; return; } if (d > 6 && e.cancelable) e.preventDefault(); w.style.transform = `translateY(${Math.max(0, d - 6)}px)`; w.style.transition = 'none'; }, { passive: false });
-  const up = () => { if (y0 == null) return; y0 = null; w.style.transition = ''; if (d > 96) { shut(); setTimeout(() => w.style.transform = '', 20); } else w.style.transform = ''; }; $('sheet').addEventListener('touchend', up); $('sheet').addEventListener('touchcancel', up); }
-const shut = () => { const o = $('ov'); if (o.hidden) return; if (!calm()) { const g = o.cloneNode(true); g.className = 'bye'; g.querySelectorAll('[id]').forEach(x => x.id === 'wrap' || x.id === 'sheet' || x.removeAttribute('id')); g.setAttribute('aria-hidden', 'true'); g.inert = true; document.body.append(g); const y = $('sheet').scrollTop; g.querySelector('#sheet').scrollTop = y; setTimeout(() => g.remove(), 165); } o.hidden = true; delete o.dataset.lock; sfx('close'); backTo?.isConnected && backTo.focus?.({ preventScroll: true }); backTo = null; }; acts.shut = shut;
+{
+  let y0 = null,
+    d = 0;
+  const w = $('wrap'); // pull a sheet down to put it away
+  $('sheet').addEventListener(
+    'touchstart',
+    e => {
+      let top = 1;
+      for (let q = e.target; q && q !== $('ov'); q = q.parentElement) if (q.scrollTop > 0) top = 0;
+      /* a list inside the sheet that is not at its top scrolls, whatever it is called */ y0 =
+        !$('ov').dataset.lock && top && uScr().scrollTop <= 0 && !e.target.closest('.nodrag') ? e.touches[0].clientY : null;
+      d = 0;
+    },
+    { passive: true }
+  );
+  $('sheet').addEventListener(
+    'touchmove',
+    e => {
+      if (y0 == null) return;
+      d = e.touches[0].clientY - y0;
+      if (d < 0) {
+        y0 = null;
+        w.style.transform = '';
+        return;
+      }
+      if (d > 6 && e.cancelable) e.preventDefault();
+      w.style.transform = `translateY(${Math.max(0, d - 6)}px)`;
+      w.style.transition = 'none';
+    },
+    { passive: false }
+  );
+  const up = () => {
+    if (y0 == null) return;
+    y0 = null;
+    w.style.transition = '';
+    if (d > 96) {
+      shut();
+      setTimeout(() => (w.style.transform = ''), 20);
+    } else w.style.transform = '';
+  };
+  $('sheet').addEventListener('touchend', up);
+  $('sheet').addEventListener('touchcancel', up);
+}
+const shut = () => {
+  const o = $('ov');
+  if (o.hidden) return;
+  if (!calm()) {
+    const g = o.cloneNode(true);
+    g.className = 'bye';
+    g.querySelectorAll('[id]').forEach(x => x.id === 'wrap' || x.id === 'sheet' || x.removeAttribute('id'));
+    g.setAttribute('aria-hidden', 'true');
+    g.inert = true;
+    document.body.append(g);
+    const y = $('sheet').scrollTop;
+    g.querySelector('#sheet').scrollTop = y;
+    setTimeout(() => g.remove(), 165);
+  }
+  o.hidden = true;
+  delete o.dataset.lock;
+  sfx('close');
+  backTo?.isConnected && backTo.focus?.({ preventScroll: true });
+  backTo = null;
+};
+acts.shut = shut;
 // strength: one number for you and everything you can go to (might.js). Said from the map on which you first choose where to go
-const uMight = () => MIGHT.s(h), uMightOn = () => (h.st?.maps || 0) >= 3, uMw = (T, o = {}) => { if (!uMightOn()) return ''; const w = MIGHT.word(h, T, o); return `<em class="mw ${w.cls}">${w.n}</em>`; };
+const uMight = () => MIGHT.s(h),
+  uMightOn = () => (h.st?.maps || 0) >= 3,
+  uMw = (T, o = {}) => {
+    if (!uMightOn()) return '';
+    const w = MIGHT.word(h, T, o);
+    return `<em class="mw ${w.cls}">${w.n}</em>`;
+  };
 // P0: what the character is right now. K is everything a fight would be given (GEAR.kit), might is the number. Call changed() whenever gear, cards, rigs, the tree or the hired hand change
-const changed = () => { cache.clear(); const K = GEAR.kit(h); P0 = { K, might: Math.max(1, Math.round(GEAR.might(h, K) * 10) / 10) }; };
+const changed = () => {
+  cache.clear();
+  const K = GEAR.kit(h);
+  P0 = { K, might: Math.max(1, Math.round(GEAR.might(h, K) * 10) / 10) };
+};
 
 // ---------- what an item would change: shown in full and never as a score ----------
-const uKit = (sl, it, x = h) => { const g = { ...x.gear, [sl]: it }, H = { ...x.hgear, [sl]: it }; if (!it) { delete g[sl]; delete H[sl]; } return GEAR.kit(/^h/.test(sl) && sl !== 'helm' ? { ...x, hgear: H } : { ...x, gear: g }); };
+const uKit = (sl, it, x = h) => {
+  const g = { ...x.gear, [sl]: it },
+    H = { ...x.hgear, [sl]: it };
+  if (!it) {
+    delete g[sl];
+    delete H[sl];
+  }
+  return GEAR.kit(/^h/.test(sl) && sl !== 'helm' ? { ...x, hgear: H } : { ...x, gear: g });
+};
 // where it could go. A ring goes where the other ring is worse
-const uTslots = it => { const k = GEAR.kind(it); return k === 'ring' ? ['ring1', 'ring2'] : [k]; }, uTworn = it => Object.keys(h.gear).find(s => h.gear[s] === it) || Object.keys(h.hgear).find(s => h.hgear[s] === it) || null, uTin = sl => /^h/.test(sl) && sl !== 'helm' ? h.hgear[sl] : h.gear[sl];
+const uTslots = it => {
+    const k = GEAR.kind(it);
+    return k === 'ring' ? ['ring1', 'ring2'] : [k];
+  },
+  uTworn = it => Object.keys(h.gear).find(s => h.gear[s] === it) || Object.keys(h.hgear).find(s => h.hgear[s] === it) || null,
+  uTin = sl => (/^h/.test(sl) && sl !== 'helm' ? h.hgear[sl] : h.gear[sl]);
 const uCardSay = (K, id, g = 0) => FT.text({ K, me: { g, st: {} } }, K.cards[id]).replace(' (0)', '');
 // { slot, old, amounts: [{ k, n, a, b }], cards: [{ id, n, a, b }], gain: [rule lines that come], lose: [that go] }. K0 and K1 are the kits before and after
 function uTchange(it, sl) {
-  sl ??= uTslots(it).sort((a, b) => { const v = s => { const o = uTin(s); return o ? o.t * 4 + o.r : -1; }; return v(a) - v(b); })[0]; const key = it.id + sl; if (cache.has(key)) return cache.get(key); const old = uTin(sl) || null, K0 = P0?.K || GEAR.kit(h), K1 = uKit(sl, it), hh = !!it.h, amounts = [], cards = [];
-  for (const k of ['life', 'strike', 'guard', 'craft']) { const f = K => Math.round(hh ? k === 'life' ? h.hand && HIRES[h.hand] ? HIRES[h.hand].hp * K.ps.life / 10 : K.ps.life : K.ps[k] ?? 0 : K.s[k]); if (hh && k === 'craft') continue; const a = f(K0), b = f(K1); if (a !== b) amounts.push({ k, n: GEAR.AM[k].n, a, b }); }
-  if (!hh) for (const id of h.deck.filter(Boolean)) if (K0.cards[id] && K1.cards[id]) { const a = uCardSay(K0, id), b = uCardSay(K1, id), x = K0.cards[id].cost !== K1.cards[id].cost; if (a !== b || x) cards.push({ id, n: CARDS[id].n, a, b, ca: K0.cards[id].cost, cb: K1.cards[id].cost }); }
-  const said = (x, K) => x ? GEAR.lines(x, K.s) : [], now = said(it, K1), was = said(old, K0), c = { slot: sl, old, amounts, cards, gain: now.filter(l => !was.includes(l)), lose: was.filter(l => !now.includes(l)), K0, K1 }; cache.set(key, c); return c;
+  sl ??= uTslots(it).sort((a, b) => {
+    const v = s => {
+      const o = uTin(s);
+      return o ? o.t * 4 + o.r : -1;
+    };
+    return v(a) - v(b);
+  })[0];
+  const key = it.id + sl;
+  if (cache.has(key)) return cache.get(key);
+  const old = uTin(sl) || null,
+    K0 = P0?.K || GEAR.kit(h),
+    K1 = uKit(sl, it),
+    hh = !!it.h,
+    amounts = [],
+    cards = [];
+  for (const k of ['life', 'strike', 'guard', 'craft']) {
+    const f = K => Math.round(hh ? (k === 'life' ? (h.hand && HIRES[h.hand] ? (HIRES[h.hand].hp * K.ps.life) / 10 : K.ps.life) : (K.ps[k] ?? 0)) : K.s[k]);
+    if (hh && k === 'craft') continue;
+    const a = f(K0),
+      b = f(K1);
+    if (a !== b) amounts.push({ k, n: GEAR.AM[k].n, a, b });
+  }
+  if (!hh)
+    for (const id of h.deck.filter(Boolean))
+      if (K0.cards[id] && K1.cards[id]) {
+        const a = uCardSay(K0, id),
+          b = uCardSay(K1, id),
+          x = K0.cards[id].cost !== K1.cards[id].cost;
+        if (a !== b || x) cards.push({ id, n: CARDS[id].n, a, b, ca: K0.cards[id].cost, cb: K1.cards[id].cost });
+      }
+  const said = (x, K) => (x ? GEAR.lines(x, K.s) : []),
+    now = said(it, K1),
+    was = said(old, K0),
+    c = { slot: sl, old, amounts, cards, gain: now.filter(l => !was.includes(l)), lose: was.filter(l => !now.includes(l)), K0, K1 };
+  cache.set(key, c);
+  return c;
 }
 // the parts of a card's text that are different, in bold: the figures first of all
-const uTdiff = (a, b) => { const A = a.split(' '), B = b.split(' '); return A.length === B.length ? B.map((w, i) => w === A[i] ? esc(w) : `<b class="up">${esc(w)}</b>`).join(' ') : esc(b); };
-const uTwear = (it, sl) => { sl ??= uTchange(it).slot; const o = uTin(sl), H = /^h/.test(sl) && sl !== 'helm' ? h.hgear : h.gear, i = h.bag.indexOf(it); if (i >= 0) h.bag.splice(i, 1); delete it.nw; H[sl] = it; if (o && o !== it) h.bag.push(o); changed(); return o || null; };
-const uFindIt = id => h.bag.find(x => String(x.id) === String(id)) || Object.values(h.gear).find(x => x && String(x.id) === String(id)) || Object.values(h.hgear).find(x => x && String(x.id) === String(id));
+const uTdiff = (a, b) => {
+  const A = a.split(' '),
+    B = b.split(' ');
+  return A.length === B.length ? B.map((w, i) => (w === A[i] ? esc(w) : `<b class="up">${esc(w)}</b>`)).join(' ') : esc(b);
+};
+const uTwear = (it, sl) => {
+  sl ??= uTchange(it).slot;
+  const o = uTin(sl),
+    H = /^h/.test(sl) && sl !== 'helm' ? h.hgear : h.gear,
+    i = h.bag.indexOf(it);
+  if (i >= 0) h.bag.splice(i, 1);
+  delete it.nw;
+  H[sl] = it;
+  if (o && o !== it) h.bag.push(o);
+  changed();
+  return o || null;
+};
+const uFindIt = id =>
+  h.bag.find(x => String(x.id) === String(id)) ||
+  Object.values(h.gear).find(x => x && String(x.id) === String(id)) ||
+  Object.values(h.hgear).find(x => x && String(x.id) === String(id));
 
 // ---------- artwork: painted files when they exist, the drawn icons until then ----------
 const uImg = p => `<img class="pic" src="${ART.src(uAl(p))}" alt="" draggable="false">`;
 // Some things go by one name in the rules and another on disk. Everything that asks for a picture comes through here, so no name is asked for that has no file
-const U_XK = { g0: 'x_seal0', g1: 'x_seal1', g2: 'x_seal2', inv: 'x_invite', harbour: 'x_invite' }, U_NOFILE = /^(item\/b(\d|1[0-6])|chart\/case|ui\/(key_(rip|inv|g\d)|glass))$/;
-const uAl = p => { let m; if (/^place\/(slipway|locker|cardtable|market|office|ledger|mirror)$/.test(p)) return innerWidth >= 900 && innerWidth > innerHeight * 1.05 ? p + '_w' : p; if (m = /^(?:ui|item)\/key_(\w+)$/.exec(p)) return U_XK[m[1]] ? 'item/' + U_XK[m[1]] : p; return p; };
-{ const g = ART.get.bind(ART), w = ART.want.bind(ART); ART.get = p => (p = uAl(p), U_NOFILE.test(p) ? null : g(p)); ART.want = p => (p = uAl(p), U_NOFILE.test(p) ? Promise.resolve(null) : w(p)); }
-const U_SET = new Set(), uWant = p => ART.want(p).then(im => { U_SET.add(p); return im; });
+const U_XK = { g0: 'x_seal0', g1: 'x_seal1', g2: 'x_seal2', inv: 'x_invite', harbour: 'x_invite' },
+  U_NOFILE = /^(item\/b(\d|1[0-6])|chart\/case|ui\/(key_(rip|inv|g\d)|glass))$/;
+const uAl = p => {
+  let m;
+  if (/^place\/(slipway|locker|cardtable|market|office|ledger|mirror)$/.test(p)) return innerWidth >= 900 && innerWidth > innerHeight * 1.05 ? p + '_w' : p;
+  if ((m = /^(?:ui|item)\/key_(\w+)$/.exec(p))) return U_XK[m[1]] ? 'item/' + U_XK[m[1]] : p;
+  return p;
+};
+{
+  const g = ART.get.bind(ART),
+    w = ART.want.bind(ART);
+  ART.get = p => ((p = uAl(p)), U_NOFILE.test(p) ? null : g(p));
+  ART.want = p => ((p = uAl(p)), U_NOFILE.test(p) ? Promise.resolve(null) : w(p));
+}
+const U_SET = new Set(),
+  uWant = p =>
+    ART.want(p).then(im => {
+      U_SET.add(p);
+      return im;
+    });
 function uPic(p, fb = '') {
-  if (ART.get(p)) return uImg(p); if (U_SET.has(p)) return `<span class="pic pw">${fb}</span>`;
-  uWant(p).then(im => { for (const x of document.querySelectorAll(`[data-p="${p}"]`)) if (im) x.outerHTML = uImg(p); else { x.classList.remove('wait'); x.innerHTML = fb; x.removeAttribute('data-p'); } }); return `<span class="pic pw wait" data-p="${p}"></span>`;
+  if (ART.get(p)) return uImg(p);
+  if (U_SET.has(p)) return `<span class="pic pw">${fb}</span>`;
+  uWant(p).then(im => {
+    for (const x of document.querySelectorAll(`[data-p="${p}"]`))
+      if (im) x.outerHTML = uImg(p);
+      else {
+        x.classList.remove('wait');
+        x.innerHTML = fb;
+        x.removeAttribute('data-p');
+      }
+  });
+  return `<span class="pic pw wait" data-p="${p}"></span>`;
 }
 // the first file in the list that exists wins; a plainer one stands in while a better one loads
 function uPicL(L, fb = '') {
-  const want = L.find(p => !U_SET.has(p) || ART.get(p)); if (!want) return `<span class="pic pw">${fb}</span>`; if (ART.get(want)) return uImg(want); const key = L.join(' '), up = () => { for (const x of document.querySelectorAll(`[data-l="${key}"]`)) x.outerHTML = uPicL(L, fb); }; uWant(want).then(up);
-  const now = L.find(p => ART.get(p)); return now ? `<img class="pic" data-l="${key}" src="${ART.src(uAl(now))}" alt="" draggable="false">` : `<span class="pic pw wait" data-l="${key}"></span>`;
+  const want = L.find(p => !U_SET.has(p) || ART.get(p));
+  if (!want) return `<span class="pic pw">${fb}</span>`;
+  if (ART.get(want)) return uImg(want);
+  const key = L.join(' '),
+    up = () => {
+      for (const x of document.querySelectorAll(`[data-l="${key}"]`)) x.outerHTML = uPicL(L, fb);
+    };
+  uWant(want).then(up);
+  const now = L.find(p => ART.get(p));
+  return now ? `<img class="pic" data-l="${key}" src="${ART.src(uAl(now))}" alt="" draggable="false">` : `<span class="pic pw wait" data-l="${key}"></span>`;
 }
 // ---------- loading: a real count of files, for the first screen and for each fight ----------
-const uUi = s => s.split(' ').map(x => 'ui/' + x), U_BASE = [], U_TOWN = uUi('sig_pyre sig_storm sig_reaver sig_stalker sig_binder'), U_MED = uUi('med_0 med_1 med_2 med_3 med_4 med_5 gate_0 gate_1 gate_2 gate_3 gate_4 gate_5 med_tide'), U_FIGHT = uUi('liq_life liq_mana');
-const uCardArt = id => 'skill/' + CARDS[id].art, uRigArt = k => 'sup/' + RIGS[k].ic, uHireArt = k => 'skill/cr_' + HIRES[k].art;
+const uUi = s => s.split(' ').map(x => 'ui/' + x),
+  U_BASE = [],
+  U_TOWN = uUi('sig_pyre sig_storm sig_reaver sig_stalker sig_binder'),
+  U_MED = uUi('med_0 med_1 med_2 med_3 med_4 med_5 gate_0 gate_1 gate_2 gate_3 gate_4 gate_5 med_tide'),
+  U_FIGHT = uUi('liq_life liq_mana');
+const uCardArt = id => 'skill/' + CARDS[id].art,
+  uRigArt = k => 'sup/' + RIGS[k].ic,
+  uHireArt = k => 'skill/cr_' + HIRES[k].art;
 function uVeil(list, say, cap = 12000, ep = '') {
-  const L = $('load'), bar = L.querySelector('i'), t = L.querySelector('p'); t.innerHTML = esc(say) + (ep ? `<em>${esc(ep)}</em>` : ''); bar.style.transform = 'scaleX(0)'; L.hidden = false; L.classList.remove('bye'); let n = 0, over; const set = () => { bar.style.transform = `scaleX(${n / list.length})`; L.querySelector('[role=progressbar]').setAttribute('aria-valuenow', Math.round(n / list.length * 100)); };
-  return Promise.race([Promise.all(list.map(p => uWant(p).then(() => { n++; set(); }))), new Promise(r => { over = setTimeout(r, cap); })]).then(() => { clearTimeout(over); L.classList.add('bye'); setTimeout(() => { if (L.classList.contains('bye')) L.hidden = true; }, calm() ? 0 : 260); });
+  const L = $('load'),
+    bar = L.querySelector('i'),
+    t = L.querySelector('p');
+  t.innerHTML = esc(say) + (ep ? `<em>${esc(ep)}</em>` : '');
+  bar.style.transform = 'scaleX(0)';
+  L.hidden = false;
+  L.classList.remove('bye');
+  let n = 0,
+    over;
+  const set = () => {
+    bar.style.transform = `scaleX(${n / list.length})`;
+    L.querySelector('[role=progressbar]').setAttribute('aria-valuenow', Math.round((n / list.length) * 100));
+  };
+  return Promise.race([
+    Promise.all(
+      list.map(p =>
+        uWant(p).then(() => {
+          n++;
+          set();
+        })
+      )
+    ),
+    new Promise(r => {
+      over = setTimeout(r, cap);
+    })
+  ]).then(() => {
+    clearTimeout(over);
+    L.classList.add('bye');
+    setTimeout(
+      () => {
+        if (L.classList.contains('bye')) L.hidden = true;
+      },
+      calm() ? 0 : 260
+    );
+  });
 }
-const uOutArt = M => { const K = P0.K, boss = M.boss && !M.aim ? 'mon/' + M.boss : 'mon/husk', who = new Set(M.sets ? M.sets.flatMap(q => q.k) : SHORE.SETS.filter(q => q.t <= M.tier && (M.tier < 6 || q.t >= M.tier - 9)).flatMap(q => q.k)); return [...new Set([`bio/${M.look ?? M.bio}`, ...(M.open ? ['land_gear', 'land_skills', 'land_tree', 'chest', 'coffin'].map(k => 'prop/' + k) : M.aim ? ['prop/' + { strip: 'crate', run: 'jetty', hold: 'winch' }[M.aim]] : []), boss, boss + '_a', ...[...who].flatMap(k => ['mon/' + k, 'mon/' + k + '_a']), ...K.deck.map(uCardArt), ...(h.hand ? [uHireArt(h.hand)] : []), ...U_FIGHT, 'item/flask_life', ...(typeof FXP === 'undefined' ? [] : FXP)])]; };
+const uOutArt = M => {
+  const K = P0.K,
+    boss = M.boss && !M.aim ? 'mon/' + M.boss : 'mon/husk',
+    who = new Set(M.sets ? M.sets.flatMap(q => q.k) : SHORE.SETS.filter(q => q.t <= M.tier && (M.tier < 6 || q.t >= M.tier - 9)).flatMap(q => q.k));
+  return [
+    ...new Set([
+      `bio/${M.look ?? M.bio}`,
+      ...(M.open
+        ? ['land_gear', 'land_skills', 'land_tree', 'chest', 'coffin'].map(k => 'prop/' + k)
+        : M.aim
+          ? ['prop/' + { strip: 'crate', run: 'jetty', hold: 'winch' }[M.aim]]
+          : []),
+      boss,
+      boss + '_a',
+      ...[...who].flatMap(k => ['mon/' + k, 'mon/' + k + '_a']),
+      ...K.deck.map(uCardArt),
+      ...(h.hand ? [uHireArt(h.hand)] : []),
+      ...U_FIGHT,
+      'item/flask_life',
+      ...(typeof FXP === 'undefined' ? [] : FXP)
+    ])
+  ];
+};
 let uBgOn = 0;
 // what the first map and the five tabs need comes first. Everything else waits until a map has been played, so a first visit stays light
 async function uBackground() {
-  const all = h?.st.maps > 0 ? 2 : 1; if (!h || uBgOn >= all) return; uBgOn = all; const own = [...h.bag, ...Object.values(h.gear)].filter(Boolean).map(i => uArtList(i)[0]);
-  const L = ['place/slipway', 'ui/portrait_' + h.cls, ...h.deck.filter(Boolean).map(uCardArt), ...own, ...U_FIGHT, ...['locker', 'cardtable', 'treefloor', 'mirror'].map(p => 'place/' + p), ...(all < 2 ? [] : [...U_MED, ...GEAR.BASE.map(b => 'item/' + (b[2] === 'dagger' ? 'knife' : b[2])), ...Object.keys(CUR).map(k => 'item/cur_' + k), ...GEAR.cardsOf(h.cls, 50).map(uCardArt), ...Object.keys(RIGS).map(uRigArt), ...Object.keys(HIRES).map(uHireArt), ...Object.keys(FOES).flatMap(k => ['mon/' + k, 'mon/' + k + '_a'])])];
-  for (const p of L) { if (uBgOn > all) return; if (!U_SET.has(p)) await uWant(p); while (C && !$('fight').hidden) await new Promise(r => setTimeout(r, 900)); }
+  const all = h?.st.maps > 0 ? 2 : 1;
+  if (!h || uBgOn >= all) return;
+  uBgOn = all;
+  const own = [...h.bag, ...Object.values(h.gear)].filter(Boolean).map(i => uArtList(i)[0]);
+  const L = [
+    'place/slipway',
+    'ui/portrait_' + h.cls,
+    ...h.deck.filter(Boolean).map(uCardArt),
+    ...own,
+    ...U_FIGHT,
+    ...['locker', 'cardtable', 'treefloor', 'mirror'].map(p => 'place/' + p),
+    ...(all < 2
+      ? []
+      : [
+          ...U_MED,
+          ...GEAR.BASE.map(b => 'item/' + (b[2] === 'dagger' ? 'knife' : b[2])),
+          ...Object.keys(CUR).map(k => 'item/cur_' + k),
+          ...GEAR.cardsOf(h.cls, 50).map(uCardArt),
+          ...Object.keys(RIGS).map(uRigArt),
+          ...Object.keys(HIRES).map(uHireArt),
+          ...Object.keys(FOES).flatMap(k => ['mon/' + k, 'mon/' + k + '_a'])
+        ])
+  ];
+  for (const p of L) {
+    if (uBgOn > all) return;
+    if (!U_SET.has(p)) await uWant(p);
+    while (C && !$('fight').hidden) await new Promise(r => setTimeout(r, 900));
+  }
 }
 // small pictures: a card, a rig, a hired hand, an ember, an item
-const uCardPic = (id, sz = '') => `<span class="gico ${sz}" style="--tc:${TC[CARDS[id].el || 'phys']}">${uPic(uCardArt(id), icon('cards'))}</span>`, uRigPic = (k, sz = '') => `<span class="gico sup ${sz}">${uPic(uRigArt(k), icon('gem'))}</span>`, uHirePic = (k, sz = '') => `<span class="gico ${sz}" style="--tc:#f3c677">${uPic(uHireArt(k), icon('hero'))}</span>`;
+const uCardPic = (id, sz = '') => `<span class="gico ${sz}" style="--tc:${TC[CARDS[id].el || 'phys']}">${uPic(uCardArt(id), icon('cards'))}</span>`,
+  uRigPic = (k, sz = '') => `<span class="gico sup ${sz}">${uPic(uRigArt(k), icon('gem'))}</span>`,
+  uHirePic = (k, sz = '') => `<span class="gico ${sz}" style="--tc:#f3c677">${uPic(uHireArt(k), icon('hero'))}</span>`;
 const uCur = k => `<span class="cp">${uPic('item/cur_' + k, `<span class="em" style="--k:${CUR[k].c}"></span>`)}</span>`;
 // own art first, then the base, then the family picture
-const uArtList = it => { const b = GEAR.baseOf(it)?.[2] || 'ring', L = ['item/' + (/^b\d+$/.test(b) ? b : { sword: 'sword', dagger: 'knife' }[b] || b)]; if (it.kp != null) L.unshift('item/k' + it.kp); else if (it.u != null) L.unshift('item/u' + it.u); return L; };
+const uArtList = it => {
+  const b = GEAR.baseOf(it)?.[2] || 'ring',
+    L = ['item/' + (/^b\d+$/.test(b) ? b : { sword: 'sword', dagger: 'knife' }[b] || b)];
+  if (it.kp != null) L.unshift('item/k' + it.kp);
+  else if (it.u != null) L.unshift('item/u' + it.u);
+  return L;
+};
 const itArt = it => uPicL(uArtList(it), icon(GEAR.baseOf(it)?.[2])) + (it.u2 != null ? `<span class="u2p">${uPic('item/u' + it.u2, '')}</span>` : '');
 const uFace = cls => `<span class="face" style="--tc:${CLASSES[cls].col}">${uPic('ui/portrait_' + cls, icon('hero'))}</span>`;
 
 // ---------- keyword help: tap an underlined word ----------
 const U_KW = {
   ...Object.fromEntries(Object.entries(WORDS).map(([k, w]) => [k, [w.n, new RegExp('\\b' + w.n.replace(/(ed|en)$/, '(ed|en)?') + '\\b'), w.d]])),
-  breath: ['Breath', /\bbreath\b/i, 'What cards cost. You have 3, and all of it comes back each turn.'], strike: ['Strike', /\bStrike\b/, 'What your cards hit for. Might and what a shove into something does go by it too.'], craft: ['Craft', /\bCraft\b/, 'How much Burn, Poison and Bleed you leave.'], behind: ['From behind', /\bfrom behind\b/i, 'A hit from behind does double. Whoever is asleep counts as turned away.'], tide: ['The tide', /\b[Tt]he tide\b/, 'From the ninth turn of a fight every monster gains Might each turn.'], wave: ['More of them', /\bcome behind\b/, 'A second lot, shown a turn before it comes.'], rig: ['Rig', /\brigs?\b/i, 'Changes how one card lands. It goes back in your box when you take it out.'],
+  breath: ['Breath', /\bbreath\b/i, 'What cards cost. You have 3, and all of it comes back each turn.'],
+  strike: ['Strike', /\bStrike\b/, 'What your cards hit for. Might and what a shove into something does go by it too.'],
+  craft: ['Craft', /\bCraft\b/, 'How much Burn, Poison and Bleed you leave.'],
+  behind: ['From behind', /\bfrom behind\b/i, 'A hit from behind does double. Whoever is asleep counts as turned away.'],
+  tide: ['The tide', /\b[Tt]he tide\b/, 'From the ninth turn of a fight every monster gains Might each turn.'],
+  wave: ['More of them', /\bcome behind\b/, 'A second lot, shown a turn before it comes.'],
+  rig: ['Rig', /\brigs?\b/i, 'Changes how one card lands. It goes back in your box when you take it out.']
 };
-const uKw = s => { // up to three words a line, each explained when it is tapped. Nothing inside a tag is touched
-  const L = []; for (const k in U_KW) { const m = s.match(U_KW[k][1]); if (m && !/<[^>]*$/.test(s.slice(0, m.index)) && !L.some(q => m.index < q.b && m.index + m[0].length > q.a)) L.push({ k, a: m.index, b: m.index + m[0].length, t: m[0] }); } L.sort((a, b) => a.a - b.a); let o = '', at = 0;
-  for (const q of L.slice(0, 3)) { const p = s.slice(q.b).match(/^[.,;:)]*/)[0], w = `<button class="kw" data-a="kw" data-v="${q.k}">${q.t}</button>`; o += s.slice(at, q.a) + (p ? `<span style="white-space:nowrap">${w}${p}</span>` : w); at = q.b + p.length; } return o + s.slice(at);
+const uKw = s => {
+  // up to three words a line, each explained when it is tapped. Nothing inside a tag is touched
+  const L = [];
+  for (const k in U_KW) {
+    const m = s.match(U_KW[k][1]);
+    if (m && !/<[^>]*$/.test(s.slice(0, m.index)) && !L.some(q => m.index < q.b && m.index + m[0].length > q.a))
+      L.push({ k, a: m.index, b: m.index + m[0].length, t: m[0] });
+  }
+  L.sort((a, b) => a.a - b.a);
+  let o = '',
+    at = 0;
+  for (const q of L.slice(0, 3)) {
+    const p = s.slice(q.b).match(/^[.,;:)]*/)[0],
+      w = `<button class="kw" data-a="kw" data-v="${q.k}">${q.t}</button>`;
+    o += s.slice(at, q.a) + (p ? `<span style="white-space:nowrap">${w}${p}</span>` : w);
+    at = q.b + p.length;
+  }
+  return o + s.slice(at);
 };
-const uUnkw = () => { $('kwt').hidden = true; };
+const uUnkw = () => {
+  $('kwt').hidden = true;
+};
 acts.kw = (k, el) => uTip(el, U_KW[k][0], `<p>${U_KW[k][2]}</p>`, 'word', k); // word.js
 
 // ---------- numbers that climb ----------
-function uCount(el, to, from = 0, ms = 700, f = num) { if (!el) return; if (calm() || from === to) { el.textContent = f(to); return; } const t0 = performance.now(), go = t => { if (!el.isConnected) return; const p = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - p, 3); el.textContent = f(from + (to - from) * e); if (p < 1) requestAnimationFrame(go); }; el.textContent = f(from); requestAnimationFrame(go); }
+function uCount(el, to, from = 0, ms = 700, f = num) {
+  if (!el) return;
+  if (calm() || from === to) {
+    el.textContent = f(to);
+    return;
+  }
+  const t0 = performance.now(),
+    go = t => {
+      if (!el.isConnected) return;
+      const p = Math.min(1, (t - t0) / ms),
+        e = 1 - Math.pow(1 - p, 3);
+      el.textContent = f(from + (to - from) * e);
+      if (p < 1) requestAnimationFrame(go);
+    };
+  el.textContent = f(from);
+  requestAnimationFrame(go);
+}
 
 // ---------- town shell: one room behind everything, a header and up to five tabs ----------
 // one hand, one weight: an arch standing in the water, a shield, two cards, a branch, a person
-const U_TAB = { atlas: '<path d="M6.5 15.5V9.6a5.5 5.5 0 0 1 11 0v5.900"/><path d="M2.500 19.500h19"/>', gear: '<path d="M12 3.200l7.300 2.500v5.600c0 4.500-2.900 7.800-7.300 9.500-4.400-1.700-7.300-5-7.300-9.500V5.700z"/>', skills: '<rect x="3.800" y="5.800" width="9.600" height="13.600" rx="1.800" transform="rotate(-8 8.600 12.600)"/><path d="M14.200 4.700l4.500.8a1.800 1.800 0 0 1 1.500 2.100l-1.800 10.200a1.800 1.800 0 0 1-2.100 1.500l-.6-.1"/>', tree: '<path d="M12 21v-8.500M12 16.500l-4.700-3.700M12 13.500l4.700-3.700"/><circle cx="12" cy="6.200" r="2.900"/><circle cx="5.300" cy="11.200" r="2.300"/><circle cx="18.700" cy="8.300" r="2.300"/>', hero: '<circle cx="12" cy="8" r="4.300"/><path d="M4.200 20.500c.7-4.200 3.700-6.300 7.800-6.300s7.100 2.100 7.800 6.300"/>' }, uTab = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${U_TAB[k]}</svg>`;
-let seenP = null, seenTab = '';
-const uName = x => x.name || CLASSES[x.cls].n, U_MENU = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.2c3-1.4 5 1.2 8 0s5-1.4 8 0M4 12.4c3-1.4 5 1.2 8 0s5-1.4 8 0M4 17.6c3-1.4 5 1.2 8 0s5-1.4 8 0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+const U_TAB = {
+    atlas: '<path d="M6.5 15.5V9.6a5.5 5.5 0 0 1 11 0v5.900"/><path d="M2.500 19.500h19"/>',
+    gear: '<path d="M12 3.200l7.300 2.500v5.600c0 4.500-2.900 7.800-7.300 9.500-4.400-1.700-7.300-5-7.300-9.500V5.700z"/>',
+    skills:
+      '<rect x="3.800" y="5.800" width="9.600" height="13.600" rx="1.800" transform="rotate(-8 8.600 12.600)"/><path d="M14.200 4.700l4.500.8a1.800 1.800 0 0 1 1.500 2.100l-1.800 10.200a1.800 1.800 0 0 1-2.100 1.500l-.6-.1"/>',
+    tree: '<path d="M12 21v-8.500M12 16.500l-4.700-3.700M12 13.500l4.700-3.700"/><circle cx="12" cy="6.200" r="2.900"/><circle cx="5.300" cy="11.200" r="2.300"/><circle cx="18.700" cy="8.300" r="2.300"/>',
+    hero: '<circle cx="12" cy="8" r="4.300"/><path d="M4.200 20.500c.7-4.200 3.700-6.300 7.800-6.300s7.100 2.100 7.800 6.300"/>'
+  },
+  uTab = k =>
+    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${U_TAB[k]}</svg>`;
+let seenP = null,
+  seenTab = '';
+const uName = x => x.name || CLASSES[x.cls].n,
+  U_MENU =
+    '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.2c3-1.4 5 1.2 8 0s5-1.4 8 0M4 12.4c3-1.4 5 1.2 8 0s5-1.4 8 0M4 17.6c3-1.4 5 1.2 8 0s5-1.4 8 0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
 // one line of text, made smaller until it fits: names are never cut off
-const uShrink = (el, max, min) => { if (!el) return; let f = max; el.style.fontSize = f + 'px'; while (f > min && el.scrollWidth > el.clientWidth + .5) el.style.fontSize = (f -= .5) + 'px'; };
+const uShrink = (el, max, min) => {
+  if (!el) return;
+  let f = max;
+  el.style.fontSize = f + 'px';
+  while (f > min && el.scrollWidth > el.clientWidth + 0.5) el.style.fontSize = (f -= 0.5) + 'px';
+};
 const uPlace = { atlas: 'slipway', gear: 'locker', skills: 'cardtable', tree: 'treefloor', hero: 'mirror' };
 // the chart tab only calls you when a full set of letters or a point can be used right now
-const uDue = () => { let n = 0; try { if (!uShutT('sound')) n += EG.sNodes.some(q => EG.sCan(h, q.id)) ? 1 : 0; if (!uShutT('post')) n += LETTERS.filter(l => (h.letters[l.id] || 0) >= l.need).length; } catch (e) { } return n; };
+const uDue = () => {
+  let n = 0;
+  try {
+    if (!uShutT('sound')) n += EG.sNodes.some(q => EG.sCan(h, q.id)) ? 1 : 0;
+    if (!uShutT('post')) n += LETTERS.filter(l => (h.letters[l.id] || 0) >= l.need).length;
+  } catch (e) {}
+  return n;
+};
 const uShutT = k => typeof GUIDE !== 'undefined' && GUIDE.shut(k);
 // what the numbers on the tabs count. Each leads to the screen where it can be dealt with, and is gone once it has been: Gear what is new in the bag and somebody to hire, Skills empty card places and rigs that would go on a card you play
-const uHireDue = () => h.cls !== 'binder' && h.lvl >= 3 && !h.hand && Object.keys(HIRES).some(k => !hireOk(h, k)) ? 1 : 0, uTnew = () => h.bag.filter(i => i.nw).length + uHireDue(), uRigRoom = () => { let n = 0; const pl = GEAR.rigPlaces(h.lvl); if (pl) { const used = {}; for (const c in h.rigs) for (const k of h.rigs[c]) if (k) used[k] = (used[k] || 0) + 1; for (const k in h.rigbag) if (h.rigbag[k] > (used[k] || 0) && h.deck.some(c => c && (h.rigs[c] || []).filter(Boolean).length < pl && !(h.rigs[c] || []).includes(k) && RIGS[k].ok(CARDS[c]))) n++; } return n; }, uTroom = () => Math.max(0, Math.min(GEAR.places(h.lvl), GEAR.cardsOf(h.cls, h.lvl).length) - h.deck.filter(Boolean).length) + uRigRoom();
-const uNav = () => { $('nav').innerHTML = [['atlas', 'Harbour', uDue()], ['gear', 'Gear', uTnew()], ['skills', 'Skills', uTroom()], ['tree', 'Tree', treePoints(h)], ['hero', 'Character', 0]].map(([k, n, c]) => `<button data-a="tab" data-v="${k}" data-g="tab-${k}" aria-current="${tab === k}"><span class="tb">${uTab(k)}</span>${n}${c > 0 ? `<i class="bdg ${c > 99 || k === 'atlas' ? 'dot' : ''}" aria-label="${k === 'atlas' ? 'something is' : c} waiting">${c > 99 || k === 'atlas' ? '' : c}</i>` : ''}</button>`).join(''); };
+const uHireDue = () => (h.cls !== 'binder' && h.lvl >= 3 && !h.hand && Object.keys(HIRES).some(k => !hireOk(h, k)) ? 1 : 0),
+  uTnew = () => h.bag.filter(i => i.nw).length + uHireDue(),
+  uRigRoom = () => {
+    let n = 0;
+    const pl = GEAR.rigPlaces(h.lvl);
+    if (pl) {
+      const used = {};
+      for (const c in h.rigs) for (const k of h.rigs[c]) if (k) used[k] = (used[k] || 0) + 1;
+      for (const k in h.rigbag)
+        if (
+          h.rigbag[k] > (used[k] || 0) &&
+          h.deck.some(c => c && (h.rigs[c] || []).filter(Boolean).length < pl && !(h.rigs[c] || []).includes(k) && RIGS[k].ok(CARDS[c]))
+        )
+          n++;
+    }
+    return n;
+  },
+  uTroom = () => Math.max(0, Math.min(GEAR.places(h.lvl), GEAR.cardsOf(h.cls, h.lvl).length) - h.deck.filter(Boolean).length) + uRigRoom();
+const uNav = () => {
+  $('nav').innerHTML = [
+    ['atlas', 'Harbour', uDue()],
+    ['gear', 'Gear', uTnew()],
+    ['skills', 'Skills', uTroom()],
+    ['tree', 'Tree', treePoints(h)],
+    ['hero', 'Character', 0]
+  ]
+    .map(
+      ([k, n, c]) =>
+        `<button data-a="tab" data-v="${k}" data-g="tab-${k}" aria-current="${tab === k}"><span class="tb">${uTab(k)}</span>${n}${c > 0 ? `<i class="bdg ${c > 99 || k === 'atlas' ? 'dot' : ''}" aria-label="${k === 'atlas' ? 'something is' : c} waiting">${c > 99 || k === 'atlas' ? '' : c}</i>` : ''}</button>`
+    )
+    .join('');
+};
 function town(t) {
-  music('town'); if (t) tab = t; $('fight').hidden = true; $('start').hidden = true; const T = $('town'); T.hidden = false; F?.stop?.(); if (!P0) changed(); T.dataset.tab = tab; const pl = 'place/' + uPlace[tab], set = () => T.style.setProperty('--place', ART.get(pl) ? `url(assets/${uAl(pl)}.webp)` : 'none'); set(); if (!ART.get(pl)) uWant(pl).then(() => tab === T.dataset.tab && 'place/' + uPlace[tab] === pl && set());
-  const life = Math.round(P0.K.s.life), same = seenP && seenP.h === h, was = same ? seenP : { might: P0.might, life }, mv = (a, b) => a > b ? 'bump' : a < b ? 'drop' : '';
-  $('top').innerHTML = `<button class="bare" data-a="tab" data-v="hero" data-g="hero" aria-label="${esc(uName(h))}, open the character screen">${uFace(h.cls)}</button><div class="lv" data-g="level"><b class="nm">${esc(uName(h))}</b><div class="lx"><span class="lvl k-num">Level ${h.lvl}</span><div id="xp" class="k-track" role="img" aria-label="Level ${h.lvl}, ${Math.floor(h.xp / xpNeed(h.lvl) * 100)}% to the next"><i style="width:${Math.min(100, h.xp / xpNeed(h.lvl) * 100)}%"></i></div></div></div><div id="pow" data-g="power"><div class="${mv(life, was.life)}"><strong>${life}</strong>Life</div>${uMightOn() ? `<button class="bare mgt ${mv(P0.might, was.might)}" data-a="ladder" aria-label="Strength ${MIGHT.fmt(P0.might)}. What it means, and what is within your reach"><strong>${MIGHT.fmt(P0.might)}</strong>Strength</button>` : ''}</div><button class="bare" id="menub" data-a="menu" data-g="menu" aria-label="Menu" aria-haspopup="dialog">${U_MENU}</button>`; uShrink($('top').querySelector('.nm'), 18, 13);
-  if (was.might !== P0.might) uCount($('pow').querySelector('.mgt strong'), P0.might, was.might, 700, v => v.toFixed(1)); seenP = { h, might: P0.might, life };
+  music('town');
+  if (t) tab = t;
+  $('fight').hidden = true;
+  $('start').hidden = true;
+  const T = $('town');
+  T.hidden = false;
+  F?.stop?.();
+  if (!P0) changed();
+  T.dataset.tab = tab;
+  const pl = 'place/' + uPlace[tab],
+    set = () => T.style.setProperty('--place', ART.get(pl) ? `url(assets/${uAl(pl)}.webp)` : 'none');
+  set();
+  if (!ART.get(pl)) uWant(pl).then(() => tab === T.dataset.tab && 'place/' + uPlace[tab] === pl && set());
+  const life = Math.round(P0.K.s.life),
+    same = seenP && seenP.h === h,
+    was = same ? seenP : { might: P0.might, life },
+    mv = (a, b) => (a > b ? 'bump' : a < b ? 'drop' : '');
+  $('top').innerHTML =
+    `<button class="bare" data-a="tab" data-v="hero" data-g="hero" aria-label="${esc(uName(h))}, open the character screen">${uFace(h.cls)}</button><div class="lv" data-g="level"><b class="nm">${esc(uName(h))}</b><div class="lx"><span class="lvl k-num">Level ${h.lvl}</span><div id="xp" class="k-track" role="img" aria-label="Level ${h.lvl}, ${Math.floor((h.xp / xpNeed(h.lvl)) * 100)}% to the next"><i style="width:${Math.min(100, (h.xp / xpNeed(h.lvl)) * 100)}%"></i></div></div></div><div id="pow" data-g="power"><div class="${mv(life, was.life)}"><strong>${life}</strong>Life</div>${uMightOn() ? `<button class="bare mgt ${mv(P0.might, was.might)}" data-a="ladder" aria-label="Strength ${MIGHT.fmt(P0.might)}. What it means, and what is within your reach"><strong>${MIGHT.fmt(P0.might)}</strong>Strength</button>` : ''}</div><button class="bare" id="menub" data-a="menu" data-g="menu" aria-label="Menu" aria-haspopup="dialog">${U_MENU}</button>`;
+  uShrink($('top').querySelector('.nm'), 18, 13);
+  if (was.might !== P0.might) uCount($('pow').querySelector('.mgt strong'), P0.might, was.might, 700, v => v.toFixed(1));
+  seenP = { h, might: P0.might, life };
   uNav();
-  const old = $('main').firstElementChild, keep = old?.dataset.k === tab ? [...old.querySelectorAll('[data-keep]')].map(e => [e.dataset.keep, e.scrollTop, e.scrollLeft]) : [], top = old?.dataset.k === tab ? old.scrollTop : 0; ({ atlas: vAtlas, gear: vGear, skills: vSkills, tree: vTree, hero: vHero })[tab](); const s = $('main').firstElementChild; if (s) { if (top) s.scrollTop = top; for (const [k, y, x] of keep) { const e = s.querySelector(`[data-keep="${k}"]`); if (e) { e.scrollTop = y; e.scrollLeft = x; } } if (seenTab !== tab) s.classList.add('in'); } seenTab = tab; if (typeof GUIDE !== 'undefined') GUIDE.drawn(); uShr.bar(); if (uBgOn === 1 && h.st.maps > 0) uBackground();
+  const old = $('main').firstElementChild,
+    keep = old?.dataset.k === tab ? [...old.querySelectorAll('[data-keep]')].map(e => [e.dataset.keep, e.scrollTop, e.scrollLeft]) : [],
+    top = old?.dataset.k === tab ? old.scrollTop : 0;
+  ({ atlas: vAtlas, gear: vGear, skills: vSkills, tree: vTree, hero: vHero })[tab]();
+  const s = $('main').firstElementChild;
+  if (s) {
+    if (top) s.scrollTop = top;
+    for (const [k, y, x] of keep) {
+      const e = s.querySelector(`[data-keep="${k}"]`);
+      if (e) {
+        e.scrollTop = y;
+        e.scrollLeft = x;
+      }
+    }
+    if (seenTab !== tab) s.classList.add('in');
+  }
+  seenTab = tab;
+  if (typeof GUIDE !== 'undefined') GUIDE.drawn();
+  uShr.bar();
+  if (uBgOn === 1 && h.st.maps > 0) uBackground();
 }
-acts.tab = t => { sfx('tab'); if (!$('ov').hidden) shut(); town(t); }; // from anywhere: an open sheet goes first
-const scr = (html, flat) => { $('main').innerHTML = `<div class="scr ${flat ? 'flat' : ''}" data-k="${tab}">${html}</div>`; };
+acts.tab = t => {
+  sfx('tab');
+  if (!$('ov').hidden) shut();
+  town(t);
+}; // from anywhere: an open sheet goes first
+const scr = (html, flat) => {
+  $('main').innerHTML = `<div class="scr ${flat ? 'flat' : ''}" data-k="${tab}">${html}</div>`;
+};
 
 // ---------- picking things up: pull sideways or hold for a moment, so a list still scrolls ----------
 function uDrag(el, o) {
   el.addEventListener('pointerdown', e => {
-    if (e.button || !e.isPrimary) return; const x0 = e.clientX, y0 = e.clientY, mouse = e.pointerType === 'mouse'; let g = null, on = 0, dead = 0, far = 0, x = x0, y = y0, vx = 0;
-    const put = () => { if (g) g.style.transform = `translate3d(${x - g.w / 2}px,${y - g.hh / 2 - (mouse ? 0 : 34)}px,0) rotate(${clamp(vx * .9, -14, 14).toFixed(1)}deg) scale(${far ? 1.12 : 1.06})`; };
-    const lift = () => { if (on || dead || HELD?.ro) return; on = 1; buzz('pick'); sfx('card'); const r = el.getBoundingClientRect(); g = o.ghost ? o.ghost() : el.cloneNode(true); g.w = o.size || r.width; g.hh = o.size || r.height; g.classList.add('k-ghost'); g.removeAttribute('data-a'); g.setAttribute('aria-hidden', 'true'); Object.assign(g.style, { width: g.w + 'px', height: g.hh + 'px' }); document.body.append(g); el.classList.add('lifted'); put(); o.start?.(g); };
-    const T = setTimeout(lift, mouse ? 260 : 200), H = setTimeout(() => { if (!far && !dead && o.hold) { stop(1); o.hold(); } }, 560);
-    const stop = eat => { if (dead) return; dead = 1; clearTimeout(T); clearTimeout(H); removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', no); el.removeEventListener('touchmove', tm); el.classList.remove('lifted'); g?.remove(); o.end?.(); if (eat) { const k = v => { v.stopPropagation(); v.preventDefault(); }; addEventListener('click', k, { capture: true, once: true }); setTimeout(() => removeEventListener('click', k, true), 350); } };
-    const mv = v => { if (v.pointerId !== e.pointerId) return; const dx = v.clientX - x0, dy = v.clientY - y0; vx = vx * .7 + (v.clientX - x) * .3; x = v.clientX; y = v.clientY; if (!on) { if (mouse ? Math.hypot(dx, dy) > 7 : Math.abs(dx) > 11 && Math.abs(dx) > Math.abs(dy) * 1.15) lift(); else if (!mouse && Math.abs(dy) > 11) return stop(); else return; } if (Math.hypot(dx, dy) > 9) far = 1; put(); if (far) o.over?.(x, y - (mouse ? 0 : 34), g); };
-    const up = v => { if (v.pointerId !== e.pointerId) return; if (on && far) { const ok = o.drop?.(x, y - (mouse ? 0 : 34)); if (!ok && g && !calm()) { const k = g, r = el.getBoundingClientRect(); g = null; k.animate([{}, { transform: `translate3d(${r.left}px,${r.top}px,0) scale(1)` }], { duration: 220, easing: 'cubic-bezier(.2,.8,.3,1)' }).onfinish = () => k.remove(); } stop(1); } else stop(); };
-    const no = v => { if (v.pointerId === e.pointerId) stop(); }, tm = v => { if (on && v.cancelable) v.preventDefault(); };
-    addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', no); el.addEventListener('touchmove', tm, { passive: false });
+    if (e.button || !e.isPrimary) return;
+    const x0 = e.clientX,
+      y0 = e.clientY,
+      mouse = e.pointerType === 'mouse';
+    let g = null,
+      on = 0,
+      dead = 0,
+      far = 0,
+      x = x0,
+      y = y0,
+      vx = 0;
+    const put = () => {
+      if (g)
+        g.style.transform = `translate3d(${x - g.w / 2}px,${y - g.hh / 2 - (mouse ? 0 : 34)}px,0) rotate(${clamp(vx * 0.9, -14, 14).toFixed(1)}deg) scale(${far ? 1.12 : 1.06})`;
+    };
+    const lift = () => {
+      if (on || dead || HELD?.ro) return;
+      on = 1;
+      buzz('pick');
+      sfx('card');
+      const r = el.getBoundingClientRect();
+      g = o.ghost ? o.ghost() : el.cloneNode(true);
+      g.w = o.size || r.width;
+      g.hh = o.size || r.height;
+      g.classList.add('k-ghost');
+      g.removeAttribute('data-a');
+      g.setAttribute('aria-hidden', 'true');
+      Object.assign(g.style, { width: g.w + 'px', height: g.hh + 'px' });
+      document.body.append(g);
+      el.classList.add('lifted');
+      put();
+      o.start?.(g);
+    };
+    const T = setTimeout(lift, mouse ? 260 : 200),
+      H = setTimeout(() => {
+        if (!far && !dead && o.hold) {
+          stop(1);
+          o.hold();
+        }
+      }, 560);
+    const stop = eat => {
+      if (dead) return;
+      dead = 1;
+      clearTimeout(T);
+      clearTimeout(H);
+      removeEventListener('pointermove', mv);
+      removeEventListener('pointerup', up);
+      removeEventListener('pointercancel', no);
+      el.removeEventListener('touchmove', tm);
+      el.classList.remove('lifted');
+      g?.remove();
+      o.end?.();
+      if (eat) {
+        const k = v => {
+          v.stopPropagation();
+          v.preventDefault();
+        };
+        addEventListener('click', k, { capture: true, once: true });
+        setTimeout(() => removeEventListener('click', k, true), 350);
+      }
+    };
+    const mv = v => {
+      if (v.pointerId !== e.pointerId) return;
+      const dx = v.clientX - x0,
+        dy = v.clientY - y0;
+      vx = vx * 0.7 + (v.clientX - x) * 0.3;
+      x = v.clientX;
+      y = v.clientY;
+      if (!on) {
+        if (mouse ? Math.hypot(dx, dy) > 7 : Math.abs(dx) > 11 && Math.abs(dx) > Math.abs(dy) * 1.15) lift();
+        else if (!mouse && Math.abs(dy) > 11) return stop();
+        else return;
+      }
+      if (Math.hypot(dx, dy) > 9) far = 1;
+      put();
+      if (far) o.over?.(x, y - (mouse ? 0 : 34), g);
+    };
+    const up = v => {
+      if (v.pointerId !== e.pointerId) return;
+      if (on && far) {
+        const ok = o.drop?.(x, y - (mouse ? 0 : 34));
+        if (!ok && g && !calm()) {
+          const k = g,
+            r = el.getBoundingClientRect();
+          g = null;
+          k.animate([{}, { transform: `translate3d(${r.left}px,${r.top}px,0) scale(1)` }], { duration: 220, easing: 'cubic-bezier(.2,.8,.3,1)' }).onfinish = () =>
+            k.remove();
+        }
+        stop(1);
+      } else stop();
+    };
+    const no = v => {
+        if (v.pointerId === e.pointerId) stop();
+      },
+      tm = v => {
+        if (on && v.cancelable) v.preventDefault();
+      };
+    addEventListener('pointermove', mv);
+    addEventListener('pointerup', up);
+    addEventListener('pointercancel', no);
+    el.addEventListener('touchmove', tm, { passive: false });
   });
   el.addEventListener('contextmenu', e => e.preventDefault());
 }
-const uUnder = (x, y, sel) => document.elementsFromPoint(x, y).map(q => q.closest?.(sel)).find(Boolean) || null;
+const uUnder = (x, y, sel) =>
+  document
+    .elementsFromPoint(x, y)
+    .map(q => q.closest?.(sel))
+    .find(Boolean) || null;
 // a thumb is not a cursor: just missing still counts
-const uNear = (x, y, sel, max = 34) => { const u = uUnder(x, y, sel); if (u) return u; let b = null, m = max; for (const e of document.querySelectorAll(sel)) { const r = e.getBoundingClientRect(), d = Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom)) + Math.hypot(x - r.left - r.width / 2, y - r.top - r.height / 2) * .01; if (d < m) { m = d; b = e; } } return b; };
+const uNear = (x, y, sel, max = 34) => {
+  const u = uUnder(x, y, sel);
+  if (u) return u;
+  let b = null,
+    m = max;
+  for (const e of document.querySelectorAll(sel)) {
+    const r = e.getBoundingClientRect(),
+      d = Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom)) + Math.hypot(x - r.left - r.width / 2, y - r.top - r.height / 2) * 0.01;
+    if (d < m) {
+      m = d;
+      b = e;
+    }
+  }
+  return b;
+};
 
 // ---------- pan and zoom for the atlas and tree ----------
 const VB = {};
 function panzoom(svg, key, start, on) {
-  const v = VB[key] || (VB[key] = { ...start }), P = new Map(); let moved = 0, vx = 0, vy = 0, lt = 0, raf = 0, dirty = 0;
-  const now = () => { dirty = 0; const r = svg.getBoundingClientRect(); v.h = v.w * r.height / Math.max(1, r.width); svg.setAttribute('viewBox', `${v.x - v.w / 2} ${v.y - v.h / 2} ${v.w} ${v.h}`); on?.(v, r); }, set = () => { if (!dirty) dirty = requestAnimationFrame(now); }; now();
-  const lim = () => { v.x = clamp(v.x, -700, 700); v.y = clamp(v.y, -680, 680); };
-  svg.onpointerdown = e => { cancelAnimationFrame(raf); P.set(e.pointerId, [e.clientX, e.clientY]); if (P.size === 1) moved = vx = vy = 0; };
-  svg.onpointermove = e => { if (!P.has(e.pointerId)) return; const [px, py] = P.get(e.pointerId), k = v.w / svg.clientWidth, dx = e.clientX - px, dy = e.clientY - py; if (P.size === 1) { moved += Math.abs(dx) + Math.abs(dy); if (moved > 7) { v.x -= dx * k; v.y -= dy * k; const t = performance.now(), q = Math.max(8, t - lt); vx = vx * .6 + dx / q * .4; vy = vy * .6 + dy / q * .4; lt = t; } } else { const o = [...P.entries()].find(([i]) => i !== e.pointerId)[1], d0 = Math.hypot(px - o[0], py - o[1]), d1 = Math.hypot(e.clientX - o[0], e.clientY - o[1]); v.w = clamp(v.w * d0 / Math.max(1, d1), 180, 1700); moved = 99; } P.set(e.pointerId, [e.clientX, e.clientY]); lim(); set(); };
-  svg.onpointerup = svg.onpointercancel = svg.onpointerleave = e => { if (!P.delete(e.pointerId) || P.size || moved <= 7 || calm() || performance.now() - lt > 60) return; let t0 = performance.now(); const glide = t => { const dt = Math.min(40, t - t0), k = v.w / Math.max(1, svg.clientWidth); t0 = t; v.x -= vx * dt * k; v.y -= vy * dt * k; vx *= Math.pow(.995, dt); vy *= Math.pow(.995, dt); lim(); now(); if (svg.isConnected && Math.hypot(vx, vy) > .02) raf = requestAnimationFrame(glide); }; raf = requestAnimationFrame(glide); };
-  svg.onwheel = e => { e.preventDefault(); v.w = clamp(v.w * (e.deltaY > 0 ? 1.12 : .89), 180, 1700); set(); }; svg.addEventListener('click', e => { if (moved > 7) { e.stopPropagation(); e.preventDefault(); } }, true); return { set: now, v };
+  const v = VB[key] || (VB[key] = { ...start }),
+    P = new Map();
+  let moved = 0,
+    vx = 0,
+    vy = 0,
+    lt = 0,
+    raf = 0,
+    dirty = 0;
+  const now = () => {
+      dirty = 0;
+      const r = svg.getBoundingClientRect();
+      v.h = (v.w * r.height) / Math.max(1, r.width);
+      svg.setAttribute('viewBox', `${v.x - v.w / 2} ${v.y - v.h / 2} ${v.w} ${v.h}`);
+      on?.(v, r);
+    },
+    set = () => {
+      if (!dirty) dirty = requestAnimationFrame(now);
+    };
+  now();
+  const lim = () => {
+    v.x = clamp(v.x, -700, 700);
+    v.y = clamp(v.y, -680, 680);
+  };
+  svg.onpointerdown = e => {
+    cancelAnimationFrame(raf);
+    P.set(e.pointerId, [e.clientX, e.clientY]);
+    if (P.size === 1) moved = vx = vy = 0;
+  };
+  svg.onpointermove = e => {
+    if (!P.has(e.pointerId)) return;
+    const [px, py] = P.get(e.pointerId),
+      k = v.w / svg.clientWidth,
+      dx = e.clientX - px,
+      dy = e.clientY - py;
+    if (P.size === 1) {
+      moved += Math.abs(dx) + Math.abs(dy);
+      if (moved > 7) {
+        v.x -= dx * k;
+        v.y -= dy * k;
+        const t = performance.now(),
+          q = Math.max(8, t - lt);
+        vx = vx * 0.6 + (dx / q) * 0.4;
+        vy = vy * 0.6 + (dy / q) * 0.4;
+        lt = t;
+      }
+    } else {
+      const o = [...P.entries()].find(([i]) => i !== e.pointerId)[1],
+        d0 = Math.hypot(px - o[0], py - o[1]),
+        d1 = Math.hypot(e.clientX - o[0], e.clientY - o[1]);
+      v.w = clamp((v.w * d0) / Math.max(1, d1), 180, 1700);
+      moved = 99;
+    }
+    P.set(e.pointerId, [e.clientX, e.clientY]);
+    lim();
+    set();
+  };
+  svg.onpointerup =
+    svg.onpointercancel =
+    svg.onpointerleave =
+      e => {
+        if (!P.delete(e.pointerId) || P.size || moved <= 7 || calm() || performance.now() - lt > 60) return;
+        let t0 = performance.now();
+        const glide = t => {
+          const dt = Math.min(40, t - t0),
+            k = v.w / Math.max(1, svg.clientWidth);
+          t0 = t;
+          v.x -= vx * dt * k;
+          v.y -= vy * dt * k;
+          vx *= Math.pow(0.995, dt);
+          vy *= Math.pow(0.995, dt);
+          lim();
+          now();
+          if (svg.isConnected && Math.hypot(vx, vy) > 0.02) raf = requestAnimationFrame(glide);
+        };
+        raf = requestAnimationFrame(glide);
+      };
+  svg.onwheel = e => {
+    e.preventDefault();
+    v.w = clamp(v.w * (e.deltaY > 0 ? 1.12 : 0.89), 180, 1700);
+    set();
+  };
+  svg.addEventListener(
+    'click',
+    e => {
+      if (moved > 7) {
+        e.stopPropagation();
+        e.preventDefault();
+      }
+    },
+    true
+  );
+  return { set: now, v };
 }
-const uChart = (p, R) => { const s = ART.get(p); if (!s) ART.want(p).then(im => { const g = document.querySelector(`[data-c="${p}"]`); if (im && g) g.innerHTML = `<image href="assets/${p}.webp" x="${-R}" y="${-R}" width="${2 * R}" height="${2 * R}" preserveAspectRatio="xMidYMid slice"/>`; }); return `<g data-c="${p}">${s ? `<image href="assets/${p}.webp" x="${-R}" y="${-R}" width="${2 * R}" height="${2 * R}" preserveAspectRatio="xMidYMid slice"/>` : ''}</g>`; };
-const uWave = (a, b, k = .12) => { const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, dx = b.x - a.x, dy = b.y - a.y, s = (Math.round(a.x + b.y) & 1) ? 1 : -1; return `M${a.x | 0} ${a.y | 0}Q${mx - dy * k * s | 0} ${my + dx * k * s | 0} ${b.x | 0} ${b.y | 0}`; };
+const uChart = (p, R) => {
+  const s = ART.get(p);
+  if (!s)
+    ART.want(p).then(im => {
+      const g = document.querySelector(`[data-c="${p}"]`);
+      if (im && g) g.innerHTML = `<image href="assets/${p}.webp" x="${-R}" y="${-R}" width="${2 * R}" height="${2 * R}" preserveAspectRatio="xMidYMid slice"/>`;
+    });
+  return `<g data-c="${p}">${s ? `<image href="assets/${p}.webp" x="${-R}" y="${-R}" width="${2 * R}" height="${2 * R}" preserveAspectRatio="xMidYMid slice"/>` : ''}</g>`;
+};
+const uWave = (a, b, k = 0.12) => {
+  const mx = (a.x + b.x) / 2,
+    my = (a.y + b.y) / 2,
+    dx = b.x - a.x,
+    dy = b.y - a.y,
+    s = Math.round(a.x + b.y) & 1 ? 1 : -1;
+  return `M${a.x | 0} ${a.y | 0}Q${(mx - dy * k * s) | 0} ${(my + dx * k * s) | 0} ${b.x | 0} ${b.y | 0}`;
+};
 
 // the harbour draws its own tab: harbour.js
-let justDone = null; var vAtlas = () => { };
+let justDone = null;
+var vAtlas = () => {};
 // ---------- Skills, Gear and the hired hand: who you are, as things you can pick up. No figure here is worked out by hand: everything comes from GEAR.kit and FT ----------
-var vTree = () => { }; // tree.js draws it
-const uSame = f => { const y = uScr().scrollTop; f(); uScr().scrollTop = y; }, uPl = (n, a, b = a + 's') => `${n} ${n === 1 ? a : b}`, uNo = n => ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'][n] || n, uJoinN = L => L.length < 2 ? L[0] || '' : `${L.slice(0, -1).join(', ')} and ${L[L.length - 1]}`;
-const uFacts = P => { const K = P || P0.K; return { life: Math.round(K.s.life), strike: Math.round(K.s.strike), guard: Math.round(K.s.guard), craft: Math.round(K.s.craft) }; }, U_AMS = ['life', 'strike', 'guard', 'craft'];
-const uRx = (K = P0.K) => (k, n) => k ? k === 'life' ? Math.round(n * K.s.life / T10.life) : Math.max(1, Math.round(n * K.s[k] / 10)) : n; // the figure a rule has for somebody with these amounts, for ruleText
-const uRule = (k, K) => ruleText(k, uRx(K)), uHome = () => { save(); town(); };
+var vTree = () => {}; // tree.js draws it
+const uSame = f => {
+    const y = uScr().scrollTop;
+    f();
+    uScr().scrollTop = y;
+  },
+  uPl = (n, a, b = a + 's') => `${n} ${n === 1 ? a : b}`,
+  uNo = n => ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'][n] || n,
+  uJoinN = L => (L.length < 2 ? L[0] || '' : `${L.slice(0, -1).join(', ')} and ${L[L.length - 1]}`);
+const uFacts = P => {
+    const K = P || P0.K;
+    return { life: Math.round(K.s.life), strike: Math.round(K.s.strike), guard: Math.round(K.s.guard), craft: Math.round(K.s.craft) };
+  },
+  U_AMS = ['life', 'strike', 'guard', 'craft'];
+const uRx =
+  (K = P0.K) =>
+  (k, n) =>
+    k ? (k === 'life' ? Math.round((n * K.s.life) / T10.life) : Math.max(1, Math.round((n * K.s[k]) / 10))) : n; // the figure a rule has for somebody with these amounts, for ruleText
+const uRule = (k, K) => ruleText(k, uRx(K)),
+  uHome = () => {
+    save();
+    town();
+  };
 // words with their figures in bold. was: the same words as they were a moment ago, so that a figure can climb to what it is now
-const uBare2 = w => +w.replace(/[^\d]/g, ''), uIsN = w => /^\(?\d+[.,:;)]*$/.test(w);
-function uTx(t, was) { const A = was == null ? null : was.split(' '), B = t.split(' '), same = A && A.length === B.length; return B.map((w, i) => !uIsN(w) ? esc(w) : same && A[i] !== w && uIsN(A[i]) ? `<b class="tk ${uBare2(w) > uBare2(A[i]) ? 'up' : 'dn'}" data-to="${uBare2(w)}" data-was="${uBare2(A[i])}">${uBare2(w)}</b>${esc(w.replace(/[\d(]/g, ''))}` : `<b>${esc(w)}</b>`).join(' '); }
-const uTick = root => { const L = root?.querySelectorAll('[data-was]') || []; for (const e of L) uCount(e, +e.dataset.to, +e.dataset.was, 650, v => String(Math.round(v))); return L.length; };
+const uBare2 = w => +w.replace(/[^\d]/g, ''),
+  uIsN = w => /^\(?\d+[.,:;)]*$/.test(w);
+function uTx(t, was) {
+  const A = was == null ? null : was.split(' '),
+    B = t.split(' '),
+    same = A && A.length === B.length;
+  return B.map((w, i) =>
+    !uIsN(w)
+      ? esc(w)
+      : same && A[i] !== w && uIsN(A[i])
+        ? `<b class="tk ${uBare2(w) > uBare2(A[i]) ? 'up' : 'dn'}" data-to="${uBare2(w)}" data-was="${uBare2(A[i])}">${uBare2(w)}</b>${esc(w.replace(/[\d(]/g, ''))}`
+        : `<b>${esc(w)}</b>`
+  ).join(' ');
+}
+const uTick = root => {
+  const L = root?.querySelectorAll('[data-was]') || [];
+  for (const e of L) uCount(e, +e.dataset.to, +e.dataset.was, 650, v => String(Math.round(v)));
+  return L.length;
+};
 // two lines of words side by side: what goes is marked in the first, what comes in the second
 function uDiff(a, b) {
-  const A = a.split(' '), B = b.split(' '), n = A.length, m = B.length, T = Array.from({ length: n + 1 }, () => new Uint8Array(m + 1)); for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) T[i][j] = A[i] === B[j] ? T[i + 1][j + 1] + 1 : Math.max(T[i + 1][j], T[i][j + 1]);
-  const x = [], y = []; let i = 0, j = 0; while (i < n || j < m) { if (i < n && j < m && A[i] === B[j]) { x.push(esc(A[i++])); y.push(esc(B[j++])); } else if (j < m && (i >= n || T[i][j + 1] >= T[i + 1][j]) && !(i < n && uIsN(A[i]) && uIsN(B[j]))) y.push(`<b class="nw">${esc(B[j++])}</b>`); else if (i < n && j < m && uIsN(A[i]) && uIsN(B[j])) { const up = uBare2(B[j]) >= uBare2(A[i]); x.push(`<b>${esc(A[i++])}</b>`); y.push(`<b class="${up ? 'up' : 'dn'}">${esc(B[j++])}</b>`); } else x.push(`<i>${esc(A[i++])}</i>`); }
+  const A = a.split(' '),
+    B = b.split(' '),
+    n = A.length,
+    m = B.length,
+    T = Array.from({ length: n + 1 }, () => new Uint8Array(m + 1));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) T[i][j] = A[i] === B[j] ? T[i + 1][j + 1] + 1 : Math.max(T[i + 1][j], T[i][j + 1]);
+  const x = [],
+    y = [];
+  let i = 0,
+    j = 0;
+  while (i < n || j < m) {
+    if (i < n && j < m && A[i] === B[j]) {
+      x.push(esc(A[i++]));
+      y.push(esc(B[j++]));
+    } else if (j < m && (i >= n || T[i][j + 1] >= T[i + 1][j]) && !(i < n && uIsN(A[i]) && uIsN(B[j]))) y.push(`<b class="nw">${esc(B[j++])}</b>`);
+    else if (i < n && j < m && uIsN(A[i]) && uIsN(B[j])) {
+      const up = uBare2(B[j]) >= uBare2(A[i]);
+      x.push(`<b>${esc(A[i++])}</b>`);
+      y.push(`<b class="${up ? 'up' : 'dn'}">${esc(B[j++])}</b>`);
+    } else x.push(`<i>${esc(A[i++])}</i>`);
+  }
   return [x.join(' '), y.join(' ')];
 }
-const uDiff2 = (a, b, ca, cb) => { const [x, y] = uDiff(a, b), c = (v, w) => ca === cb ? '' : `<em class="${w && cb > ca ? 'dn' : w ? 'up' : ''}">${v ? uPl(v, 'breath', 'breath') : 'No breath'}. </em>`; return `<div class="two"><p class="o"><small>Now</small>${c(ca)}${x}</p><p class="n"><small>Then</small>${c(cb, 1)}${y}</p></div>`; };
+const uDiff2 = (a, b, ca, cb) => {
+  const [x, y] = uDiff(a, b),
+    c = (v, w) => (ca === cb ? '' : `<em class="${w && cb > ca ? 'dn' : w ? 'up' : ''}">${v ? uPl(v, 'breath', 'breath') : 'No breath'}. </em>`);
+  return `<div class="two"><p class="o"><small>Now</small>${c(ca)}${x}</p><p class="n"><small>Then</small>${c(cb, 1)}${y}</p></div>`;
+};
 
 // ================= SKILLS: your deck, laid out =================
 const U_TY = { hit: 'Hits', guard: 'Guards', move: 'Moves', set: 'Sets up' };
 // what a worn thing has done to a card: [{ it, d }]. The card's own name is left out of the sentence
-const uCut = (d, id) => { const n = CARDS[id].n; return d.startsWith(n + ' ') ? d.slice(n.length + 1) : d.charAt(0).toLowerCase() + d.slice(1); };
-function uMarks(id, G = h.gear) { const o = []; for (const s in G) { const it = G[s]; if (!it) continue; for (const l of it.l || []) if (GEAR.PATCH[l]?.card === id) o.push({ it, l, d: uCut(GEAR.PATCH[l].d, id) }); for (const u of GEAR.uOf(it)) { const N = GEAR.NAMED[u]; if (N?.p?.[id]) o.push({ it, d: uCut(N.d, id) }); } } if (id === 'count' && P0?.K.r.keep) { const it = Object.values(G).find(i => i && GEAR.rulesOf(i).keep); o.push({ it, n: it ? '' : RULES.keep.n, d: 'hits everyone next to you.' }); } return o; }
+const uCut = (d, id) => {
+  const n = CARDS[id].n;
+  return d.startsWith(n + ' ') ? d.slice(n.length + 1) : d.charAt(0).toLowerCase() + d.slice(1);
+};
+function uMarks(id, G = h.gear) {
+  const o = [];
+  for (const s in G) {
+    const it = G[s];
+    if (!it) continue;
+    for (const l of it.l || []) if (GEAR.PATCH[l]?.card === id) o.push({ it, l, d: uCut(GEAR.PATCH[l].d, id) });
+    for (const u of GEAR.uOf(it)) {
+      const N = GEAR.NAMED[u];
+      if (N?.p?.[id]) o.push({ it, d: uCut(N.d, id) });
+    }
+  }
+  if (id === 'count' && P0?.K.r.keep) {
+    const it = Object.values(G).find(i => i && GEAR.rulesOf(i).keep);
+    o.push({ it, n: it ? '' : RULES.keep.n, d: 'hits everyone next to you.' });
+  }
+  return o;
+}
 // a line can be overruled by another: then it says so. Asked of the kit, with the line and without it
-const uDead = (m, id, sl) => { if (!m.it || !m.l) return false; const s = sl || uTworn(m.it); if (!s) return false; const q = K => { const c = { ...K.cards[id] }; if (c.aim === 'self') delete c.rng; delete c.tx; return JSON.stringify(c) + uCardSay(K, id); }; return q(sl ? uKit(sl, m.it) : P0.K) === q(uKit(s, { ...m.it, l: m.it.l.filter(l => l !== m.l) })); };
+const uDead = (m, id, sl) => {
+  if (!m.it || !m.l) return false;
+  const s = sl || uTworn(m.it);
+  if (!s) return false;
+  const q = K => {
+    const c = { ...K.cards[id] };
+    if (c.aim === 'self') delete c.rng;
+    delete c.tx;
+    return JSON.stringify(c) + uCardSay(K, id);
+  };
+  return q(sl ? uKit(sl, m.it) : P0.K) === q(uKit(s, { ...m.it, l: m.it.l.filter(l => l !== m.l) }));
+};
 // the cards that are really dealt: those chosen, and what the game put in a place left empty
-const uDeckIds = () => Object.keys(P0.K.cards), uCopies = id => P0.K.deck.filter(k => k === id).length, uRigsOn = id => (h.rigs[id] || []).slice(0, GEAR.rigPlaces(h.lvl));
-const uRigUse = k => Object.keys(h.rigs).filter(c => (h.rigs[c] || []).includes(k)), uRigFree = k => (h.rigbag[k] || 0) - uRigUse(k).length;
+const uDeckIds = () => Object.keys(P0.K.cards),
+  uCopies = id => P0.K.deck.filter(k => k === id).length,
+  uRigsOn = id => (h.rigs[id] || []).slice(0, GEAR.rigPlaces(h.lvl));
+const uRigUse = k => Object.keys(h.rigs).filter(c => (h.rigs[c] || []).includes(k)),
+  uRigFree = k => (h.rigbag[k] || 0) - uRigUse(k).length;
 const uSet = (id, rigs, x = {}) => GEAR.kit({ ...h, ...x, rigs: { ...h.rigs, [id]: rigs } }); // the kit as it would be with these rigs on that card
 // everything a card says: its own words, then what each rig on it adds
-const uSayAll = (K, id, L) => [uCardSay(K, id), ...(L || []).filter(k => k && RIGS[k].ok(CARDS[id])).filter(k => !/^(rime|shove)$/.test(k)).map(k => RIGS[k].d)].join(' ');
+const uSayAll = (K, id, L) =>
+  [
+    uCardSay(K, id),
+    ...(L || [])
+      .filter(k => k && RIGS[k].ok(CARDS[id]))
+      .filter(k => !/^(rime|shove)$/.test(k))
+      .map(k => RIGS[k].d)
+  ].join(' ');
 const uCost = c => `<span class="kco c${Math.min(c.cost, 3)}" aria-label="${uPl(c.cost, 'breath', 'breath')}">${c.cost}</span>`;
 const uBrass = (k, cl = '') => `<span class="brz ${cl}" title="${RIGS[k].n}">${uPic(uRigArt(k), icon('gem'))}</span>`;
 let U_SEEN = null; // what each card said the last time you looked at the deck
 function uKard(id, i, was) {
-  const c = P0.K.cards[id], own = h.deck.includes(id), M = uMarks(id), R = uRigsOn(id).filter(Boolean), pl = GEAR.rigPlaces(h.lvl), t = uCardSay(P0.K, id);
-  return `<button class="kd bare t-${c.ty} ${own ? '' : 'auto'}" data-a="cardo" data-v="${i}" data-id="${id}" data-g="card${i}" aria-label="${esc(`${c.n}, ${uPl(c.cost, 'breath', 'breath')}. ${t}`)}"><span class="kart">${uPic(uCardArt(id), icon('cards'))}</span>${uCost(c)}<span class="kdx">${own ? '&times;' + uCopies(id) : ''}</span><span class="kdb"><b class="kdn">${esc(c.n)}</b><span class="kdt">${uTx(t, was)}</span>${M.length ? `<span class="kmk">${M.map(m => `<span>${m.it ? itArt(m.it) : icon('star')}<em>${esc(m.n || GEAR.itemName(m.it))}</em></span>`).join('')}</span>` : ''}${own ? '' : '<span class="kmk new"><em>New place. Tap to choose a card.</em></span>'}</span>${pl ? `<span class="krg n${pl}">${Array.from({ length: pl }, (_, j) => R[j] ? uBrass(R[j]) : '<span class="brz e"></span>').join('')}</span>` : ''}</button>`;
+  const c = P0.K.cards[id],
+    own = h.deck.includes(id),
+    M = uMarks(id),
+    R = uRigsOn(id).filter(Boolean),
+    pl = GEAR.rigPlaces(h.lvl),
+    t = uCardSay(P0.K, id);
+  return `<button class="kd bare t-${c.ty} ${own ? '' : 'auto'}" data-a="cardo" data-v="${i}" data-id="${id}" data-g="card${i}" aria-label="${esc(`${c.n}, ${uPl(c.cost, 'breath', 'breath')}. ${t}`)}"><span class="kart">${uPic(uCardArt(id), icon('cards'))}</span>${uCost(c)}<span class="kdx">${own ? '&times;' + uCopies(id) : ''}</span><span class="kdb"><b class="kdn">${esc(c.n)}</b><span class="kdt">${uTx(t, was)}</span>${M.length ? `<span class="kmk">${M.map(m => `<span>${m.it ? itArt(m.it) : icon('star')}<em>${esc(m.n || GEAR.itemName(m.it))}</em></span>`).join('')}</span>` : ''}${own ? '' : '<span class="kmk new"><em>New place. Tap to choose a card.</em></span>'}</span>${pl ? `<span class="krg n${pl}">${Array.from({ length: pl }, (_, j) => (R[j] ? uBrass(R[j]) : '<span class="brz e"></span>')).join('')}</span>` : ''}</button>`;
 }
 // ---------- what works together: read off the cards, stones and things you wear. Nothing is guessed ----------
-const U_WK = { guard: 'Guard', might: 'Might', burn: 'Burn', poison: 'Poison', bleed: 'Bleed', chill: 'Chill', shock: 'Shock', exposed: 'Exposed', weak: 'Weakened', shove: 'Shoves', behind: 'From behind' }, U_WRX = { guard: /Guard/, might: /Might/, burn: /[Bb]urn/, poison: /Poison/, bleed: /[Bb]leed/, chill: /Chill|[Ff]rozen/, shock: /Shock/, exposed: /Exposed/, weak: /Weaken/, shove: /shove|drag/, behind: /behind|its back/ };
+const U_WK = {
+    guard: 'Guard',
+    might: 'Might',
+    burn: 'Burn',
+    poison: 'Poison',
+    bleed: 'Bleed',
+    chill: 'Chill',
+    shock: 'Shock',
+    exposed: 'Exposed',
+    weak: 'Weakened',
+    shove: 'Shoves',
+    behind: 'From behind'
+  },
+  U_WRX = {
+    guard: /Guard/,
+    might: /Might/,
+    burn: /[Bb]urn/,
+    poison: /Poison/,
+    bleed: /[Bb]leed/,
+    chill: /Chill|[Ff]rozen/,
+    shock: /Shock/,
+    exposed: /Exposed/,
+    weak: /Weaken/,
+    shove: /shove|drag/,
+    behind: /behind|its back/
+  };
 function uWorks(K = P0.K) {
-  const W = {}, put = (w, k, x) => { if (U_WK[w]) { const q = (W[w] ??= { a: [], b: [] })[k]; if (!q.some(y => y.n === x.n)) q.push(x); } };
-  for (const id in K.cards) { const c = K.cards[id], x = { n: c.n, id }; for (const w in c.fx || {}) put(w, 'a', x); if (c.fire) put('burn', 'a', x); if (c.push || c.pull) put('shove', 'a', x); if (c.guard || c.guardHit) put('guard', 'a', x); if (c.mightPer) put('might', 'a', x); if (c.face || c.blink) put('behind', 'a', x); if (c.backFx) put('bleed', 'a', x); for (const w of [c.dbl, c.need, c.by, c.guardPer?.k, c.clear]) if (w) put(w, 'b', x); if (c.backX || c.drawIf === 'back' || c.backFx) put('behind', 'b', x); if (c.guard && K.r.loud) put('might', 'b', { n: RULES.loud.n || 'Heard for Miles', r: 'loud' }); }
-  for (const k in K.r) { const R = RULES[k]; if (!R) continue; const nm = R.n || (/^w_/.test(k) ? null : { i_open: 'Ready', i_rage: 'Loud' }[k]), x = { n: nm || 'A line on your gear', r: k }; if (R.f) { for (const w in U_WRX) if (U_WRX[w].test(R.d)) put(w, 'b', x); continue; } const [on, w] = R.on.split(':'); if (w) put(w, 'b', x); if (R.if) put(R.if, 'b', x); if (R.per) put(R.per, 'b', x); if (on === 'shove' || on === 'bump') put('shove', 'b', x); if (on === 'guard' || on === 'block') put('guard', 'b', x); if (on === 'back' || on === 'behindwalk') put('behind', 'b', x); for (const [q] of R.do) put({ tmight: 'might' }[q] || q, 'a', x); }
-  const o = []; for (const w in W) { const { a, b } = W[w], u = b.filter(x => !(a.length === 1 && a[0].n === x.n)); if (u.length) o.push({ w, n: U_WK[w], a, b: u, miss: !a.length && !['behind', 'guard'].includes(w) }); } return o.filter(q => q.a.length || q.miss).sort((p, q) => !!p.miss - !!q.miss || q.b.length + q.a.length - p.b.length - p.a.length);
+  const W = {},
+    put = (w, k, x) => {
+      if (U_WK[w]) {
+        const q = (W[w] ??= { a: [], b: [] })[k];
+        if (!q.some(y => y.n === x.n)) q.push(x);
+      }
+    };
+  for (const id in K.cards) {
+    const c = K.cards[id],
+      x = { n: c.n, id };
+    for (const w in c.fx || {}) put(w, 'a', x);
+    if (c.fire) put('burn', 'a', x);
+    if (c.push || c.pull) put('shove', 'a', x);
+    if (c.guard || c.guardHit) put('guard', 'a', x);
+    if (c.mightPer) put('might', 'a', x);
+    if (c.face || c.blink) put('behind', 'a', x);
+    if (c.backFx) put('bleed', 'a', x);
+    for (const w of [c.dbl, c.need, c.by, c.guardPer?.k, c.clear]) if (w) put(w, 'b', x);
+    if (c.backX || c.drawIf === 'back' || c.backFx) put('behind', 'b', x);
+    if (c.guard && K.r.loud) put('might', 'b', { n: RULES.loud.n || 'Heard for Miles', r: 'loud' });
+  }
+  for (const k in K.r) {
+    const R = RULES[k];
+    if (!R) continue;
+    const nm = R.n || (/^w_/.test(k) ? null : { i_open: 'Ready', i_rage: 'Loud' }[k]),
+      x = { n: nm || 'A line on your gear', r: k };
+    if (R.f) {
+      for (const w in U_WRX) if (U_WRX[w].test(R.d)) put(w, 'b', x);
+      continue;
+    }
+    const [on, w] = R.on.split(':');
+    if (w) put(w, 'b', x);
+    if (R.if) put(R.if, 'b', x);
+    if (R.per) put(R.per, 'b', x);
+    if (on === 'shove' || on === 'bump') put('shove', 'b', x);
+    if (on === 'guard' || on === 'block') put('guard', 'b', x);
+    if (on === 'back' || on === 'behindwalk') put('behind', 'b', x);
+    for (const [q] of R.do) put({ tmight: 'might' }[q] || q, 'a', x);
+  }
+  const o = [];
+  for (const w in W) {
+    const { a, b } = W[w],
+      u = b.filter(x => !(a.length === 1 && a[0].n === x.n));
+    if (u.length) o.push({ w, n: U_WK[w], a, b: u, miss: !a.length && !['behind', 'guard'].includes(w) });
+  }
+  return o.filter(q => q.a.length || q.miss).sort((p, q) => !!p.miss - !!q.miss || q.b.length + q.a.length - p.b.length - p.a.length);
 }
-const uWkSay = q => q.miss ? `<b class="dn">${q.n}</b><span>${uJoinN(q.b.map(x => esc(x.n)))} ${q.b.length > 1 ? 'want' : 'wants'} it, and nothing you have leaves it.</span>` : `<b>${q.n}</b><span>From ${uJoinN(q.a.map(x => esc(x.n)))}. Used by ${uJoinN(q.b.map(x => esc(x.n)))}.</span>`;
+const uWkSay = q =>
+  q.miss
+    ? `<b class="dn">${q.n}</b><span>${uJoinN(q.b.map(x => esc(x.n)))} ${q.b.length > 1 ? 'want' : 'wants'} it, and nothing you have leaves it.</span>`
+    : `<b>${q.n}</b><span>From ${uJoinN(q.a.map(x => esc(x.n)))}. Used by ${uJoinN(q.b.map(x => esc(x.n)))}.</span>`;
 // a page that goes on below the menu says so, until its end is in view
-const U_MORE1 = `<div class="more1" aria-hidden="true" hidden>More below${U_CHEV}</div>`, uMoreCue = e => { const c = e?.parentElement.querySelector('.more1'); if (!c) return; const f = () => { c.hidden = e.scrollHeight - e.clientHeight - e.scrollTop < 5; }; e.addEventListener('scroll', f, { passive: true }); new ResizeObserver((_, R) => { if (!e.isConnected) return R.disconnect(); f(); }).observe(e); f(); };
+const U_MORE1 = `<div class="more1" aria-hidden="true" hidden>More below${U_CHEV}</div>`,
+  uMoreCue = e => {
+    const c = e?.parentElement.querySelector('.more1');
+    if (!c) return;
+    const f = () => {
+      c.hidden = e.scrollHeight - e.clientHeight - e.scrollTop < 5;
+    };
+    e.addEventListener('scroll', f, { passive: true });
+    new ResizeObserver((_, R) => {
+      if (!e.isConnected) return R.disconnect();
+      f();
+    }).observe(e);
+    f();
+  };
 function vSkills() {
-  const spare = GEAR.cardsOf(h.cls, h.lvl).filter(k => !h.deck.includes(k)), pl = GEAR.places(h.lvl), ids = uDeckIds(), was = U_SEEN?.h === h ? U_SEEN.t : null, pr = GEAR.rigPlaces(h.lvl), box = Object.keys(h.rigbag).reduce((a, k) => a + Math.max(0, uRigFree(k)), 0), W = uWorks(), each = new Set(ids.map(uCopies)), say = each.size > 1 ? 'The first two have three copies each, the others two.' : `${[...each][0] > 2 ? 'Three' : 'Two'} copies of each. ${ids.length < 5 ? 'With more kinds it is two.' : ''}`;
+  const spare = GEAR.cardsOf(h.cls, h.lvl).filter(k => !h.deck.includes(k)),
+    pl = GEAR.places(h.lvl),
+    ids = uDeckIds(),
+    was = U_SEEN?.h === h ? U_SEEN.t : null,
+    pr = GEAR.rigPlaces(h.lvl),
+    box = Object.keys(h.rigbag).reduce((a, k) => a + Math.max(0, uRigFree(k)), 0),
+    W = uWorks(),
+    each = new Set(ids.map(uCopies)),
+    say =
+      each.size > 1
+        ? 'The first two have three copies each, the others two.'
+        : `${[...each][0] > 2 ? 'Three' : 'Two'} copies of each. ${ids.length < 5 ? 'With more kinds it is two.' : ''}`;
   scr(`<div class="skp"><header class="ph1"><div class="sp"><h2>Your deck</h2><p>${P0.K.deck.length} cards. ${spare.length && ids.length >= pl ? `You also know <b class="know1">${spare.length > 2 ? uPl(spare.length, 'other card') : uJoinN(spare.map(k => CARDS[k].n))}</b>. Tap a card to change it.` : say}</p></div>${W.length ? `<button class="wkh" data-a="works" data-v="${W[0].w}">Works together</button>` : ''}${pr ? `<button data-a="rigbox" data-g="rigbox">Rigs <b class="k-num ${uRigRoom() ? 'hot1' : ''}">${box}</b></button>` : ''}</header>
-  <div class="kds">${ids.slice(0, pl).map((id, i) => uKard(id, i, was?.[id])).join('')}${[4, 9].filter(l => l > h.lvl).map((l, i) => `<div class="kd shut2" aria-label="Closed until level ${l}"><span>${['A fifth card', 'A sixth card'][l > 4 ? 1 : 0]}</span><b>Level ${l}</b></div>`).join('')}</div>
-  ${W.length ? `<section class="wks"><h3>What works together</h3><div class="wkl">${W.map(q => `<div class="wk ${q.miss ? 'miss' : ''}">${uWkSay(q)}</div>`).join('')}</div><div class="wkc">${W.slice(0, 5).map(q => `<button class="bare" data-a="works" data-v="${q.w}">${q.n}</button>`).join('')}</div></section>` : ''}</div>${U_MORE1}`); uMoreCue($('main').querySelector('.skp'));
-  if (uTick($('main'))) sfx('boon'); U_SEEN = { h, t: Object.fromEntries(ids.map(id => [id, uCardSay(P0.K, id)])) };
+  <div class="kds">${ids
+    .slice(0, pl)
+    .map((id, i) => uKard(id, i, was?.[id]))
+    .join('')}${[4, 9]
+    .filter(l => l > h.lvl)
+    .map((l, i) => `<div class="kd shut2" aria-label="Closed until level ${l}"><span>${['A fifth card', 'A sixth card'][l > 4 ? 1 : 0]}</span><b>Level ${l}</b></div>`)
+    .join('')}</div>
+  ${
+    W.length
+      ? `<section class="wks"><h3>What works together</h3><div class="wkl">${W.map(q => `<div class="wk ${q.miss ? 'miss' : ''}">${uWkSay(q)}</div>`).join('')}</div><div class="wkc">${W.slice(
+          0,
+          5
+        )
+          .map(q => `<button class="bare" data-a="works" data-v="${q.w}">${q.n}</button>`)
+          .join('')}</div></section>`
+      : ''
+  }</div>${U_MORE1}`);
+  uMoreCue($('main').querySelector('.skp'));
+  if (uTick($('main'))) sfx('boon');
+  U_SEEN = { h, t: Object.fromEntries(ids.map(id => [id, uCardSay(P0.K, id)])) };
 }
-acts.works = w => sheet(`<h2>What works together</h2><p class="dim">Read off your cards, your stones and what you wear.</p><div class="wkl big">${uWorks().map(q => `<div class="wk ${q.w === w ? 'cur' : ''} ${q.miss ? 'miss' : ''}">${uWkSay(q)}</div>`).join('')}</div>`, 'wks1');
+acts.works = w =>
+  sheet(
+    `<h2>What works together</h2><p class="dim">Read off your cards, your stones and what you wear.</p><div class="wkl big">${uWorks()
+      .map(q => `<div class="wk ${q.w === w ? 'cur' : ''} ${q.miss ? 'miss' : ''}">${uWkSay(q)}</div>`)
+      .join('')}</div>`,
+    'wks1'
+  );
 
 // ---------- one card: its rigs, or another card in its place ----------
 let cS = null; // { i: place, t: 'rigs' | 'swap', p: rig place, k: the rig looked at, c: the card looked at }
-acts.cardo = i => { const id = uDeckIds()[+i], free = Object.keys(h.rigbag).some(k => uRigFree(k) > 0 && uRigFits(id, k)), pl = GEAR.rigPlaces(h.lvl), L = uRigsOn(id); cS = { i: +i, t: h.deck.includes(id) && pl && (L.filter(Boolean).length ? 1 : free) ? 'rigs' : 'swap', p: Math.min(pl - 1, Math.max(0, L.filter(Boolean).length)), k: null, c: null }; uCardSheet(); };
-const uRigFits = (id, k) => RIGS[k].ok(CARDS[id]), uFit3 = L => L.filter(Boolean);
+acts.cardo = i => {
+  const id = uDeckIds()[+i],
+    free = Object.keys(h.rigbag).some(k => uRigFree(k) > 0 && uRigFits(id, k)),
+    pl = GEAR.rigPlaces(h.lvl),
+    L = uRigsOn(id);
+  cS = {
+    i: +i,
+    t: h.deck.includes(id) && pl && (L.filter(Boolean).length ? 1 : free) ? 'rigs' : 'swap',
+    p: Math.min(pl - 1, Math.max(0, L.filter(Boolean).length)),
+    k: null,
+    c: null
+  };
+  uCardSheet();
+};
+const uRigFits = (id, k) => RIGS[k].ok(CARDS[id]),
+  uFit3 = L => L.filter(Boolean);
 // the rigs a card would have with rig k in place p. null takes it out
-const uWithRig = (id, p, k) => { const L = uFit3(uRigsOn(id)).filter(q => q !== k), at = Math.min(p, L.length); if (k == null) { const M = uFit3(uRigsOn(id)); M.splice(p, 1); return M; } if (uFit3(uRigsOn(id)).includes(k)) return uFit3(uRigsOn(id)); L.splice(at, p < L.length ? 1 : 0, k); return L.slice(0, GEAR.rigPlaces(h.lvl)); };
+const uWithRig = (id, p, k) => {
+  const L = uFit3(uRigsOn(id)).filter(q => q !== k),
+    at = Math.min(p, L.length);
+  if (k == null) {
+    const M = uFit3(uRigsOn(id));
+    M.splice(p, 1);
+    return M;
+  }
+  if (uFit3(uRigsOn(id)).includes(k)) return uFit3(uRigsOn(id));
+  L.splice(at, p < L.length ? 1 : 0, k);
+  return L.slice(0, GEAR.rigPlaces(h.lvl));
+};
 function uCardSheet(note) {
-  const id = uDeckIds()[cS.i], c = P0.K.cards[id], L = uFit3(uRigsOn(id)), pl = GEAR.rigPlaces(h.lvl), M = uMarks(id), rigs = cS.t === 'rigs'; if (!c) return shut();
-  const wells = [0, 1, 2].map(p => p >= pl ? `<span class="rgw lk"><span class="brz e"></span><small>Level ${[5, 20, 34][p]}</small></span>` : `<button class="rgw bare ${rigs && cS.p === p ? 'cur' : ''}" data-a="crigp" data-v="${p}" aria-label="Rig place ${p + 1}${L[p] ? ', ' + RIGS[L[p]].n : ', empty'}">${L[p] ? uBrass(L[p]) : '<span class="brz e"><i>+</i></span>'}<small>${L[p] ? RIGS[L[p]].n : 'Empty'}</small></button>`).slice(0, pl > 1 ? 3 : pl ? 2 : 1).join('');
-  sheet(`<div class="cxh">${uWikiB('card', id, c.n)}<div class="kd face1 t-${c.ty}"><span class="kart">${uPic(uCardArt(id), icon('cards'))}</span>${uCost(c)}</div><div class="cxt"><h2>${esc(c.n)}</h2><p class="cxk">${U_TY[c.ty] || ''}. ${c.cost ? uPl(c.cost, 'breath', 'breath') : 'Costs nothing'}. ${uPl(uCopies(id), 'copy', 'copies')}.</p><p class="cxw">${uKwN(uCardSay(P0.K, id))}</p>${L.map(k => `<p class="cxr">${uBrass(k, 'sm')}<span><b>${RIGS[k].n}.</b> ${RIGS[k].d}</span></p>`).join('')}${M.map(m => `<p class="cxr it2">${m.it ? `<span class="mk1">${itArt(m.it)}</span>` : `<span class="mk1">${icon('star')}</span>`}<span><b>${esc(m.n || GEAR.itemName(m.it))}:</b> ${esc(m.d)}${uDead(m, id) ? ' <i class="dn">Something else overrules this.</i>' : ''}</span></p>`).join('')}</div></div>
-  ${pl ? `<div class="k-tabs cxtb"><button data-a="ctab" data-v="rigs" aria-pressed="${rigs}">Rigs</button><button data-a="ctab" data-v="swap" aria-pressed="${!rigs}">Another card</button></div>` : ''}${rigs ? uRigTab(id, wells, pl) : uSwapTab(id)}${uCardFoot(id, rigs, L)}`, 'cdx');
-  if (note && uTick($('sheet'))) sfx('boon'); if (note !== 1 && (cS.k || cS.c)) $('sheet').querySelector('.rwx.cur')?.scrollIntoView({ block: 'center' });
+  const id = uDeckIds()[cS.i],
+    c = P0.K.cards[id],
+    L = uFit3(uRigsOn(id)),
+    pl = GEAR.rigPlaces(h.lvl),
+    M = uMarks(id),
+    rigs = cS.t === 'rigs';
+  if (!c) return shut();
+  const wells = [0, 1, 2]
+    .map(p =>
+      p >= pl
+        ? `<span class="rgw lk"><span class="brz e"></span><small>Level ${[5, 20, 34][p]}</small></span>`
+        : `<button class="rgw bare ${rigs && cS.p === p ? 'cur' : ''}" data-a="crigp" data-v="${p}" aria-label="Rig place ${p + 1}${L[p] ? ', ' + RIGS[L[p]].n : ', empty'}">${L[p] ? uBrass(L[p]) : '<span class="brz e"><i>+</i></span>'}<small>${L[p] ? RIGS[L[p]].n : 'Empty'}</small></button>`
+    )
+    .slice(0, pl > 1 ? 3 : pl ? 2 : 1)
+    .join('');
+  sheet(
+    `<div class="cxh">${uWikiB('card', id, c.n)}<div class="kd face1 t-${c.ty}"><span class="kart">${uPic(uCardArt(id), icon('cards'))}</span>${uCost(c)}</div><div class="cxt"><h2>${esc(c.n)}</h2><p class="cxk">${U_TY[c.ty] || ''}. ${c.cost ? uPl(c.cost, 'breath', 'breath') : 'Costs nothing'}. ${uPl(uCopies(id), 'copy', 'copies')}.</p><p class="cxw">${uKwN(uCardSay(P0.K, id))}</p>${L.map(k => `<p class="cxr">${uBrass(k, 'sm')}<span><b>${RIGS[k].n}.</b> ${RIGS[k].d}</span></p>`).join('')}${M.map(m => `<p class="cxr it2">${m.it ? `<span class="mk1">${itArt(m.it)}</span>` : `<span class="mk1">${icon('star')}</span>`}<span><b>${esc(m.n || GEAR.itemName(m.it))}:</b> ${esc(m.d)}${uDead(m, id) ? ' <i class="dn">Something else overrules this.</i>' : ''}</span></p>`).join('')}</div></div>
+  ${pl ? `<div class="k-tabs cxtb"><button data-a="ctab" data-v="rigs" aria-pressed="${rigs}">Rigs</button><button data-a="ctab" data-v="swap" aria-pressed="${!rigs}">Another card</button></div>` : ''}${rigs ? uRigTab(id, wells, pl) : uSwapTab(id)}${uCardFoot(id, rigs, L)}`,
+    'cdx'
+  );
+  if (note && uTick($('sheet'))) sfx('boon');
+  if (note !== 1 && (cS.k || cS.c)) $('sheet').querySelector('.rwx.cur')?.scrollIntoView({ block: 'center' });
 }
 // what the thing you are looking at would do stands in its row. The button that does it stands at the foot, wherever the row is
-const uCardFoot = (id, rigs, L) => { const k = rigs ? cS.k : cS.c, here = L[cS.p]; if (!k) return ''; if (!rigs) return `<div class="foot cft"><button class="go" data-a="cswap" data-v="${k}">Play ${esc(CARDS[k].n)}${h.deck.includes(id) ? `<small>Instead of ${esc(CARDS[id].n)}</small>` : ''}</button></div>`; const off = [here ? `${RIGS[here].n} comes out` : '', uRigFree(k) > 0 ? '' : `It comes off ${CARDS[uRigUse(k)[0]].n}`].filter(Boolean).join('. '); return `<div class="foot cft"><button class="go" data-a="rigin" data-v="${k}">Put in ${RIGS[k].n}${off ? `<small>${esc(off)}</small>` : ''}</button></div>`; };
+const uCardFoot = (id, rigs, L) => {
+  const k = rigs ? cS.k : cS.c,
+    here = L[cS.p];
+  if (!k) return '';
+  if (!rigs)
+    return `<div class="foot cft"><button class="go" data-a="cswap" data-v="${k}">Play ${esc(CARDS[k].n)}${h.deck.includes(id) ? `<small>Instead of ${esc(CARDS[id].n)}</small>` : ''}</button></div>`;
+  const off = [here ? `${RIGS[here].n} comes out` : '', uRigFree(k) > 0 ? '' : `It comes off ${CARDS[uRigUse(k)[0]].n}`].filter(Boolean).join('. ');
+  return `<div class="foot cft"><button class="go" data-a="rigin" data-v="${k}">Put in ${RIGS[k].n}${off ? `<small>${esc(off)}</small>` : ''}</button></div>`;
+};
 const uKwN = t => uKw(esc(t).replace(/(^|[\s(])(\d+)(?=[\s.,:;)]|$)/g, '$1<b>$2</b>'));
 function uRigTab(id, wells, pl) {
-  if (!pl) return `<p class="say0">Rigs open at level 5. A rig changes how one card lands: its reach, its shape or its order.</p>`; const on = uFit3(uRigsOn(id)), here = on[cS.p], own = Object.keys(RIGS).filter(k => h.rigbag[k] > 0), L = own.filter(k => uRigFits(id, k) && k !== here).sort((a, b) => (uRigFree(b) > 0) - (uRigFree(a) > 0)), not = own.filter(k => !uRigFits(id, k));
-  const row = k => { const cur = cS.k === k, U = uRigUse(k), f = uRigFree(k) > 0, has = on.includes(k); let more = ''; if (cur) { const R2 = uWithRig(id, cS.p, k), K2 = uSet(id, R2), a = uSayAll(P0.K, id, on), b = uSayAll(K2, id, R2); more = `<div class="rwm">${uDiff2(a, b, P0.K.cards[id].cost, K2.cards[id].cost)}${uWikiT('rig', k, `More about ${RIGS[k].n}`)}</div>`; } return `<div class="rwx ${cur ? 'cur' : ''} ${has ? 'dis' : ''}"><button class="bare" data-a="rigk" data-v="${k}" ${has ? 'disabled' : ''} aria-expanded="${cur}">${uBrass(k)}<span class="sp"><b>${RIGS[k].n}</b><span>${RIGS[k].d}</span></span><small>${has ? 'On this card' : f ? 'Free' : `On ${esc(CARDS[U[0]].n)}`}</small></button>${more}</div>`; };
+  if (!pl) return `<p class="say0">Rigs open at level 5. A rig changes how one card lands: its reach, its shape or its order.</p>`;
+  const on = uFit3(uRigsOn(id)),
+    here = on[cS.p],
+    own = Object.keys(RIGS).filter(k => h.rigbag[k] > 0),
+    L = own.filter(k => uRigFits(id, k) && k !== here).sort((a, b) => (uRigFree(b) > 0) - (uRigFree(a) > 0)),
+    not = own.filter(k => !uRigFits(id, k));
+  const row = k => {
+    const cur = cS.k === k,
+      U = uRigUse(k),
+      f = uRigFree(k) > 0,
+      has = on.includes(k);
+    let more = '';
+    if (cur) {
+      const R2 = uWithRig(id, cS.p, k),
+        K2 = uSet(id, R2),
+        a = uSayAll(P0.K, id, on),
+        b = uSayAll(K2, id, R2);
+      more = `<div class="rwm">${uDiff2(a, b, P0.K.cards[id].cost, K2.cards[id].cost)}${uWikiT('rig', k, `More about ${RIGS[k].n}`)}</div>`;
+    }
+    return `<div class="rwx ${cur ? 'cur' : ''} ${has ? 'dis' : ''}"><button class="bare" data-a="rigk" data-v="${k}" ${has ? 'disabled' : ''} aria-expanded="${cur}">${uBrass(k)}<span class="sp"><b>${RIGS[k].n}</b><span>${RIGS[k].d}</span></span><small>${has ? 'On this card' : f ? 'Free' : `On ${esc(CARDS[U[0]].n)}`}</small></button>${more}</div>`;
+  };
   return `<div class="rgws">${wells}${here ? `<button data-a="rigout">Take out<small>${RIGS[here].n}</small></button>` : ''}</div>${L.length ? `<div class="rwl2">${L.map(row).join('')}</div>` : `<p class="say0">${own.length ? 'None of your other rigs fits this card.' : 'You have no rigs yet. After every third map you win you choose one.'}</p>`}${not.length ? `<p class="dim nofit">Will not fit this card: ${uJoinN(not.map(k => RIGS[k].n))}.</p>` : ''}`;
 }
 // what a card would say in this place. Rigs that fit come along with the place
-const uSwapK = (id, to) => { const D = uDeckIds().slice(), i = D.indexOf(id); D[i] = to; const R = uFit3(uRigsOn(id)).filter(k => uRigFits(to, k)), q = { ...h.rigs }; delete q[id]; q[to] = R; return { D, R, q, K: GEAR.kit({ ...h, deck: D, rigs: q }) }; };
+const uSwapK = (id, to) => {
+  const D = uDeckIds().slice(),
+    i = D.indexOf(id);
+  D[i] = to;
+  const R = uFit3(uRigsOn(id)).filter(k => uRigFits(to, k)),
+    q = { ...h.rigs };
+  delete q[id];
+  q[to] = R;
+  return { D, R, q, K: GEAR.kit({ ...h, deck: D, rigs: q }) };
+};
 function uSwapTab(id) {
-  const can = GEAR.cardsOf(h.cls, h.lvl), all = GEAR.cardsOf(h.cls, 99), D = uDeckIds(), row = k => { const open = can.includes(k), c = CARDS[k]; if (!open) return `<div class="rwx lk"><div class="cw1"><span class="kd th t-${c.ty}"><span class="kart">${uPic(uCardArt(k), icon('cards'))}</span></span><span class="sp"><b>${esc(c.n)}</b><span>${esc(uCardSay({ ...P0.K, cards: { [k]: FT.make(k) } }, k))}</span></span><small>Level ${c.rung}</small></div></div>`; const S = uSwapK(id, k), x = S.K.cards[k], cur = cS.c === k, off = uFit3(uRigsOn(id)).filter(r => !S.R.includes(r)); return `<div class="rwx ${cur ? 'cur' : ''}"><button class="bare" data-a="cpickc" data-v="${k}" aria-expanded="${cur}"><span class="kd th t-${c.ty}"><span class="kart">${uPic(uCardArt(k), icon('cards'))}</span>${uCost(x)}</span><span class="sp"><b>${esc(c.n)}</b><span>${uTx(uCardSay(S.K, k))}</span></span></button>${cur ? `<div class="rwm">${S.R.length || off.length ? `<p class="dim">${S.R.length ? `${uJoinN(S.R.map(r => RIGS[r].n))} ${S.R.length > 1 ? 'come' : 'comes'} along. ` : ''}${off.length ? `${uJoinN(off.map(r => RIGS[r].n))} ${off.length > 1 ? 'do' : 'does'} not fit and ${off.length > 1 ? 'go' : 'goes'} back in your box.` : ''}</p>` : ''}${uWikiT('card', k, `More about ${esc(c.n)}`)}</div>` : ''}</div>`; };
-  const A = all.filter(k => !D.includes(k)), sec = (n, L) => L.length ? `<h3>${n}</h3><div class="rwl2">${L.map(row).join('')}</div>` : '', by = L => L.sort((a, b) => can.includes(b) - can.includes(a) || (CARDS[a].rung || 0) - (CARDS[b].rung || 0)), auto = !h.deck.includes(id);
+  const can = GEAR.cardsOf(h.cls, h.lvl),
+    all = GEAR.cardsOf(h.cls, 99),
+    D = uDeckIds(),
+    row = k => {
+      const open = can.includes(k),
+        c = CARDS[k];
+      if (!open)
+        return `<div class="rwx lk"><div class="cw1"><span class="kd th t-${c.ty}"><span class="kart">${uPic(uCardArt(k), icon('cards'))}</span></span><span class="sp"><b>${esc(c.n)}</b><span>${esc(uCardSay({ ...P0.K, cards: { [k]: FT.make(k) } }, k))}</span></span><small>Level ${c.rung}</small></div></div>`;
+      const S = uSwapK(id, k),
+        x = S.K.cards[k],
+        cur = cS.c === k,
+        off = uFit3(uRigsOn(id)).filter(r => !S.R.includes(r));
+      return `<div class="rwx ${cur ? 'cur' : ''}"><button class="bare" data-a="cpickc" data-v="${k}" aria-expanded="${cur}"><span class="kd th t-${c.ty}"><span class="kart">${uPic(uCardArt(k), icon('cards'))}</span>${uCost(x)}</span><span class="sp"><b>${esc(c.n)}</b><span>${uTx(uCardSay(S.K, k))}</span></span></button>${cur ? `<div class="rwm">${S.R.length || off.length ? `<p class="dim">${S.R.length ? `${uJoinN(S.R.map(r => RIGS[r].n))} ${S.R.length > 1 ? 'come' : 'comes'} along. ` : ''}${off.length ? `${uJoinN(off.map(r => RIGS[r].n))} ${off.length > 1 ? 'do' : 'does'} not fit and ${off.length > 1 ? 'go' : 'goes'} back in your box.` : ''}</p>` : ''}${uWikiT('card', k, `More about ${esc(c.n)}`)}</div>` : ''}</div>`;
+    };
+  const A = all.filter(k => !D.includes(k)),
+    sec = (n, L) => (L.length ? `<h3>${n}</h3><div class="rwl2">${L.map(row).join('')}</div>` : ''),
+    by = L => L.sort((a, b) => can.includes(b) - can.includes(a) || (CARDS[a].rung || 0) - (CARDS[b].rung || 0)),
+    auto = !h.deck.includes(id);
   return `${auto ? `<div class="rwl2"><div class="rwx cur"><div class="rwm"><p>The game put this card here for now. Keep it, or choose another below.</p><button class="go" data-a="cswap" data-v="${id}">Keep ${esc(CARDS[id].n)}</button></div></div></div>` : ''}${sec(`${CLASSES[h.cls].n}'s own`, by(A.filter(k => CARDS[k].cls)))}${sec("Anybody's", by(A.filter(k => !CARDS[k].cls)))}`;
 }
-acts.ctab = t => { cS.t = t; cS.k = cS.c = null; uSame(() => uCardSheet(1)); }; acts.crigp = p => { cS.t = 'rigs'; cS.p = Math.min(+p, uFit3(uRigsOn(uDeckIds()[cS.i])).length); cS.k = null; uSame(() => uCardSheet(1)); };
-acts.rigk = k => { cS.k = cS.k === k ? null : k; uSame(() => uCardSheet()); }; acts.cpickc = k => { cS.c = cS.c === k ? null : k; uSame(() => uCardSheet()); };
-const uPutRigs = (id, L) => { if (L.length) h.rigs[id] = L; else delete h.rigs[id]; };
-acts.rigin = k => { const id = uDeckIds()[cS.i]; if (!RIGS[k] || !(h.rigbag[k] > 0) || !uRigFits(id, k) || !GEAR.rigPlaces(h.lvl)) return; const R = uWithRig(id, cS.p, k); if (uRigFree(k) < 1 && !uRigsOn(id).includes(k)) { const o = uRigUse(k).find(c => c !== id); if (o) uPutRigs(o, h.rigs[o].filter(q => q !== k)); } uPutRigs(id, R); changed(); sfx('equip'); buzz('good'); cS.k = null; cS.p = Math.min(R.length, GEAR.rigPlaces(h.lvl) - 1); save(); uDeckTick(id); };
-acts.rigout = () => { const id = uDeckIds()[cS.i]; uPutRigs(id, uWithRig(id, cS.p, null)); changed(); sfx('close'); buzz('place'); cS.k = null; save(); uDeckTick(id); };
+acts.ctab = t => {
+  cS.t = t;
+  cS.k = cS.c = null;
+  uSame(() => uCardSheet(1));
+};
+acts.crigp = p => {
+  cS.t = 'rigs';
+  cS.p = Math.min(+p, uFit3(uRigsOn(uDeckIds()[cS.i])).length);
+  cS.k = null;
+  uSame(() => uCardSheet(1));
+};
+acts.rigk = k => {
+  cS.k = cS.k === k ? null : k;
+  uSame(() => uCardSheet());
+};
+acts.cpickc = k => {
+  cS.c = cS.c === k ? null : k;
+  uSame(() => uCardSheet());
+};
+const uPutRigs = (id, L) => {
+  if (L.length) h.rigs[id] = L;
+  else delete h.rigs[id];
+};
+acts.rigin = k => {
+  const id = uDeckIds()[cS.i];
+  if (!RIGS[k] || !(h.rigbag[k] > 0) || !uRigFits(id, k) || !GEAR.rigPlaces(h.lvl)) return;
+  const R = uWithRig(id, cS.p, k);
+  if (uRigFree(k) < 1 && !uRigsOn(id).includes(k)) {
+    const o = uRigUse(k).find(c => c !== id);
+    if (o)
+      uPutRigs(
+        o,
+        h.rigs[o].filter(q => q !== k)
+      );
+  }
+  uPutRigs(id, R);
+  changed();
+  sfx('equip');
+  buzz('good');
+  cS.k = null;
+  cS.p = Math.min(R.length, GEAR.rigPlaces(h.lvl) - 1);
+  save();
+  uDeckTick(id);
+};
+acts.rigout = () => {
+  const id = uDeckIds()[cS.i];
+  uPutRigs(id, uWithRig(id, cS.p, null));
+  changed();
+  sfx('close');
+  buzz('place');
+  cS.k = null;
+  save();
+  uDeckTick(id);
+};
 // the sheet over the deck: the card's figure climbs in both
-const uDeckTick = id => { const was = U_SEEN?.t[id]; if (tab === 'skills') town(); uSame(() => uCardSheet(1)); const p = $('sheet').querySelector('.cxw'), t = uCardSay(P0.K, id); if (p && was != null && was !== t) { p.innerHTML = uTx(t, was); uTick(p); setTimeout(() => { if (p.isConnected) p.innerHTML = uKwN(t); }, 1500); } $('sheet').querySelector('.rgw.cur')?.classList.add('lnd'); };
-acts.cswap = k => { const id = uDeckIds()[cS.i]; if (!GEAR.cardsOf(h.cls, h.lvl).includes(k)) return; if (k !== id) { if (uDeckIds().includes(k)) return; const S = uSwapK(id, k); h.deck = S.D; h.rigs = Object.fromEntries(Object.entries(S.q).filter(([, L]) => L.length)); } else h.deck = uDeckIds(); changed(); sfx('card'); buzz('good'); shut(); uHome(); $('main').querySelector(`[data-id="${k}"]`)?.classList.add('lnd'); };
+const uDeckTick = id => {
+  const was = U_SEEN?.t[id];
+  if (tab === 'skills') town();
+  uSame(() => uCardSheet(1));
+  const p = $('sheet').querySelector('.cxw'),
+    t = uCardSay(P0.K, id);
+  if (p && was != null && was !== t) {
+    p.innerHTML = uTx(t, was);
+    uTick(p);
+    setTimeout(() => {
+      if (p.isConnected) p.innerHTML = uKwN(t);
+    }, 1500);
+  }
+  $('sheet').querySelector('.rgw.cur')?.classList.add('lnd');
+};
+acts.cswap = k => {
+  const id = uDeckIds()[cS.i];
+  if (!GEAR.cardsOf(h.cls, h.lvl).includes(k)) return;
+  if (k !== id) {
+    if (uDeckIds().includes(k)) return;
+    const S = uSwapK(id, k);
+    h.deck = S.D;
+    h.rigs = Object.fromEntries(Object.entries(S.q).filter(([, L]) => L.length));
+  } else h.deck = uDeckIds();
+  changed();
+  sfx('card');
+  buzz('good');
+  shut();
+  uHome();
+  $('main').querySelector(`[data-id="${k}"]`)?.classList.add('lnd');
+};
 // the box: every rig you own, where it is, and what it does
-acts.rigbox = () => { const own = Object.keys(RIGS).filter(k => h.rigbag[k] > 0); sheet(`<h2>Your rigs</h2><p class="dim">A rig changes how one card lands. Moving one is free. ${GEAR.rigPlaces(h.lvl) < 2 ? 'Each card holds one.' : `Each card holds ${uNo(GEAR.rigPlaces(h.lvl)).toLowerCase()}.`}</p>${own.length ? `<div class="rwl2">${own.map(k => { const U = uRigUse(k), F = uDeckIds().filter(c => uRigFits(c, k)); return `<div class="rwx"><div class="cw1">${uBrass(k)}<span class="sp"><b>${RIGS[k].n}${h.rigbag[k] > 1 ? `, ${h.rigbag[k]} of them` : ''}</b><span>${RIGS[k].d}</span><span class="fit">${F.map(c => `<button class="bare fc ${U.includes(c) ? 'on1' : ''}" data-a="rigto" data-v="${k}:${c}" aria-label="${U.includes(c) ? 'It is on' : 'Look at it on'} ${esc(CARDS[c].n)}">${uPic(uCardArt(c), '')}<em>${esc(CARDS[c].n)}</em></button>`).join('') || '<em class="dim">Fits none of the cards you play.</em>'}</span></span>${uWikiB('rig', k, RIGS[k].n)}</div></div>`; }).join('')}</div>` : '<p class="say0">You have no rigs yet. After every third map you win you choose one.</p>'}`, 'cdx'); };
-acts.rigto = v => { const [k, c] = v.split(':'), i = uDeckIds().indexOf(c), L = uFit3(uRigsOn(c)); if (i < 0) return; cS = { i, t: 'rigs', p: L.includes(k) ? L.indexOf(k) : Math.min(L.length, GEAR.rigPlaces(h.lvl) - 1), k: L.includes(k) ? null : k, c: null }; uCardSheet(); };
+acts.rigbox = () => {
+  const own = Object.keys(RIGS).filter(k => h.rigbag[k] > 0);
+  sheet(
+    `<h2>Your rigs</h2><p class="dim">A rig changes how one card lands. Moving one is free. ${GEAR.rigPlaces(h.lvl) < 2 ? 'Each card holds one.' : `Each card holds ${uNo(GEAR.rigPlaces(h.lvl)).toLowerCase()}.`}</p>${
+      own.length
+        ? `<div class="rwl2">${own
+            .map(k => {
+              const U = uRigUse(k),
+                F = uDeckIds().filter(c => uRigFits(c, k));
+              return `<div class="rwx"><div class="cw1">${uBrass(k)}<span class="sp"><b>${RIGS[k].n}${h.rigbag[k] > 1 ? `, ${h.rigbag[k]} of them` : ''}</b><span>${RIGS[k].d}</span><span class="fit">${F.map(c => `<button class="bare fc ${U.includes(c) ? 'on1' : ''}" data-a="rigto" data-v="${k}:${c}" aria-label="${U.includes(c) ? 'It is on' : 'Look at it on'} ${esc(CARDS[c].n)}">${uPic(uCardArt(c), '')}<em>${esc(CARDS[c].n)}</em></button>`).join('') || '<em class="dim">Fits none of the cards you play.</em>'}</span></span>${uWikiB('rig', k, RIGS[k].n)}</div></div>`;
+            })
+            .join('')}</div>`
+        : '<p class="say0">You have no rigs yet. After every third map you win you choose one.</p>'
+    }`,
+    'cdx'
+  );
+};
+acts.rigto = v => {
+  const [k, c] = v.split(':'),
+    i = uDeckIds().indexOf(c),
+    L = uFit3(uRigsOn(c));
+  if (i < 0) return;
+  cS = { i, t: 'rigs', p: L.includes(k) ? L.indexOf(k) : Math.min(L.length, GEAR.rigPlaces(h.lvl) - 1), k: L.includes(k) ? null : k, c: null };
+  uCardSheet();
+};
 
 // ================= GEAR =================
-const U_SLOT = { weapon: 'sword', off: 'shield', helm: 'helm', chest: 'plate', gloves: 'glove', boots: 'boot', belt: 'belt', amulet: 'amulet', ring1: 'ring', ring2: 'ring', hweapon: 'sword', hcoat: 'plate', hcharm: 'amulet' }, U_HSLOT = { hweapon: 'Weapon', hcoat: 'Coat', hcharm: 'Charm' }, U_RN = ['', '', 'Found', 'Named', 'Kept'], U_ORD = [...Object.keys(GEAR.SLOT).map(GEAR.KIND), 'hweapon', 'hcoat', 'hcharm'];
-const uSlotN = s => GEAR.SLOT[s]?.[0] || U_HSLOT[s] || 'Ring', uKindN = it => uSlotN(GEAR.kind(it) === 'ring' ? 'ring1' : GEAR.kind(it)), uBagOf = hh => h.bag.filter(i => !!i.h === !!hh).sort((a, b) => U_ORD.indexOf(GEAR.kind(a)) - U_ORD.indexOf(GEAR.kind(b)) || b.r - a.r || b.t - a.t);
+const U_SLOT = {
+    weapon: 'sword',
+    off: 'shield',
+    helm: 'helm',
+    chest: 'plate',
+    gloves: 'glove',
+    boots: 'boot',
+    belt: 'belt',
+    amulet: 'amulet',
+    ring1: 'ring',
+    ring2: 'ring',
+    hweapon: 'sword',
+    hcoat: 'plate',
+    hcharm: 'amulet'
+  },
+  U_HSLOT = { hweapon: 'Weapon', hcoat: 'Coat', hcharm: 'Charm' },
+  U_RN = ['', '', 'Found', 'Named', 'Kept'],
+  U_ORD = [...Object.keys(GEAR.SLOT).map(GEAR.KIND), 'hweapon', 'hcoat', 'hcharm'];
+const uSlotN = s => GEAR.SLOT[s]?.[0] || U_HSLOT[s] || 'Ring',
+  uKindN = it => uSlotN(GEAR.kind(it) === 'ring' ? 'ring1' : GEAR.kind(it)),
+  uBagOf = hh => h.bag.filter(i => !!i.h === !!hh).sort((a, b) => U_ORD.indexOf(GEAR.kind(a)) - U_ORD.indexOf(GEAR.kind(b)) || b.r - a.r || b.t - a.t);
 // does it change a card you play, or would it? In words, not in amounts
-const uCardy = it => !it.h && ((it.l || []).some(l => h.deck.includes(GEAR.PATCH[l]?.card)) || GEAR.uOf(it).flatMap(u => Object.keys(GEAR.NAMED[u].p || {})).some(c => h.deck.includes(c)));
-let gPage = 'you', gSell = null, gNew = new Set(), gLand = null, U_WAS = null; // gSell: a Set while several are being sold. gNew: what was new when this page was opened
-const uCell = it => `<button class="it r${it.r} ${gSell?.has(it.id) ? 'pick1' : ''}" data-a="${gSell ? 'gsel' : 'item'}" data-v="${it.id}" aria-label="${esc(`${GEAR.itemName(it)}, ${uKindN(it)}, tier ${it.t}${gNew.has(it.id) ? ', new' : ''}${uCardy(it) ? ', changes a card you play' : ''}`)}">${itArt(it)}<span class="tn">${it.t}</span>${gNew.has(it.id) ? '<span class="nwd"></span>' : ''}${uCardy(it) ? '<span class="cdm"></span>' : ''}${it.cor ? '<span class="cr"></span>' : ''}</button>`;
-const uSlotB = (s, G) => { const it = G[s]; return it ? `<button class="it r${it.r} s-${s} ${gLand === s ? 'lnd' : ''}" data-a="item" data-v="${it.id}" data-s="${s}" aria-label="${esc(`${uSlotN(s)}: ${GEAR.itemName(it)}, tier ${it.t}`)}">${itArt(it)}<span class="tn">${it.t}</span></button>` : `<button class="it e s-${s} ${uBagOf(/^h(w|co|ch)/.test(s)).some(i => uTslots(i).includes(s)) ? 'has' : ''}" data-a="slot0" data-v="${s}" data-s="${s}" aria-label="${uSlotN(s)}, empty">${icon(U_SLOT[s], 'pic')}<small>${uSlotN(s)}</small></button>`; };
-const uAmts = (F, was) => `<div class="amts">${U_AMS.map(k => `<button class="bare am-${k}" data-a="amt" data-v="${k}"><b class="k-num ${was && was[k] !== F[k] ? F[k] > was[k] ? 'up' : 'dn' : ''}" ${was && was[k] !== F[k] ? `data-to="${F[k]}" data-was="${was[k]}"` : ''}>${F[k]}</b><span>${GEAR.AM[k].n}</span></button>`).join('')}</div>`;
-const uHandOpen = () => h.lvl >= 3 || Object.keys(h.hgear).length > 0 || h.bag.some(i => i.h), uHandN = () => h.cls === 'binder' ? 'Your dead' : h.hand ? HIRES[h.hand].n : 'Hired hand';
-let gNewT = 0; const uSeenBag = () => { for (const i of h.bag) if (i.nw && !!i.h === (gPage === 'hand')) gNew.add(i.id); clearTimeout(gNewT); gNewT = setTimeout(() => { if (tab !== 'gear' || !h) return; let n = 0; for (const i of h.bag) if (i.nw && gNew.has(i.id)) { delete i.nw; n++; } if (n) { save(); uNav(); } }, 1800); };
+const uCardy = it =>
+  !it.h &&
+  ((it.l || []).some(l => h.deck.includes(GEAR.PATCH[l]?.card)) ||
+    GEAR.uOf(it)
+      .flatMap(u => Object.keys(GEAR.NAMED[u].p || {}))
+      .some(c => h.deck.includes(c)));
+let gPage = 'you',
+  gSell = null,
+  gNew = new Set(),
+  gLand = null,
+  U_WAS = null; // gSell: a Set while several are being sold. gNew: what was new when this page was opened
+const uCell = it =>
+  `<button class="it r${it.r} ${gSell?.has(it.id) ? 'pick1' : ''}" data-a="${gSell ? 'gsel' : 'item'}" data-v="${it.id}" aria-label="${esc(`${GEAR.itemName(it)}, ${uKindN(it)}, tier ${it.t}${gNew.has(it.id) ? ', new' : ''}${uCardy(it) ? ', changes a card you play' : ''}`)}">${itArt(it)}<span class="tn">${it.t}</span>${gNew.has(it.id) ? '<span class="nwd"></span>' : ''}${uCardy(it) ? '<span class="cdm"></span>' : ''}${it.cor ? '<span class="cr"></span>' : ''}</button>`;
+const uSlotB = (s, G) => {
+  const it = G[s];
+  return it
+    ? `<button class="it r${it.r} s-${s} ${gLand === s ? 'lnd' : ''}" data-a="item" data-v="${it.id}" data-s="${s}" aria-label="${esc(`${uSlotN(s)}: ${GEAR.itemName(it)}, tier ${it.t}`)}">${itArt(it)}<span class="tn">${it.t}</span></button>`
+    : `<button class="it e s-${s} ${uBagOf(/^h(w|co|ch)/.test(s)).some(i => uTslots(i).includes(s)) ? 'has' : ''}" data-a="slot0" data-v="${s}" data-s="${s}" aria-label="${uSlotN(s)}, empty">${icon(U_SLOT[s], 'pic')}<small>${uSlotN(s)}</small></button>`;
+};
+const uAmts = (F, was) =>
+  `<div class="amts">${U_AMS.map(k => `<button class="bare am-${k}" data-a="amt" data-v="${k}"><b class="k-num ${was && was[k] !== F[k] ? (F[k] > was[k] ? 'up' : 'dn') : ''}" ${was && was[k] !== F[k] ? `data-to="${F[k]}" data-was="${was[k]}"` : ''}>${F[k]}</b><span>${GEAR.AM[k].n}</span></button>`).join('')}</div>`;
+const uHandOpen = () => h.lvl >= 3 || Object.keys(h.hgear).length > 0 || h.bag.some(i => i.h),
+  uHandN = () => (h.cls === 'binder' ? 'Your dead' : h.hand ? HIRES[h.hand].n : 'Hired hand');
+let gNewT = 0;
+const uSeenBag = () => {
+  for (const i of h.bag) if (i.nw && !!i.h === (gPage === 'hand')) gNew.add(i.id);
+  clearTimeout(gNewT);
+  gNewT = setTimeout(() => {
+    if (tab !== 'gear' || !h) return;
+    let n = 0;
+    for (const i of h.bag)
+      if (i.nw && gNew.has(i.id)) {
+        delete i.nw;
+        n++;
+      }
+    if (n) {
+      save();
+      uNav();
+    }
+  }, 1800);
+};
 function vGear() {
-  if (seenTab !== 'gear') { gNew.clear(); gSell = null; const nw = hh => h.bag.some(i => i.nw && !!i.h === hh); gPage = nw(false) || !(uHireDue() || nw(true)) ? 'you' : 'hand'; } // the page that whatever called him here stands on
-  if (!uHandOpen()) gPage = 'you'; uSeenBag(); const hand = gPage === 'hand', B = uBagOf(hand), F = uFacts(), was = U_WAS?.h === h ? U_WAS.f : null, nh = h.bag.some(i => i.h && i.nw) || uHireDue(), ny = h.bag.some(i => !i.h && i.nw && !gNew.has(i.id));
-  const cur = Object.keys(CUR).filter(k => h.cur[k] > 0), bag = `<section class="gbag" aria-label="Bag">${hand && !h.hand && h.cls !== 'binder' && !B.length ? '' : `<header class="ph1"><h3 class="sp">Bag <span class="k-num">${B.length}</span></h3>${B.length ? gSell ? '<button data-a="gsellx">Stop</button>' : '<button data-a="gsellm">Sell several</button>' : ''}</header>${B.length ? `<div class="gscr"><div class="bag nodrag" data-keep="bag${gPage}">${B.map(uCell).join('')}</div></div>` : `<p class="say0">${hand ? 'Nothing here for them yet. Their things are found with yours.' : 'Your bag is empty. Most maps you win have something for it.'}</p>`}`}
+  if (seenTab !== 'gear') {
+    gNew.clear();
+    gSell = null;
+    const nw = hh => h.bag.some(i => i.nw && !!i.h === hh);
+    gPage = nw(false) || !(uHireDue() || nw(true)) ? 'you' : 'hand';
+  } // the page that whatever called him here stands on
+  if (!uHandOpen()) gPage = 'you';
+  uSeenBag();
+  const hand = gPage === 'hand',
+    B = uBagOf(hand),
+    F = uFacts(),
+    was = U_WAS?.h === h ? U_WAS.f : null,
+    nh = h.bag.some(i => i.h && i.nw) || uHireDue(),
+    ny = h.bag.some(i => !i.h && i.nw && !gNew.has(i.id));
+  const cur = Object.keys(CUR).filter(k => h.cur[k] > 0),
+    bag = `<section class="gbag" aria-label="Bag">${hand && !h.hand && h.cls !== 'binder' && !B.length ? '' : `<header class="ph1"><h3 class="sp">Bag <span class="k-num">${B.length}</span></h3>${B.length ? (gSell ? '<button data-a="gsellx">Stop</button>' : '<button data-a="gsellm">Sell several</button>') : ''}</header>${B.length ? `<div class="gscr"><div class="bag nodrag" data-keep="bag${gPage}">${B.map(uCell).join('')}</div></div>` : `<p class="say0">${hand ? 'Nothing here for them yet. Their things are found with yours.' : 'Your bag is empty. Most maps you win have something for it.'}</p>`}`}
   ${gSell ? `<footer class="gft">${uSellFoot(B)}</footer>` : hand ? uPeople() : cur.length ? `<footer class="gft"><button class="bare ems" data-a="embers" aria-label="Your embers">${cur.map(k => `<span>${uCur(k)}<b class="k-num">${h.cur[k]}</b></span>`).join('')}<em>Embers</em></button></footer>` : ''}</section>`;
-  scr(`<div class="gp ${hand ? 'hand' : 'you'}">${uHandOpen() ? `<div class="k-tabs gpt"><button data-a="gpage" data-v="you" aria-pressed="${!hand}">You${ny && hand ? '<i class="bdg dot" aria-label="something new"></i>' : ''}</button><button data-a="gpage" data-v="hand" data-g="hand" aria-pressed="${hand}">${uHandN()}${nh && (!hand || uHireDue()) ? `<i class="bdg dot" aria-label="${uHireDue() ? 'somebody can be hired' : 'something new'}"></i>` : ''}</button></div>` : ''}<div class="gpb">${hand ? uHandLeft() : `<section class="gwr" aria-label="Worn"><div class="doll">${Object.keys(GEAR.SLOT).map(s => uSlotB(s, h.gear)).join('')}</div>${uAmts(F, was)}${!Object.values(h.gear).some(Boolean) && B.length ? '<p class="say0">Tap something in your bag to see what it would change, then wear it.</p>' : ''}</section>`}${bag}</div></div>`, 1);
-  if (uTick($('main').querySelector('.amts'))) sfx('boon', { v: .7 }); gLand = null; U_WAS = { h, f: F };
-  if (!gSell) for (const b of $('main').querySelectorAll('.bag .it')) { const it = uFindIt(b.dataset.v); if (it) uDrag(b, uGearDrag(it)); }
+  scr(
+    `<div class="gp ${hand ? 'hand' : 'you'}">${uHandOpen() ? `<div class="k-tabs gpt"><button data-a="gpage" data-v="you" aria-pressed="${!hand}">You${ny && hand ? '<i class="bdg dot" aria-label="something new"></i>' : ''}</button><button data-a="gpage" data-v="hand" data-g="hand" aria-pressed="${hand}">${uHandN()}${nh && (!hand || uHireDue()) ? `<i class="bdg dot" aria-label="${uHireDue() ? 'somebody can be hired' : 'something new'}"></i>` : ''}</button></div>` : ''}<div class="gpb">${
+      hand
+        ? uHandLeft()
+        : `<section class="gwr" aria-label="Worn"><div class="doll">${Object.keys(GEAR.SLOT)
+            .map(s => uSlotB(s, h.gear))
+            .join(
+              ''
+            )}</div>${uAmts(F, was)}${!Object.values(h.gear).some(Boolean) && B.length ? '<p class="say0">Tap something in your bag to see what it would change, then wear it.</p>' : ''}</section>`
+    }${bag}</div></div>`,
+    1
+  );
+  if (uTick($('main').querySelector('.amts'))) sfx('boon', { v: 0.7 });
+  gLand = null;
+  U_WAS = { h, f: F };
+  if (!gSell)
+    for (const b of $('main').querySelectorAll('.bag .it')) {
+      const it = uFindIt(b.dataset.v);
+      if (it) uDrag(b, uGearDrag(it));
+    }
 }
-acts.gpage = v => { gPage = v; gSell = null; sfx('tab'); town(); };
+acts.gpage = v => {
+  gPage = v;
+  gSell = null;
+  sfx('tab');
+  town();
+};
 // drag it onto a place: the places it fits light up, and what your amounts would be is said while you hold it there
 function uGearDrag(it) {
-  let tag = null, hot = null; const S = uTslots(it), at = () => [...$('main').querySelectorAll('.it[data-s]')];
-  return { size: 84, ghost: () => { const g = document.createElement('div'); g.className = `it r${it.r}`; g.innerHTML = itArt(it); return g; }, start: g => { tag = document.createElement('span'); tag.className = 'k-delta'; tag.hidden = true; g.append(tag); for (const b of at()) b.classList.add(S.includes(b.dataset.s) ? 'can' : 'cant'); },
-    over: (x, y) => { const b = uNear(x, y, '.can[data-s]', 24), s = b?.dataset.s || null; if (s === hot) return; $('main').querySelector('.hot')?.classList.remove('hot'); hot = s; tag.hidden = !s; if (!s) return; b.classList.add('hot'); buzz('tap'); const c = uTchange(it, s); tag.innerHTML = c.amounts.map(a => `${a.n} ${a.a} to <b class="${a.b > a.a ? 'up' : 'dn'}">${a.b}</b>`).join('<br>') || 'No amount changes'; },
-    drop: () => { if (!hot) return false; const s = hot; setTimeout(() => uDoWear(it, s)); return true; }, end: () => { for (const b of $('main').querySelectorAll('.can,.cant,.hot')) b.classList.remove('can', 'cant', 'hot'); } };
+  let tag = null,
+    hot = null;
+  const S = uTslots(it),
+    at = () => [...$('main').querySelectorAll('.it[data-s]')];
+  return {
+    size: 84,
+    ghost: () => {
+      const g = document.createElement('div');
+      g.className = `it r${it.r}`;
+      g.innerHTML = itArt(it);
+      return g;
+    },
+    start: g => {
+      tag = document.createElement('span');
+      tag.className = 'k-delta';
+      tag.hidden = true;
+      g.append(tag);
+      for (const b of at()) b.classList.add(S.includes(b.dataset.s) ? 'can' : 'cant');
+    },
+    over: (x, y) => {
+      const b = uNear(x, y, '.can[data-s]', 24),
+        s = b?.dataset.s || null;
+      if (s === hot) return;
+      $('main').querySelector('.hot')?.classList.remove('hot');
+      hot = s;
+      tag.hidden = !s;
+      if (!s) return;
+      b.classList.add('hot');
+      buzz('tap');
+      const c = uTchange(it, s);
+      tag.innerHTML = c.amounts.map(a => `${a.n} ${a.a} to <b class="${a.b > a.a ? 'up' : 'dn'}">${a.b}</b>`).join('<br>') || 'No amount changes';
+    },
+    drop: () => {
+      if (!hot) return false;
+      const s = hot;
+      setTimeout(() => uDoWear(it, s));
+      return true;
+    },
+    end: () => {
+      for (const b of $('main').querySelectorAll('.can,.cant,.hot')) b.classList.remove('can', 'cant', 'hot');
+    }
+  };
 }
-function uDoWear(it, s) { s ??= uTchange(it).slot; uTwear(it, s); gNew.delete(it.id); gLand = s; gPage = it.h ? 'hand' : 'you'; sfx('equip'); buzz(it.r > 2 ? 'rare' : 'good'); if (!$('ov').hidden) shut(); if (tab === 'gear') uHome(); else save(); }
+function uDoWear(it, s) {
+  s ??= uTchange(it).slot;
+  uTwear(it, s);
+  gNew.delete(it.id);
+  gLand = s;
+  gPage = it.h ? 'hand' : 'you';
+  sfx('equip');
+  buzz(it.r > 2 ? 'rare' : 'good');
+  if (!$('ov').hidden) shut();
+  if (tab === 'gear') uHome();
+  else save();
+}
 // one of your four amounts: where it comes from
-acts.amt = k => { const F = uFacts(), R = [['Everybody begins with', k === 'life' ? T10.life : 10]]; if (k === 'life' && h.lvl > 1) R.push([`Level ${h.lvl}`, h.lvl - 1]); for (const s in h.gear) if (h.gear[s]) { const a = GEAR.amounts(h.gear[s])[k]; if (a) R.push([GEAR.itemName(h.gear[s]), a]); } const n = h.tree.filter(i => GEAR.TREE[i].a === k).length; if (n) R.push([`${uPl(n, 'small stone')} on the tree`, n * GEAR.SMALL[k]]); const U = uDeckIds().filter(id => uCardSay({ ...P0.K, s: { ...P0.K.s, [k]: P0.K.s[k] * 3 } }, id) !== uCardSay(P0.K, id)); sheet(`<h2>${GEAR.AM[k].n} ${F[k]}</h2><p>${{ life: 'What you can lose before you fall. It does not come back between packs.', strike: 'What your cards hit for. Might, and what a shove into something does, go by it too.', guard: 'How much Guard you gain, from cards and from stones.', craft: 'How much Burn, Poison and Bleed you leave.' }[k]}</p>${uWikiT('how', 'amounts', 'More about your four amounts')}${R.map(([a, b]) => `<div class="k-line"><span>${esc(a)}</span><b class="k-num">${b}</b></div>`).join('')}${U.length ? `<h3>Cards that go by it</h3><p>${uJoinN(U.map(id => esc(CARDS[id].n)))}.</p>` : k === 'life' ? '' : '<h3>Cards that go by it</h3><p>None of those you play.</p>'}`, 'amx'); };
-acts.embers = () => sheet(`<h2>Your embers</h2><p class="dim">Open something you own and choose Embers to use one.</p>${Object.keys(CUR).map(k => `<div class="emr">${uCur(k)}<span class="sp"><b>${CUR[k].n}</b><span>${GEAR.EMBER[k].d}</span></span><b class="k-num">${h.cur[k] || 0}</b>${uWikiB('ember', k, CUR[k].n)}</div>`).join('')}`, 'amx');
+acts.amt = k => {
+  const F = uFacts(),
+    R = [['Everybody begins with', k === 'life' ? T10.life : 10]];
+  if (k === 'life' && h.lvl > 1) R.push([`Level ${h.lvl}`, h.lvl - 1]);
+  for (const s in h.gear)
+    if (h.gear[s]) {
+      const a = GEAR.amounts(h.gear[s])[k];
+      if (a) R.push([GEAR.itemName(h.gear[s]), a]);
+    }
+  const n = h.tree.filter(i => GEAR.TREE[i].a === k).length;
+  if (n) R.push([`${uPl(n, 'small stone')} on the tree`, n * GEAR.SMALL[k]]);
+  const U = uDeckIds().filter(id => uCardSay({ ...P0.K, s: { ...P0.K.s, [k]: P0.K.s[k] * 3 } }, id) !== uCardSay(P0.K, id));
+  sheet(
+    `<h2>${GEAR.AM[k].n} ${F[k]}</h2><p>${{ life: 'What you can lose before you fall. It does not come back between packs.', strike: 'What your cards hit for. Might, and what a shove into something does, go by it too.', guard: 'How much Guard you gain, from cards and from stones.', craft: 'How much Burn, Poison and Bleed you leave.' }[k]}</p>${uWikiT('how', 'amounts', 'More about your four amounts')}${R.map(([a, b]) => `<div class="k-line"><span>${esc(a)}</span><b class="k-num">${b}</b></div>`).join('')}${U.length ? `<h3>Cards that go by it</h3><p>${uJoinN(U.map(id => esc(CARDS[id].n)))}.</p>` : k === 'life' ? '' : '<h3>Cards that go by it</h3><p>None of those you play.</p>'}`,
+    'amx'
+  );
+};
+acts.embers = () =>
+  sheet(
+    `<h2>Your embers</h2><p class="dim">Open something you own and choose Embers to use one.</p>${Object.keys(CUR)
+      .map(
+        k =>
+          `<div class="emr">${uCur(k)}<span class="sp"><b>${CUR[k].n}</b><span>${GEAR.EMBER[k].d}</span></span><b class="k-num">${h.cur[k] || 0}</b>${uWikiB('ember', k, CUR[k].n)}</div>`
+      )
+      .join('')}`,
+    'amx'
+  );
 // ---------- selling several at once ----------
-const uPoor = B => B.filter(i => i.r < 3 && !uCardy(i) && !i.cor && uTslots(i).every(s => { const o = uTin(s); return o && o.t > i.t; })), uSellFoot = B => { const L = B.filter(i => gSell.has(i.id)), p = uPoor(B), all = p.length && p.every(i => gSell.has(i.id)); return `<div class="slf">${p.length && !all ? `<button data-a="gsellp">Mark ${p.length}<small>below what you wear</small></button>` : ''}<button class="go" data-a="gsellg" ${L.length ? '' : 'disabled'}>${L.length ? `Sell ${L.length}<small>for ${num(L.reduce((a, i) => a + GEAR.sell(i), 0))} salt</small>` : 'Tap what to sell'}</button></div>`; };
-acts.gsellm = () => { gSell = new Set(); town(); }; acts.gsellx = () => { gSell = null; town(); }; acts.gsel = id => { const it = uFindIt(id); if (!it) return; gSell.has(it.id) ? gSell.delete(it.id) : gSell.add(it.id); buzz('pick'); town(); }; acts.gsellp = () => { for (const i of uPoor(uBagOf(gPage === 'hand'))) gSell.add(i.id); town(); };
-const uSellIt = L => { let n = 0; for (const it of L) { const i = h.bag.indexOf(it); if (i < 0) continue; h.bag.splice(i, 1); n += GEAR.sell(it); } h.dust += n; changed(); return n; };
-acts.gsellg = () => { const L = h.bag.filter(i => gSell?.has(i.id)); if (!L.length) return; const go = () => { const n = uSellIt(L); gSell = null; sfx('dropc'); buzz('good'); uHome(); toast(`Sold for ${num(n)} salt. You have ${num(h.dust)}.`); }; if (!L.some(i => i.r > 2)) return go(); acts.gsellgo = () => { delete acts.gsellgo; shut(); go(); }; const N = L.filter(i => i.r > 2); sheet(`<h2>Sell ${esc(uJoinN(N.map(GEAR.itemName)))}?</h2><p>${N.length > 1 ? 'They have names. They' : 'It has a name. It'} may not come back for a long time.</p><button class="go wide" data-a="gsellgo">Sell ${L.length > 1 ? `all ${L.length}` : 'it'}</button><button class="wide" data-a="shut">Keep ${N.length > 1 ? 'them' : 'it'}</button>`, 'amx'); };
+const uPoor = B =>
+    B.filter(
+      i =>
+        i.r < 3 &&
+        !uCardy(i) &&
+        !i.cor &&
+        uTslots(i).every(s => {
+          const o = uTin(s);
+          return o && o.t > i.t;
+        })
+    ),
+  uSellFoot = B => {
+    const L = B.filter(i => gSell.has(i.id)),
+      p = uPoor(B),
+      all = p.length && p.every(i => gSell.has(i.id));
+    return `<div class="slf">${p.length && !all ? `<button data-a="gsellp">Mark ${p.length}<small>below what you wear</small></button>` : ''}<button class="go" data-a="gsellg" ${L.length ? '' : 'disabled'}>${L.length ? `Sell ${L.length}<small>for ${num(L.reduce((a, i) => a + GEAR.sell(i), 0))} salt</small>` : 'Tap what to sell'}</button></div>`;
+  };
+acts.gsellm = () => {
+  gSell = new Set();
+  town();
+};
+acts.gsellx = () => {
+  gSell = null;
+  town();
+};
+acts.gsel = id => {
+  const it = uFindIt(id);
+  if (!it) return;
+  gSell.has(it.id) ? gSell.delete(it.id) : gSell.add(it.id);
+  buzz('pick');
+  town();
+};
+acts.gsellp = () => {
+  for (const i of uPoor(uBagOf(gPage === 'hand'))) gSell.add(i.id);
+  town();
+};
+const uSellIt = L => {
+  let n = 0;
+  for (const it of L) {
+    const i = h.bag.indexOf(it);
+    if (i < 0) continue;
+    h.bag.splice(i, 1);
+    n += GEAR.sell(it);
+  }
+  h.dust += n;
+  changed();
+  return n;
+};
+acts.gsellg = () => {
+  const L = h.bag.filter(i => gSell?.has(i.id));
+  if (!L.length) return;
+  const go = () => {
+    const n = uSellIt(L);
+    gSell = null;
+    sfx('dropc');
+    buzz('good');
+    uHome();
+    toast(`Sold for ${num(n)} salt. You have ${num(h.dust)}.`);
+  };
+  if (!L.some(i => i.r > 2)) return go();
+  acts.gsellgo = () => {
+    delete acts.gsellgo;
+    shut();
+    go();
+  };
+  const N = L.filter(i => i.r > 2);
+  sheet(
+    `<h2>Sell ${esc(uJoinN(N.map(GEAR.itemName)))}?</h2><p>${N.length > 1 ? 'They have names. They' : 'It has a name. It'} may not come back for a long time.</p><button class="go wide" data-a="gsellgo">Sell ${L.length > 1 ? `all ${L.length}` : 'it'}</button><button class="wide" data-a="shut">Keep ${N.length > 1 ? 'them' : 'it'}</button>`,
+    'amx'
+  );
+};
 
 // ---------- one thing: what it is, and what it would change ----------
 let iS = { id: null, s: null, e: null, sure: 0 }; // e: null | 'list' | the ember being looked at
-acts.item = (id, b) => { const it = uFindIt(id); if (!it) return; delete it.nw; iS = { id: it.id, s: uTworn(it) || null, e: null, sure: 0 }; uItem(); };
-acts.slot0 = s => { const L = uBagOf(/^h(w|co|ch)/.test(s)).filter(i => uTslots(i).includes(s)); sheet(`<h2>${uSlotN(s)}</h2>${L.length ? `<p class="dim">Nothing is worn here. These would fit.</p><div class="bag alt1">${L.map(uCell).join('')}</div>` : `<p class="say0">Nothing is worn here, and nothing in your bag fits. Win maps to find something.</p>`}`, 'amx'); };
+acts.item = (id, b) => {
+  const it = uFindIt(id);
+  if (!it) return;
+  delete it.nw;
+  iS = { id: it.id, s: uTworn(it) || null, e: null, sure: 0 };
+  uItem();
+};
+acts.slot0 = s => {
+  const L = uBagOf(/^h(w|co|ch)/.test(s)).filter(i => uTslots(i).includes(s));
+  sheet(
+    `<h2>${uSlotN(s)}</h2>${L.length ? `<p class="dim">Nothing is worn here. These would fit.</p><div class="bag alt1">${L.map(uCell).join('')}</div>` : `<p class="say0">Nothing is worn here, and nothing in your bag fits. Win maps to find something.</p>`}`,
+    'amx'
+  );
+};
 // cards first whose words change, then those whose figures change most
-const uCardOrder = L => { const w = c => { const k = s => s.replace(/\d+/g, '#'), N = s => (s.match(/\d+/g) || []).map(Number), A = N(c.a), B = N(c.b); let v = k(c.a) !== k(c.b) ? 50 : 0; if (c.ca !== c.cb) v += c.cb < c.ca ? 60 : -10; B.forEach((b, i) => { if (A[i]) v += (b - A[i]) / A[i]; }); return v; }; return L.slice().sort((a, b) => w(b) - w(a)); };
-function uChangeHtml(it, c) { // for uItem and nothing else: town.css has its own, smaller, for the Market and the end of a map
-  const L = uCardOrder(c.cards), am = it.h ? ['life', 'strike', 'guard'] : U_AMS, val = (K, k) => Math.round(it.h ? k === 'life' ? K.ps.life : K.ps[k] : K.s[k]), D0 = GEAR.doubled(h).length, D1 = it.h ? D0 : GEAR.doubled({ ...h, gear: { ...h.gear, [c.slot]: it } }).length;
-  const d = (h.hand && it.h ? uHandFig(c.K0) : null), e = d && uHandFig(c.K1);
-  return `<div class="ba n${am.length}">${am.map(k => { const a = val(c.K0, k), b = val(c.K1, k); return `<div class="${a === b ? 'same' : b > a ? 'up1' : 'dn1'}"><small>${it.h && k === 'strike' ? 'Strike' : GEAR.AM[k].n}</small><span><i>${a}</i>${a === b ? '' : `<svg viewBox="0 0 16 10" aria-label="to"><path d="M1 5h12M9 1l4.500 4L9 9" fill="none" stroke="currentColor" stroke-width="1.800"/></svg><b>${b}</b>`}</span></div>`; }).join('')}</div>${it.h ? '<p class="dim">These are your hired hand\'s amounts, not yours.</p>' : ''}
-  ${it.h ? '' : (it.l || []).filter(l => c.K1.cards[GEAR.PATCH[l]?.card] && uDead({ it, l }, GEAR.PATCH[l].card, c.slot)).map(l => `<p class="giv">Something else you have overrules its line about ${esc(CARDS[GEAR.PATCH[l].card].n)}, so it would do nothing.</p>`).join('')}${d ? `<h3>What they do</h3>${uDiff2(uHandSay(h.hand, c.K0), uHandSay(h.hand, c.K1))}` : ''}${L.length ? `<h3>The cards it changes</h3><div class="chl">${L.map(q => `<div class="chc"><div class="chh"><span class="kd th t-${CARDS[q.id].ty}"><span class="kart">${uPic(uCardArt(q.id), icon('cards'))}</span></span><b>${esc(q.n)}</b></div>${uDiff2(q.a, q.b, q.ca, q.cb)}</div>`).join('')}</div>` : it.h ? '' : '<p class="dim nochg">None of the cards you play says anything different.</p>'}${c.lose.length ? `<div class="giv"><b>You give up</b>${c.lose.map(l => `<p>${uKw(esc(l))}</p>`).join('')}</div>` : ''}${D1 < D0 ? `<p class="giv"><b>${uPl(D0 - D1, 'point')} on the tree</b> you were given back would be spent again.</p>` : ''}`;
+const uCardOrder = L => {
+  const w = c => {
+    const k = s => s.replace(/\d+/g, '#'),
+      N = s => (s.match(/\d+/g) || []).map(Number),
+      A = N(c.a),
+      B = N(c.b);
+    let v = k(c.a) !== k(c.b) ? 50 : 0;
+    if (c.ca !== c.cb) v += c.cb < c.ca ? 60 : -10;
+    B.forEach((b, i) => {
+      if (A[i]) v += (b - A[i]) / A[i];
+    });
+    return v;
+  };
+  return L.slice().sort((a, b) => w(b) - w(a));
+};
+function uChangeHtml(it, c) {
+  // for uItem and nothing else: town.css has its own, smaller, for the Market and the end of a map
+  const L = uCardOrder(c.cards),
+    am = it.h ? ['life', 'strike', 'guard'] : U_AMS,
+    val = (K, k) => Math.round(it.h ? (k === 'life' ? K.ps.life : K.ps[k]) : K.s[k]),
+    D0 = GEAR.doubled(h).length,
+    D1 = it.h ? D0 : GEAR.doubled({ ...h, gear: { ...h.gear, [c.slot]: it } }).length;
+  const d = h.hand && it.h ? uHandFig(c.K0) : null,
+    e = d && uHandFig(c.K1);
+  return `<div class="ba n${am.length}">${am
+    .map(k => {
+      const a = val(c.K0, k),
+        b = val(c.K1, k);
+      return `<div class="${a === b ? 'same' : b > a ? 'up1' : 'dn1'}"><small>${it.h && k === 'strike' ? 'Strike' : GEAR.AM[k].n}</small><span><i>${a}</i>${a === b ? '' : `<svg viewBox="0 0 16 10" aria-label="to"><path d="M1 5h12M9 1l4.500 4L9 9" fill="none" stroke="currentColor" stroke-width="1.800"/></svg><b>${b}</b>`}</span></div>`;
+    })
+    .join('')}</div>${it.h ? '<p class="dim">These are your hired hand\'s amounts, not yours.</p>' : ''}
+  ${
+    it.h
+      ? ''
+      : (it.l || [])
+          .filter(l => c.K1.cards[GEAR.PATCH[l]?.card] && uDead({ it, l }, GEAR.PATCH[l].card, c.slot))
+          .map(l => `<p class="giv">Something else you have overrules its line about ${esc(CARDS[GEAR.PATCH[l].card].n)}, so it would do nothing.</p>`)
+          .join('')
+  }${d ? `<h3>What they do</h3>${uDiff2(uHandSay(h.hand, c.K0), uHandSay(h.hand, c.K1))}` : ''}${L.length ? `<h3>The cards it changes</h3><div class="chl">${L.map(q => `<div class="chc"><div class="chh"><span class="kd th t-${CARDS[q.id].ty}"><span class="kart">${uPic(uCardArt(q.id), icon('cards'))}</span></span><b>${esc(q.n)}</b></div>${uDiff2(q.a, q.b, q.ca, q.cb)}</div>`).join('')}</div>` : it.h ? '' : '<p class="dim nochg">None of the cards you play says anything different.</p>'}${c.lose.length ? `<div class="giv"><b>You give up</b>${c.lose.map(l => `<p>${uKw(esc(l))}</p>`).join('')}</div>` : ''}${D1 < D0 ? `<p class="giv"><b>${uPl(D0 - D1, 'point')} on the tree</b> you were given back would be spent again.</p>` : ''}`;
 }
-const uItemHead = it => { const A = GEAR.amounts(it), K = uTworn(it) ? P0.K : it.h ? P0.K : uTchange(it, iS.s || undefined).K1, L = GEAR.lines(it, K.s), R = GEAR.rulesOf(it), have = h.tree.map(i => GEAR.TREE[i].r).filter(r => r && R[r] && RULES[r].f && r !== 'stairs' && r !== 'vextra'); // the same test as GEAR.doubled
-  return `<div class="ith">${uWikiB('item', it.id, GEAR.itemName(it))}<div class="ipc r${it.r}">${itArt(it)}</div><div class="sp"><h2>${esc(GEAR.itemName(it))}</h2><p class="cxk">${U_RN[it.r]}. ${uKindN(it)}, tier ${it.t}.${it.h ? ' For your hired hand.' : ''}</p><div class="iam">${Object.keys(A).map(k => `<span><b class="k-num" ${iS.was?.[k] && iS.was[k] !== A[k] ? `data-to="${A[k]}" data-was="${iS.was[k]}"` : ''}>${A[k]}</b> ${GEAR.AM[k].n}</span>`).join('')}</div></div></div>
-  ${L.length ? `<div class="iln">${L.map(l => `<p>${uKw(esc(l))}</p>`).join('')}</div>` : ''}${have.length ? `<p class="dbl">${have.length > 1 ? `You have these stones, ${uJoinN(have.map(r => RULES[r].n))}: their points are` : `You have this stone, ${RULES[have[0]].n}: its point is`} yours to spend again${uTworn(it) ? '' : ' while you wear this'}.</p>` : ''}${it.cor ? '<p class="dim">A Drowned Ember was used on this. It can never be changed again.</p>' : ''}`; }, uEpi = it => GEAR.uOf(it).map(u => `<p class="ep1">${esc(GEAR.NAMED[u].say)}</p>`).join('');
+const uItemHead = it => {
+    const A = GEAR.amounts(it),
+      K = uTworn(it) ? P0.K : it.h ? P0.K : uTchange(it, iS.s || undefined).K1,
+      L = GEAR.lines(it, K.s),
+      R = GEAR.rulesOf(it),
+      have = h.tree.map(i => GEAR.TREE[i].r).filter(r => r && R[r] && RULES[r].f && r !== 'stairs' && r !== 'vextra'); // the same test as GEAR.doubled
+    return `<div class="ith">${uWikiB('item', it.id, GEAR.itemName(it))}<div class="ipc r${it.r}">${itArt(it)}</div><div class="sp"><h2>${esc(GEAR.itemName(it))}</h2><p class="cxk">${U_RN[it.r]}. ${uKindN(it)}, tier ${it.t}.${it.h ? ' For your hired hand.' : ''}</p><div class="iam">${Object.keys(
+      A
+    )
+      .map(k => `<span><b class="k-num" ${iS.was?.[k] && iS.was[k] !== A[k] ? `data-to="${A[k]}" data-was="${iS.was[k]}"` : ''}>${A[k]}</b> ${GEAR.AM[k].n}</span>`)
+      .join('')}</div></div></div>
+  ${L.length ? `<div class="iln">${L.map(l => `<p>${uKw(esc(l))}</p>`).join('')}</div>` : ''}${have.length ? `<p class="dbl">${have.length > 1 ? `You have these stones, ${uJoinN(have.map(r => RULES[r].n))}: their points are` : `You have this stone, ${RULES[have[0]].n}: its point is`} yours to spend again${uTworn(it) ? '' : ' while you wear this'}.</p>` : ''}${it.cor ? '<p class="dim">A Drowned Ember was used on this. It can never be changed again.</p>' : ''}`;
+  },
+  uEpi = it =>
+    GEAR.uOf(it)
+      .map(u => `<p class="ep1">${esc(GEAR.NAMED[u].say)}</p>`)
+      .join('');
 function uItem() {
-  const it = uFindIt(iS.id); if (!it) return shut(); const w = uTworn(it), S = uTslots(it); if (it.gr) { it.gr = [].concat(it.gr).filter(l => GEAR.PATCH[l]); if (!it.gr.length) delete it.gr; } if (it.gr) iS.e = 'graft'; if (iS.e) return uBench(it); const c = w ? null : uTchange(it, iS.s || undefined), old = c?.old, can = Object.keys(CUR).some(k => GEAR.canEmber(h, k, it) && h.cur[k] > 0), more = uBagOf(it.h).filter(x => x !== it && uTslots(x).some(s => S.includes(s))).slice(0, 12);
-  sheet(`${uItemHead(it)}${c ? `<div class="vs">${S.length > 1 ? `<div class="k-tabs">${S.map((s, i) => `<button data-a="islot" data-v="${s}" aria-pressed="${c.slot === s}">${i ? 'Right hand' : 'Left hand'}</button>`).join('')}</div>` : ''}${old ? `<button class="bare vsb" data-a="item" data-v="${old.id}"><span class="it r${old.r}">${itArt(old)}</span><span>Against what you wear: <b>${esc(GEAR.itemName(old))}</b>, tier ${old.t}</span></button>` : `<p>You wear nothing here now.</p>`}</div>${uChangeHtml(it, c)}` : ''}${w && more.length ? `<h3>Others that fit here</h3><div class="bag alt1">${more.map(uCell).join('')}</div>` : ''}${uEpi(it)}
-  <div class="foot ift">${w ? '<button data-a="takeoff">Take off</button>' : `<button data-a="sell1">${iS.sure ? 'Sell it for good?' : 'Sell'}<small>${num(GEAR.sell(it))} salt</small></button>`}${it.h || !Object.values(h.cur).some(n => n > 0) ? '' : `<button data-a="ibench" class="${can ? '' : 'dimb'}">Embers</button>`}${uMayBlend(it) ? `<button data-a="blend" class="${uBells() && DOWN.blendWith(h, it).length ? '' : 'dimb'}">Blend</button>` : ''}${w ? '' : `<button class="go" data-a="wear1">${it.h ? 'Give it to them' : 'Wear it'}</button>`}</div>`, 'itx r' + it.r); if (uTick($('sheet'))) sfx('boon'); iS.was = null;
+  const it = uFindIt(iS.id);
+  if (!it) return shut();
+  const w = uTworn(it),
+    S = uTslots(it);
+  if (it.gr) {
+    it.gr = [].concat(it.gr).filter(l => GEAR.PATCH[l]);
+    if (!it.gr.length) delete it.gr;
+  }
+  if (it.gr) iS.e = 'graft';
+  if (iS.e) return uBench(it);
+  const c = w ? null : uTchange(it, iS.s || undefined),
+    old = c?.old,
+    can = Object.keys(CUR).some(k => GEAR.canEmber(h, k, it) && h.cur[k] > 0),
+    more = uBagOf(it.h)
+      .filter(x => x !== it && uTslots(x).some(s => S.includes(s)))
+      .slice(0, 12);
+  sheet(
+    `${uItemHead(it)}${c ? `<div class="vs">${S.length > 1 ? `<div class="k-tabs">${S.map((s, i) => `<button data-a="islot" data-v="${s}" aria-pressed="${c.slot === s}">${i ? 'Right hand' : 'Left hand'}</button>`).join('')}</div>` : ''}${old ? `<button class="bare vsb" data-a="item" data-v="${old.id}"><span class="it r${old.r}">${itArt(old)}</span><span>Against what you wear: <b>${esc(GEAR.itemName(old))}</b>, tier ${old.t}</span></button>` : `<p>You wear nothing here now.</p>`}</div>${uChangeHtml(it, c)}` : ''}${w && more.length ? `<h3>Others that fit here</h3><div class="bag alt1">${more.map(uCell).join('')}</div>` : ''}${uEpi(it)}
+  <div class="foot ift">${w ? '<button data-a="takeoff">Take off</button>' : `<button data-a="sell1">${iS.sure ? 'Sell it for good?' : 'Sell'}<small>${num(GEAR.sell(it))} salt</small></button>`}${it.h || !Object.values(h.cur).some(n => n > 0) ? '' : `<button data-a="ibench" class="${can ? '' : 'dimb'}">Embers</button>`}${uMayBlend(it) ? `<button data-a="blend" class="${uBells() && DOWN.blendWith(h, it).length ? '' : 'dimb'}">Blend</button>` : ''}${w ? '' : `<button class="go" data-a="wear1">${it.h ? 'Give it to them' : 'Wear it'}</button>`}</div>`,
+    'itx r' + it.r
+  );
+  if (uTick($('sheet'))) sfx('boon');
+  iS.was = null;
 }
-acts.islot = s => { iS.s = s; uSame(uItem); }; acts.wear1 = () => { const it = uFindIt(iS.id); if (it && !uTworn(it)) uDoWear(it, iS.s || undefined); };
-acts.takeoff = () => { const it = uFindIt(iS.id), s = it && uTworn(it); if (!s) return; delete (it.h ? h.hgear : h.gear)[s]; h.bag.push(it); changed(); sfx('close'); shut(); uHome(); };
-acts.sell1 = () => { const it = uFindIt(iS.id); if (!it || uTworn(it)) return; if (!iS.sure) { iS.sure = 1; return uSame(uItem); } const n = uSellIt([it]); sfx('dropc'); buzz('good'); shut(); uHome(); toast(`Sold for ${num(n)} salt. You have ${num(h.dust)}.`); };
+acts.islot = s => {
+  iS.s = s;
+  uSame(uItem);
+};
+acts.wear1 = () => {
+  const it = uFindIt(iS.id);
+  if (it && !uTworn(it)) uDoWear(it, iS.s || undefined);
+};
+acts.takeoff = () => {
+  const it = uFindIt(iS.id),
+    s = it && uTworn(it);
+  if (!s) return;
+  delete (it.h ? h.hgear : h.gear)[s];
+  h.bag.push(it);
+  changed();
+  sfx('close');
+  shut();
+  uHome();
+};
+acts.sell1 = () => {
+  const it = uFindIt(iS.id);
+  if (!it || uTworn(it)) return;
+  if (!iS.sure) {
+    iS.sure = 1;
+    return uSame(uItem);
+  }
+  const n = uSellIt([it]);
+  sfx('dropc');
+  buzz('good');
+  shut();
+  uHome();
+  toast(`Sold for ${num(n)} salt. You have ${num(h.dust)}.`);
+};
 
 // ---------- the bench: four embers, each saying exactly what it will do to this thing ----------
-const uWhyNot = (k, it) => it.h ? 'Embers do nothing to a hired hand\'s things.' : it.cor ? 'A Drowned Ember was used on this. It can never be changed again.' : k === 'zenith' ? 'It is already at the highest tier you have won.' : it.r > 2 ? 'Only a Rising Ember works on something with a name.' : it.r < 2 ? 'It works on found things only, and this is a plain one.' : 'It needs a find from tier 4 or above. This one is from tier ' + it.t + '.';
+const uWhyNot = (k, it) =>
+  it.h
+    ? "Embers do nothing to a hired hand's things."
+    : it.cor
+      ? 'A Drowned Ember was used on this. It can never be changed again.'
+      : k === 'zenith'
+        ? 'It is already at the highest tier you have won.'
+        : it.r > 2
+          ? 'Only a Rising Ember works on something with a name.'
+          : it.r < 2
+            ? 'It works on found things only, and this is a plain one.'
+            : 'It needs a find from tier 4 or above. This one is from tier ' + it.t + '.';
 const uAmLine = A => uJoinN(Object.keys(A).map(k => `${A[k]} ${GEAR.AM[k].n}`));
-function uEmSay(k, it) { // exactly what would happen
-  const A = GEAR.amounts(it); if (k === 'zenith') { const B = GEAR.amounts({ ...it, t: it.t + 1 }); return `Tier ${it.t} becomes tier ${it.t + 1}. ${uJoinN(Object.keys(B).filter(q => A[q] !== B[q]).map(q => `${GEAR.AM[q].n} ${A[q]} becomes ${B[q]}`)) || 'Its amounts stay as they are until a later tier'}.`; }
-  if (k === 'flux') { const m = GEAR.baseOf(it)[3], best = Object.keys(m).map(q => `${GEAR.AM[q].n} up to ${GEAR.amt(q, m[q], it.t, 1.12)}, now ${GEAR.amt(q, m[q], it.t, it.roll)}`), x = it.x[0]; return `Rolls again and keeps the better roll: ${uJoinN(best)}. ${x ? `Its extra ${GEAR.amt(x[0], x[1], it.t)} ${GEAR.AM[x[0]].n} is replaced only by a bigger share.` : 'It also gains a small extra amount of one of the four.'}`; }
-  const has = it.l.filter(l => GEAR.PATCH[l]); if (k === 'graft') return has.length ? `Shows you three lines. The one you take replaces: ${GEAR.lineText(has[0], P0.K.s)}` : 'Shows you three lines about cards. You take one.'; return `Adds a second line that changes a card you play. You do not choose which. After that it can never be changed again.`;
+function uEmSay(k, it) {
+  // exactly what would happen
+  const A = GEAR.amounts(it);
+  if (k === 'zenith') {
+    const B = GEAR.amounts({ ...it, t: it.t + 1 });
+    return `Tier ${it.t} becomes tier ${it.t + 1}. ${
+      uJoinN(
+        Object.keys(B)
+          .filter(q => A[q] !== B[q])
+          .map(q => `${GEAR.AM[q].n} ${A[q]} becomes ${B[q]}`)
+      ) || 'Its amounts stay as they are until a later tier'
+    }.`;
+  }
+  if (k === 'flux') {
+    const m = GEAR.baseOf(it)[3],
+      best = Object.keys(m).map(q => `${GEAR.AM[q].n} up to ${GEAR.amt(q, m[q], it.t, 1.12)}, now ${GEAR.amt(q, m[q], it.t, it.roll)}`),
+      x = it.x[0];
+    return `Rolls again and keeps the better roll: ${uJoinN(best)}. ${x ? `Its extra ${GEAR.amt(x[0], x[1], it.t)} ${GEAR.AM[x[0]].n} is replaced only by a bigger share.` : 'It also gains a small extra amount of one of the four.'}`;
+  }
+  const has = it.l.filter(l => GEAR.PATCH[l]);
+  if (k === 'graft')
+    return has.length ? `Shows you three lines. The one you take replaces: ${GEAR.lineText(has[0], P0.K.s)}` : 'Shows you three lines about cards. You take one.';
+  return `Adds a second line that changes a card you play. You do not choose which. After that it can never be changed again.`;
 }
 function uBench(it, note) {
-  if (it.gr?.length) return sheet(`${uItemHead(it)}<h3>Take one of these three</h3>${it.l.some(l => GEAR.PATCH[l]) ? `<p class="dim">It replaces: ${esc(GEAR.lineText(it.l.find(l => GEAR.PATCH[l]), P0.K.s))}</p>` : ''}<div class="gr3">${it.gr.map(l => { const P = GEAR.PATCH[l], my = h.deck.includes(P.card), s = uTworn(it) || uTchange(it).slot, K1 = my && uKit(s, { ...it, l: [...it.l.filter(q => !GEAR.PATCH[q]), l] }), K0 = my && uKit(s, { ...it, l: it.l.filter(q => !GEAR.PATCH[q]) }), a = my && uCardSay(K0, P.card), b = my && uCardSay(K1, P.card), x = K0 && K0.cards[P.card].cost, y = K1 && K1.cards[P.card].cost; return `<button data-a="grtake" data-v="${l}" class="bare"><span class="kd th t-${CARDS[P.card].ty}"><span class="kart">${uPic(uCardArt(P.card), icon('cards'))}</span></span><span class="sp"><b>${esc(P.d)}</b>${my ? a !== b || x !== y ? `<span>${esc(CARDS[P.card].n)} would say: ${x !== y ? `<b class="up">${y ? uPl(y, 'breath', 'breath') : 'No breath'}.</b> ` : ''}${uDiff(a, b)[1]}</span>` : '' : `<span class="dim">${CARDS[P.card].rung > h.lvl ? `${esc(CARDS[P.card].n)} opens at level ${CARDS[P.card].rung}.` : `You do not play ${esc(CARDS[P.card].n)}.`}</span>`}</span></button>`; }).join('')}</div><div class="foot ift"><button data-a="grkeep">Keep it as it was<small>The ember is spent</small></button></div>`, 'itx r' + it.r);
-  sheet(`${uItemHead(it)}${note ? `<p class="note1">${note}</p>` : ''}<h3>Embers</h3><div class="embs">${Object.keys(CUR).map(k => { const ok = GEAR.canEmber(h, k, it), n = h.cur[k] || 0, sure = iS.sure === k; return `<div class="emb1 ${ok && n ? '' : 'no'}">${uCur(k)}<span class="sp"><b>${CUR[k].n}</b><small class="k-num">You have ${n}</small><span>${esc(ok ? uEmSay(k, it) : uWhyNot(k, it))}</span></span>${ok ? `<button data-a="emuse" data-v="${k}" ${ok && n ? '' : 'disabled'} class="${sure ? 'on' : ''}">${sure ? 'Tap again' : 'Use'}</button>` : ''}</div>`; }).join('')}</div><div class="foot ift"><button data-a="ibenchx">Back</button></div>`, 'itx r' + it.r); if (uTick($('sheet'))) sfx('boon'); iS.was = null;
+  if (it.gr?.length)
+    return sheet(
+      `${uItemHead(it)}<h3>Take one of these three</h3>${
+        it.l.some(l => GEAR.PATCH[l])
+          ? `<p class="dim">It replaces: ${esc(
+              GEAR.lineText(
+                it.l.find(l => GEAR.PATCH[l]),
+                P0.K.s
+              )
+            )}</p>`
+          : ''
+      }<div class="gr3">${it.gr
+        .map(l => {
+          const P = GEAR.PATCH[l],
+            my = h.deck.includes(P.card),
+            s = uTworn(it) || uTchange(it).slot,
+            K1 = my && uKit(s, { ...it, l: [...it.l.filter(q => !GEAR.PATCH[q]), l] }),
+            K0 = my && uKit(s, { ...it, l: it.l.filter(q => !GEAR.PATCH[q]) }),
+            a = my && uCardSay(K0, P.card),
+            b = my && uCardSay(K1, P.card),
+            x = K0 && K0.cards[P.card].cost,
+            y = K1 && K1.cards[P.card].cost;
+          return `<button data-a="grtake" data-v="${l}" class="bare"><span class="kd th t-${CARDS[P.card].ty}"><span class="kart">${uPic(uCardArt(P.card), icon('cards'))}</span></span><span class="sp"><b>${esc(P.d)}</b>${my ? (a !== b || x !== y ? `<span>${esc(CARDS[P.card].n)} would say: ${x !== y ? `<b class="up">${y ? uPl(y, 'breath', 'breath') : 'No breath'}.</b> ` : ''}${uDiff(a, b)[1]}</span>` : '') : `<span class="dim">${CARDS[P.card].rung > h.lvl ? `${esc(CARDS[P.card].n)} opens at level ${CARDS[P.card].rung}.` : `You do not play ${esc(CARDS[P.card].n)}.`}</span>`}</span></button>`;
+        })
+        .join('')}</div><div class="foot ift"><button data-a="grkeep">Keep it as it was<small>The ember is spent</small></button></div>`,
+      'itx r' + it.r
+    );
+  sheet(
+    `${uItemHead(it)}${note ? `<p class="note1">${note}</p>` : ''}<h3>Embers</h3><div class="embs">${Object.keys(CUR)
+      .map(k => {
+        const ok = GEAR.canEmber(h, k, it),
+          n = h.cur[k] || 0,
+          sure = iS.sure === k;
+        return `<div class="emb1 ${ok && n ? '' : 'no'}">${uCur(k)}<span class="sp"><b>${CUR[k].n}</b><small class="k-num">You have ${n}</small><span>${esc(ok ? uEmSay(k, it) : uWhyNot(k, it))}</span></span>${ok ? `<button data-a="emuse" data-v="${k}" ${ok && n ? '' : 'disabled'} class="${sure ? 'on' : ''}">${sure ? 'Tap again' : 'Use'}</button>` : ''}</div>`;
+      })
+      .join('')}</div><div class="foot ift"><button data-a="ibenchx">Back</button></div>`,
+    'itx r' + it.r
+  );
+  if (uTick($('sheet'))) sfx('boon');
+  iS.was = null;
 }
-acts.ibench = () => { iS.e = 'list'; iS.sure = 0; uItem(); }; acts.ibenchx = () => { iS.e = null; iS.sure = 0; uItem(); };
-const uForge = (it, note) => { sfx('craft'); buzz('good'); changed(); save(); if (tab === 'gear') town(); uSame(() => uBench(it, note)); $('sheet').querySelector('.ipc')?.classList.add('forge'); };
-acts.emuse = k => { const it = uFindIt(iS.id); if (!it || !(h.cur[k] > 0) || !GEAR.canEmber(h, k, it)) { sfx('deny'); return; } if (k === 'hollow' && iS.sure !== k) { iS.sure = k; return uSame(uItem); } iS.sure = 0; const A = GEAR.amounts(it), l0 = it.l.slice(); if (k === 'graft') { const L = GEAR.graftPool(h, it); if (!L.length) return toast('There is no other line for it'); h.cur.graft--; it.gr = L; iS.e = 'graft'; sfx('craft'); buzz('good'); save(); if (tab === 'gear') town(); return uItem(); }
-  if (!GEAR.ember(h, k, it)) return; h.cur[k]--; iS.was = A; const B = GEAR.amounts(it), ch = [...new Set([...Object.keys(A), ...Object.keys(B)])].filter(q => A[q] !== B[q]).map(q => `${GEAR.AM[q].n} ${A[q] || 0} is now ${B[q] || 0}`); uForge(it, k === 'hollow' ? `New line: ${esc(GEAR.lineText(it.l.find(l => !l0.includes(l)), P0.K.s))}` : ch.length ? ch.join('. ') + '.' : 'The old roll was the better one, so it stays.'); };
-acts.grtake = l => { const it = uFindIt(iS.id); if (!it?.gr?.includes(l)) return; delete it.gr; GEAR.ember(h, 'graft', it, l); iS.e = 'list'; uForge(it, `Now: ${esc(GEAR.PATCH[l].d)}`); }; acts.grkeep = () => { const it = uFindIt(iS.id); if (it) delete it.gr; iS.e = 'list'; save(); uItem(); };
+acts.ibench = () => {
+  iS.e = 'list';
+  iS.sure = 0;
+  uItem();
+};
+acts.ibenchx = () => {
+  iS.e = null;
+  iS.sure = 0;
+  uItem();
+};
+const uForge = (it, note) => {
+  sfx('craft');
+  buzz('good');
+  changed();
+  save();
+  if (tab === 'gear') town();
+  uSame(() => uBench(it, note));
+  $('sheet').querySelector('.ipc')?.classList.add('forge');
+};
+acts.emuse = k => {
+  const it = uFindIt(iS.id);
+  if (!it || !(h.cur[k] > 0) || !GEAR.canEmber(h, k, it)) {
+    sfx('deny');
+    return;
+  }
+  if (k === 'hollow' && iS.sure !== k) {
+    iS.sure = k;
+    return uSame(uItem);
+  }
+  iS.sure = 0;
+  const A = GEAR.amounts(it),
+    l0 = it.l.slice();
+  if (k === 'graft') {
+    const L = GEAR.graftPool(h, it);
+    if (!L.length) return toast('There is no other line for it');
+    h.cur.graft--;
+    it.gr = L;
+    iS.e = 'graft';
+    sfx('craft');
+    buzz('good');
+    save();
+    if (tab === 'gear') town();
+    return uItem();
+  }
+  if (!GEAR.ember(h, k, it)) return;
+  h.cur[k]--;
+  iS.was = A;
+  const B = GEAR.amounts(it),
+    ch = [...new Set([...Object.keys(A), ...Object.keys(B)])].filter(q => A[q] !== B[q]).map(q => `${GEAR.AM[q].n} ${A[q] || 0} is now ${B[q] || 0}`);
+  uForge(
+    it,
+    k === 'hollow'
+      ? `New line: ${esc(
+          GEAR.lineText(
+            it.l.find(l => !l0.includes(l)),
+            P0.K.s
+          )
+        )}`
+      : ch.length
+        ? ch.join('. ') + '.'
+        : 'The old roll was the better one, so it stays.'
+  );
+};
+acts.grtake = l => {
+  const it = uFindIt(iS.id);
+  if (!it?.gr?.includes(l)) return;
+  delete it.gr;
+  GEAR.ember(h, 'graft', it, l);
+  iS.e = 'list';
+  uForge(it, `Now: ${esc(GEAR.PATCH[l].d)}`);
+};
+acts.grkeep = () => {
+  const it = uFindIt(iS.id);
+  if (it) delete it.gr;
+  iS.e = 'list';
+  save();
+  uItem();
+};
 
 // ================= THE HIRED HAND =================
-const U_ASK = { bram: 'For somebody who stands in one place. They crowd him, not you.', nan: 'For somebody who throws them into rock and water.', kit: 'For somebody who brings them together.', ned: 'For somebody who needs one of them to miss its turn.', ada: 'For somebody with one big hit to land.', ives: 'For somebody troubled by whoever stands at the back.' };
+const U_ASK = {
+  bram: 'For somebody who stands in one place. They crowd him, not you.',
+  nan: 'For somebody who throws them into rock and water.',
+  kit: 'For somebody who brings them together.',
+  ned: 'For somebody who needs one of them to miss its turn.',
+  ada: 'For somebody with one big hit to land.',
+  ives: 'For somebody troubled by whoever stands at the back.'
+};
 const uKitHand = k => GEAR.kit({ ...h, hand: k });
 // life, blow, Guard and walk as a fight will have them: the same functions, on the same K
-const uHandFig = (K, k = h.hand || (h.cls === 'binder' ? 'husk' : null)) => { const d = HIRES[k] || FT.DEAD[k]; if (!d) return null; const S = { K }, p = { k, oaths: K.hand?.oaths || [] }; return { hp: Math.round(d.hp * K.ps.life / 10), atk: FT.pst(S, p, 'atk'), guard: FT.pst(S, p, 'guard'), mv: FT.pst(S, p, 'mv'), push: FT.pst(S, p, 'push'), fx: FT.pfx(S, p) }; };
-const uHandSay = (k, K) => { const F = uHandFig(K, k), d = HIRES[k], own = d.on || {}, more = Object.keys(F.fx).filter(w => !own[w]).map(w => /^(burn|poison|bleed|chill|shock)$/.test(w) ? `${F.fx[w]} ${WORDS[w].n}` : WORDS[w].n); return `${d.d.replace('{atk}', F.atk).replace('{guard}', F.guard).replace(/\{(\w+)\}/g, (_, w) => F.fx[w] ?? '?')}${more.length ? ` Also leaves ${uJoinN(more)}.` : ''}${F.push > (d.push || 0) ? ` Shoves ${F.push}.` : ''}`; };
-const uOathSay = (k, K = P0.K) => OATHS[k].d.replace('gain 5 Guard', `gain ${Math.round(5 * K.s.guard / 10)} Guard`).replace('Gains 2 Might', `Gains ${Math.round(2 * K.ps.strike / 10)} Might`).replace('takes 3 Poison', `takes ${Math.max(1, Math.round(3 * K.ps.strike / 10))} Poison`);
-const uOathsOn = () => (h.oaths[h.hand] || []).filter(k => OATHS[k]).slice(0, 2), uOathWell = i => { const k = uOathsOn()[i]; return `<button class="oth bare ${k ? 'on1' : ''}" data-a="oaths" data-v="${i}" ${h.lvl < 4 ? 'disabled' : ''}><img src="assets/ui/node_notable${k ? '_on' : ''}.webp" alt="" draggable="false"><span class="sp"><b>${k ? OATHS[k].n : h.lvl < 4 ? 'A stone' : 'Choose a stone'}</b><span>${k ? uOathSay(k) : h.lvl < 4 ? 'Opens at level 4.' : 'A rule of their own. Two of them, free to change.'}</span></span></button>`; };
-const uPeople = () => { const k = h.hand, d = HIRES[k], who = Object.keys(HIRES); return h.cls === 'binder' ? '' : `<h3 class="hh3">${d ? 'Others you can take instead' : 'Choose who comes'}</h3><div class="hrs">${who.filter(q => q !== k).map(q => { const lk = h.lvl < HIRES[q].rung, pay = hirePay(h, q); return `<button class="bare hr1 ${lk ? 'lk' : ''}" data-a="hireo" data-v="${q}"><span class="hpc">${uPic('mon/c_' + HIRES[q].art, icon('hero'))}</span><b>${HIRES[q].n}</b><small>${lk ? `Level ${HIRES[q].rung}` : h.hired?.[q] ? 'Hired' : pay ? `${num(pay)} salt` : 'Free'}</small></button>`; }).join('')}</div>`; };
+const uHandFig = (K, k = h.hand || (h.cls === 'binder' ? 'husk' : null)) => {
+  const d = HIRES[k] || FT.DEAD[k];
+  if (!d) return null;
+  const S = { K },
+    p = { k, oaths: K.hand?.oaths || [] };
+  return {
+    hp: Math.round((d.hp * K.ps.life) / 10),
+    atk: FT.pst(S, p, 'atk'),
+    guard: FT.pst(S, p, 'guard'),
+    mv: FT.pst(S, p, 'mv'),
+    push: FT.pst(S, p, 'push'),
+    fx: FT.pfx(S, p)
+  };
+};
+const uHandSay = (k, K) => {
+  const F = uHandFig(K, k),
+    d = HIRES[k],
+    own = d.on || {},
+    more = Object.keys(F.fx)
+      .filter(w => !own[w])
+      .map(w => (/^(burn|poison|bleed|chill|shock)$/.test(w) ? `${F.fx[w]} ${WORDS[w].n}` : WORDS[w].n));
+  return `${d.d
+    .replace('{atk}', F.atk)
+    .replace('{guard}', F.guard)
+    .replace(/\{(\w+)\}/g, (_, w) => F.fx[w] ?? '?')}${more.length ? ` Also leaves ${uJoinN(more)}.` : ''}${F.push > (d.push || 0) ? ` Shoves ${F.push}.` : ''}`;
+};
+const uOathSay = (k, K = P0.K) =>
+  OATHS[k].d
+    .replace('gain 5 Guard', `gain ${Math.round((5 * K.s.guard) / 10)} Guard`)
+    .replace('Gains 2 Might', `Gains ${Math.round((2 * K.ps.strike) / 10)} Might`)
+    .replace('takes 3 Poison', `takes ${Math.max(1, Math.round((3 * K.ps.strike) / 10))} Poison`);
+const uOathsOn = () => (h.oaths[h.hand] || []).filter(k => OATHS[k]).slice(0, 2),
+  uOathWell = i => {
+    const k = uOathsOn()[i];
+    return `<button class="oth bare ${k ? 'on1' : ''}" data-a="oaths" data-v="${i}" ${h.lvl < 4 ? 'disabled' : ''}><img src="assets/ui/node_notable${k ? '_on' : ''}.webp" alt="" draggable="false"><span class="sp"><b>${k ? OATHS[k].n : h.lvl < 4 ? 'A stone' : 'Choose a stone'}</b><span>${k ? uOathSay(k) : h.lvl < 4 ? 'Opens at level 4.' : 'A rule of their own. Two of them, free to change.'}</span></span></button>`;
+  };
+const uPeople = () => {
+  const k = h.hand,
+    d = HIRES[k],
+    who = Object.keys(HIRES);
+  return h.cls === 'binder'
+    ? ''
+    : `<h3 class="hh3">${d ? 'Others you can take instead' : 'Choose who comes'}</h3><div class="hrs">${who
+        .filter(q => q !== k)
+        .map(q => {
+          const lk = h.lvl < HIRES[q].rung,
+            pay = hirePay(h, q);
+          return `<button class="bare hr1 ${lk ? 'lk' : ''}" data-a="hireo" data-v="${q}"><span class="hpc">${uPic('mon/c_' + HIRES[q].art, icon('hero'))}</span><b>${HIRES[q].n}</b><small>${lk ? `Level ${HIRES[q].rung}` : h.hired?.[q] ? 'Hired' : pay ? `${num(pay)} salt` : 'Free'}</small></button>`;
+        })
+        .join('')}</div>`;
+};
 function uHandLeft() {
-  const bd = h.cls === 'binder', k = h.hand, d = HIRES[k], F = uHandFig(P0.K), G = `<div class="hgs">${Object.keys(U_HSLOT).map(s => uSlotB(s, h.hgear)).join('')}</div>`, st = F ? `<div class="hst"><span><b class="k-num">${F.hp}</b>life</span><span><b class="k-num">${F.atk}</b>a blow</span>${F.guard ? `<span><b class="k-num">${F.guard}</b>Guard</span>` : ''}<span><b class="k-num">${F.mv > 8 ? 'any' : F.mv}</b>${F.mv === 1 ? 'step' : 'steps'}</span></div>` : '';
-  const top = bd ? `<div class="hwho"><span class="hpic">${uPic('skill/raisehusk', icon('skull'))}</span><div class="htx"><h2>Your dead</h2><p>You hire nobody. What you put here goes to every one of the dead who gets up.</p>${st}</div></div>` : d ? `<div class="hwho wkr">${uWikiB('hand', k, d.n)}<span class="hpic">${uPic('mon/c_' + d.art, icon('hero'))}</span><div class="htx"><h2>${d.n}</h2><p class="cxk">${d.job}</p>${st}</div></div><p class="hsay">${uKwN(uHandSay(k, P0.K))}</p>` : `<div class="hwho none"><div class="htx"><h2>Nobody yet</h2><p>One person can come out with you. They stand on the shore, take blows and strike after you. ${Object.keys(h.hired || {}).length ? '' : 'The first costs nothing.'}</p></div></div>`;
+  const bd = h.cls === 'binder',
+    k = h.hand,
+    d = HIRES[k],
+    F = uHandFig(P0.K),
+    G = `<div class="hgs">${Object.keys(U_HSLOT)
+      .map(s => uSlotB(s, h.hgear))
+      .join('')}</div>`,
+    st = F
+      ? `<div class="hst"><span><b class="k-num">${F.hp}</b>life</span><span><b class="k-num">${F.atk}</b>a blow</span>${F.guard ? `<span><b class="k-num">${F.guard}</b>Guard</span>` : ''}<span><b class="k-num">${F.mv > 8 ? 'any' : F.mv}</b>${F.mv === 1 ? 'step' : 'steps'}</span></div>`
+      : '';
+  const top = bd
+    ? `<div class="hwho"><span class="hpic">${uPic('skill/raisehusk', icon('skull'))}</span><div class="htx"><h2>Your dead</h2><p>You hire nobody. What you put here goes to every one of the dead who gets up.</p>${st}</div></div>`
+    : d
+      ? `<div class="hwho wkr">${uWikiB('hand', k, d.n)}<span class="hpic">${uPic('mon/c_' + d.art, icon('hero'))}</span><div class="htx"><h2>${d.n}</h2><p class="cxk">${d.job}</p>${st}</div></div><p class="hsay">${uKwN(uHandSay(k, P0.K))}</p>`
+      : `<div class="hwho none"><div class="htx"><h2>Nobody yet</h2><p>One person can come out with you. They stand on the shore, take blows and strike after you. ${Object.keys(h.hired || {}).length ? '' : 'The first costs nothing.'}</p></div></div>`;
   return `<section class="hnd">${top}${bd || d ? `${G}<div class="oths">${uOathWell(0)}${uOathWell(1)}</div>` : ''}</section>`;
 }
-acts.hireo = k => { const d = HIRES[k], K = uKitHand(k), F = uHandFig(K, k), why = hireOk(h, k), pay = hirePay(h, k), lk = h.lvl < d.rung; sheet(`<div class="hwho wkr">${uWikiB('hand', k, d.n)}<span class="hpic">${uPic('mon/c_' + d.art, icon('hero'))}</span><div class="htx"><h2>${d.n}</h2><p class="cxk">${d.job}</p><div class="hst"><span><b class="k-num">${F.hp}</b>life</span><span><b class="k-num">${F.atk}</b>a blow</span>${F.guard ? `<span><b class="k-num">${F.guard}</b>Guard</span>` : ''}<span><b class="k-num">${F.mv > 8 ? 'any' : F.mv}</b>steps</span></div></div></div><p>${uKwN(uHandSay(k, K))}</p><p class="ask">${U_ASK[k]}</p>${Object.keys(h.hgear).length ? '<p class="dim">They would use the gear you have for a hired hand.</p>' : ''}<button class="go wide" data-a="hirego" data-v="${k}" ${why ? 'disabled' : ''}>${lk ? `Level ${d.rung}` : h.hired?.[k] ? 'Take along' : pay ? `Hire for ${num(pay)} salt` : 'Hire, free'}</button><p class="dim cen">${why && !lk ? why : pay && !lk ? `You have ${num(h.dust)} salt. You pay once.` : lk ? '' : 'Changing who comes is free.'}</p>`, 'hrx'); };
-acts.hirego = k => { const r = hire(h, k); if (!r.ok) { sfx('deny'); return toast(r.why); } changed(); sfx('unlock'); buzz('good'); shut(); gPage = 'hand'; uHome(); $('main').querySelector('.hwho')?.classList.add('lnd'); };
-acts.oaths = () => { const on = uOathsOn(), bd = h.cls === 'binder'; sheet(`<h2>${bd ? 'Stones for your dead' : `${esc(HIRES[h.hand].n)}'s stones`}</h2><p class="dim">Choose two. Changing them is free.</p><div class="rwl2">${Object.keys(OATHS).sort((a, b) => OATHS[a].at - OATHS[b].at).map(k => { const lk = OATHS[k].at > h.lvl, o = on.includes(k); return `<button class="bare oth ${o ? 'on1' : ''} ${lk ? 'lk' : ''}" data-a="oathset" data-v="${k}" ${lk ? 'disabled' : ''} aria-pressed="${o}"><img src="assets/ui/node_notable${o ? '_on' : ''}.webp" alt="" draggable="false"><span class="sp"><b>${OATHS[k].n}</b><span>${uOathSay(k)}</span></span>${lk ? `<small>Level ${OATHS[k].at}</small>` : ''}</button>`; }).join('')}</div>`, 'hrx'); };
-acts.oathset = k => { if (!OATHS[k] || OATHS[k].at > h.lvl) return; let L = uOathsOn(); if (L.includes(k)) L = L.filter(q => q !== k); else { if (L.length > 1) L.shift(); L.push(k); } h.oaths[h.hand] = L; changed(); sfx(L.includes(k) ? 'equip' : 'close'); buzz('good'); save(); if (tab === 'gear') town(); uSame(() => acts.oaths()); };
+acts.hireo = k => {
+  const d = HIRES[k],
+    K = uKitHand(k),
+    F = uHandFig(K, k),
+    why = hireOk(h, k),
+    pay = hirePay(h, k),
+    lk = h.lvl < d.rung;
+  sheet(
+    `<div class="hwho wkr">${uWikiB('hand', k, d.n)}<span class="hpic">${uPic('mon/c_' + d.art, icon('hero'))}</span><div class="htx"><h2>${d.n}</h2><p class="cxk">${d.job}</p><div class="hst"><span><b class="k-num">${F.hp}</b>life</span><span><b class="k-num">${F.atk}</b>a blow</span>${F.guard ? `<span><b class="k-num">${F.guard}</b>Guard</span>` : ''}<span><b class="k-num">${F.mv > 8 ? 'any' : F.mv}</b>steps</span></div></div></div><p>${uKwN(uHandSay(k, K))}</p><p class="ask">${U_ASK[k]}</p>${Object.keys(h.hgear).length ? '<p class="dim">They would use the gear you have for a hired hand.</p>' : ''}<button class="go wide" data-a="hirego" data-v="${k}" ${why ? 'disabled' : ''}>${lk ? `Level ${d.rung}` : h.hired?.[k] ? 'Take along' : pay ? `Hire for ${num(pay)} salt` : 'Hire, free'}</button><p class="dim cen">${why && !lk ? why : pay && !lk ? `You have ${num(h.dust)} salt. You pay once.` : lk ? '' : 'Changing who comes is free.'}</p>`,
+    'hrx'
+  );
+};
+acts.hirego = k => {
+  const r = hire(h, k);
+  if (!r.ok) {
+    sfx('deny');
+    return toast(r.why);
+  }
+  changed();
+  sfx('unlock');
+  buzz('good');
+  shut();
+  gPage = 'hand';
+  uHome();
+  $('main').querySelector('.hwho')?.classList.add('lnd');
+};
+acts.oaths = () => {
+  const on = uOathsOn(),
+    bd = h.cls === 'binder';
+  sheet(
+    `<h2>${bd ? 'Stones for your dead' : `${esc(HIRES[h.hand].n)}'s stones`}</h2><p class="dim">Choose two. Changing them is free.</p><div class="rwl2">${Object.keys(
+      OATHS
+    )
+      .sort((a, b) => OATHS[a].at - OATHS[b].at)
+      .map(k => {
+        const lk = OATHS[k].at > h.lvl,
+          o = on.includes(k);
+        return `<button class="bare oth ${o ? 'on1' : ''} ${lk ? 'lk' : ''}" data-a="oathset" data-v="${k}" ${lk ? 'disabled' : ''} aria-pressed="${o}"><img src="assets/ui/node_notable${o ? '_on' : ''}.webp" alt="" draggable="false"><span class="sp"><b>${OATHS[k].n}</b><span>${uOathSay(k)}</span></span>${lk ? `<small>Level ${OATHS[k].at}</small>` : ''}</button>`;
+      })
+      .join('')}</div>`,
+    'hrx'
+  );
+};
+acts.oathset = k => {
+  if (!OATHS[k] || OATHS[k].at > h.lvl) return;
+  let L = uOathsOn();
+  if (L.includes(k)) L = L.filter(q => q !== k);
+  else {
+    if (L.length > 1) L.shift();
+    L.push(k);
+  }
+  h.oaths[h.hand] = L;
+  changed();
+  sfx(L.includes(k) ? 'equip' : 'close');
+  buzz('good');
+  save();
+  if (tab === 'gear') town();
+  uSame(() => acts.oaths());
+};
 // ================= the fight, on the screen (10.0) =================
 // Run (run10.js) decides, FT (fight.js) gives every figure, Field (battle.js) draws the place. This file turns one into the other and listens to the finger.
 // One rule for touch everywhere: the first touch shows, the second on the same thing does it. Nothing changes place because of a tap.
 // Others call fight(M, snap). When it is over and the last blow has been seen, this calls finish(C). pend() is called after every turn and when a pack is down.
-const uHtml = (el, s) => { if (el._h !== s) { el._h = s; el.innerHTML = s; } }, uCap = s => s[0].toUpperCase() + s.slice(1), uSvg = p => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" d="${p}"/></svg>`;
+const uHtml = (el, s) => {
+    if (el._h !== s) {
+      el._h = s;
+      el.innerHTML = s;
+    }
+  },
+  uCap = s => s[0].toUpperCase() + s.slice(1),
+  uSvg = p =>
+    `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" d="${p}"/></svg>`;
 // what the life and breath glasses hold: a liquid that sloshes, and pale on top of it what is about to go
 class UOrb {
-  constructor(el, tex, hi, deep) { this.el = el; this.cv = el.querySelector('canvas'); this.x = this.cv.getContext('2d'); this.tex = 'ui/' + tex; this.hi = hi; this.deep = deep; this.lv = this.to = 1; this.sl = 0; this.th = 0; this.t = Math.random() * 9; }
+  constructor(el, tex, hi, deep) {
+    this.el = el;
+    this.cv = el.querySelector('canvas');
+    this.x = this.cv.getContext('2d');
+    this.tex = 'ui/' + tex;
+    this.hi = hi;
+    this.deep = deep;
+    this.lv = this.to = 1;
+    this.sl = 0;
+    this.th = 0;
+    this.t = Math.random() * 9;
+  }
   draw(dt) {
-    const N = 132, x = this.x, R = N / 2; if (this.cv.width !== N * 2) this.cv.width = this.cv.height = N * 2; x.setTransform(2, 0, 0, 2, 0, 0); const d = this.to - this.lv; if (calm()) this.lv = this.to; else { this.lv += d * Math.min(1, dt * 7); this.sl = Math.min(9, this.sl * Math.pow(.25, dt) + Math.abs(d) * dt * 60); this.t += dt; }
-    const t = this.t, im = ART.get(this.tex), y0 = N * (1 - this.lv * .94 - .03), A = 1.6 + this.sl; x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; x.fillStyle = '#04080a'; x.fillRect(0, 0, N, N); if (this.lv > .004) {
-      const wy = (q, k, p) => y0 + Math.sin(q * .055 + t * k + p) * A + Math.sin(q * .11 - t * k * 1.4) * A * .45, body = (k, p, up) => { x.beginPath(); x.moveTo(0, N); for (let q = 0; q <= N; q += 6) x.lineTo(q, wy(q, k, p) + up); x.lineTo(N, N); x.closePath(); }; x.save(); body(2.3, 0, 0); x.clip(); x.fillStyle = this.deep; x.fillRect(0, 0, N, N);
-      if (im) { const S = 200, o = (t * 9) % S, u = (t * 5) % S; for (let i = -1; i < 1; i++) for (let j = -1; j < 1; j++) x.drawImage(im, i * S + o, j * S + u, S + 1, S + 1); } const g = x.createLinearGradient(0, y0, 0, N); g.addColorStop(0, 'rgba(255,240,220,.12)'); g.addColorStop(.16, 'rgba(255,240,220,0)'); g.addColorStop(1, 'rgba(0,2,4,.78)'); x.fillStyle = g; x.fillRect(0, y0 - 12, N, N); x.restore(); x.strokeStyle = this.hi; x.lineWidth = 1.3; x.globalAlpha = .7; x.beginPath(); for (let q = 0; q <= N; q += 6) x[q ? 'lineTo' : 'moveTo'](q, wy(q, 2.3, 0)); x.stroke(); x.globalAlpha = 1; }
-    if (this.th > .001) { const yb = N * (1 - Math.max(0, this.lv - this.th) * .94 - .03), dead = this.th >= this.lv - .001, k = .5 + .5 * Math.sin(t * (dead ? 9 : 4.5)); x.fillStyle = `rgba(14,2,6,${.55 + .16 * k})`; x.fillRect(0, y0, N, Math.max(3, yb - y0)); x.strokeStyle = dead ? '#ff5a4a' : '#ffb48c'; x.lineWidth = 3; x.beginPath(); x.moveTo(3, yb); x.lineTo(N - 3, yb); x.stroke(); }
-    const s = x.createRadialGradient(R * .8, R * .62, R * .1, R, R, R); s.addColorStop(0, 'rgba(255,255,255,.05)'); s.addColorStop(.62, 'rgba(0,0,0,.08)'); s.addColorStop(1, 'rgba(0,0,0,.72)'); x.fillStyle = s; x.fillRect(0, 0, N, N);
+    const N = 132,
+      x = this.x,
+      R = N / 2;
+    if (this.cv.width !== N * 2) this.cv.width = this.cv.height = N * 2;
+    x.setTransform(2, 0, 0, 2, 0, 0);
+    const d = this.to - this.lv;
+    if (calm()) this.lv = this.to;
+    else {
+      this.lv += d * Math.min(1, dt * 7);
+      this.sl = Math.min(9, this.sl * Math.pow(0.25, dt) + Math.abs(d) * dt * 60);
+      this.t += dt;
+    }
+    const t = this.t,
+      im = ART.get(this.tex),
+      y0 = N * (1 - this.lv * 0.94 - 0.03),
+      A = 1.6 + this.sl;
+    x.globalCompositeOperation = 'source-over';
+    x.globalAlpha = 1;
+    x.fillStyle = '#04080a';
+    x.fillRect(0, 0, N, N);
+    if (this.lv > 0.004) {
+      const wy = (q, k, p) => y0 + Math.sin(q * 0.055 + t * k + p) * A + Math.sin(q * 0.11 - t * k * 1.4) * A * 0.45,
+        body = (k, p, up) => {
+          x.beginPath();
+          x.moveTo(0, N);
+          for (let q = 0; q <= N; q += 6) x.lineTo(q, wy(q, k, p) + up);
+          x.lineTo(N, N);
+          x.closePath();
+        };
+      x.save();
+      body(2.3, 0, 0);
+      x.clip();
+      x.fillStyle = this.deep;
+      x.fillRect(0, 0, N, N);
+      if (im) {
+        const S = 200,
+          o = (t * 9) % S,
+          u = (t * 5) % S;
+        for (let i = -1; i < 1; i++) for (let j = -1; j < 1; j++) x.drawImage(im, i * S + o, j * S + u, S + 1, S + 1);
+      }
+      const g = x.createLinearGradient(0, y0, 0, N);
+      g.addColorStop(0, 'rgba(255,240,220,.12)');
+      g.addColorStop(0.16, 'rgba(255,240,220,0)');
+      g.addColorStop(1, 'rgba(0,2,4,.78)');
+      x.fillStyle = g;
+      x.fillRect(0, y0 - 12, N, N);
+      x.restore();
+      x.strokeStyle = this.hi;
+      x.lineWidth = 1.3;
+      x.globalAlpha = 0.7;
+      x.beginPath();
+      for (let q = 0; q <= N; q += 6) x[q ? 'lineTo' : 'moveTo'](q, wy(q, 2.3, 0));
+      x.stroke();
+      x.globalAlpha = 1;
+    }
+    if (this.th > 0.001) {
+      const yb = N * (1 - Math.max(0, this.lv - this.th) * 0.94 - 0.03),
+        dead = this.th >= this.lv - 0.001,
+        k = 0.5 + 0.5 * Math.sin(t * (dead ? 9 : 4.5));
+      x.fillStyle = `rgba(14,2,6,${0.55 + 0.16 * k})`;
+      x.fillRect(0, y0, N, Math.max(3, yb - y0));
+      x.strokeStyle = dead ? '#ff5a4a' : '#ffb48c';
+      x.lineWidth = 3;
+      x.beginPath();
+      x.moveTo(3, yb);
+      x.lineTo(N - 3, yb);
+      x.stroke();
+    }
+    const s = x.createRadialGradient(R * 0.8, R * 0.62, R * 0.1, R, R, R);
+    s.addColorStop(0, 'rgba(255,255,255,.05)');
+    s.addColorStop(0.62, 'rgba(0,0,0,.08)');
+    s.addColorStop(1, 'rgba(0,0,0,.72)');
+    x.fillStyle = s;
+    x.fillRect(0, 0, N, N);
   }
 }
 const FIGHT = (() => {
-  const A = { sel: null, hov: null, busy: false, ended: false, buf: null }, q = (s, r = document) => r.querySelector(s), gid = i => document.getElementById(i), pl = (n, s) => n === 1 ? s : s.endsWith('s') ? s + 'es' : s + 's', first = n => { const w = n.split(' '); return w[0] === 'The' ? n : /^(Old|Widow|Small)$/.test(w[0]) ? w[1] || n : w[0]; }, clamp_ = (v, a, b) => Math.max(a, Math.min(b, v)), esc_ = s => String(s).replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';');
-  let E = null, OL = null, OM = null, S = null, slots = [], sent = {}, drag = null, orbT = 0, warm = 0, endT = 0;
-  const nm = u => !u ? 'Somebody' : u.id === 'me' ? 'You' : u.side === 'us' ? u.thing ? u.n : first(u.n) : u.nm || FT.D(u).n, DBS = () => typeof DB !== 'undefined' && DB || { spd: 1 }, say = (n, o) => { try { sfx(n, o); } catch (e) { } }, hap = k => { try { buzz(k); } catch (e) { } }, W_ = k => `<b class="w w-${k}">${WORDS[k].n}</b>`;
-  const words = t => esc_(t).replace(/\b(Guard|Might|Burn|Poison|Bleed|Chill|Shock|Exposed|Weakened|Weaken)\b/g, '<b class="w">$1</b>').replace(/(\d+)/g, '<b>$1</b>');
+  const A = { sel: null, hov: null, busy: false, ended: false, buf: null },
+    q = (s, r = document) => r.querySelector(s),
+    gid = i => document.getElementById(i),
+    pl = (n, s) => (n === 1 ? s : s.endsWith('s') ? s + 'es' : s + 's'),
+    first = n => {
+      const w = n.split(' ');
+      return w[0] === 'The' ? n : /^(Old|Widow|Small)$/.test(w[0]) ? w[1] || n : w[0];
+    },
+    clamp_ = (v, a, b) => Math.max(a, Math.min(b, v)),
+    esc_ = s => String(s).replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';');
+  let E = null,
+    OL = null,
+    OM = null,
+    S = null,
+    slots = [],
+    sent = {},
+    drag = null,
+    orbT = 0,
+    warm = 0,
+    endT = 0;
+  const nm = u => (!u ? 'Somebody' : u.id === 'me' ? 'You' : u.side === 'us' ? (u.thing ? u.n : first(u.n)) : u.nm || FT.D(u).n),
+    DBS = () => (typeof DB !== 'undefined' && DB) || { spd: 1 },
+    say = (n, o) => {
+      try {
+        sfx(n, o);
+      } catch (e) {}
+    },
+    hap = k => {
+      try {
+        buzz(k);
+      } catch (e) {}
+    },
+    W_ = k => `<b class="w w-${k}">${WORDS[k].n}</b>`;
+  const words = t =>
+    esc_(t)
+      .replace(/\b(Guard|Might|Burn|Poison|Bleed|Chill|Shock|Exposed|Weakened|Weaken)\b/g, '<b class="w">$1</b>')
+      .replace(/(\d+)/g, '<b>$1</b>');
   const IC10 = { undo: 'M9 7H4V2M4.500 7a8.500 8.500 0 1 1-1 7', menu: 'M4 6h16M4 12h16M4 18h16', pin: 'M8 3h8l-1 7 3 4H6l3-4zM12 14v7' };
   // ---------- the parts of the screen. Made once, in here, so that nothing else depends on how they lie ----------
   function build() {
-    if (E) return; const f = gid('fight'); let cv = gid('cv'); if (!cv) { cv = document.createElement('canvas'); cv.id = 'cv'; } f.innerHTML = `<div class="g-scene"></div><header class="g-top"><button class="bare g-b g-menu" data-g="menu" aria-label="Menu">${uSvg(IC10.menu)}</button><div class="g-name"><b></b><span></span></div><div class="g-way" aria-hidden="true"></div><button class="bare g-b g-spd" data-g="speed" aria-label="Speed"></button></header>
+    if (E) return;
+    const f = gid('fight');
+    let cv = gid('cv');
+    if (!cv) {
+      cv = document.createElement('canvas');
+      cv.id = 'cv';
+    }
+    f.innerHTML = `<div class="g-scene"></div><header class="g-top"><button class="bare g-b g-menu" data-g="menu" aria-label="Menu">${uSvg(IC10.menu)}</button><div class="g-name"><b></b><span></span></div><div class="g-way" aria-hidden="true"></div><button class="bare g-b g-spd" data-g="speed" aria-label="Speed"></button></header>
 <div id="fld" class="g-board"></div><div class="g-info" role="status" aria-live="polite"></div><div class="g-hand" aria-label="Your hand"></div><div class="g-place" hidden></div>
 <footer class="g-foot"><div class="g-orb g-life" role="img"><canvas></canvas><b></b><em></em></div><button class="bare g-b g-fl" data-g="drink"></button><button class="bare g-b g-undo" data-g="undo" aria-label="Undo">${uSvg(IC10.undo)}<small>Undo</small></button><button class="bare g-b g-end" data-g="end"></button><div class="g-orb g-breath" role="img"><canvas></canvas><b></b><em></em></div></footer><div class="g-ask" hidden></div>`;
-    q('.g-scene', f).append(cv); E = { f, cv, fld: gid('fld') }; for (const k of ['name', 'place', 'way', 'spd', 'info', 'hand', 'life', 'fl', 'undo', 'end', 'breath', 'ask', 'foot', 'menu']) E[k] = q('.g-' + k, f); OL = new UOrb(E.life, 'liq_life', '#ff9d86', '#5a0f12'); OM = new UOrb(E.breath, 'liq_mana', '#a9f0e6', '#0c3a40');
-    f.addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) press(b.dataset.g, b); }); E.fld.addEventListener('pointerdown', e => { if (e.button > 0) return; e.preventDefault(); touch(e.clientX, e.clientY); }); E.fld.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && !drag) hover(e.clientX, e.clientY); });
-    E.hand.addEventListener('pointerdown', grab); addEventListener('pointermove', pull); addEventListener('pointerup', drop); addEventListener('pointercancel', drop); addEventListener('keydown', keys); new ResizeObserver(() => { if (!f.hidden && C) { shape(); F?.size(); hand(1); } }).observe(f);
+    q('.g-scene', f).append(cv);
+    E = { f, cv, fld: gid('fld') };
+    for (const k of ['name', 'place', 'way', 'spd', 'info', 'hand', 'life', 'fl', 'undo', 'end', 'breath', 'ask', 'foot', 'menu']) E[k] = q('.g-' + k, f);
+    OL = new UOrb(E.life, 'liq_life', '#ff9d86', '#5a0f12');
+    OM = new UOrb(E.breath, 'liq_mana', '#a9f0e6', '#0c3a40');
+    f.addEventListener('click', e => {
+      const b = e.target.closest('[data-g]');
+      if (b) press(b.dataset.g, b);
+    });
+    E.fld.addEventListener('pointerdown', e => {
+      if (e.button > 0) return;
+      e.preventDefault();
+      touch(e.clientX, e.clientY);
+    });
+    E.fld.addEventListener('pointermove', e => {
+      if (e.pointerType === 'mouse' && !drag) hover(e.clientX, e.clientY);
+    });
+    E.hand.addEventListener('pointerdown', grab);
+    addEventListener('pointermove', pull);
+    addEventListener('pointerup', drop);
+    addEventListener('pointercancel', drop);
+    addEventListener('keydown', keys);
+    new ResizeObserver(() => {
+      if (!f.hidden && C) {
+        shape();
+        F?.size();
+        hand(1);
+      }
+    }).observe(f);
   }
   // three ways to lie: tall (a phone, a tablet upright), side (nearly square: cards beside the board), wide
-  const shape = () => { const r = E.f.getBoundingClientRect(), k = r.width / Math.max(1, r.height), m = r.width >= 1000 && k > 1.15 ? 'wide' : k > .82 ? 'side' : 'tall'; for (const c of ['wide', 'side', 'tall']) E.f.classList.toggle('g-' + c, c === m); A.mode = m; };
+  const shape = () => {
+    const r = E.f.getBoundingClientRect(),
+      k = r.width / Math.max(1, r.height),
+      m = r.width >= 1000 && k > 1.15 ? 'wide' : k > 0.82 ? 'side' : 'tall';
+    for (const c of ['wide', 'side', 'tall']) E.f.classList.toggle('g-' + c, c === m);
+    A.mode = m;
+  };
   // ---------- what the field is told ----------
-  const artOf = u => u.id === 'me' ? 'h_' + S.K.cls : u.side === 'foe' ? u.k : u.k === 'rod' || u.k === 'decoy' ? 'c_' + u.k : u.dead ? 'm_' + u.k : 'c_' + HIRES[u.k].art;
-  const poseOf = u => { const b = u.int; return !b || u.slp || u.side !== 'foe' ? null : FT.froze(u) ? null : b.k === 'shell' ? 'shell' : b.k === 'shot' ? 'aim' : !b.go && b.d ? 'wind' : null; };
-  const unitOf = u => ({ id: u.id, ty: artOf(u), n: nm(u), y: u.y, c: u.c, s: u.s, hp: Math.max(0, u.hp), max: u.max, g: u.g, st: { ...u.st }, f: u.f, r: u.r || 0, slp: u.slp ? 1 : 0, boss: u.boss ? 1 : 0, ally: u.side === 'us' ? 1 : 0, me: u.id === 'me' ? 1 : 0, thing: u.thing ? 1 : 0, chg: u.boss && u.int?.n === 1 && !u.int.go && u.int.d ? 1 : 0, pose: poseOf(u) });
-  const unitsOf = () => [S.me, ...S.pals, ...S.foes].filter(u => u.hp > 0 && (S.w.open ? FT.on(S, u.y, u.c) : u.y >= S.top - 2 && u.y < S.top + 9)).map(unitOf), view = () => ({ units: unitsOf(), top: S.top, left: S.col, fire: { ...S.fire } }), byId = id => id === 'me' ? S.me : S.pals.find(p => p.id === id) || S.foes.find(e => e.id === id);
+  const artOf = u =>
+    u.id === 'me' ? 'h_' + S.K.cls : u.side === 'foe' ? u.k : u.k === 'rod' || u.k === 'decoy' ? 'c_' + u.k : u.dead ? 'm_' + u.k : 'c_' + HIRES[u.k].art;
+  const poseOf = u => {
+    const b = u.int;
+    return !b || u.slp || u.side !== 'foe' ? null : FT.froze(u) ? null : b.k === 'shell' ? 'shell' : b.k === 'shot' ? 'aim' : !b.go && b.d ? 'wind' : null;
+  };
+  const unitOf = u => ({
+    id: u.id,
+    ty: artOf(u),
+    n: nm(u),
+    y: u.y,
+    c: u.c,
+    s: u.s,
+    hp: Math.max(0, u.hp),
+    max: u.max,
+    g: u.g,
+    st: { ...u.st },
+    f: u.f,
+    r: u.r || 0,
+    slp: u.slp ? 1 : 0,
+    boss: u.boss ? 1 : 0,
+    ally: u.side === 'us' ? 1 : 0,
+    me: u.id === 'me' ? 1 : 0,
+    thing: u.thing ? 1 : 0,
+    chg: u.boss && u.int?.n === 1 && !u.int.go && u.int.d ? 1 : 0,
+    pose: poseOf(u)
+  });
+  const unitsOf = () => [S.me, ...S.pals, ...S.foes].filter(u => u.hp > 0 && (S.w.open ? FT.on(S, u.y, u.c) : u.y >= S.top - 2 && u.y < S.top + 9)).map(unitOf),
+    view = () => ({ units: unitsOf(), top: S.top, left: S.col, fire: { ...S.fire } }),
+    byId = id => (id === 'me' ? S.me : S.pals.find(p => p.id === id) || S.foes.find(e => e.id === id));
   // the rules' events as they are, with what the field cannot know from them alone
-  const lootT = w => w.k === 'salt' ? { s: `${w.n} salt` } : w.k === 'item' ? { s: GEAR.itemName(w.it), fine: w.it.r > 1, col: ['#cfc8b6', '#c9d3dc', '#ffd968', '#ff9d4d', '#dffcff'][w.it.r] } : w.k === 'ember' ? { s: GEAR.EMBER[w.c]?.n || 'An ember' } : { s: uCap(String(w.n && isNaN(w.n) ? w.n : w.k)), fine: 1 };
+  const lootT = w =>
+    w.k === 'salt'
+      ? { s: `${w.n} salt` }
+      : w.k === 'item'
+        ? { s: GEAR.itemName(w.it), fine: w.it.r > 1, col: ['#cfc8b6', '#c9d3dc', '#ffd968', '#ff9d4d', '#dffcff'][w.it.r] }
+        : w.k === 'ember'
+          ? { s: GEAR.EMBER[w.c]?.n || 'An ember' }
+          : { s: uCap(String(w.n && isNaN(w.n) ? w.n : w.k)), fine: 1 };
   function drain() {
-    S = C.S; let L = S.ev.splice(0); if (L.some(e => e.t === 'die' && e.id?.[0] === 'e')) A.fell = 1; { const l = typeof FIRST !== 'undefined' && FIRST.saw(C, L); if (l) A.did = l; } const rm = L.findLastIndex(e => e.t === 'room'); /* another room: the picture begins again, and what came before it has been seen */ if (rm >= 0) { L = L.slice(rm + 1).filter(e => e.t === 'plan' || e.t === 'wake'); scene(); slots = []; } for (const e of L) { if (e.t === 'spawn') { const u = byId(e.id); if (u) { e.u = unitOf(u); if (e.how !== 'split' && e.how !== 'rise') e.u.hp = u.max; } } else if (e.t === 'pack') e.units = S.foes.filter(x => x.pk === e.i && (!S.w.open || FT.on(S, x.y, x.c))).map(unitOf); else if (e.t === 'scroll' && S.w.open) e.units = S.foes.filter(x => x.slp && x.hp > 0 && FT.on(S, x.y, x.c)).map(unitOf); else if (e.t === 'things') e.L = thingsOf(); else if (e.t === 'note') notes.push(e); else if (e.t === 'first') notes.push({ n: `${uCap(e.n)}, the first time`, s: `${uCap(e.prize)}. ${e.line.replace(/\.$/, '')}` }); else if (e.t === 'turnto') e.f = byId(e.id)?.f; else if (e.t === 'loot') Object.assign(e, lootT(e.what)); }
-    F.show({}); A.busy = true; A.hov = null; F.send([...L, { t: 'rest', w: view() }]); E.f.classList.add('g-busy'); uHtml(E.info, ''); hud();
+    S = C.S;
+    let L = S.ev.splice(0);
+    if (L.some(e => e.t === 'die' && e.id?.[0] === 'e')) A.fell = 1;
+    {
+      const l = typeof FIRST !== 'undefined' && FIRST.saw(C, L);
+      if (l) A.did = l;
+    }
+    const rm = L.findLastIndex(e => e.t === 'room');
+    /* another room: the picture begins again, and what came before it has been seen */ if (rm >= 0) {
+      L = L.slice(rm + 1).filter(e => e.t === 'plan' || e.t === 'wake');
+      scene();
+      slots = [];
+    }
+    for (const e of L) {
+      if (e.t === 'spawn') {
+        const u = byId(e.id);
+        if (u) {
+          e.u = unitOf(u);
+          if (e.how !== 'split' && e.how !== 'rise') e.u.hp = u.max;
+        }
+      } else if (e.t === 'pack') e.units = S.foes.filter(x => x.pk === e.i && (!S.w.open || FT.on(S, x.y, x.c))).map(unitOf);
+      else if (e.t === 'scroll' && S.w.open) e.units = S.foes.filter(x => x.slp && x.hp > 0 && FT.on(S, x.y, x.c)).map(unitOf);
+      else if (e.t === 'things') e.L = thingsOf();
+      else if (e.t === 'note') notes.push(e);
+      else if (e.t === 'first') notes.push({ n: `${uCap(e.n)}, the first time`, s: `${uCap(e.prize)}. ${e.line.replace(/\.$/, '')}` });
+      else if (e.t === 'turnto') e.f = byId(e.id)?.f;
+      else if (e.t === 'loot') Object.assign(e, lootT(e.what));
+    }
+    F.show({});
+    A.busy = true;
+    A.hov = null;
+    F.send([...L, { t: 'rest', w: view() }]);
+    E.f.classList.add('g-busy');
+    uHtml(E.info, '');
+    hud();
   }
   // ---------- everything worked out ahead, put over the field ----------
-  const placed = b => ['cross', 'net', 'slam', 'drop', 'pot'].includes(b.k), amt = (e, d) => FT.amount(S, e, S.me, d)[0], signK = b => ({ shot: 'bow', light: 'help', howl: 'help', mend: 'mend', call: 'call', shell: 'shell', pull: 'pull' })[b.k] || (b.go ? 'blade' : 'slam');
+  const placed = b => ['cross', 'net', 'slam', 'drop', 'pot'].includes(b.k),
+    amt = (e, d) => FT.amount(S, e, S.me, d)[0],
+    signK = b => ({ shot: 'bow', light: 'help', howl: 'help', mend: 'mend', call: 'call', shell: 'shell', pull: 'pull' })[b.k] || (b.go ? 'blade' : 'slam');
   // Every blow has an owner you can see: a sign over whoever makes it (what he does, for how much, what comes with it) and a thread from him to whom it finds.
   // The figures are the blows as the rules played them, so those that find you add up to what your own square says.
-  const VERB = { jab: 'Strikes', lunge: 'Springs', arc: 'Swings', shot: 'Shoots', claw: 'Claws', roll: 'Rolls', burst: 'Bursts', cross: 'Curses', net: 'Nets', slam: 'Slams', drop: 'Drops', pot: 'Pots', ring: 'All round', outer: 'Far ground', rows: 'Rows', cols: 'Columns', oars: 'Oars', comb: 'Blades', broad: 'Charges', pull: 'Drags', light: 'Gives Might', howl: 'Might to all', mend: 'Heals', shell: 'Guards', call: 'Calls' }, EVERY = ['ring', 'outer', 'rows', 'cols', 'oars', 'comb', 'broad'];
-  const withIt = (e, b) => [...Object.entries(b.fx || {}).map(([k, n]) => `${n} ${WORDS[k].n}`), b.k !== 'pull' && b.pull ? `drags you ${b.pull}` : '', b.cage ? `${b.cage} card${b.cage > 1 ? 's' : ''} less` : '', FT.D(e).latch ? 'heals by it' : ''].filter(Boolean).join(', ');
+  const VERB = {
+      jab: 'Strikes',
+      lunge: 'Springs',
+      arc: 'Swings',
+      shot: 'Shoots',
+      claw: 'Claws',
+      roll: 'Rolls',
+      burst: 'Bursts',
+      cross: 'Curses',
+      net: 'Nets',
+      slam: 'Slams',
+      drop: 'Drops',
+      pot: 'Pots',
+      ring: 'All round',
+      outer: 'Far ground',
+      rows: 'Rows',
+      cols: 'Columns',
+      oars: 'Oars',
+      comb: 'Blades',
+      broad: 'Charges',
+      pull: 'Drags',
+      light: 'Gives Might',
+      howl: 'Might to all',
+      mend: 'Heals',
+      shell: 'Guards',
+      call: 'Calls'
+    },
+    EVERY = ['ring', 'outer', 'rows', 'cols', 'oars', 'comb', 'broad'];
+  const withIt = (e, b) =>
+    [
+      ...Object.entries(b.fx || {}).map(([k, n]) => `${n} ${WORDS[k].n}`),
+      b.k !== 'pull' && b.pull ? `drags you ${b.pull}` : '',
+      b.cage ? `${b.cage} card${b.cage > 1 ? 's' : ''} less` : '',
+      FT.D(e).latch ? 'heals by it' : ''
+    ]
+      .filter(Boolean)
+      .join(', ');
   function signs(P, I, B = S) {
-    const amt = (e, d) => { const q = B === S ? e : B.foes.find(x => x.id === e.id) || e; return FT.amount(B, q, B.me, d)[0]; }; // while a card is looked at, B is how things would stand after it: Burn or Weakened it adds counts already
-    const o = new Map(); I.links = []; if (!P) return o; const own = new Map(); for (const x of P.N.ev) if (x.t === 'turn') break; else if (x.t === 'hit' && x.id !== x.by && x.id[0] === 'e' && x.by?.[0] === 'e') own.set(x.by, x.id);
+    const amt = (e, d) => {
+      const q = B === S ? e : B.foes.find(x => x.id === e.id) || e;
+      return FT.amount(B, q, B.me, d)[0];
+    }; // while a card is looked at, B is how things would stand after it: Burn or Weakened it adds counts already
+    const o = new Map();
+    I.links = [];
+    if (!P) return o;
+    const own = new Map();
+    for (const x of P.N.ev)
+      if (x.t === 'turn') break;
+      else if (x.t === 'hit' && x.id !== x.by && x.id[0] === 'e' && x.by?.[0] === 'e') own.set(x.by, x.id);
     for (const e of FT.awake(S)) {
-      const b = e.int; if (!b) continue; if (FT.froze(e)) { o.set(e.id, { k: 'ice', v: 'Frozen', good: 1 }); continue; } if (FT.calm(S)) { o.set(e.id, { k: 'help', v: 'Waits', good: 1 }); continue; }
-      const k = signK(b), v = VERB[b.k] || 'Hits', L = P.hits.filter(h => h.by === e.id), mine = L.filter(h => h.id === 'me'), pal = !mine.length && L[0], x = withIt(e, b), late = b.d && !b.go && b.n > 1, fell = P.fell.includes(e.id);
-      if (mine.length) { const n = mine.reduce((a, h) => a + h.d, 0); o.set(e.id, { k, v, n, x: fell && b.k !== 'burst' ? 'then dies' : x, to: 'me' }); I.links.push({ a: e.id, b: 'me', c: 'me' }); }
-      else if (pal) { const p = byId(pal.id) || P.N?.pals?.find(p => p.id === pal.id) || { id: pal.id, side: 'us', n: 'Your hand' };  /* a hand a tried card would call is not on the ground yet */ o.set(e.id, { k, v: `${v} ${nm(p)}`, n: L.filter(h => h.id === pal.id).reduce((a, h) => a + h.d, 0), to: 'pal' }); I.links.push({ a: e.id, b: pal.id, c: 'pal' }); }
-      else if (fell && b.k !== 'burst') o.set(e.id, { k: 'skull', v: 'Dies first', good: 1 });
-      else if (own.has(e.id)) { o.set(e.id, { k, v: 'Hits his own', good: 1 }); I.links.push({ a: e.id, b: own.get(e.id), c: 'own' }); }
-      else if (late) { o.set(e.id, { k, v, n: amt(e, b.d), x: `in ${b.n} turns`, late: 1 }); if (placed(b)) { const t = FT.prey(S, e); I.links.push({ a: e.id, b: t.id, c: 'late' }); } }
-      else if (b.go || b.k === 'pull' && b.d) o.set(e.id, { k, v: b.go ? 'Can\u2019t reach' : v, m: b.go ? 'too far' : '', n: b.go ? null : amt(e, b.d), good: b.go ? 1 : 0 });
-      else if (b.d) { o.set(e.id, { k, v, n: amt(e, b.d), x, off: 1 }); if (!EVERY.includes(b.k)) { const c = FT.blowCells(S, e), q = c.length && (e.int.at || c[Math.floor(c.length / 2)]); if (q) I.links.push({ a: e.id, at: q, c: 'off' }); } }
-      else { const fx = b.k === 'light' || b.k === 'howl' ? `+${b.might}` : b.k === 'mend' ? `${b.heal}` : b.call ? `${b.call[1]} ${pl(b.call[1], FOES[b.call[0]].n)}` : b.guard ? `${b.guard}` : ''; o.set(e.id, { k: b.call ? 'call' : k, v: `${b.call ? 'Calls' : v} ${fx}`.trim(), x: b.n > 1 ? `in ${b.n} turns` : '', help: 1 }); }
+      const b = e.int;
+      if (!b) continue;
+      if (FT.froze(e)) {
+        o.set(e.id, { k: 'ice', v: 'Frozen', good: 1 });
+        continue;
+      }
+      if (FT.calm(S)) {
+        o.set(e.id, { k: 'help', v: 'Waits', good: 1 });
+        continue;
+      }
+      const k = signK(b),
+        v = VERB[b.k] || 'Hits',
+        L = P.hits.filter(h => h.by === e.id),
+        mine = L.filter(h => h.id === 'me'),
+        pal = !mine.length && L[0],
+        x = withIt(e, b),
+        late = b.d && !b.go && b.n > 1,
+        fell = P.fell.includes(e.id);
+      if (mine.length) {
+        const n = mine.reduce((a, h) => a + h.d, 0);
+        o.set(e.id, { k, v, n, x: fell && b.k !== 'burst' ? 'then dies' : x, to: 'me' });
+        I.links.push({ a: e.id, b: 'me', c: 'me' });
+      } else if (pal) {
+        const p = byId(pal.id) || P.N?.pals?.find(p => p.id === pal.id) || { id: pal.id, side: 'us', n: 'Your hand' };
+        /* a hand a tried card would call is not on the ground yet */ o.set(e.id, {
+          k,
+          v: `${v} ${nm(p)}`,
+          n: L.filter(h => h.id === pal.id).reduce((a, h) => a + h.d, 0),
+          to: 'pal'
+        });
+        I.links.push({ a: e.id, b: pal.id, c: 'pal' });
+      } else if (fell && b.k !== 'burst') o.set(e.id, { k: 'skull', v: 'Dies first', good: 1 });
+      else if (own.has(e.id)) {
+        o.set(e.id, { k, v: 'Hits his own', good: 1 });
+        I.links.push({ a: e.id, b: own.get(e.id), c: 'own' });
+      } else if (late) {
+        o.set(e.id, { k, v, n: amt(e, b.d), x: `in ${b.n} turns`, late: 1 });
+        if (placed(b)) {
+          const t = FT.prey(S, e);
+          I.links.push({ a: e.id, b: t.id, c: 'late' });
+        }
+      } else if (b.go || (b.k === 'pull' && b.d))
+        o.set(e.id, { k, v: b.go ? 'Can\u2019t reach' : v, m: b.go ? 'too far' : '', n: b.go ? null : amt(e, b.d), good: b.go ? 1 : 0 });
+      else if (b.d) {
+        o.set(e.id, { k, v, n: amt(e, b.d), x, off: 1 });
+        if (!EVERY.includes(b.k)) {
+          const c = FT.blowCells(S, e),
+            q = c.length && (e.int.at || c[Math.floor(c.length / 2)]);
+          if (q) I.links.push({ a: e.id, at: q, c: 'off' });
+        }
+      } else {
+        const fx =
+          b.k === 'light' || b.k === 'howl'
+            ? `+${b.might}`
+            : b.k === 'mend'
+              ? `${b.heal}`
+              : b.call
+                ? `${b.call[1]} ${pl(b.call[1], FOES[b.call[0]].n)}`
+                : b.guard
+                  ? `${b.guard}`
+                  : '';
+        o.set(e.id, { k: b.call ? 'call' : k, v: `${b.call ? 'Calls' : v} ${fx}`.trim(), x: b.n > 1 ? `in ${b.n} turns` : '', help: 1 });
+      }
     }
     I.mine = mineOf(P);
     return o;
   }
-  const mineOf = P => { const L = P.hits.filter(h => h.id === 'me'); return { hit: L.reduce((a, h) => a + h.d, 0), g: L.reduce((a, h) => a + h.g, 0), lose: P.me, dead: P.dead }; };
+  const mineOf = P => {
+    const L = P.hits.filter(h => h.id === 'me');
+    return { hit: L.reduce((a, h) => a + h.d, 0), g: L.reduce((a, h) => a + h.g, 0), lose: P.me, dead: P.dead };
+  };
   // red squares, and in each patch of them one square to put the figure on: an empty one near you if there is one
   function reds() {
-    const gone_ = (C.ahead()?.fell || []).filter(id => S.foes.find(e => e.id === id)?.int?.k !== 'burst'), D = FT.danger(gone_.length ? { ...S, foes: S.foes.filter(e => !gone_.includes(e.id)) } : S), o = [], seen = new Set(); for (const k in D) { const y = Math.floor(k / S.w.w), c = k % S.w.w; if (y >= S.top && y < S.top + 8) o.push({ y, c, d: D[k].d, soon: D[k].soon }); }
-    for (const p of o) { if (seen.has(p)) continue; const G = [p]; seen.add(p); for (let i = 0; i < G.length; i++) for (const r of o) if (!seen.has(r) && r.d === G[i].d && r.soon === G[i].soon && Math.abs(r.y - G[i].y) + Math.abs(r.c - G[i].c) === 1) { seen.add(r); G.push(r); } const v = r => (FT.at(S, r.y, r.c) ? 50 : 0) + (r.y + 1 < S.top + 8 && FT.at(S, r.y + 1, r.c) ? 20 : 0) + Math.abs(r.y - S.me.y) + Math.abs(r.c - S.me.c) + (r.y === S.me.y + 1 && Math.abs(r.c - S.me.c) < 2 ? r.c === S.me.c ? 60 : 25 : 0); const b = G.sort((a, b) => v(a) - v(b))[0]; const u = FT.at(S, b.y, b.c); if (u !== S.me) b.n = u ? 2 : 1; } return o;
+    const gone_ = (C.ahead()?.fell || []).filter(id => S.foes.find(e => e.id === id)?.int?.k !== 'burst'),
+      D = FT.danger(gone_.length ? { ...S, foes: S.foes.filter(e => !gone_.includes(e.id)) } : S),
+      o = [],
+      seen = new Set();
+    for (const k in D) {
+      const y = Math.floor(k / S.w.w),
+        c = k % S.w.w;
+      if (y >= S.top && y < S.top + 8) o.push({ y, c, d: D[k].d, soon: D[k].soon });
+    }
+    for (const p of o) {
+      if (seen.has(p)) continue;
+      const G = [p];
+      seen.add(p);
+      for (let i = 0; i < G.length; i++)
+        for (const r of o)
+          if (!seen.has(r) && r.d === G[i].d && r.soon === G[i].soon && Math.abs(r.y - G[i].y) + Math.abs(r.c - G[i].c) === 1) {
+            seen.add(r);
+            G.push(r);
+          }
+      const v = r =>
+        (FT.at(S, r.y, r.c) ? 50 : 0) +
+        (r.y + 1 < S.top + 8 && FT.at(S, r.y + 1, r.c) ? 20 : 0) +
+        Math.abs(r.y - S.me.y) +
+        Math.abs(r.c - S.me.c) +
+        (r.y === S.me.y + 1 && Math.abs(r.c - S.me.c) < 2 ? (r.c === S.me.c ? 60 : 25) : 0);
+      const b = G.sort((a, b) => v(a) - v(b))[0];
+      const u = FT.at(S, b.y, b.c);
+      if (u !== S.me) b.n = u ? 2 : 1;
+    }
+    return o;
   }
-  const backs = e => { const [a, b] = e.f; return FT.cellsOf(e).map(p => [p[0] - a, p[1] - b]).filter(p => !FT.cellsOf(e).some(r => r[0] === p[0] && r[1] === p[1]) && FT.on(S, ...p) && !FT.wall(S, ...p)); };
-  const planOf = (p, O) => { const N = O ? { ...S, order: { pal: p.id, ...O } } : S, r = FT.palPlan(N, p); if (!r) return null; const t = r.id && S.foes.find(e => e.id === r.id); return { path: [[p.y, p.c], ...(r.path || [])], at: t ? FT.mid(t) : null, id: r.id, y: r.y, c: r.c }; };
-  const cardI = u => S.hand.findIndex(k => k.u === u), selI = () => A.sel?.t === 'card' ? cardI(A.sel.u) : -1, same = (a, b) => a && b && (a.dir ? b.dir && a.dir[0] === b.dir[0] && a.dir[1] === b.dir[1] : a.id ? a.id === b.id : a.y === b.y && a.c === b.c);
-  const pvOf = L => { const o = new Map(); for (const x of L) o.set(x.id, { d: x.d, dead: x.dead && x.id !== 'me', st: x.st, y: x.y, c: x.c, g: x.side === 'us' && x.st.guard > 0 ? x.st.guard : 0 }); return o; };
+  const backs = e => {
+    const [a, b] = e.f;
+    return FT.cellsOf(e)
+      .map(p => [p[0] - a, p[1] - b])
+      .filter(p => !FT.cellsOf(e).some(r => r[0] === p[0] && r[1] === p[1]) && FT.on(S, ...p) && !FT.wall(S, ...p));
+  };
+  const planOf = (p, O) => {
+    const N = O ? { ...S, order: { pal: p.id, ...O } } : S,
+      r = FT.palPlan(N, p);
+    if (!r) return null;
+    const t = r.id && S.foes.find(e => e.id === r.id);
+    return { path: [[p.y, p.c], ...(r.path || [])], at: t ? FT.mid(t) : null, id: r.id, y: r.y, c: r.c };
+  };
+  const cardI = u => S.hand.findIndex(k => k.u === u),
+    selI = () => (A.sel?.t === 'card' ? cardI(A.sel.u) : -1),
+    same = (a, b) => a && b && (a.dir ? b.dir && a.dir[0] === b.dir[0] && a.dir[1] === b.dir[1] : a.id ? a.id === b.id : a.y === b.y && a.c === b.c);
+  const pvOf = L => {
+    const o = new Map();
+    for (const x of L) o.set(x.id, { d: x.d, dead: x.dead && x.id !== 'me', st: x.st, y: x.y, c: x.c, g: x.side === 'us' && x.st.guard > 0 ? x.st.guard : 0 });
+    return o;
+  };
   // the card in your hand on a copy: who loses what, and what ending the turn would cost after it
-  const lookAt = (i, a) => { const N = FT.copy(S); FT.play(N, i, a); return { L: FT.diff(S, N), N, then: N.over || N.quiet || N.hand.length && S.seen !== N.seen ? null : FT.ahead(N) }; };
-  const thenWalk = q => { if (S.quiet || !FT.steps(S)[FT.key(S, q.y, q.c)]) return null; const N = FT.copy(S); FT.step(N, q.y, q.c); return N.over || N.quiet ? null : FT.ahead(N); };
+  const lookAt = (i, a) => {
+    const N = FT.copy(S);
+    FT.play(N, i, a);
+    return { L: FT.diff(S, N), N, then: N.over || N.quiet || (N.hand.length && S.seen !== N.seen) ? null : FT.ahead(N) };
+  };
+  const thenWalk = q => {
+    if (S.quiet || !FT.steps(S)[FT.key(S, q.y, q.c)]) return null;
+    const N = FT.copy(S);
+    FT.step(N, q.y, q.c);
+    return N.over || N.quiet ? null : FT.ahead(N);
+  };
   function paint() {
-    if (A.busy || !C || !F) return; const P = C.ahead(), I = { red: S.quiet ? [] : reds(), waves: [], can: [], walk: [], pals: [], lit: new Set(), me: [S.me.y, S.me.c], two: [] }, sl = A.sel, i = selI(); const PV = i >= 0 ? null : sl?.t === 'sq' ? thenWalk(sl) : null; I.sign = signs(PV || P, I); if (sl?.t === 'sq' && !PV) I.sign = signs(P, I); const key = (y, c) => y * S.w.w + c; A.note = null; if (S.aim && AIMS.ok(S.aim.k) && (S.ps[0] || S.top === 0)) { I.goal = AIMS.squares(S); if (S.aim.k === 'run') I.way = AIMS.way(S)?.path; }
+    if (A.busy || !C || !F) return;
+    const P = C.ahead(),
+      I = { red: S.quiet ? [] : reds(), waves: [], can: [], walk: [], pals: [], lit: new Set(), me: [S.me.y, S.me.c], two: [] },
+      sl = A.sel,
+      i = selI();
+    const PV = i >= 0 ? null : sl?.t === 'sq' ? thenWalk(sl) : null;
+    I.sign = signs(PV || P, I);
+    if (sl?.t === 'sq' && !PV) I.sign = signs(P, I);
+    const key = (y, c) => y * S.w.w + c;
+    A.note = null;
+    if (S.aim && AIMS.ok(S.aim.k) && (S.ps[0] || S.top === 0)) {
+      I.goal = AIMS.squares(S);
+      if (S.aim.k === 'run') I.way = AIMS.way(S)?.path;
+    }
     for (const w of S.waves) if (w.L && w.t <= S.turn + 1) for (const p of w.L) I.waves.push({ y: p.p[0], c: p.p[1], now: w.t <= S.turn });
-    if (i >= 0) { const L = FT.aims(S, i), c = FT.card(S, S.hand[i]), hit = c.v || c.by || c.fx || c.lure; A.aims = L; if (L[0]?.self) { const r = lookAt(i, L[0]); A.pre = { a: L[0], ...r }; I.pv = pvOf(r.L); if (L[0].cells.length > 1) I.aim = L[0].cells; else I.aim = [[S.me.y, S.me.c]]; I.good = !hit; I.lit.add(key(S.me.y, S.me.c)); } else {
-      const seen = {}; for (const a of L) { const k = key(a.y, a.c), t = a.cells.some(p => FT.at(S, ...p)?.side === 'foe'); seen[k] = { y: a.y, c: a.c, hit: hit ? t || seen[k]?.hit : 1, kind: hit ? 'hit' : 'go' }; I.lit.add(k); } I.can = Object.values(seen); if (!hit) for (const p of I.can) p.hit = 0; if (!hit && c.aim !== 'far') for (const p of I.can) p.hit = 0;
-      if (A.hov) { const a = FT.aimAt(S, i, ...A.hov); if (a) { const r = lookAt(i, a); A.pre = { a, ...r }; I.pv = pvOf(r.L); I.aim = a.cells.length ? a.cells : [[a.y, a.c]]; I.good = !hit; if (c.blink || c.aim === 'step') I.pv.delete('none'); } else A.pre = null; }
-      else { A.pre = null; /* nothing pointed at yet: over everybody, the most this card could do to him */ const best = new Map(), done = new Set(); for (const a of L) { const k = a.dir ? 'd' + a.dir : a.id || key(a.y, a.c); if (done.has(k) || done.size > 24 || !a.cells.some(p => FT.at(S, ...p)?.side === 'foe')) continue; done.add(k); for (const x of FT.look(S, i, a)) if (x.side === 'foe' && (x.d > 0 || x.dead) && (!best.has(x.id) || best.get(x.id).d < x.d)) best.set(x.id, x); } I.pv = pvOf([...best.values()].map(x => ({ ...x, y: null }))); } }
-      if (c.v || c.by) for (const e of S.foes) if (e.hp > 0 && !e.slp) I.two.push(...backs(e).filter(p => !FT.at(S, ...p) || FT.at(S, ...p) === S.me)); if (i >= 0 && !L[0]?.self) I.red = I.red.map(r => ({ ...r, n: 0 })); }
-    else if (sl?.t === 'sq') { const p = FT.steps(S)[FT.key(S, sl.y, sl.c)]; if (p) { I.path = [[S.me.y, S.me.c], ...FT.route(S, sl.y, sl.c, p).path]; const w = S.quiet ? trial(sl.y, sl.c).up : (k => S.foes.filter(e => e.hp > 0 && e.slp && String(e.pk) in k))(FT.wakesAt(S, sl.y, sl.c)), t = []; if (!S.quiet) t.push(p.cost ? `${p.cost} breath` : 'Free'); if (S.me.g && !S.quiet && !FT.has(S, 'carry') && !S.carry) t.push(`leaves ${S.me.g} Guard behind`); if (w.length) t.push(`wakes ${packT(w)}`); if (!S.quiet) { const N = FT.copy(S); FT.step(N, sl.y, sl.c); if (N.over) t.push('you fall'); else if (!N.quiet) { const a = FT.ahead(N); A.walk = a; const lost = S.me.hp - N.me.hp; if (lost > 0) t.push(`bleeds ${lost}`); t.push(a.dead ? 'then you fall' : a.me ? `then lose ${a.me}` : 'then nothing'); } } I.say = { y: sl.y, c: sl.c, s: t.length > 2 ? [t.slice(0, 2).join(', '), t.slice(2).join(', ')] : t.join(', ') || 'Walk here', bad: w.length > 0 || t.includes('you fall') || t.includes('then you fall') }; } }
-    else if (sl?.t === 'foe') { I.look = sl.id; const e = byId(sl.id); if (e) I.two = e.slp ? [] : backs(e); }
-    if (sl?.t === 'pal' && !S.quiet) { const p = byId(sl.id), O = FT.orderOk(S, p); I.look = sl.id; if (O && !S.order) { for (const [y, c] of O.at) { I.lit.add(key(y, c)); if (y !== p.y || c !== p.c) I.walk.push({ y, c, cost: 1 }); } } }
-    if (!S.quiet && (i < 0 || !A.pre)) for (const p of S.pals) { if (p.hp <= 0 || p.thing) continue; const r = planOf(p, sl?.t === 'pal' && sl.id === p.id && A.hov ? orderAt(p, ...A.hov) : null); if (r && (r.path.length > 1 || r.at)) I.pals.push(r); }
-    if (i < 0 && !S.quiet && sl?.t !== 'pal') { const T = FT.steps(S); for (const k in T) if (!T[k].cost) I.walk.push(T[k]); }
-    if (S.quiet) { const w = []; for (let y = S.top; y < S.top + 8; y++) for (let c = S.col; c < S.col + 7; c++) if (!FT.wall(S, y, c) && !FT.wet(S, y, c) && Object.keys(FT.wakesAt(S, y, c)).length) w.push([y, c]); I.wake = w; if (S.w.open && !sl) I.names = uShr.names(C); }
-    if (i >= 0 && A.pre?.then) { const keep = I.links; I.sign = signs(A.pre.then, I, A.aims?.[0]?.self || !A.pre.N?.foes ? S : A.pre.N); if (!I.links) I.links = keep; }
-    if (i >= 0 && A.pre?.then) I.mine = { ...mineOf(A.pre.then), then: 1 }; else if (sl?.t === 'sq') I.mine = null;
-    { const Q = i >= 0 ? A.pre?.then : sl?.t === 'sq' ? null : P, q = Q && !Q.dead && !Q.won && Q.N.me, f = i >= 0 ? A.pre?.N.me : S.me; if (q && f && (q.y !== f.y || q.c !== f.c)) I.go = [[f.y, f.c], [q.y, q.c]]; }
-    if (!sl && kindOn() === 'move' && A.ways) { I.price = A.ways.sq.map(q => ({ y: q.y, c: q.c, n: q.dead ? 'fall' : q.me })); I.walk = []; I.pals = []; I.mine = null; I.red = I.red.map(r => ({ ...r, n: 0 })); }
-    A.I = I; F.show(I); info(); hud();
+    if (i >= 0) {
+      const L = FT.aims(S, i),
+        c = FT.card(S, S.hand[i]),
+        hit = c.v || c.by || c.fx || c.lure;
+      A.aims = L;
+      if (L[0]?.self) {
+        const r = lookAt(i, L[0]);
+        A.pre = { a: L[0], ...r };
+        I.pv = pvOf(r.L);
+        if (L[0].cells.length > 1) I.aim = L[0].cells;
+        else I.aim = [[S.me.y, S.me.c]];
+        I.good = !hit;
+        I.lit.add(key(S.me.y, S.me.c));
+      } else {
+        const seen = {};
+        for (const a of L) {
+          const k = key(a.y, a.c),
+            t = a.cells.some(p => FT.at(S, ...p)?.side === 'foe');
+          seen[k] = { y: a.y, c: a.c, hit: hit ? t || seen[k]?.hit : 1, kind: hit ? 'hit' : 'go' };
+          I.lit.add(k);
+        }
+        I.can = Object.values(seen);
+        if (!hit) for (const p of I.can) p.hit = 0;
+        if (!hit && c.aim !== 'far') for (const p of I.can) p.hit = 0;
+        if (A.hov) {
+          const a = FT.aimAt(S, i, ...A.hov);
+          if (a) {
+            const r = lookAt(i, a);
+            A.pre = { a, ...r };
+            I.pv = pvOf(r.L);
+            I.aim = a.cells.length ? a.cells : [[a.y, a.c]];
+            I.good = !hit;
+            if (c.blink || c.aim === 'step') I.pv.delete('none');
+          } else A.pre = null;
+        } else {
+          A.pre = null;
+          /* nothing pointed at yet: over everybody, the most this card could do to him */ const best = new Map(),
+            done = new Set();
+          for (const a of L) {
+            const k = a.dir ? 'd' + a.dir : a.id || key(a.y, a.c);
+            if (done.has(k) || done.size > 24 || !a.cells.some(p => FT.at(S, ...p)?.side === 'foe')) continue;
+            done.add(k);
+            for (const x of FT.look(S, i, a)) if (x.side === 'foe' && (x.d > 0 || x.dead) && (!best.has(x.id) || best.get(x.id).d < x.d)) best.set(x.id, x);
+          }
+          I.pv = pvOf([...best.values()].map(x => ({ ...x, y: null })));
+        }
+      }
+      if (c.v || c.by) for (const e of S.foes) if (e.hp > 0 && !e.slp) I.two.push(...backs(e).filter(p => !FT.at(S, ...p) || FT.at(S, ...p) === S.me));
+      if (i >= 0 && !L[0]?.self) I.red = I.red.map(r => ({ ...r, n: 0 }));
+    } else if (sl?.t === 'sq') {
+      const p = FT.steps(S)[FT.key(S, sl.y, sl.c)];
+      if (p) {
+        I.path = [[S.me.y, S.me.c], ...FT.route(S, sl.y, sl.c, p).path];
+        const w = S.quiet ? trial(sl.y, sl.c).up : (k => S.foes.filter(e => e.hp > 0 && e.slp && String(e.pk) in k))(FT.wakesAt(S, sl.y, sl.c)),
+          t = [];
+        if (!S.quiet) t.push(p.cost ? `${p.cost} breath` : 'Free');
+        if (S.me.g && !S.quiet && !FT.has(S, 'carry') && !S.carry) t.push(`leaves ${S.me.g} Guard behind`);
+        if (w.length) t.push(`wakes ${packT(w)}`);
+        if (!S.quiet) {
+          const N = FT.copy(S);
+          FT.step(N, sl.y, sl.c);
+          if (N.over) t.push('you fall');
+          else if (!N.quiet) {
+            const a = FT.ahead(N);
+            A.walk = a;
+            const lost = S.me.hp - N.me.hp;
+            if (lost > 0) t.push(`bleeds ${lost}`);
+            t.push(a.dead ? 'then you fall' : a.me ? `then lose ${a.me}` : 'then nothing');
+          }
+        }
+        I.say = {
+          y: sl.y,
+          c: sl.c,
+          s: t.length > 2 ? [t.slice(0, 2).join(', '), t.slice(2).join(', ')] : t.join(', ') || 'Walk here',
+          bad: w.length > 0 || t.includes('you fall') || t.includes('then you fall')
+        };
+      }
+    } else if (sl?.t === 'foe') {
+      I.look = sl.id;
+      const e = byId(sl.id);
+      if (e) I.two = e.slp ? [] : backs(e);
+    }
+    if (sl?.t === 'pal' && !S.quiet) {
+      const p = byId(sl.id),
+        O = FT.orderOk(S, p);
+      I.look = sl.id;
+      if (O && !S.order) {
+        for (const [y, c] of O.at) {
+          I.lit.add(key(y, c));
+          if (y !== p.y || c !== p.c) I.walk.push({ y, c, cost: 1 });
+        }
+      }
+    }
+    if (!S.quiet && (i < 0 || !A.pre))
+      for (const p of S.pals) {
+        if (p.hp <= 0 || p.thing) continue;
+        const r = planOf(p, sl?.t === 'pal' && sl.id === p.id && A.hov ? orderAt(p, ...A.hov) : null);
+        if (r && (r.path.length > 1 || r.at)) I.pals.push(r);
+      }
+    if (i < 0 && !S.quiet && sl?.t !== 'pal') {
+      const T = FT.steps(S);
+      for (const k in T) if (!T[k].cost) I.walk.push(T[k]);
+    }
+    if (S.quiet) {
+      const w = [];
+      for (let y = S.top; y < S.top + 8; y++)
+        for (let c = S.col; c < S.col + 7; c++) if (!FT.wall(S, y, c) && !FT.wet(S, y, c) && Object.keys(FT.wakesAt(S, y, c)).length) w.push([y, c]);
+      I.wake = w;
+      if (S.w.open && !sl) I.names = uShr.names(C);
+    }
+    if (i >= 0 && A.pre?.then) {
+      const keep = I.links;
+      I.sign = signs(A.pre.then, I, A.aims?.[0]?.self || !A.pre.N?.foes ? S : A.pre.N);
+      if (!I.links) I.links = keep;
+    }
+    if (i >= 0 && A.pre?.then) I.mine = { ...mineOf(A.pre.then), then: 1 };
+    else if (sl?.t === 'sq') I.mine = null;
+    {
+      const Q = i >= 0 ? A.pre?.then : sl?.t === 'sq' ? null : P,
+        q = Q && !Q.dead && !Q.won && Q.N.me,
+        f = i >= 0 ? A.pre?.N.me : S.me;
+      if (q && f && (q.y !== f.y || q.c !== f.c))
+        I.go = [
+          [f.y, f.c],
+          [q.y, q.c]
+        ];
+    }
+    if (!sl && kindOn() === 'move' && A.ways) {
+      I.price = A.ways.sq.map(q => ({ y: q.y, c: q.c, n: q.dead ? 'fall' : q.me }));
+      I.walk = [];
+      I.pals = [];
+      I.mine = null;
+      I.red = I.red.map(r => ({ ...r, n: 0 }));
+    }
+    A.I = I;
+    F.show(I);
+    info();
+    hud();
   }
-  const orderAt = (p, y, c) => { const u = FT.at(S, y, c), O = FT.orderOk(S, p); if (!O) return null; if (u && u.side === 'foe') return O.ids.includes(u.id) ? { id: u.id } : null; return O.at.some(q => q[0] === y && q[1] === c) ? { y, c } : null; };
+  const orderAt = (p, y, c) => {
+    const u = FT.at(S, y, c),
+      O = FT.orderOk(S, p);
+    if (!O) return null;
+    if (u && u.side === 'foe') return O.ids.includes(u.id) ? { id: u.id } : null;
+    return O.at.some(q => q[0] === y && q[1] === c) ? { y, c } : null;
+  };
   // the walk itself on a copy: somebody may wake on the way there, or lie further up than can be seen yet
-  const trial = (y, c) => { const N = FT.copy(S); FT.step(N, y, c); return { N, up: N.quiet || N.over ? [] : FT.awake(N).filter(e => !S.foes.some(x => x.id === e.id && !x.slp)) }; };
-  const packT = L => { const B = L.find(e => e.boss); if (B) return nm(B); const o = {}; for (const e of L) o[FT.D(e).n] = (o[FT.D(e).n] || 0) + 1; return Object.entries(o).map(([n, k]) => k > 1 ? `${k} ${pl(k, n)}` : `a ${n}`).join(', ').replace(/, ([^,]*)$/, ' and $1').replace(/\ba ([AEIOU])/g, 'an $1'); };
+  const trial = (y, c) => {
+    const N = FT.copy(S);
+    FT.step(N, y, c);
+    return { N, up: N.quiet || N.over ? [] : FT.awake(N).filter(e => !S.foes.some(x => x.id === e.id && !x.slp)) };
+  };
+  const packT = L => {
+    const B = L.find(e => e.boss);
+    if (B) return nm(B);
+    const o = {};
+    for (const e of L) o[FT.D(e).n] = (o[FT.D(e).n] || 0) + 1;
+    return Object.entries(o)
+      .map(([n, k]) => (k > 1 ? `${k} ${pl(k, n)}` : `a ${n}`))
+      .join(', ')
+      .replace(/, ([^,]*)$/, ' and $1')
+      .replace(/\ba ([AEIOU])/g, 'an $1');
+  };
   // ---------- the words under the board ----------
-  const reach = { jab: 'one next to it', lunge: 'two squares in a line', arc: 'the 3 squares in front of it', shot: 'the first in its line', claw: 'two squares deep in front of him' }, WHERE = { cross: 'the red cross', net: 'the 3 by 3 net', slam: '3 by 3 squares', drop: 'the red square', pot: 'the red square', burst: 'everyone next to it, and dies', ring: 'everyone next to him', outer: 'everywhere but next to him', rows: 'every second row', cols: 'every second column', oars: 'every row but the two she sits in', comb: 'every column but the gap between the blades', broad: 'his two columns, to the end', roll: 'its whole line' };
+  const reach = {
+      jab: 'one next to it',
+      lunge: 'two squares in a line',
+      arc: 'the 3 squares in front of it',
+      shot: 'the first in its line',
+      claw: 'two squares deep in front of him'
+    },
+    WHERE = {
+      cross: 'the red cross',
+      net: 'the 3 by 3 net',
+      slam: '3 by 3 squares',
+      drop: 'the red square',
+      pot: 'the red square',
+      burst: 'everyone next to it, and dies',
+      ring: 'everyone next to him',
+      outer: 'everywhere but next to him',
+      rows: 'every second row',
+      cols: 'every second column',
+      oars: 'every row but the two she sits in',
+      comb: 'every column but the gap between the blades',
+      broad: 'his two columns, to the end',
+      roll: 'its whole line'
+    };
   function nextT(e) {
-    const b = e.int; if (!b) return ''; if (FT.froze(e)) return 'Frozen. Misses its next turn.'; if (e.run) { const w = AIMS.way(S), hh = C.ahead()?.hits.find(h => h.by === e.id); return w ? `${w.n < 2 ? 'Gone when you end the turn' : `Away in ${w.n} turns`}. ${hh ? `You are in his way: he strikes ${hh.id === 'me' ? 'you' : 'your hand'} for ${hh.d}.` : 'He walks a square a turn. Stand in his way and he has to stop.'}` : ''; } if (FT.calm(S)) return 'Stands still this turn. Next turn it hits twice as hard.'; const him = e.boss ? 'He' : 'It', P = C.ahead(), h = P?.hits.find(h => h.by === e.id), when = b.n > 1 ? `In ${b.n} turns` : 'Next', fx = b.fx ? Object.entries(b.fx).map(([k, n]) => ` Leaves ${n} ${WORDS[k].n}.`).join('') : '';
-    if (b.k === 'light') return `${when} it gives another ${b.might} Might.`; if (b.k === 'howl') return `${when}, all of them gain ${b.might} Might.`; if (b.k === 'mend') return `${when} heals ${b.heal} life.`; if (b.k === 'shell') return `${when} ${b.guard} Guard${b.call ? `, and calls ${b.call[1]} ${pl(b.call[1], FOES[b.call[0]].n)}` : ''}.`; if (b.call) return `${when} calls ${b.call[1]} ${pl(b.call[1], FOES[b.call[0]].n)}.`; if (b.k === 'pull') return `${when} drags ${b.all ? 'everybody' : 'you all'} ${b.pull} squares closer${b.d ? `, for ${amt(e, b.d)}` : ''}.`;
-    if (b.go) return h ? `Strikes ${h.id === 'me' ? 'you' : first(nm(byId(h.id) || { n: 'your hand', side: 'us' }))} for ${h.d}.${fx}` : `Strikes for ${amt(e, b.d)}, ${reach[b.k] || 'in reach'}. Out of reach now.${fx}`; if (b.n > 1 && placed(b)) return `In ${b.n} turns, ${amt(e, b.d)} to ${WHERE[b.k]}. ${him} follows you until the last turn, then the squares are fixed.`; return `${when}, ${amt(e, b.d)} to ${WHERE[b.k] || 'the red squares'}.${b.cage ? ` You draw ${b.cage} less.` : ''}${fx}`;
+    const b = e.int;
+    if (!b) return '';
+    if (FT.froze(e)) return 'Frozen. Misses its next turn.';
+    if (e.run) {
+      const w = AIMS.way(S),
+        hh = C.ahead()?.hits.find(h => h.by === e.id);
+      return w
+        ? `${w.n < 2 ? 'Gone when you end the turn' : `Away in ${w.n} turns`}. ${hh ? `You are in his way: he strikes ${hh.id === 'me' ? 'you' : 'your hand'} for ${hh.d}.` : 'He walks a square a turn. Stand in his way and he has to stop.'}`
+        : '';
+    }
+    if (FT.calm(S)) return 'Stands still this turn. Next turn it hits twice as hard.';
+    const him = e.boss ? 'He' : 'It',
+      P = C.ahead(),
+      h = P?.hits.find(h => h.by === e.id),
+      when = b.n > 1 ? `In ${b.n} turns` : 'Next',
+      fx = b.fx
+        ? Object.entries(b.fx)
+            .map(([k, n]) => ` Leaves ${n} ${WORDS[k].n}.`)
+            .join('')
+        : '';
+    if (b.k === 'light') return `${when} it gives another ${b.might} Might.`;
+    if (b.k === 'howl') return `${when}, all of them gain ${b.might} Might.`;
+    if (b.k === 'mend') return `${when} heals ${b.heal} life.`;
+    if (b.k === 'shell') return `${when} ${b.guard} Guard${b.call ? `, and calls ${b.call[1]} ${pl(b.call[1], FOES[b.call[0]].n)}` : ''}.`;
+    if (b.call) return `${when} calls ${b.call[1]} ${pl(b.call[1], FOES[b.call[0]].n)}.`;
+    if (b.k === 'pull') return `${when} drags ${b.all ? 'everybody' : 'you all'} ${b.pull} squares closer${b.d ? `, for ${amt(e, b.d)}` : ''}.`;
+    if (b.go)
+      return h
+        ? `Strikes ${h.id === 'me' ? 'you' : first(nm(byId(h.id) || { n: 'your hand', side: 'us' }))} for ${h.d}.${fx}`
+        : `Strikes for ${amt(e, b.d)}, ${reach[b.k] || 'in reach'}. Out of reach now.${fx}`;
+    if (b.n > 1 && placed(b)) return `In ${b.n} turns, ${amt(e, b.d)} to ${WHERE[b.k]}. ${him} follows you until the last turn, then the squares are fixed.`;
+    return `${when}, ${amt(e, b.d)} to ${WHERE[b.k] || 'the red squares'}.${b.cage ? ` You draw ${b.cage} less.` : ''}${fx}`;
   }
-  const loopT = e => { const L = FT.loop(e); if (!L) return ''; return `<ol class="g-loop">${L.map((b, i) => { const d = b.d ? i || !e.int?.d ? amt(e, Math.max(1, Math.round(b.d * S.B))) : amt(e, e.int.d) : 0, n = { claw: 'Claws', slam: 'Slam', shell: 'Shell', broad: 'Charge', call: 'Calls', outer: 'Far ground', howl: 'Might', pull: 'Drags', ring: 'All round', rows: 'Rows', cols: 'Columns', oars: 'Oars', comb: 'Blades', mend: 'Heals', pot: 'Pot' }[b.k] || b.k; return `<li${i ? '' : ' class="on"'}><b>${n}${d ? ' ' + d : ''}</b>${b.n > 1 ? `<small>${i || !e.int ? b.n : e.int.n} turns</small>` : ''}</li>`; }).join('')}</ol>`; };
-  const chips = u => Object.keys(u.st).filter(k => u.st[k] > 0).map(k => `<i class="g-chip w-${k}">${WORDS[k].n} ${u.st[k]}</i>`).join('') + (u.g ? `<i class="g-chip w-guard">Guard ${u.g}</i>` : '');
-  function seen() { // what the thing you point at would do, in words
-    const o = [], r = A.pre; if (!r) return ''; const L = r.L.filter(x => x.side === 'foe' && (x.d || x.dead)), K = L.filter(x => x.dead).length; if (L.length === 1) { const u = byId(L[0].id); o.push(`${nm(u)} ${L[0].dead ? '<b class="ok">dies</b>' : `loses <b>${L[0].d}</b>`}`); } else if (!L.length) { const T = r.L.filter(x => x.side === 'foe' && Object.keys(x.st).length), W = {}; for (const x of T) for (const k in x.st) if (x.st[k] > 0) W[k] = (W[k] || 0) + x.st[k]; const n = Object.keys(W).map(k => `<b>+${W[k]}</b> ${WORDS[k].n}`).join(', '); if (n) o.push(T.length === 1 ? `${nm(byId(T[0].id))}: ${n}` : `${T.length} of them: ${n} in all`); } else if (L.length) o.push(`${L.length} lose <b>${L.reduce((a, x) => a + x.d, 0)}</b>${K ? `, <b class="ok">${K} ${K > 1 ? 'die' : 'dies'}</b>` : ''}`);
-    const me = r.L.find(x => x.id === 'me'); if (me?.st.guard > 0) o.push(`<b>+${me.st.guard}</b> Guard`); if (me?.st.guard < 0) o.push(`<b class="red">${me.st.guard}</b> Guard`); if (me?.d > 0) o.push(`<b class="red">you lose ${me.d}</b>`); if (r.N.over === 'won') o.push('<b class="ok">wins the map</b>'); const now = C.ahead(); if (r.then && now) o.push(r.then.dead ? '<b class="red">then you fall</b>' : r.then.me === now.me ? null : `End turn then costs <b class="${r.then.me < now.me ? 'ok' : 'red'}">${r.then.me}</b>, not ${now.me}`); if (!o.filter(Boolean).length && r.a?.cells) { const w = r.a.cells.map(p => FT.at(S, ...p)).filter(u => u?.side === 'foe'); if (w.length) o.push(w.some(u => u.tr === 'warded' && !u.wd) ? 'Nothing gets through: his ward turns the first hit each turn' : 'It does nothing here'); else if (FT.card(S, S.hand[selI()] || {})?.v) o.push('Nobody stands there'); else o.push('Nobody is in reach of it'); } return o.filter(Boolean).join('. ') + (o.some(Boolean) ? '. ' : '');
+  const loopT = e => {
+    const L = FT.loop(e);
+    if (!L) return '';
+    return `<ol class="g-loop">${L.map((b, i) => {
+      const d = b.d ? (i || !e.int?.d ? amt(e, Math.max(1, Math.round(b.d * S.B))) : amt(e, e.int.d)) : 0,
+        n =
+          {
+            claw: 'Claws',
+            slam: 'Slam',
+            shell: 'Shell',
+            broad: 'Charge',
+            call: 'Calls',
+            outer: 'Far ground',
+            howl: 'Might',
+            pull: 'Drags',
+            ring: 'All round',
+            rows: 'Rows',
+            cols: 'Columns',
+            oars: 'Oars',
+            comb: 'Blades',
+            mend: 'Heals',
+            pot: 'Pot'
+          }[b.k] || b.k;
+      return `<li${i ? '' : ' class="on"'}><b>${n}${d ? ' ' + d : ''}</b>${b.n > 1 ? `<small>${i || !e.int ? b.n : e.int.n} turns</small>` : ''}</li>`;
+    }).join('')}</ol>`;
+  };
+  const chips = u =>
+    Object.keys(u.st)
+      .filter(k => u.st[k] > 0)
+      .map(k => `<i class="g-chip w-${k}">${WORDS[k].n} ${u.st[k]}</i>`)
+      .join('') + (u.g ? `<i class="g-chip w-guard">Guard ${u.g}</i>` : '');
+  function seen() {
+    // what the thing you point at would do, in words
+    const o = [],
+      r = A.pre;
+    if (!r) return '';
+    const L = r.L.filter(x => x.side === 'foe' && (x.d || x.dead)),
+      K = L.filter(x => x.dead).length;
+    if (L.length === 1) {
+      const u = byId(L[0].id);
+      o.push(`${nm(u)} ${L[0].dead ? '<b class="ok">dies</b>' : `loses <b>${L[0].d}</b>`}`);
+    } else if (!L.length) {
+      const T = r.L.filter(x => x.side === 'foe' && Object.keys(x.st).length),
+        W = {};
+      for (const x of T) for (const k in x.st) if (x.st[k] > 0) W[k] = (W[k] || 0) + x.st[k];
+      const n = Object.keys(W)
+        .map(k => `<b>+${W[k]}</b> ${WORDS[k].n}`)
+        .join(', ');
+      if (n) o.push(T.length === 1 ? `${nm(byId(T[0].id))}: ${n}` : `${T.length} of them: ${n} in all`);
+    } else if (L.length) o.push(`${L.length} lose <b>${L.reduce((a, x) => a + x.d, 0)}</b>${K ? `, <b class="ok">${K} ${K > 1 ? 'die' : 'dies'}</b>` : ''}`);
+    const me = r.L.find(x => x.id === 'me');
+    if (me?.st.guard > 0) o.push(`<b>+${me.st.guard}</b> Guard`);
+    if (me?.st.guard < 0) o.push(`<b class="red">${me.st.guard}</b> Guard`);
+    if (me?.d > 0) o.push(`<b class="red">you lose ${me.d}</b>`);
+    if (r.N.over === 'won') o.push('<b class="ok">wins the map</b>');
+    const now = C.ahead();
+    if (r.then && now)
+      o.push(
+        r.then.dead
+          ? '<b class="red">then you fall</b>'
+          : r.then.me === now.me
+            ? null
+            : `End turn then costs <b class="${r.then.me < now.me ? 'ok' : 'red'}">${r.then.me}</b>, not ${now.me}`
+      );
+    if (!o.filter(Boolean).length && r.a?.cells) {
+      const w = r.a.cells.map(p => FT.at(S, ...p)).filter(u => u?.side === 'foe');
+      if (w.length) o.push(w.some(u => u.tr === 'warded' && !u.wd) ? 'Nothing gets through: his ward turns the first hit each turn' : 'It does nothing here');
+      else if (FT.card(S, S.hand[selI()] || {})?.v) o.push('Nobody stands there');
+      else o.push('Nobody is in reach of it');
+    }
+    return o.filter(Boolean).join('. ') + (o.some(Boolean) ? '. ' : '');
   }
-  const book = (k, id, n) => typeof uWikiB === 'function' ? uWikiB(k, id, n) : ''; // that entry of the encyclopaedia; the fight waits under it
+  const book = (k, id, n) => (typeof uWikiB === 'function' ? uWikiB(k, id, n) : ''); // that entry of the encyclopaedia; the fight waits under it
   function info() {
-    const sl = A.sel, i = selI(); let s = ''; if (!sl && kindOn()) { const k = kindOn(); s = `${optRow()}<p class="do"><u>${{ move: 'Each square says what you would then lose. Tap one', hit: 'Each card says what you would then lose. Tap one', hold: 'Each card says what you would then lose. Tap one', shove: 'Each card says what you would then lose. Tap one', hand: '' }[k]}</u></p>`; } else if (i >= 0) { const c = FT.card(S, S.hand[i]), L = A.aims, no = why(i)?.[1] || ''; s = `${book('card', c.id || S.hand[i].id, c.n)}<h3>${c.n}</h3>${A.pre && !L[0]?.self ? '' : `<p class="tx">${words(FT.text(S, c))}</p>`}<p class="do">${no ? `<b class="red">${no}</b>` : A.pre ? `${seen()}${L[0]?.self ? '' : '<u>Tap there again to do it</u>'}` : `<u>Tap a lit square</u>${A.I?.two?.length ? '. \u00d72 is behind somebody: hits from there are double' : ''}`}</p>${!no && L[0]?.self ? '<button class="bare g-b g-do" data-g="play">Play it</button>' : ''}`; }
-    else if (sl?.t === 'flask') s = `<h3>Flask</h3><p class="do">Heals <b class="ok">${Math.min(S.me.max - S.me.hp, Math.round(S.me.max * (S.K.flask || T10.flask)))}</b> life. You carry ${S.fl}, for the whole map.</p><button class="bare g-b g-do" data-g="drink2">Drink</button>`;
-    else if (sl?.t === 'foe') { const e = byId(sl.id), d = FT.D(e); s = `${book(e.boss ? 'boss' : 'foe', e.k, nm(e))}<h3>${esc_(nm(e))}<small>${e.hp} of ${e.max}</small></h3>${chips(e) ? `<p class="ch">${chips(e)}</p>` : ''}<p class="do"><b>${e.slp ? 'Asleep. The first blow counts as from behind.' : nextT(e)}</b></p>${loopT(e)}<p class="tx">${e.tr ? `<b>${TRAITS[e.tr].n}.</b> ${TRAITS[e.tr].d} ` : ''}${d.d.replace(/up to \d+ squares/, `up to ${e.mv} squares`)}${e.boss ? ' Too heavy to move: once a turn, a shove runs into him instead.' : ''}</p>`; }
-    else if (sl?.t === 'pal') { const p = byId(sl.id), r = !S.quiet && planOf(p, A.hov && orderAt(p, ...A.hov)), t = r?.id && byId(r.id), H = HIRES[p.k]; s = `<h3>${esc_(nm(p))}<small>${p.hp} of ${p.max}</small></h3>${chips(p) ? `<p class="ch">${chips(p)}</p>` : ''}<p class="do">${S.quiet ? H ? H.job : 'Fights beside you.' : p.thing ? 'Stands there.' : `${r ? `${r.path.length > 1 ? `Walks ${r.path.length - 1}` : 'Stays'}${t ? ` and hits ${nm(t)}` : ''} when you end the turn. ` : ''}<u>${S.order ? 'Your order for this turn is given' : A.hov && orderAt(p, ...A.hov) ? 'Tap again to give the order' : 'Tap a square or a monster to order it'}</u>`}</p>${swapAt(p) ? `<button class="bare g-b g-do" data-g="swap">Change places<small>${swapAt(p).cost ? swapAt(p).cost + ' breath' : 'your free step'}</small></button>` : ''}`; }
-    else if (sl?.t === 'me') s = `<h3>You<small>${S.me.hp} of ${S.me.max}</small></h3>${chips(S.me) ? `<p class="ch">${chips(S.me)}</p>` : ''}<p class="tx">${S.me.g ? 'Guard takes damage before life does. Leave this square and it stays behind.' : Object.keys(S.me.st).map(k => `<b>${WORDS[k].n}.</b> ${WORDS[k].d}`).join(' ') || 'Tap a square to see the way there.'}</p>`;
-    else if (sl?.t === 'sq') { const p = FT.steps(S)[FT.key(S, sl.y, sl.c)]; s = `<p class="do">${p ? '<u>Tap again to walk there</u>' : FT.wall(S, sl.y, sl.c) ? 'This is in the way. Nobody walks or shoots through it.' : FT.wet(S, sl.y, sl.c) ? S.w.open && uShr.wet(C, sl.y, sl.c) || 'Deep water. Anyone small shoved in drowns.' : 'Too far for the breath you have.'}</p>`; }
-    else if (S.quiet && S.w.open) s = uShr.say(C, notes); else if (C.ask) s = ''; else if (S.quiet && S.aim && AIMS.ok(S.aim.k) && S.top === 0) s = `<p class="do">${AIMS.say(S).s}.</p>`;
-    else if (S.quiet) { const n = Object.values(FT.asleep(S)).length; s = `<p class="do">${n ? 'Tap a square to walk. Dashed squares wake them.' : 'Nobody awake. Walk on up the shore.'}</p>`; }
-    else { const w = I_waves(), n = S.hand.filter((k, i) => FT.aims(S, i).length).length; const a = S.aim && (S.aim.k === 'run' || S.top === 0 || S.aim.n) && (x => S.aim.k === 'run' && !x?.n ? null : x)(AIMS.say(S, C.ahead())), lv = AIMS.canLeave(S), cl = S.w.open && uShr.callable(C); const goes = A.I?.go, deep = S.aim?.k === 'down' && typeof DOWN !== 'undefined' && DOWN.drift(S); const act_ = (lv ? `<button class="bare g-b g-do" data-g="aimgo">Leave with ${S.aim.n} crates</button>` : '') + (cl ? `<button class="bare g-b g-do" data-g="call">Call ${esc_(cl.p.n.replace(/^The /, 'the '))}<small>${cl.n} more${cl.pay ? ', and they pay 50% more' : ''}</small></button>` : ''), top = `${notes.length && S.w.open ? uShr.note(notes) + ' ' : ''}${a ? `<b class="${a.ok ? 'ok' : 'wrn'}">${{ strip: 'Crates', run: 'He is away in', hold: 'Winch' }[S.aim.k]} ${a.n}${S.aim.k === 'run' ? '' : `. ${a.s}`}.</b> ` : ''}${w ? `<b class="wrn">${w}</b> ` : ''}${goes ? `<b class="wrn">${deep ? 'The undertow carries you' : 'You are moved'} to the marked square${S.me.g ? ', and half of your Guard is lost' : ''}.</b> ` : ''}`; s = `${optRow()}${act_}${top ? `<p class="do">${top}</p>` : ''}${dueT() || (top ? '' : `<p class="do">Nothing hits you if you end the turn now.</p>`)}`; } uHtml(E.info, s); E.info.classList.remove('over'); if (sl && E.info.scrollHeight > E.info.clientHeight + 6) E.info.classList.add('over'); /* what does not fit rises over the near edge of the board while it is asked for */
+    const sl = A.sel,
+      i = selI();
+    let s = '';
+    if (!sl && kindOn()) {
+      const k = kindOn();
+      s = `${optRow()}<p class="do"><u>${{ move: 'Each square says what you would then lose. Tap one', hit: 'Each card says what you would then lose. Tap one', hold: 'Each card says what you would then lose. Tap one', shove: 'Each card says what you would then lose. Tap one', hand: '' }[k]}</u></p>`;
+    } else if (i >= 0) {
+      const c = FT.card(S, S.hand[i]),
+        L = A.aims,
+        no = why(i)?.[1] || '';
+      s = `${book('card', c.id || S.hand[i].id, c.n)}<h3>${c.n}</h3>${A.pre && !L[0]?.self ? '' : `<p class="tx">${words(FT.text(S, c))}</p>`}<p class="do">${no ? `<b class="red">${no}</b>` : A.pre ? `${seen()}${L[0]?.self ? '' : '<u>Tap there again to do it</u>'}` : `<u>Tap a lit square</u>${A.I?.two?.length ? '. \u00d72 is behind somebody: hits from there are double' : ''}`}</p>${!no && L[0]?.self ? '<button class="bare g-b g-do" data-g="play">Play it</button>' : ''}`;
+    } else if (sl?.t === 'flask')
+      s = `<h3>Flask</h3><p class="do">Heals <b class="ok">${Math.min(S.me.max - S.me.hp, Math.round(S.me.max * (S.K.flask || T10.flask)))}</b> life. You carry ${S.fl}, for the whole map.</p><button class="bare g-b g-do" data-g="drink2">Drink</button>`;
+    else if (sl?.t === 'foe') {
+      const e = byId(sl.id),
+        d = FT.D(e);
+      s = `${book(e.boss ? 'boss' : 'foe', e.k, nm(e))}<h3>${esc_(nm(e))}<small>${e.hp} of ${e.max}</small></h3>${chips(e) ? `<p class="ch">${chips(e)}</p>` : ''}<p class="do"><b>${e.slp ? 'Asleep. The first blow counts as from behind.' : nextT(e)}</b></p>${loopT(e)}<p class="tx">${e.tr ? `<b>${TRAITS[e.tr].n}.</b> ${TRAITS[e.tr].d} ` : ''}${d.d.replace(/up to \d+ squares/, `up to ${e.mv} squares`)}${e.boss ? ' Too heavy to move: once a turn, a shove runs into him instead.' : ''}</p>`;
+    } else if (sl?.t === 'pal') {
+      const p = byId(sl.id),
+        r = !S.quiet && planOf(p, A.hov && orderAt(p, ...A.hov)),
+        t = r?.id && byId(r.id),
+        H = HIRES[p.k];
+      s = `<h3>${esc_(nm(p))}<small>${p.hp} of ${p.max}</small></h3>${chips(p) ? `<p class="ch">${chips(p)}</p>` : ''}<p class="do">${S.quiet ? (H ? H.job : 'Fights beside you.') : p.thing ? 'Stands there.' : `${r ? `${r.path.length > 1 ? `Walks ${r.path.length - 1}` : 'Stays'}${t ? ` and hits ${nm(t)}` : ''} when you end the turn. ` : ''}<u>${S.order ? 'Your order for this turn is given' : A.hov && orderAt(p, ...A.hov) ? 'Tap again to give the order' : 'Tap a square or a monster to order it'}</u>`}</p>${swapAt(p) ? `<button class="bare g-b g-do" data-g="swap">Change places<small>${swapAt(p).cost ? swapAt(p).cost + ' breath' : 'your free step'}</small></button>` : ''}`;
+    } else if (sl?.t === 'me')
+      s = `<h3>You<small>${S.me.hp} of ${S.me.max}</small></h3>${chips(S.me) ? `<p class="ch">${chips(S.me)}</p>` : ''}<p class="tx">${
+        S.me.g
+          ? 'Guard takes damage before life does. Leave this square and it stays behind.'
+          : Object.keys(S.me.st)
+              .map(k => `<b>${WORDS[k].n}.</b> ${WORDS[k].d}`)
+              .join(' ') || 'Tap a square to see the way there.'
+      }</p>`;
+    else if (sl?.t === 'sq') {
+      const p = FT.steps(S)[FT.key(S, sl.y, sl.c)];
+      s = `<p class="do">${p ? '<u>Tap again to walk there</u>' : FT.wall(S, sl.y, sl.c) ? 'This is in the way. Nobody walks or shoots through it.' : FT.wet(S, sl.y, sl.c) ? (S.w.open && uShr.wet(C, sl.y, sl.c)) || 'Deep water. Anyone small shoved in drowns.' : 'Too far for the breath you have.'}</p>`;
+    } else if (S.quiet && S.w.open) s = uShr.say(C, notes);
+    else if (C.ask) s = '';
+    else if (S.quiet && S.aim && AIMS.ok(S.aim.k) && S.top === 0) s = `<p class="do">${AIMS.say(S).s}.</p>`;
+    else if (S.quiet) {
+      const n = Object.values(FT.asleep(S)).length;
+      s = `<p class="do">${n ? 'Tap a square to walk. Dashed squares wake them.' : 'Nobody awake. Walk on up the shore.'}</p>`;
+    } else {
+      const w = I_waves(),
+        n = S.hand.filter((k, i) => FT.aims(S, i).length).length;
+      const a = S.aim && (S.aim.k === 'run' || S.top === 0 || S.aim.n) && (x => (S.aim.k === 'run' && !x?.n ? null : x))(AIMS.say(S, C.ahead())),
+        lv = AIMS.canLeave(S),
+        cl = S.w.open && uShr.callable(C);
+      const goes = A.I?.go,
+        deep = S.aim?.k === 'down' && typeof DOWN !== 'undefined' && DOWN.drift(S);
+      const act_ =
+          (lv ? `<button class="bare g-b g-do" data-g="aimgo">Leave with ${S.aim.n} crates</button>` : '') +
+          (cl
+            ? `<button class="bare g-b g-do" data-g="call">Call ${esc_(cl.p.n.replace(/^The /, 'the '))}<small>${cl.n} more${cl.pay ? ', and they pay 50% more' : ''}</small></button>`
+            : ''),
+        top = `${notes.length && S.w.open ? uShr.note(notes) + ' ' : ''}${a ? `<b class="${a.ok ? 'ok' : 'wrn'}">${{ strip: 'Crates', run: 'He is away in', hold: 'Winch' }[S.aim.k]} ${a.n}${S.aim.k === 'run' ? '' : `. ${a.s}`}.</b> ` : ''}${w ? `<b class="wrn">${w}</b> ` : ''}${goes ? `<b class="wrn">${deep ? 'The undertow carries you' : 'You are moved'} to the marked square${S.me.g ? ', and half of your Guard is lost' : ''}.</b> ` : ''}`;
+      s = `${optRow()}${act_}${top ? `<p class="do">${top}</p>` : ''}${dueT() || (top ? '' : `<p class="do">Nothing hits you if you end the turn now.</p>`)}`;
+    }
+    uHtml(E.info, s);
+    E.info.classList.remove('over');
+    if (sl && E.info.scrollHeight > E.info.clientHeight + 6)
+      E.info.classList.add('over'); /* what does not fit rises over the near edge of the board while it is asked for */
   }
   // ---------- what you could do, kind by kind, always in the same order. A kind does not say how it would end: a cold player with "lose 0" on a button stopped thinking and looked for it.
   // Touch a kind and every way of doing it says so for itself: each square you could walk to, each card of that kind, what End turn would then cost. All of them, none of them marked ----------
-  const KIND = { hit: 'Hit', hold: 'Guard', move: 'Move', shove: 'Shove', hand: 'Order' }, uShow = k => typeof FIRST === 'undefined' || FIRST.offers(C)[k], kindsOf = c => [c.v || c.by || c.fx && c.ty !== 'guard' ? 'hit' : c.guard ? 'hold' : '', c.push || c.pull ? 'shove' : '', c.aim === 'step' || c.blink || c.ty === 'move' ? 'move' : ''].filter(Boolean);
-  const after1 = N => N.over === 'lost' ? { dead: 1, me: S.me.hp } : N.over || N.quiet ? { won: 1, me: Math.max(0, S.me.hp - N.me.hp) } : (a => ({ me: S.me.hp - N.me.hp + a.me, dead: a.dead, won: a.won }))(FT.ahead(N));
-  function options() { // how many ways there are of each kind, the least they ask, and why there are none
-    const o = {}, no = {}; const put = (k, n) => { const q = o[k] ??= { n: 0, cost: 9 }; q.n++; q.cost = Math.min(q.cost, n); }; S.hand.forEach((h_, i) => { const K = kindsOf(FT.card(S, h_)), L = FT.aims(S, i); for (const k of K) L.length ? put(k, FT.cost(S, h_)) : no[k] ??= why(i)?.[0]; }); const T = Object.values(FT.steps(S)); if (T.length) { put('move', Math.min(...T.map(p => p.cost))); o.move.n = T.length; } const P = S.pals.filter(p => p.hp > 0 && !p.thing); if (P.length) { if (P.some(p => FT.orderOk(S, p))) o.hand = { n: P.length, cost: 0 }; else no.hand = S.order ? 'Given' : 'Cannot'; } return { o, no, pal: P.length > 0 };
+  const KIND = { hit: 'Hit', hold: 'Guard', move: 'Move', shove: 'Shove', hand: 'Order' },
+    uShow = k => typeof FIRST === 'undefined' || FIRST.offers(C)[k],
+    kindsOf = c =>
+      [
+        c.v || c.by || (c.fx && c.ty !== 'guard') ? 'hit' : c.guard ? 'hold' : '',
+        c.push || c.pull ? 'shove' : '',
+        c.aim === 'step' || c.blink || c.ty === 'move' ? 'move' : ''
+      ].filter(Boolean);
+  const after1 = N =>
+    N.over === 'lost'
+      ? { dead: 1, me: S.me.hp }
+      : N.over || N.quiet
+        ? { won: 1, me: Math.max(0, S.me.hp - N.me.hp) }
+        : (a => ({ me: S.me.hp - N.me.hp + a.me, dead: a.dead, won: a.won }))(FT.ahead(N));
+  function options() {
+    // how many ways there are of each kind, the least they ask, and why there are none
+    const o = {},
+      no = {};
+    const put = (k, n) => {
+      const q = (o[k] ??= { n: 0, cost: 9 });
+      q.n++;
+      q.cost = Math.min(q.cost, n);
+    };
+    S.hand.forEach((h_, i) => {
+      const K = kindsOf(FT.card(S, h_)),
+        L = FT.aims(S, i);
+      for (const k of K) L.length ? put(k, FT.cost(S, h_)) : (no[k] ??= why(i)?.[0]);
+    });
+    const T = Object.values(FT.steps(S));
+    if (T.length) {
+      put('move', Math.min(...T.map(p => p.cost)));
+      o.move.n = T.length;
+    }
+    const P = S.pals.filter(p => p.hp > 0 && !p.thing);
+    if (P.length) {
+      if (P.some(p => FT.orderOk(S, p))) o.hand = { n: P.length, cost: 0 };
+      else no.hand = S.order ? 'Given' : 'Cannot';
+    }
+    return { o, no, pal: P.length > 0 };
   }
   // the ways of one kind, each with what it would cost. A card that can be aimed says the least and the most
   function ways(k) {
-    const w = { sq: [], card: new Map() }; if (k === 'move') for (const p of Object.values(FT.steps(S))) { const u = FT.at(S, p.y, p.c); if (u && u.thing) continue; const N = FT.copy(S); FT.step(N, p.y, p.c); w.sq.push({ y: p.y, c: p.c, cost: p.cost, ...after1(N) }); }
-    if (k !== 'hand') S.hand.forEach((h_, i) => { if (!kindsOf(FT.card(S, h_)).includes(k)) return; const L = FT.aims(S, i), seen = new Set(), R = []; for (const a of L) { const id = a.self ? 's' : a.dir ? 'd' + a.dir : a.id || a.y + '.' + a.c; if (seen.has(id) || R.length > 20 || !a.self && k !== 'move' && !a.cells.some(p => FT.at(S, ...p)?.side === 'foe')) continue; seen.add(id); const N = FT.copy(S); if (FT.play(N, i, a) !== false) R.push(after1(N)); } if (R.length) { const v = R.map(x => x.dead ? 1e6 : x.me), a = Math.min(...v), b = Math.max(...v), t = x => x >= 1e6 ? 'you fall' : x; w.card.set(h_.u, a === b ? a >= 1e6 ? 'you fall' : `then lose ${a}` : `then lose ${t(a)} to ${b >= 1e6 ? 'all' : b}`); } }); return w;
+    const w = { sq: [], card: new Map() };
+    if (k === 'move')
+      for (const p of Object.values(FT.steps(S))) {
+        const u = FT.at(S, p.y, p.c);
+        if (u && u.thing) continue;
+        const N = FT.copy(S);
+        FT.step(N, p.y, p.c);
+        w.sq.push({ y: p.y, c: p.c, cost: p.cost, ...after1(N) });
+      }
+    if (k !== 'hand')
+      S.hand.forEach((h_, i) => {
+        if (!kindsOf(FT.card(S, h_)).includes(k)) return;
+        const L = FT.aims(S, i),
+          seen = new Set(),
+          R = [];
+        for (const a of L) {
+          const id = a.self ? 's' : a.dir ? 'd' + a.dir : a.id || a.y + '.' + a.c;
+          if (seen.has(id) || R.length > 20 || (!a.self && k !== 'move' && !a.cells.some(p => FT.at(S, ...p)?.side === 'foe'))) continue;
+          seen.add(id);
+          const N = FT.copy(S);
+          if (FT.play(N, i, a) !== false) R.push(after1(N));
+        }
+        if (R.length) {
+          const v = R.map(x => (x.dead ? 1e6 : x.me)),
+            a = Math.min(...v),
+            b = Math.max(...v),
+            t = x => (x >= 1e6 ? 'you fall' : x);
+          w.card.set(h_.u, a === b ? (a >= 1e6 ? 'you fall' : `then lose ${a}`) : `then lose ${t(a)} to ${b >= 1e6 ? 'all' : b}`);
+        }
+      });
+    return w;
   }
-  const optNow = () => S.quiet ? null : A.ops && A.ops.S === S && A.ops.n === C.n ? A.ops : (A.ops = { S, n: C.n, ...options() }), kindOn = () => A.kind && A.kindN === C.n && !S.quiet ? A.kind : '';
+  const optNow = () => (S.quiet ? null : A.ops && A.ops.S === S && A.ops.n === C.n ? A.ops : (A.ops = { S, n: C.n, ...options() })),
+    kindOn = () => (A.kind && A.kindN === C.n && !S.quiet ? A.kind : '');
   function optRow() {
-    if (S.quiet || C.ask) return ''; const O = optNow(), on = kindOn(), Q = Object.keys(KIND).filter(k => uShow(k) && (k !== 'hand' || O.pal)); return Q.length ? `<div class="g-opts">${Q.map(k => { const x = O.o[k]; return `<button class="bare g-b g-op${on === k ? ' on' : ''}" data-g="opt" data-v="${k}" aria-pressed="${on === k}"${x ? '' : ' disabled'}><b>${KIND[k]}${x ? `<i>${x.cost || 'free'}</i>` : ''}</b><small>${x ? k === 'move' ? `${x.n} ${pl(x.n, 'square')}` : k === 'hand' ? 'free, once' : `${x.n} ${pl(x.n, 'card')}` : O.no[k] || (k === 'move' ? 'No step left' : 'No card')}</small></button>`; }).join('')}</div>` : '';
+    if (S.quiet || C.ask) return '';
+    const O = optNow(),
+      on = kindOn(),
+      Q = Object.keys(KIND).filter(k => uShow(k) && (k !== 'hand' || O.pal));
+    return Q.length
+      ? `<div class="g-opts">${Q.map(k => {
+          const x = O.o[k];
+          return `<button class="bare g-b g-op${on === k ? ' on' : ''}" data-g="opt" data-v="${k}" aria-pressed="${on === k}"${x ? '' : ' disabled'}><b>${KIND[k]}${x ? `<i>${x.cost || 'free'}</i>` : ''}</b><small>${x ? (k === 'move' ? `${x.n} ${pl(x.n, 'square')}` : k === 'hand' ? 'free, once' : `${x.n} ${pl(x.n, 'card')}`) : O.no[k] || (k === 'move' ? 'No step left' : 'No card')}</small></button>`;
+        }).join('')}</div>`
+      : '';
   }
-  function pressOpt(k) { if (!optNow()?.o[k]) return; const on = kindOn() === k; A.pre = A.hov = null; A.sel = null; A.kind = on ? null : k; A.kindN = C.n; A.ways = on ? null : ways(k); if (!on && k === 'hand') { const p = S.pals.find(p => p.hp > 0 && !p.thing && FT.orderOk(S, p)); if (p) A.sel = { t: 'pal', id: p.id }; } say('ui'); hap('tap'); paint(); hand(); }
+  function pressOpt(k) {
+    if (!optNow()?.o[k]) return;
+    const on = kindOn() === k;
+    A.pre = A.hov = null;
+    A.sel = null;
+    A.kind = on ? null : k;
+    A.kindN = C.n;
+    A.ways = on ? null : ways(k);
+    if (!on && k === 'hand') {
+      const p = S.pals.find(p => p.hp > 0 && !p.thing && FT.orderOk(S, p));
+      if (p) A.sel = { t: 'pal', id: p.id };
+    }
+    say('ui');
+    hap('tap');
+    paint();
+    hand();
+  }
   // why a card is dark: a word for the card, a sentence for under the board
-  const why = i => { if (FT.aims(S, i).length) return null; const k = S.hand[i], c = FT.card(S, k), n = FT.cost(S, k), up = FT.awake(S).length; if (n > S.breath) return [`Needs ${n}`, `Needs ${n} breath. You have ${S.breath}.`]; if (S.quiet) return ['', 'Nobody in reach.']; if (c.aim === 'pal') return ['Nobody beside you', 'Nobody beside you to use it on.']; if (c.need && !FT.awake(S).some(e => e.st[c.need])) return [`No ${WORDS[c.need].n}`, `Nobody in reach has ${WORDS[c.need].n}.`]; if (c.aim === 'step') return ['No way there', 'There is no free square to come to.']; if (!up) return ['Nobody awake', 'Nobody is awake.']; return c.aim === 'dir' ? ['Nobody in line', 'Nobody stands in line with you.'] : ['Too far', 'Nobody in reach from here.']; };
+  const why = i => {
+    if (FT.aims(S, i).length) return null;
+    const k = S.hand[i],
+      c = FT.card(S, k),
+      n = FT.cost(S, k),
+      up = FT.awake(S).length;
+    if (n > S.breath) return [`Needs ${n}`, `Needs ${n} breath. You have ${S.breath}.`];
+    if (S.quiet) return ['', 'Nobody in reach.'];
+    if (c.aim === 'pal') return ['Nobody beside you', 'Nobody beside you to use it on.'];
+    if (c.need && !FT.awake(S).some(e => e.st[c.need])) return [`No ${WORDS[c.need].n}`, `Nobody in reach has ${WORDS[c.need].n}.`];
+    if (c.aim === 'step') return ['No way there', 'There is no free square to come to.'];
+    if (!up) return ['Nobody awake', 'Nobody is awake.'];
+    return c.aim === 'dir' ? ['Nobody in line', 'Nobody stands in line with you.'] : ['Too far', 'Nobody in reach from here.'];
+  };
   // where what you will lose comes from, blow by blow, as the rules played it
-  const dueT = () => { const P = C.ahead(), L = (P?.hits || []).filter(h => h.id === 'me' && h.d > 0); if (!L.length) return ''; const g = L.reduce((a, h) => a + h.g, 0), nm_ = h => { const e = byId(h.by); return WORDS[h.by] ? WORDS[h.by].n : e ? h.burst ? `${nm(e)} bursting` : nm(e) : 'A blow'; }; return `<p class="due">${L.slice(0, 6).map(h => `${nm_(h)} <b>${h.d}</b>`).join(', ')}${L.length > 6 ? ' and more' : ''}.${g ? ` Guard takes ${g}.` : ''}</p>`; };
+  const dueT = () => {
+    const P = C.ahead(),
+      L = (P?.hits || []).filter(h => h.id === 'me' && h.d > 0);
+    if (!L.length) return '';
+    const g = L.reduce((a, h) => a + h.g, 0),
+      nm_ = h => {
+        const e = byId(h.by);
+        return WORDS[h.by] ? WORDS[h.by].n : e ? (h.burst ? `${nm(e)} bursting` : nm(e)) : 'A blow';
+      };
+    return `<p class="due">${L.slice(0, 6)
+      .map(h => `${nm_(h)} <b>${h.d}</b>`)
+      .join(', ')}${L.length > 6 ? ' and more' : ''}.${g ? ` Guard takes ${g}.` : ''}</p>`;
+  };
   const swapAt = p => !S.quiet && !p.thing && p.hp > 0 && FT.steps(S)[FT.key(S, p.y, p.c)];
-  const I_waves = () => { const W = S.waves, none = !FT.awake(S).length, of = w => (w.L || w.ks || []).length, first = W[0], now = W.filter(w => w.L && w.t <= S.turn || none && w === first).reduce((a, w) => a + of(w), 0), rest = W.filter(w => !(w.L && w.t <= S.turn || none && w === first)), t = rest.length ? Math.min(...rest.map(w => w.t)) : 0, m = rest.filter(w => w.t === t).reduce((a, w) => a + of(w), 0); return now ? `${now} more ${now > 1 ? 'arrive' : 'arrives'} when you end the turn.` : m ? `${m} more ${m > 1 ? 'arrive' : 'arrives'} in ${t - S.turn + 1} turns.` : ''; };
+  const I_waves = () => {
+    const W = S.waves,
+      none = !FT.awake(S).length,
+      of = w => (w.L || w.ks || []).length,
+      first = W[0],
+      now = W.filter(w => (w.L && w.t <= S.turn) || (none && w === first)).reduce((a, w) => a + of(w), 0),
+      rest = W.filter(w => !((w.L && w.t <= S.turn) || (none && w === first))),
+      t = rest.length ? Math.min(...rest.map(w => w.t)) : 0,
+      m = rest.filter(w => w.t === t).reduce((a, w) => a + of(w), 0);
+    return now
+      ? `${now} more ${now > 1 ? 'arrive' : 'arrives'} when you end the turn.`
+      : m
+        ? `${m} more ${m > 1 ? 'arrive' : 'arrives'} in ${t - S.turn + 1} turns.`
+        : '';
+  };
   // ---------- life, breath and the buttons ----------
   function endText() {
-    if (A.busy) return ['', 'Wait', '']; if (S.over || C.ask) return ['', '', '']; if (S.quiet && S.w.open) return uShr.end(C); if (S.quiet) { const w = nextWalk(); return !w ? ['', 'Nowhere to go', ''] : w.wake ? ['go wake', 'Wake them', w.wake] : ['go', 'Walk on', '']; } const P = C.ahead(), fell = S.pals.filter(p => p.hp > 0 && !p.thing && P.fell.includes(p.id)).map(nm), f = fell.length ? `${fell.join(' and ')} ${fell.length > 1 ? 'fall' : 'falls'}` : '';
-    if (P.N.away) return ['dead', 'End turn', 'He gets away']; if (P.dead) { const all = P.hits.filter(x => x.id === 'me').reduce((a, x) => a + x.d - x.g, 0); return ['dead', 'End turn', all > S.me.hp ? `You fall, by ${all - S.me.hp}` : 'You fall']; } if (P.won) return [P.me > S.me.hp * .15 ? '' : 'go', 'End turn', (P.N.over === 'won' ? 'Wins the map' : S.w.fixed ? 'Clears the floor' : 'Wins the fight') + (P.N.fled > S.fled ? ', the rest run' : '') + (P.me ? `, lose ${P.me}` : ''), P.me > S.me.hp * .15 ? 'red' : 'ok']; const out = !S.hand.some((k, i) => FT.aims(S, i).length); return [out ? 'go' : '', 'End turn', (P.me ? `lose ${P.me}` : 'nothing gets through') + (f ? `. ${f}` : ''), P.me || f ? 'red' : 'ok'];
+    if (A.busy) return ['', 'Wait', ''];
+    if (S.over || C.ask) return ['', '', ''];
+    if (S.quiet && S.w.open) return uShr.end(C);
+    if (S.quiet) {
+      const w = nextWalk();
+      return !w ? ['', 'Nowhere to go', ''] : w.wake ? ['go wake', 'Wake them', w.wake] : ['go', 'Walk on', ''];
+    }
+    const P = C.ahead(),
+      fell = S.pals.filter(p => p.hp > 0 && !p.thing && P.fell.includes(p.id)).map(nm),
+      f = fell.length ? `${fell.join(' and ')} ${fell.length > 1 ? 'fall' : 'falls'}` : '';
+    if (P.N.away) return ['dead', 'End turn', 'He gets away'];
+    if (P.dead) {
+      const all = P.hits.filter(x => x.id === 'me').reduce((a, x) => a + x.d - x.g, 0);
+      return ['dead', 'End turn', all > S.me.hp ? `You fall, by ${all - S.me.hp}` : 'You fall'];
+    }
+    if (P.won)
+      return [
+        P.me > S.me.hp * 0.15 ? '' : 'go',
+        'End turn',
+        (P.N.over === 'won' ? 'Wins the map' : S.w.fixed ? 'Clears the floor' : 'Wins the fight') +
+          (P.N.fled > S.fled ? ', the rest run' : '') +
+          (P.me ? `, lose ${P.me}` : ''),
+        P.me > S.me.hp * 0.15 ? 'red' : 'ok'
+      ];
+    const out = !S.hand.some((k, i) => FT.aims(S, i).length);
+    return [out ? 'go' : '', 'End turn', (P.me ? `lose ${P.me}` : 'nothing gets through') + (f ? `. ${f}` : ''), P.me || f ? 'red' : 'ok'];
   }
   function hud() {
-    if (!E || !S) return; const v = A.busy && F?.hero ? { hp: F.hero.hp, g: F.hero.g } : S.me, P = A.busy || S.quiet || S.over ? null : C.ahead(), m = S.me.max, mb = FT.maxBreath(S), [cl, a, b, bc] = endText(); OL.to = Math.max(0, v.hp / m); OL.th = P ? P.me / m : 0; uHtml(E.life.children[1], `${Math.max(0, v.hp)}<small>of ${m}</small>`); uHtml(E.life.children[2], P?.me ? `-${P.me}` : ''); E.life.setAttribute('aria-label', `Life ${v.hp} of ${m}`); E.life.classList.toggle('dead', !!P?.dead); OM.to = Math.min(1, S.breath / Math.max(3, mb)); uHtml(E.breath.children[1], `${S.breath}<small>breath</small>`); uHtml(E.breath.children[2], S.breath && !S.quiet && !A.busy ? `kept, ${FT.sc(S, 'guard', T10.rest * S.breath)} Guard` : ''); E.breath.setAttribute('aria-label', `Breath ${S.breath}`);
-    E.end.className = 'bare g-b g-end ' + cl; E.end.disabled = !a || A.busy || a === 'Nowhere to go'; uHtml(E.end, `<span>${a}</span>${b ? `<small class="${bc || ''}">${b}</small>` : ''}`); E.end.classList.toggle('long', b.length > 22); E.undo.disabled = A.busy || !C.canUndo; E.fl.disabled = A.busy || S.fl < 1 || !!S.drank || S.me.hp >= m || !!S.over; uHtml(E.fl, `<img src="assets/item/flask_life.webp" alt=""><b>${S.fl}</b>`); E.fl.setAttribute('aria-label', `Drink a flask, ${S.fl} left`);
-    uHtml(E.way, S.w.open || S.w.fixed ? uShr.marks(C) : C.w.packs.map((p, i) => `<i class="${p.boss ? 'b ' : ''}${S.ps[i] === 2 && !S.foes.some(e => e.pk === i && e.hp > 0) ? 'x' : S.ps[i] === 2 ? 'on' : ''}"></i>`).join('') + (C.map.chart?.kp ? `<button class="bare g-pw" data-g="p:pow" data-v="${C.map.chart.kp}" aria-label="${esc_(RULES[C.map.chart.kp].n)}">${uPic('skill/' + RULES[C.map.chart.kp].art, '')}</button>` : '')); const les = !A.busy && typeof FIRST !== 'undefined' && FIRST.lesson(C); E.f.classList.toggle('g-les', !!les); uHtml(E.name, les ? `<b>${les.n}</b><span>${les.t}</span>` : `<b>${esc_(C.map.n || 'The shore')}</b><span>${S.w.fixed || S.w.open ? uShr.floor(C) : S.quiet ? `Tier ${C.map.tier}${S.aim && AIMS.ok(S.aim.k) ? `, ${AIMS.INFO[S.aim.k].n.replace(/^./, c => c.toLowerCase())}` : ''}` : `Turn ${S.turn}${S.turn >= (S.w.d?.early ? 4 : 9) && !S.w.open ? ', the tide is in' : ''}`}</span>`); uHtml(E.spd, `${DBS().spd || 1}x`);
+    if (!E || !S) return;
+    const v = A.busy && F?.hero ? { hp: F.hero.hp, g: F.hero.g } : S.me,
+      P = A.busy || S.quiet || S.over ? null : C.ahead(),
+      m = S.me.max,
+      mb = FT.maxBreath(S),
+      [cl, a, b, bc] = endText();
+    OL.to = Math.max(0, v.hp / m);
+    OL.th = P ? P.me / m : 0;
+    uHtml(E.life.children[1], `${Math.max(0, v.hp)}<small>of ${m}</small>`);
+    uHtml(E.life.children[2], P?.me ? `-${P.me}` : '');
+    E.life.setAttribute('aria-label', `Life ${v.hp} of ${m}`);
+    E.life.classList.toggle('dead', !!P?.dead);
+    OM.to = Math.min(1, S.breath / Math.max(3, mb));
+    uHtml(E.breath.children[1], `${S.breath}<small>breath</small>`);
+    uHtml(E.breath.children[2], S.breath && !S.quiet && !A.busy ? `kept, ${FT.sc(S, 'guard', T10.rest * S.breath)} Guard` : '');
+    E.breath.setAttribute('aria-label', `Breath ${S.breath}`);
+    E.end.className = 'bare g-b g-end ' + cl;
+    E.end.disabled = !a || A.busy || a === 'Nowhere to go';
+    uHtml(E.end, `<span>${a}</span>${b ? `<small class="${bc || ''}">${b}</small>` : ''}`);
+    E.end.classList.toggle('long', b.length > 22);
+    E.undo.disabled = A.busy || !C.canUndo;
+    E.fl.disabled = A.busy || S.fl < 1 || !!S.drank || S.me.hp >= m || !!S.over;
+    uHtml(E.fl, `<img src="assets/item/flask_life.webp" alt=""><b>${S.fl}</b>`);
+    E.fl.setAttribute('aria-label', `Drink a flask, ${S.fl} left`);
+    uHtml(
+      E.way,
+      S.w.open || S.w.fixed
+        ? uShr.marks(C)
+        : C.w.packs
+            .map((p, i) => `<i class="${p.boss ? 'b ' : ''}${S.ps[i] === 2 && !S.foes.some(e => e.pk === i && e.hp > 0) ? 'x' : S.ps[i] === 2 ? 'on' : ''}"></i>`)
+            .join('') +
+            (C.map.chart?.kp
+              ? `<button class="bare g-pw" data-g="p:pow" data-v="${C.map.chart.kp}" aria-label="${esc_(RULES[C.map.chart.kp].n)}">${uPic('skill/' + RULES[C.map.chart.kp].art, '')}</button>`
+              : '')
+    );
+    const les = !A.busy && typeof FIRST !== 'undefined' && FIRST.lesson(C);
+    E.f.classList.toggle('g-les', !!les);
+    uHtml(
+      E.name,
+      les
+        ? `<b>${les.n}</b><span>${les.t}</span>`
+        : `<b>${esc_(C.map.n || 'The shore')}</b><span>${S.w.fixed || S.w.open ? uShr.floor(C) : S.quiet ? `Tier ${C.map.tier}${S.aim && AIMS.ok(S.aim.k) ? `, ${AIMS.INFO[S.aim.k].n.replace(/^./, c => c.toLowerCase())}` : ''}` : `Turn ${S.turn}${S.turn >= (S.w.d?.early ? 4 : 9) && !S.w.open ? ', the tide is in' : ''}`}</span>`
+    );
+    uHtml(E.spd, `${DBS().spd || 1}x`);
   }
-  function orbs(now) { orbT = requestAnimationFrame(orbs); const dt = Math.min(.05, (now - (A.t || now)) / 1000); A.t = now; if ((A.k = !A.k)) return; OL.draw(dt * 2); OM.draw(dt * 2); }
+  function orbs(now) {
+    orbT = requestAnimationFrame(orbs);
+    const dt = Math.min(0.05, (now - (A.t || now)) / 1000);
+    A.t = now;
+    if ((A.k = !A.k)) return;
+    OL.draw(dt * 2);
+    OM.draw(dt * 2);
+  }
   // ---------- the hand. A card keeps its place until the turn ends; one that is played leaves its gap ----------
   function hand(force) {
-    if (!E || !S || A.ended) return; { const o = S.w.open && S.quiet && !A.busy && !A.cards && !S.hand.some((k, i) => FT.aims(S, i).length); E.place.hidden = !o; E.hand.hidden = !!o; if (o) uShr.panel(C, E.place); } const us = S.hand.map(k => k.u), H = E.hand, key = S.turns + '.' + S.fights + '.' + S.turn + '.' + S.quiet; if (slots.key !== key) { slots = us.slice(); slots.key = key; } for (let j = 0; j < slots.length; j++) if (slots[j] && !us.includes(slots[j])) slots[j] = 0; for (const u of us) if (!slots.includes(u)) { const g = slots.indexOf(0); g < 0 ? slots.push(u) : slots[g] = u; }
-    const old = {}; for (const el of H.children) if (!el.classList.contains('gone')) old[el.dataset.u] = el; const r = { w: H.clientWidth, h: H.clientHeight }, n = slots.length, M = A.mode; let w, hh, at; if (M === 'tall' && r.w < 520) { const k = n > 6 ? 4 : 3; w = (r.w - 8) / k - 5; hh = (r.h - 6) / 2 - 5; at = j => [6 + (j % k) * (w + 5), 5 + Math.floor(j / k) * (hh + 6)]; } else if (M === 'tall') { w = Math.min(r.h * .72, r.w / Math.max(4, Math.min(n, 5)) - 5, 176); hh = Math.min(r.h - 8, w * 1.62); const g = Math.min(w + 7, (r.w - w - 4) / Math.max(1, n - 1)); at = j => [r.w / 2 + (j - (n - 1) / 2) * g - w / 2, (r.h - hh) / 2]; } else if (M === 'side') { w = r.w - 4; const k = Math.max(4, n); hh = Math.min(136, (r.h - 4) / Math.min(k, 7) - 5); const g = Math.min(hh + 6, (r.h - hh - 2) / Math.max(1, n - 1)); at = j => [2, j * g]; } else { w = Math.min(176, (r.w - 10) / 2); const rows = Math.ceil(Math.max(4, n) / 2); hh = Math.min(w * 1.34, (r.h - 4) / rows - 8); at = j => [r.w / 2 + (j % 2 ? 4 : -w - 4), (r.h - rows * (hh + 8)) / 2 + Math.floor(j / 2) * (hh + 8)]; }
-    H.classList.toggle('flat', M === 'tall' && r.w < 520); H.style.setProperty('--fz', (M === 'side' ? 13.5 : clamp_(w / 11, 12, 15)).toFixed(1) + 'px'); H.style.setProperty('--w', w + 'px'); H.style.setProperty('--h', hh + 'px'); const keepU = S.keep || kept(); S.hand.forEach((k, i) => { const c = FT.card(S, k), cost = FT.cost(S, k), L = FT.aims(S, i), up = A.sel?.t === 'card' && A.sel.u === k.u, j = slots.indexOf(k.u), [x, y] = at(j); let el = old[k.u]; const born = !el; if (born) { el = document.createElement('button'); el.className = 'bare g-card'; el.dataset.u = k.u; el.style.transform = `translate(${r.w / 2}px,${r.h + 60}px) scale(.7)`; el.style.opacity = 0; H.append(el); } delete old[k.u];
-      const rigs = (h.rigs?.[k.id] || []).filter(Boolean).length; uHtml(el, `<span class="art" style="background-image:url(assets/skill/${c.art}.webp)"></span><span class="fr"></span><span class="bd"><b class="nm">${c.n}</b><span class="tx">${words(FT.text(S, c))}</span></span><span class="co">${cost}</span>${rigs ? `<span class="rg">${'<i></i>'.repeat(rigs)}</span>` : ''}${L.length || S.quiet ? '' : `<span class="wy">${why(i)[0]}</span>`}${kindOn() && !A.sel && A.ways?.card.has(k.u) ? `<span class="wy pr">${A.ways.card.get(k.u)}</span>` : ''}${S.quiet ? '' : `<span class="kp${k.u === keepU ? ' on' : ''}${c.stay ? ' st' : ''}" data-k="${k.u}">${uSvg(IC10.pin)}<em>${k.u === keepU || c.stay ? 'Kept' : 'Keep'}</em></span>`}`); el.classList.toggle('no', !L.length); el.classList.toggle('up', up); el.classList.toggle('way', !!(kindOn() && !A.sel && A.ways?.card.has(k.u))); el.classList.toggle('teach', !up && L.length > 0 && !S.quiet && typeof FIRST !== 'undefined' && FIRST.about(C, c.ty)); el.classList.toggle('t-' + c.ty, true); el.setAttribute('aria-label', `${c.n}, ${cost} breath. ${FT.text(S, c)}`); el.style.zIndex = up ? 30 : j + 1; const [dx, dy, s] = up ? M === 'tall' ? [0, r.w < 520 ? 0 : -Math.min(22, y + 14), 1.04] : [M === 'side' ? -12 : 0, 0, 1.04] : [0, 0, 1], go = () => { el.style.transform = `translate(${x + dx}px,${y + dy}px) scale(${s})`; el.style.opacity = 1; }; if (born && !calm()) { el.getBoundingClientRect(); el.style.transitionDelay = i * 35 + 'ms'; go(); setTimeout(() => { el.style.transitionDelay = ''; }, 400); } else if (drag?.on && drag.u === k.u) { } else go(); });
-    for (const u in old) gone(old[u], 0); fit();
+    if (!E || !S || A.ended) return;
+    {
+      const o = S.w.open && S.quiet && !A.busy && !A.cards && !S.hand.some((k, i) => FT.aims(S, i).length);
+      E.place.hidden = !o;
+      E.hand.hidden = !!o;
+      if (o) uShr.panel(C, E.place);
+    }
+    const us = S.hand.map(k => k.u),
+      H = E.hand,
+      key = S.turns + '.' + S.fights + '.' + S.turn + '.' + S.quiet;
+    if (slots.key !== key) {
+      slots = us.slice();
+      slots.key = key;
+    }
+    for (let j = 0; j < slots.length; j++) if (slots[j] && !us.includes(slots[j])) slots[j] = 0;
+    for (const u of us)
+      if (!slots.includes(u)) {
+        const g = slots.indexOf(0);
+        g < 0 ? slots.push(u) : (slots[g] = u);
+      }
+    const old = {};
+    for (const el of H.children) if (!el.classList.contains('gone')) old[el.dataset.u] = el;
+    const r = { w: H.clientWidth, h: H.clientHeight },
+      n = slots.length,
+      M = A.mode;
+    let w, hh, at;
+    if (M === 'tall' && r.w < 520) {
+      const k = n > 6 ? 4 : 3;
+      w = (r.w - 8) / k - 5;
+      hh = (r.h - 6) / 2 - 5;
+      at = j => [6 + (j % k) * (w + 5), 5 + Math.floor(j / k) * (hh + 6)];
+    } else if (M === 'tall') {
+      w = Math.min(r.h * 0.72, r.w / Math.max(4, Math.min(n, 5)) - 5, 176);
+      hh = Math.min(r.h - 8, w * 1.62);
+      const g = Math.min(w + 7, (r.w - w - 4) / Math.max(1, n - 1));
+      at = j => [r.w / 2 + (j - (n - 1) / 2) * g - w / 2, (r.h - hh) / 2];
+    } else if (M === 'side') {
+      w = r.w - 4;
+      const k = Math.max(4, n);
+      hh = Math.min(136, (r.h - 4) / Math.min(k, 7) - 5);
+      const g = Math.min(hh + 6, (r.h - hh - 2) / Math.max(1, n - 1));
+      at = j => [2, j * g];
+    } else {
+      w = Math.min(176, (r.w - 10) / 2);
+      const rows = Math.ceil(Math.max(4, n) / 2);
+      hh = Math.min(w * 1.34, (r.h - 4) / rows - 8);
+      at = j => [r.w / 2 + (j % 2 ? 4 : -w - 4), (r.h - rows * (hh + 8)) / 2 + Math.floor(j / 2) * (hh + 8)];
+    }
+    H.classList.toggle('flat', M === 'tall' && r.w < 520);
+    H.style.setProperty('--fz', (M === 'side' ? 13.5 : clamp_(w / 11, 12, 15)).toFixed(1) + 'px');
+    H.style.setProperty('--w', w + 'px');
+    H.style.setProperty('--h', hh + 'px');
+    const keepU = S.keep || kept();
+    S.hand.forEach((k, i) => {
+      const c = FT.card(S, k),
+        cost = FT.cost(S, k),
+        L = FT.aims(S, i),
+        up = A.sel?.t === 'card' && A.sel.u === k.u,
+        j = slots.indexOf(k.u),
+        [x, y] = at(j);
+      let el = old[k.u];
+      const born = !el;
+      if (born) {
+        el = document.createElement('button');
+        el.className = 'bare g-card';
+        el.dataset.u = k.u;
+        el.style.transform = `translate(${r.w / 2}px,${r.h + 60}px) scale(.7)`;
+        el.style.opacity = 0;
+        H.append(el);
+      }
+      delete old[k.u];
+      const rigs = (h.rigs?.[k.id] || []).filter(Boolean).length;
+      uHtml(
+        el,
+        `<span class="art" style="background-image:url(assets/skill/${c.art}.webp)"></span><span class="fr"></span><span class="bd"><b class="nm">${c.n}</b><span class="tx">${words(FT.text(S, c))}</span></span><span class="co">${cost}</span>${rigs ? `<span class="rg">${'<i></i>'.repeat(rigs)}</span>` : ''}${L.length || S.quiet ? '' : `<span class="wy">${why(i)[0]}</span>`}${kindOn() && !A.sel && A.ways?.card.has(k.u) ? `<span class="wy pr">${A.ways.card.get(k.u)}</span>` : ''}${S.quiet ? '' : `<span class="kp${k.u === keepU ? ' on' : ''}${c.stay ? ' st' : ''}" data-k="${k.u}">${uSvg(IC10.pin)}<em>${k.u === keepU || c.stay ? 'Kept' : 'Keep'}</em></span>`}`
+      );
+      el.classList.toggle('no', !L.length);
+      el.classList.toggle('up', up);
+      el.classList.toggle('way', !!(kindOn() && !A.sel && A.ways?.card.has(k.u)));
+      el.classList.toggle('teach', !up && L.length > 0 && !S.quiet && typeof FIRST !== 'undefined' && FIRST.about(C, c.ty));
+      el.classList.toggle('t-' + c.ty, true);
+      el.setAttribute('aria-label', `${c.n}, ${cost} breath. ${FT.text(S, c)}`);
+      el.style.zIndex = up ? 30 : j + 1;
+      const [dx, dy, s] = up ? (M === 'tall' ? [0, r.w < 520 ? 0 : -Math.min(22, y + 14), 1.04] : [M === 'side' ? -12 : 0, 0, 1.04]) : [0, 0, 1],
+        go = () => {
+          el.style.transform = `translate(${x + dx}px,${y + dy}px) scale(${s})`;
+          el.style.opacity = 1;
+        };
+      if (born && !calm()) {
+        el.getBoundingClientRect();
+        el.style.transitionDelay = i * 35 + 'ms';
+        go();
+        setTimeout(() => {
+          el.style.transitionDelay = '';
+        }, 400);
+      } else if (drag?.on && drag.u === k.u) {
+      } else go();
+    });
+    for (const u in old) gone(old[u], 0);
+    fit();
   }
   // words that do not fit are set a little smaller, never below 11.5
-  const fit = () => { for (const el of E.hand.children) { const b = el.querySelector('.bd'), k = E.hand.style.cssText + el._h; if (!b || el.fk === k) continue; el.fk = k; b.style.fontSize = ''; b.classList.remove('low'); let z = parseFloat(getComputedStyle(b).fontSize); while (b.scrollHeight > b.clientHeight + 1 && z > 11.5) { z = Math.max(11.5, z - .5); b.style.fontSize = z + 'px'; } if (b.scrollHeight > b.clientHeight + 1) b.classList.add('low'); } };
-  const kept = () => { const L = S.hand.filter(k => !FT.card(S, k).stay).sort((a, b) => FT.card(S, b).cost - FT.card(S, a).cost); return L[0]?.u; };
-  const gone = (el, played) => { if (!el || el.classList.contains('gone')) return; el.classList.add('gone'); const r = el.getBoundingClientRect(), f = E.fld.getBoundingClientRect(); el.style.transition = 'transform .26s ease-in,opacity .26s ease-in'; const m = el.style.transform; el.style.transform = played ? `translate(${f.left + f.width / 2 - r.width / 2 - E.hand.getBoundingClientRect().left}px,${f.top + f.height * .55 - E.hand.getBoundingClientRect().top - r.height / 2}px) scale(.35)` : m + ' translateY(70px) scale(.8)'; el.style.opacity = 0; setTimeout(() => el.remove(), calm() ? 0 : 280); };
+  const fit = () => {
+    for (const el of E.hand.children) {
+      const b = el.querySelector('.bd'),
+        k = E.hand.style.cssText + el._h;
+      if (!b || el.fk === k) continue;
+      el.fk = k;
+      b.style.fontSize = '';
+      b.classList.remove('low');
+      let z = parseFloat(getComputedStyle(b).fontSize);
+      while (b.scrollHeight > b.clientHeight + 1 && z > 11.5) {
+        z = Math.max(11.5, z - 0.5);
+        b.style.fontSize = z + 'px';
+      }
+      if (b.scrollHeight > b.clientHeight + 1) b.classList.add('low');
+    }
+  };
+  const kept = () => {
+    const L = S.hand.filter(k => !FT.card(S, k).stay).sort((a, b) => FT.card(S, b).cost - FT.card(S, a).cost);
+    return L[0]?.u;
+  };
+  const gone = (el, played) => {
+    if (!el || el.classList.contains('gone')) return;
+    el.classList.add('gone');
+    const r = el.getBoundingClientRect(),
+      f = E.fld.getBoundingClientRect();
+    el.style.transition = 'transform .26s ease-in,opacity .26s ease-in';
+    const m = el.style.transform;
+    el.style.transform = played
+      ? `translate(${f.left + f.width / 2 - r.width / 2 - E.hand.getBoundingClientRect().left}px,${f.top + f.height * 0.55 - E.hand.getBoundingClientRect().top - r.height / 2}px) scale(.35)`
+      : m + ' translateY(70px) scale(.8)';
+    el.style.opacity = 0;
+    setTimeout(() => el.remove(), calm() ? 0 : 280);
+  };
   // ---------- doing it ----------
   // something a place offers: call, travel, walk there, leave with the wreck. f gives false when it could not be done
-  function act(f, answer) { if (A.busy || S.over || C.ask && !answer) return false; notes = []; if (f(C) === false) { say('deny'); return false; } S = C.S; hap('place'); after0(); return true; }
-  const after0 = () => { A.sel = A.hov = A.pre = null; drain(); };
-  const after = () => { notes = []; A.sel = A.hov = A.pre = null; drain(); };
-  function playCard(u, a) { const i = cardI(u); if (i < 0 || !a) return false; const el = E.hand.querySelector(`[data-u="${u}"]`); A.was = slots.map((s, j) => s || A.was?.[j] || 0); if (!C.play(i, a)) { say('deny'); return false; } S = C.S; say('play'); hap('pick'); gone(el, 1); after(); return true; }
-  function walkTo(y, c) { if (!C.step(y, c)) { say('deny'); return false; } S = C.S; after(); return true; }
-  function giveOrder(id, o) { if (!C.order(id, o)) { say('deny'); return false; } say('ui'); after(); return true; }
-  function endTurn() { if (S.quiet || A.busy || S.over || performance.now() - (A.free || 0) < 260) return false; /* a tap meant for Wait does not end the next turn */ const was = S.hand.map(k => k.u), P0_ = C.ahead(); A.held = { hp: S.me.hp, hit: P0_ ? P0_.hits.filter(h => h.id === 'me' && h.g >= h.d).reduce((a, h) => a + h.d, 0) : 0 }; if (!C.end()) return false; S = C.S; hap('pick'); say('turn'); for (const u of was) if (cardI(u) < 0) gone(E.hand.querySelector(`[data-u="${u}"]`), 0); A.turned = 1; after(); return true; }
+  function act(f, answer) {
+    if (A.busy || S.over || (C.ask && !answer)) return false;
+    notes = [];
+    if (f(C) === false) {
+      say('deny');
+      return false;
+    }
+    S = C.S;
+    hap('place');
+    after0();
+    return true;
+  }
+  const after0 = () => {
+    A.sel = A.hov = A.pre = null;
+    drain();
+  };
+  const after = () => {
+    notes = [];
+    A.sel = A.hov = A.pre = null;
+    drain();
+  };
+  function playCard(u, a) {
+    const i = cardI(u);
+    if (i < 0 || !a) return false;
+    const el = E.hand.querySelector(`[data-u="${u}"]`);
+    A.was = slots.map((s, j) => s || A.was?.[j] || 0);
+    if (!C.play(i, a)) {
+      say('deny');
+      return false;
+    }
+    S = C.S;
+    say('play');
+    hap('pick');
+    gone(el, 1);
+    after();
+    return true;
+  }
+  function walkTo(y, c) {
+    if (!C.step(y, c)) {
+      say('deny');
+      return false;
+    }
+    S = C.S;
+    after();
+    return true;
+  }
+  function giveOrder(id, o) {
+    if (!C.order(id, o)) {
+      say('deny');
+      return false;
+    }
+    say('ui');
+    after();
+    return true;
+  }
+  function endTurn() {
+    if (S.quiet || A.busy || S.over || performance.now() - (A.free || 0) < 260) return false;
+    /* a tap meant for Wait does not end the next turn */ const was = S.hand.map(k => k.u),
+      P0_ = C.ahead();
+    A.held = { hp: S.me.hp, hit: P0_ ? P0_.hits.filter(h => h.id === 'me' && h.g >= h.d).reduce((a, h) => a + h.d, 0) : 0 };
+    if (!C.end()) return false;
+    S = C.S;
+    hap('pick');
+    say('turn');
+    for (const u of was) if (cardI(u) < 0) gone(E.hand.querySelector(`[data-u="${u}"]`), 0);
+    A.turned = 1;
+    after();
+    return true;
+  }
   // the next square up the shore that wakes nobody; if there is none, the nearest that does
   function nextWalk() {
-    if (A.nw?.n === C.n && A.nw.C === C) return A.nw.p; const near = (a, b) => a.y - b.y || Math.abs(a.c - S.me.c) - Math.abs(b.c - S.me.c), T = Object.values(FT.steps(S)), wk = p => Object.keys(FT.wakesAt(S, p.y, p.c)).length; let p = null; for (const q of T.filter(q => q.y < S.me.y && !wk(q)).sort(near).slice(0, 14)) { const r = trial(q.y, q.c); if (!r.up.length) { p = q; break; } }
-    if (!p) for (const q of T.filter(q => wk(q) || q.y < S.me.y).sort((a, b) => a.n - b.n || a.y - b.y).slice(0, 60)) { const r = trial(q.y, q.c); if (r.up.length) { p = { ...q, wake: uCap(packT(r.up)) }; break; } } A.nw = { n: C.n, C, p }; return p;
+    if (A.nw?.n === C.n && A.nw.C === C) return A.nw.p;
+    const near = (a, b) => a.y - b.y || Math.abs(a.c - S.me.c) - Math.abs(b.c - S.me.c),
+      T = Object.values(FT.steps(S)),
+      wk = p => Object.keys(FT.wakesAt(S, p.y, p.c)).length;
+    let p = null;
+    for (const q of T.filter(q => q.y < S.me.y && !wk(q))
+      .sort(near)
+      .slice(0, 14)) {
+      const r = trial(q.y, q.c);
+      if (!r.up.length) {
+        p = q;
+        break;
+      }
+    }
+    if (!p)
+      for (const q of T.filter(q => wk(q) || q.y < S.me.y)
+        .sort((a, b) => a.n - b.n || a.y - b.y)
+        .slice(0, 60)) {
+        const r = trial(q.y, q.c);
+        if (r.up.length) {
+          p = { ...q, wake: uCap(packT(r.up)) };
+          break;
+        }
+      }
+    A.nw = { n: C.n, C, p };
+    return p;
   }
   function press(k, b) {
-    if (k === 'close') { E.ask.hidden = true; return; } if (k === 'leave') { leave(); return; } if (k === 'menu') return menu(); if (k === 'speed') { const d = DBS(); d.spd = d.spd >= 3 ? 1 : (d.spd || 1) + 1; if (F) F.speed = d.spd; try { save(); } catch (e) { } return hud(); }
-    if (A.busy) { F.hurry(); if (k !== 'end') return; return; } if (!C || S.over) return; if (k === 'opt') return pressOpt(b.dataset.v); if (k === 'aimgo') return act(R => R.act(x => AIMS.leave(x))); if (k === 'call') return act(R => OPEN.call(R)); if (/^p:/.test(k)) return uShr.press(C, k.slice(2), b); if (k === 'end') { if (S.quiet && S.w.open) return uShr.go(C); if (S.quiet) { const w = nextWalk(); if (w) walkTo(w.y, w.c); } else endTurn(); } else if (k === 'undo') { if (C.undo()) { S = C.S; const us = S.hand.map(k => k.u); /* a card taken back goes to the gap it left */ if (A.was) for (const u of us) if (!slots.includes(u)) { const j = A.was.indexOf(u); if (j >= 0 && !slots[j]) slots[j] = u; } after(); F.hurry(); } } else if (k === 'play') { const i = selI(), L = i >= 0 ? FT.aims(S, i) : []; if (L[0]?.self) playCard(A.sel.u, L[0]); } else if (k === 'swap') { const p = byId(A.sel?.id); if (p && swapAt(p)) walkTo(p.y, p.c); } else if (k === 'drink') { A.sel = A.sel?.t === 'flask' ? null : { t: 'flask' }; A.hov = A.pre = null; say('ui'); paint(); hand(); } else if (k === 'drink2') { if (C.drink()) { S = C.S; after(); } }
+    if (k === 'close') {
+      E.ask.hidden = true;
+      return;
+    }
+    if (k === 'leave') {
+      leave();
+      return;
+    }
+    if (k === 'menu') return menu();
+    if (k === 'speed') {
+      const d = DBS();
+      d.spd = d.spd >= 3 ? 1 : (d.spd || 1) + 1;
+      if (F) F.speed = d.spd;
+      try {
+        save();
+      } catch (e) {}
+      return hud();
+    }
+    if (A.busy) {
+      F.hurry();
+      if (k !== 'end') return;
+      return;
+    }
+    if (!C || S.over) return;
+    if (k === 'opt') return pressOpt(b.dataset.v);
+    if (k === 'aimgo') return act(R => R.act(x => AIMS.leave(x)));
+    if (k === 'call') return act(R => OPEN.call(R));
+    if (/^p:/.test(k)) return uShr.press(C, k.slice(2), b);
+    if (k === 'end') {
+      if (S.quiet && S.w.open) return uShr.go(C);
+      if (S.quiet) {
+        const w = nextWalk();
+        if (w) walkTo(w.y, w.c);
+      } else endTurn();
+    } else if (k === 'undo') {
+      if (C.undo()) {
+        S = C.S;
+        const us = S.hand.map(k => k.u);
+        /* a card taken back goes to the gap it left */ if (A.was)
+          for (const u of us)
+            if (!slots.includes(u)) {
+              const j = A.was.indexOf(u);
+              if (j >= 0 && !slots[j]) slots[j] = u;
+            }
+        after();
+        F.hurry();
+      }
+    } else if (k === 'play') {
+      const i = selI(),
+        L = i >= 0 ? FT.aims(S, i) : [];
+      if (L[0]?.self) playCard(A.sel.u, L[0]);
+    } else if (k === 'swap') {
+      const p = byId(A.sel?.id);
+      if (p && swapAt(p)) walkTo(p.y, p.c);
+    } else if (k === 'drink') {
+      A.sel = A.sel?.t === 'flask' ? null : { t: 'flask' };
+      A.hov = A.pre = null;
+      say('ui');
+      paint();
+      hand();
+    } else if (k === 'drink2') {
+      if (C.drink()) {
+        S = C.S;
+        after();
+      }
+    }
   }
   // what leaving costs is said before it is done. It counts as falling: what was picked up is kept, the map is not
-  function menu() { if (C.P) return uShr.menu(C, E.ask); const got = S.got.length; E.ask.innerHTML = `<div class="g-sheet"><h2>${esc_(C.map.n || 'This map')}</h2><p>${S.aim ? AIMS.INFO[S.aim.k].d + '</p><p>' : ''}Leave now and the map is lost, the same as falling. You keep ${got ? `the ${got} ${pl(got, 'thing')} you picked up` : 'whatever you picked up'}, and get less than half of its salt and experience.</p><button class="bare g-b g-big go" data-g="close">Go on</button><button class="bare g-b g-big" data-g="leave">Leave the map</button></div>`; E.ask.hidden = false; }
-  function leave() { E.ask.hidden = true; if (!C || A.ended) return; C.map.left = 1; C.S.over = 'lost'; over(0); }
-  function over(ms = 700) { if (A.ended) return; A.ended = true; clearTimeout(endT); endT = setTimeout(() => { cancelAnimationFrame(orbT); orbT = 0; F.stop(); if (typeof finish === 'function') finish(C); }, ms); }
+  function menu() {
+    if (C.P) return uShr.menu(C, E.ask);
+    const got = S.got.length;
+    E.ask.innerHTML = `<div class="g-sheet"><h2>${esc_(C.map.n || 'This map')}</h2><p>${S.aim ? AIMS.INFO[S.aim.k].d + '</p><p>' : ''}Leave now and the map is lost, the same as falling. You keep ${got ? `the ${got} ${pl(got, 'thing')} you picked up` : 'whatever you picked up'}, and get less than half of its salt and experience.</p><button class="bare g-b g-big go" data-g="close">Go on</button><button class="bare g-b g-big" data-g="leave">Leave the map</button></div>`;
+    E.ask.hidden = false;
+  }
+  function leave() {
+    E.ask.hidden = true;
+    if (!C || A.ended) return;
+    C.map.left = 1;
+    C.S.over = 'lost';
+    over(0);
+  }
+  function over(ms = 700) {
+    if (A.ended) return;
+    A.ended = true;
+    clearTimeout(endT);
+    endT = setTimeout(() => {
+      cancelAnimationFrame(orbT);
+      orbT = 0;
+      F.stop();
+      if (typeof finish === 'function') finish(C);
+    }, ms);
+  }
   // ---------- the finger ----------
-  const cellAt = (x, y) => { const r = E.cv.getBoundingClientRect(); return F.pickAt(x - r.left, y - r.top); };
-  function touch(x, y) { if (!C || A.ended) return; if (A.busy) { F.hurry(); return; } if (S.over) return; const p = cellAt(x, y); if (!p) { if (A.sel) { A.sel = A.hov = null; paint(); hand(); } return; } tap(...p); }
+  const cellAt = (x, y) => {
+    const r = E.cv.getBoundingClientRect();
+    return F.pickAt(x - r.left, y - r.top);
+  };
+  function touch(x, y) {
+    if (!C || A.ended) return;
+    if (A.busy) {
+      F.hurry();
+      return;
+    }
+    if (S.over) return;
+    const p = cellAt(x, y);
+    if (!p) {
+      if (A.sel) {
+        A.sel = A.hov = null;
+        paint();
+        hand();
+      }
+      return;
+    }
+    tap(...p);
+  }
   function tap(y, c) {
-    if (A.busy || S.over || performance.now() - (A.shut || 0) < 320) return; /* a tap meant for somebody who has just died is not a walk */ const u = FT.at(S, y, c), i = selI(); if (i >= 0) { const L = FT.aims(S, i); if (L[0]?.self) { if (u === S.me) return playCard(A.sel.u, L[0]); } else { const a = FT.aimAt(S, i, y, c); if (a) { if (A.hov && !A.soft && same(a, FT.aimAt(S, i, ...A.hov))) return playCard(A.sel.u, a); A.hov = [y, c]; A.soft = 0; say('ui'); hap('tap'); return paint(); } } }
-    if (A.sel?.t === 'pal' && !S.quiet && !S.order) { const p = byId(A.sel.id), o = p && p !== u && orderAt(p, y, c); if (o) { if (A.hov && !A.soft && JSON.stringify(orderAt(p, ...A.hov)) === JSON.stringify(o)) return giveOrder(p.id, o); A.hov = [y, c]; A.soft = 0; say('ui'); return paint(); } }
-    const was = A.sel; A.hov = null; A.pre = null; if (i >= 0 && !u) { A.sel = null; /* not a lit square: the card goes back down, nobody walks */ } else if (u) { const t = u === S.me ? 'me' : u.side === 'us' ? 'pal' : 'foe'; A.sel = was?.t === t && (t === 'me' || was.id === u.id) ? null : { t, id: u.id }; } else if (was?.t === 'sq' && was.y === y && was.c === c) { if (FT.steps(S)[FT.key(S, y, c)]) return walkTo(y, c); A.sel = null; } else A.sel = { t: 'sq', y, c }; say('ui'); paint(); hand();
+    if (A.busy || S.over || performance.now() - (A.shut || 0) < 320) return;
+    /* a tap meant for somebody who has just died is not a walk */ const u = FT.at(S, y, c),
+      i = selI();
+    if (i >= 0) {
+      const L = FT.aims(S, i);
+      if (L[0]?.self) {
+        if (u === S.me) return playCard(A.sel.u, L[0]);
+      } else {
+        const a = FT.aimAt(S, i, y, c);
+        if (a) {
+          if (A.hov && !A.soft && same(a, FT.aimAt(S, i, ...A.hov))) return playCard(A.sel.u, a);
+          A.hov = [y, c];
+          A.soft = 0;
+          say('ui');
+          hap('tap');
+          return paint();
+        }
+      }
+    }
+    if (A.sel?.t === 'pal' && !S.quiet && !S.order) {
+      const p = byId(A.sel.id),
+        o = p && p !== u && orderAt(p, y, c);
+      if (o) {
+        if (A.hov && !A.soft && JSON.stringify(orderAt(p, ...A.hov)) === JSON.stringify(o)) return giveOrder(p.id, o);
+        A.hov = [y, c];
+        A.soft = 0;
+        say('ui');
+        return paint();
+      }
+    }
+    const was = A.sel;
+    A.hov = null;
+    A.pre = null;
+    if (i >= 0 && !u) {
+      A.sel = null; /* not a lit square: the card goes back down, nobody walks */
+    } else if (u) {
+      const t = u === S.me ? 'me' : u.side === 'us' ? 'pal' : 'foe';
+      A.sel = was?.t === t && (t === 'me' || was.id === u.id) ? null : { t, id: u.id };
+    } else if (was?.t === 'sq' && was.y === y && was.c === c) {
+      if (FT.steps(S)[FT.key(S, y, c)]) return walkTo(y, c);
+      A.sel = null;
+    } else A.sel = { t: 'sq', y, c };
+    say('ui');
+    paint();
+    hand();
   }
   // a mouse shows by hovering; the first click then still only shows
-  function hover(x, y) { if (A.busy || !C || S.over || selI() < 0 && A.sel?.t !== 'pal') return; if (A.hov && !A.soft) return; const p = cellAt(x, y), k = p && p.join(); if (k === A.hk) return; A.hk = k; const i = selI(), ok = p && (i >= 0 ? FT.aimAt(S, i, ...p) : orderAt(byId(A.sel.id), ...p)); A.hov = ok ? p : null; A.soft = ok ? 1 : 0; paint(); }
-  function tapCard(u) { if (A.busy) { F.hurry(); return; } const i = cardI(u); if (i < 0 || S.over) return; if (A.sel?.t === 'card' && A.sel.u === u) { A.sel = A.hov = A.pre = null; } else { A.sel = { t: 'card', u }; A.hov = A.pre = null; A.hk = ''; say('card'); hap('tap'); } paint(); hand(); }
-  const grab = e => { const k = e.target.closest('.kp'), el = e.target.closest('.g-card'); if (!el || !C || e.button > 0) return; if (k) { e.preventDefault(); if (A.busy) return; C.keep(+k.dataset.k); say('ui'); hand(); hud(); drag = null; return; } drag = { u: +el.dataset.u, el, x: e.clientX, y: e.clientY, id: e.pointerId, on: 0 }; };
-  const pull = e => { const d = drag; if (!d || d.id !== e.pointerId) return; const dx = e.clientX - d.x, dy = e.clientY - d.y; if (!d.on) { if (Math.hypot(dx, dy) < 12 || A.busy || cardI(d.u) < 0) return; d.on = 1; d.m = d.el.style.transform; A.sel = { t: 'card', u: d.u }; A.hov = null; paint(); hand(); d.el.classList.add('drag'); } const H = E.hand.getBoundingClientRect(), r = d.el.offsetWidth, p = cellAt(e.clientX, e.clientY), i = selI(), a = p && i >= 0 && FT.aimAt(S, i, ...p); d.el.style.transform = `translate(${e.clientX - H.left - r / 2}px,${e.clientY - H.top + 26}px) scale(.62)`; const k = a ? p.join() : ''; if (k !== d.k) { d.k = k; A.hov = a ? p : null; paint(); } };
-  const drop = e => { const d = drag; if (!d || d.id !== e.pointerId) return; drag = null; d.el.classList.remove('drag'); if (!d.on) { if (e.type === 'pointerup') tapCard(d.u); return; } const i = selI(), L = i >= 0 ? FT.aims(S, i) : [], p = cellAt(e.clientX, e.clientY), a = e.type === 'pointerup' && p && (L[0]?.self ? L[0] : FT.aimAt(S, i, ...p)); if (a) return playCard(d.u, a); A.sel = A.hov = null; paint(); hand(); };
-  const keys = e => { if (!E || E.f.hidden || !C || A.ended || e.ctrlKey || e.metaKey) return; if (e.key === 'Escape') { if (!E.ask.hidden) E.ask.hidden = true; else if (A.sel) { A.sel = A.hov = null; paint(); hand(); } return; } if (!E.ask.hidden) return; if (e.key >= '1' && e.key <= '9') { const u = slots[+e.key - 1]; if (u) tapCard(u); } else if (e.key === 'e' || e.key === 'E') press('end'); else if (e.key === 'u' || e.key === 'U') press('undo'); };
+  function hover(x, y) {
+    if (A.busy || !C || S.over || (selI() < 0 && A.sel?.t !== 'pal')) return;
+    if (A.hov && !A.soft) return;
+    const p = cellAt(x, y),
+      k = p && p.join();
+    if (k === A.hk) return;
+    A.hk = k;
+    const i = selI(),
+      ok = p && (i >= 0 ? FT.aimAt(S, i, ...p) : orderAt(byId(A.sel.id), ...p));
+    A.hov = ok ? p : null;
+    A.soft = ok ? 1 : 0;
+    paint();
+  }
+  function tapCard(u) {
+    if (A.busy) {
+      F.hurry();
+      return;
+    }
+    const i = cardI(u);
+    if (i < 0 || S.over) return;
+    if (A.sel?.t === 'card' && A.sel.u === u) {
+      A.sel = A.hov = A.pre = null;
+    } else {
+      A.sel = { t: 'card', u };
+      A.hov = A.pre = null;
+      A.hk = '';
+      say('card');
+      hap('tap');
+    }
+    paint();
+    hand();
+  }
+  const grab = e => {
+    const k = e.target.closest('.kp'),
+      el = e.target.closest('.g-card');
+    if (!el || !C || e.button > 0) return;
+    if (k) {
+      e.preventDefault();
+      if (A.busy) return;
+      C.keep(+k.dataset.k);
+      say('ui');
+      hand();
+      hud();
+      drag = null;
+      return;
+    }
+    drag = { u: +el.dataset.u, el, x: e.clientX, y: e.clientY, id: e.pointerId, on: 0 };
+  };
+  const pull = e => {
+    const d = drag;
+    if (!d || d.id !== e.pointerId) return;
+    const dx = e.clientX - d.x,
+      dy = e.clientY - d.y;
+    if (!d.on) {
+      if (Math.hypot(dx, dy) < 12 || A.busy || cardI(d.u) < 0) return;
+      d.on = 1;
+      d.m = d.el.style.transform;
+      A.sel = { t: 'card', u: d.u };
+      A.hov = null;
+      paint();
+      hand();
+      d.el.classList.add('drag');
+    }
+    const H = E.hand.getBoundingClientRect(),
+      r = d.el.offsetWidth,
+      p = cellAt(e.clientX, e.clientY),
+      i = selI(),
+      a = p && i >= 0 && FT.aimAt(S, i, ...p);
+    d.el.style.transform = `translate(${e.clientX - H.left - r / 2}px,${e.clientY - H.top + 26}px) scale(.62)`;
+    const k = a ? p.join() : '';
+    if (k !== d.k) {
+      d.k = k;
+      A.hov = a ? p : null;
+      paint();
+    }
+  };
+  const drop = e => {
+    const d = drag;
+    if (!d || d.id !== e.pointerId) return;
+    drag = null;
+    d.el.classList.remove('drag');
+    if (!d.on) {
+      if (e.type === 'pointerup') tapCard(d.u);
+      return;
+    }
+    const i = selI(),
+      L = i >= 0 ? FT.aims(S, i) : [],
+      p = cellAt(e.clientX, e.clientY),
+      a = e.type === 'pointerup' && p && (L[0]?.self ? L[0] : FT.aimAt(S, i, ...p));
+    if (a) return playCard(d.u, a);
+    A.sel = A.hov = null;
+    paint();
+    hand();
+  };
+  const keys = e => {
+    if (!E || E.f.hidden || !C || A.ended || e.ctrlKey || e.metaKey) return;
+    if (e.key === 'Escape') {
+      if (!E.ask.hidden) E.ask.hidden = true;
+      else if (A.sel) {
+        A.sel = A.hov = null;
+        paint();
+        hand();
+      }
+      return;
+    }
+    if (!E.ask.hidden) return;
+    if (e.key >= '1' && e.key <= '9') {
+      const u = slots[+e.key - 1];
+      if (u) tapCard(u);
+    } else if (e.key === 'e' || e.key === 'E') press('end');
+    else if (e.key === 'u' || e.key === 'U') press('undo');
+  };
   // ---------- played out: put everything right and let the finger back in ----------
   // what the ear is told once a turn has been played: how near it is, that Guard took all of it, and that this turn would be the last
   function heard() {
-    const P = S.quiet || S.over ? null : C.ahead(), up = FT.awake(S), b = up.find(e => e.boss); try { intensity(S.quiet ? .1 : .15 + up.length * .05 + (1 - S.me.hp / S.me.max) * .35 + (b ? .15 + .25 * (1 - b.hp / b.max) : 0) + (P?.dead ? .2 : 0)); } catch (e) { }
-    const w = A.held; A.held = null; if (A.turned && w && w.hit > 0 && S.me.hp >= w.hp && !S.over) { say('ward', { v: 1.1 }); say('a_chime', { v: .9, w: .12 }); if (F?.hero) F.tell(F.hero, `Held all ${w.hit}`, '#e8b46a', 20); hap('good'); }
-    if (A.turned && P?.dead) say('charge', { v: .8, rate: .7 }); if (A.turned && S.aim?.deep?.includes('drift') && !S.quiet) say('tide_down', { v: .5 }); if (A.turned && S.me.hp < S.me.max * .25 && (w?.hp ?? 0) >= S.me.max * .25) say('a_bell', { v: .9, rate: .6 });
+    const P = S.quiet || S.over ? null : C.ahead(),
+      up = FT.awake(S),
+      b = up.find(e => e.boss);
+    try {
+      intensity(S.quiet ? 0.1 : 0.15 + up.length * 0.05 + (1 - S.me.hp / S.me.max) * 0.35 + (b ? 0.15 + 0.25 * (1 - b.hp / b.max) : 0) + (P?.dead ? 0.2 : 0));
+    } catch (e) {}
+    const w = A.held;
+    A.held = null;
+    if (A.turned && w && w.hit > 0 && S.me.hp >= w.hp && !S.over) {
+      say('ward', { v: 1.1 });
+      say('a_chime', { v: 0.9, w: 0.12 });
+      if (F?.hero) F.tell(F.hero, `Held all ${w.hit}`, '#e8b46a', 20);
+      hap('good');
+    }
+    if (A.turned && P?.dead) say('charge', { v: 0.8, rate: 0.7 });
+    if (A.turned && S.aim?.deep?.includes('drift') && !S.quiet) say('tide_down', { v: 0.5 });
+    if (A.turned && S.me.hp < S.me.max * 0.25 && (w?.hp ?? 0) >= S.me.max * 0.25) say('a_bell', { v: 0.9, rate: 0.6 });
   }
   function onEv(e) {
-    if (e.t === 'rest') { A.busy = false; if (A.turned) A.free = performance.now(); if (A.fell) { A.shut = performance.now(); A.fell = 0; } E.f.classList.remove('g-busy'); S = C.S; if (S.over) { hud(); return over(S.over === 'won' ? 1100 : S.over === 'home' ? 0 : 900); } A.sel = A.hov = null; hand(); paint(); heard(); if (A.did && !S.over) { const l = A.did; A.did = null; F.big(l.n, '#f3b561', 'You have it'); say('unlock', { v: .8 }); hap('good'); } if (A.turned || A.lull || C.P) { A.turned = A.lull = 0; if (typeof pend === 'function') pend(); } if (C.P) uShr.rest(C); if (typeof FIRST !== 'undefined' && !C.P) try { FIRST.tick(C); } catch (x) { console.error(x); } } else if (e.t === 'floor') { F.big(e.keeper ? `${BOSS[e.keeper].n} is beaten` : `Floor ${e.n} is quiet`, '#f3b561', e.gift?.k === 'power' ? `${RULES[e.gift.id].n} is yours` : ''); say(e.keeper ? 'unlock' : 'a_bell'); hap('good'); } else if (e.t === 'first') { F.big(`${uCap(e.n)} beaten`, '#f3b561'); say('drop3'); hap('rare'); } else if (e.t === 'quiet') A.lull = 1; else if (e.t === 'flee' && !A.fled) { A.fled = 1; setTimeout(() => { A.fled = 0; if (typeof FIRST !== 'undefined') FIRST.once('run', '<b>Half of them are down, so the rest run.</b> A pack weaker than you breaks. What they carry they drop.'); }, 1500); } else if (e.t === 'gain' || e.t === 'draw') { if (e.t === 'draw') say('draw', { v: .7 }); } else if (/^(hit|tick|guard|drop|heal|move|st)$/.test(e.t) && (e.id === 'me')) { hud(); if (e.t === 'hit' && e.d > e.g) { E.life.classList.remove('jolt'); void E.life.offsetWidth; E.life.classList.add('jolt'); } } else if (e.t === 'wake' && e.boss) say('boss', { id: C.map.boss });
+    if (e.t === 'rest') {
+      A.busy = false;
+      if (A.turned) A.free = performance.now();
+      if (A.fell) {
+        A.shut = performance.now();
+        A.fell = 0;
+      }
+      E.f.classList.remove('g-busy');
+      S = C.S;
+      if (S.over) {
+        hud();
+        return over(S.over === 'won' ? 1100 : S.over === 'home' ? 0 : 900);
+      }
+      A.sel = A.hov = null;
+      hand();
+      paint();
+      heard();
+      if (A.did && !S.over) {
+        const l = A.did;
+        A.did = null;
+        F.big(l.n, '#f3b561', 'You have it');
+        say('unlock', { v: 0.8 });
+        hap('good');
+      }
+      if (A.turned || A.lull || C.P) {
+        A.turned = A.lull = 0;
+        if (typeof pend === 'function') pend();
+      }
+      if (C.P) uShr.rest(C);
+      if (typeof FIRST !== 'undefined' && !C.P)
+        try {
+          FIRST.tick(C);
+        } catch (x) {
+          console.error(x);
+        }
+    } else if (e.t === 'floor') {
+      F.big(e.keeper ? `${BOSS[e.keeper].n} is beaten` : `Floor ${e.n} is quiet`, '#f3b561', e.gift?.k === 'power' ? `${RULES[e.gift.id].n} is yours` : '');
+      say(e.keeper ? 'unlock' : 'a_bell');
+      hap('good');
+    } else if (e.t === 'first') {
+      F.big(`${uCap(e.n)} beaten`, '#f3b561');
+      say('drop3');
+      hap('rare');
+    } else if (e.t === 'quiet') A.lull = 1;
+    else if (e.t === 'flee' && !A.fled) {
+      A.fled = 1;
+      setTimeout(() => {
+        A.fled = 0;
+        if (typeof FIRST !== 'undefined') FIRST.once('run', '<b>Half of them are down, so the rest run.</b> A pack weaker than you breaks. What they carry they drop.');
+      }, 1500);
+    } else if (e.t === 'gain' || e.t === 'draw') {
+      if (e.t === 'draw') say('draw', { v: 0.7 });
+    } else if (/^(hit|tick|guard|drop|heal|move|st)$/.test(e.t) && e.id === 'me') {
+      hud();
+      if (e.t === 'hit' && e.d > e.g) {
+        E.life.classList.remove('jolt');
+        void E.life.offsetWidth;
+        E.life.classList.add('jolt');
+      }
+    } else if (e.t === 'wake' && e.boss) say('boss', { id: C.map.boss });
   }
   function start(M, snap) {
-    build(); clearTimeout(endT); if (gid('deep')?.classList.contains('sight')) { gid('deep').remove(); try { delete STORY.state(h).told.way; uTold1 = 0; } catch (e) { } } /* a card of the story that came up as he left is told when he is back */ try { music('map', { bio: M.look ?? M.bio ?? 0, boss: M.bossN ?? 0 }); say('enter'); } catch (e) { } C = new Run(h, M, snap); S = C.S; notes = []; Object.assign(A, { sel: null, hov: null, pre: null, busy: false, ended: false, turned: 0, lull: 0 }); slots = []; E.hand.innerHTML = ''; E.ask.hidden = true; for (const k of ['town', 'start']) if (gid(k)) gid(k).hidden = true; E.f.hidden = false; shape(); if (!F || F.cv !== E.cv) F = new Field(E.cv, onEv); F.on = onEv; F.box = E.fld; F.speed = DBS().spd || 1; S.ev.length = 0; scene(); if (!orbT) orbT = requestAnimationFrame(orbs); hand(); paint(); if (C.P) uShr.rest(C);
+    build();
+    clearTimeout(endT);
+    if (gid('deep')?.classList.contains('sight')) {
+      gid('deep').remove();
+      try {
+        delete STORY.state(h).told.way;
+        uTold1 = 0;
+      } catch (e) {}
+    }
+    /* a card of the story that came up as he left is told when he is back */ try {
+      music('map', { bio: M.look ?? M.bio ?? 0, boss: M.bossN ?? 0 });
+      say('enter');
+    } catch (e) {}
+    C = new Run(h, M, snap);
+    S = C.S;
+    notes = [];
+    Object.assign(A, { sel: null, hov: null, pre: null, busy: false, ended: false, turned: 0, lull: 0 });
+    slots = [];
+    E.hand.innerHTML = '';
+    E.ask.hidden = true;
+    for (const k of ['town', 'start']) if (gid(k)) gid(k).hidden = true;
+    E.f.hidden = false;
+    shape();
+    if (!F || F.cv !== E.cv) F = new Field(E.cv, onEv);
+    F.on = onEv;
+    F.box = E.fld;
+    F.speed = DBS().spd || 1;
+    S.ev.length = 0;
+    scene();
+    if (!orbT) orbT = requestAnimationFrame(orbs);
+    hand();
+    paint();
+    if (C.P) uShr.rest(C);
   }
   let notes = [];
-  const thingsOf = () => C.w.things.filter(t => !(t.k === 'chest' && t.used)).map(t => ({ ...t, k: t.k === 'land' ? `land_${t.art}${OPEN.lamp(C, t.id) ? '' : '_off'}` : t.k, open: C.opened.includes(t.k + t.y + '_' + t.c) }));
+  const thingsOf = () =>
+    C.w.things
+      .filter(t => !(t.k === 'chest' && t.used))
+      .map(t => ({ ...t, k: t.k === 'land' ? `land_${t.art}${OPEN.lamp(C, t.id) ? '' : '_off'}` : t.k, open: C.opened.includes(t.k + t.y + '_' + t.c) }));
   // the place itself is given to the field: at the start, and again for every room of the way down
   function scene() {
     const M = C.map;
-    const pre = new Set(C.w.packs.flatMap(p => [...p.mem.map(m => m.k), ...(p.waves || []).flatMap(w => w.ks.map(k => k.k || k))])); for (const k of [...pre]) for (const b of BOSS[k]?.loop || []) if (b.call) pre.add(b.call[0]);
+    const pre = new Set(C.w.packs.flatMap(p => [...p.mem.map(m => m.k), ...(p.waves || []).flatMap(w => w.ks.map(k => k.k || k))]));
+    for (const k of [...pre]) for (const b of BOSS[k]?.loop || []) if (b.call) pre.add(b.call[0]);
     F.start({ ...view(), bio: M.bio ?? 0, look: M.look, cls: S.K.cls, boss: M.bossN, h: C.w.h, g: C.w.g, w: C.w.w, things: thingsOf(), pre: [...pre] });
   }
   // put away from outside (another character, the title): nothing of it may go on running
-  const away = () => { A.ended = true; A.sel = drag = null; clearTimeout(endT); cancelAnimationFrame(orbT); orbT = 0; };
-  return { start, away, unitOf, A, act, tap, tapCard, playCard, walkTo, endTurn, giveOrder, press, paint, hand, nextWalk, endText, over, get S() { return S; } };
+  const away = () => {
+    A.ended = true;
+    A.sel = drag = null;
+    clearTimeout(endT);
+    cancelAnimationFrame(orbT);
+    orbT = 0;
+  };
+  return {
+    start,
+    away,
+    unitOf,
+    A,
+    act,
+    tap,
+    tapCard,
+    playCard,
+    walkTo,
+    endTurn,
+    giveOrder,
+    press,
+    paint,
+    hand,
+    nextWalk,
+    endText,
+    over,
+    get S() {
+      return S;
+    }
+  };
 })();
 // C and F are the globals of the shell (a.js)
-function fight(M, snap) { FIGHT.start(M, snap); }
-function uFightGone() { FIGHT.away(); }
+function fight(M, snap) {
+  FIGHT.start(M, snap);
+}
+function uFightGone() {
+  FIGHT.away();
+}
 // ---------- the moments: a Named thing, and a thing the sea had Kept ----------
 // a light behind it, the thing itself, and whatever `inner` says. Ends by itself or at a tap
 function uMoment(cls, it, inner, ms, done, on) {
-  uUniOff(); const o = document.createElement('div'); o.id = 'uni'; o.className = cls; o.innerHTML = `<div class="rays"></div>${inner}`; document.body.append(o); let over = 0; const T = [], end = () => { if (over) return; over = 1; T.forEach(clearTimeout); o.classList.add('off'); setTimeout(() => o.remove(), 180); done?.(); }; o._end = end; o._kill = () => { over = 1; T.forEach(clearTimeout); o.remove(); }; T.push(setTimeout(() => { o.classList.add('go'); on?.(o); }, 300), setTimeout(end, ms)); setTimeout(() => o.onclick = end, 250); return T;
+  uUniOff();
+  const o = document.createElement('div');
+  o.id = 'uni';
+  o.className = cls;
+  o.innerHTML = `<div class="rays"></div>${inner}`;
+  document.body.append(o);
+  let over = 0;
+  const T = [],
+    end = () => {
+      if (over) return;
+      over = 1;
+      T.forEach(clearTimeout);
+      o.classList.add('off');
+      setTimeout(() => o.remove(), 180);
+      done?.();
+    };
+  o._end = end;
+  o._kill = () => {
+    over = 1;
+    T.forEach(clearTimeout);
+    o.remove();
+  };
+  T.push(
+    setTimeout(() => {
+      o.classList.add('go');
+      on?.(o);
+    }, 300),
+    setTimeout(end, ms)
+  );
+  setTimeout(() => (o.onclick = end), 250);
+  return T;
 }
 function uUnique(it, done) {
-  if (it.r === 4) return uKept(it, done); if (calm()) { sfx('drop3'); return done?.(); } const N = GEAR.NAMED[it.u];
-  uMoment('r3', it, `<span class="big3">${itArt(it)}</span><h1 class="nmx">${esc(N.n)}</h1><p class="ur">${GEAR.lines(it, P0.K.s).map(esc).join('<br>')}</p><p class="fla">${esc(N.say || '')}</p>`, 4200, done, () => { sfx('drop3'); buzz('rare'); });
+  if (it.r === 4) return uKept(it, done);
+  if (calm()) {
+    sfx('drop3');
+    return done?.();
+  }
+  const N = GEAR.NAMED[it.u];
+  uMoment(
+    'r3',
+    it,
+    `<span class="big3">${itArt(it)}</span><h1 class="nmx">${esc(N.n)}</h1><p class="ur">${GEAR.lines(it, P0.K.s).map(esc).join('<br>')}</p><p class="fla">${esc(N.say || '')}</p>`,
+    4200,
+    done,
+    () => {
+      sfx('drop3');
+      buzz('rare');
+    }
+  );
 }
-function uKept(it, done) { // everything stops. A red thread rises out of the dark with the item on the end of it
-  $('keptm')?.remove(); const K = GEAR.KEPT_[it.kp], o = document.createElement('div'); o.id = 'keptm'; o.className = 'r4'; o.tabIndex = -1; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', K.n + ', Kept'); const say = KEPTLINE[(it.kp || 0) % KEPTLINE.length];
-  o.innerHTML = `<div class="deep"></div><div class="rays"></div><svg viewBox="0 0 100 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path pathLength="1" d="M56 201C30 184 78 168 60 146S40 112 50 88"/></svg><span class="big3">${itArt(it)}</span><div class="kt"><p class="k1">${say}</p><h1>${esc(K.n)}</h1>${GEAR.lines(it, P0.K.s).map(r => `<p class="kr">${esc(r)}</p>`).join('')}<p class="k2"></p></div><p class="k3">Tap to take it</p>`; document.body.append(o); o.focus({ preventScroll: true });
-  const T = [], at = (ms, f) => T.push(setTimeout(f, calm() ? 0 : ms)); let ok = 0, over = 0; try { intensity(0); } catch (e) { } const end = () => { if (!ok || over) return; over = 1; T.forEach(clearTimeout); sfx('equip'); buzz('place'); o.classList.add('off'); setTimeout(() => o.remove(), 420); done?.(); };
-  at(60, () => o.classList.add('s1')); at(900, () => { sfx('step', { x: .5 }); buzz('tap'); }); at(1500, () => { sfx('step', { x: .5 }); buzz('tap'); o.classList.add('s2'); }); at(2900, () => { sfx('drop3'); sfx('level'); buzz('kept'); o.classList.add('s3'); }); at(3900, () => o.classList.add('s4')); at(4300, () => { ok = 1; }); at(5200, () => o.classList.add('s5')); o.onclick = end; o.onkeydown = e => { if (['Enter', ' ', 'Escape'].includes(e.key)) { e.preventDefault(); e.stopPropagation(); end(); } };
+function uKept(it, done) {
+  // everything stops. A red thread rises out of the dark with the item on the end of it
+  $('keptm')?.remove();
+  const K = GEAR.KEPT_[it.kp],
+    o = document.createElement('div');
+  o.id = 'keptm';
+  o.className = 'r4';
+  o.tabIndex = -1;
+  o.setAttribute('role', 'dialog');
+  o.setAttribute('aria-label', K.n + ', Kept');
+  const say = KEPTLINE[(it.kp || 0) % KEPTLINE.length];
+  o.innerHTML = `<div class="deep"></div><div class="rays"></div><svg viewBox="0 0 100 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path pathLength="1" d="M56 201C30 184 78 168 60 146S40 112 50 88"/></svg><span class="big3">${itArt(it)}</span><div class="kt"><p class="k1">${say}</p><h1>${esc(K.n)}</h1>${GEAR.lines(
+    it,
+    P0.K.s
+  )
+    .map(r => `<p class="kr">${esc(r)}</p>`)
+    .join('')}<p class="k2"></p></div><p class="k3">Tap to take it</p>`;
+  document.body.append(o);
+  o.focus({ preventScroll: true });
+  const T = [],
+    at = (ms, f) => T.push(setTimeout(f, calm() ? 0 : ms));
+  let ok = 0,
+    over = 0;
+  try {
+    intensity(0);
+  } catch (e) {}
+  const end = () => {
+    if (!ok || over) return;
+    over = 1;
+    T.forEach(clearTimeout);
+    sfx('equip');
+    buzz('place');
+    o.classList.add('off');
+    setTimeout(() => o.remove(), 420);
+    done?.();
+  };
+  at(60, () => o.classList.add('s1'));
+  at(900, () => {
+    sfx('step', { x: 0.5 });
+    buzz('tap');
+  });
+  at(1500, () => {
+    sfx('step', { x: 0.5 });
+    buzz('tap');
+    o.classList.add('s2');
+  });
+  at(2900, () => {
+    sfx('drop3');
+    sfx('level');
+    buzz('kept');
+    o.classList.add('s3');
+  });
+  at(3900, () => o.classList.add('s4'));
+  at(4300, () => {
+    ok = 1;
+  });
+  at(5200, () => o.classList.add('s5'));
+  o.onclick = end;
+  o.onkeydown = e => {
+    if (['Enter', ' ', 'Escape'].includes(e.key)) {
+      e.preventDefault();
+      e.stopPropagation();
+      end();
+    }
+  };
 }
 
 // ---------- out on the map and back ----------
 // M: what EG.launch gave. snap: a fight written down earlier (h.pending), taken up where it stood
-function mapGo(M, art = uOutArt(M), snap = null) { const go = () => { shut(); fight(M, snap); }; if (art.every(p => U_SET.has(p))) return go(); uVeil(art, (snap ? 'Back to ' : 'Going out to ') + M.n, 15000, M.ep).then(go); }
-acts.leave = () => { shut(); if (C && !C.over) { C.map.left = 1; C.S.over = 'lost'; if (typeof FIGHT !== 'undefined') FIGHT.over(0); else finish(); } };
+function mapGo(M, art = uOutArt(M), snap = null) {
+  const go = () => {
+    shut();
+    fight(M, snap);
+  };
+  if (art.every(p => U_SET.has(p))) return go();
+  uVeil(art, (snap ? 'Back to ' : 'Going out to ') + M.n, 15000, M.ep).then(go);
+}
+acts.leave = () => {
+  shut();
+  if (C && !C.over) {
+    C.map.left = 1;
+    C.S.over = 'lost';
+    if (typeof FIGHT !== 'undefined') FIGHT.over(0);
+    else finish();
+  }
+};
 // ---------- a fight that is still on, written down after every turn ----------
-function pend() { if (h && C && !C.over && typeof C.snap === 'function') { h.pending = C.snap(); save(1); } }
-let uEnded = null; function uPut2() { if (!h) return; if (C && C.over) { if (uEnded !== C) finish(); } else if (C) pend(); else save(1); }
-document.addEventListener('visibilitychange', () => { if (document.hidden) uPut2(); }); addEventListener('pagehide', uPut2);
+function pend() {
+  if (h && C && !C.over && typeof C.snap === 'function') {
+    h.pending = C.snap();
+    save(1);
+  }
+}
+let uEnded = null;
+function uPut2() {
+  if (!h) return;
+  if (C && C.over) {
+    if (uEnded !== C) finish();
+  } else if (C) pend();
+  else save(1);
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) uPut2();
+});
+addEventListener('pagehide', uPut2);
 
 // ---------- end of a map: what you did, what fell, one at a time, best last. Then a rig if one is due, then home ----------
 let revealT = [];
-const U_KN = { weapon: 'Weapon', off: 'Off hand', helm: 'Helm', chest: 'Coat', gloves: 'Gloves', boots: 'Boots', belt: 'Belt', amulet: 'Amulet', ring: 'Ring', hweapon: 'Weapon for your hired hand', hcoat: 'Coat for your hired hand', hcharm: 'Charm for your hired hand' }, U_RAR = { 2: 'Found', 3: 'Named', 4: 'Kept' }, uKindSay = it => `${U_RAR[it.r]} ${U_KN[GEAR.kind(it)].toLowerCase()}, tier ${it.t}`;
+const U_KN = {
+    weapon: 'Weapon',
+    off: 'Off hand',
+    helm: 'Helm',
+    chest: 'Coat',
+    gloves: 'Gloves',
+    boots: 'Boots',
+    belt: 'Belt',
+    amulet: 'Amulet',
+    ring: 'Ring',
+    hweapon: 'Weapon for your hired hand',
+    hcoat: 'Coat for your hired hand',
+    hcharm: 'Charm for your hired hand'
+  },
+  U_RAR = { 2: 'Found', 3: 'Named', 4: 'Kept' },
+  uKindSay = it => `${U_RAR[it.r]} ${U_KN[GEAR.kind(it)].toLowerCase()}, tier ${it.t}`;
 // what it would change, in full: the amounts, then every card whose text is different, then the rules it brings. c: uTchange()
 const uChgHtml = c => {
-  const am = c.amounts.map(a => `<span class="am ${a.b > a.a ? 'up' : 'dn'}"><em>${a.n}</em> ${a.a} <i>to</i> <b>${a.b}</b></span>`).join(''), cards = c.cards.map(k => `<div class="cc">${uCardPic(k.id)}<span><b>${esc(k.n)}</b>${k.ca !== k.cb ? `<small class="up">Costs ${k.cb}, not ${k.ca}</small>` : ''}<s>${esc(k.a)}</s><span>${uTdiff(k.a, k.b)}</span></span></div>`).join(''), more = c.cards.length > 2;
-  return `<div class="chg">${am ? `<p class="ams">${am}</p>` : ''}${c.gain.map(l => `<p class="gn">${esc(l)}</p>`).join('')}${c.lose.map(l => `<p class="ls">You lose: ${esc(l)}</p>`).join('')}${cards ? more ? `<details class="ccs"><summary>${c.cards.length} of your cards change</summary>${cards}</details>` : cards : ''}${am || cards || c.gain.length ? '' : '<p class="dim">It changes nothing you use now.</p>'}</div>`;
+  const am = c.amounts.map(a => `<span class="am ${a.b > a.a ? 'up' : 'dn'}"><em>${a.n}</em> ${a.a} <i>to</i> <b>${a.b}</b></span>`).join(''),
+    cards = c.cards
+      .map(
+        k =>
+          `<div class="cc">${uCardPic(k.id)}<span><b>${esc(k.n)}</b>${k.ca !== k.cb ? `<small class="up">Costs ${k.cb}, not ${k.ca}</small>` : ''}<s>${esc(k.a)}</s><span>${uTdiff(k.a, k.b)}</span></span></div>`
+      )
+      .join(''),
+    more = c.cards.length > 2;
+  return `<div class="chg">${am ? `<p class="ams">${am}</p>` : ''}${c.gain.map(l => `<p class="gn">${esc(l)}</p>`).join('')}${c.lose.map(l => `<p class="ls">You lose: ${esc(l)}</p>`).join('')}${cards ? (more ? `<details class="ccs"><summary>${c.cards.length} of your cards change</summary>${cards}</details>` : cards) : ''}${am || cards || c.gain.length ? '' : '<p class="dim">It changes nothing you use now.</p>'}</div>`;
 };
 // one find: the picture, its name and what it would change. What to do with it stands at the foot of the sheet (uFdo), so it is never below the fold. st: wear, keep or sell. Keep is what happens if nothing is touched
 function uFind(it, rv) {
-  const F_ = acts._fs[it.id], st = F_.st, own = it.h && !h.hand;
+  const F_ = acts._fs[it.id],
+    st = F_.st,
+    own = it.h && !h.hand;
   return `<article class="find r${it.r} ${rv ? 'rv' : ''} ${st}" data-id="${it.id}"><header><span class="it r${it.r}">${itArt(it)}</span><span class="sp"><b class="nmx">${esc(GEAR.itemName(it))}</b><small>${uKindSay(it)}</small>${F_.c.old ? `<small>${st === 'wear' ? 'Took the place of' : 'In place of'} ${esc(GEAR.itemName(F_.c.old))}</small>` : own ? '<small>You have nobody to give it to yet.</small>' : ''}</span>${uWikiB('item', it.id, GEAR.itemName(it))}</header>${uChgHtml(F_.c)}</article>`;
 }
-const uFdo = it => { const st = acts._fs[it.id].st, b = (k, t) => `<button data-a="fdo" data-v="${k}" data-id="${it.id}" aria-pressed="${st === k}" class="${st === k ? 'on' : ''}">${t}</button>`; return `<div class="fdo" role="group" aria-label="What to do with ${esc(GEAR.itemName(it))}">${b('wear', st === 'wear' ? it.h ? 'Given' : 'Worn' : it.h ? 'Give it' : 'Wear')}${b('keep', 'Keep')}${it.r > 3 ? '' : b('sell', `Sell <small>${GEAR.sell(it)} salt</small>`)}</div>`; };
-// more than one thing to decide: they stand in a row, and one of them at a time is open below. fi: the item's number in the list, or 'rig'
-const U_FST = { wear: 'Wear', keep: 'Keep', sell: 'Sell' }, uFstRow = (R, fi, pickN, rv) => `<div class="fst" role="tablist" aria-label="What you found">${R.map((it, i) => { const F_ = acts._fs[it.id], w = F_.st === 'wear' ? it.h ? 'Given' : 'Worn' : U_FST[F_.st]; return `<button class="bare fs1 ${rv ? 'rv' : ''} is-${F_.st}" role="tab" data-a="fst" data-v="${i}" aria-selected="${fi === i}" aria-label="${esc(GEAR.itemName(it))}, ${w}${F_.seen ? '' : ', not looked at yet'}"><span class="it r${it.r}">${itArt(it)}${F_.seen || fi === i ? '' : '<span class="nwd"></span>'}</span><em>${w}</em></button>`; }).join('')}${pickN ? `<button class="bare fs1 rg" role="tab" data-a="fst" data-v="rig" aria-selected="${fi === 'rig'}" aria-label="A rig to choose"><span class="it">${uPic('sup/piercing', icon('gem'))}${fi === 'rig' ? '' : '<span class="nwd"></span>'}</span><em>A rig</em></button>` : ''}</div>`;
-acts.fst = v => { uSkip(); acts._go?.(); acts._fi = v === 'rig' ? v : +v; sfx('tab'); acts._end(); const e = $('sheet').querySelector('.hw'), p = e?.querySelector('.fsr'); if (p) e.scrollTop = innerHeight < 521 ? 0 : Math.max(0, p.offsetTop - 14); };
-acts.fdo = (k, el) => {
-  uSkip(); acts._go?.(); const it = uFindIt(el.dataset.id), q = it && acts._fs[it.id]; if (!q || q.st === k) return; const was = q.st, all = acts._fs; if (was === 'wear') { const o = q.c.old; if (o && h.bag.includes(o)) uTwear(o, q.c.slot); else { const H = it.h ? h.hgear : h.gear; delete H[q.c.slot]; h.bag.push(it); changed(); } }
-  q.st = k; if (k === 'wear') { for (const id in all) if (all[id] !== q && all[id].st === 'wear' && all[id].c.slot === q.c.slot) all[id].st = 'keep'; uTwear(it, q.c.slot); sfx('equip'); buzz('place'); } else sfx(k === 'sell' ? 'got' : 'card'); save(); uTownBehind(); uSameEnd(acts._end);
+const uFdo = it => {
+  const st = acts._fs[it.id].st,
+    b = (k, t) => `<button data-a="fdo" data-v="${k}" data-id="${it.id}" aria-pressed="${st === k}" class="${st === k ? 'on' : ''}">${t}</button>`;
+  return `<div class="fdo" role="group" aria-label="What to do with ${esc(GEAR.itemName(it))}">${b('wear', st === 'wear' ? (it.h ? 'Given' : 'Worn') : it.h ? 'Give it' : 'Wear')}${b('keep', 'Keep')}${it.r > 3 ? '' : b('sell', `Sell <small>${GEAR.sell(it)} salt</small>`)}</div>`;
 };
-const uFindsDone = () => { let n = 0; for (const id in acts._fs || {}) { const it = uFindIt(id); if (it && acts._fs[id].st === 'sell' && h.bag.includes(it)) { h.bag.splice(h.bag.indexOf(it), 1); n += GEAR.sell(it); } } h.dust += n; acts._fs = {}; if (n) { changed(); toast(`Sold for ${n} salt`); } save(); };
+// more than one thing to decide: they stand in a row, and one of them at a time is open below. fi: the item's number in the list, or 'rig'
+const U_FST = { wear: 'Wear', keep: 'Keep', sell: 'Sell' },
+  uFstRow = (R, fi, pickN, rv) =>
+    `<div class="fst" role="tablist" aria-label="What you found">${R.map((it, i) => {
+      const F_ = acts._fs[it.id],
+        w = F_.st === 'wear' ? (it.h ? 'Given' : 'Worn') : U_FST[F_.st];
+      return `<button class="bare fs1 ${rv ? 'rv' : ''} is-${F_.st}" role="tab" data-a="fst" data-v="${i}" aria-selected="${fi === i}" aria-label="${esc(GEAR.itemName(it))}, ${w}${F_.seen ? '' : ', not looked at yet'}"><span class="it r${it.r}">${itArt(it)}${F_.seen || fi === i ? '' : '<span class="nwd"></span>'}</span><em>${w}</em></button>`;
+    }).join(
+      ''
+    )}${pickN ? `<button class="bare fs1 rg" role="tab" data-a="fst" data-v="rig" aria-selected="${fi === 'rig'}" aria-label="A rig to choose"><span class="it">${uPic('sup/piercing', icon('gem'))}${fi === 'rig' ? '' : '<span class="nwd"></span>'}</span><em>A rig</em></button>` : ''}</div>`;
+acts.fst = v => {
+  uSkip();
+  acts._go?.();
+  acts._fi = v === 'rig' ? v : +v;
+  sfx('tab');
+  acts._end();
+  const e = $('sheet').querySelector('.hw'),
+    p = e?.querySelector('.fsr');
+  if (p) e.scrollTop = innerHeight < 521 ? 0 : Math.max(0, p.offsetTop - 14);
+};
+acts.fdo = (k, el) => {
+  uSkip();
+  acts._go?.();
+  const it = uFindIt(el.dataset.id),
+    q = it && acts._fs[it.id];
+  if (!q || q.st === k) return;
+  const was = q.st,
+    all = acts._fs;
+  if (was === 'wear') {
+    const o = q.c.old;
+    if (o && h.bag.includes(o)) uTwear(o, q.c.slot);
+    else {
+      const H = it.h ? h.hgear : h.gear;
+      delete H[q.c.slot];
+      h.bag.push(it);
+      changed();
+    }
+  }
+  q.st = k;
+  if (k === 'wear') {
+    for (const id in all) if (all[id] !== q && all[id].st === 'wear' && all[id].c.slot === q.c.slot) all[id].st = 'keep';
+    uTwear(it, q.c.slot);
+    sfx('equip');
+    buzz('place');
+  } else sfx(k === 'sell' ? 'got' : 'card');
+  save();
+  uTownBehind();
+  uSameEnd(acts._end);
+};
+const uFindsDone = () => {
+  let n = 0;
+  for (const id in acts._fs || {}) {
+    const it = uFindIt(id);
+    if (it && acts._fs[id].st === 'sell' && h.bag.includes(it)) {
+      h.bag.splice(h.bag.indexOf(it), 1);
+      n += GEAR.sell(it);
+    }
+  }
+  h.dust += n;
+  acts._fs = {};
+  if (n) {
+    changed();
+    toast(`Sold for ${n} salt`);
+  }
+  save();
+};
 // everything that is not an item, in one strip
-const uPile = r => { const T = []; for (const c of r.charts || []) T.push({ k: 'chart', key: '', art: ['chart/' + (ATL[c.cid]?.bio ?? 0), 'bio/' + (ATL[c.cid]?.bio ?? 0)], n: `${EG.chartName(c)}, tier ${c.t}`, c: 1, r: Math.min(2, c.r), b: c.t }); for (const k in r.cur) T.push({ k: 'cur', key: k, art: ['item/cur_' + k], n: CUR[k].n, c: r.cur[k], r: k === 'flux' ? 1 : 2 }); for (const k in r.letters) T.push({ k: 'letter', id: k, key: k, art: ['letter/' + k], n: 'A letter from ' + LETTER[k].n.replace(/^The /, 'the '), c: r.letters[k], r: LETTER[k].w < 1 ? 3 : 2 }); for (const k in r.lures) T.push({ k: 'lure', key: k, art: ['lure/' + k], n: LURE[k].n, c: r.lures[k], r: 1 }); for (const k in r.keys) T.push({ k: 'key', key: k, art: ['item/' + (U_XK[k] || 'x_invite')], n: EG.keyName(k), c: r.keys[k], r: 3 }); return T.sort((a, b) => b.r - a.r); };
-const uTile = (t, rv) => `<button class="it r${t.r} th-${t.k} ${rv ? 'rv' : ''} tl" data-a="tinfo" data-k="${t.k}" data-key="${t.key}" data-v="${esc(t.n)}" data-id="${t.id || ''}" aria-label="${esc(t.n)}${t.c > 1 ? ', ' + t.c : ''}">${uPicL(t.art, '')}${t.c > 1 ? `<b class="n k-num">${t.c}</b>` : t.b ? `<b class="n k-num">${t.b}</b>` : ''}</button>`;
+const uPile = r => {
+  const T = [];
+  for (const c of r.charts || [])
+    T.push({
+      k: 'chart',
+      key: '',
+      art: ['chart/' + (ATL[c.cid]?.bio ?? 0), 'bio/' + (ATL[c.cid]?.bio ?? 0)],
+      n: `${EG.chartName(c)}, tier ${c.t}`,
+      c: 1,
+      r: Math.min(2, c.r),
+      b: c.t
+    });
+  for (const k in r.cur) T.push({ k: 'cur', key: k, art: ['item/cur_' + k], n: CUR[k].n, c: r.cur[k], r: k === 'flux' ? 1 : 2 });
+  for (const k in r.letters)
+    T.push({ k: 'letter', id: k, key: k, art: ['letter/' + k], n: 'A letter from ' + LETTER[k].n.replace(/^The /, 'the '), c: r.letters[k], r: LETTER[k].w < 1 ? 3 : 2 });
+  for (const k in r.lures) T.push({ k: 'lure', key: k, art: ['lure/' + k], n: LURE[k].n, c: r.lures[k], r: 1 });
+  for (const k in r.keys) T.push({ k: 'key', key: k, art: ['item/' + (U_XK[k] || 'x_invite')], n: EG.keyName(k), c: r.keys[k], r: 3 });
+  return T.sort((a, b) => b.r - a.r);
+};
+const uTile = (t, rv) =>
+  `<button class="it r${t.r} th-${t.k} ${rv ? 'rv' : ''} tl" data-a="tinfo" data-k="${t.k}" data-key="${t.key}" data-v="${esc(t.n)}" data-id="${t.id || ''}" aria-label="${esc(t.n)}${t.c > 1 ? ', ' + t.c : ''}">${uPicL(t.art, '')}${t.c > 1 ? `<b class="n k-num">${t.c}</b>` : t.b ? `<b class="n k-num">${t.b}</b>` : ''}</button>`;
 // the small things in a ripple, then the items from least to best. A Named or Kept one stops everything for a moment
 function uReveal(R, done) {
-  revealT.forEach(clearTimeout); revealT = []; const later = (f, ms) => revealT.push(setTimeout(f, ms)), S = $('sheet'), small = [...S.querySelectorAll('.tl.rv')], one = S.querySelector('.find.rv'), rows = R.length > 1 ? [...S.querySelectorAll('.fs1.rv')] : [one]; let t = calm() ? 120 : 200;
-  small.forEach((b, i) => { later(() => { b.classList.add('sh'); sfx('dropc', { x: .2 + .6 * (i % 6) / 5 }); buzz('tap'); if (b.classList.contains('th-letter')) uPost(b, b.dataset.id); }, t); t += 90; }); if (small.length) t += 160;
-  const next = i => { if (i < 0) return later(done, 260); const it = R[i], b = rows[i], go = () => { if (!b?.isConnected) return; b.classList.add('sh'); if (!i) one?.classList.add('sh'); later(() => next(i - 1), it.r > 2 ? 420 : 380); }; if (it.r > 2) return uUnique(it, go); sfx('drop1'); buzz('pick'); go(); }; later(() => next(R.length - 1), t);
+  revealT.forEach(clearTimeout);
+  revealT = [];
+  const later = (f, ms) => revealT.push(setTimeout(f, ms)),
+    S = $('sheet'),
+    small = [...S.querySelectorAll('.tl.rv')],
+    one = S.querySelector('.find.rv'),
+    rows = R.length > 1 ? [...S.querySelectorAll('.fs1.rv')] : [one];
+  let t = calm() ? 120 : 200;
+  small.forEach((b, i) => {
+    later(() => {
+      b.classList.add('sh');
+      sfx('dropc', { x: 0.2 + (0.6 * (i % 6)) / 5 });
+      buzz('tap');
+      if (b.classList.contains('th-letter')) uPost(b, b.dataset.id);
+    }, t);
+    t += 90;
+  });
+  if (small.length) t += 160;
+  const next = i => {
+    if (i < 0) return later(done, 260);
+    const it = R[i],
+      b = rows[i],
+      go = () => {
+        if (!b?.isConnected) return;
+        b.classList.add('sh');
+        if (!i) one?.classList.add('sh');
+        later(() => next(i - 1), it.r > 2 ? 420 : 380);
+      };
+    if (it.r > 2) return uUnique(it, go);
+    sfx('drop1');
+    buzz('pick');
+    go();
+  };
+  later(() => next(R.length - 1), t);
 }
-function uPost(b, id) { // the letter goes to its set
-  const row = document.querySelector(`#sheet .set[data-id="${id}"]`); if (!row?.offsetParent) return; const fin = () => { const i = row.querySelector('.k-track i'), n = row.querySelector('.k-num'); i.style.width = row.dataset.to + '%'; n.textContent = row.dataset.n; row.classList.add('hit'); sfx(row.classList.contains('full') ? 'level' : 'got'); if (row.classList.contains('full')) buzz('rare'); }; if (calm()) return fin(); const a = b.getBoundingClientRect(), z = row.querySelector('.pic').getBoundingClientRect(), g = b.querySelector('.pic').cloneNode(true); g.className = 'pic flyl'; Object.assign(g.style, { left: a.left + 'px', top: a.top + 'px', width: a.width + 'px', height: a.height + 'px' }); document.body.append(g); const dx = z.left + z.width / 2 - a.left - a.width / 2, dy = z.top + z.height / 2 - a.top - a.height / 2; g.animate([{ transform: 'none' }, { transform: `translate(${dx * .35}px,${Math.min(0, dy * .3) - 46}px) scale(1.25) rotate(-10deg)`, offset: .4 }, { transform: `translate(${dx}px,${dy}px) scale(${z.width / a.width}) rotate(0)` }], { duration: 620, delay: 180, easing: 'cubic-bezier(.4,0,.3,1)', fill: 'both' }).onfinish = () => { g.remove(); fin(); };
+function uPost(b, id) {
+  // the letter goes to its set
+  const row = document.querySelector(`#sheet .set[data-id="${id}"]`);
+  if (!row?.offsetParent) return;
+  const fin = () => {
+    const i = row.querySelector('.k-track i'),
+      n = row.querySelector('.k-num');
+    i.style.width = row.dataset.to + '%';
+    n.textContent = row.dataset.n;
+    row.classList.add('hit');
+    sfx(row.classList.contains('full') ? 'level' : 'got');
+    if (row.classList.contains('full')) buzz('rare');
+  };
+  if (calm()) return fin();
+  const a = b.getBoundingClientRect(),
+    z = row.querySelector('.pic').getBoundingClientRect(),
+    g = b.querySelector('.pic').cloneNode(true);
+  g.className = 'pic flyl';
+  Object.assign(g.style, { left: a.left + 'px', top: a.top + 'px', width: a.width + 'px', height: a.height + 'px' });
+  document.body.append(g);
+  const dx = z.left + z.width / 2 - a.left - a.width / 2,
+    dy = z.top + z.height / 2 - a.top - a.height / 2;
+  g.animate(
+    [
+      { transform: 'none' },
+      { transform: `translate(${dx * 0.35}px,${Math.min(0, dy * 0.3) - 46}px) scale(1.25) rotate(-10deg)`, offset: 0.4 },
+      { transform: `translate(${dx}px,${dy}px) scale(${z.width / a.width}) rotate(0)` }
+    ],
+    { duration: 620, delay: 180, easing: 'cubic-bezier(.4,0,.3,1)', fill: 'both' }
+  ).onfinish = () => {
+    g.remove();
+    fin();
+  };
 }
-const uSkip = () => { revealT.forEach(clearTimeout); revealT = []; if (typeof uGrw !== 'undefined') uGrw?.kill(); const u = $('uni'); if (u) u._kill ? u._kill() : u.remove(); };
+const uSkip = () => {
+  revealT.forEach(clearTimeout);
+  revealT = [];
+  if (typeof uGrw !== 'undefined') uGrw?.kill();
+  const u = $('uni');
+  if (u) u._kill ? u._kill() : u.remove();
+};
 // ---------- the tideline: it rises over the screen on the way out (harbour.js) and drains off it on the way home ----------
 // Words that stand in it are cut like the wordmark: dry above the line, and below it a stack of thin slices that lean and sway. Everything moves by transform, and each copy of the words is moved back by as much as its frame moves, so the words stand still while the line goes through them.
 function uTide(cls, y0, txt, at, fs, deep) {
-  const el = document.createElement('div'), H = innerHeight, bh = Math.max(2, Math.round(fs * .034)), N = 16, u = i => i * bh / fs * 19, w = `style="left:${at.x}px;width:${at.w}px;font-size:${fs}px;top:`, say = `${esc(txt)}</p>`; el.className = 'lau ' + cls;
-  el.innerHTML = `<i class="sk"></i><div class="up"><p ${w}${at.y}px">${say}</div><div class="wt" aria-hidden="true"><i class="bd"></i><i class="dp" style="opacity:${deep}"></i><i class="ra"></i><i class="ra b"></i><i class="ra c"></i><i class="mo"></i><i class="gl"></i><i class="wv w2"></i><i class="wv w1"></i><i class="ln"></i>${Array.from({ length: N }, (_, i) => `<b style="top:${i * bh + 1}px;height:${bh - (i === 8 || i === 12 ? bh * .5 : 0)}px;--s:${(fs * (.03 + .012 * u(i) + .05 * Math.sin(u(i) * 1.15))).toFixed(1)}px;--a:${(fs * (.012 + .005 * u(i))).toFixed(1)}px;--i:${u(i).toFixed(2)};color:${i < 4 ? '#a9ded6' : i < 10 ? '#78cfc4' : '#569f99'};opacity:${(1 - u(i) * .055).toFixed(2)}"><p ${w}${at.y - i * bh - 1}px">${say}</b>`).join('')}</div>`; document.body.append(el);
-  const up = el.querySelector('.up'), wt = el.querySelector('.wt'), T = [[up, y => y - H], [up.firstChild, y => H - y], [wt, y => y], ...[...wt.querySelectorAll('p')].map(p => [p, y => -y])], put = (y, z, ms, easing) => { for (const [e, f] of T) e.animate([{ transform: `translateY(${f(y)}px)` }, { transform: `translateY(${f(z)}px)` }], { duration: ms, easing, fill: 'both' }); }; put(y0, y0, 0);
-  const op = (q, a, b, duration, delay = 0) => { const e = q ? el.querySelector(q) : el; return e?.animate([{ opacity: a ?? getComputedStyle(e).opacity }, { opacity: b }], { duration, delay, fill: 'both', easing: 'ease-out' }); };
-  return { el, op, go(z, ms, ease) { const y = new DOMMatrix(getComputedStyle(wt).transform).m42; put(y, z, ms, ease); } };
+  const el = document.createElement('div'),
+    H = innerHeight,
+    bh = Math.max(2, Math.round(fs * 0.034)),
+    N = 16,
+    u = i => ((i * bh) / fs) * 19,
+    w = `style="left:${at.x}px;width:${at.w}px;font-size:${fs}px;top:`,
+    say = `${esc(txt)}</p>`;
+  el.className = 'lau ' + cls;
+  el.innerHTML = `<i class="sk"></i><div class="up"><p ${w}${at.y}px">${say}</div><div class="wt" aria-hidden="true"><i class="bd"></i><i class="dp" style="opacity:${deep}"></i><i class="ra"></i><i class="ra b"></i><i class="ra c"></i><i class="mo"></i><i class="gl"></i><i class="wv w2"></i><i class="wv w1"></i><i class="ln"></i>${Array.from({ length: N }, (_, i) => `<b style="top:${i * bh + 1}px;height:${bh - (i === 8 || i === 12 ? bh * 0.5 : 0)}px;--s:${(fs * (0.03 + 0.012 * u(i) + 0.05 * Math.sin(u(i) * 1.15))).toFixed(1)}px;--a:${(fs * (0.012 + 0.005 * u(i))).toFixed(1)}px;--i:${u(i).toFixed(2)};color:${i < 4 ? '#a9ded6' : i < 10 ? '#78cfc4' : '#569f99'};opacity:${(1 - u(i) * 0.055).toFixed(2)}"><p ${w}${at.y - i * bh - 1}px">${say}</b>`).join('')}</div>`;
+  document.body.append(el);
+  const up = el.querySelector('.up'),
+    wt = el.querySelector('.wt'),
+    T = [[up, y => y - H], [up.firstChild, y => H - y], [wt, y => y], ...[...wt.querySelectorAll('p')].map(p => [p, y => -y])],
+    put = (y, z, ms, easing) => {
+      for (const [e, f] of T) e.animate([{ transform: `translateY(${f(y)}px)` }, { transform: `translateY(${f(z)}px)` }], { duration: ms, easing, fill: 'both' });
+    };
+  put(y0, y0, 0);
+  const op = (q, a, b, duration, delay = 0) => {
+    const e = q ? el.querySelector(q) : el;
+    return e?.animate([{ opacity: a ?? getComputedStyle(e).opacity }, { opacity: b }], { duration, delay, fill: 'both', easing: 'ease-out' });
+  };
+  return {
+    el,
+    op,
+    go(z, ms, ease) {
+      const y = new DOMMatrix(getComputedStyle(wt).transform).m42;
+      put(y, z, ms, ease);
+    }
+  };
 }
 // the way home: the fight goes under, then the line falls and what you brought back is standing there dry
 function uDrain() {
-  const s = $('sheet'), t = s.querySelector('.hw h1'), f = $('fight'); if (document.hidden || $('ov').hidden || !/\b(uhaul|grw)\b/.test(s.className) || !t || document.querySelector('.lau')) return; $('ov').className = 'swap'; sfx('tide_down');
-  const r = t.getBoundingClientRect(), H = innerHeight, T = uTide('home', -14, t.textContent, { x: r.x, y: r.y, w: r.width }, parseFloat(getComputedStyle(t).fontSize), 1), still = calm(); let gone = 0; if (!C) { f.hidden = false; f.classList.add('sunk'); } t.style.visibility = 'hidden';
-  const dry = () => { t.style.visibility = ''; T.el.querySelector('.up').style.visibility = 'hidden'; }, off = () => { if (!f.classList.contains('sunk')) return; f.classList.remove('sunk'); if (!C) f.hidden = true; }, end = ms => { if (gone) return; gone = 1; off(); if (still) { dry(); T.op('', null, 0, ms).onfinish = () => T.el.remove(); return; } T.go(H + 40, ms, 'cubic-bezier(.36,.16,.62,.94)'); setTimeout(() => { dry(); T.el.remove(); }, ms); };
-  T.op('', 0, 1, 200); setTimeout(off, 210); setTimeout(() => end(still ? 260 : 1000), 215); T.el.onclick = () => { if (!gone) return end(still ? 160 : 420); if (!still) { T.go(H + 40, 220, 'ease-out'); setTimeout(() => { dry(); T.el.remove(); }, 220); } };
+  const s = $('sheet'),
+    t = s.querySelector('.hw h1'),
+    f = $('fight');
+  if (document.hidden || $('ov').hidden || !/\b(uhaul|grw)\b/.test(s.className) || !t || document.querySelector('.lau')) return;
+  $('ov').className = 'swap';
+  sfx('tide_down');
+  const r = t.getBoundingClientRect(),
+    H = innerHeight,
+    T = uTide('home', -14, t.textContent, { x: r.x, y: r.y, w: r.width }, parseFloat(getComputedStyle(t).fontSize), 1),
+    still = calm();
+  let gone = 0;
+  if (!C) {
+    f.hidden = false;
+    f.classList.add('sunk');
+  }
+  t.style.visibility = 'hidden';
+  const dry = () => {
+      t.style.visibility = '';
+      T.el.querySelector('.up').style.visibility = 'hidden';
+    },
+    off = () => {
+      if (!f.classList.contains('sunk')) return;
+      f.classList.remove('sunk');
+      if (!C) f.hidden = true;
+    },
+    end = ms => {
+      if (gone) return;
+      gone = 1;
+      off();
+      if (still) {
+        dry();
+        T.op('', null, 0, ms).onfinish = () => T.el.remove();
+        return;
+      }
+      T.go(H + 40, ms, 'cubic-bezier(.36,.16,.62,.94)');
+      setTimeout(() => {
+        dry();
+        T.el.remove();
+      }, ms);
+    };
+  T.op('', 0, 1, 200);
+  setTimeout(off, 210);
+  setTimeout(() => end(still ? 260 : 1000), 215);
+  T.el.onclick = () => {
+    if (!gone) return end(still ? 160 : 420);
+    if (!still) {
+      T.go(H + 40, 220, 'ease-out');
+      setTimeout(() => {
+        dry();
+        T.el.remove();
+      }, 220);
+    }
+  };
 }
 // a rig to choose: three that fit the cards you play
-const uRigBtn = (k, a) => { const on = h.deck.filter(c => c && RIGS[k].ok(CARDS[c])); return `<div class="pkr"><button data-a="${a}" data-v="${k}">${uRigPic(k)}<b>${RIGS[k].n}</b><span>${esc(RIGS[k].d)}</span><small>For ${esc(on.slice(0, 3).map(c => CARDS[c].n).join(', '))}${on.length > 3 ? ` and ${on.length - 3} more` : ''}</small></button>${uWikiB('rig', k, RIGS[k].n)}</div>`; };
+const uRigBtn = (k, a) => {
+  const on = h.deck.filter(c => c && RIGS[k].ok(CARDS[c]));
+  return `<div class="pkr"><button data-a="${a}" data-v="${k}">${uRigPic(k)}<b>${RIGS[k].n}</b><span>${esc(RIGS[k].d)}</span><small>For ${esc(
+    on
+      .slice(0, 3)
+      .map(c => CARDS[c].n)
+      .join(', ')
+  )}${on.length > 3 ? ` and ${on.length - 3} more` : ''}</small></button>${uWikiB('rig', k, RIGS[k].n)}</div>`;
+};
 let uJust = null; // the rig taken on this screen
 // C is over, or was left. Everything goes into the character first, then it is shown
 function finish(run = C) {
-  if (!run || uEnded === run) return; if (run.map.down) { uEnded = run; return uDownEnd(run); } const M = run.map, left = !run.over || !!M.left, why = !left && run.over === 'lost' && !M.open ? run.S.away ? [{ s: 'He got to his boat. A shove, Chill, or somebody standing in his way costs him a turn.' }] : MIGHT.why(h, run) : [], best0 = P0?.might; uEnded = run; const r = settle(h, run); h.failed = r.won || M.open ? null : M.id; music(r.won ? 'win' : 'lose'); buzz(r.won ? 'good' : 'deny'); changed(); C = null; uJust = null; if (typeof uCoachHide === 'function') uCoachHide();
-  if (r.opens.length) h.news = { from: r.lv.from, to: h.lvl, opens: r.opens }; else delete h.news; const T = uPile(r), R = r.items.slice().sort((a, b) => b.r - a.r || b.t - a.t); acts._r = { M, r }; acts._fi = null; acts._fs = Object.fromEntries(R.map(it => [it.id, { st: 'keep', c: uTchange(it) }])); save(1);
-  const lure1 = (k => k && h.ledger.n.lure === 1 ? k : null)(Object.keys(r.lures || {})[0]); let first = 1, stage = 0; const bigs = uGains(r.opens).filter(uBigGain), top = n => `<header><p class="k-lab">${M.open ? r.won ? 'Home again' : left ? 'You left the fight' : 'You fell' : r.won ? 'Map cleared' : run.S.away ? 'He got away' : left ? 'You left the map' : 'You fell'}</p><h1>${esc(M.n)}</h1><p class="hf"><span>${r.turns} turn${r.turns === 1 ? '' : 's'}</span><span>${r.kills} beaten</span><span class="t-salt"><b class="k-num" id="ht">${num(n)}</b> salt</span></p>`;
+  if (!run || uEnded === run) return;
+  if (run.map.down) {
+    uEnded = run;
+    return uDownEnd(run);
+  }
+  const M = run.map,
+    left = !run.over || !!M.left,
+    why =
+      !left && run.over === 'lost' && !M.open
+        ? run.S.away
+          ? [{ s: 'He got to his boat. A shove, Chill, or somebody standing in his way costs him a turn.' }]
+          : MIGHT.why(h, run)
+        : [],
+    best0 = P0?.might;
+  uEnded = run;
+  const r = settle(h, run);
+  h.failed = r.won || M.open ? null : M.id;
+  music(r.won ? 'win' : 'lose');
+  buzz(r.won ? 'good' : 'deny');
+  changed();
+  C = null;
+  uJust = null;
+  if (typeof uCoachHide === 'function') uCoachHide();
+  if (r.opens.length) h.news = { from: r.lv.from, to: h.lvl, opens: r.opens };
+  else delete h.news;
+  const T = uPile(r),
+    R = r.items.slice().sort((a, b) => b.r - a.r || b.t - a.t);
+  acts._r = { M, r };
+  acts._fi = null;
+  acts._fs = Object.fromEntries(R.map(it => [it.id, { st: 'keep', c: uTchange(it) }]));
+  save(1);
+  const lure1 = (k => (k && h.ledger.n.lure === 1 ? k : null))(Object.keys(r.lures || {})[0]);
+  let first = 1,
+    stage = 0;
+  const bigs = uGains(r.opens).filter(uBigGain),
+    top = n =>
+      `<header><p class="k-lab">${M.open ? (r.won ? 'Home again' : left ? 'You left the fight' : 'You fell') : r.won ? 'Map cleared' : run.S.away ? 'He got away' : left ? 'You left the map' : 'You fell'}</p><h1>${esc(M.n)}</h1><p class="hf"><span>${r.turns} turn${r.turns === 1 ? '' : 's'}</span><span>${r.kills} beaten</span><span class="t-salt"><b class="k-num" id="ht">${num(n)}</b> salt</span></p>`;
   // the first beat: the result, the bar filling, and what the levels opened. With nothing new to read it goes on to the finds by itself
   acts._first = () => {
-    const V = r.lv; sheet(`<div class="hw g1 ${r.won ? '' : 'lost'}" style="--bio:url(assets/bio/${M.bio}.webp)">${top(calm() ? r.salt : 0)}${uXpRow(V.from, clamp(V.x0, 0, 1))}</header>${bigs.length ? `<section class="grow" aria-label="What opened">${bigs.map((o, i) => `<div class="opw" data-lv="${o.lv ?? 0}" style="--i:${i}">${uOpenedHtml(o)}</div>`).join('')}</section>` : ''}</div><div class="foot endr"><p class="hint" id="hnh">Tap to skip</p><button class="go sp" data-a="mnext" id="hnx" hidden>Next</button></div>`, `full grw ${r.won ? '' : 'lost'}`, 1);
-    if (!calm()) setTimeout(() => uCount($('ht'), r.salt), 700); acts._loot = () => { acts._loot = null; acts._end(); }; uGrow(r, () => { if (!$('sheet').classList.contains('grw')) return; if (!bigs.length) return acts.mnext(); $('hnh').remove(); $('hnx').hidden = false; });
+    const V = r.lv;
+    sheet(
+      `<div class="hw g1 ${r.won ? '' : 'lost'}" style="--bio:url(assets/bio/${M.bio}.webp)">${top(calm() ? r.salt : 0)}${uXpRow(V.from, clamp(V.x0, 0, 1))}</header>${bigs.length ? `<section class="grow" aria-label="What opened">${bigs.map((o, i) => `<div class="opw" data-lv="${o.lv ?? 0}" style="--i:${i}">${uOpenedHtml(o)}</div>`).join('')}</section>` : ''}</div><div class="foot endr"><p class="hint" id="hnh">Tap to skip</p><button class="go sp" data-a="mnext" id="hnx" hidden>Next</button></div>`,
+      `full grw ${r.won ? '' : 'lost'}`,
+      1
+    );
+    if (!calm()) setTimeout(() => uCount($('ht'), r.salt), 700);
+    acts._loot = () => {
+      acts._loot = null;
+      acts._end();
+    };
+    uGrow(r, () => {
+      if (!$('sheet').classList.contains('grw')) return;
+      if (!bigs.length) return acts.mnext();
+      $('hnh').remove();
+      $('hnx').hidden = false;
+    });
   };
   acts._end = () => {
-    const rv = first && !calm(), pickN = !!h.pick?.length && !uJust, post = !uShutT('post'), sets = post ? Object.keys(r.letters).map(id => ({ id, L: LETTER[id], have: h.letters[id] || 0, n: r.letters[id] })) : [], g = uGoal(h), trk = (n, a, b, art, cl = '', x = '') => `<div class="set ${cl}" ${x}>${art}<span class="sp"><span class="sr"><b>${esc(n)}</b><em class="k-num">${a}</em></span><span class="k-track"><i style="width:${b}%"></i></span></span></div>`, rose = r.rise?.length ? `<p class="unt sea"><b>${esc(uCap1(GOAL.back(r.rise)))}.</b></p>` : '', notes = r.notes.filter(n => !(/letter from/.test(n) && !post) && !(/Soundings/.test(n) && uShutT('sound'))), near = EG.nearly(h).filter(n => !(n.go === 'letters' && (!post || sets.some(q => n.art === 'letter/' + q.id)))).slice(0, 3), small = uGains(r.opens).filter(o => !uBigGain(o)); let fi = acts._fi; if (fi === 'rig' ? !pickN : !R[fi]) fi = R.length ? 0 : pickN ? 'rig' : null; acts._fi = fi; const it = R[fi], rows = R.length + (pickN ? 1 : 0) > 1; if (it) acts._fs[it.id].seen = 1;
-    sheet(`<div class="hw ${first ? '' : 'once'} ${r.won ? '' : 'lost'} ${stage ? 'st1' : ''}" style="--bio:url(assets/bio/${M.bio}.webp)">${top(r.salt)}${uXpRow(h.lvl, clamp(h.xp / xpNeed(h.lvl), 0, 1))}${r.won ? '' : `<p class="keep">${M.open ? 'You keep what you took to a landing, and all of the experience.' : 'You keep what you picked up, and part of the salt and experience.'}</p>${why.map(w => `<p class="help">${esc(w.s)}</p>`).join('')}`}</header>
+    const rv = first && !calm(),
+      pickN = !!h.pick?.length && !uJust,
+      post = !uShutT('post'),
+      sets = post ? Object.keys(r.letters).map(id => ({ id, L: LETTER[id], have: h.letters[id] || 0, n: r.letters[id] })) : [],
+      g = uGoal(h),
+      trk = (n, a, b, art, cl = '', x = '') =>
+        `<div class="set ${cl}" ${x}>${art}<span class="sp"><span class="sr"><b>${esc(n)}</b><em class="k-num">${a}</em></span><span class="k-track"><i style="width:${b}%"></i></span></span></div>`,
+      rose = r.rise?.length ? `<p class="unt sea"><b>${esc(uCap1(GOAL.back(r.rise)))}.</b></p>` : '',
+      notes = r.notes.filter(n => !(/letter from/.test(n) && !post) && !(/Soundings/.test(n) && uShutT('sound'))),
+      near = EG.nearly(h)
+        .filter(n => !(n.go === 'letters' && (!post || sets.some(q => n.art === 'letter/' + q.id))))
+        .slice(0, 3),
+      small = uGains(r.opens).filter(o => !uBigGain(o));
+    let fi = acts._fi;
+    if (fi === 'rig' ? !pickN : !R[fi]) fi = R.length ? 0 : pickN ? 'rig' : null;
+    acts._fi = fi;
+    const it = R[fi],
+      rows = R.length + (pickN ? 1 : 0) > 1;
+    if (it) acts._fs[it.id].seen = 1;
+    sheet(
+      `<div class="hw ${first ? '' : 'once'} ${r.won ? '' : 'lost'} ${stage ? 'st1' : ''}" style="--bio:url(assets/bio/${M.bio}.webp)">${top(r.salt)}${uXpRow(h.lvl, clamp(h.xp / xpNeed(h.lvl), 0, 1))}${r.won ? '' : `<p class="keep">${M.open ? 'You keep what you took to a landing, and all of the experience.' : 'You keep what you picked up, and part of the salt and experience.'}</p>${why.map(w => `<p class="help">${esc(w.s)}</p>`).join('')}`}</header>
     ${T.length || rows ? `<div class="fsr">${rows ? uFstRow(R, fi, pickN, rv) : ''}${T.length ? `<div class="spoils"><div class="bag">${T.map(t => uTile(t, rv)).join('')}</div></div>` : ''}</div>` : ''}
     <div class="fnds">${it ? uFind(it, rv) : R.length || pickN || T.length ? '' : '<p class="dim cen">Nothing to wear this time.</p>'}${fi === 'rig' ? `<section class="find"><header class="rgh"><span class="sp"><b>Choose a rig</b><small>It changes how one card lands. You put it on in Skills.</small></span></header><div class="pick rigs">${h.pick.map(k => uRigBtn(k, 'gp')).join('')}</div></section>` : ''}</div>
-    <div class="aft">${uJust ? `<div class="took">${uRigPic(uJust)}<div><b>${RIGS[uJust].n}</b><span class="dim">Waits for you in Skills</span></div></div>` : ''}${small.length ? `<section class="gsm" aria-label="To spend">${small.map(o => { const k = uOpGo(o); return uOpenedHtml(o, 'x', !pickN && k && !uShutT(k) ? k : ''); }).join('')}</section>` : ''}${rose}${notes.map(n => `<p class="unt">${esc(n)}</p>`).join('')}${lure1 ? `<p class="unt">${esc(`Your first lure: ${LURE[lure1].n}. ${LURE[lure1].d} ${uLureHow()}`)}</p>${uWhat('lure', 'What is a lure?')}` : ''}${r.rough ? uWhat('rough', 'What is a Rough mark?') : ''}${sets.length ? `<section class="sets">${sets.map(s => { const n = s.L.need, full = s.have >= n, t = v => Math.min(100, v / n * 100); return trk(`Letters from ${s.L.n.replace(/^The /, 'the ').split(',')[0]}`, !rv && full ? 'Ready' : `${Math.min(n, rv ? Math.max(0, s.have - s.n) : s.have)} of ${n}`, t(rv ? s.have - s.n : s.have), uPicL(['letter/' + s.id], ''), full ? 'full' : '', `data-id="${s.id}" data-to="${t(s.have)}" data-n="${full ? 'Ready' : `${s.have} of ${n}`}"`); }).join('')}</section>` : ''}${pickN || !uMightOn() || !g ? '' : `<p class="nxg"><small>Next</small>${esc(g.say)}</p>`}${pickN || !uMightOn() ? '' : `<div class="hlw">${uDrw('hl', 'Progress')}<section class="near">${near.map(n => trk(n.n, n.done && n.go === 'letters' ? 'Ready' : `${num(n.have)} of ${num(n.need)}`, Math.min(100, n.have / n.need * 100), n.art ? uPicL([n.art], '') : '')).join('')}</section></div>`}</div></div>
-    <div class="foot endr">${it ? uFdo(it) : ''}${pickN ? fi === 'rig' ? '<p class="hint rgt">Tap the one you want</p>' : '<button class="go sp" data-a="fst" data-v="rig">Choose a rig</button>' : `${r.won && r.first || h.st.maps < 3 && r.won ? '' : `<button class="k-text" data-a="again">${M.open ? 'Go out again' : r.won ? 'Run it again' : 'Try again'}</button>`}<button class="go sp" data-a="done">To the harbour</button>`}</div>`, `full uhaul ${r.won ? '' : 'lost'} ${uOpen('hl') ? 'more' : ''}`, 1);
-    if (first) { first = 0; const go = () => { if (stage) return; stage = 1; const S = $('sheet'); S.querySelector('.hw')?.classList.add('st1'); }; if (rv && T.length + R.length) { acts._go = go; uReveal(R, go); } else go(); }
+    <div class="aft">${uJust ? `<div class="took">${uRigPic(uJust)}<div><b>${RIGS[uJust].n}</b><span class="dim">Waits for you in Skills</span></div></div>` : ''}${
+      small.length
+        ? `<section class="gsm" aria-label="To spend">${small
+            .map(o => {
+              const k = uOpGo(o);
+              return uOpenedHtml(o, 'x', !pickN && k && !uShutT(k) ? k : '');
+            })
+            .join('')}</section>`
+        : ''
+    }${rose}${notes.map(n => `<p class="unt">${esc(n)}</p>`).join('')}${lure1 ? `<p class="unt">${esc(`Your first lure: ${LURE[lure1].n}. ${LURE[lure1].d} ${uLureHow()}`)}</p>${uWhat('lure', 'What is a lure?')}` : ''}${r.rough ? uWhat('rough', 'What is a Rough mark?') : ''}${
+      sets.length
+        ? `<section class="sets">${sets
+            .map(s => {
+              const n = s.L.need,
+                full = s.have >= n,
+                t = v => Math.min(100, (v / n) * 100);
+              return trk(
+                `Letters from ${s.L.n.replace(/^The /, 'the ').split(',')[0]}`,
+                !rv && full ? 'Ready' : `${Math.min(n, rv ? Math.max(0, s.have - s.n) : s.have)} of ${n}`,
+                t(rv ? s.have - s.n : s.have),
+                uPicL(['letter/' + s.id], ''),
+                full ? 'full' : '',
+                `data-id="${s.id}" data-to="${t(s.have)}" data-n="${full ? 'Ready' : `${s.have} of ${n}`}"`
+              );
+            })
+            .join('')}</section>`
+        : ''
+    }${pickN || !uMightOn() || !g ? '' : `<p class="nxg"><small>Next</small>${esc(g.say)}</p>`}${pickN || !uMightOn() ? '' : `<div class="hlw">${uDrw('hl', 'Progress')}<section class="near">${near.map(n => trk(n.n, n.done && n.go === 'letters' ? 'Ready' : `${num(n.have)} of ${num(n.need)}`, Math.min(100, (n.have / n.need) * 100), n.art ? uPicL([n.art], '') : '')).join('')}</section></div>`}</div></div>
+    <div class="foot endr">${it ? uFdo(it) : ''}${pickN ? (fi === 'rig' ? '<p class="hint rgt">Tap the one you want</p>' : '<button class="go sp" data-a="fst" data-v="rig">Choose a rig</button>') : `${(r.won && r.first) || (h.st.maps < 3 && r.won) ? '' : `<button class="k-text" data-a="again">${M.open ? 'Go out again' : r.won ? 'Run it again' : 'Try again'}</button>`}<button class="go sp" data-a="done">To the harbour</button>`}</div>`,
+      `full uhaul ${r.won ? '' : 'lost'} ${uOpen('hl') ? 'more' : ''}`,
+      1
+    );
+    if (first) {
+      first = 0;
+      const go = () => {
+        if (stage) return;
+        stage = 1;
+        const S = $('sheet');
+        S.querySelector('.hw')?.classList.add('st1');
+      };
+      if (rv && T.length + R.length) {
+        acts._go = go;
+        uReveal(R, go);
+      } else go();
+    }
   };
-  F?.stop?.(); if (r.won && !M.open) justDone = M.id; const keep = justDone; town('atlas'); justDone = keep; acts._first(); queueMicrotask(uDrain); // after whoever called this has finished, because leaving for the title closes the haul again
+  F?.stop?.();
+  if (r.won && !M.open) justDone = M.id;
+  const keep = justDone;
+  town('atlas');
+  justDone = keep;
+  acts._first();
+  queueMicrotask(uDrain); // after whoever called this has finished, because leaving for the title closes the haul again
 }
 // draws the same sheet again without losing its place
-const uSameEnd = f => { const y = $('sheet').querySelector('.hw')?.scrollTop || 0, o = [...$('sheet').querySelectorAll('.find')].filter(e => e.querySelector('details[open]')).map(e => e.dataset.id); f(); const e = $('sheet').querySelector('.hw'); if (e) e.scrollTop = y; for (const id of o) $('sheet').querySelector(`.find[data-id="${id}"] details`)?.setAttribute('open', ''); };
+const uSameEnd = f => {
+  const y = $('sheet').querySelector('.hw')?.scrollTop || 0,
+    o = [...$('sheet').querySelectorAll('.find')].filter(e => e.querySelector('details[open]')).map(e => e.dataset.id);
+  f();
+  const e = $('sheet').querySelector('.hw');
+  if (e) e.scrollTop = y;
+  for (const id of o) $('sheet').querySelector(`.find[data-id="${id}"] details`)?.setAttribute('open', '');
+};
 // a tap anywhere on the haul lays the rest out at once
-$('sheet').addEventListener('click', e => { if (uGrw && $('sheet').classList.contains('grw') && !e.target.closest('[data-a]')) return uGrw.skip(); if (!revealT.length || !$('sheet').classList.contains('uhaul') || e.target.closest('[data-a]')) return; const on = [...$('sheet').querySelectorAll('.rv:not(.sh)')]; uSkip(); for (const b of on) b.classList.add('sh'); for (const s of $('sheet').querySelectorAll('.set[data-n]')) { s.querySelector('.k-track i').style.width = s.dataset.to + '%'; s.querySelector('.k-num').textContent = s.dataset.n; } acts._go?.(); });
-acts.gp = k => { uSkip(); acts._go?.(); if (!takeRig(h, k)) return; uJust = k; acts._fi = null; changed(); save(); sfx('boon'); buzz('place'); uSameEnd(acts._end); };
-const uTownBehind = () => { const k = justDone; town(); justDone = k; }; // redraws the harbour under the haul
-const takeGem = () => { uSkip(); uFindsDone(); delete h.news; save(); };
+$('sheet').addEventListener('click', e => {
+  if (uGrw && $('sheet').classList.contains('grw') && !e.target.closest('[data-a]')) return uGrw.skip();
+  if (!revealT.length || !$('sheet').classList.contains('uhaul') || e.target.closest('[data-a]')) return;
+  const on = [...$('sheet').querySelectorAll('.rv:not(.sh)')];
+  uSkip();
+  for (const b of on) b.classList.add('sh');
+  for (const s of $('sheet').querySelectorAll('.set[data-n]')) {
+    s.querySelector('.k-track i').style.width = s.dataset.to + '%';
+    s.querySelector('.k-num').textContent = s.dataset.n;
+  }
+  acts._go?.();
+});
+acts.gp = k => {
+  uSkip();
+  acts._go?.();
+  if (!takeRig(h, k)) return;
+  uJust = k;
+  acts._fi = null;
+  changed();
+  save();
+  sfx('boon');
+  buzz('place');
+  uSameEnd(acts._end);
+};
+const uTownBehind = () => {
+  const k = justDone;
+  town();
+  justDone = k;
+}; // redraws the harbour under the haul
+const takeGem = () => {
+  uSkip();
+  uFindsDone();
+  delete h.news;
+  save();
+};
 // the page was closed before a rig was chosen, so the choice waits
-acts.gpick = k => { if (!takeRig(h, k)) return; sfx('boon'); changed(); save(); shut(); town(); toast(RIGS[k].n + ' is in Skills'); };
+acts.gpick = k => {
+  if (!takeRig(h, k)) return;
+  sfx('boon');
+  changed();
+  save();
+  shut();
+  town();
+  toast(RIGS[k].n + ' is in Skills');
+};
 // what the last map still owes you: a level that was not read, a rig
-const uOwed = () => { if (h && h.news && !$('load').hidden) return setTimeout(uOwed, 300); if (h?.news) { const n = h.news; delete h.news; save(); if (n.opens?.length && !$('town').hidden) return uLevelMoment({ from: n.from, to: clamp(n.to | 0, 1, GEAR.CAP), opens: n.opens }, uOwed); } if (h?.pick?.length && $('ov').hidden && !$('town').hidden) sheet(`<h2>Choose a rig</h2><p class="dim">From your last map. It changes how one card lands.</p><div class="pick rigs">${h.pick.map(k => uRigBtn(k, 'gpick')).join('')}</div>`, 'cloth', 1); };
-acts.done = () => { takeGem(); shut(); town('atlas'); }; acts.again = () => { takeGem(); shut(); town('atlas'); if (acts._r?.M.open) return HB.open('slip'); if (typeof uAgain === 'function') uAgain(acts._r); }; acts.nextm = () => { takeGem(); shut(); town('atlas'); };
+const uOwed = () => {
+  if (h && h.news && !$('load').hidden) return setTimeout(uOwed, 300);
+  if (h?.news) {
+    const n = h.news;
+    delete h.news;
+    save();
+    if (n.opens?.length && !$('town').hidden) return uLevelMoment({ from: n.from, to: clamp(n.to | 0, 1, GEAR.CAP), opens: n.opens }, uOwed);
+  }
+  if (h?.pick?.length && $('ov').hidden && !$('town').hidden)
+    sheet(
+      `<h2>Choose a rig</h2><p class="dim">From your last map. It changes how one card lands.</p><div class="pick rigs">${h.pick.map(k => uRigBtn(k, 'gpick')).join('')}</div>`,
+      'cloth',
+      1
+    );
+};
+acts.done = () => {
+  takeGem();
+  shut();
+  town('atlas');
+};
+acts.again = () => {
+  takeGem();
+  shut();
+  town('atlas');
+  if (acts._r?.M.open) return HB.open('slip');
+  if (typeof uAgain === 'function') uAgain(acts._r);
+};
+acts.nextm = () => {
+  takeGem();
+  shut();
+  town('atlas');
+};
 
 // ---------- boot ----------
 // Straight to a character and into the harbour: the way in for Continue and for a tap on a save slot. While the account is still being asked for newer progress it waits, for a few seconds at most
 function uPlay(i = DB.cur) {
-  const x = DB.heroes[i]; if (!x) return boot2(); if (uAcc()?.state === 'syncing' && !uPlay.w) { uPlay.w = 1; toast('Checking for newer progress'); return Promise.race([ACC.ready, new Promise(r => setTimeout(r, 6000))]).then(() => { const j = DB.heroes.findIndex(q => q.hid === x.hid); uPlay(j < 0 ? DB.heroes.length : j); uPlay.w = 0; }); }
-  DB.cur = i; h = x; P0 = null; cache.clear(); uBgOn = 0; $('start').hidden = true; changed(); town('atlas'); uBackground();
+  const x = DB.heroes[i];
+  if (!x) return boot2();
+  if (uAcc()?.state === 'syncing' && !uPlay.w) {
+    uPlay.w = 1;
+    toast('Checking for newer progress');
+    return Promise.race([ACC.ready, new Promise(r => setTimeout(r, 6000))]).then(() => {
+      const j = DB.heroes.findIndex(q => q.hid === x.hid);
+      uPlay(j < 0 ? DB.heroes.length : j);
+      uPlay.w = 0;
+    });
+  }
+  DB.cur = i;
+  h = x;
+  P0 = null;
+  cache.clear();
+  uBgOn = 0;
+  $('start').hidden = true;
+  changed();
+  town('atlas');
+  uBackground();
   // a fight that was on when the page was closed goes on where it stood
-  if (h.pending) { let R0 = null; try { R0 = new Run(h, h.pending.map, h.pending); if (R0.over) R0 = null; } catch (e) { console.error(e); } if (R0) return mapGo(R0.map, uOutArt(R0.map), h.pending); h.pending = null; save(); } uOwed();
+  if (h.pending) {
+    let R0 = null;
+    try {
+      R0 = new Run(h, h.pending.map, h.pending);
+      if (R0.over) R0 = null;
+    } catch (e) {
+      console.error(e);
+    }
+    if (R0) return mapGo(R0.map, uOutArt(R0.map), h.pending);
+    h.pending = null;
+    save();
+  }
+  uOwed();
 }
-function boot2() { SND = DB.snd !== false; MUS = DB.mus !== false; h = DB.heroes[DB.cur] || DB.heroes[DB.cur = 0] || null; P0 = null; cache.clear(); $('town').hidden = true; $('start').hidden = true; if (!h) return startScreen(); uPlay(DB.cur); }
-let rsT = 0, rsW = innerWidth, rsH = innerHeight; addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(() => { if (innerWidth === rsW && Math.abs(innerHeight - rsH) < 90) return; rsW = innerWidth; rsH = innerHeight; if (C && !$('fight').hidden) return; if (!$('town').hidden && (tab === 'atlas' || tab === 'tree')) town(); }, 120); });
-DB = uDrawer(uKey()); uBase();
+function boot2() {
+  SND = DB.snd !== false;
+  MUS = DB.mus !== false;
+  h = DB.heroes[DB.cur] || DB.heroes[(DB.cur = 0)] || null;
+  P0 = null;
+  cache.clear();
+  $('town').hidden = true;
+  $('start').hidden = true;
+  if (!h) return startScreen();
+  uPlay(DB.cur);
+}
+let rsT = 0,
+  rsW = innerWidth,
+  rsH = innerHeight;
+addEventListener('resize', () => {
+  clearTimeout(rsT);
+  rsT = setTimeout(() => {
+    if (innerWidth === rsW && Math.abs(innerHeight - rsH) < 90) return;
+    rsW = innerWidth;
+    rsH = innerHeight;
+    if (C && !$('fight').hidden) return;
+    if (!$('town').hidden && (tab === 'atlas' || tab === 'tree')) town();
+  }, 120);
+});
+DB = uDrawer(uKey());
+uBase();
 // back at a tab that was left on its own: if another tab played on meanwhile, show what it left. Accounts do this through the server
-document.addEventListener('visibilitychange', () => { if (document.hidden || C || uAcc()) return; if (uJoin() && $('town').hidden && typeof FRONT !== 'undefined') { if (FRONT.at() === 'title') FRONT.title(); else if (FRONT.at() === 'salvors') acts.salvors(); } });
-const uSendOff = () => { if (h) uAcc()?.push('hide'); }; document.addEventListener('visibilitychange', () => { if (document.hidden) uSendOff(); }); addEventListener('pagehide', uSendOff);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden || C || uAcc()) return;
+  if (uJoin() && $('town').hidden && typeof FRONT !== 'undefined') {
+    if (FRONT.at() === 'title') FRONT.title();
+    else if (FRONT.at() === 'salvors') acts.salvors();
+  }
+});
+const uSendOff = () => {
+  if (h) uAcc()?.push('hide');
+};
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) uSendOff();
+});
+addEventListener('pagehide', uSendOff);
 const uBoot = () => {
-try { uBase(); boot2(); } catch (e) { console.error(e); try { localStorage.setItem(uKey() + '.broken', localStorage.getItem(uKey())); } catch (x) { } DB = { heroes: [], cur: 0, snd: true, spd: 1, at: 0, seen: 0 }; h = null; startScreen(); } if (typeof tick === 'function') requestAnimationFrame(tick); if (typeof ACC !== 'undefined') ACC.start?.();
-{ const c = h ? h.cls : null, first = [...(c ? [...U_TOWN, 'place/slipway', 'ui/portrait_' + c] : [...Object.keys(CLASSES).flatMap(k => ['ui/portrait_' + k, 'ui/sig_' + k])])]; Promise.all([uVeil(first, 'Loading'), document.fonts?.ready]).then(() => { connect(); setTimeout(uBackground, 300); }); }
-}; document.readyState === 'loading' ? addEventListener('DOMContentLoaded', uBoot) : uBoot();
+  try {
+    uBase();
+    boot2();
+  } catch (e) {
+    console.error(e);
+    try {
+      localStorage.setItem(uKey() + '.broken', localStorage.getItem(uKey()));
+    } catch (x) {}
+    DB = { heroes: [], cur: 0, snd: true, spd: 1, at: 0, seen: 0 };
+    h = null;
+    startScreen();
+  }
+  if (typeof tick === 'function') requestAnimationFrame(tick);
+  if (typeof ACC !== 'undefined') ACC.start?.();
+  {
+    const c = h ? h.cls : null,
+      first = [...(c ? [...U_TOWN, 'place/slipway', 'ui/portrait_' + c] : [...Object.keys(CLASSES).flatMap(k => ['ui/portrait_' + k, 'ui/sig_' + k])])];
+    Promise.all([uVeil(first, 'Loading'), document.fonts?.ready]).then(() => {
+      connect();
+      setTimeout(uBackground, 300);
+    });
+  }
+};
+document.readyState === 'loading' ? addEventListener('DOMContentLoaded', uBoot) : uBoot();
 // ================= one ladder and one next goal on the screen, a shore seen from above, and the sea going back. What there is and what is next: goal.js. Rules: open.js. Why: studio/descent/DESIGN.md. Styles: further.css =================
 const uCap1 = s => String(s || '').replace(/^./, c => c.toUpperCase()), uThe = GOAL.the, uAnd = GOAL.and;
 // what stands in each place: a prop where it has one, or whoever is known to live there

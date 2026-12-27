@@ -2,7 +2,7 @@
 Heroes are grown by par.js. Pictures and heroes go to /tmp/field."""
 import sys,os,json,subprocess,threading,http.server,functools,time
 from playwright.sync_api import sync_playwright
-G=os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))); T='/tmp/field'; os.makedirs(T,exist_ok=True); PORT=8110
+G=os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))); PORT=int(os.environ.get('GP',8110)); T='/tmp/field'+(str(PORT) if PORT!=8110 else ''); os.makedirs(T,exist_ok=True)
 SIZES={'fold':(690,735),'phone':(390,844),'tablet':(820,1180),'wide':(1280,720)}
 BOSSES=['b_crab','b_brute','b_saint','b_dredge','b_witch','b_moth','b_worm','b_isolde','b_furnace','b_tide','b_harbour','b_council','b_wheel']
 def heroes():

@@ -1,7 +1,7 @@
 """python3 tests/session.py [classes] [maps]   The first session in a real browser: a new character of each class plays its first maps through the fight screen's own taps, and goes on through every page that follows. Fails on any script error, a fight that stands still or a figure on End turn that was not what was lost."""
 import sys,subprocess,time,json
 from playwright.sync_api import sync_playwright
-C=(sys.argv[1] if len(sys.argv)>1 else 'reaver,pyre,storm,stalker,binder').split(','); N=int(sys.argv[2]) if len(sys.argv)>2 else 3; P=8151; bad=0
+C=(sys.argv[1] if len(sys.argv)>1 else 'reaver,pyre,storm,stalker,binder').split(','); N=int(sys.argv[2]) if len(sys.argv)>2 else 3; P=int(__import__('os').environ.get('GP',8151)); bad=0
 sv=subprocess.Popen(['python3','-m','http.server',str(P)],stdout=-3,stderr=-3); time.sleep(.6)
 NM={'reaver':'Tallyman','pyre':'Wrecklight','storm':'Steeplejack','stalker':'Smuggler','binder':'Wakekeeper'}
 TURN='''()=>{ if(!C||$('fight').hidden||FIGHT.A.busy||FIGHT.A.ended||performance.now()-(FIGHT.A.free||0)<290) return 'wait'; const S=C.S; if(S.over) return 'over'; if(S.quiet){ FIGHT.press('end'); return 'walk'; }

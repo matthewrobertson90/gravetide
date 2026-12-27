@@ -1,131 +1,798 @@
 // ---------- the moments: a Named thing, and a thing the sea had Kept ----------
 // a light behind it, the thing itself, and whatever `inner` says. Ends by itself or at a tap
 function uMoment(cls, it, inner, ms, done, on) {
-  uUniOff(); const o = document.createElement('div'); o.id = 'uni'; o.className = cls; o.innerHTML = `<div class="rays"></div>${inner}`; document.body.append(o); let over = 0; const T = [], end = () => { if (over) return; over = 1; T.forEach(clearTimeout); o.classList.add('off'); setTimeout(() => o.remove(), 180); done?.(); }; o._end = end; o._kill = () => { over = 1; T.forEach(clearTimeout); o.remove(); }; T.push(setTimeout(() => { o.classList.add('go'); on?.(o); }, 300), setTimeout(end, ms)); setTimeout(() => o.onclick = end, 250); return T;
+  uUniOff();
+  const o = document.createElement('div');
+  o.id = 'uni';
+  o.className = cls;
+  o.innerHTML = `<div class="rays"></div>${inner}`;
+  document.body.append(o);
+  let over = 0;
+  const T = [],
+    end = () => {
+      if (over) return;
+      over = 1;
+      T.forEach(clearTimeout);
+      o.classList.add('off');
+      setTimeout(() => o.remove(), 180);
+      done?.();
+    };
+  o._end = end;
+  o._kill = () => {
+    over = 1;
+    T.forEach(clearTimeout);
+    o.remove();
+  };
+  T.push(
+    setTimeout(() => {
+      o.classList.add('go');
+      on?.(o);
+    }, 300),
+    setTimeout(end, ms)
+  );
+  setTimeout(() => (o.onclick = end), 250);
+  return T;
 }
 function uUnique(it, done) {
-  if (it.r === 4) return uKept(it, done); if (calm()) { sfx('drop3'); return done?.(); } const N = GEAR.NAMED[it.u];
-  uMoment('r3', it, `<span class="big3">${itArt(it)}</span><h1 class="nmx">${esc(N.n)}</h1><p class="ur">${GEAR.lines(it, P0.K.s).map(esc).join('<br>')}</p><p class="fla">${esc(N.say || '')}</p>`, 4200, done, () => { sfx('drop3'); buzz('rare'); });
+  if (it.r === 4) return uKept(it, done);
+  if (calm()) {
+    sfx('drop3');
+    return done?.();
+  }
+  const N = GEAR.NAMED[it.u];
+  uMoment(
+    'r3',
+    it,
+    `<span class="big3">${itArt(it)}</span><h1 class="nmx">${esc(N.n)}</h1><p class="ur">${GEAR.lines(it, P0.K.s).map(esc).join('<br>')}</p><p class="fla">${esc(N.say || '')}</p>`,
+    4200,
+    done,
+    () => {
+      sfx('drop3');
+      buzz('rare');
+    }
+  );
 }
-function uKept(it, done) { // everything stops. A red thread rises out of the dark with the item on the end of it
-  $('keptm')?.remove(); const K = GEAR.KEPT_[it.kp], o = document.createElement('div'); o.id = 'keptm'; o.className = 'r4'; o.tabIndex = -1; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', K.n + ', Kept'); const say = KEPTLINE[(it.kp || 0) % KEPTLINE.length];
-  o.innerHTML = `<div class="deep"></div><div class="rays"></div><svg viewBox="0 0 100 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path pathLength="1" d="M56 201C30 184 78 168 60 146S40 112 50 88"/></svg><span class="big3">${itArt(it)}</span><div class="kt"><p class="k1">${say}</p><h1>${esc(K.n)}</h1>${GEAR.lines(it, P0.K.s).map(r => `<p class="kr">${esc(r)}</p>`).join('')}<p class="k2"></p></div><p class="k3">Tap to take it</p>`; document.body.append(o); o.focus({ preventScroll: true });
-  const T = [], at = (ms, f) => T.push(setTimeout(f, calm() ? 0 : ms)); let ok = 0, over = 0; try { intensity(0); } catch (e) { } const end = () => { if (!ok || over) return; over = 1; T.forEach(clearTimeout); sfx('equip'); buzz('place'); o.classList.add('off'); setTimeout(() => o.remove(), 420); done?.(); };
-  at(60, () => o.classList.add('s1')); at(900, () => { sfx('step', { x: .5 }); buzz('tap'); }); at(1500, () => { sfx('step', { x: .5 }); buzz('tap'); o.classList.add('s2'); }); at(2900, () => { sfx('drop3'); sfx('level'); buzz('kept'); o.classList.add('s3'); }); at(3900, () => o.classList.add('s4')); at(4300, () => { ok = 1; }); at(5200, () => o.classList.add('s5')); o.onclick = end; o.onkeydown = e => { if (['Enter', ' ', 'Escape'].includes(e.key)) { e.preventDefault(); e.stopPropagation(); end(); } };
+function uKept(it, done) {
+  // everything stops. A red thread rises out of the dark with the item on the end of it
+  $('keptm')?.remove();
+  const K = GEAR.KEPT_[it.kp],
+    o = document.createElement('div');
+  o.id = 'keptm';
+  o.className = 'r4';
+  o.tabIndex = -1;
+  o.setAttribute('role', 'dialog');
+  o.setAttribute('aria-label', K.n + ', Kept');
+  const say = KEPTLINE[(it.kp || 0) % KEPTLINE.length];
+  o.innerHTML = `<div class="deep"></div><div class="rays"></div><svg viewBox="0 0 100 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path pathLength="1" d="M56 201C30 184 78 168 60 146S40 112 50 88"/></svg><span class="big3">${itArt(it)}</span><div class="kt"><p class="k1">${say}</p><h1>${esc(K.n)}</h1>${GEAR.lines(
+    it,
+    P0.K.s
+  )
+    .map(r => `<p class="kr">${esc(r)}</p>`)
+    .join('')}<p class="k2"></p></div><p class="k3">Tap to take it</p>`;
+  document.body.append(o);
+  o.focus({ preventScroll: true });
+  const T = [],
+    at = (ms, f) => T.push(setTimeout(f, calm() ? 0 : ms));
+  let ok = 0,
+    over = 0;
+  try {
+    intensity(0);
+  } catch (e) {}
+  const end = () => {
+    if (!ok || over) return;
+    over = 1;
+    T.forEach(clearTimeout);
+    sfx('equip');
+    buzz('place');
+    o.classList.add('off');
+    setTimeout(() => o.remove(), 420);
+    done?.();
+  };
+  at(60, () => o.classList.add('s1'));
+  at(900, () => {
+    sfx('step', { x: 0.5 });
+    buzz('tap');
+  });
+  at(1500, () => {
+    sfx('step', { x: 0.5 });
+    buzz('tap');
+    o.classList.add('s2');
+  });
+  at(2900, () => {
+    sfx('drop3');
+    sfx('level');
+    buzz('kept');
+    o.classList.add('s3');
+  });
+  at(3900, () => o.classList.add('s4'));
+  at(4300, () => {
+    ok = 1;
+  });
+  at(5200, () => o.classList.add('s5'));
+  o.onclick = end;
+  o.onkeydown = e => {
+    if (['Enter', ' ', 'Escape'].includes(e.key)) {
+      e.preventDefault();
+      e.stopPropagation();
+      end();
+    }
+  };
 }
 
 // ---------- out on the map and back ----------
 // M: what EG.launch gave. snap: a fight written down earlier (h.pending), taken up where it stood
-function mapGo(M, art = uOutArt(M), snap = null) { const go = () => { shut(); fight(M, snap); }; if (art.every(p => U_SET.has(p))) return go(); uVeil(art, (snap ? 'Back to ' : 'Going out to ') + M.n, 15000, M.ep).then(go); }
-acts.leave = () => { shut(); if (C && !C.over) { C.map.left = 1; C.S.over = 'lost'; if (typeof FIGHT !== 'undefined') FIGHT.over(0); else finish(); } };
+function mapGo(M, art = uOutArt(M), snap = null) {
+  const go = () => {
+    shut();
+    fight(M, snap);
+  };
+  if (art.every(p => U_SET.has(p))) return go();
+  uVeil(art, (snap ? 'Back to ' : 'Going out to ') + M.n, 15000, M.ep).then(go);
+}
+acts.leave = () => {
+  shut();
+  if (C && !C.over) {
+    C.map.left = 1;
+    C.S.over = 'lost';
+    if (typeof FIGHT !== 'undefined') FIGHT.over(0);
+    else finish();
+  }
+};
 // ---------- a fight that is still on, written down after every turn ----------
-function pend() { if (h && C && !C.over && typeof C.snap === 'function') { h.pending = C.snap(); save(1); } }
-let uEnded = null; function uPut2() { if (!h) return; if (C && C.over) { if (uEnded !== C) finish(); } else if (C) pend(); else save(1); }
-document.addEventListener('visibilitychange', () => { if (document.hidden) uPut2(); }); addEventListener('pagehide', uPut2);
+function pend() {
+  if (h && C && !C.over && typeof C.snap === 'function') {
+    h.pending = C.snap();
+    save(1);
+  }
+}
+let uEnded = null;
+function uPut2() {
+  if (!h) return;
+  if (C && C.over) {
+    if (uEnded !== C) finish();
+  } else if (C) pend();
+  else save(1);
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) uPut2();
+});
+addEventListener('pagehide', uPut2);
 
 // ---------- end of a map: what you did, what fell, one at a time, best last. Then a rig if one is due, then home ----------
 let revealT = [];
-const U_KN = { weapon: 'Weapon', off: 'Off hand', helm: 'Helm', chest: 'Coat', gloves: 'Gloves', boots: 'Boots', belt: 'Belt', amulet: 'Amulet', ring: 'Ring', hweapon: 'Weapon for your hired hand', hcoat: 'Coat for your hired hand', hcharm: 'Charm for your hired hand' }, U_RAR = { 2: 'Found', 3: 'Named', 4: 'Kept' }, uKindSay = it => `${U_RAR[it.r]} ${U_KN[GEAR.kind(it)].toLowerCase()}, tier ${it.t}`;
+const U_KN = {
+    weapon: 'Weapon',
+    off: 'Off hand',
+    helm: 'Helm',
+    chest: 'Coat',
+    gloves: 'Gloves',
+    boots: 'Boots',
+    belt: 'Belt',
+    amulet: 'Amulet',
+    ring: 'Ring',
+    hweapon: 'Weapon for your hired hand',
+    hcoat: 'Coat for your hired hand',
+    hcharm: 'Charm for your hired hand'
+  },
+  U_RAR = { 2: 'Found', 3: 'Named', 4: 'Kept' },
+  uKindSay = it => `${U_RAR[it.r]} ${U_KN[GEAR.kind(it)].toLowerCase()}, tier ${it.t}`;
 // what it would change, in full: the amounts, then every card whose text is different, then the rules it brings. c: uTchange()
 const uChgHtml = c => {
-  const am = c.amounts.map(a => `<span class="am ${a.b > a.a ? 'up' : 'dn'}"><em>${a.n}</em> ${a.a} <i>to</i> <b>${a.b}</b></span>`).join(''), cards = c.cards.map(k => `<div class="cc">${uCardPic(k.id)}<span><b>${esc(k.n)}</b>${k.ca !== k.cb ? `<small class="up">Costs ${k.cb}, not ${k.ca}</small>` : ''}<s>${esc(k.a)}</s><span>${uTdiff(k.a, k.b)}</span></span></div>`).join(''), more = c.cards.length > 2;
-  return `<div class="chg">${am ? `<p class="ams">${am}</p>` : ''}${c.gain.map(l => `<p class="gn">${esc(l)}</p>`).join('')}${c.lose.map(l => `<p class="ls">You lose: ${esc(l)}</p>`).join('')}${cards ? more ? `<details class="ccs"><summary>${c.cards.length} of your cards change</summary>${cards}</details>` : cards : ''}${am || cards || c.gain.length ? '' : '<p class="dim">It changes nothing you use now.</p>'}</div>`;
+  const am = c.amounts.map(a => `<span class="am ${a.b > a.a ? 'up' : 'dn'}"><em>${a.n}</em> ${a.a} <i>to</i> <b>${a.b}</b></span>`).join(''),
+    cards = c.cards
+      .map(
+        k =>
+          `<div class="cc">${uCardPic(k.id)}<span><b>${esc(k.n)}</b>${k.ca !== k.cb ? `<small class="up">Costs ${k.cb}, not ${k.ca}</small>` : ''}<s>${esc(k.a)}</s><span>${uTdiff(k.a, k.b)}</span></span></div>`
+      )
+      .join(''),
+    more = c.cards.length > 2;
+  return `<div class="chg">${am ? `<p class="ams">${am}</p>` : ''}${c.gain.map(l => `<p class="gn">${esc(l)}</p>`).join('')}${c.lose.map(l => `<p class="ls">You lose: ${esc(l)}</p>`).join('')}${cards ? (more ? `<details class="ccs"><summary>${c.cards.length} of your cards change</summary>${cards}</details>` : cards) : ''}${am || cards || c.gain.length ? '' : '<p class="dim">It changes nothing you use now.</p>'}</div>`;
 };
 // one find: the picture, its name and what it would change. What to do with it stands at the foot of the sheet (uFdo), so it is never below the fold. st: wear, keep or sell. Keep is what happens if nothing is touched
 function uFind(it, rv) {
-  const F_ = acts._fs[it.id], st = F_.st, own = it.h && !h.hand;
+  const F_ = acts._fs[it.id],
+    st = F_.st,
+    own = it.h && !h.hand;
   return `<article class="find r${it.r} ${rv ? 'rv' : ''} ${st}" data-id="${it.id}"><header><span class="it r${it.r}">${itArt(it)}</span><span class="sp"><b class="nmx">${esc(GEAR.itemName(it))}</b><small>${uKindSay(it)}</small>${F_.c.old ? `<small>${st === 'wear' ? 'Took the place of' : 'In place of'} ${esc(GEAR.itemName(F_.c.old))}</small>` : own ? '<small>You have nobody to give it to yet.</small>' : ''}</span>${uWikiB('item', it.id, GEAR.itemName(it))}</header>${uChgHtml(F_.c)}</article>`;
 }
-const uFdo = it => { const st = acts._fs[it.id].st, b = (k, t) => `<button data-a="fdo" data-v="${k}" data-id="${it.id}" aria-pressed="${st === k}" class="${st === k ? 'on' : ''}">${t}</button>`; return `<div class="fdo" role="group" aria-label="What to do with ${esc(GEAR.itemName(it))}">${b('wear', st === 'wear' ? it.h ? 'Given' : 'Worn' : it.h ? 'Give it' : 'Wear')}${b('keep', 'Keep')}${it.r > 3 ? '' : b('sell', `Sell <small>${GEAR.sell(it)} salt</small>`)}</div>`; };
-// more than one thing to decide: they stand in a row, and one of them at a time is open below. fi: the item's number in the list, or 'rig'
-const U_FST = { wear: 'Wear', keep: 'Keep', sell: 'Sell' }, uFstRow = (R, fi, pickN, rv) => `<div class="fst" role="tablist" aria-label="What you found">${R.map((it, i) => { const F_ = acts._fs[it.id], w = F_.st === 'wear' ? it.h ? 'Given' : 'Worn' : U_FST[F_.st]; return `<button class="bare fs1 ${rv ? 'rv' : ''} is-${F_.st}" role="tab" data-a="fst" data-v="${i}" aria-selected="${fi === i}" aria-label="${esc(GEAR.itemName(it))}, ${w}${F_.seen ? '' : ', not looked at yet'}"><span class="it r${it.r}">${itArt(it)}${F_.seen || fi === i ? '' : '<span class="nwd"></span>'}</span><em>${w}</em></button>`; }).join('')}${pickN ? `<button class="bare fs1 rg" role="tab" data-a="fst" data-v="rig" aria-selected="${fi === 'rig'}" aria-label="A rig to choose"><span class="it">${uPic('sup/piercing', icon('gem'))}${fi === 'rig' ? '' : '<span class="nwd"></span>'}</span><em>A rig</em></button>` : ''}</div>`;
-acts.fst = v => { uSkip(); acts._go?.(); acts._fi = v === 'rig' ? v : +v; sfx('tab'); acts._end(); const e = $('sheet').querySelector('.hw'), p = e?.querySelector('.fsr'); if (p) e.scrollTop = innerHeight < 521 ? 0 : Math.max(0, p.offsetTop - 14); };
-acts.fdo = (k, el) => {
-  uSkip(); acts._go?.(); const it = uFindIt(el.dataset.id), q = it && acts._fs[it.id]; if (!q || q.st === k) return; const was = q.st, all = acts._fs; if (was === 'wear') { const o = q.c.old; if (o && h.bag.includes(o)) uTwear(o, q.c.slot); else { const H = it.h ? h.hgear : h.gear; delete H[q.c.slot]; h.bag.push(it); changed(); } }
-  q.st = k; if (k === 'wear') { for (const id in all) if (all[id] !== q && all[id].st === 'wear' && all[id].c.slot === q.c.slot) all[id].st = 'keep'; uTwear(it, q.c.slot); sfx('equip'); buzz('place'); } else sfx(k === 'sell' ? 'got' : 'card'); save(); uTownBehind(); uSameEnd(acts._end);
+const uFdo = it => {
+  const st = acts._fs[it.id].st,
+    b = (k, t) => `<button data-a="fdo" data-v="${k}" data-id="${it.id}" aria-pressed="${st === k}" class="${st === k ? 'on' : ''}">${t}</button>`;
+  return `<div class="fdo" role="group" aria-label="What to do with ${esc(GEAR.itemName(it))}">${b('wear', st === 'wear' ? (it.h ? 'Given' : 'Worn') : it.h ? 'Give it' : 'Wear')}${b('keep', 'Keep')}${it.r > 3 ? '' : b('sell', `Sell <small>${GEAR.sell(it)} salt</small>`)}</div>`;
 };
-const uFindsDone = () => { let n = 0; for (const id in acts._fs || {}) { const it = uFindIt(id); if (it && acts._fs[id].st === 'sell' && h.bag.includes(it)) { h.bag.splice(h.bag.indexOf(it), 1); n += GEAR.sell(it); } } h.dust += n; acts._fs = {}; if (n) { changed(); toast(`Sold for ${n} salt`); } save(); };
+// more than one thing to decide: they stand in a row, and one of them at a time is open below. fi: the item's number in the list, or 'rig'
+const U_FST = { wear: 'Wear', keep: 'Keep', sell: 'Sell' },
+  uFstRow = (R, fi, pickN, rv) =>
+    `<div class="fst" role="tablist" aria-label="What you found">${R.map((it, i) => {
+      const F_ = acts._fs[it.id],
+        w = F_.st === 'wear' ? (it.h ? 'Given' : 'Worn') : U_FST[F_.st];
+      return `<button class="bare fs1 ${rv ? 'rv' : ''} is-${F_.st}" role="tab" data-a="fst" data-v="${i}" aria-selected="${fi === i}" aria-label="${esc(GEAR.itemName(it))}, ${w}${F_.seen ? '' : ', not looked at yet'}"><span class="it r${it.r}">${itArt(it)}${F_.seen || fi === i ? '' : '<span class="nwd"></span>'}</span><em>${w}</em></button>`;
+    }).join(
+      ''
+    )}${pickN ? `<button class="bare fs1 rg" role="tab" data-a="fst" data-v="rig" aria-selected="${fi === 'rig'}" aria-label="A rig to choose"><span class="it">${uPic('sup/piercing', icon('gem'))}${fi === 'rig' ? '' : '<span class="nwd"></span>'}</span><em>A rig</em></button>` : ''}</div>`;
+acts.fst = v => {
+  uSkip();
+  acts._go?.();
+  acts._fi = v === 'rig' ? v : +v;
+  sfx('tab');
+  acts._end();
+  const e = $('sheet').querySelector('.hw'),
+    p = e?.querySelector('.fsr');
+  if (p) e.scrollTop = innerHeight < 521 ? 0 : Math.max(0, p.offsetTop - 14);
+};
+acts.fdo = (k, el) => {
+  uSkip();
+  acts._go?.();
+  const it = uFindIt(el.dataset.id),
+    q = it && acts._fs[it.id];
+  if (!q || q.st === k) return;
+  const was = q.st,
+    all = acts._fs;
+  if (was === 'wear') {
+    const o = q.c.old;
+    if (o && h.bag.includes(o)) uTwear(o, q.c.slot);
+    else {
+      const H = it.h ? h.hgear : h.gear;
+      delete H[q.c.slot];
+      h.bag.push(it);
+      changed();
+    }
+  }
+  q.st = k;
+  if (k === 'wear') {
+    for (const id in all) if (all[id] !== q && all[id].st === 'wear' && all[id].c.slot === q.c.slot) all[id].st = 'keep';
+    uTwear(it, q.c.slot);
+    sfx('equip');
+    buzz('place');
+  } else sfx(k === 'sell' ? 'got' : 'card');
+  save();
+  uTownBehind();
+  uSameEnd(acts._end);
+};
+const uFindsDone = () => {
+  let n = 0;
+  for (const id in acts._fs || {}) {
+    const it = uFindIt(id);
+    if (it && acts._fs[id].st === 'sell' && h.bag.includes(it)) {
+      h.bag.splice(h.bag.indexOf(it), 1);
+      n += GEAR.sell(it);
+    }
+  }
+  h.dust += n;
+  acts._fs = {};
+  if (n) {
+    changed();
+    toast(`Sold for ${n} salt`);
+  }
+  save();
+};
 // everything that is not an item, in one strip
-const uPile = r => { const T = []; for (const c of r.charts || []) T.push({ k: 'chart', key: '', art: ['chart/' + (ATL[c.cid]?.bio ?? 0), 'bio/' + (ATL[c.cid]?.bio ?? 0)], n: `${EG.chartName(c)}, tier ${c.t}`, c: 1, r: Math.min(2, c.r), b: c.t }); for (const k in r.cur) T.push({ k: 'cur', key: k, art: ['item/cur_' + k], n: CUR[k].n, c: r.cur[k], r: k === 'flux' ? 1 : 2 }); for (const k in r.letters) T.push({ k: 'letter', id: k, key: k, art: ['letter/' + k], n: 'A letter from ' + LETTER[k].n.replace(/^The /, 'the '), c: r.letters[k], r: LETTER[k].w < 1 ? 3 : 2 }); for (const k in r.lures) T.push({ k: 'lure', key: k, art: ['lure/' + k], n: LURE[k].n, c: r.lures[k], r: 1 }); for (const k in r.keys) T.push({ k: 'key', key: k, art: ['item/' + (U_XK[k] || 'x_invite')], n: EG.keyName(k), c: r.keys[k], r: 3 }); return T.sort((a, b) => b.r - a.r); };
-const uTile = (t, rv) => `<button class="it r${t.r} th-${t.k} ${rv ? 'rv' : ''} tl" data-a="tinfo" data-k="${t.k}" data-key="${t.key}" data-v="${esc(t.n)}" data-id="${t.id || ''}" aria-label="${esc(t.n)}${t.c > 1 ? ', ' + t.c : ''}">${uPicL(t.art, '')}${t.c > 1 ? `<b class="n k-num">${t.c}</b>` : t.b ? `<b class="n k-num">${t.b}</b>` : ''}</button>`;
+const uPile = r => {
+  const T = [];
+  for (const c of r.charts || [])
+    T.push({
+      k: 'chart',
+      key: '',
+      art: ['chart/' + (ATL[c.cid]?.bio ?? 0), 'bio/' + (ATL[c.cid]?.bio ?? 0)],
+      n: `${EG.chartName(c)}, tier ${c.t}`,
+      c: 1,
+      r: Math.min(2, c.r),
+      b: c.t
+    });
+  for (const k in r.cur) T.push({ k: 'cur', key: k, art: ['item/cur_' + k], n: CUR[k].n, c: r.cur[k], r: k === 'flux' ? 1 : 2 });
+  for (const k in r.letters)
+    T.push({ k: 'letter', id: k, key: k, art: ['letter/' + k], n: 'A letter from ' + LETTER[k].n.replace(/^The /, 'the '), c: r.letters[k], r: LETTER[k].w < 1 ? 3 : 2 });
+  for (const k in r.lures) T.push({ k: 'lure', key: k, art: ['lure/' + k], n: LURE[k].n, c: r.lures[k], r: 1 });
+  for (const k in r.keys) T.push({ k: 'key', key: k, art: ['item/' + (U_XK[k] || 'x_invite')], n: EG.keyName(k), c: r.keys[k], r: 3 });
+  return T.sort((a, b) => b.r - a.r);
+};
+const uTile = (t, rv) =>
+  `<button class="it r${t.r} th-${t.k} ${rv ? 'rv' : ''} tl" data-a="tinfo" data-k="${t.k}" data-key="${t.key}" data-v="${esc(t.n)}" data-id="${t.id || ''}" aria-label="${esc(t.n)}${t.c > 1 ? ', ' + t.c : ''}">${uPicL(t.art, '')}${t.c > 1 ? `<b class="n k-num">${t.c}</b>` : t.b ? `<b class="n k-num">${t.b}</b>` : ''}</button>`;
 // the small things in a ripple, then the items from least to best. A Named or Kept one stops everything for a moment
 function uReveal(R, done) {
-  revealT.forEach(clearTimeout); revealT = []; const later = (f, ms) => revealT.push(setTimeout(f, ms)), S = $('sheet'), small = [...S.querySelectorAll('.tl.rv')], one = S.querySelector('.find.rv'), rows = R.length > 1 ? [...S.querySelectorAll('.fs1.rv')] : [one]; let t = calm() ? 120 : 200;
-  small.forEach((b, i) => { later(() => { b.classList.add('sh'); sfx('dropc', { x: .2 + .6 * (i % 6) / 5 }); buzz('tap'); if (b.classList.contains('th-letter')) uPost(b, b.dataset.id); }, t); t += 90; }); if (small.length) t += 160;
-  const next = i => { if (i < 0) return later(done, 260); const it = R[i], b = rows[i], go = () => { if (!b?.isConnected) return; b.classList.add('sh'); if (!i) one?.classList.add('sh'); later(() => next(i - 1), it.r > 2 ? 420 : 380); }; if (it.r > 2) return uUnique(it, go); sfx('drop1'); buzz('pick'); go(); }; later(() => next(R.length - 1), t);
+  revealT.forEach(clearTimeout);
+  revealT = [];
+  const later = (f, ms) => revealT.push(setTimeout(f, ms)),
+    S = $('sheet'),
+    small = [...S.querySelectorAll('.tl.rv')],
+    one = S.querySelector('.find.rv'),
+    rows = R.length > 1 ? [...S.querySelectorAll('.fs1.rv')] : [one];
+  let t = calm() ? 120 : 200;
+  small.forEach((b, i) => {
+    later(() => {
+      b.classList.add('sh');
+      sfx('dropc', { x: 0.2 + (0.6 * (i % 6)) / 5 });
+      buzz('tap');
+      if (b.classList.contains('th-letter')) uPost(b, b.dataset.id);
+    }, t);
+    t += 90;
+  });
+  if (small.length) t += 160;
+  const next = i => {
+    if (i < 0) return later(done, 260);
+    const it = R[i],
+      b = rows[i],
+      go = () => {
+        if (!b?.isConnected) return;
+        b.classList.add('sh');
+        if (!i) one?.classList.add('sh');
+        later(() => next(i - 1), it.r > 2 ? 420 : 380);
+      };
+    if (it.r > 2) return uUnique(it, go);
+    sfx('drop1');
+    buzz('pick');
+    go();
+  };
+  later(() => next(R.length - 1), t);
 }
-function uPost(b, id) { // the letter goes to its set
-  const row = document.querySelector(`#sheet .set[data-id="${id}"]`); if (!row?.offsetParent) return; const fin = () => { const i = row.querySelector('.k-track i'), n = row.querySelector('.k-num'); i.style.width = row.dataset.to + '%'; n.textContent = row.dataset.n; row.classList.add('hit'); sfx(row.classList.contains('full') ? 'level' : 'got'); if (row.classList.contains('full')) buzz('rare'); }; if (calm()) return fin(); const a = b.getBoundingClientRect(), z = row.querySelector('.pic').getBoundingClientRect(), g = b.querySelector('.pic').cloneNode(true); g.className = 'pic flyl'; Object.assign(g.style, { left: a.left + 'px', top: a.top + 'px', width: a.width + 'px', height: a.height + 'px' }); document.body.append(g); const dx = z.left + z.width / 2 - a.left - a.width / 2, dy = z.top + z.height / 2 - a.top - a.height / 2; g.animate([{ transform: 'none' }, { transform: `translate(${dx * .35}px,${Math.min(0, dy * .3) - 46}px) scale(1.25) rotate(-10deg)`, offset: .4 }, { transform: `translate(${dx}px,${dy}px) scale(${z.width / a.width}) rotate(0)` }], { duration: 620, delay: 180, easing: 'cubic-bezier(.4,0,.3,1)', fill: 'both' }).onfinish = () => { g.remove(); fin(); };
+function uPost(b, id) {
+  // the letter goes to its set
+  const row = document.querySelector(`#sheet .set[data-id="${id}"]`);
+  if (!row?.offsetParent) return;
+  const fin = () => {
+    const i = row.querySelector('.k-track i'),
+      n = row.querySelector('.k-num');
+    i.style.width = row.dataset.to + '%';
+    n.textContent = row.dataset.n;
+    row.classList.add('hit');
+    sfx(row.classList.contains('full') ? 'level' : 'got');
+    if (row.classList.contains('full')) buzz('rare');
+  };
+  if (calm()) return fin();
+  const a = b.getBoundingClientRect(),
+    z = row.querySelector('.pic').getBoundingClientRect(),
+    g = b.querySelector('.pic').cloneNode(true);
+  g.className = 'pic flyl';
+  Object.assign(g.style, { left: a.left + 'px', top: a.top + 'px', width: a.width + 'px', height: a.height + 'px' });
+  document.body.append(g);
+  const dx = z.left + z.width / 2 - a.left - a.width / 2,
+    dy = z.top + z.height / 2 - a.top - a.height / 2;
+  g.animate(
+    [
+      { transform: 'none' },
+      { transform: `translate(${dx * 0.35}px,${Math.min(0, dy * 0.3) - 46}px) scale(1.25) rotate(-10deg)`, offset: 0.4 },
+      { transform: `translate(${dx}px,${dy}px) scale(${z.width / a.width}) rotate(0)` }
+    ],
+    { duration: 620, delay: 180, easing: 'cubic-bezier(.4,0,.3,1)', fill: 'both' }
+  ).onfinish = () => {
+    g.remove();
+    fin();
+  };
 }
-const uSkip = () => { revealT.forEach(clearTimeout); revealT = []; if (typeof uGrw !== 'undefined') uGrw?.kill(); const u = $('uni'); if (u) u._kill ? u._kill() : u.remove(); };
+const uSkip = () => {
+  revealT.forEach(clearTimeout);
+  revealT = [];
+  if (typeof uGrw !== 'undefined') uGrw?.kill();
+  const u = $('uni');
+  if (u) u._kill ? u._kill() : u.remove();
+};
 // ---------- the tideline: it rises over the screen on the way out (harbour.js) and drains off it on the way home ----------
 // Words that stand in it are cut like the wordmark: dry above the line, and below it a stack of thin slices that lean and sway. Everything moves by transform, and each copy of the words is moved back by as much as its frame moves, so the words stand still while the line goes through them.
 function uTide(cls, y0, txt, at, fs, deep) {
-  const el = document.createElement('div'), H = innerHeight, bh = Math.max(2, Math.round(fs * .034)), N = 16, u = i => i * bh / fs * 19, w = `style="left:${at.x}px;width:${at.w}px;font-size:${fs}px;top:`, say = `${esc(txt)}</p>`; el.className = 'lau ' + cls;
-  el.innerHTML = `<i class="sk"></i><div class="up"><p ${w}${at.y}px">${say}</div><div class="wt" aria-hidden="true"><i class="bd"></i><i class="dp" style="opacity:${deep}"></i><i class="ra"></i><i class="ra b"></i><i class="ra c"></i><i class="mo"></i><i class="gl"></i><i class="wv w2"></i><i class="wv w1"></i><i class="ln"></i>${Array.from({ length: N }, (_, i) => `<b style="top:${i * bh + 1}px;height:${bh - (i === 8 || i === 12 ? bh * .5 : 0)}px;--s:${(fs * (.03 + .012 * u(i) + .05 * Math.sin(u(i) * 1.15))).toFixed(1)}px;--a:${(fs * (.012 + .005 * u(i))).toFixed(1)}px;--i:${u(i).toFixed(2)};color:${i < 4 ? '#a9ded6' : i < 10 ? '#78cfc4' : '#569f99'};opacity:${(1 - u(i) * .055).toFixed(2)}"><p ${w}${at.y - i * bh - 1}px">${say}</b>`).join('')}</div>`; document.body.append(el);
-  const up = el.querySelector('.up'), wt = el.querySelector('.wt'), T = [[up, y => y - H], [up.firstChild, y => H - y], [wt, y => y], ...[...wt.querySelectorAll('p')].map(p => [p, y => -y])], put = (y, z, ms, easing) => { for (const [e, f] of T) e.animate([{ transform: `translateY(${f(y)}px)` }, { transform: `translateY(${f(z)}px)` }], { duration: ms, easing, fill: 'both' }); }; put(y0, y0, 0);
-  const op = (q, a, b, duration, delay = 0) => { const e = q ? el.querySelector(q) : el; return e?.animate([{ opacity: a ?? getComputedStyle(e).opacity }, { opacity: b }], { duration, delay, fill: 'both', easing: 'ease-out' }); };
-  return { el, op, go(z, ms, ease) { const y = new DOMMatrix(getComputedStyle(wt).transform).m42; put(y, z, ms, ease); } };
+  const el = document.createElement('div'),
+    H = innerHeight,
+    bh = Math.max(2, Math.round(fs * 0.034)),
+    N = 16,
+    u = i => ((i * bh) / fs) * 19,
+    w = `style="left:${at.x}px;width:${at.w}px;font-size:${fs}px;top:`,
+    say = `${esc(txt)}</p>`;
+  el.className = 'lau ' + cls;
+  el.innerHTML = `<i class="sk"></i><div class="up"><p ${w}${at.y}px">${say}</div><div class="wt" aria-hidden="true"><i class="bd"></i><i class="dp" style="opacity:${deep}"></i><i class="ra"></i><i class="ra b"></i><i class="ra c"></i><i class="mo"></i><i class="gl"></i><i class="wv w2"></i><i class="wv w1"></i><i class="ln"></i>${Array.from({ length: N }, (_, i) => `<b style="top:${i * bh + 1}px;height:${bh - (i === 8 || i === 12 ? bh * 0.5 : 0)}px;--s:${(fs * (0.03 + 0.012 * u(i) + 0.05 * Math.sin(u(i) * 1.15))).toFixed(1)}px;--a:${(fs * (0.012 + 0.005 * u(i))).toFixed(1)}px;--i:${u(i).toFixed(2)};color:${i < 4 ? '#a9ded6' : i < 10 ? '#78cfc4' : '#569f99'};opacity:${(1 - u(i) * 0.055).toFixed(2)}"><p ${w}${at.y - i * bh - 1}px">${say}</b>`).join('')}</div>`;
+  document.body.append(el);
+  const up = el.querySelector('.up'),
+    wt = el.querySelector('.wt'),
+    T = [[up, y => y - H], [up.firstChild, y => H - y], [wt, y => y], ...[...wt.querySelectorAll('p')].map(p => [p, y => -y])],
+    put = (y, z, ms, easing) => {
+      for (const [e, f] of T) e.animate([{ transform: `translateY(${f(y)}px)` }, { transform: `translateY(${f(z)}px)` }], { duration: ms, easing, fill: 'both' });
+    };
+  put(y0, y0, 0);
+  const op = (q, a, b, duration, delay = 0) => {
+    const e = q ? el.querySelector(q) : el;
+    return e?.animate([{ opacity: a ?? getComputedStyle(e).opacity }, { opacity: b }], { duration, delay, fill: 'both', easing: 'ease-out' });
+  };
+  return {
+    el,
+    op,
+    go(z, ms, ease) {
+      const y = new DOMMatrix(getComputedStyle(wt).transform).m42;
+      put(y, z, ms, ease);
+    }
+  };
 }
 // the way home: the fight goes under, then the line falls and what you brought back is standing there dry
 function uDrain() {
-  const s = $('sheet'), t = s.querySelector('.hw h1'), f = $('fight'); if (document.hidden || $('ov').hidden || !/\b(uhaul|grw)\b/.test(s.className) || !t || document.querySelector('.lau')) return; $('ov').className = 'swap'; sfx('tide_down');
-  const r = t.getBoundingClientRect(), H = innerHeight, T = uTide('home', -14, t.textContent, { x: r.x, y: r.y, w: r.width }, parseFloat(getComputedStyle(t).fontSize), 1), still = calm(); let gone = 0; if (!C) { f.hidden = false; f.classList.add('sunk'); } t.style.visibility = 'hidden';
-  const dry = () => { t.style.visibility = ''; T.el.querySelector('.up').style.visibility = 'hidden'; }, off = () => { if (!f.classList.contains('sunk')) return; f.classList.remove('sunk'); if (!C) f.hidden = true; }, end = ms => { if (gone) return; gone = 1; off(); if (still) { dry(); T.op('', null, 0, ms).onfinish = () => T.el.remove(); return; } T.go(H + 40, ms, 'cubic-bezier(.36,.16,.62,.94)'); setTimeout(() => { dry(); T.el.remove(); }, ms); };
-  T.op('', 0, 1, 200); setTimeout(off, 210); setTimeout(() => end(still ? 260 : 1000), 215); T.el.onclick = () => { if (!gone) return end(still ? 160 : 420); if (!still) { T.go(H + 40, 220, 'ease-out'); setTimeout(() => { dry(); T.el.remove(); }, 220); } };
+  const s = $('sheet'),
+    t = s.querySelector('.hw h1'),
+    f = $('fight');
+  if (document.hidden || $('ov').hidden || !/\b(uhaul|grw)\b/.test(s.className) || !t || document.querySelector('.lau')) return;
+  $('ov').className = 'swap';
+  sfx('tide_down');
+  const r = t.getBoundingClientRect(),
+    H = innerHeight,
+    T = uTide('home', -14, t.textContent, { x: r.x, y: r.y, w: r.width }, parseFloat(getComputedStyle(t).fontSize), 1),
+    still = calm();
+  let gone = 0;
+  if (!C) {
+    f.hidden = false;
+    f.classList.add('sunk');
+  }
+  t.style.visibility = 'hidden';
+  const dry = () => {
+      t.style.visibility = '';
+      T.el.querySelector('.up').style.visibility = 'hidden';
+    },
+    off = () => {
+      if (!f.classList.contains('sunk')) return;
+      f.classList.remove('sunk');
+      if (!C) f.hidden = true;
+    },
+    end = ms => {
+      if (gone) return;
+      gone = 1;
+      off();
+      if (still) {
+        dry();
+        T.op('', null, 0, ms).onfinish = () => T.el.remove();
+        return;
+      }
+      T.go(H + 40, ms, 'cubic-bezier(.36,.16,.62,.94)');
+      setTimeout(() => {
+        dry();
+        T.el.remove();
+      }, ms);
+    };
+  T.op('', 0, 1, 200);
+  setTimeout(off, 210);
+  setTimeout(() => end(still ? 260 : 1000), 215);
+  T.el.onclick = () => {
+    if (!gone) return end(still ? 160 : 420);
+    if (!still) {
+      T.go(H + 40, 220, 'ease-out');
+      setTimeout(() => {
+        dry();
+        T.el.remove();
+      }, 220);
+    }
+  };
 }
 // a rig to choose: three that fit the cards you play
-const uRigBtn = (k, a) => { const on = h.deck.filter(c => c && RIGS[k].ok(CARDS[c])); return `<div class="pkr"><button data-a="${a}" data-v="${k}">${uRigPic(k)}<b>${RIGS[k].n}</b><span>${esc(RIGS[k].d)}</span><small>For ${esc(on.slice(0, 3).map(c => CARDS[c].n).join(', '))}${on.length > 3 ? ` and ${on.length - 3} more` : ''}</small></button>${uWikiB('rig', k, RIGS[k].n)}</div>`; };
+const uRigBtn = (k, a) => {
+  const on = h.deck.filter(c => c && RIGS[k].ok(CARDS[c]));
+  return `<div class="pkr"><button data-a="${a}" data-v="${k}">${uRigPic(k)}<b>${RIGS[k].n}</b><span>${esc(RIGS[k].d)}</span><small>For ${esc(
+    on
+      .slice(0, 3)
+      .map(c => CARDS[c].n)
+      .join(', ')
+  )}${on.length > 3 ? ` and ${on.length - 3} more` : ''}</small></button>${uWikiB('rig', k, RIGS[k].n)}</div>`;
+};
 let uJust = null; // the rig taken on this screen
 // C is over, or was left. Everything goes into the character first, then it is shown
 function finish(run = C) {
-  if (!run || uEnded === run) return; if (run.map.down) { uEnded = run; return uDownEnd(run); } const M = run.map, left = !run.over || !!M.left, why = !left && run.over === 'lost' && !M.open ? run.S.away ? [{ s: 'He got to his boat. A shove, Chill, or somebody standing in his way costs him a turn.' }] : MIGHT.why(h, run) : [], best0 = P0?.might; uEnded = run; const r = settle(h, run); h.failed = r.won || M.open ? null : M.id; music(r.won ? 'win' : 'lose'); buzz(r.won ? 'good' : 'deny'); changed(); C = null; uJust = null; if (typeof uCoachHide === 'function') uCoachHide();
-  if (r.opens.length) h.news = { from: r.lv.from, to: h.lvl, opens: r.opens }; else delete h.news; const T = uPile(r), R = r.items.slice().sort((a, b) => b.r - a.r || b.t - a.t); acts._r = { M, r }; acts._fi = null; acts._fs = Object.fromEntries(R.map(it => [it.id, { st: 'keep', c: uTchange(it) }])); save(1);
-  const lure1 = (k => k && h.ledger.n.lure === 1 ? k : null)(Object.keys(r.lures || {})[0]); let first = 1, stage = 0; const bigs = uGains(r.opens).filter(uBigGain), top = n => `<header><p class="k-lab">${M.open ? r.won ? 'Home again' : left ? 'You left the fight' : 'You fell' : r.won ? 'Map cleared' : run.S.away ? 'He got away' : left ? 'You left the map' : 'You fell'}</p><h1>${esc(M.n)}</h1><p class="hf"><span>${r.turns} turn${r.turns === 1 ? '' : 's'}</span><span>${r.kills} beaten</span><span class="t-salt"><b class="k-num" id="ht">${num(n)}</b> salt</span></p>`;
+  if (!run || uEnded === run) return;
+  if (run.map.down) {
+    uEnded = run;
+    return uDownEnd(run);
+  }
+  const M = run.map,
+    left = !run.over || !!M.left,
+    why =
+      !left && run.over === 'lost' && !M.open
+        ? run.S.away
+          ? [{ s: 'He got to his boat. A shove, Chill, or somebody standing in his way costs him a turn.' }]
+          : MIGHT.why(h, run)
+        : [],
+    best0 = P0?.might;
+  uEnded = run;
+  const r = settle(h, run);
+  h.failed = r.won || M.open ? null : M.id;
+  music(r.won ? 'win' : 'lose');
+  buzz(r.won ? 'good' : 'deny');
+  changed();
+  C = null;
+  uJust = null;
+  if (typeof uCoachHide === 'function') uCoachHide();
+  if (r.opens.length) h.news = { from: r.lv.from, to: h.lvl, opens: r.opens };
+  else delete h.news;
+  const T = uPile(r),
+    R = r.items.slice().sort((a, b) => b.r - a.r || b.t - a.t);
+  acts._r = { M, r };
+  acts._fi = null;
+  acts._fs = Object.fromEntries(R.map(it => [it.id, { st: 'keep', c: uTchange(it) }]));
+  save(1);
+  const lure1 = (k => (k && h.ledger.n.lure === 1 ? k : null))(Object.keys(r.lures || {})[0]);
+  let first = 1,
+    stage = 0;
+  const bigs = uGains(r.opens).filter(uBigGain),
+    top = n =>
+      `<header><p class="k-lab">${M.open ? (r.won ? 'Home again' : left ? 'You left the fight' : 'You fell') : r.won ? 'Map cleared' : run.S.away ? 'He got away' : left ? 'You left the map' : 'You fell'}</p><h1>${esc(M.n)}</h1><p class="hf"><span>${r.turns} turn${r.turns === 1 ? '' : 's'}</span><span>${r.kills} beaten</span><span class="t-salt"><b class="k-num" id="ht">${num(n)}</b> salt</span></p>`;
   // the first beat: the result, the bar filling, and what the levels opened. With nothing new to read it goes on to the finds by itself
   acts._first = () => {
-    const V = r.lv; sheet(`<div class="hw g1 ${r.won ? '' : 'lost'}" style="--bio:url(assets/bio/${M.bio}.webp)">${top(calm() ? r.salt : 0)}${uXpRow(V.from, clamp(V.x0, 0, 1))}</header>${bigs.length ? `<section class="grow" aria-label="What opened">${bigs.map((o, i) => `<div class="opw" data-lv="${o.lv ?? 0}" style="--i:${i}">${uOpenedHtml(o)}</div>`).join('')}</section>` : ''}</div><div class="foot endr"><p class="hint" id="hnh">Tap to skip</p><button class="go sp" data-a="mnext" id="hnx" hidden>Next</button></div>`, `full grw ${r.won ? '' : 'lost'}`, 1);
-    if (!calm()) setTimeout(() => uCount($('ht'), r.salt), 700); acts._loot = () => { acts._loot = null; acts._end(); }; uGrow(r, () => { if (!$('sheet').classList.contains('grw')) return; if (!bigs.length) return acts.mnext(); $('hnh').remove(); $('hnx').hidden = false; });
+    const V = r.lv;
+    sheet(
+      `<div class="hw g1 ${r.won ? '' : 'lost'}" style="--bio:url(assets/bio/${M.bio}.webp)">${top(calm() ? r.salt : 0)}${uXpRow(V.from, clamp(V.x0, 0, 1))}</header>${bigs.length ? `<section class="grow" aria-label="What opened">${bigs.map((o, i) => `<div class="opw" data-lv="${o.lv ?? 0}" style="--i:${i}">${uOpenedHtml(o)}</div>`).join('')}</section>` : ''}</div><div class="foot endr"><p class="hint" id="hnh">Tap to skip</p><button class="go sp" data-a="mnext" id="hnx" hidden>Next</button></div>`,
+      `full grw ${r.won ? '' : 'lost'}`,
+      1
+    );
+    if (!calm()) setTimeout(() => uCount($('ht'), r.salt), 700);
+    acts._loot = () => {
+      acts._loot = null;
+      acts._end();
+    };
+    uGrow(r, () => {
+      if (!$('sheet').classList.contains('grw')) return;
+      if (!bigs.length) return acts.mnext();
+      $('hnh').remove();
+      $('hnx').hidden = false;
+    });
   };
   acts._end = () => {
-    const rv = first && !calm(), pickN = !!h.pick?.length && !uJust, post = !uShutT('post'), sets = post ? Object.keys(r.letters).map(id => ({ id, L: LETTER[id], have: h.letters[id] || 0, n: r.letters[id] })) : [], g = uGoal(h), trk = (n, a, b, art, cl = '', x = '') => `<div class="set ${cl}" ${x}>${art}<span class="sp"><span class="sr"><b>${esc(n)}</b><em class="k-num">${a}</em></span><span class="k-track"><i style="width:${b}%"></i></span></span></div>`, rose = r.rise?.length ? `<p class="unt sea"><b>${esc(uCap1(GOAL.back(r.rise)))}.</b></p>` : '', notes = r.notes.filter(n => !(/letter from/.test(n) && !post) && !(/Soundings/.test(n) && uShutT('sound'))), near = EG.nearly(h).filter(n => !(n.go === 'letters' && (!post || sets.some(q => n.art === 'letter/' + q.id)))).slice(0, 3), small = uGains(r.opens).filter(o => !uBigGain(o)); let fi = acts._fi; if (fi === 'rig' ? !pickN : !R[fi]) fi = R.length ? 0 : pickN ? 'rig' : null; acts._fi = fi; const it = R[fi], rows = R.length + (pickN ? 1 : 0) > 1; if (it) acts._fs[it.id].seen = 1;
-    sheet(`<div class="hw ${first ? '' : 'once'} ${r.won ? '' : 'lost'} ${stage ? 'st1' : ''}" style="--bio:url(assets/bio/${M.bio}.webp)">${top(r.salt)}${uXpRow(h.lvl, clamp(h.xp / xpNeed(h.lvl), 0, 1))}${r.won ? '' : `<p class="keep">${M.open ? 'You keep what you took to a landing, and all of the experience.' : 'You keep what you picked up, and part of the salt and experience.'}</p>${why.map(w => `<p class="help">${esc(w.s)}</p>`).join('')}`}</header>
+    const rv = first && !calm(),
+      pickN = !!h.pick?.length && !uJust,
+      post = !uShutT('post'),
+      sets = post ? Object.keys(r.letters).map(id => ({ id, L: LETTER[id], have: h.letters[id] || 0, n: r.letters[id] })) : [],
+      g = uGoal(h),
+      trk = (n, a, b, art, cl = '', x = '') =>
+        `<div class="set ${cl}" ${x}>${art}<span class="sp"><span class="sr"><b>${esc(n)}</b><em class="k-num">${a}</em></span><span class="k-track"><i style="width:${b}%"></i></span></span></div>`,
+      rose = r.rise?.length ? `<p class="unt sea"><b>${esc(uCap1(GOAL.back(r.rise)))}.</b></p>` : '',
+      notes = r.notes.filter(n => !(/letter from/.test(n) && !post) && !(/Soundings/.test(n) && uShutT('sound'))),
+      near = EG.nearly(h)
+        .filter(n => !(n.go === 'letters' && (!post || sets.some(q => n.art === 'letter/' + q.id))))
+        .slice(0, 3),
+      small = uGains(r.opens).filter(o => !uBigGain(o));
+    let fi = acts._fi;
+    if (fi === 'rig' ? !pickN : !R[fi]) fi = R.length ? 0 : pickN ? 'rig' : null;
+    acts._fi = fi;
+    const it = R[fi],
+      rows = R.length + (pickN ? 1 : 0) > 1;
+    if (it) acts._fs[it.id].seen = 1;
+    sheet(
+      `<div class="hw ${first ? '' : 'once'} ${r.won ? '' : 'lost'} ${stage ? 'st1' : ''}" style="--bio:url(assets/bio/${M.bio}.webp)">${top(r.salt)}${uXpRow(h.lvl, clamp(h.xp / xpNeed(h.lvl), 0, 1))}${r.won ? '' : `<p class="keep">${M.open ? 'You keep what you took to a landing, and all of the experience.' : 'You keep what you picked up, and part of the salt and experience.'}</p>${why.map(w => `<p class="help">${esc(w.s)}</p>`).join('')}`}</header>
     ${T.length || rows ? `<div class="fsr">${rows ? uFstRow(R, fi, pickN, rv) : ''}${T.length ? `<div class="spoils"><div class="bag">${T.map(t => uTile(t, rv)).join('')}</div></div>` : ''}</div>` : ''}
     <div class="fnds">${it ? uFind(it, rv) : R.length || pickN || T.length ? '' : '<p class="dim cen">Nothing to wear this time.</p>'}${fi === 'rig' ? `<section class="find"><header class="rgh"><span class="sp"><b>Choose a rig</b><small>It changes how one card lands. You put it on in Skills.</small></span></header><div class="pick rigs">${h.pick.map(k => uRigBtn(k, 'gp')).join('')}</div></section>` : ''}</div>
-    <div class="aft">${uJust ? `<div class="took">${uRigPic(uJust)}<div><b>${RIGS[uJust].n}</b><span class="dim">Waits for you in Skills</span></div></div>` : ''}${small.length ? `<section class="gsm" aria-label="To spend">${small.map(o => { const k = uOpGo(o); return uOpenedHtml(o, 'x', !pickN && k && !uShutT(k) ? k : ''); }).join('')}</section>` : ''}${rose}${notes.map(n => `<p class="unt">${esc(n)}</p>`).join('')}${lure1 ? `<p class="unt">${esc(`Your first lure: ${LURE[lure1].n}. ${LURE[lure1].d} ${uLureHow()}`)}</p>${uWhat('lure', 'What is a lure?')}` : ''}${r.rough ? uWhat('rough', 'What is a Rough mark?') : ''}${sets.length ? `<section class="sets">${sets.map(s => { const n = s.L.need, full = s.have >= n, t = v => Math.min(100, v / n * 100); return trk(`Letters from ${s.L.n.replace(/^The /, 'the ').split(',')[0]}`, !rv && full ? 'Ready' : `${Math.min(n, rv ? Math.max(0, s.have - s.n) : s.have)} of ${n}`, t(rv ? s.have - s.n : s.have), uPicL(['letter/' + s.id], ''), full ? 'full' : '', `data-id="${s.id}" data-to="${t(s.have)}" data-n="${full ? 'Ready' : `${s.have} of ${n}`}"`); }).join('')}</section>` : ''}${pickN || !uMightOn() || !g ? '' : `<p class="nxg"><small>Next</small>${esc(g.say)}</p>`}${pickN || !uMightOn() ? '' : `<div class="hlw">${uDrw('hl', 'Progress')}<section class="near">${near.map(n => trk(n.n, n.done && n.go === 'letters' ? 'Ready' : `${num(n.have)} of ${num(n.need)}`, Math.min(100, n.have / n.need * 100), n.art ? uPicL([n.art], '') : '')).join('')}</section></div>`}</div></div>
-    <div class="foot endr">${it ? uFdo(it) : ''}${pickN ? fi === 'rig' ? '<p class="hint rgt">Tap the one you want</p>' : '<button class="go sp" data-a="fst" data-v="rig">Choose a rig</button>' : `${r.won && r.first || h.st.maps < 3 && r.won ? '' : `<button class="k-text" data-a="again">${M.open ? 'Go out again' : r.won ? 'Run it again' : 'Try again'}</button>`}<button class="go sp" data-a="done">To the harbour</button>`}</div>`, `full uhaul ${r.won ? '' : 'lost'} ${uOpen('hl') ? 'more' : ''}`, 1);
-    if (first) { first = 0; const go = () => { if (stage) return; stage = 1; const S = $('sheet'); S.querySelector('.hw')?.classList.add('st1'); }; if (rv && T.length + R.length) { acts._go = go; uReveal(R, go); } else go(); }
+    <div class="aft">${uJust ? `<div class="took">${uRigPic(uJust)}<div><b>${RIGS[uJust].n}</b><span class="dim">Waits for you in Skills</span></div></div>` : ''}${
+      small.length
+        ? `<section class="gsm" aria-label="To spend">${small
+            .map(o => {
+              const k = uOpGo(o);
+              return uOpenedHtml(o, 'x', !pickN && k && !uShutT(k) ? k : '');
+            })
+            .join('')}</section>`
+        : ''
+    }${rose}${notes.map(n => `<p class="unt">${esc(n)}</p>`).join('')}${lure1 ? `<p class="unt">${esc(`Your first lure: ${LURE[lure1].n}. ${LURE[lure1].d} ${uLureHow()}`)}</p>${uWhat('lure', 'What is a lure?')}` : ''}${r.rough ? uWhat('rough', 'What is a Rough mark?') : ''}${
+      sets.length
+        ? `<section class="sets">${sets
+            .map(s => {
+              const n = s.L.need,
+                full = s.have >= n,
+                t = v => Math.min(100, (v / n) * 100);
+              return trk(
+                `Letters from ${s.L.n.replace(/^The /, 'the ').split(',')[0]}`,
+                !rv && full ? 'Ready' : `${Math.min(n, rv ? Math.max(0, s.have - s.n) : s.have)} of ${n}`,
+                t(rv ? s.have - s.n : s.have),
+                uPicL(['letter/' + s.id], ''),
+                full ? 'full' : '',
+                `data-id="${s.id}" data-to="${t(s.have)}" data-n="${full ? 'Ready' : `${s.have} of ${n}`}"`
+              );
+            })
+            .join('')}</section>`
+        : ''
+    }${pickN || !uMightOn() || !g ? '' : `<p class="nxg"><small>Next</small>${esc(g.say)}</p>`}${pickN || !uMightOn() ? '' : `<div class="hlw">${uDrw('hl', 'Progress')}<section class="near">${near.map(n => trk(n.n, n.done && n.go === 'letters' ? 'Ready' : `${num(n.have)} of ${num(n.need)}`, Math.min(100, (n.have / n.need) * 100), n.art ? uPicL([n.art], '') : '')).join('')}</section></div>`}</div></div>
+    <div class="foot endr">${it ? uFdo(it) : ''}${pickN ? (fi === 'rig' ? '<p class="hint rgt">Tap the one you want</p>' : '<button class="go sp" data-a="fst" data-v="rig">Choose a rig</button>') : `${(r.won && r.first) || (h.st.maps < 3 && r.won) ? '' : `<button class="k-text" data-a="again">${M.open ? 'Go out again' : r.won ? 'Run it again' : 'Try again'}</button>`}<button class="go sp" data-a="done">To the harbour</button>`}</div>`,
+      `full uhaul ${r.won ? '' : 'lost'} ${uOpen('hl') ? 'more' : ''}`,
+      1
+    );
+    if (first) {
+      first = 0;
+      const go = () => {
+        if (stage) return;
+        stage = 1;
+        const S = $('sheet');
+        S.querySelector('.hw')?.classList.add('st1');
+      };
+      if (rv && T.length + R.length) {
+        acts._go = go;
+        uReveal(R, go);
+      } else go();
+    }
   };
-  F?.stop?.(); if (r.won && !M.open) justDone = M.id; const keep = justDone; town('atlas'); justDone = keep; acts._first(); queueMicrotask(uDrain); // after whoever called this has finished, because leaving for the title closes the haul again
+  F?.stop?.();
+  if (r.won && !M.open) justDone = M.id;
+  const keep = justDone;
+  town('atlas');
+  justDone = keep;
+  acts._first();
+  queueMicrotask(uDrain); // after whoever called this has finished, because leaving for the title closes the haul again
 }
 // draws the same sheet again without losing its place
-const uSameEnd = f => { const y = $('sheet').querySelector('.hw')?.scrollTop || 0, o = [...$('sheet').querySelectorAll('.find')].filter(e => e.querySelector('details[open]')).map(e => e.dataset.id); f(); const e = $('sheet').querySelector('.hw'); if (e) e.scrollTop = y; for (const id of o) $('sheet').querySelector(`.find[data-id="${id}"] details`)?.setAttribute('open', ''); };
+const uSameEnd = f => {
+  const y = $('sheet').querySelector('.hw')?.scrollTop || 0,
+    o = [...$('sheet').querySelectorAll('.find')].filter(e => e.querySelector('details[open]')).map(e => e.dataset.id);
+  f();
+  const e = $('sheet').querySelector('.hw');
+  if (e) e.scrollTop = y;
+  for (const id of o) $('sheet').querySelector(`.find[data-id="${id}"] details`)?.setAttribute('open', '');
+};
 // a tap anywhere on the haul lays the rest out at once
-$('sheet').addEventListener('click', e => { if (uGrw && $('sheet').classList.contains('grw') && !e.target.closest('[data-a]')) return uGrw.skip(); if (!revealT.length || !$('sheet').classList.contains('uhaul') || e.target.closest('[data-a]')) return; const on = [...$('sheet').querySelectorAll('.rv:not(.sh)')]; uSkip(); for (const b of on) b.classList.add('sh'); for (const s of $('sheet').querySelectorAll('.set[data-n]')) { s.querySelector('.k-track i').style.width = s.dataset.to + '%'; s.querySelector('.k-num').textContent = s.dataset.n; } acts._go?.(); });
-acts.gp = k => { uSkip(); acts._go?.(); if (!takeRig(h, k)) return; uJust = k; acts._fi = null; changed(); save(); sfx('boon'); buzz('place'); uSameEnd(acts._end); };
-const uTownBehind = () => { const k = justDone; town(); justDone = k; }; // redraws the harbour under the haul
-const takeGem = () => { uSkip(); uFindsDone(); delete h.news; save(); };
+$('sheet').addEventListener('click', e => {
+  if (uGrw && $('sheet').classList.contains('grw') && !e.target.closest('[data-a]')) return uGrw.skip();
+  if (!revealT.length || !$('sheet').classList.contains('uhaul') || e.target.closest('[data-a]')) return;
+  const on = [...$('sheet').querySelectorAll('.rv:not(.sh)')];
+  uSkip();
+  for (const b of on) b.classList.add('sh');
+  for (const s of $('sheet').querySelectorAll('.set[data-n]')) {
+    s.querySelector('.k-track i').style.width = s.dataset.to + '%';
+    s.querySelector('.k-num').textContent = s.dataset.n;
+  }
+  acts._go?.();
+});
+acts.gp = k => {
+  uSkip();
+  acts._go?.();
+  if (!takeRig(h, k)) return;
+  uJust = k;
+  acts._fi = null;
+  changed();
+  save();
+  sfx('boon');
+  buzz('place');
+  uSameEnd(acts._end);
+};
+const uTownBehind = () => {
+  const k = justDone;
+  town();
+  justDone = k;
+}; // redraws the harbour under the haul
+const takeGem = () => {
+  uSkip();
+  uFindsDone();
+  delete h.news;
+  save();
+};
 // the page was closed before a rig was chosen, so the choice waits
-acts.gpick = k => { if (!takeRig(h, k)) return; sfx('boon'); changed(); save(); shut(); town(); toast(RIGS[k].n + ' is in Skills'); };
+acts.gpick = k => {
+  if (!takeRig(h, k)) return;
+  sfx('boon');
+  changed();
+  save();
+  shut();
+  town();
+  toast(RIGS[k].n + ' is in Skills');
+};
 // what the last map still owes you: a level that was not read, a rig
-const uOwed = () => { if (h && h.news && !$('load').hidden) return setTimeout(uOwed, 300); if (h?.news) { const n = h.news; delete h.news; save(); if (n.opens?.length && !$('town').hidden) return uLevelMoment({ from: n.from, to: clamp(n.to | 0, 1, GEAR.CAP), opens: n.opens }, uOwed); } if (h?.pick?.length && $('ov').hidden && !$('town').hidden) sheet(`<h2>Choose a rig</h2><p class="dim">From your last map. It changes how one card lands.</p><div class="pick rigs">${h.pick.map(k => uRigBtn(k, 'gpick')).join('')}</div>`, 'cloth', 1); };
-acts.done = () => { takeGem(); shut(); town('atlas'); }; acts.again = () => { takeGem(); shut(); town('atlas'); if (acts._r?.M.open) return HB.open('slip'); if (typeof uAgain === 'function') uAgain(acts._r); }; acts.nextm = () => { takeGem(); shut(); town('atlas'); };
+const uOwed = () => {
+  if (h && h.news && !$('load').hidden) return setTimeout(uOwed, 300);
+  if (h?.news) {
+    const n = h.news;
+    delete h.news;
+    save();
+    if (n.opens?.length && !$('town').hidden) return uLevelMoment({ from: n.from, to: clamp(n.to | 0, 1, GEAR.CAP), opens: n.opens }, uOwed);
+  }
+  if (h?.pick?.length && $('ov').hidden && !$('town').hidden)
+    sheet(
+      `<h2>Choose a rig</h2><p class="dim">From your last map. It changes how one card lands.</p><div class="pick rigs">${h.pick.map(k => uRigBtn(k, 'gpick')).join('')}</div>`,
+      'cloth',
+      1
+    );
+};
+acts.done = () => {
+  takeGem();
+  shut();
+  town('atlas');
+};
+acts.again = () => {
+  takeGem();
+  shut();
+  town('atlas');
+  if (acts._r?.M.open) return HB.open('slip');
+  if (typeof uAgain === 'function') uAgain(acts._r);
+};
+acts.nextm = () => {
+  takeGem();
+  shut();
+  town('atlas');
+};
 
 // ---------- boot ----------
 // Straight to a character and into the harbour: the way in for Continue and for a tap on a save slot. While the account is still being asked for newer progress it waits, for a few seconds at most
 function uPlay(i = DB.cur) {
-  const x = DB.heroes[i]; if (!x) return boot2(); if (uAcc()?.state === 'syncing' && !uPlay.w) { uPlay.w = 1; toast('Checking for newer progress'); return Promise.race([ACC.ready, new Promise(r => setTimeout(r, 6000))]).then(() => { const j = DB.heroes.findIndex(q => q.hid === x.hid); uPlay(j < 0 ? DB.heroes.length : j); uPlay.w = 0; }); }
-  DB.cur = i; h = x; P0 = null; cache.clear(); uBgOn = 0; $('start').hidden = true; changed(); town('atlas'); uBackground();
+  const x = DB.heroes[i];
+  if (!x) return boot2();
+  if (uAcc()?.state === 'syncing' && !uPlay.w) {
+    uPlay.w = 1;
+    toast('Checking for newer progress');
+    return Promise.race([ACC.ready, new Promise(r => setTimeout(r, 6000))]).then(() => {
+      const j = DB.heroes.findIndex(q => q.hid === x.hid);
+      uPlay(j < 0 ? DB.heroes.length : j);
+      uPlay.w = 0;
+    });
+  }
+  DB.cur = i;
+  h = x;
+  P0 = null;
+  cache.clear();
+  uBgOn = 0;
+  $('start').hidden = true;
+  changed();
+  town('atlas');
+  uBackground();
   // a fight that was on when the page was closed goes on where it stood
-  if (h.pending) { let R0 = null; try { R0 = new Run(h, h.pending.map, h.pending); if (R0.over) R0 = null; } catch (e) { console.error(e); } if (R0) return mapGo(R0.map, uOutArt(R0.map), h.pending); h.pending = null; save(); } uOwed();
+  if (h.pending) {
+    let R0 = null;
+    try {
+      R0 = new Run(h, h.pending.map, h.pending);
+      if (R0.over) R0 = null;
+    } catch (e) {
+      console.error(e);
+    }
+    if (R0) return mapGo(R0.map, uOutArt(R0.map), h.pending);
+    h.pending = null;
+    save();
+  }
+  uOwed();
 }
-function boot2() { SND = DB.snd !== false; MUS = DB.mus !== false; h = DB.heroes[DB.cur] || DB.heroes[DB.cur = 0] || null; P0 = null; cache.clear(); $('town').hidden = true; $('start').hidden = true; if (!h) return startScreen(); uPlay(DB.cur); }
-let rsT = 0, rsW = innerWidth, rsH = innerHeight; addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(() => { if (innerWidth === rsW && Math.abs(innerHeight - rsH) < 90) return; rsW = innerWidth; rsH = innerHeight; if (C && !$('fight').hidden) return; if (!$('town').hidden && (tab === 'atlas' || tab === 'tree')) town(); }, 120); });
-DB = uDrawer(uKey()); uBase();
+function boot2() {
+  SND = DB.snd !== false;
+  MUS = DB.mus !== false;
+  h = DB.heroes[DB.cur] || DB.heroes[(DB.cur = 0)] || null;
+  P0 = null;
+  cache.clear();
+  $('town').hidden = true;
+  $('start').hidden = true;
+  if (!h) return startScreen();
+  uPlay(DB.cur);
+}
+let rsT = 0,
+  rsW = innerWidth,
+  rsH = innerHeight;
+addEventListener('resize', () => {
+  clearTimeout(rsT);
+  rsT = setTimeout(() => {
+    if (innerWidth === rsW && Math.abs(innerHeight - rsH) < 90) return;
+    rsW = innerWidth;
+    rsH = innerHeight;
+    if (C && !$('fight').hidden) return;
+    if (!$('town').hidden && (tab === 'atlas' || tab === 'tree')) town();
+  }, 120);
+});
+DB = uDrawer(uKey());
+uBase();
 // back at a tab that was left on its own: if another tab played on meanwhile, show what it left. Accounts do this through the server
-document.addEventListener('visibilitychange', () => { if (document.hidden || C || uAcc()) return; if (uJoin() && $('town').hidden && typeof FRONT !== 'undefined') { if (FRONT.at() === 'title') FRONT.title(); else if (FRONT.at() === 'salvors') acts.salvors(); } });
-const uSendOff = () => { if (h) uAcc()?.push('hide'); }; document.addEventListener('visibilitychange', () => { if (document.hidden) uSendOff(); }); addEventListener('pagehide', uSendOff);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden || C || uAcc()) return;
+  if (uJoin() && $('town').hidden && typeof FRONT !== 'undefined') {
+    if (FRONT.at() === 'title') FRONT.title();
+    else if (FRONT.at() === 'salvors') acts.salvors();
+  }
+});
+const uSendOff = () => {
+  if (h) uAcc()?.push('hide');
+};
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) uSendOff();
+});
+addEventListener('pagehide', uSendOff);
 const uBoot = () => {
-try { uBase(); boot2(); } catch (e) { console.error(e); try { localStorage.setItem(uKey() + '.broken', localStorage.getItem(uKey())); } catch (x) { } DB = { heroes: [], cur: 0, snd: true, spd: 1, at: 0, seen: 0 }; h = null; startScreen(); } if (typeof tick === 'function') requestAnimationFrame(tick); if (typeof ACC !== 'undefined') ACC.start?.();
-{ const c = h ? h.cls : null, first = [...(c ? [...U_TOWN, 'place/slipway', 'ui/portrait_' + c] : [...Object.keys(CLASSES).flatMap(k => ['ui/portrait_' + k, 'ui/sig_' + k])])]; Promise.all([uVeil(first, 'Loading'), document.fonts?.ready]).then(() => { connect(); setTimeout(uBackground, 300); }); }
-}; document.readyState === 'loading' ? addEventListener('DOMContentLoaded', uBoot) : uBoot();
+  try {
+    uBase();
+    boot2();
+  } catch (e) {
+    console.error(e);
+    try {
+      localStorage.setItem(uKey() + '.broken', localStorage.getItem(uKey()));
+    } catch (x) {}
+    DB = { heroes: [], cur: 0, snd: true, spd: 1, at: 0, seen: 0 };
+    h = null;
+    startScreen();
+  }
+  if (typeof tick === 'function') requestAnimationFrame(tick);
+  if (typeof ACC !== 'undefined') ACC.start?.();
+  {
+    const c = h ? h.cls : null,
+      first = [...(c ? [...U_TOWN, 'place/slipway', 'ui/portrait_' + c] : [...Object.keys(CLASSES).flatMap(k => ['ui/portrait_' + k, 'ui/sig_' + k])])];
+    Promise.all([uVeil(first, 'Loading'), document.fonts?.ready]).then(() => {
+      connect();
+      setTimeout(uBackground, 300);
+    });
+  }
+};
+document.readyState === 'loading' ? addEventListener('DOMContentLoaded', uBoot) : uBoot();
