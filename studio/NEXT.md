@@ -1,4 +1,4 @@
-# START HERE: after 11.0 (27 Dec 2026)
+# START HERE: after 11.0.1 (27 Dec 2026)
 11.0 answers the owner's thirty orders of 27 December: `studio/eleven/ORDERS.md`. How it all works: `studio/HANDBOOK.md`. Figures: `studio/eleven/BALANCE.md`. What players who knew nothing said: `studio/eleven/PLAYERS.md`. To go back: branch `release-10.0`.
 **Ask the owner first:** did he stand in a red square on purpose? Did he try to reach somebody, and was it worth it? Which of Dot's four voices (sent to him with the release)? Has he a Suno theme?
 
@@ -16,4 +16,5 @@ Figures always true. Readable on his Fold (690x735, with browser bars 690x600). 
 4. The Mill Wheel and Saint Undertow are much harder two tiers up than the Dredger, the Bellringer and the Council.
 5. The way down has not been played by a cold player since its blows were smoothed below floor 12.
 6. Not measured one by one: most Named items, most rigs, blends beyond the six tried, the small lines of tiers 1 to 3.
-7. Controller for the ROG Ally X; Safari; live Google sign-in.
+7. A Steeplejack starts without a rod, so his signature (Charged Rods) does nothing until he finds Plant a Rod. Ask the owner whether he should start with one.
+8. Controller for the ROG Ally X; Safari; live Google sign-in.

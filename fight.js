@@ -285,7 +285,10 @@ const FT = (() => {
       dies: S => {
         if (!rodsOf(S).length) S.store = 0;
       },
-      sig: S => ({ val: S.store || 0, more: storing(S) })
+      /* nc: cards towards Thunder this turn. next: the next card brings it. struck: it has come for this turn. rod: is there one, standing or in the deck */ sig: S => {
+        const nc = S.quiet ? 0 : S.nc || 0;
+        return { val: S.store || 0, more: storing(S), nc, next: nc === 2 || (nc === 1 && !!has(S, 'thunder2')), struck: nc >= 3, up: rodsOf(S).length > 0, rod: rodsOf(S).length > 0 || [...S.draw, ...S.disc, ...S.hand, ...S.gone].some(k => X.card(S, k)?.rod) };
+      }
     }
   });
   const sigs = (S, on_, ...a) => SIGX[S.K.cls]?.[on_]?.(S, ...a);

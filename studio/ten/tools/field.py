@@ -122,4 +122,4 @@ TRUE="""async()=>{
  if(C.S.over||C.S.quiet)return out({});
  const S0=C.S,hp=S0.me.hp,txt=document.querySelector('.g-end').textContent,m=/lose (\\d+)/.exec(txt),fall=/You fall/.test(txt),won=/Wins|Clears/.test(txt),fell=/(\\w+) falls?/.exec(txt.replace('You fall',''));FIGHT.A.free=FIGHT.A.shut=0;document.querySelector('.g-end').click();if(!FIGHT.A.busy&&FIGHT.A.sure){FIGHT.A.sure.t=0;document.querySelector('.g-end').click();}n++;await wait();const lost=hp-Math.max(0,C.S.me.hp),said=m?+m[1]:0;
  let bad='';if(fall){if(C.S.over!=='lost')bad='said You fall';}else if(won){if(!C.S.quiet&&C.S.over!=='won')bad='said Wins';}else if(said!==lost)bad='said '+txt+' lost '+lost;if(!C.S.over&&!bad&&pos()!==rul())bad='picture differs after the turn '+pos()+' '+rul();return out({turn:1,...(bad?{bad}:{})});}"""
-main()
+if __name__=='__main__': main()

@@ -567,6 +567,13 @@ if (!process.env.NOBLEND) {
   eq('no rod left', S.store, 0);
   delete S.store;
   eq('an old fight', FT.sig(S).val, 0);
+  // what the seal says of Thunder, with no rod anywhere
+  for (const [n, two, next, struck] of [[0, 0, false, false], [1, 0, false, false], [1, 1, true, false], [2, 0, true, false], [3, 0, false, true]]) {
+    S = T(0, two ? { thunder2: 1 } : {}, []);
+    S.nc = n;
+    const g = FT.sig(S);
+    eq(`seal at ${n}`, [g.nc, g.next, g.struck], [n, next, struck]);
+  }
 }
 if (!seen_.pass || !seen_.store || !seen_.arc) say('a signature never came up: ' + JSON.stringify(seen_));
 console.log('signatures', JSON.stringify(seen_));

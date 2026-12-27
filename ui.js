@@ -4874,6 +4874,7 @@ const uSig = (() => {
       if (hold && !held && e.timeStamp - down > 420) long();
     });
     for (const k of ['pointerup', 'pointercancel', 'pointerleave']) el.addEventListener(k, off);
+    el.addEventListener('animationend', e => e.target === el && e.animationName === 'ghot' && el.classList.remove('hot', 'paid'));
     el.addEventListener('contextmenu', e => e.preventDefault());
     el.addEventListener('click', e => {
       e.stopPropagation();
@@ -5029,20 +5030,21 @@ const uSig = (() => {
     el.hidden = !s;
     if (!s) return;
     if (F) F.sgs = S.K.cls === 'storm' ? { store: S.store || 0, more: a.busy ? 0 : s.more } : null;
-    if (a.busy) return;
+    /* the lamps of Thunder answer at once, everything else when the board is still */ if (a.busy && s.k !== 'store') return;
     const pick = !!a.sel?.pick,
       hid = s.k === 'hide' && S.hand.find(k => k.hid),
       k = JSON.stringify([s, pick, hid?.id, S.quiet, el.clientWidth, a.sel?.t === 'sig']);
     if (k === key) return;
     key = k;
     const last = s.k === 'borrow' && s.val.includes(1),
-      lit = s.can || (s.k === 'store' && s.val > 0) || ((s.k === 'take' || s.k === 'pass') && s.val > 0);
-    el.className = `bare g-sig k-${s.k}${lit ? ' lit' : ''}${s.can ? ' can' : ''}${pick ? ' pick' : ''}${last ? ' last' : ''}${a.sel?.t === 'sig' ? ' sel' : ''}${hid ? ' hid' : ''}`;
-    const [, sp, , b, em] = el.children;
+      lit = s.can || (s.k === 'store' && s.next) || ((s.k === 'take' || s.k === 'pass') && s.val > 0);
+    el.className = `bare g-sig k-${s.k}${lit ? ' lit' : ''}${s.can ? ' can' : ''}${pick ? ' pick' : ''}${last ? ' last' : ''}${a.sel?.t === 'sig' ? ' sel' : ''}${hid ? ' hid' : ''}${s.struck ? ' struck' : ''}${s.k === 'store' && el.classList.contains('hot') ? ' hot' : ''}`;
+    const [gl, sp, , b, em] = el.children;
     uHtml(sp, s.k === 'borrow' ? '' : hid ? `<img src="assets/skill/${FT.card(S, hid).art}.webp" alt="">` : uSvg(SIGN[s.k]));
-    uHtml(b, s.k === 'store' ? Array.from({ length: T10.store }, (_, i) => `<i class="${i < s.val ? 'on' : i < s.val + s.more ? 'to' : ''}"></i>`).join('') : (s.k === 'take' || s.k === 'pass') && s.val ? String(s.val) : '');
-    uHtml(em, s.k === 'borrow' && s.val.length ? `-${s.cost}${last ? ' now' : ''}` : pick ? 'which?' : hid ? 'hidden' : '');
-    el.setAttribute('aria-label', `${s.n}. ${state(S, s)}`);
+    uHtml(b, s.k === 'store' ? [0, 1, 2].map(i => `<i class="${i < s.nc ? 'on' : ''}"></i>`).join('') : (s.k === 'take' || s.k === 'pass') && s.val ? String(s.val) : '');
+    /* what the rods hold */ uHtml(gl, s.k === 'store' && s.val + s.more ? `<u class="${s.more ? 'to' : ''}">+${s.val + s.more}</u>` : '');
+    uHtml(em, s.k === 'store' ? (s.struck ? 'struck' : s.next ? 'next card' : '') : s.k === 'borrow' && s.val.length ? `-${s.cost}${last ? ' now' : ''}` : pick ? 'which?' : hid ? 'hidden' : '');
+    el.setAttribute('aria-label', `${s.k === 'store' ? 'Thunder' : s.n}. ${state(S, s)}`);
     if (s.k === 'borrow') {
       cancelAnimationFrame(wipe);
       marks = s.val.slice();
@@ -5063,12 +5065,15 @@ const uSig = (() => {
     }
     if (s.k === 'take') return s.val ? `${s.val} lie here with something to keep. Aim Raise at one to read it.` : 'Nobody lies here with something to keep yet.';
     if (s.k === 'pass') return s.val ? `${s.val} of those who burn ${s.val > 1 ? 'have' : 'has'} somebody beside them to pass it to.` : 'Nobody who burns stands beside another now.';
-    return `${s.val} stored${s.more ? `, ${s.more} more when you end the turn` : ''}. ${s.val >= T10.store ? 'Full.' : S.pals.some(p => p.k === 'rod' && p.hp > 0) ? '' : 'You need a rod standing.'}`;
+    const T_ = S.quiet ? '' : s.struck ? 'Thunder has struck this turn. ' : s.next ? 'Your next card brings Thunder. ' : `${s.nc ? 'One card' : 'No card'} played: ${s.nc ? 'the second after it' : 'the third'} this turn brings Thunder. `;
+    if (!s.rod) return T_.trim();
+    return `${T_}In your rods: ${s.val} stored${s.more ? `, ${s.more} more when you end the turn` : ''}. ${s.val >= T10.store ? 'Full.' : s.up ? '' : 'You need a rod standing.'}`;
   }
   X.info = C => {
     const S = C.S,
       s = FT.sig(S);
     if (X.picking()) return `<h3>${s.n}</h3><p class="do"><u>Tap the card to hide</u></p><p class="tx">It stays in your hand until you play it, and costs nothing if everyone it hits has their back to you.</p>`;
+    if (s.k === 'store') return `<h3>Thunder</h3><p class="do">${state(S, s)}</p><p class="tx">It hits everyone with Shock${s.rod ? ` and everyone next to a rod. <b>${s.n}.</b> ${s.d}` : '. With a rod on the shore you can store it too.'}</p>`;
     return `<h3>${s.n}</h3><p class="do">${state(S, s)}${!s.can && s.why && !S.quiet ? ` <b class="wrn">${s.why}</b>` : ''}</p><p class="tx">${s.d}</p>`;
   };
 
@@ -5298,7 +5303,7 @@ const uSig = (() => {
     else if (e.t === 'due') {
       marks = marks.filter(n => n > 1);
       jolt(el, 'bad');
-    } else if (e.t === 'store' || e.t === 'hide' || e.t === 'arc') jolt(el, 'hot');
+    } else if (e.t === 'thunder' || e.t === 'store' || e.t === 'hide' || e.t === 'arc') jolt(el, 'hot');
     else if (e.t === 'rush') {
       jolt(q('#fight .g-breath'), 'flare');
       hap('rare');

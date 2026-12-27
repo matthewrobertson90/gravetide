@@ -1,6 +1,13 @@
 # Changelog
 Newest first. Every session that changes the game adds an entry here before it releases: what changed for the player, anything a later session must know, and what is still open.
 
+## 11.0.1 (27 Dec 2026)
+Why: the owner, playing a Steeplejack: "the thunder animation tracker thing down the bottom ... doesn't seem to light up". It showed only Thunder stored in rods, and a new Steeplejack has no rod, so it stayed dark while he played three cards and Thunder struck.
+- **The Steeplejack's seal counts to Thunder**, rod or no rod: a lamp for each card played this turn, amber glass and "next card" when the next one brings it, a flare when it strikes, then "struck" until the turn ends. The lamps answer at once and do not wait for the board. With The Thirteenth Stroke it is amber from the first card on.
+- What the rods hold is a small figure at the seal's corner; it breathes while more would be stored at End turn. Tapping the seal says how many cards are missing, and speaks of rods stored only to somebody who has one.
+A later session must know: `FT.sig` of a Steeplejack also gives `nc next struck up rod`; `tests/thunder.py` plays it through the screen; `field.py` can be imported. No rule and no save changed.
+Open: a Steeplejack without a rod still has no use for Charged Rods, his signature, until he owns Plant a Rod.
+
 ## 11.0 (27 Dec 2026)
 Why: the owner played 10.0 and sent five large orders and a list of twenty-five smaller ones: `studio/eleven/ORDERS.md`, with the names every part uses. In one sentence: every escape costs something, every class has one thing of its own, a good turn pays for itself, people are at stake, and the picture says who will hit you. Characters of 10.0 carry on: no reset.
 - **Step first, then play.** The free square ends with your first card. After that a step costs a breath. Squares that a card, a rig or a stone gives you stay.
