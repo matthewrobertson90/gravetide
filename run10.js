@@ -168,8 +168,12 @@ class Run {
         this.opened.push(t.k + t.y + '_' + t.c);
         const n = Math.round(GEAR.salt(this.map.tier) * 0.5 * (1 + (this.map.chestx || 0)));
         S.got.push({ k: 'salt', n });
-        if (this.map.chestember) S.got.push({ k: 'ember', c: GEAR.rng() < 0.5 ? 'graft' : 'flux', n: 1 });
         S.ev.push({ t: 'loot', what: { k: 'salt', n }, y: t.y, c: t.c, chest: 1 });
+        if (this.map.chestember) {
+          const g = { k: 'ember', c: GEAR.rng() < 0.5 ? 'graft' : 'flux', n: 1 };
+          S.got.push(g);
+          S.ev.push({ t: 'loot', what: g, y: t.y, c: t.c });
+        }
       }
   }
   // for the save: plain data. The character is not written, only what he took with him is worked out again

@@ -1,6 +1,15 @@
 # Changelog
 Newest first. Every session that changes the game adds an entry here before it releases: what changed for the player, anything a later session must know, and what is still open.
 
+## 11.1 (27 Dec 2026)
+Why: the owner: "when i walk over a chest or win an item from a monster, i want to feel this more viscerally. Basically any time I get something mid map/run i want to really feel it". Goes live together with 11.0.2 below.
+- **A chest is thrown open above you**: lid, light, a fountain of salt whose lumps fly into you one after another, each with a click a little higher than the last, while the sum counts up; then a thump. The lid, its light and its sound were made long ago and had never once been seen: `run` gave `lid` the square under the wrong name (`wy`, not `y`). On the open shores a chest did not even ask for it.
+- **A find is held up**: it leaps out of whoever wore it, hangs large in the light of its worth with its name and what it does for you, then drives into you: jolt, ring, sparks, sound, and a buzz on a phone. Plain finds take under a second, fine ones 1.3, Named and Kept 2, and the shore goes dark behind those.
+- Embers, charts and powers of the way down come the same way. An ember in a chest used to be given without a word.
+- One tap hastens it like everything else. With calm motion nothing shakes and it is shorter.
+A later session must know: all of it is `studio/fx/src/6_take.js` (`take leaves lands grains held chestUp`), told by `lootT` in `c.js` (`ks s sub n r z`); `wornFly` is gone. `tests/take.py [folder] [sizes]` steps the clock by hand and draws strips. Its light is soft fans, not a sunburst: hard rays looked like a slot machine. `tests/lessons.js` searches deeper: it failed at random when a deck without a shove was asked for a hit from behind.
+Open: sounds chosen from those there are and not heard by anybody; the buzz not felt on a phone.
+
 ## 11.0.2 (27 Dec 2026)
 Why: the owner: Dot "makes a big deal about the importance of getting behind them but this is nearly impossible given how mana expensive moving is". He was right: walking from a boss's front to his back takes the free step and all three breath. The cheap way (step to his front corner, then shove: that corner is now behind him) was written nowhere, and the board marked only two of the four squares that count as behind.
 - **Dot says what your deck can do** when a boss wakes: step to its corner and shove it, or throw a light, or set a decoy, or use the card that gets you behind it. A deck with none of these, and anybody who has done it once, hears "See what it means to do, and stand somewhere else." Five recordings (voice A).

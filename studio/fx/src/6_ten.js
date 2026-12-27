@@ -1136,21 +1136,6 @@ Object.assign(Field.prototype, {
       case 'things':
         this.things(e.L);
         break;
-      case 'loot':
-        if (e.chest) this.lid({ wy: e.y, c: e.c });
-        {
-          const p = this.at(e.y, e.c),
-            n = this.pop(p.x, p.y - U * 0.5, e.s || 'salt', e.col || '#f3c677', 17);
-          n.vx = 0;
-          n.d = 1.6;
-          if (g) {
-            X.sparks(p.x, p.y - U * 0.3, 10, 260, LC.gold);
-            X.lum(p.x, p.y - U * 0.3, U * 1.6, LC.gold, 1, 0.6);
-          }
-          sfx(e.fine ? 'drop2' : 'drop1', { x: p.x / this.W });
-        }
-        w = 40;
-        break;
       case 'tide':
         this.big('The tide turns', '#8fe6d2', 'They hit harder every turn now', 0);
         sfx('tide_up');

@@ -28,7 +28,6 @@ const FOLK = (() => {
   };
   // an event on its way to the picture
   X.ev = (e, R) => {
-    if (e.t === 'loot' && e.what?.k === 'item') Object.assign(e, { ks: uArtList(e.what.it), r: e.what.it.r });
     if (e.t !== 'soul') return;
     const p = PEOPLE.by[e.id];
     Object.assign(e, { o: of({ ...R.S.soul, id: e.id, y: e.y, c: e.c }), say: p.call, line: e.st === 'safe' ? `${p.n} is up the rope` : `${p.n} went under` });

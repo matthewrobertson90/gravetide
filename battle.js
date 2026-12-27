@@ -2357,21 +2357,6 @@ Object.assign(Field.prototype, {
       case 'things':
         this.things(e.L);
         break;
-      case 'loot':
-        if (e.chest) this.lid({ wy: e.y, c: e.c });
-        {
-          const p = this.at(e.y, e.c),
-            n = this.pop(p.x, p.y - U * 0.5, e.s || 'salt', e.col || '#f3c677', 17);
-          n.vx = 0;
-          n.d = 1.6;
-          if (g) {
-            X.sparks(p.x, p.y - U * 0.3, 10, 260, LC.gold);
-            X.lum(p.x, p.y - U * 0.3, U * 1.6, LC.gold, 1, 0.6);
-          }
-          sfx(e.fine ? 'drop2' : 'drop1', { x: p.x / this.W });
-        }
-        w = 40;
-        break;
       case 'tide':
         this.big('The tide turns', '#8fe6d2', 'They hit harder every turn now', 0);
         sfx('tide_up');
@@ -4196,7 +4181,6 @@ const SOULW = 1.98,
     },
     // ---------- what happens ----------
     run(e) {
-      if (e.t === 'loot' && e.ks && this.g) this.wornFly(e);
       if (e.t !== 'soul') return was.run.call(this, e);
       let w = 0;
       if (!this.so || this.so.id !== e.id) this.soulIs({ ...e.o, t: e.left, st: 'wait' }, 0);
@@ -4240,16 +4224,6 @@ const SOULW = 1.98,
       }
       this.wait += this.cm ? w * 0.6 : w;
       this.on(e);
-    },
-    wornFly(e) {
-      let im = null;
-      for (const k of e.ks) if ((im = ART.get(k))) break;
-      if (!im) return;
-      const v = this.V.get(e.id),
-        m = this.meAt(),
-        a = this.at(e.y, e.c),
-        U = this.geo.cw;
-      this.fly.push({ im, t: -0.12, d: this.cm ? 0.4 : 0.85, x0: v?.wx ?? a.x, y0: v?.wy_ ?? a.y - U * 0.4, x1: m.x, y1: m.y - m.S * 0.45, s0: U * 0.5, s1: U * 0.44, arc: this.cm ? 0 : 1.25, r0: -0.2, r1: 0.35, end: () => { const p = this.meAt(), c = WORTH[e.r] || WORTH[1]; if (!this.g) return; this.FX.lum(p.x, p.y - p.S * 0.4, U * 1.7, c, 1.1, 0.6); this.FX.sparks(p.x, p.y - p.S * 0.4, 14, 240, c); sfx('got'); } });
     },
     // the squares next to them, in their lamp's own light
     paint(I = {}) {
@@ -4744,6 +4718,332 @@ Object.assign(Field.prototype, {
     if (big) sfx('stagger', { v: 0.35, rate: 1.75 });
   }
 });
+// ================= what you win is felt: it comes out of the body or the chest, is held up in its own light, and lands in you with weight =================
+// Every 'loot' event comes here, and a floor of the way down that gives a power. c.js says what it is: e.ks its pictures, e.s its name, e.sub what it does for you, e.n how many, e.z how great.
+// z 1 salt: grains burst out, hang, and fly into you one after another while the sum counts up. 2 a plain find or an ember, 3 a fine one, 4 Named or Kept: the shore goes dark behind it.
+// The turn waits for it (this.wait); a tap hastens it like everything else (hurry). With calm motion it is shown and handed over, and nothing shakes
+{
+  const was = { run: Field.prototype.run, text: Field.prototype.text, start: Field.prototype.start, rest: Field.prototype.rest },
+    TINT = [[0.75, 0.72, 0.64], [0.7, 0.82, 0.92], [1, 0.76, 0.26], [1, 0.46, 0.16], [0.72, 1, 1]],
+    HEX = ['#e4dcc8', '#dbe6ee', '#ffd968', '#ffa45c', '#dffcff'],
+    // seconds: up out of the body, held, down into you
+    TIME = { 2: [0.26, 0.42, 0.24], 3: [0.3, 0.72, 0.24], 4: [0.36, 1.35, 0.26] },
+    GRAIN = [[22, 311, 32, 33], [283, 318, 80, 59]], // two loose lumps cut from the picture of the sack
+    back = p => 1 + 2.4 * Math.pow(p - 1, 3) + 1.4 * Math.pow(p - 1, 2),
+    FANS = {},
+    // drawn once a colour: brightness round the circle from a few slow waves, no edge anywhere, gone before the rim
+    shafts = (i, c) => {
+      const k = i + c.join();
+      if (FANS[k]) return FANS[k];
+      const v = document.createElement('canvas'),
+        n = 256;
+      v.width = v.height = n * 2;
+      const x = v.getContext('2d'),
+        w = c.map((q, j) => q * 0.72 + 0.28 * [1, 0.86, 0.66][j]),
+        f = [[3, 7, 11], [2, 5, 13]][i];
+      if (x.createConicGradient) {
+        const g = x.createConicGradient(0, n, n);
+        for (let j = 0; j <= 120; j++) {
+          const b = (j / 120) * TAU,
+            m = 0.5 + 0.22 * Math.sin(b * f[0] + 1 + i) + 0.17 * Math.sin(b * f[1] + 2.3) + 0.11 * Math.sin(b * f[2] + 4 * i);
+          g.addColorStop(j / 120, rgba(w, clamp(m * m * 1.25, 0, 1)));
+        }
+        x.fillStyle = g;
+        x.fillRect(0, 0, n * 2, n * 2);
+      }
+      const r = x.createRadialGradient(n, n, 0, n, n, n);
+      r.addColorStop(0, 'rgba(0,0,0,.85)');
+      r.addColorStop(0.35, 'rgba(0,0,0,.42)');
+      r.addColorStop(0.7, 'rgba(0,0,0,.1)');
+      r.addColorStop(1, 'rgba(0,0,0,0)');
+      x.globalCompositeOperation = 'destination-in';
+      x.fillStyle = r;
+      x.fillRect(0, 0, n * 2, n * 2);
+      return (FANS[k] = v);
+    },
+    rgba = (c, a) => `rgba(${c.map(v => Math.round(v * 255)).join()},${a})`,
+    buzz_ = k => typeof buzz === 'function' && buzz(k);
+  Object.assign(Field.prototype, {
+    start(v) {
+      this.tk = [];
+      was.start.call(this, v);
+      ART.load(['item/x_salt', 'item/cur_flux', 'item/cur_graft']);
+    },
+    run(e) {
+      if (e.t === 'floor' && e.gift?.k === 'power' && this.hero) this.take({ ...e, ks: e.ks, s: '', z: 3, r: 2, y: this.hero.y, c: this.hero.c }, 0.24);
+      if (e.t !== 'loot') return was.run.call(this, e);
+      if (e.ks) ART.load(e.ks);
+      let late = 0;
+      if (e.chest) late = this.lid({ y: e.y, c: e.c }) ? 0.22 : 0;
+      this.take(e, 0.4, late);
+      this.on(e);
+    },
+    take(e, h = 0.4, late = 0) {
+      const v = e.id != null && this.V.get(e.id),
+        a = this.at(e.y, e.c),
+        U = this.geo.cw,
+        z = e.z || 1,
+        cm = this.cm,
+        q = { e, z, t: -late, h, x: v?.wx ?? a.x, y: v?.wy_ ?? a.y - U * 0.4, c: TINT[e.r ?? 1] || TINT[1], hex: HEX[e.r ?? 1] || HEX[1] };
+      if (z === 1) {
+        const n = cm ? 6 : clamp(11 + Math.round(Math.sqrt(e.n || 1)), 13, 26);
+        q.box = e.chest ? 1 : 0;
+        // each leaves at its own moment, is thrown high, and turns towards you as it falls
+        q.g = Array.from({ length: n }, (_, i) => ({ i: i % 2, t0: (i / n) * 0.2, x: rnd(-1, 1), v: rnd(0.75, 1.2), r: rnd(6), w: rnd(-9, 9), s: rnd(0.24, 0.44) * (i % 2 ? 1.35 : 1), go: 0.5 + (i / n) * 0.42, in: 0 }));
+        q.d = 1.25;
+        q.got = 0;
+      } else {
+        const T = TIME[z].map(t => (cm ? t * 0.7 : t));
+        q.T = T;
+        q.d = T[0] + T[1] + T[2];
+      }
+      this.tk.push(q);
+      this.wait += (late + (z === 1 ? 1.2 : q.d + 0.06)) * 1000;
+    },
+    // the moment it leaves the ground
+    leaves(q) {
+      const X = this.FX,
+        U = this.geo.cw,
+        z = q.z,
+        pan = { x: q.x / this.W };
+      if (z === 1) sfx('drop1', { ...pan, v: 1.1 });
+      else {
+        sfx(z === 4 ? 'drop3' : z === 3 ? 'drop2' : 'dropg', { ...pan, v: z === 2 ? 1 : 1.15 });
+        this.kick([0, 0, 3, 6, 9][z]);
+        buzz_(z === 4 ? 'rare' : 'pick');
+        if (z === 4 && !this.cm) this.flashK(q.c, 0.22);
+      }
+      if (!this.g) return;
+      X.sparks(q.x, q.y, z === 1 ? 12 : 10 + z * 8, 220 + z * 60, z === 1 ? LC.gold : q.c);
+      X.lum(q.x, q.y, U * (1.4 + z * 0.4), z === 1 ? LC.gold : q.c, 1.1, 0.6);
+      if (z > 1) X.shock(q.x, q.y + U * 0.35, U * (0.9 + z * 0.45), q.c, 0.55, 0.9, 0.07, this.cm ? 0 : 0.4);
+    },
+    // the moment it is yours
+    lands(q) {
+      const X = this.FX,
+        U = this.geo.cw,
+        p = this.meAt(),
+        y = p.y - p.S * 0.42,
+        z = q.z,
+        c = z === 1 ? LC.gold : q.c,
+        pan = { x: p.x / this.W };
+      this.kick([0, 3, 7, 11, 15][z]);
+      if (this.hero && !this.hero.dead) this.hero.B.hit(0, -1, (this.cm ? 0.15 : 0.5) + z * 0.2, 1);
+      sfx('equip', { ...pan, v: 0.8 + z * 0.12 });
+      sfx(z === 1 ? 'dropc' : 'got', { ...pan, v: 1.2 });
+      if (z > 2) sfx('slam', { ...pan, v: 0.3 + z * 0.08, rate: 1.25 });
+      buzz_(['', 'pick', 'good', 'rare', 'kept'][z]);
+      if (!this.g) return;
+      X.lum(p.x, y, U * (1.5 + z * 0.5), c, 1.3, 0.55);
+      X.sparks(p.x, y, 10 + z * 8, 200 + z * 70, c);
+      X.shock(p.x, p.y, U * (0.8 + z * 0.55), c, 0.5, 1, 0.08, this.cm ? 0 : 0.5);
+      if (z > 2) X.embers(p.x, y, z * 6, 150, c, 1.1);
+    },
+    // where it is held up
+    shown(q) {
+      const R = this.R;
+      return { x: lerp(R.x + R.w / 2, q.x, 0.12), y: R.y + R.h * q.h, s: this.geo.cw * (q.z === 4 ? 2.9 : q.z === 3 ? 2.4 : 2) };
+    },
+    grains(x, q) {
+      const im = ART.get('item/x_salt'),
+        U = this.geo.cw,
+        p = this.meAt(),
+        my = p.y - p.S * 0.45,
+        n = q.g.length;
+      if (q.box) this.chestUp(x, q);
+      for (const g of q.g) {
+        if (g.in) continue;
+        const t = q.t - g.t0;
+        if (t < 0) continue;
+        const air = Math.min(t, 0.95),
+          k = clamp((q.t - g.go) / 0.24, 0, 1);
+        let X = q.x + g.x * U * 1.9 * eo(Math.min(1, air / 0.6)),
+          Y = Math.min(q.y + U * 0.45, q.y - (q.box ? U * 0.95 : 0) - g.v * U * 5.4 * air + U * 6.4 * air * air);
+        if (k >= 1) {
+          g.in = 1;
+          q.got++;
+          q.pu = 1;
+          sfx('drop0', { v: 0.9, rate: 0.9 + (0.8 * q.got) / n, x: p.x / this.W });
+          if (this.hero && !this.cm) this.hero.B.hit(rnd(-0.3, 0.3), -0.3, 0.12, 1);
+          if (this.g && q.got % 2) this.FX.sparks(p.x, my, 3, 130, LC.gold);
+          if (q.got === n) this.lands(q);
+          continue;
+        }
+        const e = k * k;
+        X = lerp(X, p.x, e);
+        Y = lerp(Y, my, e) - Math.sin(k * 3.14) * U * 0.35;
+        const s = U * g.s * (1 - e * 0.35),
+          r = GRAIN[g.i];
+        x.save();
+        x.translate(X, Y);
+        x.rotate(g.r + g.w * t);
+        if (im) {
+          const f = im.width / 384;
+          x.drawImage(im, r[0] * f, r[1] * f, r[2] * f, r[3] * f, -s / 2, (-s * r[3]) / r[2] / 2, s, (s * r[3]) / r[2]);
+        } else {
+          x.fillStyle = '#eef4f2';
+          x.fillRect(-s / 3, -s / 3, s * 0.66, s * 0.66);
+        }
+        x.restore();
+      }
+      if (q.got) {
+        q.pu = Math.max(0, (q.pu || 0) - (this.ddt || 0) * 7);
+        const a = clamp((q.d + 0.45 - q.t) * 3.5, 0, 1),
+          f = Math.round(27 * this.big_() * (1 + 0.22 * q.pu));
+        this.word(x, `+${Math.round(((q.e.n || 0) * q.got) / n)} salt`, clamp(p.x, this.R.x + 70, this.R.x + this.R.w - 70), Math.max(this.R.y + f, p.y - p.S * 1.08), f, '#ffe3a6', a);
+      }
+    },
+    // you stand on it, so the chest is thrown open above you for a moment
+    chestUp(x, q) {
+      const im = ART.get('prop/chest_open'),
+        U = this.geo.cw,
+        t = q.t,
+        a = clamp(t / 0.2, 0, 1),
+        out = clamp((q.d - 0.35 - t) * 4, 0, 1);
+      if (!im || !out) return;
+      const s = U * 2.1 * (this.cm ? eo(a) : back(a)) * (0.8 + 0.2 * out),
+        X = q.x,
+        Y = q.y - U * 0.75 - eo(a) * U * 0.35,
+        r = U * 2.6,
+        g = x.createRadialGradient(X, Y - U * 0.2, 0, X, Y - U * 0.2, r);
+      x.fillStyle = `rgba(3,7,9,${0.34 * out * a})`;
+      x.fillRect(0, 0, this.W, this.H);
+      g.addColorStop(0, `rgba(255,190,92,${0.6 * out})`);
+      g.addColorStop(0.5, `rgba(255,160,64,${0.18 * out})`);
+      g.addColorStop(1, 'rgba(255,150,60,0)');
+      x.fillStyle = g;
+      x.fillRect(X - r, Y - r, r * 2, r * 2);
+      x.save();
+      x.globalAlpha = out;
+      x.translate(X, Y);
+      if (!this.cm) x.rotate(Math.sin(t * 34) * 0.07 * Math.exp(-t * 5));
+      x.drawImage(im, -s / 2, -s / 2, s, (s * im.height) / im.width);
+      x.restore();
+    },
+    word(x, s, X, Y, f, c, a, font = FG, w = 700) {
+      x.globalAlpha = a;
+      x.font = `${w} ${f}px ${font}`;
+      x.lineWidth = 5;
+      x.strokeStyle = 'rgba(3,9,11,.9)';
+      x.strokeText(s, X, Y);
+      x.fillStyle = c;
+      x.fillText(s, X, Y);
+      x.globalAlpha = 1;
+    },
+    // a line too long for the board is set in two or three
+    wrap(x, s, w) {
+      const L = [''];
+      for (const k of s.split(' ')) {
+        const t = L[L.length - 1] ? L[L.length - 1] + ' ' + k : k;
+        if (x.measureText(t).width > w && L[L.length - 1]) L.push(k);
+        else L[L.length - 1] = t;
+      }
+      return L;
+    },
+    held(x, q) {
+      const [up, st, dn] = q.T,
+        t = q.t,
+        o = this.shown(q),
+        p = this.meAt(),
+        U = this.geo.cw,
+        R = this.R,
+        a = clamp(t / up, 0, 1),
+        d = clamp((t - up - st) / dn, 0, 1),
+        e = d * d * d,
+        on = Math.min(1, a * 1.6) * (1 - d);
+      let X = lerp(q.x, o.x, eo(a)),
+        Y = lerp(q.y, o.y, eo(a)) - Math.sin(a * 3.14) * U * 0.35,
+        s = lerp(U * 0.45, o.s, this.cm ? eo(a) : back(a));
+      if (a >= 1 && !this.cm) {
+        const b = t - up;
+        Y += Math.sin(b * 3.2) * U * 0.045;
+        s *= 1 + 0.05 * Math.exp(-b * 6) * Math.cos(b * 22);
+      }
+      if (d > 0) {
+        X = lerp(X, p.x, e);
+        Y = lerp(Y, p.y - p.S * 0.45, e) - Math.sin(d * 3.14) * U * 0.3;
+        s = lerp(s, U * 0.42, d * d);
+      }
+      // the shore steps back behind it
+      x.fillStyle = `rgba(3,7,9,${[0, 0, 0.3, 0.46, 0.68][q.z] * on})`;
+      x.fillRect(0, 0, this.W, this.H);
+      const r = o.s * (q.z === 4 ? 1.25 : 1),
+        g = x.createRadialGradient(X, Y, 0, X, Y, r);
+      g.addColorStop(0, rgba(q.c, 0.62 * on));
+      g.addColorStop(0.45, rgba(q.c, 0.2 * on));
+      g.addColorStop(1, rgba(q.c, 0));
+      x.fillStyle = g;
+      x.fillRect(X - r, Y - r, r * 2, r * 2);
+      // for a fine one, light through murky water: two soft, uneven fans that drift across each other
+      if (q.z > 2 && on > 0.02) {
+        const L = o.s * (q.z === 4 ? 2.3 : 1.7) * eo(a);
+        x.save();
+        x.translate(X, Y);
+        x.globalCompositeOperation = 'lighter';
+        for (const [i, v] of [[0, 0.1], [1, -0.07]]) {
+          x.save();
+          x.rotate(i + (this.cm ? 0 : t * v));
+          x.globalAlpha = on * (q.z === 4 ? 0.62 : 0.5);
+          x.drawImage(shafts(i, q.c), -L, -L, L * 2, L * 2);
+          x.restore();
+        }
+        x.restore();
+      }
+      let im = null;
+      for (const k of q.e.ks || []) if ((im = ART.get(k))) break;
+      if (im) {
+        const h = (s * im.height) / im.width;
+        x.save();
+        x.translate(X, Y);
+        if (!this.cm) x.rotate(lerp(-0.5, 0, eo(a)) + e * 1.2);
+        x.drawImage(im, -s / 2, -h / 2, s, h);
+        x.restore();
+      }
+      const w = clamp((t - up * 0.75) * 7, 0, 1) * (1 - Math.min(1, d * 3));
+      if (w > 0 && q.e.s) {
+        const z = this.big_(),
+          cx = R.x + R.w / 2;
+        let f = [0, 0, 22, 25, 30][q.z] * z,
+          y = o.y + o.s * 0.5 + f * 0.95;
+        x.font = `700 ${f}px ${FG}`;
+        const m = x.measureText(q.e.s).width;
+        if (m > R.w * 0.92) f *= (R.w * 0.92) / m;
+        this.word(x, q.e.s, cx, y, Math.round(f), q.hex, w);
+        if (q.e.sub) {
+          const k = Math.round(15 * z);
+          x.font = `600 ${k}px ${FN}`;
+          for (const l of this.wrap(x, q.e.sub, R.w * 0.84).slice(0, 3)) this.word(x, l, cx, (y += k * 1.3), k, '#f4ead4', w, FN, 600);
+        }
+      }
+    },
+    text(dt) {
+      was.text.call(this, dt);
+      if (!this.tk?.length || this.open) return;
+      const x = this.x,
+        d = this.d;
+      x.setTransform(d, 0, 0, d, 0, 0);
+      x.textAlign = 'center';
+      x.lineJoin = 'round';
+      for (const q of [...this.tk]) {
+        const t0 = q.t;
+        q.t += (this.ddt || 0) * (this.rush || 1); /* a tap hastens it with everything else */
+        if (q.t < 0) continue;
+        if (t0 <= 0 && !q.on) {
+          q.on = 1;
+          this.leaves(q);
+        }
+        if (q.z === 1) {
+          this.grains(x, q);
+          if (q.t >= q.d + 0.45) this.tk.splice(this.tk.indexOf(q), 1);
+        } else if (q.t >= q.d) {
+          this.tk.splice(this.tk.indexOf(q), 1);
+          this.lands(q);
+        } else this.held(x, q);
+      }
+      x.globalAlpha = 1;
+    }
+  });
+}
 // ================= one lantern: yours. It falls on whoever will hit you if you end the turn now; everybody else stands in the cold and the dark =================
 // v.lit goes to 1 for him. The light itself is made in the shaders (1_gl.js: FS_LAMP lays it on the ground, FS_SPR on the bodies, FS_SHD throws the shadow); here is only who, where and how much.
 // the lamp itself, cut from the post it hangs on along the shore

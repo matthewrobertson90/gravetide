@@ -2734,14 +2734,17 @@ const FIGHT = (() => {
     view = () => ({ units: unitsOf(), top: S.top, left: S.col, fire: { ...S.fire }, soul: folk_('soul', C) }),
     byId = id => (id === 'me' ? S.me : S.pals.find(p => p.id === id) || S.foes.find(e => e.id === id));
   // the rules' events as they are, with what the field cannot know from them alone
-  const lootT = w =>
-    w.k === 'salt'
-      ? { s: `${w.n} salt` }
-      : w.k === 'item'
-        ? { s: GEAR.itemName(w.it), fine: w.it.r > 1, col: ['#cfc8b6', '#c9d3dc', '#ffd968', '#ff9d4d', '#dffcff'][w.it.r] }
-        : w.k === 'ember'
-          ? { s: GEAR.EMBER[w.c]?.n || 'An ember' }
-          : { s: uCap(String(w.n && isNaN(w.n) ? w.n : w.k)), fine: 1 };
+  // what the picture is told about a thing won: its name, what it does for you, its pictures, its worth (r) and how great the moment is (z, 6_take.js)
+  const lootT = w => {
+    if (w.k === 'salt') return { s: 'Salt', n: w.n, z: 1, ks: ['item/x_salt'] };
+    if (w.k === 'item') {
+      const L = GEAR.lines(w.it, S.K.s),
+        r = w.it.r;
+      return { s: GEAR.itemName(w.it), sub: (r > 2 && L[1]) || L[0] || '', r, z: r > 2 ? 4 : r > 1 ? 3 : 2, ks: typeof uArtList === 'function' ? uArtList(w.it) : [] };
+    }
+    if (w.k === 'ember') return { s: `${w.n > 1 ? w.n + ' x ' : ''}${GEAR.EMBER[w.c]?.n || 'An ember'}`, sub: 'For your gear, at Home', r: 2, z: 2, ks: ['item/cur_' + w.c] };
+    return { s: uCap(String(w.n && isNaN(w.n) ? w.n : w.k)), sub: w.k === 'chart' ? 'A new map to set out for' : '', r: 1, z: 2, ks: ['item/cur_' + (w.k === 'chart' ? 'chart' : 'radiant')] };
+  };
   function drain() {
     S = C.S;
     let L = S.ev.splice(0);
@@ -2771,6 +2774,7 @@ const FIGHT = (() => {
       else if (e.t === 'first') notes.push({ n: `${uCap(e.n)}, the first time`, s: `${uCap(e.prize)}. ${e.line.replace(/\.$/, '')}` });
       else if (e.t === 'turnto') e.f = byId(e.id)?.f;
       else if (e.t === 'loot') Object.assign(e, lootT(e.what));
+      else if (e.t === 'floor' && e.gift?.k === 'power') e.ks = ['skill/' + RULES[e.gift.id].art];
     }
     uSig.drained(L);
     F.show({});
@@ -6255,7 +6259,6 @@ const FOLK = (() => {
   };
   // an event on its way to the picture
   X.ev = (e, R) => {
-    if (e.t === 'loot' && e.what?.k === 'item') Object.assign(e, { ks: uArtList(e.what.it), r: e.what.it.r });
     if (e.t !== 'soul') return;
     const p = PEOPLE.by[e.id];
     Object.assign(e, { o: of({ ...R.S.soul, id: e.id, y: e.y, c: e.c }), say: p.call, line: e.st === 'safe' ? `${p.n} is up the rope` : `${p.n} went under` });

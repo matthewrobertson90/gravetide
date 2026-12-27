@@ -262,7 +262,6 @@ const SOULW = 1.98,
     },
     // ---------- what happens ----------
     run(e) {
-      if (e.t === 'loot' && e.ks && this.g) this.wornFly(e);
       if (e.t !== 'soul') return was.run.call(this, e);
       let w = 0;
       if (!this.so || this.so.id !== e.id) this.soulIs({ ...e.o, t: e.left, st: 'wait' }, 0);
@@ -306,16 +305,6 @@ const SOULW = 1.98,
       }
       this.wait += this.cm ? w * 0.6 : w;
       this.on(e);
-    },
-    wornFly(e) {
-      let im = null;
-      for (const k of e.ks) if ((im = ART.get(k))) break;
-      if (!im) return;
-      const v = this.V.get(e.id),
-        m = this.meAt(),
-        a = this.at(e.y, e.c),
-        U = this.geo.cw;
-      this.fly.push({ im, t: -0.12, d: this.cm ? 0.4 : 0.85, x0: v?.wx ?? a.x, y0: v?.wy_ ?? a.y - U * 0.4, x1: m.x, y1: m.y - m.S * 0.45, s0: U * 0.5, s1: U * 0.44, arc: this.cm ? 0 : 1.25, r0: -0.2, r1: 0.35, end: () => { const p = this.meAt(), c = WORTH[e.r] || WORTH[1]; if (!this.g) return; this.FX.lum(p.x, p.y - p.S * 0.4, U * 1.7, c, 1.1, 0.6); this.FX.sparks(p.x, p.y - p.S * 0.4, 14, 240, c); sfx('got'); } });
     },
     // the squares next to them, in their lamp's own light
     paint(I = {}) {

@@ -824,9 +824,9 @@ const OPEN = (() => {
       R.S.ev.push({ t: 'things' });
       note(R, `${P.gate[k].replace(/^./, x => x.toUpperCase())} is open for good`);
     };
-  const give = (R, g) => {
+  const give = (R, g, chest) => {
     R.S.got.push(g);
-    R.S.ev.push({ t: 'loot', what: g, y: R.S.me.y, c: R.S.me.c });
+    R.S.ev.push({ t: 'loot', what: g, y: R.S.me.y, c: R.S.me.c, chest });
   };
   const chest = (R, t) => {
     const o = R.w.o,
@@ -836,7 +836,7 @@ const OPEN = (() => {
     const T = X.S(o.p, t.id),
       y = X.pay(h, T),
       n = Math.round(GEAR.salt(T) * 0.12 * y);
-    if (n) give(R, { k: 'salt', n });
+    if (n) give(R, { k: 'salt', n }, 1);
     if (rn() < 0.25 * y) give(R, { k: 'item', it: GEAR.found(h.cls, T, { h: 1 }) });
     else if (rn() < 0.3 * y) give(R, { k: 'ember', c: ra(['flux', 'graft']), n: 1 });
     R.S.ev.push({ t: 'things' });

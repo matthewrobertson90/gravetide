@@ -11,13 +11,13 @@ for (const f of F) for (const q of [f, f.or].filter(Boolean)) { for (const [w, t
 for (const c of K) { globalThis.h = newHero(c); for (const [id, , , t] of GUIDE.MET) line(t(), id); }
 // a turn in which the lesson is done, looked for on copies. Every card, step and signature is tried, then the turn is ended
 const doit = (S, a) => a[0] === 1 ? FT.play(S, a[1], a[2]) : a[0] === 3 ? FT.borrow(S) : a[0] === 4 ? FT.hide(S, a[1]) : FT.step(S, a[1], a[2]);
-const find = (S, k, tries = 90) => { const D = GUIDE.DID[k]; for (let t = 0; t < tries; t++) { const N = FT.copy(S); N.ev = []; for (let g = 0; g < 8 && !N.over && (S.quiet || !N.quiet); g++) { const L = acts(N, {}); if (!L.length || r() < .12) break; const i = N.ev.length; if (!doit(N, any(L))) break; if (N.ev.slice(i).some(e => D(e, N))) return true; } if (!N.over && !N.quiet) { const i = N.ev.length; FT.end(N); if (N.ev.slice(i).some(e => D(e, N))) return true; } } return false; };
+const find = (S, k, tries = 400) => { const D = GUIDE.DID[k]; for (let t = 0; t < tries; t++) { const N = FT.copy(S); N.ev = []; for (let g = 0; g < 8 && !N.over && (S.quiet || !N.quiet); g++) { const L = acts(N, {}); if (!L.length || r() < .12) break; const i = N.ev.length; if (!doit(N, any(L))) break; if (N.ev.slice(i).some(e => D(e, N))) return true; } if (!N.over && !N.quiet) { const i = N.ev.length; FT.end(N); if (N.ev.slice(i).some(e => D(e, N))) return true; } } return false; };
 const res = {}; for (const cls of K) for (let i = 0; i < N; i++) {
   const h = globalThis.h = newHero(cls);
   for (let m = 0; m < 6; m++) {
     const c = h.charts.filter(c => c.t < 3)[0] || EG.freeRun(h, 'm0'), M = EG.launch(h, { chart: { ...c, t: Math.min(2, c.t), r: 0, m: [] }, lures: [] }), R = new Run(h, M), C = { map: R.map, S: R.S }; if (!ok(M.les && M.see === F[m].see, `map ${m + 1} teaches ${M.see}`)) break;
     const l = GUIDE.lesson(C), q = res[cls] ??= [], z = q[m] ??= { can: 0, n: 0, k: {} }; seed(i * 31 + m * 7 + 1); z.n++; if (!ok(l && l.n && l.t, `${cls}, map ${m + 1}: no lesson`)) continue; z.k[l.k] = 1; let g = 0, can = 0;
-    while (!R.over && g++ < 200) { if (R.S.quiet) { if (!can && R.S.foes.some(e => e.hp > 0) && find(R.S, l.k, 30)) can = 1; if (!walkOn(R.S)) break; R.touch(); } else { if (!can && find(R.S, l.k)) can = 1; think(R.S, { tries: 6 }); } } z.can += can; if (!can) z.no = (z.no || '') + l.k + ':' + Object.keys(R.S.K.cards) + ' ';
+    while (!R.over && g++ < 200) { if (R.S.quiet) { if (!can && R.S.foes.some(e => e.hp > 0) && find(R.S, l.k, 200)) can = 1; if (!walkOn(R.S)) break; R.touch(); } else { if (!can && find(R.S, l.k)) can = 1; think(R.S, { tries: 6 }); } } z.can += can; if (!can) z.no = (z.no || '') + l.k + ':' + Object.keys(R.S.K.cards) + ' ';
     // the map is won whatever the bot made of it: this is about what can be done there
     R.S.over = 'won'; T.live(h, settle(h, R)); if (h.st.maps !== m + 1) { h.st.maps = m + 1; }
   }
