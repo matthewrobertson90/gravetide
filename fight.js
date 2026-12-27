@@ -222,9 +222,9 @@ const FT = (() => {
         S.debt = L.filter(n => n > 0);
         for (const n of L)
           if (n <= 0 && !S.over) {
-            emit(S, { t: 'due', d: v });
-            lose(S, S.me, v, 'debt');
-            if (S.over) S.by = 'The slate';
+            const d = Math.min(v, S.me.hp - 1); /* it leaves you 1 life: nobody falls to his own slate */
+            emit(S, { t: 'due', d });
+            lose(S, S.me, d, 'debt');
           }
       },
       rest: S => {
@@ -698,10 +698,18 @@ const FT = (() => {
         t.st.shock -= n;
         if (!t.st.shock) delete t.st.shock;
         const far = has(S, 'arc');
-        for (const e of S.foes
+        const J = S.foes
           .filter(e => e.hp > 0 && !e.slp && e !== t && (far || gap(e, t) <= 2))
           .sort((a, b) => gap(a, t) - gap(b, t))
-          .slice(0, n)) {
+          .slice(0, n);
+        /* nobody to jump to: it strikes the same one again */
+        if (!J.length && t.hp > 0) {
+          const w = Math.round(v * R.lone);
+          emit(S, { t: 'hit', id: t.id, by: src.id, d: w, g: Math.min(t.g, w), ty: 'light' });
+          lose(S, t, w, 'hit', src);
+          if (S.over) return l;
+        }
+        for (const e of J) {
           emit(S, { t: 'jump', a: t.id, b: e.id });
           const w = far ? v * 2 : v;
           emit(S, { t: 'hit', id: e.id, by: src.id, d: w, g: Math.min(e.g, w), back: far, ty: 'light' });
@@ -797,7 +805,7 @@ const FT = (() => {
         for (const e of near(S, u)) if (!e.slp && side(e, y, c) < 0) fire_(S, 'behindwalk', e);
       }
     }
-    if (u.st.bleed && how !== 'swap') {
+    if (u.st.bleed && how !== 'swap' && !(u === S.me && how === 'walk' && has(S, 'stairs'))) {
       const v = u.st.bleed;
       emit(S, { t: 'tick', id: u.id, k: 'bleed', d: v });
       lose(S, u, v, 'bleed');
@@ -854,7 +862,7 @@ const FT = (() => {
     if (mine && has(S, 'yfar')) n++;
     if (dng(S, 'boots') && u.side === 'foe') n = Math.min(n, 1);
     if (mine && u.side === 'foe' && u.s !== 2) fire_(S, 'shove', u);
-    if (u.s === 2 && mine && count(S, '_boss', 1)) {
+    if (u.s === 2 && mine && count(S, '_boss', has(S, 'slam') ? R.slams : 1)) {
       const v = bumpV(S);
       fire_(S, 'shove', u);
       swing(S, u, [a, b], from || S.me);
@@ -2249,7 +2257,7 @@ const FT = (() => {
       S.w.foefire = 1;
       light(S, L, 2, 1);
     }
-    if (e.st.bleed && has(S, 'bcut') && e.hp > 0) {
+    if (e.st.bleed && (e.boss || has(S, 'bcut')) && e.hp > 0) {
       emit(S, { t: 'tick', id: e.id, k: 'bleed', d: e.st.bleed });
       lose(S, e, e.st.bleed, 'bleed');
     }
@@ -2562,6 +2570,7 @@ const FT = (() => {
   const end = (X.end = S => {
     if (S.over || S.quiet) return;
     S.saveB = S.breath;
+    if (has(S, 'wbehind') || has(S, 'yface')) for (const e of awake(S)) if (gap(e, S.me) <= 3 && side(e, S.me.y, S.me.c) < 0) give(S, e, 'weak', 1, 1);
     /* breath you do not spend goes into your stance */ if (S.breath > 0) give(S, S.me, 'guard', sc(S, 'guard', R.rest * S.breath));
     if (has(S, 'p_hands')) {
       const was = S.rushed;

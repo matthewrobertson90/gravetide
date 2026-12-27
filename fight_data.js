@@ -2,13 +2,13 @@
 // GRAVETIDE 10: everything a fight is made of, as plain data. The rules that read it are in fight.js. No screen, no save.
 // Numbers are written for somebody with Strike 10, Guard 10 and Craft 10 (level 1, bare hands). What is shown and dealt is n * stat / 10, rounded.
 // Strike: what your cards hit for, Might, and what a shove into something does. Guard: how much Guard you gain. Craft: Burn, Poison and Bleed.
-const T10 = { grow: 1.125, growL: 1.225, growB: 1.206, lifeAt1: .66, lifeAt5: 1.8, blowAt1: 1.2, blowAt5: 2.8, breath: 3, draw: 4, free: 1, rest: 2, back: 2, exposed: 1.5, weak: .7, shell: .3, bump: 4, deep: 14, freeze: 3, keepGuard: .5, wake: 3, most: 5, rush: 3, flask: .3, flasks: 2, life: 60, thunder: 4, store: 2, debt: .12, dry: 3, late: 12, last: 25, watch: 2, bossLow: .7, bossFlat: 4, bossTo: 9, spoil: 1 / 3 };
+const T10 = { grow: 1.125, growL: 1.225, growB: 1.206, lifeAt1: .66, lifeAt5: 1.8, blowAt1: 1.2, blowAt5: 2.8, breath: 3, draw: 4, free: 1, rest: 2, back: 2, exposed: 1.5, weak: .7, shell: .3, bump: 4, deep: 14, freeze: 3, keepGuard: .5, wake: 3, most: 5, rush: 3, flask: .3, flasks: 2, life: 60, thunder: 4, store: 2, debt: .12, dry: 3, late: 12, last: 25, lone: .5, slams: 3, watch: 2, bossLow: .7, bossFlat: 4, bossTo: 9, spoil: 1 / 3 };
 // what each begins with: those who stand in front have more of it
-const LIFE = { reaver: 84, pyre: 48, storm: 53, stalker: 56, binder: 42 };
+const LIFE = { reaver: 92, pyre: 48, storm: 53, stalker: 56, binder: 42 };
 
 // one signature a class: k what it is, n its name, d what it does. The rules are SIGX in fight.js
 const SIGS = {
-  reaver: { k: 'borrow', n: 'On the Slate', d: 'Take 1 breath now, once a turn, and leave a mark. Your next kill wipes it. A mark still open at the end of the third turn costs you {x} life, through Guard.' },
+  reaver: { k: 'borrow', n: 'On the Slate', d: 'Take 1 breath now, once a turn, and leave a mark. Your next kill wipes it. A mark still open at the end of the third turn costs you {x} life, through Guard, but never your last.' },
   stalker: { k: 'hide', n: 'Up Your Sleeve', d: 'Once a fight, hide a card. It stays in your hand until you play it, and costs nothing if everyone it hits has their back to you.' },
   pyre: { k: 'pass', n: 'Pass It On', d: 'When a burning monster dies, its Burn goes to one next to it, unless Burn the Boats has used it up.' },
   storm: { k: 'store', n: 'Charged Rods', d: 'Cards played since your last Thunder stay in your rods when the turn ends, 2 at most, and the next Thunder strikes the squares between the rods once for each.' },
@@ -34,9 +34,9 @@ const WORDS = {
   might: { n: 'Might', good: 1, d: 'Every hit does this much more, until the fight is over.' },
   burn: { n: 'Burn', d: 'Burns after they have struck: takes this much, then grows by a quarter, 1 at least. Chill puts it out.' },
   poison: { n: 'Poison', d: 'Works after they have struck, and goes through Guard: takes this much, then falls by a quarter, 1 at least. It adds up.' },
-  bleed: { n: 'Bleed', d: 'Takes this much for every square moved, by choice or not. Falls by a quarter each turn, 1 at least.' },
+  bleed: { n: 'Bleed', d: 'Takes this much for every square moved, by choice or not. A boss takes it once for every blow he strikes as well. Falls by a quarter each turn, 1 at least.' },
   chill: { n: 'Chill', d: 'Moves this many squares less. At 3 it freezes and misses its turn. Falls by 1 each turn.' },
-  shock: { n: 'Shock', d: 'The next card to hit it jumps to this many others nearby, for the same damage.' },
+  shock: { n: 'Shock', d: 'The next card to hit it jumps to this many others nearby, for the same damage. With nobody near, it strikes the same one again for half.' },
   exposed: { n: 'Exposed', d: 'Takes half as much again from every hit. Falls by 1 each turn.' },
   weak: { n: 'Weakened', d: 'Hits 30% softer. Falls by 1 each turn.' },
 };
@@ -48,11 +48,11 @@ const WORDS = {
 // tx: the text, with {v} {g} {bleed} and so on filled in from what it will really do. rung: the level that opens it
 const CARDS = {
   // the Tallyman: Guard, Bleed, shoves, holding ground
-  sweep: { n: 'Flensing Sweep', cls: 'reaver', cost: 1, ty: 'hit', art: 'reapersarc', aim: 'dir', area: 'front', v: 10, guard: 4, fx: { bleed: 3 }, tx: 'Hit the 3 squares in front for {v}. {bleed} Bleed. {g} Guard.' },
-  stand: { n: 'Stand Fast', cls: 'reaver', cost: 1, ty: 'guard', art: 'ironskin', look: 'bastion', aim: 'self', guard: 26, tx: '{g} Guard.' },
-  hook: { n: 'Boathook', cls: 'reaver', cost: 1, ty: 'move', art: 'boathook', aim: 'dir', area: 'line', len: 5, stop: 1, v: 6, pull: 5, tx: 'First in a line of {len}: {v}, and drag it to you.' },
+  sweep: { n: 'Flensing Sweep', cls: 'reaver', cost: 1, ty: 'hit', art: 'reapersarc', aim: 'dir', area: 'front', v: 10, guard: 6, fx: { bleed: 3 }, tx: 'Hit the 3 squares in front for {v}. {bleed} Bleed. {g} Guard.' },
+  stand: { n: 'Stand Fast', cls: 'reaver', cost: 1, ty: 'guard', art: 'ironskin', look: 'bastion', aim: 'self', guard: 29, tx: '{g} Guard.' },
+  hook: { n: 'Boathook', cls: 'reaver', cost: 1, ty: 'move', art: 'boathook', aim: 'dir', area: 'line', len: 5, stop: 1, v: 8, pull: 5, tx: 'First in a line of {len}: {v}, and drag it to you.' },
   count: { n: 'Keep the Count', cls: 'reaver', cost: 1, ty: 'hit', art: 'bloodletting', look: 'reapersarc', aim: 'near', area: 'one', by: 'guard', tx: 'Hit one next to you for as much as your Guard ({v}). {kg}' },
-  shoulder: { n: 'Shoulder', cls: 'reaver', cost: 1, ty: 'move', art: 'undertow', look: 'undertow', aim: 'near', area: 'one', v: 4, push: 2, tx: 'Hit one next to you for {v} and shove it {push}.' },
+  shoulder: { n: 'Shoulder', cls: 'reaver', cost: 1, ty: 'move', art: 'undertow', look: 'undertow', aim: 'near', area: 'one', v: 7, push: 2, tx: 'Hit one next to you for {v} and shove it {push}.' },
   lastcall: { n: 'Last Call', cls: 'reaver', cost: 0, ty: 'set', art: 'warhorn', look: 'warhorn', aim: 'self', area: 'ring', rad: 2, fx: { weak: 1 }, mightPer: 1, mightMax: 3, rung: 6, tx: 'Everyone within {rad} is Weakened. {mp} Might for each, 3 of them at most.' },
   open: { n: 'Open the Book', cls: 'reaver', cost: 1, ty: 'set', art: 'bonecyclone', look: 'reapersarc', aim: 'foe', rng: 2, area: 'one', v: 4, dbl: 'bleed', cash: 1, rung: 9, tx: 'Hit one within {rng} for {v} and double its Bleed. A boss also takes its Bleed at once.' },
   quake: { n: 'Gravequake', cls: 'reaver', cost: 2, ty: 'hit', art: 'gravequake', aim: 'self', area: 'ring', rad: 1, v: 9, push: 1, rung: 12, tx: 'Hit everyone next to you for {v} and shove them {push}.' },
@@ -239,13 +239,13 @@ const RULES = {
   bcut: { f: 1, d: 'Bleeding monsters also take their Bleed when they strike.' },
   bheir: { f: 1, d: 'When a bleeding monster dies, its Bleed goes to the nearest one left.' },
   // the Yard: shoves
-  slam: { f: 1, d: 'Anything shoved into something takes 10, not 4.' },
+  slam: { f: 1, d: 'Anything shoved into something takes 10, not 4. A boss takes it up to 3 times a turn, not once.' },
   ydraw: { on: 'bump', do: [['draw', 1]], lim: 1 },
   yring: { on: 'bump', do: [['hit', 3, 'by']], lim: 3 },
   yguard: { on: 'shove', do: [['guard', 3]], lim: 3 },
   yballast: { f: 1, d: 'What you shove into something also takes your Guard.' },
   yfar: { f: 1, d: 'Everything you shove goes a square further.' },
-  yface: { f: 1, d: 'What you shove or drag ends with its back to you.' },
+  yface: { f: 1, d: 'What you shove or drag ends with its back to you. Whoever stands so within 3 squares when you end your turn is Weakened.' },
   // the Kiln: Burn
   fuse: { f: 1, d: 'Burn on monsters does no harm but doubles each turn, and burners hit 30% softer. The turn it reaches their life, they go up.' },
   catch: { f: 1, d: 'At the end of their turn, Burn spreads to every monster standing next to it.' },
@@ -287,12 +287,12 @@ const RULES = {
   pguard: { on: 'start', per: 'poison', do: [['guard', 2]] },
   pwalk: { on: 'behindwalk', do: [['poison', 2, 'it']], lim: 3 },
   // the Back Stairs: walking and backs
-  stairs: { f: 1, d: 'You have 2 free squares a turn, not 1, and playing a card does not end them.' },
+  stairs: { f: 1, d: 'You have 2 free squares a turn, not 1, and playing a card does not end them. Walking does not make you bleed.' },
   carry: { f: 1, d: 'Half your Guard comes with you when you walk.' },
   wback: { on: 'back', do: [['breath', 1]], lim: 1 },
   wguard: { on: 'walk', do: [['guard', 4]], lim: 3 },
   wkill: { on: 'kill', do: [['step', 1]], lim: 2 },
-  wbehind: { f: 1, d: 'From behind, you hit for two and a half times, not twice.' },
+  wbehind: { f: 1, d: 'From behind, you hit for two and a half times, not twice. Whoever has his back to you within 3 squares when you end your turn is Weakened.' },
   wside: { f: 1, d: 'From the side, you hit half as hard again.' },
   // the Parish: whoever fights beside you
   second: { f: 1, d: 'Whoever fights beside you strikes twice.' },
