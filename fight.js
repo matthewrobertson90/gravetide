@@ -361,6 +361,12 @@ const FT = (() => {
     }
     S.kills++;
     S.tk++;
+    if (S.mine && S.tk >= R.rush && !S.rushed) {
+      S.rushed = 1;
+      emit(S, { t: 'rush', id: u.id });
+      effect(S, ['breath', 1]);
+      effect(S, ['draw', 1]);
+    }
     if (!wet(S, u.y, u.c)) S.graves.push(key(S, u.y, u.c));
     if (u.st.bleed && has(S, 'bheir')) {
       const t = awake(S)
@@ -415,10 +421,11 @@ const FT = (() => {
     if (S.over || S.quiet) return;
     const L = awake(S);
     if (L.some(e => e.boss || e.run)) return;
-    const more = S.waves.length || mode(S, 'more');
+    const more = S.waves.length || mode(S, 'more'),
+      full = more && !mode(S, 'more') && S.waves.every(w => w.full); /* the rest only wait for room: those who would never make any go */
     if (
       L.length &&
-      !more &&
+      (!more || (full && L.length >= R.most)) &&
       !L.some(e => {
         const d = D(e);
         return d.loop || !['light', 'mend'].includes(d.blow.k) || (d.alt && d.alt.d);
@@ -434,10 +441,10 @@ const FT = (() => {
         }
         emit(S, { t: 'flee', id: e.id });
       } /* nobody left who could hurt anybody */
-    else if (L.length && !more) {
-      const lone = L.length === 1 && !D(L[0]).big && !D(L[0]).shell && !L[0].r && D(L[0]).w <= 1 && L[0].hp <= L[0].max * 0.5 && S.n0 > 1,
-        late = (L.length === 1 && S.turn >= R.late) || S.turn >= R.last /* no fight without a boss goes on for ever */,
-        half = (S.wk ?? S.w.weak) && L.filter(e => !D(e).small).length <= S.n0 / 2 && L.length <= S.n0 / 2;
+    else if (L.length && (!more || (full && S.turn >= R.last))) {
+      const lone = !more && L.length === 1 && !D(L[0]).big && !D(L[0]).shell && !L[0].r && D(L[0]).w <= 1 && L[0].hp <= L[0].max * 0.5 && S.n0 > 1,
+        late = (!more && L.length === 1 && S.turn >= R.late) || S.turn >= R.last /* no fight without a boss goes on for ever */,
+        half = !more && (S.wk ?? S.w.weak) && L.filter(e => !D(e).small).length <= S.n0 / 2 && L.length <= S.n0 / 2;
       if (lone || half || late)
         for (const e of L) {
           e.hp = 0;
@@ -504,6 +511,7 @@ const FT = (() => {
       const spot = box(S, t.y, t.c, 1).find(p => !at(S, ...p) && !wall(S, ...p) && !wet(S, ...p));
       if (spot) {
         const n = cu(t);
+        n.half = 1; /* one more than R.most is allowed */
         n.id = 'e' + ++S.eid;
         n.carry = null;
         n.sp = t.sp = (t.sp || 0) + 1;
@@ -701,6 +709,17 @@ const FT = (() => {
 
   // ---------- cards ----------
   const C = (X.card = (S, k) => S.K.cards[k.id || k]);
+  // the squares you may walk for nothing at the start of a turn. S.foot: how many of S.free your first card ends. What an effect gives you stays
+  const feet = (S, more = 0) => {
+    const n = Math.max(0, R.free - (has(S, 'nofree') || has(S, 'd_still') ? 1 : 0) + (has(S, 'stairs') ? 1 : 0) - (S.me.st.chill || 0));
+    S.foot = has(S, 'stairs') ? 0 : n;
+    S.free = n + more;
+    if (S.nc) footless(S);
+  };
+  const footless = S => {
+    S.free = Math.max(0, S.free - (S.foot || 0));
+    S.foot = 0;
+  };
   const cost = (X.cost = (S, k) => {
     if (k.u && k.u === S.nil) return 0;
     const c = C(S, k);
@@ -973,6 +992,7 @@ const FT = (() => {
     S.spent[c.ty] = (S.spent[c.ty] || 0) + Math.max(0.5, pay);
     S.used = [...S.used, c.id];
     S.nc++;
+    footless(S);
     if (free1) S.firstDone = 1;
     emit(S, { t: 'card', id: c.id, u: k.u, n: S.nc });
     if (S.keep === k.u) S.keep = 0;
@@ -1160,11 +1180,13 @@ const FT = (() => {
     play(N, i, a);
     return diff(S, N);
   };
+  // somebody sent back to wait for room is not dead
+  const waits = (S, id) => S.waves.flatMap(w => w.ks).find(k => k.u && k.u.id === id)?.u;
   const diff = (X.diff = (S, N) => {
     const o = [];
     for (const u of [S.me, ...S.pals, ...S.foes]) {
       if (u.hp <= 0) continue;
-      const v = u.id === 'me' ? N.me : u.side === 'us' ? N.pals.find(p => p.id === u.id) : N.foes.find(e => e.id === u.id),
+      const v = u.id === 'me' ? N.me : u.side === 'us' ? N.pals.find(p => p.id === u.id) : N.foes.find(e => e.id === u.id) || waits(N, u.id),
         d = u.hp - Math.max(0, v ? v.hp : 0),
         st = {};
       if (v)
@@ -1228,6 +1250,7 @@ const FT = (() => {
     S.mine = 1;
     if (!S.quiet) {
       S.free = Math.max(0, S.free - p.n);
+      S.foot = Math.max(0, (S.foot || 0) - p.n);
       S.breath -= p.cost;
       S.spent.move = (S.spent.move || 0) + p.cost;
       S.walked += p.n;
@@ -1432,7 +1455,6 @@ const FT = (() => {
     let n = 0;
     for (const k in X.wakesAt(S, S.me.y, S.me.c)) {
       if (S.quiet && mode(S, 'wade', +k)) continue;
-      if (!S.quiet && awake(S).length >= R.most) break;
       wake(S, +k, 'near');
       n = 1;
     }
@@ -1442,7 +1464,11 @@ const FT = (() => {
     if (S.ps[pk] === 2) return;
     S.ps[pk] = 2;
     const L = S.foes.filter(e => e.slp && e.pk === pk && e.hp > 0);
-    for (const e of L) e.slp = 0;
+    for (const e of L) {
+      e.slp = 0;
+      e.nw = 1;
+    }
+    S.many = 1;
     const was = S.quiet,
       PK = S.w.packs[pk];
     if (PK.L) {
@@ -1471,7 +1497,7 @@ const FT = (() => {
       S.pw = {};
       S.dead1 = null;
       S.moved = 0;
-      S.free = R.free + (has(S, 'stairs') ? 1 : 0);
+      feet(S);
       S.fights++;
     }
     S.n0 += L.filter(e => !D(e).small).length || L.length;
@@ -1497,10 +1523,38 @@ const FT = (() => {
       S.mine = m;
     }
     fire_(S, 'wakes', S.me);
+    if (!S.mine && how !== 'hit') crowd(S);
   });
+  // never more than R.most awake at once: once the card or step that woke them has been played out, the rest go and wait, as they are, until there is room.
+  // Those who were awake already stay, whoever is hurt, who leads or carries, and then the nearest
+  const crowd = S => {
+    if (!S.many || S.over || S.quiet) return;
+    S.many = 0;
+    const A = awake(S).filter(e => !e.half),
+      n = A.length - R.most,
+      v = e => (e.nw ? 0 : 4) + (e.hp < e.max || e.st.burn || e.st.poison || e.st.bleed ? 2 : 0) + (e.lead || e.carry ? 1 : 0);
+    if (n > 0) {
+      const L = A.filter(e => !e.boss && !e.run)
+          .sort((a, b) => v(a) - v(b) || gap(b, S.me) - gap(a, S.me))
+          .slice(0, n),
+        q = L[0];
+      S.foes = S.foes.filter(e => !L.includes(e));
+      emit(S, { t: 'wait', ids: L.map(e => e.id) });
+      const from = [
+        ['n', q.y - S.top],
+        ['w', q.c - S.col],
+        ['e', S.col + CN(S) - 1 - q.c],
+        ['s', S.top + S.w.rows - 1 - q.y]
+      ].sort((a, b) => a[1] - b[1])[0][0];
+      S.waves.push({ t: S.turn + 1, L: null, from, full: 1, ks: L.map(e => ({ k: e.k, u: { ...cu(e), nw: 0, int: null, turn: 0 } })) });
+      waveSpots(S);
+    }
+    for (const e of S.foes) e.nw = 0;
+  };
   // nobody left awake: the turn is over, everything is put back, and you may walk
   const rest = S => {
     if (S.over || S.quiet) return;
+    crowd(S);
     if (!S.clear) {
       rouse(S);
       return;
@@ -1596,7 +1650,8 @@ const FT = (() => {
     S.keep = 0;
     S.nil = 0;
     S.breath = maxBreath(S);
-    S.free = R.free + has(S, 'stairs');
+    S.tk = S.rushed = 0;
+    feet(S);
     draw(S, S.K.draw + 2 * has(S, 'p_hands') + (has(S, 'fourth') ? -1 : 0));
     const hits = k => {
       const c = C(S, k);
@@ -1753,10 +1808,8 @@ const FT = (() => {
       t = Math.max(0, e.turn - 1);
     return d.loop && !e.run ? d.loop.map((b, i) => d.loop[(t + i) % d.loop.length]) : null;
   };
-  const approach = (S, e) => {
-    if (e.shy) {
-      e.shy = 0;
-    }
+  // where it would go and which way it would turn
+  const choose = (S, e) => {
     const b = e.int,
       t = prey(S, e),
       mv = Math.max(0, e.mv + (b.seek ? 1 : 0) - (e.st.chill || 0)),
@@ -1795,6 +1848,13 @@ const FT = (() => {
     e.y = y0;
     e.c = c0;
     e.f = f0;
+    return best;
+  };
+  const approach = (S, e) => {
+    if (e.shy) {
+      e.shy = 0;
+    }
+    const best = choose(S, e);
     for (const q of best.p.path) {
       if (e.hp <= 0 || S.over) return;
       e.f = [q[0] - e.y, q[1] - e.c];
@@ -1821,6 +1881,7 @@ const FT = (() => {
       emit(S, { t: 'spawn', id: e.id, how });
       n--;
     }
+    if (n > 0) S.waves.push({ t: S.turn + 2, L: null, full: 1, ks: Array(n).fill({ k, x: 0.6 }) }); /* no room: they are shown next turn and come after it */
   };
   const land = (X.land = (S, e) => {
     const b = e.int;
@@ -2095,16 +2156,16 @@ const FT = (() => {
     const low = has(S, 'lastrope') && S.me.hp < S.me.max / 2 ? 1 : 0;
     S.stood = S.held ? (S.stood || 0) + 1 : 0;
     S.breath = Math.max(0, maxBreath(S) + low + S.nbreath + (has(S, 'save') ? Math.min(1, S.saveB || 0) : 0) + (has(S, 'bheld') && S.stood >= 2 ? 1 : 0));
-    S.free = Math.max(0, R.free - (has(S, 'nofree') || has(S, 'd_still') ? 1 : 0) + has(S, 'stairs') - (S.me.st.chill || 0)) + S.nfree;
     S.order = null;
     S.nil = 0;
     S.moved = 0;
     S.tug = 0;
     S.walked = 0;
     S.nc = 0;
+    feet(S, S.nfree);
     S.used = [];
     S.cnt = {};
-    S.tk = 0;
+    S.tk = S.rushed = 0;
     S.back1 = 0;
     S.drank = 0;
     S.carry = 0;
@@ -2176,25 +2237,48 @@ const FT = (() => {
         waveSpots({ ...S, waves: [f] });
       }
     }
-    for (const w of S.waves.filter(w => w.t <= S.turn && w.L))
+    const left = [],
+      free = q => on(S, ...q) && !at(S, ...q) && !wall(S, ...q) && !wet(S, ...q);
+    for (const w of S.waves) {
+      if (w.t > S.turn || !w.L) {
+        left.push(w);
+        continue;
+      }
+      const L = [];
       for (const x of w.L) {
-        if (awake(S).length >= R.most) break;
-        let p = !at(S, ...x.p) ? x.p : box(S, ...x.p, 2).find(q => !at(S, ...q) && !wall(S, ...q) && !wet(S, ...q));
-        if (!p) continue;
-        const e = mk(S, x.k, ...p, x.o || (w.x ? { x: w.x, bx: w.bx } : {}));
+        const p = awake(S).length < R.most && (free(x.p) ? x.p : box(S, ...x.p, 2).find(free) || box(S, ...x.p, 9).find(free));
+        if (!p) {
+          L.push(x);
+          continue;
+        }
+        const e = x.o?.u ? { ...cu(x.o.u), y: p[0], c: p[1] } : mk(S, x.k, ...p, x.o || (w.x ? { x: w.x, bx: w.bx } : {}));
         S.foes.push(e);
         next(S, e);
         e.f = way(e, prey(S, e));
         aimed(S, e);
         emit(S, { t: 'spawn', id: e.id, how: 'wave' });
       }
-    S.waves = S.waves.filter(w => w.t > S.turn || !w.L);
+      if (L.length) left.push({ ...w, t: S.turn + 1, full: 1, L, ks: L.map(x => x.o || x.k) }); /* no room yet: they stay where they are shown */
+    }
+    S.waves = left;
+  };
+  // who is on the way. now: come when you end the turn, as many as there is room for. wait: would, but for want of room. next: how many come after that, and in how many turns
+  X.due = S => {
+    const none = !awake(S).length,
+      on_ = w => (w.L && w.t <= S.turn + 1) || (none && w === S.waves[0]),
+      sum = L => L.reduce((a, w) => a + w.ks.length, 0),
+      n = sum(S.waves.filter(on_)),
+      now = Math.max(0, Math.min(n, R.most - awake(S).length)),
+      Q = S.waves.filter(w => !on_(w)),
+      t = Math.min(...Q.map(w => w.t));
+    return { now, wait: n - now, next: Q.length ? { n: sum(Q.filter(w => w.t === t)), in: Math.max(2, t - S.turn) } : null };
   };
   const end = (X.end = S => {
     if (S.over || S.quiet) return;
     S.saveB = S.breath;
     /* breath you do not spend goes into your stance */ if (S.breath > 0) give(S, S.me, 'guard', sc(S, 'guard', R.rest * S.breath));
     if (has(S, 'p_hands')) {
+      const was = S.rushed;
       S.mine = 1;
       for (const k of S.hand) {
         const e = awake(S).sort((a, b) => gap(a, S.me) - gap(b, S.me) || a.hp - b.hp)[0];
@@ -2203,6 +2287,7 @@ const FT = (() => {
         hit(S, S.me, e, sc(S, 'strike', 3), { from: [S.me.y, S.me.c] });
       }
       S.mine = 0;
+      if (S.rushed && !was) S.nbreath++; /* the turn is over: the breath of a rush is there in the next */
       if (S.over) return;
       if (S.clear && !awake(S).length && !S.waves.length) return rest(S);
     }
@@ -2349,6 +2434,138 @@ const FT = (() => {
     }
     return { hits, fell, N, all: diff(S, N), me: S.me.hp - Math.max(0, N.me.hp), dead: N.over === 'lost', won: N.over === 'won' || !!N.quiet };
   };
+  // the same for one square: you step to (y, c) and end the turn. null: you cannot get there. hits: every blow on you, on the way there too
+  X.stand = (S, y, c) => {
+    if (S.over || S.quiet) return null;
+    const N = copy(S);
+    N.ev = [];
+    if ((y !== S.me.y || c !== S.me.c) && !X.step(N, y, c)) return null;
+    const hits = N.ev.filter(e => e.t === 'tick' && e.id === 'me').map(e => ({ by: e.k, id: 'me', d: e.d, g: 0 }));
+    if (N.over) return { me: S.me.hp - Math.max(0, N.me.hp), dead: N.over === 'lost', hits };
+    const A = X.ahead(N);
+    return { me: S.me.hp - Math.max(0, A.N.me.hp), dead: A.dead, hits: [...hits, ...A.hits.filter(h => h.id === 'me')] };
+  };
+  // who could reach you on each square you may step to, and on your own. No figures: the exact loss is stand().
+  // strike: somebody who, moving as he would, could hit you there. slam: a square that is red now and struck when this turn ends. soon: red, but not struck yet
+  X.threat = S => {
+    const o = {};
+    if (S.over || S.quiet) return o;
+    const m = S.me,
+      y0 = m.y,
+      c0 = m.c,
+      A = awake(S),
+      P = [{ y: y0, c: c0, path: [] }, ...Object.values(steps(S))];
+    for (const p of P) o[key(S, p.y, p.c)] = { strike: [], slam: [], soon: [] };
+    const put = (y, c, w, id) => {
+      const q = o[key(S, y, c)];
+      if (q && !q[w].includes(id)) q[w].push(id);
+    };
+    const goes = [];
+    for (const e of A) {
+      const b = e.int;
+      if (!b || froze(e)) continue;
+      const wait = b.n > 1 || e.isnew || calm(S);
+      if (e.run || b.go) {
+        if (!wait) goes.push(e);
+        continue;
+      }
+      if (!b.d || (b.n > 1 && PLACED.includes(b.k))) continue;
+      if (b.k === 'pull') for (const p of P) put(p.y, p.c, wait ? 'soon' : 'slam', e.id);
+      else for (const p of blowCells(S, e)) put(...p, wait ? 'soon' : 'slam', e.id);
+    }
+    // you on p, and whoever fights beside you moved out of your way, as a step does it
+    const there = (p, f) => {
+      const B = [];
+      let a = [y0, c0];
+      for (const q of p.path) {
+        const u = S.pals.find(u => u.hp > 0 && !u.thing && u.y === q[0] && u.c === q[1]);
+        if (u) {
+          B.push([u, u.y, u.c]);
+          [u.y, u.c] = a;
+        }
+        a = q;
+      }
+      m.y = p.y;
+      m.c = p.c;
+      const v = f(B.length);
+      for (const [u, y, c] of B.reverse()) {
+        u.y = y;
+        u.c = c;
+      }
+      m.y = y0;
+      m.c = c0;
+      return v;
+    };
+    // e on p, turned to f: what his blow covers
+    const from = (e, p, f) => {
+      const { y, c, f: f0 } = e;
+      e.y = p.y;
+      e.c = p.c;
+      e.f = f;
+      const L = blowCells(S, e);
+      e.y = y;
+      e.c = c;
+      e.f = f0;
+      return L;
+    };
+    const ways = e => Object.values(walks(S, e, Math.max(0, e.mv + (e.int.seek ? 1 : 0) - (e.st.chill || 0)))),
+      upon = (e, w, y, c) => is({ ...e, y: w.y, c: w.c }, y, c) || w.path.some(q => is({ ...e, y: q[0], c: q[1] }, y, c));
+    for (const e of goes) {
+      if (e.run) {
+        /* a runner strikes only if nothing lets him nearer to his boat */
+        for (const p of P)
+          if (gapTo(e, p.y, p.c) <= 1 && (p.y === e.y || p.c === e.c)) {
+            const N = copy(S);
+            N.ev = [];
+            N.me.y = p.y;
+            N.me.c = p.c;
+            mode(N, 'act', N.foes.find(x => x.id === e.id));
+            if (N.ev.some(x => x.t === 'hit' && x.id === 'me')) put(p.y, p.c, 'strike', e.id);
+          }
+        continue;
+      }
+      // as if you were nowhere: from where he could cover which square. You are in his way only on squares he could walk over himself
+      const cov = {},
+        own = {};
+      /* whoever goes before him will have made way */
+      const gone = goes.slice(0, goes.indexOf(e)).filter(x => x.mv && x.s !== 2);
+      const Y = gone.map(x => x.y);
+      for (const x of gone) x.y = -99;
+      m.y = -99;
+      for (const w of ways(e)) {
+        for (const q of cellsOf({ y: w.y, c: w.c, s: e.s })) own[key(S, ...q)] = 1;
+        for (const f of DIR) for (const q of from(e, w, f)) (cov[key(S, ...q)] ??= []).push(w);
+      }
+      m.y = y0;
+      const plain = {};
+      for (const p of P) {
+        const k = key(S, p.y, p.c),
+          hit_ = there(p, moved => {
+            const t = prey(S, e);
+            if (t === m) {
+              if (!moved && !own[k]) return !!cov[k];
+              if (!moved && (cov[k] || []).some(w => !upon(e, w, p.y, p.c))) return true;
+              return ways(e).some(w => DIR.some(f => from(e, w, f).some(q => q[0] === p.y && q[1] === p.c)));
+            }
+            /* he is after somebody else: only if you stand in the way of that */
+            let b = !moved && plain[t.id];
+            if (!b) {
+              m.y = -99;
+              b = choose(S, e);
+              m.y = p.y;
+              b.L = from(e, b.p, b.f);
+              if (!moved) plain[t.id] = b;
+            }
+            if (!upon(e, b.p, p.y, p.c) && !b.L.some(q => q[0] === p.y && q[1] === p.c)) return false;
+            b = choose(S, e);
+            return from(e, b.p, b.f).some(q => q[0] === p.y && q[1] === p.c);
+          });
+        if (hit_) put(p.y, p.c, 'strike', e.id);
+      }
+      gone.forEach((x, i) => (x.y = Y[i]));
+    }
+    return o;
+  };
 
   // ---------- a map ----------
   // K: who you are (build10.js). w: the ground and who lies on it (shore10.js). Everything that is luck comes from seed
@@ -2402,6 +2619,9 @@ const FT = (() => {
       gone: [],
       breath: 0,
       free: 1,
+      foot: 1,
+      rushed: 0,
+      many: 0,
       walked: 0,
       held: 0,
       nbreath: 0,
@@ -2471,6 +2691,7 @@ const FT = (() => {
       graves: [],
       fire: {},
       clear: 0,
+      many: 0,
       quiet: 1,
       turn: 0,
       wk: undefined
@@ -2492,6 +2713,7 @@ const FT = (() => {
     wake(S, 0, 'near');
     pay_(S);
     S.mine = 0;
+    crowd(S);
   };
   // rules a character has, sorted by what sets them off
   X.hooks = r => {
