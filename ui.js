@@ -3667,7 +3667,7 @@ const FIGHT = (() => {
       };
     return `<p class="due">${L.slice(0, 6)
       .map(h => `${nm_(h)} <b>${h.d}</b>`)
-      .join(', ')}${L.length > 6 ? ' and more' : ''}.${g ? ` Guard takes ${g}${g > S.me.g ? `: ${S.me.g} now, ${g - S.me.g} more when you end the turn` : ''}.` : ''}</p>`;
+      .join(', ')}${L.length > 6 ? ' and more' : ''}.${g ? ` Guard takes ${g}${g > S.me.g ? ` (${S.me.g} now, ${g - S.me.g} more at End turn)` : ''}.` : ''}</p>`;
   };
   const swapAt = p => !S.quiet && !p.thing && p.hp > 0 && FT.steps(S)[FT.key(S, p.y, p.c)];
   const I_waves = () => {
@@ -5497,7 +5497,7 @@ function uFind(it, rv) {
   const F_ = acts._fs[it.id],
     st = F_.st,
     own = it.h && !h.hand;
-  return `<article class="find r${it.r} ${rv ? 'rv' : ''} ${st}" data-id="${it.id}"><header><span class="it r${it.r}">${itArt(it)}</span><span class="sp"><b class="nmx">${esc(GEAR.itemName(it))}</b><small>${uKindSay(it)}</small>${F_.c.old ? `<small>${st === 'wear' ? 'Took the place of' : 'In place of'} ${esc(GEAR.itemName(F_.c.old))}</small>` : own ? '<small>You have nobody to give it to yet.</small>' : `<small class="mt0">${uEmptySay(it, F_.c.slot)}</small>`}</span>${uWikiB('item', it.id, GEAR.itemName(it))}</header>${uChgHtml(F_.c, it)}</article>`;
+  return `<article class="find r${it.r} ${rv ? 'rv' : ''} ${st}" data-id="${it.id}"><header><span class="it r${it.r}">${itArt(it)}</span><span class="sp"><b class="nmx">${esc(GEAR.itemName(it))}</b><small>${uKindSay(it)}</small>${F_.c.old ? `<small>${st === 'wear' ? 'Took the place of' : 'In place of'} ${esc(GEAR.itemName(F_.c.old))}</small>` : own ? '<small>You have nobody to give it to yet.</small>' : st === 'wear' ? '' : `<small class="emp">${uEmptySay(it, F_.c.slot)}</small>`}</span>${uWikiB('item', it.id, GEAR.itemName(it))}</header>${uChgHtml(F_.c, it)}</article>`;
 }
 // nothing is there now: said, because a place with nothing in it is the best reason to put something on
 const uEmptySay = (it, sl) => {
