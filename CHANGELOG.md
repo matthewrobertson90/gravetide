@@ -1,6 +1,12 @@
 # Changelog
 Newest first. Every session that changes the game adds an entry here before it releases: what changed for the player, anything a later session must know, and what is still open.
 
+## 11.1.1 (27 Dec 2026)
+Why: the owner sent a picture of "The sea goes back" on his Fold: "I have no idea what its trying to tell me". The words scrolled over the title, the explanation stood in the pink of a warning, the foot was cut off, and it named fourteen places at once.
+- **It says one thing**: a new shore is called by its name ("The Long Marsh is open"), one map instead of two, three lines (what the numbers are and what yours is, prizes, that it takes no chart), one place to begin with, one button. Later tides: what you beat, what is dry, the best match. Nothing scrolls. The way down is left out: it has its own scene next.
+- **The open shore under Set out has its own arrangement.** It used the one of a chart: with the browser's bars on a Fold the button lay on the tabs and the names of the shores were two tall columns; on a tablet the words were a strip one word wide; on a phone on its side half was under the menu.
+A later session must know: `uRise` in `ladder.js`; the rules are the last blocks of `further.css`; `tests/shores.py [folder]` looks at both on six screens.
+
 ## 11.1 (27 Dec 2026)
 Why: the owner: "when i walk over a chest or win an item from a monster, i want to feel this more viscerally. Basically any time I get something mid map/run i want to really feel it". Goes live together with 11.0.2 below.
 - **A chest is thrown open above you**: lid, light, a fountain of salt whose lumps fly into you one after another, each with a click a little higher than the last, while the sum counts up; then a thump. The lid, its light and its sound were made long ago and had never once been seen: `run` gave `lid` the square under the wrong name (`wy`, not `y`). On the open shores a chest did not even ask for it.

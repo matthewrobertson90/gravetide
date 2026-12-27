@@ -1,4 +1,4 @@
-# START HERE: after 11.1 (27 Dec 2026)
+# START HERE: after 11.1.1 (27 Dec 2026)
 11.0 answers the owner's thirty orders of 27 December: `studio/eleven/ORDERS.md`. How it all works: `studio/HANDBOOK.md`. Figures: `studio/eleven/BALANCE.md`. What players who knew nothing said: `studio/eleven/PLAYERS.md`. To go back: branch `release-10.0`.
 **Ask the owner first:** does a chest or a find now feel like something, is it too long the twentieth time, and how do the sounds and the buzz feel on his phone? did he stand in a red square on purpose? Did he try to reach somebody, and was it worth it? Which of Dot's four voices (sent to him with the release)? Has he a Suno theme?
 
