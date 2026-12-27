@@ -60,13 +60,12 @@ const uHunt = (() => {
   X.pick = (R, i, ask) => { if (OPEN.huntPick(R.h, i)) { sfx('card'); FIGHT.paint(); } X.sheet(R, ask, X.won); };
   // the moment itself: the thing, alone, and put on here if it is something to wear. Only then the next three
   X.prize = (R, ask, q) => {
-    const it = q.k === 'item' && R.h.bag.find(x => x.id === q.it.id);
-    ask.innerHTML = `<div class="g-sheet g-hs g-hz"><small>${esc(who(q))} ${q.who === 'r_twins' ? 'are' : 'is'} beaten</small><span class="it r${rar(q)}">${art(q)}</span><h2>${esc(name(q))}</h2><p class="hqd">${does(it ? { ...q, it } : q)}</p><div class="g-hb">${it ? `<button class="bare g-b g-big" data-g="p:hw:0">Keep it for later</button><button class="bare g-b g-big go" data-g="p:hw:1">Wear it now</button>` : `<button class="bare g-b g-big go" data-g="p:hw:0">Go on</button>`}</div></div>`;
-    ask.hidden = false; X.got = it || null;
-  };
-  X.wear = (R, on, ask) => {
-    if (+on && X.got && R.quiet) { uTwear(X.got); R.kit(); FT.refit(R.S, R.K); sfx('unlock'); buzz('good'); FIGHT.hand(); }
-    X.got = null; pend(); FIGHT.paint(); X.sheet(R, ask, 1);
+    let keep = 0; const it = q.k === 'item' && R.h.bag.find(x => x.id === q.it.id), won = `${who(q)} ${q.who === 'r_twins' ? 'are' : 'is'} beaten`, to = () => document.querySelector('#fight .g-pack'),
+      next = () => { if (it && !keep && R.quiet) { uTwear(it); R.kit(); FT.refit(R.S, R.K); FIGHT.hand(); } pend(); FIGHT.paint(); X.sheet(R, ask, 1); };
+    (R.w.o.hz ??= []).push(it ? { k: 'item', it: { ...it } } : q.k === 'rig' ? { k: 'rig', r: q.r, n: 1 } : { k: 'ember', c: q.c, n: q.n });
+    const p = it ? uPrize.item(it) : q.k === 'rig' ? { r: 2, z: 3, art: art(q), n: name(q), lines: [RIGS[q.r].d] } : { r: 2, z: 3, art: art(q), n: name(q), lines: ['Embers change something you have found, for good. In Gear, touch what you wear, then Embers.'] };
+    p.kind = p.kind ? `${won}. ${p.kind}` : won;
+    uPrize.show(p, { to, done: next, ...(it ? { go: 'Wear it now', alt: ['Keep it for later', () => { keep = 1; }] } : {}) });
   };
   // what the picture is told: he comes out, and it is won
   let due = null;
@@ -74,7 +73,7 @@ const uHunt = (() => {
   X.rest = (R, ask) => {
     const d = due; due = null; if (!d || R.over) return;
     if (d === 'out') { const q = OPEN.hunt(R.h).it; F?.big?.(`${who(q)} ${q.who === 'r_twins' ? 'are' : 'is'} out`, '#f3b561', cap(OPEN.huntThing(q))); sfx('a_bell'); buzz('rare'); }
-    else setTimeout(() => { if (C === R && R.quiet && !R.over && ask.hidden) { sfx('drop3'); X.prize(R, ask, d); } }, calm() ? 200 : 700);
+    else setTimeout(() => { if (C === R && R.quiet && !R.over && ask.hidden) { X.prize(R, ask, d); } }, calm() ? 200 : 700);
   };
   return X;
 })();

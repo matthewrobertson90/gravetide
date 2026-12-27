@@ -54,7 +54,7 @@
  .hb .shr{grid-template-columns:repeat(5,minmax(0,1fr));max-width:min(680px,calc((100cqh - 200px)*2))}
 
  /* --- the tree: the line at the foot stands on shade --- */
- #main .tvs.dockd p{text-shadow:0 0 4px #05090b,0 0 9px #05090b,0 0 14px #05090b;color:var(--ink)}
+ :is(#main,#pack) .tvs.dockd p{text-shadow:0 0 4px #05090b,0 0 9px #05090b,0 0 14px #05090b;color:var(--ink)}
 
  /* --- end of a map: the picture is behind the title, not behind the list --- */
  #sheet .hw{background:linear-gradient(#05090b80,#05090bb3 70px,#05090bf5 150px,#05090b 210px),var(--bio) 50% 0/max(100%,560px) auto no-repeat}
@@ -104,7 +104,7 @@
 @container hb (min-width:600px) and (max-width:759px){.hb.at-slip:not(.pre) .wsw{margin:0 0 0 12px}.hb.at-slip:not(.pre) .flow{margin-top:-46px}}
 @container hb (max-width:599px) and (min-height:501px){.hb.at-slip:not(.pre):has(.wsw) .who{top:82px;width:min(80cqw,36cqh)}}
 /* the first words on the tree lie on dark water, not on the stones */
-#main .tvs.hi{left:0;right:0;bottom:0;padding:38px 16px 10px!important;background:linear-gradient(#05090b00,#05090bd9 42%,#05090bf2)}
+:is(#main,#pack) .tvs.hi{left:0;right:0;bottom:0;padding:38px 16px 10px!important;background:linear-gradient(#05090b00,#05090bd9 42%,#05090bf2)}
 /* a phone on its side: a thinner rim, so that the words stand in the light and not on the bronze */
 @media(max-height:480px){#sheet button.go,#sheet .foot button.go{border-image-width:13px 16px!important}
  /* a gift says all it has to say */ .gfk .gfo .kdn{font-size:16px!important}.gfk .gfo .kdt{font-size:12.5px!important;line-height:1.2!important}.gfk header{margin-bottom:0!important}.gfk .gfl{margin:2px 0!important}.gfk header .gfw{width:40px!important;height:40px!important}.gfk .cp2.gfo{height:auto!important;min-height:0!important}.gfk .gfo .kdb{margin:6px 3px 6px 30%!important;padding:6px 8px!important}.gfk .gfo .kdb small{font-size:12px!important}}

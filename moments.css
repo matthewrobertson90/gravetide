@@ -11,25 +11,9 @@
 .opt{flex:1;display:block}.opt em{display:block;font:600 14px/1.2 var(--sans);color:var(--lamp)}.opt b{display:block;font:700 21px/1.12 var(--disp);margin-top:1px;text-wrap:balance}.opt>span{display:block;font:500 15px/1.34 var(--sans);color:var(--ink2);margin-top:4px;text-wrap:pretty}
 .opd.sm{gap:11px;padding:7px 12px 7px 8px}.opd.sm .opp{width:52px}.opd.sm .opt b{font-size:18px}.opd.sm .opt>span{font-size:14px;line-height:1.28;margin-top:2px}.opd.sm .opt em{font-size:13px}
 button.opd:active{transform:scale(.985)}
-/* --- a level --- */
-#uni.lvm{background:none;padding:0;display:block;animation:none;overflow:hidden;cursor:pointer}#uni.lvm i{position:absolute;pointer-events:none}
-.lvd{inset:0;background:radial-gradient(120% 62% at 50% 38%,#05090bd9,#05090b9c 46%,#05090b2e 100%);animation:mfade .16s both}.lv-t .lvd{background:radial-gradient(90% 60% at 50% 40%,#2a1608f2,#070c0ef5 74%)}
-.lvg{left:50%;top:var(--lvy,34%);width:620px;height:620px;margin:-310px;background:radial-gradient(closest-side,#ffc46a8c,#f08a2c3d 34%,#f08a2c14 62%,#0000);animation:lvg .9s var(--out) both}
-.lvw{left:50%;top:var(--lvy,34%);width:200px;height:200px;margin:-100px;border-radius:50%;background:radial-gradient(closest-side,#0000 70%,#ffb65a33 80%,#ffd58fe6 93%,#ffb65a4d 96%,#0000);animation:lvw .95s .1s cubic-bezier(.12,.7,.3,1) both}.lvw.b{animation-duration:1.25s;animation-delay:.24s;opacity:.5}
-.lvc{position:absolute;left:0;right:0;top:var(--lvy,34%);display:grid;justify-items:center;gap:8px;transform:translateY(calc(var(--lvh,124px)*-.5 - 36px));padding:0 16px}.lvm{--lvh:clamp(104px,17vh,150px)}
-.lvt{font:400 30px/1 var(--disp);color:var(--ink);text-shadow:0 2px 8px #000,0 0 20px #000;animation:mrise .3s .06s var(--out) both}
-.lvf{position:relative;display:block;--mh:var(--lvh);animation:lvf .42s cubic-bezier(.2,.9,.25,1) both}.lvf .mcn{filter:drop-shadow(0 4px 3px #000) drop-shadow(0 14px 20px #000c)}.lvf .lvh{position:absolute;inset:0;mix-blend-mode:screen;animation:lvhot 1.15s .1s ease-out both}.lvf .lvh .mcn{filter:brightness(2.1) saturate(1.5)}
-.lvs{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 18px;font:700 17px/1.3 var(--sans);color:var(--ink);text-shadow:0 1px 4px #000,0 0 14px #000;animation:mrise .3s .34s var(--out) both}.lvs span:first-child:not(:last-child){color:var(--lamp)}
-.ops{display:grid;gap:8px;width:min(400px,100%);margin-top:10px;justify-items:center}.ops .opw{width:100%;animation:oplnd .36s calc(.5s + var(--i)*.15s) cubic-bezier(.2,.9,.3,1.1) both}.ops .opd{box-shadow:0 12px 26px #000b}.lvm1{color:var(--ink2);font-size:15px;animation:mfade .3s .9s both}
-#uni.lvm.off{opacity:0;transition:opacity .19s}
-.still *,.still{animation:none!important}.still .lvw{display:none}.still .lvh{display:none}
-@keyframes mfade{from{opacity:0}}@keyframes mrise{from{opacity:0;transform:translateY(12px)}}
-@keyframes lvg{0%{opacity:0;transform:scale(.35)}35%{opacity:1}100%{opacity:.72;transform:none}}
-@keyframes lvw{0%{opacity:0;transform:scale(.4)}14%{opacity:1}100%{opacity:0;transform:scale(9)}}
+/* --- a level: the stage is prize.css --- */
+.ops{display:grid;gap:8px;width:min(400px,100%);margin:4px auto 0;justify-items:center;text-align:left}.ops .opd{width:100%;box-shadow:0 12px 26px #000b}.lvm1{color:var(--ink2);font-size:15px}
 @keyframes lvf{0%{opacity:0;transform:scale(1.7)}60%{opacity:1;transform:scale(.97)}100%{transform:none}}
-@keyframes lvhot{0%{opacity:0}22%{opacity:1}100%{opacity:0}}
-@keyframes oplnd{0%{opacity:0;transform:translateY(-14px) scale(1.08)}100%{opacity:1;transform:none}}
-@media(orientation:landscape) and (max-height:760px){.lvm{--lvy:27%;--lvh:104px}.ops{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);width:min(1000px,94%)}.ops:has(.opw:nth-child(1):last-of-type){width:min(430px,94%)}}
 /* --- the end of a map --- */
 .hxp{display:flex;align-items:center;gap:14px;margin-top:14px}.hxl{--mh:44px;flex:none}.hxl .mcn{filter:drop-shadow(0 3px 3px #000)}.hxb{flex:1;display:block}
 .hw header .hxb .k-track{display:block;height:16px;margin:0;padding:5px 7px}.hxb .k-track i{width:100%;height:6px;transform-origin:0 50%}.hxn{display:flex;justify-content:space-between;gap:10px;margin-top:4px;font:500 14px/1.2 var(--sans);color:var(--ink2)}.hxn b{color:var(--ink);font-weight:700}.hxn em{font-style:normal}

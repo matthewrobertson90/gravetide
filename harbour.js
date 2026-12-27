@@ -2006,9 +2006,6 @@ const HB = (() => {
       sub = '';
     if (it) {
       rr = it.r;
-      art = itArt(it);
-      n = GEAR.itemName(it);
-      sub = GEAR.lines(it, P0.K.s)[0] || '';
     } else if (w.cur) {
       art = em(w.cur);
       n = `${w.n} ${CUR[w.cur].n}${w.n > 1 ? 's' : ''}`;
@@ -2025,13 +2022,8 @@ const HB = (() => {
       sub = w.rigs.length ? 'They wait for you in Skills.' : GEAR.EMBER.zenith.d;
       if (!w.rigs.length) art = em('zenith');
     }
-    if (rr === 4 && it) {
-      unover();
-      draw();
-      return uKept(it, () => {});
-    }
     const o = over(
-      `<div class="cere r${rr}" style="position:absolute;inset:0;--rc:color-mix(in srgb,var(--r) 24%,#0000)"><div class="rays"></div><div class="pile">${Array.from({ length: Math.min(9, L.need) }, (_, i) => `<i style="--i:${i};--ro:${rot(i + 2, 9).toFixed(1)}deg;--tx:${rot(i, 7).toFixed(0)}px;--ty:${rot(i + 4, 6).toFixed(0)}px;--sx:${(i % 2 ? -1 : 1) * (90 + i * 26)}"></i>`).join('')}</div><div class="prz"><div class="big">${art}</div><h1>${esc(n)}</h1><p>${esc(sub)}</p></div></div>`
+      `<div class="cere r${rr}" style="position:absolute;inset:0;--rc:color-mix(in srgb,var(--r) 24%,#0000)"><div class="rays"></div><div class="pile">${Array.from({ length: Math.min(9, L.need) }, (_, i) => `<i style="--i:${i};--ro:${rot(i + 2, 9).toFixed(1)}deg;--tx:${rot(i, 7).toFixed(0)}px;--ty:${rot(i + 4, 6).toFixed(0)}px;--sx:${(i % 2 ? -1 : 1) * (90 + i * 26)}"></i>`).join('')}</div></div>`
     );
     o.dataset.lock = 1;
     const C0 = q('.cere', o);
@@ -2044,18 +2036,13 @@ const HB = (() => {
       st = 2;
       t.forEach(clearTimeout);
       C0.classList.add('open');
-      sfx(rr >= 3 ? 'drop3' : 'drop2');
-      bz(rr >= 4 ? 'kept' : rr >= 3 ? 'rare' : 'good');
       setTimeout(
         () => {
-          delete o.dataset.lock;
-          st = 3;
-          o.insertAdjacentHTML(
-            'beforeend',
-            `<div class="acts2 k-in" style="position:absolute;left:16px;right:16px;bottom:calc(22px + var(--sab))">${it ? `<button data-a="hbseeit" data-v="${it.id}">See the item</button>` : ''}<button class="go" data-a="hbtook">Take it</button></div>`
-          );
+          unover();
+          if (!$('town').hidden) town();
+          uPrize.show(it ? uPrize.item(it) : { r: 2, z: 3, art: `<span class="big">${art}</span>`, n, lines: [sub], kind: 'For the whole set' });
         },
-        calm() ? 0 : 900
+        calm() ? 0 : 420
       );
     };
     for (let i = 0; i < N; i++)
@@ -2087,16 +2074,6 @@ const HB = (() => {
     at(open, 105 * N + 1500);
     C0.onclick = open;
   };
-  acts.hbtook = () => {
-    unover();
-    if (!$('town').hidden) town();
-  };
-  acts.hbseeit = id => {
-    unover();
-    town('gear');
-    if (acts.item) acts.item(id);
-  };
-
   // ================= SOUNDINGS =================
   const SGR = () => (typeof SGROUPS !== 'undefined' ? SGROUPS : []),
     sN = () => EG.sNodes || [],

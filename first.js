@@ -455,35 +455,36 @@ var GUIDE = (() => {
     o.tabIndex = -1;
     o.setAttribute('role', 'dialog');
     o.setAttribute('aria-label', 'How it began');
-    o.innerHTML = `<div class="gd-p a" style="background-image:url(assets/bio/sea_p.webp)"></div><div class="gd-p b" style="background-image:url(assets/bio/down_p.webp)"></div><i class="gd-w"></i><div class="gd-p c"><img src="assets/ui/portrait_${x.cls}.webp" alt=""></div><div class="gd-p d"><img src="assets/ui/dot.webp" alt=""></div><div class="gd-t" aria-live="polite"></div><div class="gd-f"><span></span><button class="bare" data-a="gdnext">Skip</button></div>`;
+    o.innerHTML = `<div class="gd-p a" style="background-image:url(assets/bio/sea_p.webp)"></div><div class="gd-p b" style="background-image:url(assets/bio/down_p.webp)"></div><i class="gd-w"></i><div class="gd-p c"><img src="assets/ui/portrait_${x.cls}.webp" alt=""></div><div class="gd-p d"><img src="assets/ui/dot.webp" alt=""></div><div class="gd-t" aria-live="polite"></div><div class="gd-f"><button class="bare" data-a="gdnext">Skip</button><i class="gd-d" aria-hidden="true">${OPENING.map(() => '<b></b>').join('')}</i><button class="go" data-a="gdgo">Continue</button></div>`;
     document.body.append(o);
     o.focus({ preventScroll: true });
     let i = -1,
-      t0 = 0,
-      over = 0;
+      t0 = -1e3,
+      over = 0; // each of them stays until he goes on: nobody misses one by looking away
     const t = q('.gd-t', o),
       end = () => {
         if (over) return;
         over = 1;
-        clearTimeout(t0);
         o.classList.add('off');
         setTimeout(() => o.remove(), calm() ? 0 : 420);
         then();
       },
       go = () => {
+        if (performance.now() - t0 < 350) return; /* a double tap is one tap */
+        t0 = performance.now();
         i++;
-        clearTimeout(t0);
         if (i >= OPENING.length) return end();
         o.dataset.i = i;
         o.className = OPENING[i][2];
         t.innerHTML = `<p>${OPENING[i][1]}</p>`;
         sfx(['a_whale', 'a_bell', 'a_creak', 'step'][i], { v: 1.6 });
-        t0 = setTimeout(go, [3600, 4000, 3600, 5600][i]);
+        [...o.querySelectorAll('.gd-d b')].forEach((b, j) => b.classList.toggle('on', j <= i));
+        const b = q('.go', o);
+        b.textContent = i < OPENING.length - 1 ? 'Continue' : 'Go down';
+        b.focus({ preventScroll: true });
       };
     acts.gdnext = end;
-    o.onclick = e => {
-      if (!e.target.closest('button')) go();
-    };
+    acts.gdgo = go;
     o.onkeydown = e => {
       if (['Enter', ' ', 'ArrowRight'].includes(e.key) && !e.target.closest('button')) {
         e.preventDefault();

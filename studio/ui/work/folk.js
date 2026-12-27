@@ -170,8 +170,7 @@ const FOLK = (() => {
     later = 0;
     changed();
     save(1);
-    sfx('boon');
-    buzz('place');
+    BEATS.land(3);
     if (r.k === 'card' && !r.in) return full(r.id);
     toast(r.k === 'card' ? `${o.n} is in your deck` : r.k === 'hand' ? `${o.n} comes with you` : `${o.n}: yours`);
     home();

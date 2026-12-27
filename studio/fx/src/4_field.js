@@ -62,9 +62,9 @@ Object.assign(Field.prototype, {
   },
   curtain() { const G = this.g; if (!this.open) return false; if (!G || performance.now() - this.open > 2500 || !this.pre.length || this.pre[0].startsWith('mon/b_') && G.T.size) { this.open = 0; return false; } G.fr++; G.ups = 0; G.rush = G.fr + 60; for (let i = 0; i < 3; i++) this.ahead(G); return true; },
   step(dt) {
-    if (!this.C || !this.geo) return; this.cm = calm(); if (!this.boot() || this.curtain()) return; const js0 = performance.now(); this.t += dt; this.stopCd -= dt; let ts = 1; if (this.stopT > 0) { this.stopT -= dt; ts = .05; } else if (this.slow > 0) { this.slow -= dt; ts = .28 + .72 * (1 - sm(0, .5, this.slow)); }
+    if (!this.C || !this.geo || this.nap) return; /* the pack is open over it (prize.js) */ this.cm = calm(); if (!this.boot() || this.curtain()) return; const js0 = performance.now(); this.t += dt; this.stopCd -= dt; let ts = 1; if (this.stopT > 0) { this.stopT -= dt; ts = .05; } else if (this.slow > 0) { this.slow -= dt; ts = .28 + .72 * (1 - sm(0, .5, this.slow)); }
     const back = this.q.length > 220 ? 3 : this.q.length > 90 ? 1.8 : 1; if (this.bigT > 0) this.bigT -= dt; const pc = this.pace(); let ms = dt * 1000 * pc * (this.rush || 1) * back * ts, guard = 0;
-    while (ms > 0 && guard++ < 400) { if (this.wait > 0) { const u = Math.min(this.wait, ms); this.wait -= u; ms -= u; if (this.wait > 0) break; } if (!this.q.length) break; const e = this.q.shift(); try { this.run(e); } catch (err) { if (!this.oops) { this.oops = 1; setTimeout(() => { throw err; }); } } } // a broken effect is reported once and never stops the fight
+    while (ms > 0 && !this.pin && guard++ < 400) { /* pin: something is held up, and waits to be taken */ if (this.wait > 0) { const u = Math.min(this.wait, ms); this.wait -= u; ms -= u; if (this.wait > 0) break; } if (!this.q.length) break; const e = this.q.shift(); try { this.run(e); } catch (err) { if (!this.oops) { this.oops = 1; setTimeout(() => { throw err; }); } } } // a broken effect is reported once and never stops the fight
     this.ahead2(); this.draw(dt * Math.min(2.5, pc) * ts, dt); this.js += (performance.now() - js0 - this.js) * .05;
   },
   rowAt(py) { return 1 + clamp(Math.floor(this.geo.ry(py)), 0, ROWS - 1); },

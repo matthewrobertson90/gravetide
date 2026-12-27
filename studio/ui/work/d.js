@@ -1,57 +1,5 @@
 // ---------- the moments: a Named thing, and a thing the sea had Kept ----------
-// a light behind it, the thing itself, and whatever `inner` says. Ends by itself or at a tap
-function uMoment(cls, it, inner, ms, done, on) {
-  uUniOff();
-  const o = document.createElement('div');
-  o.id = 'uni';
-  o.className = cls;
-  o.innerHTML = `<div class="rays"></div>${inner}`;
-  document.body.append(o);
-  let over = 0;
-  const T = [],
-    end = () => {
-      if (over) return;
-      over = 1;
-      T.forEach(clearTimeout);
-      o.classList.add('off');
-      setTimeout(() => o.remove(), 180);
-      done?.();
-    };
-  o._end = end;
-  o._kill = () => {
-    over = 1;
-    T.forEach(clearTimeout);
-    o.remove();
-  };
-  T.push(
-    setTimeout(() => {
-      o.classList.add('go');
-      on?.(o);
-    }, 300),
-    setTimeout(end, ms)
-  );
-  setTimeout(() => (o.onclick = end), 250);
-  return T;
-}
-function uUnique(it, done) {
-  if (it.r === 4) return uKept(it, done);
-  if (calm()) {
-    sfx('drop3');
-    return done?.();
-  }
-  const N = GEAR.NAMED[it.u];
-  uMoment(
-    'r3',
-    it,
-    `<span class="big3">${itArt(it)}</span><h1 class="nmx">${esc(N.n)}</h1><p class="ur">${GEAR.lines(it, P0.K.s).map(esc).join('<br>')}</p><p class="fla">${esc(N.say || '')}</p>`,
-    4200,
-    done,
-    () => {
-      sfx('drop3');
-      buzz('rare');
-    }
-  );
-}
+// Named things, finds, levels and great stones: prize.js. A Kept thing has this scene of its own
 function uKept(it, done) {
   // everything stops. A red thread rises out of the dark with the item on the end of it
   $('keptm')?.remove();
@@ -65,10 +13,10 @@ function uKept(it, done) {
   const say = KEPTLINE[(it.kp || 0) % KEPTLINE.length];
   o.innerHTML = `<div class="deep"></div><div class="rays"></div><svg viewBox="0 0 100 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path pathLength="1" d="M56 201C30 184 78 168 60 146S40 112 50 88"/></svg><span class="big3">${itArt(it)}</span><div class="kt"><p class="k1">${say}</p><h1>${esc(K.n)}</h1>${GEAR.lines(
     it,
-    P0.K.s
+    uTchange(it).K1.s
   )
     .map(r => `<p class="kr">${esc(r)}</p>`)
-    .join('')}<p class="k2"></p></div><p class="k3">Tap to take it</p>`;
+    .join('')}<p class="k2"></p></div><div class="k3"><button class="go">Take it</button></div>`;
   document.body.append(o);
   o.focus({ preventScroll: true });
   const T = [],
@@ -108,8 +56,8 @@ function uKept(it, done) {
   at(4300, () => {
     ok = 1;
   });
-  at(5200, () => o.classList.add('s5'));
-  o.onclick = end;
+  at(4700, () => o.classList.add('s5'));
+  o.querySelector('.go').onclick = end;
   o.onkeydown = e => {
     if (['Enter', ' ', 'Escape'].includes(e.key)) {
       e.preventDefault();
@@ -189,11 +137,11 @@ const uChgHtml = (c, it) => {
   return `<div class="chg">${am ? `<p class="ams">${am}</p>` : ''}${c.gain.map(l => `<p class="gn">${esc(l)}</p>`).join('')}${c.lose.map(l => `<p class="ls">You lose: ${esc(l)}</p>`).join('')}${it && !it.h ? (it.l || []).filter(l => c.K1.cards[GEAR.PATCH[l]?.card] && !c.cards.some(k => k.id === GEAR.PATCH[l].card) && uDead({ it, l }, GEAR.PATCH[l].card, c.slot)).map(l => `<p class="ls">Its line about ${esc(CARDS[GEAR.PATCH[l].card].n)} does nothing: you have that already.</p>`).join('') : ''}${cards ? (more ? `<details class="ccs"><summary>${c.cards.length} of your cards change</summary>${cards}</details>` : cards) : ''}${am || cards || c.gain.length ? '' : '<p class="dim">It changes nothing you use now.</p>'}</div>`;
 };
 // one find: the picture, its name and what it would change. What to do with it stands at the foot of the sheet (uFdo), so it is never below the fold. st: wear, keep or sell. Keep is what happens if nothing is touched
-function uFind(it, rv) {
+function uFind(it) {
   const F_ = acts._fs[it.id],
     st = F_.st,
     own = it.h && !h.hand;
-  return `<article class="find r${it.r} ${rv ? 'rv' : ''} ${st}" data-id="${it.id}"><header><span class="it r${it.r}">${itArt(it)}</span><span class="sp"><b class="nmx">${esc(GEAR.itemName(it))}</b><small>${uKindSay(it)}</small>${F_.c.old ? `<small>${st === 'wear' ? 'Took the place of' : 'In place of'} ${esc(GEAR.itemName(F_.c.old))}</small>` : own ? '<small>You have nobody to give it to yet.</small>' : st === 'wear' ? '' : `<small class="emp">${uEmptySay(it, F_.c.slot)}</small>`}</span>${uWikiB('item', it.id, GEAR.itemName(it))}</header>${uChgHtml(F_.c, it)}</article>`;
+  return `<article class="find r${it.r} ${st}" data-id="${it.id}"><header><span class="it r${it.r}">${itArt(it)}</span><span class="sp"><b class="nmx">${esc(GEAR.itemName(it))}</b><small>${uKindSay(it)}</small>${F_.c.old ? `<small>${st === 'wear' ? 'Took the place of' : 'In place of'} ${esc(GEAR.itemName(F_.c.old))}</small>` : own ? '<small>You have nobody to give it to yet.</small>' : st === 'wear' ? '' : `<small class="emp">${uEmptySay(it, F_.c.slot)}</small>`}</span>${uWikiB('item', it.id, GEAR.itemName(it))}</header>${uChgHtml(F_.c, it)}</article>`;
 }
 // nothing is there now: said, because a place with nothing in it is the best reason to put something on
 const uEmptySay = (it, sl) => {
@@ -207,11 +155,11 @@ const uFdo = it => {
 };
 // more than one thing to decide: they stand in a row, and one of them at a time is open below. fi: the item's number in the list, or 'rig'
 const U_FST = { wear: 'Wear', keep: 'Keep', sell: 'Sell' },
-  uFstRow = (R, fi, pickN, rv) =>
+  uFstRow = (R, fi, pickN) =>
     `<div class="fst" role="tablist" aria-label="What you found">${R.map((it, i) => {
       const F_ = acts._fs[it.id],
         w = F_.st === 'wear' ? (it.h ? 'Given' : 'Worn') : U_FST[F_.st];
-      return `<button class="bare fs1 ${rv ? 'rv' : ''} is-${F_.st}" role="tab" data-a="fst" data-v="${i}" aria-selected="${fi === i}" aria-label="${esc(GEAR.itemName(it))}, ${w}${F_.seen ? '' : ', not looked at yet'}"><span class="it r${it.r}">${itArt(it)}${F_.seen || fi === i ? '' : '<span class="nwd"></span>'}</span><em>${w}</em></button>`;
+      return `<button class="bare fs1 is-${F_.st}" role="tab" data-a="fst" data-v="${i}" aria-selected="${fi === i}" aria-label="${esc(GEAR.itemName(it))}, ${w}${F_.seen ? '' : ', not looked at yet'}"><span class="it r${it.r}">${itArt(it)}${F_.seen || fi === i ? '' : '<span class="nwd"></span>'}</span><em>${w}</em></button>`;
     }).join(
       ''
     )}${pickN ? `<button class="bare fs1 rg" role="tab" data-a="fst" data-v="rig" aria-selected="${fi === 'rig'}" aria-label="A rig to choose"><span class="it">${uPic('sup/piercing', icon('gem'))}${fi === 'rig' ? '' : '<span class="nwd"></span>'}</span><em>A rig</em></button>` : ''}</div>`;
@@ -292,85 +240,73 @@ const uPile = r => {
   for (const k in r.keys) T.push({ k: 'key', key: k, art: ['item/' + (U_XK[k] || 'x_invite')], n: EG.keyName(k), c: r.keys[k], r: 3 });
   return T.sort((a, b) => b.r - a.r);
 };
-const uTile = (t, rv) =>
-  `<button class="it r${t.r} th-${t.k} ${rv ? 'rv' : ''} tl" data-a="tinfo" data-k="${t.k}" data-key="${t.key}" data-v="${esc(t.n)}" data-id="${t.id || ''}" aria-label="${esc(t.n)}${t.c > 1 ? ', ' + t.c : ''}">${uPicL(t.art, '')}${t.c > 1 ? `<b class="n k-num">${t.c}</b>` : t.b ? `<b class="n k-num">${t.b}</b>` : ''}</button>`;
-// the small things in a ripple, then the items from least to best. A Named or Kept one stops everything for a moment
-function uReveal(R, done) {
+const uTile = t =>
+  `<button class="it r${t.r} th-${t.k} tl" data-a="tinfo" data-k="${t.k}" data-key="${t.key}" data-v="${esc(t.n)}" data-id="${t.id || ''}" aria-label="${esc(t.n)}${t.c > 1 ? ', ' + t.c : ''}">${uPicL(t.art, '')}${t.c > 1 ? `<b class="n k-num">${t.c}</b>` : t.b ? `<b class="n k-num">${t.b}</b>` : ''}</button>`;
+// everything you bring home, laid out: the small things in a quick run of notes, then the finds from least to best, each with its own weight. It fills the page the result stands on. Nothing is decided here
+const uLayHtml = (R, T) =>
+  `<section class="hbrt n${Math.min(5, R.length)}" aria-label="What you brought home">${R.length ? `<div class="hli">${R.map((it, i) => ({ it, i })).map(({ it, i }) => `<figure class="hl1 r${it.r}" data-i="${i}" style="--pc:${BEATS.HEX[it.r]}"><span class="hla">${itArt(it)}</span><figcaption><b>${esc(GEAR.itemName(it))}</b><small>${uKindSay(it)}</small></figcaption></figure>`).join('')}</div>` : ''}${T.length ? `<div class="hls">${T.map(t => `<span class="hl2 r${t.r} th-${t.k}" style="--pc:${BEATS.HEX[t.r]}"><span class="hla">${uPicL(t.art, '')}${t.c > 1 ? `<b class="k-num">${t.c}</b>` : ''}</span><small>${esc(t.n.replace(/^A letter from (the )?/, 'Letter, ').split(',').slice(0, 2).join(','))}</small></span>`).join('')}</div>` : ''}</section>`;
+function uLayOut(R, seen, done) {
   revealT.forEach(clearTimeout);
   revealT = [];
-  const later = (f, ms) => revealT.push(setTimeout(f, ms)),
+  const later = (f, ms) => revealT.push(setTimeout(f, calm() ? 0 : ms)),
     S = $('sheet'),
-    small = [...S.querySelectorAll('.tl.rv')],
-    one = S.querySelector('.find.rv'),
-    rows = R.length > 1 ? [...S.querySelectorAll('.fs1.rv')] : [one];
-  let t = calm() ? 120 : 200;
+    small = [...S.querySelectorAll('.hl2')];
+  let t = 260;
   small.forEach((b, i) => {
     later(() => {
       b.classList.add('sh');
-      sfx('dropc', { x: 0.2 + (0.6 * (i % 6)) / 5 });
+      BEATS.tick(i, small.length, { x: 0.2 + (0.6 * (i % 6)) / 5 });
       buzz('tap');
-      if (b.classList.contains('th-letter')) uPost(b, b.dataset.id);
     }, t);
-    t += 90;
+    t += 170;
   });
-  if (small.length) t += 160;
+  if (small.length) t += 260;
   const next = i => {
-    if (i < 0) return later(done, 260);
+    if (i < 0) return later(done, 420);
     const it = R[i],
-      b = rows[i],
-      go = () => {
-        if (!b?.isConnected) return;
+      b = S.querySelector(`.hl1[data-i="${i}"]`),
+      z = it.r > 2 ? 4 : 3;
+    if (!b?.isConnected) return;
+    // one that was never held up on the way is held up now
+    if (!seen.has(it.id)) {
+      seen.add(it.id);
+      return uPrize.show(uPrize.item(it), { to: () => b.querySelector('.hla'), done: () => (b.classList.add('sh', 'fast'), later(() => next(i - 1), 380)) });
+    }
+    b.classList.add('due');
+    if (z > 3) BEATS.gather(z);
+    later(
+      () => {
         b.classList.add('sh');
-        if (!i) one?.classList.add('sh');
-        later(() => next(i - 1), it.r > 2 ? 420 : 380);
-      };
-    if (it.r > 2) return uUnique(it, go);
-    sfx('drop1');
-    buzz('pick');
-    go();
+        BEATS.land(z);
+        later(() => next(i - 1), z > 3 ? 900 : 640);
+      },
+      z > 3 ? 900 : 300
+    );
   };
   later(() => next(R.length - 1), t);
 }
-function uPost(b, id) {
-  // the letter goes to its set
-  const row = document.querySelector(`#sheet .set[data-id="${id}"]`);
-  if (!row?.offsetParent) return;
-  const fin = () => {
-    const i = row.querySelector('.k-track i'),
-      n = row.querySelector('.k-num');
-    i.style.width = row.dataset.to + '%';
-    n.textContent = row.dataset.n;
-    row.classList.add('hit');
-    sfx(row.classList.contains('full') ? 'level' : 'got');
-    if (row.classList.contains('full')) buzz('rare');
-  };
-  if (calm()) return fin();
-  const a = b.getBoundingClientRect(),
-    z = row.querySelector('.pic').getBoundingClientRect(),
-    g = b.querySelector('.pic').cloneNode(true);
-  g.className = 'pic flyl';
-  Object.assign(g.style, { left: a.left + 'px', top: a.top + 'px', width: a.width + 'px', height: a.height + 'px' });
-  document.body.append(g);
-  const dx = z.left + z.width / 2 - a.left - a.width / 2,
-    dy = z.top + z.height / 2 - a.top - a.height / 2;
-  g.animate(
-    [
-      { transform: 'none' },
-      { transform: `translate(${dx * 0.35}px,${Math.min(0, dy * 0.3) - 46}px) scale(1.25) rotate(-10deg)`, offset: 0.4 },
-      { transform: `translate(${dx}px,${dy}px) scale(${z.width / a.width}) rotate(0)` }
-    ],
-    { duration: 620, delay: 180, easing: 'cubic-bezier(.4,0,.3,1)', fill: 'both' }
-  ).onfinish = () => {
-    g.remove();
-    fin();
-  };
+// letters go to their sets: the bar of each fills to where it is now
+function uSetsFill() {
+  const L = [...$('sheet').querySelectorAll('.set[data-n]')];
+  L.forEach((row, i) =>
+    setTimeout(
+      () => {
+        if (!row.isConnected) return;
+        const full = row.classList.contains('full');
+        row.querySelector('.k-track i').style.width = row.dataset.to + '%';
+        row.querySelector('.k-num').textContent = row.dataset.n;
+        row.classList.add('hit');
+        full ? BEATS.land(3) : BEATS.tick(i, L.length);
+      },
+      calm() ? 0 : 450 + i * 200
+    )
+  );
 }
 const uSkip = () => {
   revealT.forEach(clearTimeout);
   revealT = [];
   if (typeof uGrw !== 'undefined') uGrw?.kill();
-  const u = $('uni');
-  if (u) u._kill ? u._kill() : u.remove();
+  uPrize.kill();
 };
 // ---------- the tideline: it rises over the screen on the way out (harbour.js) and drains off it on the way home ----------
 // Words that stand in it are cut like the wordmark: dry above the line, and below it a stack of thin slices that lean and sway. Everything moves by transform, and each copy of the words is moved back by as much as its frame moves, so the words stand still while the line goes through them.
@@ -511,33 +447,63 @@ function finish(run = C) {
   save(1);
   const lure1 = (k => (k && h.ledger.n.lure === 1 ? k : null))(Object.keys(r.lures || {})[0]);
   let first = 1,
-    stage = 0,
     keepA = r.won && !M.open && typeof FRONT !== 'undefined' && FRONT.mayKeep();
   const bigs = uGains(r.opens).filter(uBigGain),
+    held = new Set(run.S.got.filter(g => g.sh && g.it).map(g => g.it.id)),
     top = n =>
       `<header><p class="k-lab">${M.open ? (r.won ? 'Home again' : left ? 'You left the fight' : 'You fell') : r.won ? 'Map cleared' : run.S.away ? 'He got away' : left ? 'You left the map' : 'You fell'}</p><h1>${esc(M.n)}</h1><p class="hf"><span>${r.turns} turn${r.turns === 1 ? '' : 's'}</span><span>${r.kills} beaten</span><span class="t-salt"><b class="k-num" id="ht">${num(n)}</b> salt</span></p>`;
-  // the first beat: the result, the bar filling, and what the levels opened. With nothing new to read it goes on to the finds by itself
+  // the first page: the result, the bar filling, a level held up when there is one (moments.js), and then everything he brings home laid out under it. One button, and only then what to do with it
   acts._first = () => {
     const V = r.lv;
     sheet(
       `<div class="hw g1 ${r.won ? '' : 'lost'}" style="--bio:url(assets/bio/${M.bio}.webp)">${top(calm() ? r.salt : 0)}${uXpRow(V.from, clamp(V.x0, 0, 1))}</header>${bigs.length ? `<section class="grow" aria-label="What opened">${bigs.map((o, i) => `<div class="opw" data-lv="${o.lv ?? 0}" style="--i:${i}">${uOpenedHtml(o)}</div>`).join('')}</section>` : ''}</div><div class="foot endr"><p class="hint" id="hnh">Tap to skip</p><button class="go sp" data-a="mnext" id="hnx" hidden>Next</button></div>`,
-      `full grw ${r.won ? '' : 'lost'}`,
+      `full uhaul grw ${r.won ? '' : 'lost'}`,
       1
     );
     if (!calm()) setTimeout(() => uCount($('ht'), r.salt), 700);
-    acts._loot = () => {
-      acts._loot = null;
-      acts._end();
+    let laid = !(T.length + R.length);
+    const next = () => {
+        $('hnh')?.remove();
+        const b = $('hnx');
+        if (b) b.hidden = false;
+      },
+      lay = () => {
+        laid = true;
+        const S = $('sheet').querySelector('.hw');
+        if (!S) return;
+        S.querySelector('.grow')?.remove();
+        S.insertAdjacentHTML('beforeend', uLayHtml(R, T));
+        if (!$('hnh')) $('hnx').insertAdjacentHTML('beforebegin', '<p class="hint" id="hnh">Tap to skip</p>');
+        $('hnx').hidden = true;
+        // all of it in view at once, on any screen
+        for (const [k, c] of [[1], [0.85], [0.7], [0.7, 'c1'], [0.56, 'c1'], [0.56, 'c1 c2'], [0.42, 'c1 c2']]) {
+          S.style.setProperty('--hk', k);
+          S.querySelector('.hbrt').className = S.querySelector('.hbrt').className.replace(/ c[12]/g, '') + (c ? ' ' + c : '');
+          if (S.scrollHeight <= S.clientHeight + 1) break;
+        }
+        uLayOut(R, held, next);
+      };
+    // to the page where he decides, from wherever this one stands
+    acts._go = () => $('sheet').classList.contains('grw') && acts._end();
+    acts._loot = () => (laid ? acts._end() : lay());
+    // a tap on the page puts everything down at once
+    acts._hurry = () => {
+      if (uGrw) return uGrw.skip();
+      if (!laid || !revealT.length) return;
+      uSkip();
+      for (const b of $('sheet').querySelectorAll('.hl1,.hl2')) b.classList.add('sh', 'fast');
+      BEATS.land(2);
+      next();
     };
-    uGrow(r, () => {
+    uGrow(r, cut => {
       if (!$('sheet').classList.contains('grw')) return;
-      if (!bigs.length) return acts.mnext();
-      $('hnh').remove();
-      $('hnx').hidden = false;
+      if (cut && bigs.length) return next();
+      acts.mnext();
     });
   };
   acts._end = () => {
-    const rv = first && !calm(),
+    acts._loot = acts._go = null;
+    const mv = first && !calm(),
       pickN = !!h.pick?.length && !uJust,
       post = !uShutT('post'),
       sets = post ? Object.keys(r.letters).map(id => ({ id, L: LETTER[id], have: h.letters[id] || 0, n: r.letters[id] })) : [],
@@ -561,9 +527,9 @@ function finish(run = C) {
       save();
     }
     sheet(
-      `<div class="hw ${first ? '' : 'once'} ${r.won ? '' : 'lost'} ${stage ? 'st1' : ''}" style="--bio:url(assets/bio/${M.bio}.webp)">${top(r.salt)}${uXpRow(h.lvl, clamp(h.xp / xpNeed(h.lvl), 0, 1))}${ex > 0 ? `<p class="exc"><b>${uPl(ex, 'crate')} more than asked:</b> ${Math.round(AIMS.K.strip.pay * ex * 100)}% more salt${ex > 1 ? `, ${uPl(Math.floor(ex / 2), CUR.graft.n)}` : ''}.</p>` : ''}${r.won ? '' : `<p class="keep">${M.open ? 'You keep what you took to a landing, and all of the experience.' : 'You keep what you picked up, and part of the salt and experience.'}</p>${why.map(w => `<p class="help">${esc(w.s)}</p>`).join('')}`}</header>
-    ${T.length || rows ? `<div class="fsr">${rows ? uFstRow(R, fi, pickN, rv) : ''}${T.length ? `<div class="spoils"><div class="bag">${T.map(t => uTile(t, rv)).join('')}</div></div>` : ''}</div>` : ''}
-    <div class="fnds">${it ? uFind(it, rv) : R.length || pickN || T.length ? '' : '<p class="dim cen">Nothing to wear this time.</p>'}${fi === 'rig' ? `<section class="find"><header class="rgh"><span class="sp"><b>Choose a rig</b><small>It changes how one card lands. ${uShutT('skills') ? '' : 'You put it on in Skills.'}</small></span></header><div class="pick rigs">${h.pick.map(k => uRigBtn(k, 'gp')).join('')}</div></section>` : ''}</div>
+      `<div class="hw once ${r.won ? '' : 'lost'} st1" style="--bio:url(assets/bio/${M.bio}.webp)">${top(r.salt)}${uXpRow(h.lvl, clamp(h.xp / xpNeed(h.lvl), 0, 1))}${ex > 0 ? `<p class="exc"><b>${uPl(ex, 'crate')} more than asked:</b> ${Math.round(AIMS.K.strip.pay * ex * 100)}% more salt${ex > 1 ? `, ${uPl(Math.floor(ex / 2), CUR.graft.n)}` : ''}.</p>` : ''}${r.won ? '' : `<p class="keep">${M.open ? 'You keep what you took to a landing, and all of the experience.' : 'You keep what you picked up, and part of the salt and experience.'}</p>${why.map(w => `<p class="help">${esc(w.s)}</p>`).join('')}`}</header>
+    ${T.length || rows ? `<div class="fsr">${rows ? uFstRow(R, fi, pickN) : ''}${T.length ? `<div class="spoils"><div class="bag">${T.map(t => uTile(t)).join('')}</div></div>` : ''}</div>` : ''}
+    <div class="fnds">${it ? uFind(it) : R.length || pickN || T.length ? '' : '<p class="dim cen">Nothing to wear this time.</p>'}${fi === 'rig' ? `<section class="find"><header class="rgh"><span class="sp"><b>Choose a rig</b><small>It changes how one card lands. ${uShutT('skills') ? '' : 'You put it on in Skills.'}</small></span></header><div class="pick rigs">${h.pick.map(k => uRigBtn(k, 'gp')).join('')}</div></section>` : ''}</div>
     <div class="aft">${uJust ? `<div class="took">${uRigPic(uJust)}<div><b>${RIGS[uJust].n}</b><span class="dim">Waits for you in Skills</span></div></div>` : ''}${
       small.length
         ? `<section class="gsm" aria-label="To spend">${small
@@ -582,8 +548,8 @@ function finish(run = C) {
                 t = v => Math.min(100, (v / n) * 100);
               return trk(
                 `Letters from ${s.L.n.replace(/^The /, 'the ').split(',')[0]}`,
-                !rv && full ? 'Ready' : `${Math.min(n, rv ? Math.max(0, s.have - s.n) : s.have)} of ${n}`,
-                t(rv ? s.have - s.n : s.have),
+                !mv && full ? 'Ready' : `${Math.min(n, mv ? Math.max(0, s.have - s.n) : s.have)} of ${n}`,
+                t(mv ? s.have - s.n : s.have),
                 uPicL(['letter/' + s.id], ''),
                 full ? 'full' : '',
                 `data-id="${s.id}" data-to="${t(s.have)}" data-n="${full ? 'Ready' : `${s.have} of ${n}`}"`
@@ -598,16 +564,7 @@ function finish(run = C) {
     );
     if (first) {
       first = 0;
-      const go = () => {
-        if (stage) return;
-        stage = 1;
-        const S = $('sheet');
-        S.querySelector('.hw')?.classList.add('st1');
-      };
-      if (rv && T.length + R.length) {
-        acts._go = go;
-        uReveal(R, go);
-      } else go();
+      if (mv) uSetsFill();
     }
   };
   F?.stop?.();
@@ -629,29 +586,18 @@ const uSameEnd = f => {
   if (e) e.scrollTop = y;
   for (const id of o) $('sheet').querySelector(`.find[data-id="${id}"] details`)?.setAttribute('open', '');
 };
-// a tap anywhere on the haul lays the rest out at once
 $('sheet').addEventListener('click', e => {
-  if (uGrw && $('sheet').classList.contains('grw') && !e.target.closest('[data-a]')) return uGrw.skip();
-  if (!revealT.length || !$('sheet').classList.contains('uhaul') || e.target.closest('[data-a]')) return;
-  const on = [...$('sheet').querySelectorAll('.rv:not(.sh)')];
-  uSkip();
-  for (const b of on) b.classList.add('sh');
-  for (const s of $('sheet').querySelectorAll('.set[data-n]')) {
-    s.querySelector('.k-track i').style.width = s.dataset.to + '%';
-    s.querySelector('.k-num').textContent = s.dataset.n;
-  }
-  acts._go?.();
+  if ($('sheet').classList.contains('grw') && !e.target.closest('[data-a]')) acts._hurry?.();
 });
 acts.gp = k => {
   uSkip();
   acts._go?.();
   if (!takeRig(h, k)) return;
   uJust = k;
+  BEATS.land(3);
   acts._fi = null;
   changed();
   save();
-  sfx('boon');
-  buzz('place');
   uSameEnd(acts._end);
 };
 const uTownBehind = () => {
@@ -731,8 +677,7 @@ acts.cput = (out, el) => {
   if (k && putCard(h, k, out)) {
     changed();
     save(1);
-    sfx('card');
-    buzz('place');
+    BEATS.mine(2);
     toast(CARDS[k].n + ' is in your deck');
   }
   shut();

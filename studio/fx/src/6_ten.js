@@ -90,7 +90,7 @@ Object.assign(Field.prototype, {
     this.N = [];
     this.q = [];
     this.fly = [];
-    this.wait = 0;
+    this.wait = this.pin = this.nap = 0;
     this.B = null;
     this.BQ = [];
     this.hurt = this.flash = this.shake = this.slow = this.stopT = 0;
@@ -347,7 +347,7 @@ Object.assign(Field.prototype, {
     this.q.push(...L);
   },
   busy() {
-    return this.q.length > 0 || this.wait > 0;
+    return this.q.length > 0 || this.wait > 0 || !!this.pin;
   },
   hurry() {
     this.rush = this.rush > 1 ? 9 : 3.5; /* one tap hastens it, a second one ends it */

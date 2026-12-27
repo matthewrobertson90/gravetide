@@ -188,7 +188,7 @@ const FRONT = (() => {
   const drawer = () => tab === 'atlas' && typeof HB !== 'undefined' && HB.S && (HB.S.dr || HB.S.at === 'sea' && HB.S.sel);
   function step() {
     if (uWikiUp()) { uWikiShut(); return true; }
-    if ($('gopen') || $('uni') || $('keptm') || !$('load').hidden) return true; if (!$('kwt').hidden) { uUnkw(); return true; } if (!$('ov').hidden) { if (!$('ov').dataset.lock) shut(); return true; } if ($('insp')) { $('insp').remove(); return true; }
+    if ($('gopen') || $('prize') || $('keptm') || !$('load').hidden) return true; if (!$('kwt').hidden) { uUnkw(); return true; } if (!$('ov').hidden) { if (!$('ov').dataset.lock) shut(); return true; } if ($('insp')) { $('insp').remove(); return true; }
     if (at === 'title') return false; if (at === 'create') { DB.heroes.length ? salvors() : title(); return true; } if (at === 'salvors') { title(); return true; } if (!$('fight').hidden) { acts.menu(); return true; }
     const x = q('.hbx'); if (x) { acts.hbx?.(); return true; } if (drawer()) { acts.hbclose(); return true; } if (tab === 'atlas' && typeof HB !== 'undefined' && HB.S?.at && HB.S.at !== 'slip') { acts.hbgo('slip'); return true; } if (tab !== 'atlas') { town('atlas'); return true; } save(1); title(); return true;
   }

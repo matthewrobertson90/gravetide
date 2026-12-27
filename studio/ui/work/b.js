@@ -1168,8 +1168,7 @@ acts.hirego = k => {
     return toast(r.why);
   }
   changed();
-  sfx('unlock');
-  buzz('good');
+  BEATS.land(3);
   shut();
   gPage = 'hand';
   uHome();

@@ -165,13 +165,13 @@ const FIGHT = (() => {
       cv = document.createElement('canvas');
       cv.id = 'cv';
     }
-    f.innerHTML = `<div class="g-scene"></div><header class="g-top"><button class="bare g-b g-menu" data-g="menu" aria-label="Menu">${uSvg(IC10.menu)}</button><div class="g-name"><b></b><span></span></div><div class="g-way" aria-hidden="true"></div><button class="bare g-b g-spd" data-g="speed" aria-label="Speed"></button></header>
+    f.innerHTML = `<div class="g-scene"></div><header class="g-top"><button class="bare g-b g-menu" data-g="menu" aria-label="Menu">${uSvg(IC10.menu)}</button><div class="g-name"><b></b><span></span></div><div class="g-way" aria-hidden="true"></div><button class="bare g-b g-pack" data-g="pack" hidden></button><button class="bare g-b g-spd" data-g="speed" aria-label="Speed"></button></header>
 <div id="fld" class="g-board"></div><div class="g-info" role="status" aria-live="polite"></div><div class="g-hand" aria-label="Your hand"></div><div class="g-place" hidden></div>
 <footer class="g-foot"><div class="g-orb g-life" role="img"><canvas></canvas><b></b><em></em></div><button class="bare g-b g-fl" data-g="drink"></button><button class="bare g-b g-undo" data-g="undo" aria-label="Undo">${uSvg(IC10.undo)}<small>Undo</small></button><button class="bare g-b g-end" data-g="end"></button><div class="g-orb g-breath" role="img"><canvas></canvas><b></b><em></em></div></footer><div class="g-word" role="status" hidden></div><div class="g-ask" hidden></div>`;
     q('.g-scene', f).append(cv);
     /* the marks of Move lie on the ground and the figures, and under every sign: the field hangs its words after them */ cv.insertAdjacentHTML('afterend', '<div class="g-marks" aria-hidden="true"></div>');
     E = { f, cv, fld: gid('fld') };
-    for (const k of ['name', 'place', 'way', 'spd', 'info', 'hand', 'life', 'fl', 'undo', 'end', 'breath', 'ask', 'foot', 'menu', 'marks', 'word']) E[k] = q('.g-' + k, f);
+    for (const k of ['name', 'place', 'way', 'spd', 'info', 'hand', 'life', 'fl', 'undo', 'end', 'breath', 'ask', 'foot', 'menu', 'marks', 'word', 'pack']) E[k] = q('.g-' + k, f);
     OL = new UOrb(E.life, 'liq_life', '#ff9d86', '#5a0f12');
     OM = new UOrb(E.breath, 'liq_mana', '#a9f0e6', '#0c3a40');
     f.addEventListener('click', e => {
@@ -1369,6 +1369,7 @@ const FIGHT = (() => {
         : `<b>${esc_(C.map.n || 'The shore')}</b><span>${S.w.fixed || S.w.open ? uShr.floor(C) : S.quiet ? `Tier ${C.map.tier}${S.aim && AIMS.ok(S.aim.k) ? `, ${AIMS.INFO[S.aim.k].n.replace(/^./, c => c.toLowerCase())}` : ''}` : `Turn ${S.turn}${S.turn >= (S.w.d?.early ? 4 : 9) && !S.w.open ? ', the tide is in' : ''}`}</span>`
     );
     uHtml(E.spd, `${DBS().spd || 1}x`);
+    if (typeof uPack !== 'undefined') uPack.badge(C, E.pack);
     uSig.hud(C, A);
   }
   function orbs(now) {
@@ -1749,7 +1750,7 @@ const FIGHT = (() => {
   // a real finger, mouse or key on a button. One meant for what stood there a moment ago does nothing: hammering End turn ends one turn, and never walks, wakes or ends the next
   function finger(k, b) {
     if ((k === 'end' || k === 'on') && !A.busy && performance.now() - (A.free || 0) < 500) return word(MOVING);
-    if (A.busy && !/^(close|leave|menu|speed)$/.test(k)) word(MOVING);
+    if (A.busy && !/^(close|leave|menu|speed|pack)$/.test(k)) word(MOVING);
     press(k, b);
   }
   function press(k, b) {
@@ -1762,6 +1763,7 @@ const FIGHT = (() => {
       return;
     }
     if (k === 'menu') return menu();
+    if (k === 'pack') return typeof uPack !== 'undefined' && !S.over && uPack.open();
     if (k === 'speed') {
       const d = DBS();
       d.spd = d.spd >= 3 ? 1 : (d.spd || 1) + 1;
@@ -2095,6 +2097,7 @@ const FIGHT = (() => {
   };
   const keys = e => {
     if (!E || E.f.hidden || !C || A.ended || e.ctrlKey || e.metaKey) return;
+    if (typeof uPack !== 'undefined' && (uPack.up() || uPrize.up())) return;
     if (e.key === 'Escape') {
       if (!E.ask.hidden) E.ask.hidden = true;
       else if (A.sel) {
@@ -2108,8 +2111,8 @@ const FIGHT = (() => {
     if (e.key >= '1' && e.key <= '9') {
       const u = slots[+e.key - 1];
       if (u) tapCard(u);
-    } else if (/^[eEwWuU]$/.test(e.key) && !e.repeat) {
-      const k = { e: 'end', w: 'on', u: 'undo' }[e.key.toLowerCase()],
+    } else if (/^[eEwWuUpP]$/.test(e.key) && !e.repeat) {
+      const k = { e: 'end', w: 'on', u: 'undo', p: 'pack' }[e.key.toLowerCase()],
         b = E.f.querySelector(`[data-g="${k}"]`);
       if (!b) return;
       A.pt = midOf(b);
@@ -2206,6 +2209,30 @@ const FIGHT = (() => {
     if (A.turned && S.aim?.deep?.includes('drift') && !S.quiet) say('tide_down', { v: 0.5 });
     if (A.turned && S.me.hp < S.me.max * 0.25 && (w?.hp ?? 0) >= S.me.max * 0.25) say('a_bell', { v: 0.9, rate: 0.6 });
   }
+  // something worth stopping for: held up over the screen until it is taken, then it goes into the pack (prize.js)
+  function given(e, off) {
+    const w = e.what,
+      R = C;
+    w.sh = 1; /* seen here, so the end of the map does not hold it up a second time */
+    const q = w.k === 'item' ? uPrize.item(w.it) : { r: e.r, z: e.z, art: uPicL(e.ks, icon('gem')), kind: 'Rig', n: e.s, lines: [e.sub] };
+    uPrize.show(q, {
+      to: () => E.pack,
+      done: () => {
+        if (C !== R) return;
+        off();
+        landed();
+      }
+    });
+  }
+  // the pack answers whenever something goes into it
+  const landed = () => {
+    if (typeof uPack === 'undefined' || !C) return;
+    uPack.badge(C, E.pack);
+    E.pack.classList.remove('hit1');
+    void E.pack.offsetWidth;
+    E.pack.classList.add('hit1');
+    if (C.S.got.some(g => g.k === 'item') && typeof FIRST !== 'undefined') FIRST.once('pack', '<b>It is in your pack</b>, at the top. Tap that at any time to see what you have found, what you wear, your cards and your tree.');
+  };
   function onEv(e) {
     uSig.ev(e);
     try {
@@ -2309,6 +2336,8 @@ const FIGHT = (() => {
     shape();
     if (!F || F.cv !== E.cv) F = new Field(E.cv, onEv);
     F.on = onEv;
+    F.give = typeof uPrize === 'undefined' ? null : given;
+    F.got = () => landed();
     F.box = E.fld;
     F.speed = DBS().spd || 1;
     S.ev.length = 0;
@@ -2339,6 +2368,10 @@ const FIGHT = (() => {
   // put away from outside (another character, the title): nothing of it may go on running
   const away = () => {
     if (gid('kwt')) gid('kwt').hidden = true;
+    if (typeof uPack !== 'undefined') {
+      uPack.shut();
+      uPrize.kill();
+    }
     hushDot();
     A.ended = true;
     A.sel = A.late = drag = null;
@@ -2359,6 +2392,7 @@ const FIGHT = (() => {
     endTurn,
     giveOrder,
     press,
+    lootT,
     paint,
     hand,
     nextWalk,

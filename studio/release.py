@@ -14,7 +14,7 @@ def rules():   # without a screen
     return (fast or run(['node','studio/ten/tools/gates.js','6','12'])) and r
 def screens():   # in a browser
     r=run(['python3','tests/town.py'])   # the town, every badge, a fight taken up again, old drawers untouched
-    r=run(['python3','tests/taps.py','fold,phone']) and r; r=run(['python3','tests/thunder.py']) and r; r=run(['python3','tests/back.py']) and r; r=run(['python3','tests/take.py']) and r; r=run(['python3','tests/shores.py']) and r; r=run(['python3','tests/folk.py','8213','fold']) and r   # every tap answers; people and prizes on the board
+    r=run(['python3','tests/taps.py','fold,phone']) and r; r=run(['python3','tests/thunder.py']) and r; r=run(['python3','tests/back.py']) and r; r=run(['python3','tests/take.py']) and r; r=run(['python3','tests/prize.py']) and r; r=run(['python3','tests/shores.py']) and r; r=run(['python3','tests/folk.py','8213','fold']) and r   # every tap answers; people and prizes on the board
     r=run(['python3','tests/book.py']) and r   # the encyclopaedia opened from the game, from a folder of its own
     r=run(['python3','studio/ten/tools/field.py','true','60' if fast else '200']) and r   # what End turn said against what was lost
     return run(['python3','tests/session.py'],3000) and r   # the first three maps of all five classes, through the real screens

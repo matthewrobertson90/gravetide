@@ -1,5 +1,5 @@
 // ================= moments.js: a level, and something that opened =================
-// Loaded after ui.js. Everything here ends by itself or at a tap, keeps nothing on the screen that is not saved on the hero first, and has a still version.
+// Loaded after ui.js. Everything here keeps nothing on the screen that is not saved on the hero first, and has a still version.
 // uOpenedHtml(o, size)      the one card for "something opened". o is a row of opensAt() (engine.js); size 's' is the small one, 'x' a line of it
 // uLevelMoment(e, done)     e: {from, to, opens, fight}. Laid over whatever is there
 // h.news {from, to, opens}  a level whose cards have not been read yet, so that a closed page still shows them
@@ -28,16 +28,11 @@ function uGains(L) {
   if (n && !uShutBy('tree')) { const have = treePoints(h); out.push({ k: 'point', n: n > 1 ? `${n} tree points` : 'A tree point', d: have > n ? `You have ${have} to spend on the tree.` : `Spend ${n > 1 ? 'them' : 'it'} on the tree.`, x: have > n ? `${have} to spend` : 'For the tree' }); } return out;
 }
 // ---------- a level ----------
-// Whatever is on the way out goes at once and says it is done, so that nobody waits for a moment that was covered up
-const uUniOff = () => { const u = $('uni'); if (!u) return; if (u._end) u._end(1); else u.remove(); };
+// Held up like everything else you are given (prize.js), and the number goes into the bar it came from. A level that opened something waits to be read; one that did not goes by itself
 function uLevelMoment(e, done) {
-  const { from, to, fight } = e || {}; if (!Number.isFinite(to)) return done?.(); uUniOff();
-  const G = uGains(e.opens), big = G.filter(uBigGain), pts = G.find(o => o.k === 'point'), show = big.slice(0, fight && innerHeight < 560 ? 1 : 3), more = big.length - show.length, still = calm(), ms = (big.length ? 2600 : fight ? 1600 : 1700) + (still ? 400 : 0), o = document.createElement('div'), T = []; let over = 0;
-  o.id = 'uni'; o.className = `lvm ${fight ? 'lv-f' : 'lv-t'} ${still ? 'still' : ''} ${big.length ? 'has' : ''}`; o.setAttribute('role', 'status'); o.style.setProperty('--ms', ms + 'ms');
-  o.innerHTML = `<i class="lvd"></i><i class="lvg"></i><i class="lvw"></i><i class="lvw b"></i><div class="lvc"><span class="lvt">Level</span><span class="lvf">${uCast(to)}<span class="lvh" aria-hidden="true">${uCast(to)}</span></span><span class="lvs">${[to - (from ?? to) > 1 ? `Up from level ${from}` : '', pts ? pts.n : ''].filter(Boolean).map(s => `<span>${s}</span>`).join('')}</span>${show.length ? `<div class="ops">${show.map((g, i) => `<div class="opw" style="--i:${i}">${uOpenedHtml(g, 's')}</div>`).join('')}${more > 0 ? `<span class="lvm1">and ${more} more</span>` : ''}</div>` : ''}</div>`;
-  const end = now => { if (over) return; over = 1; T.forEach(clearTimeout); removeEventListener('keydown', key, true); if (now === 1 || still) o.remove(); else { o.classList.add('off'); setTimeout(() => o.remove(), 200); } try { done?.(); } catch (e) { console.error(e); } }, key = k => { if (['Enter', ' ', 'Escape'].includes(k.key)) { k.preventDefault(); k.stopPropagation(); end(); } };
-  o._end = end; o._kill = () => { over = 1; T.forEach(clearTimeout); removeEventListener('keydown', key, true); o.remove(); }; document.body.append(o); sfx('level'); buzz('rare'); big.forEach((g, i) => i < 3 && T.push(setTimeout(() => sfx('got'), 560 + i * 150)));
-  T.push(setTimeout(end, ms), setTimeout(() => { o.onclick = ev => { ev.stopPropagation(); end(); }; addEventListener('keydown', key, true); }, 260)); return o;
+  const { from, to, into } = e || {}; if (!Number.isFinite(to)) return done?.();
+  const G = uGains(e.opens), big = G.filter(uBigGain), rest = G.filter(o => !uBigGain(o)), show = big.slice(0, 3), more = big.length - show.length;
+  uPrize.show({ r: 2, z: 3, cl: 'lvl', art: `<span class="lvn">${uCast(to)}</span>`, kind: to - (from ?? to) > 1 ? `Up from level ${from}` : '', n: `Level ${to}`, html: `${rest.length ? `<p class="pzd">${rest.map(o => esc(o.n)).join('. ')}</p>` : ''}${show.length ? `<div class="ops">${show.map(g => uOpenedHtml(g, 's')).join('')}${more > 0 ? `<span class="lvm1">and ${more} more</span>` : ''}</div>` : ''}` }, { done, go: 'Continue', auto: !big.length, to: () => into?.() || null });
 }
 
 // ---------- the end of a map, first beat: what you did, and how far it took you ----------
@@ -45,11 +40,11 @@ const uXpRow = (lv, x) => `<div class="hxp"><span class="hxl">${uCast(lv)}</span
 let uGrw = null; // {skip}: the bar is still filling
 // Fills the bar level by level. A level that was not shown in the fight stops it for its moment, and what it opened lands under it
 function uGrow(r, done) {
-  const S = $('sheet'), row = S.querySelector('.hxp'), V = r.lv, L0 = uGains(r.opens).filter(uBigGain); let gone = 0, A = null, t = 0; if (!row || !V) return done();
+  const S = $('sheet'), row = S.querySelector('.hxp'), V = r.lv, L0 = uGains(r.opens).filter(uBigGain); let gone = 0, A = null, t = 0, cut = 0; /* cut: skipped, so what opened has not been read */ if (!row || !V) return done();
   const cl = x => Math.max(0, Math.min(1, x || 0)), shown = new Set((r.opens || []).filter(o => o.seen).map(o => o.lv)), fresh = []; for (let l = V.from + 1; l <= V.to; l++) if (!shown.has(l)) fresh.push(l); const one = fresh.length > 3, still = calm(), box = S.querySelector('.grow');
   const paint = (lv, x) => { if (row.isConnected) row.outerHTML = uXpRow(lv, x); }, land = lv => { for (const e of box?.querySelectorAll('.opw:not(.sh)') || []) if (+e.dataset.lv <= lv) e.classList.add('sh'); }, last = () => { const q = S.querySelector('.hxp'); if (q) q.outerHTML = uXpRow(V.to, cl(V.x1)); land(1e3); };
-  const fin = () => { if (gone) return; gone = 1; clearTimeout(t); A?.cancel(); uGrw = null; last(); done(); }; uGrw = { skip: () => { $('uni')?._kill?.(); fin(); }, kill: () => { gone = 1; clearTimeout(t); A?.cancel(); uGrw = null; } };
-  const moment = (lv, from, opens, next) => uLevelMoment({ from, to: lv, opens }, () => { if (!gone) next(); });
+  const fin = () => { if (gone) return; gone = 1; clearTimeout(t); A?.cancel(); uGrw = null; last(); done(cut); }; uGrw = { skip: () => { cut = 1; uPrize.kill(); fin(); }, kill: () => { gone = 1; clearTimeout(t); A?.cancel(); uGrw = null; } };
+  const moment = (lv, from, opens, next) => uLevelMoment({ from, to: lv, opens, into: () => S.querySelector('.hxl') }, () => { if (!gone) next(); });
   const step = l => {
     if (gone) return; const q = S.querySelector('.hxp'), bar = q?.querySelector('i'); if (!bar) return fin(); const a = l === V.from ? cl(V.x0) : 0, b = l === V.to ? cl(V.x1) : 1, ms = still ? 0 : one ? 170 : Math.max(240, 700 * (b - a)), on = () => { if (gone) return; bar.style.transform = `scaleX(${b})`; if (l === V.to) return t = setTimeout(fin, still ? 0 : 160);
       const n = l + 1, go = () => { land(n); step(n); }, set = () => { const z = S.querySelector('.hxp'); if (z) { z.outerHTML = uXpRow(n, 0); S.querySelector('.hxp').classList.add('hit'); } }; if (one ? n < V.to : shown.has(n)) { set(); return go(); } moment(n, one ? V.from : l, (r.opens || []).filter(o => one ? !o.seen : o.lv === n), go); set(); };

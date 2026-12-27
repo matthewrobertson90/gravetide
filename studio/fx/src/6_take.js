@@ -1,13 +1,16 @@
 // ================= what you win is felt: it comes out of the body or the chest, is held up in its own light, and lands in you with weight =================
 // Every 'loot' event comes here, and a floor of the way down that gives a power. c.js says what it is: e.ks its pictures, e.s its name, e.sub what it does for you, e.n how many, e.z how great.
 // z 1 salt: grains burst out, hang, and fly into you one after another while the sum counts up. 2 a plain find or an ember, 3 a fine one, 4 Named or Kept: the shore goes dark behind it.
+// How much is made of each: worth.js, the same for everything a player is given. What is worth stopping for (z 3 and up: a find, a rig) only comes out of the body here, as a light in its colour: this.give(e, where, done) holds it up over the screen (prize.js) and the turn waits for "Take it" (this.pin). Without a screen over it, it is held up here.
 // The turn waits for it (this.wait); a tap hastens it like everything else (hurry). With calm motion it is shown and handed over, and nothing shakes
 {
   const was = { run: Field.prototype.run, text: Field.prototype.text, start: Field.prototype.start, rest: Field.prototype.rest },
     TINT = [[0.75, 0.72, 0.64], [0.7, 0.82, 0.92], [1, 0.76, 0.26], [1, 0.46, 0.16], [0.72, 1, 1]],
     HEX = ['#e4dcc8', '#dbe6ee', '#ffd968', '#ffa45c', '#dffcff'],
     // seconds: up out of the body, held, down into you
-    TIME = { 2: [0.26, 0.42, 0.24], 3: [0.3, 0.72, 0.24], 4: [0.36, 1.35, 0.26] },
+    TIME = { 2: [0.3, BEATS.T[2].held, 0.26], 3: [0.32, BEATS.T[3].held, 0.26], 4: [0.4, BEATS.T[4].held, 0.28] },
+    RISE = 0.5,
+    LAST = 1.1, // the sum stays to be read after the last grain; the turn does not wait for that
     GRAIN = [[22, 311, 32, 33], [283, 318, 80, 59]], // two loose lumps cut from the picture of the sack
     back = p => 1 + 2.4 * Math.pow(p - 1, 3) + 1.4 * Math.pow(p - 1, 2),
     FANS = {},
@@ -73,12 +76,16 @@
         q.d = 1.25;
         q.got = 0;
       } else {
-        const T = TIME[z].map(t => (cm ? t * 0.7 : t));
+        const T = TIME[z].map(t => (cm ? t * 0.8 : t));
         q.T = T;
         q.d = T[0] + T[1] + T[2];
+        if (z > 2 && this.give && e.what) {
+          q.give = this.pin = 1;
+          q.d = RISE;
+        }
       }
       this.tk.push(q);
-      this.wait += (late + (z === 1 ? 1.2 : q.d + 0.06)) * 1000;
+      if (!q.give) this.wait += (late + (z === 1 ? 1.2 : q.d + 0.06)) * 1000;
     },
     // the moment it leaves the ground
     leaves(q) {
@@ -88,9 +95,9 @@
         pan = { x: q.x / this.W };
       if (z === 1) sfx('drop1', { ...pan, v: 1.1 });
       else {
-        sfx(z === 4 ? 'drop3' : z === 3 ? 'drop2' : 'dropg', { ...pan, v: z === 2 ? 1 : 1.15 });
+        if (q.give) sfx('drop1', { ...pan, v: 1.2 });
+        else BEATS.land(z, pan);
         this.kick([0, 0, 3, 6, 9][z]);
-        buzz_(z === 4 ? 'rare' : 'pick');
         if (z === 4 && !this.cm) this.flashK(q.c, 0.22);
       }
       if (!this.g) return;
@@ -109,10 +116,9 @@
         pan = { x: p.x / this.W };
       this.kick([0, 3, 7, 11, 15][z]);
       if (this.hero && !this.hero.dead) this.hero.B.hit(0, -1, (this.cm ? 0.15 : 0.5) + z * 0.2, 1);
-      sfx('equip', { ...pan, v: 0.8 + z * 0.12 });
-      sfx(z === 1 ? 'dropc' : 'got', { ...pan, v: 1.2 });
-      if (z > 2) sfx('slam', { ...pan, v: 0.3 + z * 0.08, rate: 1.25 });
-      buzz_(['', 'pick', 'good', 'rare', 'kept'][z]);
+      BEATS.mine(z, pan);
+      if (z === 1) sfx('dropc', { ...pan, v: 1.2 });
+      this.got?.(q.e);
       if (!this.g) return;
       X.lum(p.x, y, U * (1.5 + z * 0.5), c, 1.3, 0.55);
       X.sparks(p.x, y, 10 + z * 8, 200 + z * 70, c);
@@ -143,7 +149,7 @@
           g.in = 1;
           q.got++;
           q.pu = 1;
-          sfx('drop0', { v: 0.9, rate: 0.9 + (0.8 * q.got) / n, x: p.x / this.W });
+          BEATS.tick(q.got, n, { x: p.x / this.W });
           if (this.hero && !this.cm) this.hero.B.hit(rnd(-0.3, 0.3), -0.3, 0.12, 1);
           if (this.g && q.got % 2) this.FX.sparks(p.x, my, 3, 130, LC.gold);
           if (q.got === n) this.lands(q);
@@ -168,7 +174,7 @@
       }
       if (q.got) {
         q.pu = Math.max(0, (q.pu || 0) - (this.ddt || 0) * 7);
-        const a = clamp((q.d + 0.45 - q.t) * 3.5, 0, 1),
+        const a = clamp((q.d + LAST - q.t) * 3.5, 0, 1),
           f = Math.round(27 * this.big_() * (1 + 0.22 * q.pu));
         this.word(x, `+${Math.round(((q.e.n || 0) * q.got) / n)} salt`, clamp(p.x, this.R.x + 70, this.R.x + this.R.w - 70), Math.max(this.R.y + f, p.y - p.S * 1.08), f, '#ffe3a6', a);
       }
@@ -219,6 +225,25 @@
         else L[L.length - 1] = t;
       }
       return L;
+    },
+    // what it is is not said yet: only a light in its colour, out of whoever had it and up to the middle of the screen
+    orb(x, q) {
+      const p = clamp(q.t / q.d, 0, 1),
+        e = p * p * (3 - 2 * p),
+        U = this.geo.cw,
+        X = lerp(q.x, innerWidth / 2 - this.cv.getBoundingClientRect().left, e),
+        Y = lerp(q.y, innerHeight * 0.34, e) - Math.sin(p * 3.14) * U * 0.7,
+        r = U * (0.8 + 1.5 * p),
+        g = x.createRadialGradient(X, Y, 0, X, Y, r);
+      x.fillStyle = `rgba(3,7,9,${0.55 * p})`;
+      x.fillRect(0, 0, this.W, this.H);
+      g.addColorStop(0, `rgba(255,250,236,${0.95 * Math.min(1, p * 5)})`);
+      g.addColorStop(0.16, rgba(q.c, 0.85));
+      g.addColorStop(0.5, rgba(q.c, 0.22));
+      g.addColorStop(1, rgba(q.c, 0));
+      x.fillStyle = g;
+      x.fillRect(X - r, Y - r, r * 2, r * 2);
+      if (this.g && !this.cm) this.FX.sparks(X, Y, 1, 60, q.c);
     },
     held(x, q) {
       const [up, st, dn] = q.T,
@@ -314,7 +339,20 @@
         }
         if (q.z === 1) {
           this.grains(x, q);
-          if (q.t >= q.d + 0.45) this.tk.splice(this.tk.indexOf(q), 1);
+          if (q.t >= q.d + LAST) this.tk.splice(this.tk.indexOf(q), 1);
+        } else if (q.give) {
+          if (q.t >= q.d) {
+            if (!q.up) {
+              q.up = 1;
+              const B = this.cv.getBoundingClientRect(),
+                off = () => {
+                  const i = this.tk.indexOf(q);
+                  if (i >= 0) this.tk.splice(i, 1);
+                  this.pin = 0;
+                };
+              this.give(q.e, off, B);
+            }
+          } else this.orb(x, q);
         } else if (q.t >= q.d) {
           this.tk.splice(this.tk.indexOf(q), 1);
           this.lands(q);

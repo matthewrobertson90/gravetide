@@ -2425,8 +2425,7 @@ acts.hirego = k => {
     return toast(r.why);
   }
   changed();
-  sfx('unlock');
-  buzz('good');
+  BEATS.land(3);
   shut();
   gPage = 'hand';
   uHome();
@@ -2632,13 +2631,13 @@ const FIGHT = (() => {
       cv = document.createElement('canvas');
       cv.id = 'cv';
     }
-    f.innerHTML = `<div class="g-scene"></div><header class="g-top"><button class="bare g-b g-menu" data-g="menu" aria-label="Menu">${uSvg(IC10.menu)}</button><div class="g-name"><b></b><span></span></div><div class="g-way" aria-hidden="true"></div><button class="bare g-b g-spd" data-g="speed" aria-label="Speed"></button></header>
+    f.innerHTML = `<div class="g-scene"></div><header class="g-top"><button class="bare g-b g-menu" data-g="menu" aria-label="Menu">${uSvg(IC10.menu)}</button><div class="g-name"><b></b><span></span></div><div class="g-way" aria-hidden="true"></div><button class="bare g-b g-pack" data-g="pack" hidden></button><button class="bare g-b g-spd" data-g="speed" aria-label="Speed"></button></header>
 <div id="fld" class="g-board"></div><div class="g-info" role="status" aria-live="polite"></div><div class="g-hand" aria-label="Your hand"></div><div class="g-place" hidden></div>
 <footer class="g-foot"><div class="g-orb g-life" role="img"><canvas></canvas><b></b><em></em></div><button class="bare g-b g-fl" data-g="drink"></button><button class="bare g-b g-undo" data-g="undo" aria-label="Undo">${uSvg(IC10.undo)}<small>Undo</small></button><button class="bare g-b g-end" data-g="end"></button><div class="g-orb g-breath" role="img"><canvas></canvas><b></b><em></em></div></footer><div class="g-word" role="status" hidden></div><div class="g-ask" hidden></div>`;
     q('.g-scene', f).append(cv);
     /* the marks of Move lie on the ground and the figures, and under every sign: the field hangs its words after them */ cv.insertAdjacentHTML('afterend', '<div class="g-marks" aria-hidden="true"></div>');
     E = { f, cv, fld: gid('fld') };
-    for (const k of ['name', 'place', 'way', 'spd', 'info', 'hand', 'life', 'fl', 'undo', 'end', 'breath', 'ask', 'foot', 'menu', 'marks', 'word']) E[k] = q('.g-' + k, f);
+    for (const k of ['name', 'place', 'way', 'spd', 'info', 'hand', 'life', 'fl', 'undo', 'end', 'breath', 'ask', 'foot', 'menu', 'marks', 'word', 'pack']) E[k] = q('.g-' + k, f);
     OL = new UOrb(E.life, 'liq_life', '#ff9d86', '#5a0f12');
     OM = new UOrb(E.breath, 'liq_mana', '#a9f0e6', '#0c3a40');
     f.addEventListener('click', e => {
@@ -3836,6 +3835,7 @@ const FIGHT = (() => {
         : `<b>${esc_(C.map.n || 'The shore')}</b><span>${S.w.fixed || S.w.open ? uShr.floor(C) : S.quiet ? `Tier ${C.map.tier}${S.aim && AIMS.ok(S.aim.k) ? `, ${AIMS.INFO[S.aim.k].n.replace(/^./, c => c.toLowerCase())}` : ''}` : `Turn ${S.turn}${S.turn >= (S.w.d?.early ? 4 : 9) && !S.w.open ? ', the tide is in' : ''}`}</span>`
     );
     uHtml(E.spd, `${DBS().spd || 1}x`);
+    if (typeof uPack !== 'undefined') uPack.badge(C, E.pack);
     uSig.hud(C, A);
   }
   function orbs(now) {
@@ -4216,7 +4216,7 @@ const FIGHT = (() => {
   // a real finger, mouse or key on a button. One meant for what stood there a moment ago does nothing: hammering End turn ends one turn, and never walks, wakes or ends the next
   function finger(k, b) {
     if ((k === 'end' || k === 'on') && !A.busy && performance.now() - (A.free || 0) < 500) return word(MOVING);
-    if (A.busy && !/^(close|leave|menu|speed)$/.test(k)) word(MOVING);
+    if (A.busy && !/^(close|leave|menu|speed|pack)$/.test(k)) word(MOVING);
     press(k, b);
   }
   function press(k, b) {
@@ -4229,6 +4229,7 @@ const FIGHT = (() => {
       return;
     }
     if (k === 'menu') return menu();
+    if (k === 'pack') return typeof uPack !== 'undefined' && !S.over && uPack.open();
     if (k === 'speed') {
       const d = DBS();
       d.spd = d.spd >= 3 ? 1 : (d.spd || 1) + 1;
@@ -4562,6 +4563,7 @@ const FIGHT = (() => {
   };
   const keys = e => {
     if (!E || E.f.hidden || !C || A.ended || e.ctrlKey || e.metaKey) return;
+    if (typeof uPack !== 'undefined' && (uPack.up() || uPrize.up())) return;
     if (e.key === 'Escape') {
       if (!E.ask.hidden) E.ask.hidden = true;
       else if (A.sel) {
@@ -4575,8 +4577,8 @@ const FIGHT = (() => {
     if (e.key >= '1' && e.key <= '9') {
       const u = slots[+e.key - 1];
       if (u) tapCard(u);
-    } else if (/^[eEwWuU]$/.test(e.key) && !e.repeat) {
-      const k = { e: 'end', w: 'on', u: 'undo' }[e.key.toLowerCase()],
+    } else if (/^[eEwWuUpP]$/.test(e.key) && !e.repeat) {
+      const k = { e: 'end', w: 'on', u: 'undo', p: 'pack' }[e.key.toLowerCase()],
         b = E.f.querySelector(`[data-g="${k}"]`);
       if (!b) return;
       A.pt = midOf(b);
@@ -4673,6 +4675,30 @@ const FIGHT = (() => {
     if (A.turned && S.aim?.deep?.includes('drift') && !S.quiet) say('tide_down', { v: 0.5 });
     if (A.turned && S.me.hp < S.me.max * 0.25 && (w?.hp ?? 0) >= S.me.max * 0.25) say('a_bell', { v: 0.9, rate: 0.6 });
   }
+  // something worth stopping for: held up over the screen until it is taken, then it goes into the pack (prize.js)
+  function given(e, off) {
+    const w = e.what,
+      R = C;
+    w.sh = 1; /* seen here, so the end of the map does not hold it up a second time */
+    const q = w.k === 'item' ? uPrize.item(w.it) : { r: e.r, z: e.z, art: uPicL(e.ks, icon('gem')), kind: 'Rig', n: e.s, lines: [e.sub] };
+    uPrize.show(q, {
+      to: () => E.pack,
+      done: () => {
+        if (C !== R) return;
+        off();
+        landed();
+      }
+    });
+  }
+  // the pack answers whenever something goes into it
+  const landed = () => {
+    if (typeof uPack === 'undefined' || !C) return;
+    uPack.badge(C, E.pack);
+    E.pack.classList.remove('hit1');
+    void E.pack.offsetWidth;
+    E.pack.classList.add('hit1');
+    if (C.S.got.some(g => g.k === 'item') && typeof FIRST !== 'undefined') FIRST.once('pack', '<b>It is in your pack</b>, at the top. Tap that at any time to see what you have found, what you wear, your cards and your tree.');
+  };
   function onEv(e) {
     uSig.ev(e);
     try {
@@ -4776,6 +4802,8 @@ const FIGHT = (() => {
     shape();
     if (!F || F.cv !== E.cv) F = new Field(E.cv, onEv);
     F.on = onEv;
+    F.give = typeof uPrize === 'undefined' ? null : given;
+    F.got = () => landed();
     F.box = E.fld;
     F.speed = DBS().spd || 1;
     S.ev.length = 0;
@@ -4806,6 +4834,10 @@ const FIGHT = (() => {
   // put away from outside (another character, the title): nothing of it may go on running
   const away = () => {
     if (gid('kwt')) gid('kwt').hidden = true;
+    if (typeof uPack !== 'undefined') {
+      uPack.shut();
+      uPrize.kill();
+    }
     hushDot();
     A.ended = true;
     A.sel = A.late = drag = null;
@@ -4826,6 +4858,7 @@ const FIGHT = (() => {
     endTurn,
     giveOrder,
     press,
+    lootT,
     paint,
     hand,
     nextWalk,
@@ -5369,59 +5402,7 @@ const uSig = (() => {
   return X;
 })();
 // ---------- the moments: a Named thing, and a thing the sea had Kept ----------
-// a light behind it, the thing itself, and whatever `inner` says. Ends by itself or at a tap
-function uMoment(cls, it, inner, ms, done, on) {
-  uUniOff();
-  const o = document.createElement('div');
-  o.id = 'uni';
-  o.className = cls;
-  o.innerHTML = `<div class="rays"></div>${inner}`;
-  document.body.append(o);
-  let over = 0;
-  const T = [],
-    end = () => {
-      if (over) return;
-      over = 1;
-      T.forEach(clearTimeout);
-      o.classList.add('off');
-      setTimeout(() => o.remove(), 180);
-      done?.();
-    };
-  o._end = end;
-  o._kill = () => {
-    over = 1;
-    T.forEach(clearTimeout);
-    o.remove();
-  };
-  T.push(
-    setTimeout(() => {
-      o.classList.add('go');
-      on?.(o);
-    }, 300),
-    setTimeout(end, ms)
-  );
-  setTimeout(() => (o.onclick = end), 250);
-  return T;
-}
-function uUnique(it, done) {
-  if (it.r === 4) return uKept(it, done);
-  if (calm()) {
-    sfx('drop3');
-    return done?.();
-  }
-  const N = GEAR.NAMED[it.u];
-  uMoment(
-    'r3',
-    it,
-    `<span class="big3">${itArt(it)}</span><h1 class="nmx">${esc(N.n)}</h1><p class="ur">${GEAR.lines(it, P0.K.s).map(esc).join('<br>')}</p><p class="fla">${esc(N.say || '')}</p>`,
-    4200,
-    done,
-    () => {
-      sfx('drop3');
-      buzz('rare');
-    }
-  );
-}
+// Named things, finds, levels and great stones: prize.js. A Kept thing has this scene of its own
 function uKept(it, done) {
   // everything stops. A red thread rises out of the dark with the item on the end of it
   $('keptm')?.remove();
@@ -5435,10 +5416,10 @@ function uKept(it, done) {
   const say = KEPTLINE[(it.kp || 0) % KEPTLINE.length];
   o.innerHTML = `<div class="deep"></div><div class="rays"></div><svg viewBox="0 0 100 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path pathLength="1" d="M56 201C30 184 78 168 60 146S40 112 50 88"/></svg><span class="big3">${itArt(it)}</span><div class="kt"><p class="k1">${say}</p><h1>${esc(K.n)}</h1>${GEAR.lines(
     it,
-    P0.K.s
+    uTchange(it).K1.s
   )
     .map(r => `<p class="kr">${esc(r)}</p>`)
-    .join('')}<p class="k2"></p></div><p class="k3">Tap to take it</p>`;
+    .join('')}<p class="k2"></p></div><div class="k3"><button class="go">Take it</button></div>`;
   document.body.append(o);
   o.focus({ preventScroll: true });
   const T = [],
@@ -5478,8 +5459,8 @@ function uKept(it, done) {
   at(4300, () => {
     ok = 1;
   });
-  at(5200, () => o.classList.add('s5'));
-  o.onclick = end;
+  at(4700, () => o.classList.add('s5'));
+  o.querySelector('.go').onclick = end;
   o.onkeydown = e => {
     if (['Enter', ' ', 'Escape'].includes(e.key)) {
       e.preventDefault();
@@ -5559,11 +5540,11 @@ const uChgHtml = (c, it) => {
   return `<div class="chg">${am ? `<p class="ams">${am}</p>` : ''}${c.gain.map(l => `<p class="gn">${esc(l)}</p>`).join('')}${c.lose.map(l => `<p class="ls">You lose: ${esc(l)}</p>`).join('')}${it && !it.h ? (it.l || []).filter(l => c.K1.cards[GEAR.PATCH[l]?.card] && !c.cards.some(k => k.id === GEAR.PATCH[l].card) && uDead({ it, l }, GEAR.PATCH[l].card, c.slot)).map(l => `<p class="ls">Its line about ${esc(CARDS[GEAR.PATCH[l].card].n)} does nothing: you have that already.</p>`).join('') : ''}${cards ? (more ? `<details class="ccs"><summary>${c.cards.length} of your cards change</summary>${cards}</details>` : cards) : ''}${am || cards || c.gain.length ? '' : '<p class="dim">It changes nothing you use now.</p>'}</div>`;
 };
 // one find: the picture, its name and what it would change. What to do with it stands at the foot of the sheet (uFdo), so it is never below the fold. st: wear, keep or sell. Keep is what happens if nothing is touched
-function uFind(it, rv) {
+function uFind(it) {
   const F_ = acts._fs[it.id],
     st = F_.st,
     own = it.h && !h.hand;
-  return `<article class="find r${it.r} ${rv ? 'rv' : ''} ${st}" data-id="${it.id}"><header><span class="it r${it.r}">${itArt(it)}</span><span class="sp"><b class="nmx">${esc(GEAR.itemName(it))}</b><small>${uKindSay(it)}</small>${F_.c.old ? `<small>${st === 'wear' ? 'Took the place of' : 'In place of'} ${esc(GEAR.itemName(F_.c.old))}</small>` : own ? '<small>You have nobody to give it to yet.</small>' : st === 'wear' ? '' : `<small class="emp">${uEmptySay(it, F_.c.slot)}</small>`}</span>${uWikiB('item', it.id, GEAR.itemName(it))}</header>${uChgHtml(F_.c, it)}</article>`;
+  return `<article class="find r${it.r} ${st}" data-id="${it.id}"><header><span class="it r${it.r}">${itArt(it)}</span><span class="sp"><b class="nmx">${esc(GEAR.itemName(it))}</b><small>${uKindSay(it)}</small>${F_.c.old ? `<small>${st === 'wear' ? 'Took the place of' : 'In place of'} ${esc(GEAR.itemName(F_.c.old))}</small>` : own ? '<small>You have nobody to give it to yet.</small>' : st === 'wear' ? '' : `<small class="emp">${uEmptySay(it, F_.c.slot)}</small>`}</span>${uWikiB('item', it.id, GEAR.itemName(it))}</header>${uChgHtml(F_.c, it)}</article>`;
 }
 // nothing is there now: said, because a place with nothing in it is the best reason to put something on
 const uEmptySay = (it, sl) => {
@@ -5577,11 +5558,11 @@ const uFdo = it => {
 };
 // more than one thing to decide: they stand in a row, and one of them at a time is open below. fi: the item's number in the list, or 'rig'
 const U_FST = { wear: 'Wear', keep: 'Keep', sell: 'Sell' },
-  uFstRow = (R, fi, pickN, rv) =>
+  uFstRow = (R, fi, pickN) =>
     `<div class="fst" role="tablist" aria-label="What you found">${R.map((it, i) => {
       const F_ = acts._fs[it.id],
         w = F_.st === 'wear' ? (it.h ? 'Given' : 'Worn') : U_FST[F_.st];
-      return `<button class="bare fs1 ${rv ? 'rv' : ''} is-${F_.st}" role="tab" data-a="fst" data-v="${i}" aria-selected="${fi === i}" aria-label="${esc(GEAR.itemName(it))}, ${w}${F_.seen ? '' : ', not looked at yet'}"><span class="it r${it.r}">${itArt(it)}${F_.seen || fi === i ? '' : '<span class="nwd"></span>'}</span><em>${w}</em></button>`;
+      return `<button class="bare fs1 is-${F_.st}" role="tab" data-a="fst" data-v="${i}" aria-selected="${fi === i}" aria-label="${esc(GEAR.itemName(it))}, ${w}${F_.seen ? '' : ', not looked at yet'}"><span class="it r${it.r}">${itArt(it)}${F_.seen || fi === i ? '' : '<span class="nwd"></span>'}</span><em>${w}</em></button>`;
     }).join(
       ''
     )}${pickN ? `<button class="bare fs1 rg" role="tab" data-a="fst" data-v="rig" aria-selected="${fi === 'rig'}" aria-label="A rig to choose"><span class="it">${uPic('sup/piercing', icon('gem'))}${fi === 'rig' ? '' : '<span class="nwd"></span>'}</span><em>A rig</em></button>` : ''}</div>`;
@@ -5662,85 +5643,73 @@ const uPile = r => {
   for (const k in r.keys) T.push({ k: 'key', key: k, art: ['item/' + (U_XK[k] || 'x_invite')], n: EG.keyName(k), c: r.keys[k], r: 3 });
   return T.sort((a, b) => b.r - a.r);
 };
-const uTile = (t, rv) =>
-  `<button class="it r${t.r} th-${t.k} ${rv ? 'rv' : ''} tl" data-a="tinfo" data-k="${t.k}" data-key="${t.key}" data-v="${esc(t.n)}" data-id="${t.id || ''}" aria-label="${esc(t.n)}${t.c > 1 ? ', ' + t.c : ''}">${uPicL(t.art, '')}${t.c > 1 ? `<b class="n k-num">${t.c}</b>` : t.b ? `<b class="n k-num">${t.b}</b>` : ''}</button>`;
-// the small things in a ripple, then the items from least to best. A Named or Kept one stops everything for a moment
-function uReveal(R, done) {
+const uTile = t =>
+  `<button class="it r${t.r} th-${t.k} tl" data-a="tinfo" data-k="${t.k}" data-key="${t.key}" data-v="${esc(t.n)}" data-id="${t.id || ''}" aria-label="${esc(t.n)}${t.c > 1 ? ', ' + t.c : ''}">${uPicL(t.art, '')}${t.c > 1 ? `<b class="n k-num">${t.c}</b>` : t.b ? `<b class="n k-num">${t.b}</b>` : ''}</button>`;
+// everything you bring home, laid out: the small things in a quick run of notes, then the finds from least to best, each with its own weight. It fills the page the result stands on. Nothing is decided here
+const uLayHtml = (R, T) =>
+  `<section class="hbrt n${Math.min(5, R.length)}" aria-label="What you brought home">${R.length ? `<div class="hli">${R.map((it, i) => ({ it, i })).map(({ it, i }) => `<figure class="hl1 r${it.r}" data-i="${i}" style="--pc:${BEATS.HEX[it.r]}"><span class="hla">${itArt(it)}</span><figcaption><b>${esc(GEAR.itemName(it))}</b><small>${uKindSay(it)}</small></figcaption></figure>`).join('')}</div>` : ''}${T.length ? `<div class="hls">${T.map(t => `<span class="hl2 r${t.r} th-${t.k}" style="--pc:${BEATS.HEX[t.r]}"><span class="hla">${uPicL(t.art, '')}${t.c > 1 ? `<b class="k-num">${t.c}</b>` : ''}</span><small>${esc(t.n.replace(/^A letter from (the )?/, 'Letter, ').split(',').slice(0, 2).join(','))}</small></span>`).join('')}</div>` : ''}</section>`;
+function uLayOut(R, seen, done) {
   revealT.forEach(clearTimeout);
   revealT = [];
-  const later = (f, ms) => revealT.push(setTimeout(f, ms)),
+  const later = (f, ms) => revealT.push(setTimeout(f, calm() ? 0 : ms)),
     S = $('sheet'),
-    small = [...S.querySelectorAll('.tl.rv')],
-    one = S.querySelector('.find.rv'),
-    rows = R.length > 1 ? [...S.querySelectorAll('.fs1.rv')] : [one];
-  let t = calm() ? 120 : 200;
+    small = [...S.querySelectorAll('.hl2')];
+  let t = 260;
   small.forEach((b, i) => {
     later(() => {
       b.classList.add('sh');
-      sfx('dropc', { x: 0.2 + (0.6 * (i % 6)) / 5 });
+      BEATS.tick(i, small.length, { x: 0.2 + (0.6 * (i % 6)) / 5 });
       buzz('tap');
-      if (b.classList.contains('th-letter')) uPost(b, b.dataset.id);
     }, t);
-    t += 90;
+    t += 170;
   });
-  if (small.length) t += 160;
+  if (small.length) t += 260;
   const next = i => {
-    if (i < 0) return later(done, 260);
+    if (i < 0) return later(done, 420);
     const it = R[i],
-      b = rows[i],
-      go = () => {
-        if (!b?.isConnected) return;
+      b = S.querySelector(`.hl1[data-i="${i}"]`),
+      z = it.r > 2 ? 4 : 3;
+    if (!b?.isConnected) return;
+    // one that was never held up on the way is held up now
+    if (!seen.has(it.id)) {
+      seen.add(it.id);
+      return uPrize.show(uPrize.item(it), { to: () => b.querySelector('.hla'), done: () => (b.classList.add('sh', 'fast'), later(() => next(i - 1), 380)) });
+    }
+    b.classList.add('due');
+    if (z > 3) BEATS.gather(z);
+    later(
+      () => {
         b.classList.add('sh');
-        if (!i) one?.classList.add('sh');
-        later(() => next(i - 1), it.r > 2 ? 420 : 380);
-      };
-    if (it.r > 2) return uUnique(it, go);
-    sfx('drop1');
-    buzz('pick');
-    go();
+        BEATS.land(z);
+        later(() => next(i - 1), z > 3 ? 900 : 640);
+      },
+      z > 3 ? 900 : 300
+    );
   };
   later(() => next(R.length - 1), t);
 }
-function uPost(b, id) {
-  // the letter goes to its set
-  const row = document.querySelector(`#sheet .set[data-id="${id}"]`);
-  if (!row?.offsetParent) return;
-  const fin = () => {
-    const i = row.querySelector('.k-track i'),
-      n = row.querySelector('.k-num');
-    i.style.width = row.dataset.to + '%';
-    n.textContent = row.dataset.n;
-    row.classList.add('hit');
-    sfx(row.classList.contains('full') ? 'level' : 'got');
-    if (row.classList.contains('full')) buzz('rare');
-  };
-  if (calm()) return fin();
-  const a = b.getBoundingClientRect(),
-    z = row.querySelector('.pic').getBoundingClientRect(),
-    g = b.querySelector('.pic').cloneNode(true);
-  g.className = 'pic flyl';
-  Object.assign(g.style, { left: a.left + 'px', top: a.top + 'px', width: a.width + 'px', height: a.height + 'px' });
-  document.body.append(g);
-  const dx = z.left + z.width / 2 - a.left - a.width / 2,
-    dy = z.top + z.height / 2 - a.top - a.height / 2;
-  g.animate(
-    [
-      { transform: 'none' },
-      { transform: `translate(${dx * 0.35}px,${Math.min(0, dy * 0.3) - 46}px) scale(1.25) rotate(-10deg)`, offset: 0.4 },
-      { transform: `translate(${dx}px,${dy}px) scale(${z.width / a.width}) rotate(0)` }
-    ],
-    { duration: 620, delay: 180, easing: 'cubic-bezier(.4,0,.3,1)', fill: 'both' }
-  ).onfinish = () => {
-    g.remove();
-    fin();
-  };
+// letters go to their sets: the bar of each fills to where it is now
+function uSetsFill() {
+  const L = [...$('sheet').querySelectorAll('.set[data-n]')];
+  L.forEach((row, i) =>
+    setTimeout(
+      () => {
+        if (!row.isConnected) return;
+        const full = row.classList.contains('full');
+        row.querySelector('.k-track i').style.width = row.dataset.to + '%';
+        row.querySelector('.k-num').textContent = row.dataset.n;
+        row.classList.add('hit');
+        full ? BEATS.land(3) : BEATS.tick(i, L.length);
+      },
+      calm() ? 0 : 450 + i * 200
+    )
+  );
 }
 const uSkip = () => {
   revealT.forEach(clearTimeout);
   revealT = [];
   if (typeof uGrw !== 'undefined') uGrw?.kill();
-  const u = $('uni');
-  if (u) u._kill ? u._kill() : u.remove();
+  uPrize.kill();
 };
 // ---------- the tideline: it rises over the screen on the way out (harbour.js) and drains off it on the way home ----------
 // Words that stand in it are cut like the wordmark: dry above the line, and below it a stack of thin slices that lean and sway. Everything moves by transform, and each copy of the words is moved back by as much as its frame moves, so the words stand still while the line goes through them.
@@ -5881,33 +5850,63 @@ function finish(run = C) {
   save(1);
   const lure1 = (k => (k && h.ledger.n.lure === 1 ? k : null))(Object.keys(r.lures || {})[0]);
   let first = 1,
-    stage = 0,
     keepA = r.won && !M.open && typeof FRONT !== 'undefined' && FRONT.mayKeep();
   const bigs = uGains(r.opens).filter(uBigGain),
+    held = new Set(run.S.got.filter(g => g.sh && g.it).map(g => g.it.id)),
     top = n =>
       `<header><p class="k-lab">${M.open ? (r.won ? 'Home again' : left ? 'You left the fight' : 'You fell') : r.won ? 'Map cleared' : run.S.away ? 'He got away' : left ? 'You left the map' : 'You fell'}</p><h1>${esc(M.n)}</h1><p class="hf"><span>${r.turns} turn${r.turns === 1 ? '' : 's'}</span><span>${r.kills} beaten</span><span class="t-salt"><b class="k-num" id="ht">${num(n)}</b> salt</span></p>`;
-  // the first beat: the result, the bar filling, and what the levels opened. With nothing new to read it goes on to the finds by itself
+  // the first page: the result, the bar filling, a level held up when there is one (moments.js), and then everything he brings home laid out under it. One button, and only then what to do with it
   acts._first = () => {
     const V = r.lv;
     sheet(
       `<div class="hw g1 ${r.won ? '' : 'lost'}" style="--bio:url(assets/bio/${M.bio}.webp)">${top(calm() ? r.salt : 0)}${uXpRow(V.from, clamp(V.x0, 0, 1))}</header>${bigs.length ? `<section class="grow" aria-label="What opened">${bigs.map((o, i) => `<div class="opw" data-lv="${o.lv ?? 0}" style="--i:${i}">${uOpenedHtml(o)}</div>`).join('')}</section>` : ''}</div><div class="foot endr"><p class="hint" id="hnh">Tap to skip</p><button class="go sp" data-a="mnext" id="hnx" hidden>Next</button></div>`,
-      `full grw ${r.won ? '' : 'lost'}`,
+      `full uhaul grw ${r.won ? '' : 'lost'}`,
       1
     );
     if (!calm()) setTimeout(() => uCount($('ht'), r.salt), 700);
-    acts._loot = () => {
-      acts._loot = null;
-      acts._end();
+    let laid = !(T.length + R.length);
+    const next = () => {
+        $('hnh')?.remove();
+        const b = $('hnx');
+        if (b) b.hidden = false;
+      },
+      lay = () => {
+        laid = true;
+        const S = $('sheet').querySelector('.hw');
+        if (!S) return;
+        S.querySelector('.grow')?.remove();
+        S.insertAdjacentHTML('beforeend', uLayHtml(R, T));
+        if (!$('hnh')) $('hnx').insertAdjacentHTML('beforebegin', '<p class="hint" id="hnh">Tap to skip</p>');
+        $('hnx').hidden = true;
+        // all of it in view at once, on any screen
+        for (const [k, c] of [[1], [0.85], [0.7], [0.7, 'c1'], [0.56, 'c1'], [0.56, 'c1 c2'], [0.42, 'c1 c2']]) {
+          S.style.setProperty('--hk', k);
+          S.querySelector('.hbrt').className = S.querySelector('.hbrt').className.replace(/ c[12]/g, '') + (c ? ' ' + c : '');
+          if (S.scrollHeight <= S.clientHeight + 1) break;
+        }
+        uLayOut(R, held, next);
+      };
+    // to the page where he decides, from wherever this one stands
+    acts._go = () => $('sheet').classList.contains('grw') && acts._end();
+    acts._loot = () => (laid ? acts._end() : lay());
+    // a tap on the page puts everything down at once
+    acts._hurry = () => {
+      if (uGrw) return uGrw.skip();
+      if (!laid || !revealT.length) return;
+      uSkip();
+      for (const b of $('sheet').querySelectorAll('.hl1,.hl2')) b.classList.add('sh', 'fast');
+      BEATS.land(2);
+      next();
     };
-    uGrow(r, () => {
+    uGrow(r, cut => {
       if (!$('sheet').classList.contains('grw')) return;
-      if (!bigs.length) return acts.mnext();
-      $('hnh').remove();
-      $('hnx').hidden = false;
+      if (cut && bigs.length) return next();
+      acts.mnext();
     });
   };
   acts._end = () => {
-    const rv = first && !calm(),
+    acts._loot = acts._go = null;
+    const mv = first && !calm(),
       pickN = !!h.pick?.length && !uJust,
       post = !uShutT('post'),
       sets = post ? Object.keys(r.letters).map(id => ({ id, L: LETTER[id], have: h.letters[id] || 0, n: r.letters[id] })) : [],
@@ -5931,9 +5930,9 @@ function finish(run = C) {
       save();
     }
     sheet(
-      `<div class="hw ${first ? '' : 'once'} ${r.won ? '' : 'lost'} ${stage ? 'st1' : ''}" style="--bio:url(assets/bio/${M.bio}.webp)">${top(r.salt)}${uXpRow(h.lvl, clamp(h.xp / xpNeed(h.lvl), 0, 1))}${ex > 0 ? `<p class="exc"><b>${uPl(ex, 'crate')} more than asked:</b> ${Math.round(AIMS.K.strip.pay * ex * 100)}% more salt${ex > 1 ? `, ${uPl(Math.floor(ex / 2), CUR.graft.n)}` : ''}.</p>` : ''}${r.won ? '' : `<p class="keep">${M.open ? 'You keep what you took to a landing, and all of the experience.' : 'You keep what you picked up, and part of the salt and experience.'}</p>${why.map(w => `<p class="help">${esc(w.s)}</p>`).join('')}`}</header>
-    ${T.length || rows ? `<div class="fsr">${rows ? uFstRow(R, fi, pickN, rv) : ''}${T.length ? `<div class="spoils"><div class="bag">${T.map(t => uTile(t, rv)).join('')}</div></div>` : ''}</div>` : ''}
-    <div class="fnds">${it ? uFind(it, rv) : R.length || pickN || T.length ? '' : '<p class="dim cen">Nothing to wear this time.</p>'}${fi === 'rig' ? `<section class="find"><header class="rgh"><span class="sp"><b>Choose a rig</b><small>It changes how one card lands. ${uShutT('skills') ? '' : 'You put it on in Skills.'}</small></span></header><div class="pick rigs">${h.pick.map(k => uRigBtn(k, 'gp')).join('')}</div></section>` : ''}</div>
+      `<div class="hw once ${r.won ? '' : 'lost'} st1" style="--bio:url(assets/bio/${M.bio}.webp)">${top(r.salt)}${uXpRow(h.lvl, clamp(h.xp / xpNeed(h.lvl), 0, 1))}${ex > 0 ? `<p class="exc"><b>${uPl(ex, 'crate')} more than asked:</b> ${Math.round(AIMS.K.strip.pay * ex * 100)}% more salt${ex > 1 ? `, ${uPl(Math.floor(ex / 2), CUR.graft.n)}` : ''}.</p>` : ''}${r.won ? '' : `<p class="keep">${M.open ? 'You keep what you took to a landing, and all of the experience.' : 'You keep what you picked up, and part of the salt and experience.'}</p>${why.map(w => `<p class="help">${esc(w.s)}</p>`).join('')}`}</header>
+    ${T.length || rows ? `<div class="fsr">${rows ? uFstRow(R, fi, pickN) : ''}${T.length ? `<div class="spoils"><div class="bag">${T.map(t => uTile(t)).join('')}</div></div>` : ''}</div>` : ''}
+    <div class="fnds">${it ? uFind(it) : R.length || pickN || T.length ? '' : '<p class="dim cen">Nothing to wear this time.</p>'}${fi === 'rig' ? `<section class="find"><header class="rgh"><span class="sp"><b>Choose a rig</b><small>It changes how one card lands. ${uShutT('skills') ? '' : 'You put it on in Skills.'}</small></span></header><div class="pick rigs">${h.pick.map(k => uRigBtn(k, 'gp')).join('')}</div></section>` : ''}</div>
     <div class="aft">${uJust ? `<div class="took">${uRigPic(uJust)}<div><b>${RIGS[uJust].n}</b><span class="dim">Waits for you in Skills</span></div></div>` : ''}${
       small.length
         ? `<section class="gsm" aria-label="To spend">${small
@@ -5952,8 +5951,8 @@ function finish(run = C) {
                 t = v => Math.min(100, (v / n) * 100);
               return trk(
                 `Letters from ${s.L.n.replace(/^The /, 'the ').split(',')[0]}`,
-                !rv && full ? 'Ready' : `${Math.min(n, rv ? Math.max(0, s.have - s.n) : s.have)} of ${n}`,
-                t(rv ? s.have - s.n : s.have),
+                !mv && full ? 'Ready' : `${Math.min(n, mv ? Math.max(0, s.have - s.n) : s.have)} of ${n}`,
+                t(mv ? s.have - s.n : s.have),
                 uPicL(['letter/' + s.id], ''),
                 full ? 'full' : '',
                 `data-id="${s.id}" data-to="${t(s.have)}" data-n="${full ? 'Ready' : `${s.have} of ${n}`}"`
@@ -5968,16 +5967,7 @@ function finish(run = C) {
     );
     if (first) {
       first = 0;
-      const go = () => {
-        if (stage) return;
-        stage = 1;
-        const S = $('sheet');
-        S.querySelector('.hw')?.classList.add('st1');
-      };
-      if (rv && T.length + R.length) {
-        acts._go = go;
-        uReveal(R, go);
-      } else go();
+      if (mv) uSetsFill();
     }
   };
   F?.stop?.();
@@ -5999,29 +5989,18 @@ const uSameEnd = f => {
   if (e) e.scrollTop = y;
   for (const id of o) $('sheet').querySelector(`.find[data-id="${id}"] details`)?.setAttribute('open', '');
 };
-// a tap anywhere on the haul lays the rest out at once
 $('sheet').addEventListener('click', e => {
-  if (uGrw && $('sheet').classList.contains('grw') && !e.target.closest('[data-a]')) return uGrw.skip();
-  if (!revealT.length || !$('sheet').classList.contains('uhaul') || e.target.closest('[data-a]')) return;
-  const on = [...$('sheet').querySelectorAll('.rv:not(.sh)')];
-  uSkip();
-  for (const b of on) b.classList.add('sh');
-  for (const s of $('sheet').querySelectorAll('.set[data-n]')) {
-    s.querySelector('.k-track i').style.width = s.dataset.to + '%';
-    s.querySelector('.k-num').textContent = s.dataset.n;
-  }
-  acts._go?.();
+  if ($('sheet').classList.contains('grw') && !e.target.closest('[data-a]')) acts._hurry?.();
 });
 acts.gp = k => {
   uSkip();
   acts._go?.();
   if (!takeRig(h, k)) return;
   uJust = k;
+  BEATS.land(3);
   acts._fi = null;
   changed();
   save();
-  sfx('boon');
-  buzz('place');
   uSameEnd(acts._end);
 };
 const uTownBehind = () => {
@@ -6101,8 +6080,7 @@ acts.cput = (out, el) => {
   if (k && putCard(h, k, out)) {
     changed();
     save(1);
-    sfx('card');
-    buzz('place');
+    BEATS.mine(2);
     toast(CARDS[k].n + ' is in your deck');
   }
   shut();
@@ -6232,6 +6210,417 @@ const uBoot = () => {
   }
 };
 document.readyState === 'loading' ? addEventListener('DOMContentLoaded', uBoot) : uBoot();
+// ================= what you are given, held up: one stage for a find, a Named thing, a rig, a level and a great stone. How much is made of each: worth.js. Styles: prize.css =================
+const uPrize = (() => {
+  const X = { auto: 0 };
+  let cur = null;
+  const strong = it => {
+    if (it.h || !uMightOn()) return null;
+    const c = uTchange(it),
+      a = P0.might,
+      b = Math.max(1, Math.round(GEAR.might({ ...h, gear: { ...h.gear, [c.slot]: it } }, c.K1) * 10) / 10);
+    return b > a ? [a, b] : null;
+  };
+  X.strong = strong;
+  // everything the stage says about an item. The figures are those he would have with it on, the same as on every other screen
+  X.item = it => {
+    const c = uTchange(it),
+      up = strong(it),
+      L = GEAR.lines(it, c.K1.s),
+      own = c.cards.map(q => q.n),
+      F = GEAR.uOf(it).map(u => GEAR.NAMED[u].say)[0];
+    return {
+      r: it.r,
+      z: it.r > 3 ? 5 : it.r > 2 ? 4 : 3,
+      it,
+      art: itArt(it),
+      ks: uArtList(it),
+      kind: uKindSay(it) + (!it.h && !c.old ? '. You have none on' : ''),
+      n: GEAR.itemName(it),
+      up,
+      lines: L,
+      am: c.amounts,
+      more: own.length ? `Changes ${uAnd(own.length > 3 ? [...own.slice(0, 2), `${own.length - 2} more cards`] : own)}` : '',
+      say: F || ''
+    };
+  };
+  // q: { r colour, z worth, art, kind, n, up: [a, b], lines, am, more, say, html }   o: { done, to() where it goes, go: 'Take it', alt: ['Keep it for later', f] }
+  X.show = (q, o = {}) => {
+    X.kill();
+    const done = () => o.done?.();
+    if (X.auto || !q) return done();
+    if (q.z === 5 && q.it) return (cur = { z: 5 }), uKept(q.it, () => ((cur = null), done()));
+    const T = BEATS.T[q.z],
+      still = calm(),
+      sp = DB.spd > 2 ? 0.6 : DB.spd > 1 ? 0.8 : 1,
+      e = document.createElement('div'),
+      t = [],
+      at = (f, s) => t.push(setTimeout(f, still ? 0 : s * 1000 * sp));
+    e.id = 'prize';
+    e.className = `z${q.z} r${q.r} ${still ? 'still' : ''} ${q.cl || ''}`;
+    e.tabIndex = -1;
+    e.setAttribute('role', 'dialog');
+    e.setAttribute('aria-modal', 'true');
+    e.setAttribute('aria-label', `${q.n}. ${q.kind || ''}`);
+    e.style.setProperty('--pc', BEATS.HEX[q.r] || BEATS.HEX[2]);
+    let i = 0;
+    const li = s => `<div class="pzi" style="--i:${i++}">${s}</div>`,
+      am = (q.am || []).map(a => `<span class="${a.b > a.a ? 'up' : 'dn'}">${a.n} <i>${a.a}</i> to <b>${a.b}</b></span>`).join('');
+    const body = [
+      ...(q.lines || []).map(l => li(`<p>${esc(l)}</p>`)),
+      am ? li(`<p class="pzm">${am}</p>`) : '',
+      q.more ? li(`<p class="pzd">${esc(q.more)}</p>`) : '',
+      q.html ? li(q.html) : '',
+      q.say ? li(`<p class="pzf">${esc(q.say)}</p>`) : ''
+    ].join('');
+    e.innerHTML = `<i class="pzv"></i><i class="pzg"></i><i class="pzr"></i><canvas aria-hidden="true"></canvas><div class="pzc"><span class="pza">${q.art}</span><div class="pzt"><small class="pzk">${esc(q.kind || '')}</small><h2>${esc(q.n)}</h2>${q.up ? `<p class="pzs">Strength <i>${MIGHT.fmt(q.up[0])}</i> to <b>${MIGHT.fmt(q.up[1])}</b></p>` : ''}${body}</div></div><div class="pzb" ${o.auto ? 'hidden' : ''}>${o.alt ? `<button data-a="pzalt">${esc(o.alt[0])}</button>` : ''}<button class="go" data-a="pztake">${esc(o.go || 'Take it')}</button></div>`;
+    document.body.append(e);
+    fit(e);
+    e.focus({ preventScroll: true });
+    const me = (cur = { e, t, z: q.z, st: 0, o, done, still });
+    // it lands: light, weight, and only now what it is
+    me.land = () => {
+      if (me.st) return;
+      me.st = 1;
+      e.classList.add('s2');
+      BEATS.land(q.z);
+      if (!still) sparks(e, q.z);
+      const g = T.lines,
+        n = i;
+      at(() => e.classList.add('s3'), 0.22);
+      at(() => q.up && !still && uCount(e.querySelector('.pzs b'), q.up[1], q.up[0], 620, MIGHT.fmt), 0.5);
+      at(() => {
+        e.classList.add('s4');
+        me.st = 2;
+        me.t0 = performance.now();
+        if (o.auto) t.push(setTimeout(() => leave(), T.held * 1000 * sp));
+        else e.querySelector('.go')?.focus({ preventScroll: true });
+      }, 0.75 + g * n);
+    };
+    e.style.setProperty('--g', T.lines * sp + 's');
+    requestAnimationFrame(() => e.classList.add('s1'));
+    BEATS.gather(q.z);
+    if (q.z > 3 && !still) {
+      at(BEATS.beat, 0.35);
+      at(BEATS.beat, 0.95);
+    }
+    at(me.land, T.gather);
+    // a tap before the end brings the rest at once, and never takes it: whoever was tapping in a fight does not lose the moment
+    e.onclick = x => {
+      if (x.target.closest('[data-a]')) return;
+      x.stopPropagation();
+      if (o.auto && me.st > 1) return leave();
+      X.rush();
+    };
+    e.onkeydown = x => {
+      if (!['Enter', ' ', 'Escape'].includes(x.key)) return;
+      if (x.target.closest?.('.wkb')) return;
+      x.preventDefault();
+      x.stopPropagation();
+      if (me.st < 2) X.rush();
+      else if (x.target.closest?.('[data-a=pzalt]')) acts.pzalt();
+      else acts.pztake();
+    };
+  };
+  // all of it is in view at once: the picture gives way, never the words
+  const fit = e => {
+    const w = e.querySelector('.pzt');
+    for (const [s, y, c] of [[1, 34], [0.88, 31], [0.76, 28], [0.76, 27, 'long'], [0.64, 23, 'long'], [0.52, 19, 'long'], [0.46, 16, 'tiny']]) {
+      e.classList.toggle('long', !!c);
+      e.classList.toggle('tiny', c === 'tiny');
+      e.style.setProperty('--fs', s);
+      e.style.setProperty('--cy', y);
+      if (w.scrollHeight <= w.clientHeight + 1) return;
+    }
+  };
+  addEventListener('resize', () => cur?.e && fit(cur.e));
+  X.rush = () => {
+    const c = cur;
+    if (!c?.e || c.st > 1) return;
+    c.t.forEach(clearTimeout);
+    if (!c.st) c.land();
+    c.t.forEach(clearTimeout);
+    c.e.classList.add('s3', 's4', 'fast');
+    c.st = 2;
+    c.t0 = performance.now();
+    if (c.o.auto) c.t.push(setTimeout(() => leave(), 900));
+  };
+  X.up = () => !!cur;
+  X.kill = () => {
+    const c = cur;
+    cur = null;
+    if (!c) return;
+    c.t?.forEach(clearTimeout);
+    c.e?.remove();
+    if (c.z === 5) $('keptm')?.remove();
+  };
+  // it goes to where it belongs, and that place answers
+  const leave = f => {
+    const c = cur;
+    if (!c?.e || c.st < 2 || performance.now() - c.t0 < 260) return;
+    cur = null;
+    const a = c.e.querySelector('.pza'),
+      to = c.o.to?.(),
+      end = () => {
+        BEATS.mine(c.z);
+        if (to) {
+          to.classList.remove('hit1');
+          void to.offsetWidth;
+          to.classList.add('hit1');
+        }
+        (f || c.done)();
+        if (f) c.done();
+      };
+    c.e.inert = true;
+    c.e.classList.add('off');
+    const R = to?.getBoundingClientRect(),
+      r = a.getBoundingClientRect();
+    if (!c.still && R?.width && r.width) {
+      const g = a.cloneNode(true);
+      g.className = 'pza pzfly';
+      Object.assign(g.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
+      document.body.append(g);
+      const dx = R.left + R.width / 2 - r.left - r.width / 2,
+        dy = R.top + R.height / 2 - r.top - r.height / 2,
+        s = Math.max(0.1, (R.width * 0.8) / r.width);
+      g.animate([{ transform: 'none' }, { transform: 'scale(1.08)', offset: 0.22 }, { transform: `translate(${dx}px,${dy}px) scale(${s})`, opacity: 0.9 }], { duration: 460, easing: 'cubic-bezier(.45,0,.75,.4)', fill: 'both' });
+      setTimeout(() => {
+        g.remove();
+        end();
+      }, 460);
+    } else setTimeout(end, c.still ? 0 : 160);
+    setTimeout(() => c.e.remove(), c.still ? 0 : 260);
+  };
+  acts.pztake = () => leave();
+  acts.pzalt = () => leave(cur?.o.alt?.[1]);
+  // a burst when it lands, then a few embers rising for as long as it hangs there
+  function sparks(e, z) {
+    const cv = e.querySelector('canvas'),
+      x = cv.getContext('2d'),
+      d = Math.min(2, devicePixelRatio || 1),
+      W = innerWidth,
+      H = innerHeight,
+      r = e.querySelector('.pza').getBoundingClientRect(),
+      X0 = r.left + r.width / 2,
+      Y0 = r.top + r.height / 2,
+      col = getComputedStyle(e).getPropertyValue('--pc'),
+      P = [],
+      put = (k, v) => {
+        const a = Math.random() * 6.283,
+          s = v * (0.35 + Math.random() * 0.65);
+        P.push({ x: X0 + Math.cos(a) * r.width * 0.2, y: Y0 + Math.sin(a) * r.height * 0.2, vx: Math.cos(a) * s, vy: Math.sin(a) * s - (k ? 0 : 60), l: k ? 1.6 + Math.random() * 1.6 : 0.6 + Math.random() * 0.8, t: 0, k, r: k ? 1.1 + Math.random() * 1.3 : 1.2 + Math.random() * 1.8 });
+      };
+    cv.width = W * d;
+    cv.height = H * d;
+    for (let i = 0; i < 18 + z * 14; i++) put(0, 260 + z * 110);
+    let last = performance.now(),
+      due = 0;
+    const go = now => {
+      if (!e.isConnected || e.classList.contains('off')) return;
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      due += dt * (z > 3 ? 11 : 6);
+      while (due > 1) {
+        due--;
+        put(1, 26);
+      }
+      x.setTransform(d, 0, 0, d, 0, 0);
+      x.clearRect(0, 0, W, H);
+      x.strokeStyle = x.fillStyle = col;
+      x.lineCap = 'round';
+      for (let i = P.length - 1; i >= 0; i--) {
+        const p = P[i];
+        p.t += dt;
+        if (p.t > p.l) {
+          P.splice(i, 1);
+          continue;
+        }
+        const q = Math.pow(p.k ? 0.6 : 0.06, dt);
+        p.vx *= q;
+        p.vy = p.vy * q + (p.k ? -26 : 150) * dt;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        x.globalAlpha = (1 - p.t / p.l) * (p.k ? 0.55 * Math.min(1, p.t * 4) : 1);
+        if (p.k) {
+          x.beginPath();
+          x.arc(p.x, p.y, p.r, 0, 7);
+          x.fill();
+        } else {
+          x.lineWidth = p.r;
+          x.beginPath();
+          x.moveTo(p.x, p.y);
+          x.lineTo(p.x - p.vx * 0.035, p.y - p.vy * 0.035);
+          x.stroke();
+        }
+      }
+      requestAnimationFrame(go);
+    };
+    requestAnimationFrame(go);
+  }
+  return X;
+})();
+
+// ================= the pack: what this trip has given you so far, and your gear, cards and tree as they are now. It opens at any moment of a fight, which stands still behind it, and changes nothing =================
+const uPack = (() => {
+  const X = {};
+  let page = 'found',
+    at = 0,
+    N = -1;
+  const things = R => [...(R.w.o?.hz || []), ...(R.way?.bag || []).map(z => ({ k: 'deep', z })), ...R.S.got.filter(g => g.k !== 'salt')],
+    salt = R => R.S.got.reduce((a, g) => a + (g.k === 'salt' ? g.n : 0), 0);
+  X.things = things;
+  X.salt = salt;
+  // the button in the header of the fight: how many things there are in it
+  X.badge = (R, b) => {
+    const n = things(R).length + (salt(R) ? 1 : 0),
+      c = things(R).length,
+      seen = !!(h.st?.maps || n);
+    b.hidden = !seen;
+    if (N === c + '.' + b.dataset.k) return;
+    b.dataset.k = 1;
+    N = c + '.1';
+    b.innerHTML = `${uSvg('M5 9.500h14l1 10.500H4zM8.500 9.500V7.500a3.500 3.500 0 0 1 7 0v2M4.600 14h5.400M14 14h5.400M10 12.500h4v3.500h-4z')}${c ? `<b>${c}</b>` : ''}`;
+    b.setAttribute('aria-label', c ? `Your pack, ${c} found on this trip` : 'Your pack');
+  };
+  const told = g => (g.k === 'deep' ? { s: DOWN.PRIZES[g.z.id].n, sub: DOWN.PRIZES[g.z.id].d, r: 3, pic: uZPic(g.z.id) } : g.k === 'item' ? { s: GEAR.itemName(g.it), r: g.it.r, pic: itArt(g.it) } : (q => ({ ...q, pic: uPicL(q.ks, icon('gem')) }))(FIGHT.lootT(g)));
+  // what becomes of it. Only what is sure is said
+  const fate = R => {
+    const M = R.map;
+    if (M.open) {
+      const n = R.S.got.slice(R.w.o.bank).filter(g => g.k !== 'salt').length;
+      return n ? `<b class="wrn">${n} ${n > 1 ? 'are' : 'is'} safe only once you reach a landing.</b> Fall before that and ${n > 1 ? 'they are' : 'it is'} lost.` : 'All of it is safe.';
+    }
+    if (M.down) return R.way.bag.length ? '<b class="wrn">Take it up by the rope at a landing and it is yours.</b> Fall, and the bag is lost.' : 'What you win at a landing goes in here.';
+    const w = Math.round(GEAR.salt(M.tier, R.dn, h.lvl) * (M.pay ?? 1));
+    return `It is yours whatever happens, even if you fall. Win this map for <b>${num(w)} more salt</b>, experience and a new chart.`;
+  };
+  const found = R => {
+    const L = things(R)
+        .map((g, i) => ({ g, i, q: told(g) }))
+        .sort((a, b) => (b.g.k === 'item') - (a.g.k === 'item') || b.q.r - a.q.r || b.i - a.i),
+      s = salt(R),
+      c = L[at] || L[0];
+    at = Math.max(0, L.indexOf(c));
+    const it = c?.g.k === 'item' && c.g.it,
+      on = it && Object.values({ ...h.gear, ...h.hgear }).some(x => x && x.id === it.id),
+      up = it && !on && uPrize.strong(it);
+    return `<div class="pkf"><header><h2>Found so far</h2><p class="pks"><b class="k-num">${num(s)}</b> salt</p><p class="pkw">${fate(R)}</p></header>${
+      L.length
+        ? `<div class="pkl">${L.map((x, i) => `<button class="bare pki r${x.q.r}" data-a="pkat" data-v="${i}" aria-pressed="${i === at}"><span class="it r${x.q.r}">${x.q.pic}${x.g.n > 1 ? `<b class="n k-num">${x.g.n}</b>` : ''}</span><em>${esc(x.q.s)}</em></button>`).join('')}</div>
+      <section class="pkd find"><header><span class="sp"><b class="nmx r${c.q.r}">${esc(c.q.s)}</b>${it ? `<small>${uKindSay(it)}</small>${on ? '<small>You are wearing it</small>' : uTchange(it).old ? `<small>In place of ${esc(GEAR.itemName(uTchange(it).old))}</small>` : ''}` : ''}</span>${up ? `<p class="pzs">Strength <i>${MIGHT.fmt(up[0])}</i> to <b>${MIGHT.fmt(up[1])}</b></p>` : ''}</header>${on ? GEAR.lines(it, P0.K.s).map(l => `<p>${esc(l)}</p>`).join('') : it ? uChgHtml(uTchange(it), it) : `<p>${esc(c.q.sub || '')}</p>`}</section>`
+        : `<div class="pk0">${uSvg('M5 9.500h14l1 10.500H4zM8.500 9.500V7.500a3.500 3.500 0 0 1 7 0v2')}<p>Nothing but salt yet. Chests, leaders and the boss have the rest.</p></div>`
+    }</div>`;
+  };
+  // the buttons of the town's own pages, made to tell and not to change
+  const mute = s => s.replace(/data-a="(item|slot0|cardo)"/g, (_, k) => `data-a="pk${k}"`).replace(/data-g="[^"]*"/g, ''),
+    withK = (R, f) => {
+      const p = P0;
+      P0 = { ...p, K: R.K };
+      try {
+        return f();
+      } finally {
+        P0 = p;
+      }
+    }; // the figures of this map, with whatever its dangers do to you
+  const town = R => (R.map.open && R.quiet ? '<button data-a="pktown">Change things in town</button>' : '<p class="pkn">You can change this when you are home.</p>');
+  const gear = R =>
+    withK(R, () => {
+      const H = Object.keys(h.hgear).some(s => h.hgear[s]),
+        w = h.hand && HIRES[h.hand] ? HIRES[h.hand].n : h.cls === 'binder' ? 'Your dead' : 'Your hired hand';
+      return mute(
+        `<div class="pkg"><div class="doll">${Object.keys(GEAR.SLOT)
+          .map(s => uSlotB(s, h.gear))
+          .join('')}</div><div class="pka">${uAmts(uFacts())}${H ? `<h3>${esc(w)}</h3><div class="pkh">${['hweapon', 'hcoat', 'hcharm'].map(s => uSlotB(s, h.hgear)).join('')}</div>` : ''}${town(R)}</div></div>`
+      ).replace(/<button class="bare am-(\w+)" data-a="amt" data-v="\w+">([\s\S]*?)<\/button>/g, '<div class="am0 am-$1">$2</div>');
+    });
+  const skills = R => withK(R, () => mute(`<div class="skp"><div class="kds">${uDeckIds().map((id, i) => uKard(id, i)).join('')}</div>${town(R)}</div>`));
+  const PAGES = () => [['found', 'Found'], ...[['gear', 'Gear'], ['skills', 'Skills'], ['tree', 'Tree']].filter(([k]) => !uShutT(k))];
+  const draw = () => {
+    const R = C,
+      e = $('pack');
+    if (!e || !R) return X.shut();
+    const L = PAGES();
+    if (!L.some(p => p[0] === page)) page = 'found';
+    e.dataset.p = page;
+    e.innerHTML = `<header class="pkt"><div class="k-tabs">${L.map(([k, n]) => `<button data-a="pktab" data-v="${k}" aria-pressed="${k === page}">${n}</button>`).join('')}</div><button class="go" data-a="pkx">Back</button></header><div class="pkb"></div>`;
+    const b = e.querySelector('.pkb');
+    if (page === 'tree') UT.peek(b);
+    else b.innerHTML = page === 'found' ? found(R) : page === 'gear' ? gear(R) : skills(R);
+  };
+  X.open = p => {
+    if (!C || C.over || uPrize.up()) return;
+    if (p) page = p;
+    at = 0;
+    if (!$('pack')) {
+      const e = document.createElement('div');
+      e.id = 'pack';
+      e.tabIndex = -1;
+      e.setAttribute('role', 'dialog');
+      e.setAttribute('aria-modal', 'true');
+      e.setAttribute('aria-label', 'Your pack');
+      document.body.append(e);
+      e.focus({ preventScroll: true });
+    }
+    if (F) F.nap = 1;
+    sfx('open');
+    draw();
+  };
+  X.shut = () => {
+    const e = $('pack');
+    if (F) F.nap = 0;
+    if (!e) return;
+    if (!$('ov').hidden) shut();
+    UT.peek?.(null);
+    e.remove();
+  };
+  X.up = () => !!$('pack');
+  acts.pkx = () => {
+    X.shut();
+    sfx('close');
+  };
+  acts.pktab = k => {
+    page = k;
+    at = 0;
+    sfx('tab');
+    draw();
+  };
+  acts.pkat = i => {
+    at = +i;
+    sfx('tab');
+    const y = document.querySelector('#pack .pkf')?.scrollTop || 0;
+    draw();
+    const e = document.querySelector('#pack .pkf');
+    if (e) e.scrollTop = y;
+  };
+  acts.pktown = () => {
+    const k = page;
+    X.shut();
+    uShr.town(k);
+  };
+  acts.pkitem = id => {
+    const it = uFindIt(id);
+    if (!it) return;
+    iS = { id: it.id, s: uTworn(it), e: null, sure: 0 };
+    withK(C, () => sheet(`${uItemHead(it)}${uEpi(it)}`, 'itx r' + it.r));
+  };
+  acts.pkslot0 = s => sheet(`<h2>${uSlotN(s)}</h2><p class="say0">Nothing is worn here.</p>`, 'amx');
+  acts.pkcardo = i =>
+    withK(C, () => {
+      const id = uDeckIds()[+i],
+        c = P0.K.cards[id],
+        L = uRigsOn(id).filter(Boolean);
+      sheet(
+        `<div class="cxh">${uWikiB('card', id, c.n)}<div class="kd face1 t-${c.ty}"><span class="kart">${uPic(uCardArt(id), icon('cards'))}</span>${uCost(c)}</div><div class="cxt"><h2>${esc(c.n)}</h2><p class="cxk">${U_TY[c.ty] || ''}. ${c.cost ? uPl(c.cost, 'breath', 'breath') : 'Costs nothing'}. ${uPl(uCopies(id), 'copy', 'copies')}.</p><p class="cxw">${uKwN(uCardSay(P0.K, id))}</p>${L.map(k => `<p class="cxr">${uBrass(k, 'sm')}<span><b>${RIGS[k].n}.</b> ${RIGS[k].d}</span></p>`).join('')}${uMarks(id).map(m => `<p class="cxr it2">${m.it ? `<span class="mk1">${itArt(m.it)}</span>` : `<span class="mk1">${icon('star')}</span>`}<span><b>${esc(m.n || GEAR.itemName(m.it))}:</b> ${esc(m.d)}</span></p>`).join('')}</div></div>`,
+        'cdx'
+      );
+    });
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape' || !X.up() || !$('ov').hidden) return;
+    e.stopPropagation();
+    acts.pkx();
+  });
+  return X;
+})();
 // ================= 11.0: somebody in danger, the person on the screen; and what a leader has on him =================
 // people.js decides and has every word. battle.js (studio/fx/src/6_soul.js) draws them. This is what lies between: c.js, d.js, first.js and harbour.js each call one function of FOLK where they come past it.
 // Two tasks of one kind, both about wanting something you can see: the person you may reach, the thing you may win.
@@ -6404,8 +6793,7 @@ const FOLK = (() => {
     later = 0;
     changed();
     save(1);
-    sfx('boon');
-    buzz('place');
+    BEATS.land(3);
     if (r.k === 'card' && !r.in) return full(r.id);
     toast(r.k === 'card' ? `${o.n} is in your deck` : r.k === 'hand' ? `${o.n} comes with you` : `${o.n}: yours`);
     home();
@@ -6613,13 +7001,12 @@ const uHunt = (() => {
   X.pick = (R, i, ask) => { if (OPEN.huntPick(R.h, i)) { sfx('card'); FIGHT.paint(); } X.sheet(R, ask, X.won); };
   // the moment itself: the thing, alone, and put on here if it is something to wear. Only then the next three
   X.prize = (R, ask, q) => {
-    const it = q.k === 'item' && R.h.bag.find(x => x.id === q.it.id);
-    ask.innerHTML = `<div class="g-sheet g-hs g-hz"><small>${esc(who(q))} ${q.who === 'r_twins' ? 'are' : 'is'} beaten</small><span class="it r${rar(q)}">${art(q)}</span><h2>${esc(name(q))}</h2><p class="hqd">${does(it ? { ...q, it } : q)}</p><div class="g-hb">${it ? `<button class="bare g-b g-big" data-g="p:hw:0">Keep it for later</button><button class="bare g-b g-big go" data-g="p:hw:1">Wear it now</button>` : `<button class="bare g-b g-big go" data-g="p:hw:0">Go on</button>`}</div></div>`;
-    ask.hidden = false; X.got = it || null;
-  };
-  X.wear = (R, on, ask) => {
-    if (+on && X.got && R.quiet) { uTwear(X.got); R.kit(); FT.refit(R.S, R.K); sfx('unlock'); buzz('good'); FIGHT.hand(); }
-    X.got = null; pend(); FIGHT.paint(); X.sheet(R, ask, 1);
+    let keep = 0; const it = q.k === 'item' && R.h.bag.find(x => x.id === q.it.id), won = `${who(q)} ${q.who === 'r_twins' ? 'are' : 'is'} beaten`, to = () => document.querySelector('#fight .g-pack'),
+      next = () => { if (it && !keep && R.quiet) { uTwear(it); R.kit(); FT.refit(R.S, R.K); FIGHT.hand(); } pend(); FIGHT.paint(); X.sheet(R, ask, 1); };
+    (R.w.o.hz ??= []).push(it ? { k: 'item', it: { ...it } } : q.k === 'rig' ? { k: 'rig', r: q.r, n: 1 } : { k: 'ember', c: q.c, n: q.n });
+    const p = it ? uPrize.item(it) : q.k === 'rig' ? { r: 2, z: 3, art: art(q), n: name(q), lines: [RIGS[q.r].d] } : { r: 2, z: 3, art: art(q), n: name(q), lines: ['Embers change something you have found, for good. In Gear, touch what you wear, then Embers.'] };
+    p.kind = p.kind ? `${won}. ${p.kind}` : won;
+    uPrize.show(p, { to, done: next, ...(it ? { go: 'Wear it now', alt: ['Keep it for later', () => { keep = 1; }] } : {}) });
   };
   // what the picture is told: he comes out, and it is won
   let due = null;
@@ -6627,7 +7014,7 @@ const uHunt = (() => {
   X.rest = (R, ask) => {
     const d = due; due = null; if (!d || R.over) return;
     if (d === 'out') { const q = OPEN.hunt(R.h).it; F?.big?.(`${who(q)} ${q.who === 'r_twins' ? 'are' : 'is'} out`, '#f3b561', cap(OPEN.huntThing(q))); sfx('a_bell'); buzz('rare'); }
-    else setTimeout(() => { if (C === R && R.quiet && !R.over && ask.hidden) { sfx('drop3'); X.prize(R, ask, d); } }, calm() ? 200 : 700);
+    else setTimeout(() => { if (C === R && R.quiet && !R.over && ask.hidden) { X.prize(R, ask, d); } }, calm() ? 200 : 700);
   };
   return X;
 })();
@@ -6680,7 +7067,7 @@ const uShr = (() => {
   }
   // ---------- buttons ----------
   X.press = (R, k, b) => {
-    const ask = q('#fight .g-ask'), v = k.split(':'); if (v[0] === 'pow') return toast(`${RULES[b.dataset.v].n}. ${DOWN.say(b.dataset.v)}`, 3600); if (v[0] === 'hunt') { sfx('open'); return uHunt.sheet(R, ask); } if (v[0] === 'hw') return uHunt.wear(R, v[1], ask); if (v[0] === 'hq') return uHunt.pick(R, +v[1], ask); if (v[0] === 'at') { sel = v[1]; sfx('ui'); return big(R, ask); } if (v[0] === 'down') { X.town('atlas'); return acts.down(); } if (v[0] === 'plan') { sel = null; sfx('open'); return big(R, ask); } ask.hidden = true;
+    const ask = q('#fight .g-ask'), v = k.split(':'); if (v[0] === 'pow') return toast(`${RULES[b.dataset.v].n}. ${DOWN.say(b.dataset.v)}`, 3600); if (v[0] === 'hunt') { sfx('open'); return uHunt.sheet(R, ask); } if (v[0] === 'hq') return uHunt.pick(R, +v[1], ask); if (v[0] === 'at') { sel = v[1]; sfx('ui'); return big(R, ask); } if (v[0] === 'down') { X.town('atlas'); return acts.down(); } if (v[0] === 'plan') { sel = null; sfx('open'); return big(R, ask); } ask.hidden = true;
     if (v[0] === 't') { const [y, c] = v[1].split(',').map(Number); return FIGHT.act(R => OPEN.walk(R, y, c, 1)); } if (v[0] === 'jump') return FIGHT.act(R => OPEN.jump(R, v[1])); if (v[0] === 'call') return FIGHT.act(R => OPEN.call(R)); if (v[0] === 'ring') { sfx('a_bell'); return FIGHT.act(R => OPEN.ring(R)); } if (v[0] === 'take') return FIGHT.act(R => OPEN.takeBell(R));
     if (v[0] === 'home') return FIGHT.act(R => OPEN.home(R)); if (v[0] === 'town') return X.town(v[1]); if (v[0] === 'quit') { DOWN.giveUp(R); return FIGHT.over(0); }
   };
@@ -6801,7 +7188,7 @@ const uBuildsHtml = () => { const L = DOWN.state(h).builds, me = DOWN.build_(h).
 acts.builds = () => sheet(`<h2>Your builds, and how deep they went</h2><p class="dim">A build is named after the great stones on your tree. Change them and you begin another.</p>${uBuildsHtml()}<div class="foot"><button data-a="shut">Close</button></div>`, 'cloth');
 // ---------- one of two Named items, chosen at home ----------
 const uNamedPick = z => { const T = z.L.map(i => GEAR.named(i, Math.max(1, h.maxTier || 1))); for (const t of T) t.roll = 1; return `<h2>Choose one of these</h2><p class="dim">The other one is lost.</p>${T.map((t, j) => { const w = Object.values(h.gear).some(g => g && GEAR.uOf(g).includes(t.u)); return `<div class="bnd"><div class="bnh"><span class="ipc r3">${itArt(t)}</span><span><b>${esc(GEAR.itemName(t))}</b><small>${esc(GEAR.SLOT[GEAR.kind(t)]?.[0] || 'Ring')}, tier ${t.t}${w ? '. You wear one' : ''}</small></span></div>${GEAR.lines(t, P0.K.s).map(l => `<p>${uKw(esc(l))}</p>`).join('')}<button class="k-line" data-a="ntake" data-v="${z.L[j]}"><span>Take this one</span></button></div>`; }).join('')}<div class="foot"><button data-a="prizes">Later</button></div>`; };
-acts.ntake = u => { const z = uZ; if (!z || z.id !== 'named') return; const y = DOWN.whyNot(h, z, 1); if (y) return toast(y); if (!DOWN.use(h, z, 1, { u: +u })) return toast('That cannot be done'); uZ = null; const it = h.bag[0]; sfx('drop3'); buzz('rare'); save(1); town('gear'); acts.item(it.id); };
+acts.ntake = u => { const z = uZ; if (!z || z.id !== 'named') return; const y = DOWN.whyNot(h, z, 1); if (y) return toast(y); if (!DOWN.use(h, z, 1, { u: +u })) return toast('That cannot be done'); uZ = null; const it = h.bag[0]; save(1); town('gear'); shut(); uPrize.show(uPrize.item(it), { done: () => acts.item(it.id) }); };
 // ---------- two into one ----------
 let bS = { a: null, b: null, swap: 0, sure: 0 }; const uBellI = () => uPic('item/x_bell', ''), uBells = () => DOWN.state(h).bell, uMayBlend = it => GEAR.canBlend(it) && (uBells() > 0 || DOWN.mark(h) >= DOWN.K.fair);
 acts.blend = id => { bS = { a: id || iS.id, b: null, swap: 0, sure: 0 }; uBlend(); }; acts.blpick = id => { bS.b = id; bS.swap = bS.sure = 0; uBlend(); }; acts.blswap = () => { bS.swap ^= 1; bS.sure = 0; sfx('tab'); uBlend(); }; acts.blback = () => { if (bS.b) { bS.b = null; return uBlend(); } iS = { id: bS.a, s: null, e: null, sure: 0 }; uItem(); };
@@ -6814,7 +7201,7 @@ function uBlend() {
   <div class="iln">${GEAR.lines(N, K1.s).map(l => `<p>${uKw(esc(l))}</p>`).join('')}</div>${same.length ? `<p class="dim">Both have ${uJoinN(same.map(k => RULES[k].n))}. It counts once.</p>` : ''}${C_.length ? `<h3>${sl && !uTworn(a) && !uTworn(b) ? 'Worn, it would change' : 'The cards it changes'}</h3>${C_.map(c => `<p><b>${esc(CARDS[c].n)}.</b> ${uDiff(uCardSay(K0, c), uCardSay(K1, c))[1]}</p>`).join('')}` : ''}
   <button class="k-text" data-a="blswap">Use the shape and amounts of ${esc(GEAR.itemName(b))}</button><div class="foot ift"><button data-a="blback">Back</button><button class="go" data-a="bldo" ${n ? '' : 'disabled'}>${n ? bS.sure ? 'Yes, make them one' : 'Make them one' : 'You need bell bronze'}</button></div>`, 'itx r3');
 }
-acts.bldo = () => { const a0 = uFindIt(bS.a), b0 = uFindIt(bS.b); if (!a0 || !b0) return; if (!bS.sure) { bS.sure = 1; return uBlend(); } const [a, b] = bS.swap ? [b0, a0] : [a0, b0], sl = uTworn(b); if (!DOWN.blend(h, a, b)) return toast('That cannot be done'); /* one of them was worn: the blend is worn in its place */ if (sl && !uTworn(a)) { const i = h.bag.indexOf(a); if (i >= 0) { h.bag.splice(i, 1); h.gear[sl] = a; } } changed(); save(1); if (tab === 'gear') town(); sfx('drop3'); sfx('craft'); buzz('rare'); iS = { id: a.id, s: null, e: null, sure: 0 }; uItem(); $('sheet').querySelector('.ipc')?.classList.add('forge'); };
+acts.bldo = () => { const a0 = uFindIt(bS.a), b0 = uFindIt(bS.b); if (!a0 || !b0) return; if (!bS.sure) { bS.sure = 1; return uBlend(); } const [a, b] = bS.swap ? [b0, a0] : [a0, b0], sl = uTworn(b); if (!DOWN.blend(h, a, b)) return toast('That cannot be done'); /* one of them was worn: the blend is worn in its place */ if (sl && !uTworn(a)) { const i = h.bag.indexOf(a); if (i >= 0) { h.bag.splice(i, 1); h.gear[sl] = a; } } changed(); save(1); if (tab === 'gear') town(); sfx('craft'); shut(); uPrize.show({ ...uPrize.item(a), kind: 'Two made into one' }, { done: () => { iS = { id: a.id, s: null, e: null, sure: 0 }; uItem(); } }); };
 // ================= what a thing is, said where it is touched: a small card beside the finger. The nine words, lures, Rough marks, and whatever lies in the spoils of a map =================
 // uTip(el, title, html, kind, id) puts the card by el, with a way to that entry of the encyclopaedia. acts.what(k): U_TELL below, asked for by name from any screen
 const uTip = (el, title, html, kind, id) => { const t = $('kwt'), r = el.getBoundingClientRect(); t.innerHTML = `<b>${title}</b>${html}${kind ? uWikiT(kind, id) : ''}`; t.hidden = false; const w = t.offsetWidth, hh = t.offsetHeight; t.style.left = clamp(r.left + r.width / 2 - w / 2, 12, innerWidth - w - 12) + 'px'; t.style.top = clamp(r.top - hh - 8 > 8 ? r.top - hh - 8 : r.bottom + 8, 8, Math.max(8, innerHeight - hh - 8)) + 'px'; };
