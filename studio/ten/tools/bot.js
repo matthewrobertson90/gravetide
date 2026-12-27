@@ -41,7 +41,7 @@ const worth = S => {
       (s.chill || 0) * 1.5 +
       (s.shock || 0);
   }
-  for (const w of S.waves) v -= w.ks.length * 5;
+  /* who waits for room counts as much as if he stood there */ for (const w of S.waves) for (const k of w.ks) v -= 5 + (k.u ? k.u.hp / L : FOES[k.k || k].hp * (k.x || w.x || 1));
   if (S.soul) v += PEOPLE.worth(S);
   if (S.aim && FT.MODE[S.aim.k]) v += AIMS.worth(S);
   /* open marks: what they will cost, less if there is somebody to kill in time. A card up the sleeve is worth keeping for a back */ if (S.debt?.length) {
