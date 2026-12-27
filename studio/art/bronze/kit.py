@@ -5,6 +5,7 @@ M=sys.argv[1]; Z=float(os.environ.get('Z',2)); SMP=int(os.environ.get('SMP',48))
 K=M; M='B'
 if K=='K1': P=dict(panel=(10,10,300,300),thin=(320,10,150,150),go=(480,10,300,64),go_h=(480,84,300,64),quiet=(480,158,180,52),lit=(670,158,180,52),s0=(320,170,72,72),s1=(396,170,72,72),s2=(480,220,72,72),s3=(556,220,72,72),s4=(632,220,72,72),card=(10,320,150,210),nav=(170,320,300,62),div=(170,392,300,20),track=(170,422,200,18),tab=(380,422,100,16),head=(170,450,300,56),crest=(480,302,180,44),plate=(480,356,180,60),chip=(480,426,90,34),slot=(580,426,90,60),tog=(680,302,64,34)); SZ=(860,540)
 elif K=='K3': P=dict(iron=(0,0,320,320)); SZ=(320,320)
+elif K=='K5': P=dict(pin=(8,8,64,64),slate=(84,8,84,84),cuff=(8,100,330,46)); SZ=(346,154)   # what the fight adds: the pin through a card you hold back, the slate, the sleeve
 elif K=='K4':
     from PIL import Image,ImageDraw,ImageFont; from fontTools.ttLib import TTFont; import re
     RT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../..'); _f=TTFont(RT+'/assets/ui/bronze-700.woff2'); _f.flavor=None; _f.save('/tmp/kit/bronze700.ttf'); _s=open(RT+'/data.js').read(); _s=_s[_s.index('const ASC'):]; P={}; TX={}; _x=6
@@ -146,6 +147,17 @@ elif K=='K4':   # letters: a worn bright edge, a shallow hollow where the green 
     for n,(t,px_,base) in TX.items(): x,y,w,h=P[n]; f=ImageFont.truetype('/tmp/kit/bronze700.ttf',int(px_*Z)); dr.text(((x+7)*Z-f.getbbox(t)[0],(y+base+8)*Z),t,font=f,fill=255,anchor='ls')
     m=cv2.remap(np.array(m),xx+wx*.12*Z,yy+wy*.12*Z,cv2.INTER_LINEAR); d=cv2.distanceTransform((m>127).astype(np.uint8),cv2.DIST_L2,5)/Z; big=(yy<134*Z); e=np.where(big,4.2,2.3); top=np.where(big,8.2,4.6)
     t=np.clip(d/e,0,3); h=top*np.where(t<1,np.sqrt(np.clip(1-(1-t)**2,0,1)),1-np.where(big,.30,.13)*ss(1,2.1,t)); h=np.where(d>0,cv2.GaussianBlur(h.astype(np.float32),(0,0),.55*Z),0)+F2*.22+F3*.08; cast(np.where(d>0,d+.35,0),h.astype(np.float32),'bronze',np.where(big,.10,.42).astype(np.float32),np.where(big,1.15,.8).astype(np.float32)); os.environ.setdefault('EXP','.55')
+elif K=='K5':
+    X,Y=xx/Z,yy/Z
+    # the pin: a tapered shank that goes in low on the left, and a head of lit glass in a brass collar
+    x,y,w,h=P['pin']; ax,ay,bx,by=x+42,y+22,x+7,y+57; L=math.hypot(bx-ax,by-ay); u=((X-ax)*(bx-ax)+(Y-ay)*(by-ay))/L; v=np.abs((X-ax)*(by-ay)-(Y-ay)*(bx-ax))/L; r=3.6-2.3*np.clip(u/L,0,1)**1.4; dd=np.where((u>0)&(u<L),r-v,0); cast(np.maximum(dd,0),4*np.sqrt(np.clip(dd,0,9))*(1-.35*np.clip(u/L,0,1)),'brass',.35)
+    q=np.hypot(X-ax,Y-ay); d=np.maximum(0,20-q); cast(np.where(d<8.6,np.minimum(d,(8.6-d)*1.8),0),6+rim(d,8,7)+F2*.1,'brass',.3); gl(d,7.2,2,7.5,11)
+    # the slate: split stone, chipped along its edge
+    d=shape('slate',22,.5,1,'cut'); lay=np.floor(fbm(46,30,o=4)*5)/5*1.5; sc_=lines(lambda m:[poly(m,np.array([[R.uniform(88,164),R.uniform(10,90)],[R.uniform(88,164),R.uniform(10,90)]])*Z,.35) for _ in range(9)],.5); hh_=3.2*np.sqrt(np.clip(1-(1-np.clip(d/3.2,0,1))**2,0,1))+lay+F3*.10+F2*.12-sc_*.4; c=mix((.022,.031,.040),(.050,.066,.080),ss(-.3,.8,F2*.6+F3*.4)); c=mix(c,(.12,.135,.14),np.clip(ss(2.4,.6,d)*.55+sc_*.25,0,1)); put(d,hh_,c,.62+F3*.1,0.)
+    # the sleeve: heavy oilskin in folds, a turned and stitched hem along its mouth, two brass buttons
+    x,y,w,h=P['cuff']; m=ss(0,1,Y-y-3-1.6*np.sin((X-x)/w*np.pi)-0); d=shape('cuff',7,.35,0,'cut'); t=(Y-y)/h; fo=fbm(34,150,o=3); fo2=fbm(11,60,o=3); hem=np.clip(1-np.abs(Y-y-9)/7.5,0,1); hh_=5+np.sqrt(np.clip(1-((t-.42)/.62)**2,0,1))*6+fo*4.2*ss(.18,.5,t)+fo2*1.5*ss(.2,.6,t)+np.sqrt(hem)*3.2+F3*.05
+    st=lines(lambda m:[poly(m,np.array([[x+9+i*6.2,y+15.2],[x+12.4+i*6.2,y+15.2]])*Z,1.0) for i in range(int((w-16)/6.2))],.6); c=mix((.030,.044,.046),(.075,.100,.098),ss(-.2,.9,fo*.6+F2*.4)); c=mix(c,(.36,.27,.15),st*.8); put(d,hh_-ss(1.2,0,np.abs(Y-y-17.4))*1.2+st*.7,c,np.clip(.40+F2*.12+F3*.06,.2,.8),0.)
+    for a in(x+20,x+w-20): q=np.hypot(X-a,Y-y-29); e=np.maximum(0,6.2-q); cast(e,16+np.sqrt(np.clip(1-(np.clip(q,0,6.2)/6.2)**2,0,1))*2.6+np.where(np.abs(q-3.6)<.8,-.9,0)-np.where((np.abs(np.abs(X-a)-1.3)<.55)&(np.abs(Y-y-29)<.55),2,0),'brass',.35)
 elif K=='K3':
     d=np.full((H,W),50,np.float32); dark(d,2.4+HAM*.55+F2*.22+F3*.05)
 else:

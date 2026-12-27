@@ -234,7 +234,7 @@ const FT = (() => {
       },
       sig: S => {
         const why = S.quiet || S.over ? 'Nobody is awake.' : S.lent ? 'Once a turn.' : (S.debt || []).length >= 3 ? 'Three marks are open.' : null;
-        return { can: !why, why, val: (S.debt || []).slice(), d: SIGS.reaver.d.replace('{x}', debtOf(S)).replace('{h}', paidOf(S)) };
+        return { can: !why, why, val: (S.debt || []).slice(), cost: debtOf(S), d: SIGS.reaver.d.replace('{x}', debtOf(S)).replace('{h}', paidOf(S)) };
       }
     },
     // one card up the sleeve: { id, u, hid: 1 }

@@ -865,7 +865,7 @@ Object.assign(Field.prototype, {
   // ----- the pose table -----
   pack(G, B) {
     const L = this.ord; L.length = 0; const put = v => { v.lay = this.layerOf(v); v.key = v.lay * 100 + (v.kid ?? (v.kid = v.boss ? 0 : 1 + [...v.ty].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 89, 7))) + v.Y * .01; L.push(v); }; for (const v of this.V.values()) put(v); this.standing(L); for (let i = 1; i < L.length; i++) { const v = L[i]; let j = i - 1; while (j >= 0 && L[j].key > v.key) { L[j + 1] = L[j]; j--; } L[j + 1] = v; }
-    this.rn = 0; for (const v of L) if (v.thing) this.still(G, v, B); else this.rows(G, v, B); this.rs = this.rn; G.pn = this.rn;
+    this.rn = 0; for (const v of L) if (v.thing && v.wy != null) this.still(G, v, B); else this.rows(G, v, B); this.rs = this.rn; G.pn = this.rn;
   },
   row(G, pic, r, body, k) { const q = this.rw[this.rn]; if (this.rn >= G.PN) return 0; q.t = pic.t; q.m = pic.m; q.r = r; const o = this.rn++ * RW * 4; body.write(G.pa, o + RH * 4, k); G.pa.set(HD, o); return 1; },
         shadows(G, gl, B) {
@@ -3451,6 +3451,269 @@ Object.assign(Field.prototype, {
   }
 });
 const CRN = { burn: 1, poison: 1, bleed: 1, might: 1, chill: 1, shock: 1 };
+// ---------- 11.0: the signatures on the ground. Told by c.js in I.sig (studio/ui/work/sig.js): graves [{ y, c, t (what he would keep), hot }], arc [[y, c]], free [[y, c]], pass [{ a, b }]; sgs = { store, more } for the rods ----------
+{
+  const P0 = Field.prototype,
+    { paint, run, lines, planFx } = P0,
+    BOLT = new Path2D('M34 4L14 36h14l-6 24 28-36H34l8-20z'),
+    STONE = new Path2D('M13 60V23a19 19 0 0 1 38 0v37zM29 17h6v8h8v6h-8v15h-6V31h-8v-6h8z'),
+    FLAME = new Path2D('M30 60C16 60 8 51 8 39 8 22 26 18 24 2c17 10 32 25 32 39 0 12-10 19-26 19zM31 54c7 0 11-4 11-9 0-6-5-9-6-15-7 4-14 9-14 16 0 5 4 8 9 8z');
+  Object.assign(P0, {
+    paint(I = {}) {
+      paint.call(this, I);
+      const g = I.sig;
+      if (!g || !this.mcv) return;
+      const x = this.mcv.getContext('2d'),
+        Q = PQ,
+        L = this.left || 0,
+        T = this.top,
+        on = (y, c) => y >= T && y < T + ROWS && c >= L && c < L + COLS,
+        put = (y, c, p, s, dx, dy, f, st) => {
+          x.save();
+          x.translate((c - L + dx) * Q - s / 2, (y - T + dy) * Q - s / 2);
+          x.scale(s / 64, s / 64);
+          x.lineWidth = 9;
+          x.strokeStyle = st || 'rgba(4,8,10,.85)';
+          x.stroke(p);
+          x.fillStyle = f;
+          x.fill(p, 'evenodd');
+          x.restore();
+        };
+      for (const p of g.graves || [])
+        if (on(p.y, p.c)) {
+          if (p.t) {
+            const G = x.createRadialGradient((p.c - L + 0.5) * Q, (p.y - T + 0.55) * Q, 4, (p.c - L + 0.5) * Q, (p.y - T + 0.55) * Q, Q * 0.52);
+            G.addColorStop(0, `rgba(255,190,96,${p.hot ? 0.62 : 0.42})`);
+            G.addColorStop(1, 'rgba(255,170,80,0)');
+            x.fillStyle = G;
+            x.fillRect((p.c - L) * Q, (p.y - T) * Q, Q, Q);
+          }
+          put(p.y, p.c, STONE, p.t ? 54 : 34, 0.5, 0.52, p.t ? '#ffd58c' : 'rgba(150,158,152,.75)');
+        }
+      if (g.arc?.length) {
+        const C = g.arc.filter(p => on(...p));
+        x.fillStyle = 'rgba(255,226,92,.22)';
+        for (const [y, c] of C) x.fillRect((c - L) * Q + 5, (y - T) * Q + 5, Q - 10, Q - 10);
+        x.strokeStyle = 'rgba(255,232,120,.9)';
+        x.lineWidth = 4;
+        x.setLineDash([14, 9]);
+        for (const [y, c] of C) x.strokeRect((c - L) * Q + 7, (y - T) * Q + 7, Q - 14, Q - 14);
+        x.setLineDash([]);
+        for (const [y, c] of C) put(y, c, BOLT, 40, 0.24, 0.27, '#ffe85c');
+      }
+      for (const [y, c] of g.free || [])
+        if (on(y, c)) {
+          x.font = `700 32px ${FG}`;
+          x.lineWidth = 8;
+          x.strokeStyle = 'rgba(2,16,18,.9)';
+          x.fillStyle = '#0d4a4c';
+          x.beginPath();
+          x.arc((c - L + 0.17) * Q, (y - T + 0.24) * Q, 17, 0, 7);
+          x.stroke();
+          x.fill();
+          x.fillStyle = '#eafffa';
+          x.fillText('0', (c - L + 0.17) * Q, (y - T + 0.24) * Q + 2);
+        }
+      this.mch = 1;
+    },
+    // whom the fire of somebody who falls goes to
+    lines(x) {
+      lines.call(this, x);
+      for (const l of this.I.sig?.pass || []) {
+        const a = this.V.get(l.a),
+          b = this.V.get(l.b);
+        if (!a || !b) continue;
+        const p = this.foot(a),
+          q = this.foot(b),
+          x0 = p.x,
+          y0 = p.y - p.s * 0.5,
+          x1 = q.x,
+          y1 = q.y - q.s * 0.45,
+          mx = (x0 + x1) / 2,
+          my = Math.min(y0, y1) - p.s * 0.45,
+          at = k => [(1 - k) * (1 - k) * x0 + 2 * k * (1 - k) * mx + k * k * x1, (1 - k) * (1 - k) * y0 + 2 * k * (1 - k) * my + k * k * y1];
+        x.lineCap = 'round';
+        for (const [w, c] of [
+          [8, 'rgba(20,6,0,.75)'],
+          [4, '#ff8b3d']
+        ]) {
+          x.lineWidth = w;
+          x.strokeStyle = c;
+          x.beginPath();
+          x.moveTo(x0, y0);
+          x.quadraticCurveTo(mx, my, x1, y1);
+          x.stroke();
+        }
+        const k = this.cm ? 0.55 : (this.t * 0.8) % 1,
+          [fx, fy] = at(k),
+          s = p.s * 0.36;
+        for (const [X, Y, z] of [
+          [fx, fy, s],
+          [x1, y1, s * 0.8]
+        ]) {
+          x.save();
+          x.translate(X - z / 2, Y - z * 0.6);
+          x.scale(z / 64, z / 64);
+          x.lineWidth = 10;
+          x.strokeStyle = 'rgba(20,6,0,.85)';
+          x.stroke(FLAME);
+          x.fillStyle = '#ffc266';
+          x.fill(FLAME, 'evenodd');
+          x.restore();
+        }
+      }
+    },
+    // rods glow with what they store, and breathe with what End turn would add
+    planFx(dt) {
+      planFx.call(this, dt);
+      const s = this.sgs;
+      if (!s || !(s.store || s.more)) return;
+      const X = this.FX,
+        k = s.store + s.more * (0.3 + 0.3 * Math.sin(this.t * 4));
+      for (const v of this.V.values()) {
+        if (v.ty !== 'c_rod' || v.dead || v.in < 0.5) continue;
+        const p = this.foot(v),
+          y = p.y - p.S * 0.62;
+        X.light(p.x, p.y - p.s * 0.3, p.s * (1 + 0.35 * k), [1, 0.86, 0.36], 0.35 * k);
+        X.spr(LG, A.GLOW, p.x, y, p.s * (0.5 + 0.22 * k), p.s * (0.5 + 0.22 * k), 0, [1, 0.88, 0.42], 0.55 * k, 1);
+        X.ring(LG, p.x, p.y, p.s * 0.36, [1, 0.85, 0.35], 0.4 * k, 0.85, 0.08, 0.3, 0.6);
+        if (!this.cm && s.store && Math.random() < 0.05 * s.store) {
+          const a = Math.random() * TAU;
+          X.bolt(LF, p.x, y, p.x + Math.cos(a) * p.s * 0.4, p.y + Math.sin(a) * p.s * 0.2, 2.2, LC.light, 0.9, Math.random());
+        }
+      }
+    },
+    run(e) {
+      const X = this.FX,
+        U = this.geo.cw,
+        me = this.hero,
+        g = this.g,
+        more = w => (this.wait += (this.cm ? w * 0.6 : w) * this.pc);
+      switch (e.t) {
+        case 'mark':
+          if (me) this.tell(me, '+1 breath', '#a9f0e4', 18);
+          sfx('cast_rite', { v: 0.5, rate: 1.5 });
+          more(120);
+          break;
+        case 'paid':
+          if (me) this.tell(me, 'mark paid', '#e9e6da', 16, '', 26);
+          sfx('a_chime', { v: 0.6, rate: 1.3 });
+          more(60);
+          break;
+        case 'due':
+          if (me) {
+            const b = Math.min(me.g, e.d);
+            me.g -= b;
+            me.hp = Math.max(0, me.hp - e.d + b);
+            me.hit = 1;
+            me.hc = LC.blood;
+            this.hurt = Math.max(this.hurt, 0.5);
+            this.tell(me, '-' + (e.d - b), 'ouch', 26, 'the slate');
+            sfx('ouch', { big: 0 });
+            more(260);
+          }
+          break;
+        case 'hide':
+          sfx('card');
+          sfx('step', { v: 0.6 });
+          more(60);
+          break;
+        case 'store':
+          for (const v of this.V.values())
+            if (v.ty === 'c_rod' && !v.dead) {
+              const p = this.foot(v);
+              if (g) {
+                X.strike(p.x + rnd(-8, 8), p.y - p.S * 1.5, p.x, p.y - p.S * 0.6, LC.light, 4, 0);
+                X.lum(p.x, p.y - p.s * 0.4, p.s * 2, [1, 0.86, 0.36], 1.1, 0.5);
+              }
+            }
+          this.sgs = { store: e.n, more: 0 };
+          sfx('charge', { v: 0.6, rate: 1.3 });
+          more(150);
+          break;
+        case 'arc': {
+          const R = [...this.V.values()].filter(v => v.ty === 'c_rod' && !v.dead).map(v => this.foot(v)),
+            C = e.cells.map(p => this.at(...p)),
+            row = e.cells.every((p, i) => !i || Math.abs(p[0] - e.cells[i - 1][0]) + Math.abs(p[1] - e.cells[i - 1][1]) < 2);
+          if (g && R.length) {
+            const far = (p, q) => Math.hypot(p.x - q.x, p.y - q.y),
+              top = p => [p.x, p.y - (p.S || 0) * 0.6];
+            if (row && R.length > 1) {
+              const a = R.sort((p, q) => far(p, C[0]) - far(q, C[0]))[0],
+                L = [top(a), ...C.map(p => [p.x, p.y - p.s * 0.2]), top(R[1])];
+              for (let n = 0; n < 2; n++) for (let i = 1; i < L.length; i++) X.strike(...L[i - 1], ...L[i], LC.light, n ? 3 : 7, i * 0.02 + n * 0.07);
+            } else
+              C.forEach((p, i) => {
+                const a = R.slice().sort((r, q) => far(r, p) - far(q, p))[0];
+                X.strike(...top(a), p.x, p.y, LC.light, 5, i * 0.015);
+              });
+            for (const p of C) {
+              X.lum(p.x, p.y, p.s * 1.6, [1, 0.9, 0.5], 1.2, 0.35);
+              X.sparks(p.x, p.y - p.s * 0.1, 4, 200, LC.light);
+            }
+          }
+          this.sgs = { store: Math.max(0, (this.sgs?.store || 1) - 1), more: 0 };
+          sfx('hit_light');
+          sfx('a_thunder', { v: 1.1, rate: 1.4 });
+          this.kick(9);
+          more(230);
+          break;
+        }
+        case 'pass': {
+          const a = this.V.get(e.a),
+            b = this.V.get(e.b);
+          if (a && b) {
+            const p = this.foot(a),
+              q = this.foot(b),
+              x0 = p.x,
+              y0 = p.y - p.s * 0.4,
+              x1 = q.x,
+              y1 = q.y - q.s * 0.45,
+              up = Math.max(p.s * 0.7, Math.hypot(x1 - x0, y1 - y0) * 0.45);
+            if (g && !this.cm) {
+              let last = 0;
+              X.ev(0.34, k => {
+                const X_ = x0 + (x1 - x0) * k,
+                  Y = y0 + (y1 - y0) * k - Math.sin(k * Math.PI) * up;
+                X.light(X_, Y, U * 2, LC.fire, 1.1);
+                X.spr(LG, A.GLOW, X_, Y, U * 1.1, U * 1.1, 0, [1, 0.5, 0.14], 1.7, 1);
+                X.spr(LG, A.GLOW, X_, Y, U * 0.3, U * 0.34, 0, [1, 0.92, 0.6], 2.2, 1);
+                if (k - last > 0.05) {
+                  last = k;
+                  X.embers(X_, Y, 8, 80, LC.fire, 1.5);
+                }
+              });
+              X.after(0.32, () => {
+                X.embers(x1, y1, 16, 200, LC.fire);
+                X.lum(x1, y1, U * 2.2, LC.fire, 1.2, 0.4);
+              });
+            }
+            sfx('burn', { v: 1.2, rate: 0.85 });
+            more(this.cm ? 60 : 320);
+          }
+          break;
+        }
+        case 'rush': {
+          const h = this.meAt();
+          this.big('Three in one turn', '#ffd98a', '1 breath and a card', 1);
+          sfx('a_chime', { v: 1.6, rate: 0.8 });
+          sfx('level', { v: 0.55 });
+          this.kick(7);
+          if (!this.cm && this.speed < 3 && this.rush === 1) this.slow = Math.max(this.slow, 0.35);
+          if (g) {
+            for (let i = 0; i < 3; i++)
+              X.after(i * 0.09, () => X.ev(0.75, q => X.ring(LG, h.x, h.y, U * (0.4 + eo(q) * (2.2 + i)), i === 1 ? [0.55, 1, 0.92] : [1, 0.76, 0.36], (1 - q) * 1.2, 0.86, 0.06, 0.4, 0.5)));
+            X.lum(h.x, h.y - U * 0.4, U * 4.5, [1, 0.78, 0.42], 1.4, 0.7);
+            X.motes(h.x, h.y - U * 0.3, 26, U * 3, [1, 0.8, 0.42], { s: 1.4 });
+          }
+          more(380);
+          break;
+        }
+      }
+      return run.call(this, e);
+    }
+  });
+}
 // ================= one lantern: yours. It falls on whoever will hit you if you end the turn now; everybody else stands in the cold and the dark =================
 // v.lit goes to 1 for him. The light itself is made in the shaders (1_gl.js: FS_LAMP lays it on the ground, FS_SPR on the bodies, FS_SHD throws the shadow); here is only who, where and how much.
 // the lamp itself, cut from the post it hangs on along the shore
