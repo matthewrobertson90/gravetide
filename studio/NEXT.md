@@ -1,24 +1,19 @@
-# START HERE: after 10.0 (27 Dec 2026)
-10.0 is live (05:30, 27 Dec 2026). How it all works: `studio/HANDBOOK.md`. State and numbers: `studio/ten/PROGRESS.md`. Every balance finding: `studio/ten/BALANCE.md`. To go back: branches `release-10.0`, `release-9.6`, `release-9.5`, `release-9.0`.
-**Ask the owner first:** does he choose, or does he look for the red number? Which build did he want next, and did he get it? Did he go back down after a fall?
+# START HERE: after 11.0 (27 Dec 2026)
+11.0 answers the owner's thirty orders of 27 December: `studio/eleven/ORDERS.md`. How it all works: `studio/HANDBOOK.md`. Figures: `studio/eleven/BALANCE.md`. What players who knew nothing said: `studio/eleven/PLAYERS.md`. To go back: branch `release-10.0`.
+**Ask the owner first:** did he stand in a red square on purpose? Did he try to reach somebody, and was it worth it? Which of Dot's four voices (sent to him with the release)? Has he a Suno theme?
+
+## Waiting for him
+1. **The Suno theme.** `studio/art/key/MUSIC.md`, "Dropping in the theme": file names, key, tempo, prompts. `studio/art/key/theme.py` puts it in.
+2. **Dot's voice.** Now A. `python3 studio/art/audio/dot.py --voice B` changes all twenty-two lines (needs the model files, links at the top of the script).
 
 ## Standing orders
-Figures always true. Readable on his Fold (690x735, with browser bars 690x600). The bottom menu works anywhere. No timers, dailies, streaks or gacha. No free way out of a fight. Drowned bronze. The sea goes back, places have fixed strengths and first prizes, one ladder, one Next line. From 10.0 characters carry over: never reset them again without his word. Change what a piece asks before its number; keep finished builds ridiculous.
+Figures always true. Readable on his Fold (690x735, with browser bars 690x600). The bottom menu works anywhere. No timers, dailies, streaks or gacha (three kills in one turn is a rule of the fight, not a streak). No free way out of a fight. Drowned bronze. The sea goes back, places have fixed strengths and first prizes, one ladder, one Next line. Characters carry over: never reset them again without his word. Change what a piece asks before its number; keep finished builds ridiculous. An option shows itself, never which one is best.
 
-## 10.1, in this order
-1. What he says after playing.
-2. **Weak and early maps are dull once a trick is found.** Every cold player had one: Stand Fast and Keep the Count (now costs half the Guard), Shock and a third card, False Light. Answer with mixes of the monsters there are, not with new ones.
-3. **Bosses who ignore a class's tool** turn into "same three cards": false light and shoves do nothing to them. A boss should always have something to line up, as Mother Mildew has with her Bloaters.
-4. **Four that belong together** beat four others by 15 only for Puppet, Yard, Fleet and Brew. Wall, Back, Arc, Clap and Ledger do not (`BALANCE.md`).
-5. The Yard and Round the Back are the weakest finished builds (70 and 78% at a fair map); Thunder and Clap the strongest (98 and 100).
-6. Something that changes the build turns up 12 to 14 times in 100 late, asked 17: `node studio/ten/tools/late.js`.
-7. Not measured one by one: most Named items below the street, most rigs, blends beyond the six tried.
-8. Levels feel thin ("1 Craft"). After map 4 four things open at once.
-9. Crowds: signs and life bars pile up when five stand together.
-10. Controller for the ROG Ally X; Safari; live Google sign-in; sound by ear; a real phone other than his.
-11. The first stones of the tree are amounts ("1 Strike"): a rule that changes a card within the first two levels.
-12. In a fight nothing says why a card drew nothing, or what burst when it died.
-
-13. A tap that does nothing should say why (a card put down, a figure in the way, somebody still moving).
-14. The Rising Ember on early things changes nothing yet ("Strike 1").
-15. Kept and Keep on cards look alike. Animations drag for a finished build, even at 2x.
+## Next, in this order
+1. What he says after playing, above all on a real phone: speed, light, sound have only been measured here, never seen or heard on one.
+2. Real choices: players had one in 15 of 35 and 14 of 32 turns early, about 7 of 23 late with a finished Wrecklight. Late fights are decided by "step out of the red".
+3. A finished Parish (Wakekeeper) still beats half the bosses of its strength in under 4 turns; Clap, Arc, Decoy and Yard take 9 to 13.
+4. The Mill Wheel and Saint Undertow are much harder two tiers up than the Dredger, the Bellringer and the Council.
+5. The way down has not been played by a cold player since its blows were smoothed below floor 12.
+6. Not measured one by one: most Named items, most rigs, blends beyond the six tried, the small lines of tiers 1 to 3.
+7. Controller for the ROG Ally X; Safari; live Google sign-in.
