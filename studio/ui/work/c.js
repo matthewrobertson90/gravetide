@@ -1201,7 +1201,7 @@ const FIGHT = (() => {
       };
     return `<p class="due">${L.slice(0, 6)
       .map(h => `${nm_(h)} <b>${h.d}</b>`)
-      .join(', ')}${L.length > 6 ? ' and more' : ''}.${g ? ` Guard takes ${g}${g > S.me.g ? `: ${S.me.g} now, ${g - S.me.g} more when you end the turn` : ''}.` : ''}</p>`;
+      .join(', ')}${L.length > 6 ? ' and more' : ''}.${g ? ` Guard takes ${g}${g > S.me.g ? ` (${S.me.g} now, ${g - S.me.g} more at End turn)` : ''}.` : ''}</p>`;
   };
   const swapAt = p => !S.quiet && !p.thing && p.hp > 0 && FT.steps(S)[FT.key(S, p.y, p.c)];
   const I_waves = () => {
