@@ -217,6 +217,7 @@ const FIGHT = (() => {
     me: u.id === 'me' ? 1 : 0,
     thing: u.thing ? 1 : 0,
     chg: u.boss && u.int?.n === 1 && !u.int.go && u.int.d ? 1 : 0,
+    tr: u.tr === 'warded' && u.wd ? '' : u.tr || '',
     pose: poseOf(u)
   });
   const unitsOf = () => [S.me, ...S.pals, ...S.foes].filter(u => u.hp > 0 && (S.w.open ? FT.on(S, u.y, u.c) : u.y >= S.top - 2 && u.y < S.top + 9)).map(unitOf),
@@ -311,6 +312,8 @@ const FIGHT = (() => {
     ]
       .filter(Boolean)
       .join(', ');
+  // the one word a blow leaves on you that is worth a mark beside its figure
+  const leaves = (e, b) => Object.keys(b.fx || {})[0] || (b.k !== 'pull' && b.pull ? 'pull' : b.cage ? 'cage' : FT.D(e).latch ? 'latch' : '');
   function signs(P, I, B = S) {
     const amt = (e, d) => {
       const q = B === S ? e : B.foes.find(x => x.id === e.id) || e;
@@ -342,9 +345,10 @@ const FIGHT = (() => {
         x = withIt(e, b),
         late = b.d && !b.go && b.n > 1,
         fell = P.fell.includes(e.id);
+      // what stands over him: his figure if he hits you or yours, one mark if he does something else that matters, and nothing at all if he does not. v and x are only read when he is touched
       if (mine.length) {
         const n = mine.reduce((a, h) => a + h.d, 0);
-        o.set(e.id, { k, v, n, x: fell && b.k !== 'burst' ? 'then dies' : x, to: 'me' });
+        o.set(e.id, { k, v, n, x: fell && b.k !== 'burst' ? 'then dies' : x, w: leaves(e, b), to: 'me' });
         I.links.push({ a: e.id, b: 'me', c: 'me' });
       } else if (pal) {
         const p = byId(pal.id) || P.N?.pals?.find(p => p.id === pal.id) || { id: pal.id, side: 'us', n: 'Your hand' };
@@ -355,21 +359,20 @@ const FIGHT = (() => {
           to: 'pal'
         });
         I.links.push({ a: e.id, b: pal.id, c: 'pal' });
-      } else if (fell && b.k !== 'burst') o.set(e.id, { k: 'skull', v: 'Dies first', good: 1 });
+      } else if (fell && b.k !== 'burst') o.set(e.id, { k: 'skull', v: 'Dies first', good: 1, m: 1 });
       else if (own.has(e.id)) {
         o.set(e.id, { k, v: 'Hits his own', good: 1 });
         I.links.push({ a: e.id, b: own.get(e.id), c: 'own' });
       } else if (late) {
-        o.set(e.id, { k, v, n: amt(e, b.d), x: `in ${b.n} turns`, late: 1 });
+        o.set(e.id, { k: 'wind', v: `${v} ${amt(e, b.d)}`, x: `in ${b.n} turns`, late: 1, m: 1 });
         if (placed(b)) {
           const t = FT.prey(S, e);
           I.links.push({ a: e.id, b: t.id, c: 'late' });
         }
-      } else if (b.go || (b.k === 'pull' && b.d))
-        o.set(e.id, { k, v: b.go ? 'Can\u2019t reach' : v, m: b.go ? 'too far' : '', n: b.go ? null : amt(e, b.d), good: b.go ? 1 : 0 });
+      } else if (b.go) o.set(e.id, { k, v: 'Can\u2019t reach', good: 1 });
       else if (b.d) {
-        o.set(e.id, { k, v, n: amt(e, b.d), x, off: 1 });
-        if (!EVERY.includes(b.k)) {
+        o.set(e.id, { k, v: `${v} ${amt(e, b.d)}`, x, off: 1, m: b.k === 'pull' ? 1 : 0 });
+        if (!EVERY.includes(b.k) && b.k !== 'pull') {
           const c = FT.blowCells(S, e),
             q = c.length && (e.int.at || c[Math.floor(c.length / 2)]);
           if (q) I.links.push({ a: e.id, at: q, c: 'off' });
@@ -385,7 +388,7 @@ const FIGHT = (() => {
                 : b.guard
                   ? `${b.guard}`
                   : '';
-        o.set(e.id, { k: b.call ? 'call' : k, v: `${b.call ? 'Calls' : v} ${fx}`.trim(), x: b.n > 1 ? `in ${b.n} turns` : '', help: 1 });
+        o.set(e.id, { k: b.call ? 'call' : k, v: `${b.call ? 'Calls' : v} ${fx}`.trim(), x: b.n > 1 ? `in ${b.n} turns` : '', help: 1, m: 1 });
       }
     }
     I.mine = mineOf(P);
@@ -611,11 +614,18 @@ const FIGHT = (() => {
       I.mine = null;
       I.red = I.red.map(r => ({ ...r, n: 0 }));
     }
+    // whoever would turn before he acts shows it before you walk behind him
+    if (sl?.t === 'sq' && !S.quiet && FT.turnsTo)
+      I.turns = FT.awake(S)
+        .map(e => ({ id: e.id, now: e.f, ...FT.turnsTo(S, e, sl.y, sl.c) }))
+        .filter(t => t.f && (t.f[0] !== t.now[0] || t.f[1] !== t.now[1]) && turnNear(byId(t.id), sl));
     A.I = I;
     F.show(I);
     info();
     hud();
   }
+  // only for a boss, or for one you would stand next to: anybody else's turn changes nothing for you
+  const turnNear = (e, q) => e.boss || FT.cellsOf(e).some(p => Math.abs(p[0] - q.y) + Math.abs(p[1] - q.c) <= 1);
   const orderAt = (p, y, c) => {
     const u = FT.at(S, y, c),
       O = FT.orderOk(S, p);
