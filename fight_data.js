@@ -24,7 +24,7 @@ const TAKES = {
   whaler: { n: 'Harpoon', reach: 'line', d: 'Shoots in a straight line at any distance.' },
   skitter: { n: 'A Pair', two: 1, d: 'Two get up, with half the life each.' },
   brute: { n: 'Heavy Hand', atk: 2, mv: -1, d: 'Hits twice as hard, but walks 1 square less.' },
-  acolyte: { n: 'Curse', on: { exposed: 2 }, d: 'What it hits is Exposed for 2 turns.' },
+  acolyte: { n: 'Curse', on: { exposed: 2 }, d: 'What it hits is Exposed for 2 of your turns.' },
   leech: { n: 'Thirst', latch: 1, d: 'Heals by as much as it hurts.' },
   bearer: { n: 'Not Yet', again: 1, d: 'The first time it falls, it gets up again with half its life.' },
 };
@@ -212,7 +212,7 @@ const HIRES = {
 // two of these each, chosen in their own tab. for: only that hand
 const OATHS = {
   twice: { n: 'Paid Double', d: 'Strikes twice.', at: 14 }, share: { n: 'Shoulder to Shoulder', d: 'Gets half the Guard your Guard cards give you.', at: 4 }, word: { n: 'On Your Word', d: 'When you play a Guard card, strikes at once if anybody is in reach.', at: 8 },
-  oil: { n: 'Shared Oilskin', d: 'You gain 5 Guard at the end of your turn while they stand next to you.', at: 4 }, mark: { n: 'Good Eye', d: 'What they hit is Exposed until your next turn ends.', at: 8 }, last: { n: 'Never Heard to Complain', d: 'Once a fight, a blow that would drop them leaves them on 1.', at: 4 },
+  oil: { n: 'Shared Oilskin', d: 'You gain 5 Guard at the end of your turn while they stand next to you.', at: 4 }, mark: { n: 'Good Eye', d: 'What they hit is Exposed until your next turn ends. With Ada Finch, a turn longer.', at: 8 }, last: { n: 'Never Heard to Complain', d: 'Once a fight, a blow that would drop them leaves them on 1.', at: 4 },
   grudge: { n: 'Long Memory', d: 'Gains 2 Might each time a blow meant for you hits them.', at: 8 }, bucket: { n: 'Bucket of Eels', d: 'What they hit also takes 3 Poison.', at: 14 },
 };
 
