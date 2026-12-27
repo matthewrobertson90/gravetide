@@ -70,4 +70,4 @@ function uRise(was, ids) {
 $('sheet').addEventListener('click', e => { if (uRiseT && $('sheet').classList.contains('urise')) { e.stopPropagation(); e.preventDefault(); uRiseSkip?.(); } }, true);
 acts.riseno = () => { shut(); town(); }; acts.risego = () => { const r = uRiseGo; shut(); uGoOut(r.p, r.k); };
 // asked whenever the harbour has settled, before the story has its turn. What came up waits on the character until it has been seen
-function uRoseShow() { const q = h?.rose; if (!q || C || tab !== 'atlas' || $('town').hidden || !$('ov').hidden || !$('load').hidden || $('deep') || h.news || h.pick?.length || h.cardPick || HB.S?.going) return false; h.rose = null; save(1); uRise(q.was, q.L); return true; }
+function uRoseShow() { const q = h?.rose; if (!q || C || tab !== 'atlas' || $('town').hidden || !$('ov').hidden || !$('load').hidden || $('deep') || h.news || h.pick?.length || h.cardPick || FOLK.due() || HB.S?.going) return false; h.rose = null; save(1); uRise(q.was, q.L); return true; }

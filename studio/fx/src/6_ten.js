@@ -1665,6 +1665,7 @@ Object.assign(Field.prototype, {
           o = p.n === 1 ? 0 : q.s * 0.24;
         heads.push({ x0: q.x + o - 15 * z, x1: q.x + o + 15 * z, y0: q.y - 12 * z, y1: q.y + 11 * z, k: 1.5 });
       }
+    if (this.so) heads.push(...this.soulBox(z)); // no sign over somebody in danger (6_soul.js)
     U.sort((a, b) => rank(a) - rank(b) || b.v.Y - a.v.Y);
     const hit = (a, b) => Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0)) * Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0));
     for (const u of U) {

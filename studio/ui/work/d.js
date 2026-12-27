@@ -566,7 +566,7 @@ function finish(run = C) {
             })
             .join('')}</section>`
         : ''
-    }${keepA && !pickN ? `<button class="bare k-line swr keepl" data-a="keepgo"><span>Keep ${esc(uName(h))} on every device<small>Saved in this browser only. An account is free.</small></span><i class="uarw" aria-hidden="true"></i></button>` : ''}${rose}${notes.map(n => `<p class="unt">${esc(n)}</p>`).join('')}${lure1 ? `<p class="unt">${esc(`Your first lure: ${LURE[lure1].n}. ${LURE[lure1].d} ${uLureHow()}`)}</p>${uWhat('lure', 'What is a lure?')}` : ''}${r.rough ? uWhat('rough', 'What is a Rough mark?') : ''}${
+    }${keepA && !pickN ? `<button class="bare k-line swr keepl" data-a="keepgo"><span>Keep ${esc(uName(h))} on every device<small>Saved in this browser only. An account is free.</small></span><i class="uarw" aria-hidden="true"></i></button>` : ''}${rose}${FOLK.after(r)}${notes.map(n => `<p class="unt">${esc(n)}</p>`).join('')}${lure1 ? `<p class="unt">${esc(`Your first lure: ${LURE[lure1].n}. ${LURE[lure1].d} ${uLureHow()}`)}</p>${uWhat('lure', 'What is a lure?')}` : ''}${r.rough ? uWhat('rough', 'What is a Rough mark?') : ''}${
       sets.length
         ? `<section class="sets">${sets
             .map(s => {
@@ -684,6 +684,7 @@ const uOwed = () => {
       1
     );
   else if (h?.cardPick && $('ov').hidden && !$('town').hidden) uCardPick();
+  else if (FOLK.due() && $('ov').hidden && !$('town').hidden) FOLK.gift(); // from somebody you brought home (folk.js)
 };
 // ---------- after the first map won and after the second: two cards, one to keep (engine.js dealCards). It waits in the save, so it is asked again until it is answered ----------
 const uCpFace = (k, a, small) => {
