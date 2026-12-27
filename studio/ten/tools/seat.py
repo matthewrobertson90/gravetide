@@ -20,7 +20,7 @@ async def main():
         except Exception: await asyncio.sleep(.2)
     await pg.wait_for_function("document.getElementById('load').hidden",timeout=90000); await pg.wait_for_timeout(900)
     async def settle():
-        try: await pg.wait_for_function("typeof F==='undefined'||!F||$('fight').hidden||(!F.busy()&&!(C?.S?.ev?.length))",timeout=15000)
+        try: await pg.wait_for_function("typeof F==='undefined'||!F||$('fight').hidden||F.pin||(!F.busy()&&!(C?.S?.ev?.length))",timeout=15000)
         except Exception: pass
         await pg.wait_for_timeout(450)
     async def run(a):

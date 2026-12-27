@@ -1,7 +1,8 @@
-# START HERE: after 11.2 (28 Dec 2026)
+# START HERE: after 11.3 (28 Dec 2026)
+11.3 made one stage for everything a player is given, and a pack to look into in the middle of a map (`studio/feel/REWARD.md`). **Ask the owner:** is a find now significant, is one button for each find right or one too many the twentieth time, do small and great feel different enough, does he use the pack, and how do the sounds and the buzz feel on his phone?
 11.2 gave the open shore a reason: the hunt (`studio/open/DESIGN.md`, last section). **Ask the owner:** does he go there by himself now, is five places the right length, and is the win worth it?
 11.0 answers the owner's thirty orders of 27 December: `studio/eleven/ORDERS.md`. How it all works: `studio/HANDBOOK.md`. Figures: `studio/eleven/BALANCE.md`. What players who knew nothing said: `studio/eleven/PLAYERS.md`. To go back: branch `release-10.0`.
-**Ask the owner first:** does a chest or a find now feel like something, is it too long the twentieth time, and how do the sounds and the buzz feel on his phone? did he stand in a red square on purpose? Did he try to reach somebody, and was it worth it? Which of Dot's four voices (sent to him with the release)? Has he a Suno theme?
+**Ask the owner first:** did he stand in a red square on purpose? Did he try to reach somebody, and was it worth it? Which of Dot's four voices (sent to him with the release)? Has he a Suno theme?
 
 ## Waiting for him
 1. **The Suno theme.** `studio/art/key/MUSIC.md`, "Dropping in the theme": file names, key, tempo, prompts. `studio/art/key/theme.py` puts it in.

@@ -1,6 +1,17 @@
 # Changelog
 Newest first. Every session that changes the game adds an entry here before it releases: what changed for the player, anything a later session must know, and what is still open.
 
+## 11.3 (28 Dec 2026)
+Why: the owner: the reward notice "is too short and doesn't feel significant"; passives and levels should "all feel like part of the same experience", while salt or a small passive is "rewarding to some extent" and never "a game changing fanfare"; he wants to see mid map what he has found and what he wears; the opening should wait; and after a map the finds were oddly sized and placed.
+- **One stage for everything you are given.** Light in its colour first, then it lands, then what it is and what it does for you, then "Take it" and it flies to where it belongs. A find, a rig, a level, a great stone, a set of letters, a blend and the prize of a hunt all use it. It stays until you take it; a tap before the end only brings the rest at once.
+- **Four sizes, so that the great ones stay great.** Salt and small stones tick, each a little higher, and never stop you. An ember hangs for a good second. A find stops the fight. A Named item or a great stone has two heartbeats of dark before it.
+- **The pack**: a button at the top of every fight (P on a keyboard). What you have found and the salt, what is safe if you fall, what each find would change; and your gear, cards and tree to read. The fight stands still behind it. Nothing can be changed there. On an open shore, between fights, a button leads to town.
+- **The end of a map lays everything out** on the page of the result, small things first, the best last and largest, all of it in view; then Next. Before, tiny pictures jumped about at the top of an empty page with Wear and Sell already under them.
+- **The opening waits** on each of its four pictures for Continue.
+- Repaired on the way: a Named item said figures without itself on you ("2 Bleed" there, 3 on the next page); long names of maps broke in two on a small phone at the end of a map.
+A later session must know: how much is made of what is `worth.js` (`BEATS`), why is `studio/feel/REWARD.md`. Stage and pack: `studio/ui/work/prize.js` (`uPrize uPack`), styles `prize.css`. In the field a find is only a light (`orb` in `6_take.js`); `F.give` holds it up, `F.pin` stops the queue, `F.nap` stops the picture under the pack. `UT.peek(el)` is the tree to read. `sh` on what lies in `S.got`: it has been held up. Tests that play through the screen must take what is held up (`#prize .go`). `tests/prize.py`. `#uni`, `uMoment`, `uUnique`, `uReveal` are gone.
+Open: sounds are those there are, in a new order, heard by nobody; a power of the way down is shown on the board, not on the stage.
+
 ## 11.2 (28 Dec 2026)
 Why: the owner asked whether the open shore really makes a player want to go, whether he knows it is worth his time, and whether it is. Measured: it was not. With its first prizes gone a shore made a character 0.13 to 0.39 stronger in 70 turns, charts 0.76 to 1.27. It gave gear only for the hired hand, and a trip had no aim and no end.
 - **The hunt: a chart gives what it gives, on a shore you choose.** Three people have one thing each (gear for where you are worst dressed, a rig that fits your deck, embers or more gear), shown with what it does for your own cards and your strength. Say whom you go after, beat places worth 5, and that one comes out on the shore wearing it. Beat him and it is yours at once.
