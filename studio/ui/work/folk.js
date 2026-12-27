@@ -89,6 +89,23 @@ const FOLK = (() => {
     return s;
   };
 
+  // the words under the board are c.js's; what is ours goes in where it belongs: a square with somebody on it, a monster with something on him, and who is in danger before the blows that are coming
+  X.info = (s, R) => {
+    const sl = FIGHT.A.sel,
+      S = R.S;
+    if (sl?.t === 'sq') return X.sq(sl) || s;
+    if (sl?.t === 'foe') {
+      const e = S.foes.find(e => e.id === sl.id),
+        w = e && X.worn(e),
+        i = s.search(/<ol class="g-loop"|<p class="tx"/);
+      return w ? (i < 0 ? s + w : s.slice(0, i) + w + s.slice(i)) : s;
+    }
+    if (sl || S.w.open || R.ask || S.over || (S.aim && S.quiet)) return s;
+    const l = X.line(R),
+      i = s.search(/<p class="(do|due)"/);
+    return !l || /<p class="do"><u>/.test(s) ? s : S.quiet && i >= 0 ? s.slice(0, i) + l : i < 0 ? s + l : s.slice(0, i) + l + s.slice(i);
+  };
+
   // ---------- after the map ----------
   const KINDS = { hand: 'Comes along', cur: 'Ember', lure: 'Lure', letter: 'Letters', salt: 'Salt' };
   let later = 0; // put off until the next time something is owed: the window lights meanwhile
@@ -104,6 +121,7 @@ const FOLK = (() => {
   const face = o => {
     if (o.k === 'card') return uCpFace(o.id, 'gtake').replace(/data-v="[^"]*"/, `data-v="${o.i}"`);
     const it = o.it,
+      am = it ? uTchange(it).amounts.map(a => `${a.n} ${a.a} to ${a.b}.`).join(' ') : '',
       art = it
         ? itArt(it)
         : o.k === 'hand'
@@ -115,7 +133,7 @@ const FOLK = (() => {
               : o.k === 'letter'
                 ? uPic('letter/' + o.id, icon('cards'))
                 : uPic('prop/chest_open', icon('gem'));
-    return `<button class="kd bare cp2 gfo k-${o.k} r${it ? it.r : 0}" data-a="gtake" data-v="${o.i}" aria-label="${esc(`${o.n}. ${o.d}`)}"><span class="kart">${art}</span><span class="kdb"><small>${it ? U_KN[GEAR.kind(it)] : KINDS[o.k] || ''}</small><b class="kdn">${esc(o.n)}</b><span class="kdt">${esc(o.d)}</span></span></button>`;
+    return `<button class="kd bare cp2 gfo k-${o.k} r${it ? it.r : 0}" data-a="gtake" data-v="${o.i}" aria-label="${esc(`${o.n}. ${o.d}`)}"><span class="kart">${art}</span><span class="kdb"><small>${it ? U_KN[GEAR.kind(it)] : KINDS[o.k] || ''}</small><b class="kdn">${esc(o.n)}</b><span class="kdt">${esc(`${o.d} ${am}`.trim())}</span></span></button>`;
   };
   X.gift = () => {
     const g = PEOPLE.gift(h);

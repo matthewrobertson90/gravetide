@@ -55,7 +55,7 @@ def go(z,w,hh):
             t.js("()=>{C.S.pals=C.S.pals.filter(p=>p.thing);C._a=null;C.n++;FIGHT.A.free=0;FIGHT.endTurn()}"); 
             if a==1: g.wait_for_function("()=>F.so?.st==='lost'",timeout=30000); g.wait_for_timeout(1000); shot('l3'); g.wait_for_timeout(1300); shot('l4')
             idle(g); still(g); a>1 and shot(f'l{3-a+1}')
-        ok(t.js("()=>C.S.soul?.st")=='lost',f"{z}: he went under {t.js('()=>C.S.soul')}"); g.wait_for_timeout(1500); ok(t.js("()=>!F.so||F.so.end>2.6"),f'{z}: and is gone'); t.js("()=>{C.S.over='lost';FIGHT.over(0)}"); g.wait_for_function("()=>!$('ov').hidden",timeout=30000); g.wait_for_timeout(1500); t.js("()=>{uSkip();if($('hnx'))acts.mnext();uSkip();acts.done()}"); g.wait_for_timeout(500); ok(t.js("()=>h.folk.tobias==='lost'"),f'{z}: written down')
+        ok(t.js("()=>C.S.soul?.st")=='lost',f"{z}: he went under {t.js('()=>C.S.soul')}"); g.wait_for_function("()=>!F.so||F.so.end>2.6",timeout=30000); t.js("()=>{C.S.over='lost';FIGHT.over(0)}"); g.wait_for_function("()=>!$('ov').hidden",timeout=30000); g.wait_for_timeout(1500); t.js("()=>{uSkip();if($('hnx'))acts.mnext();uSkip();acts.done()}"); g.wait_for_timeout(500); ok(t.js("()=>h.folk.tobias==='lost'"),f'{z}: written down')
         t.js("()=>{if(!$('ov').hidden)shut();h.st.maps=30;HB.S.lg='p';HB.open('ledger')}"); g.wait_for_timeout(700); ok('Tobias Wray' in t.js("()=>$('main').innerText") and t.js("()=>document.querySelectorAll('.fk1').length")==4,f'{z}: all of them in the Collection'); shot('book')
         g.evaluate(MAP,[None,21,'tobias']); fight(g)
         for _ in range(12):
@@ -70,7 +70,7 @@ def go(z,w,hh):
         for _ in range(6):
             if not t.js("()=>C.S.quiet"): break
             t.js("()=>FIGHT.press('end')"); idle(g)
-        still(g); shot('worn2'); ok(t.js("()=>!!F.V.get(W)?.wear"),f'{z}: it hangs on him'); t.js("()=>{const e=C.S.foes.find(e=>e.id===W);FIGHT.A.shut=0;FIGHT.tap(e.y,e.c)}"); g.wait_for_timeout(400); shot('worn3'); ok(t.js("()=>{const e=C.S.foes.find(e=>e.id===W);return $('fight').querySelector('.g-worn')?.innerText.includes(GEAR.itemName(e.wears))}"),f'{z}: a tap says what it is')
+        still(g); g.wait_for_function("()=>F.g.T.has(F.V.get(W)?.wear.ks[0])",timeout=60000); g.wait_for_timeout(600); shot('worn2'); ok(t.js("()=>!!F.V.get(W)?.wear"),f'{z}: it hangs on him'); t.js("()=>{const e=C.S.foes.find(e=>e.id===W);FIGHT.A.shut=0;FIGHT.tap(e.y,e.c)}"); g.wait_for_timeout(400); shot('worn3'); ok(t.js("()=>{const e=C.S.foes.find(e=>e.id===W);return $('fight').querySelector('.g-worn')?.innerText.includes(GEAR.itemName(e.wears))}"),f'{z}: a tap says what it is')
         E=[e for e in t.errs if '404' not in e]; ok(not E,f'{z}: no errors: '+' || '.join(E[:4]))
 for z in ZS: go(z,*SIZES[z])
 print(n,'checks',f'{len(bad)} failed' if bad else 'all well'); sys.exit(1 if bad else 0)
