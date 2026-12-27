@@ -81,10 +81,10 @@ const CARDS = {
   knives: { n: 'Eel Knives', cls: 'stalker', cost: 1, ty: 'hit', el: 'void', art: 'venomfang', aim: 'foe', rng: 3, area: 'one', v: 4, fx: { poison: 3 }, tx: 'Hit one within {rng} for {v}. {poison} Poison.' },
   slipby: { n: 'Slip By', cls: 'stalker', cost: 0, ty: 'move', art: 'slipstream', aim: 'step', rng: 2, draw: 1, drawIf: 'back', tx: 'Walk up to {rng}. Draw a card if you end beside somebody who is not facing you.' },
   coat: { n: 'Collar Up', cls: 'stalker', cost: 1, ty: 'guard', art: 'frostherald', look: 'bastion', aim: 'self', guard: 24, carry: 1, tx: '{g} Guard. It comes with you if you walk this turn.' },
-  gut: { n: 'Gutting Knife', cls: 'stalker', cost: 1, ty: 'hit', art: 'bonecyclone', look: 'venomfang', aim: 'near', area: 'one', v: 8, backX: 3, tx: 'Hit one next to you for {v}. From behind, three times as much, not twice.' },
+  gut: { n: 'Gutting Knife', cls: 'stalker', cost: 1, ty: 'hit', art: 'bonecyclone', look: 'venomfang', aim: 'near', area: 'one', v: 9, backX: 3, tx: 'Hit one next to you for {v}. From behind, three times as much, not twice.' },
   decoy: { n: 'Set a Decoy', cls: 'stalker', cost: 1, ty: 'move', art: 'cr_decoy', look: 'hex', aim: 'far', rng: 3, area: 'spot', rad: 0, empty: 1, decoy: 7, rung: 3, tx: 'Stand a decoy within {rng}. It has {decoy} life. Everyone within 2 of it goes for it.' },
   murk: { n: 'Murkbloom', cls: 'stalker', cost: 1, ty: 'hit', el: 'void', art: 'plaguebloom', aim: 'far', rng: 3, area: 'spot', rad: 1, fx: { poison: 3 }, rung: 6, tx: 'Everyone round a square: {poison} Poison.' },
-  behind: { n: 'Round the Back', cls: 'stalker', cost: 1, ty: 'move', art: 'roundback', look: 'slipstream', aim: 'foe', rng: 4, blink: 1, draw: 1, guard: 8, rung: 9, tx: 'Come up behind one within {rng}. {g} Guard. Draw a card.' },
+  behind: { n: 'Round the Back', cls: 'stalker', cost: 1, ty: 'move', art: 'roundback', look: 'slipstream', aim: 'foe', rng: 4, blink: 1, draw: 1, guard: 14, rung: 9, tx: 'Come up behind one within {rng}. {g} Guard. Draw a card.' },
   callin: { n: 'Call It In', cls: 'stalker', cost: 1, ty: 'hit', el: 'void', art: 'callin', look: 'detonate', aim: 'foe', rng: 4, area: 'one', need: 'poison', by: 'poison', mul: 3, clear: 'poison', rung: 12, tx: 'One within {rng} takes {mul} times its Poison at once. Then it is gone.' },
   lampout: { n: 'Lamp Out', cls: 'stalker', cost: 1, ty: 'guard', art: 'malice', look: 'warhorn', aim: 'self', area: 'ring', rad: 2, face: 1, guard: 14, rung: 16, tx: 'Everyone within {rad} turns their back on you. {g} Guard.' },
   // the Wakekeeper: up to three named dead
@@ -105,13 +105,13 @@ const CARDS = {
   turn: { n: 'Turncoat', cost: 1, ty: 'move', art: 'malice', look: 'hex', aim: 'foe', rng: 4, area: 'one', fool: 1, rung: 8, tx: 'One within {rng} strikes a friend beside it this turn. A boss, or one with no friend beside it, is Weakened and Exposed instead.' },
   volley: { n: 'Split Volley', cost: 1, ty: 'hit', art: 'splitvolley', aim: 'self', area: 'nearest', most: 3, rad: 4, v: 4, rung: 8, tx: 'Hit the {most} nearest within {rad} for {v}.' },
   let: { n: 'Bloodletting', cost: 0, ty: 'set', art: 'bloodletting', look: 'bloodletting', aim: 'self', pay: 5, breath: 2, exh: 1, rung: 10, tx: 'Lose {pay} life. 2 breath. Once a fight.' },
-  brace: { n: 'Put Your Back In', cost: 1, ty: 'guard', art: 'tidewall', look: 'undertow', aim: 'dir', area: 'front', push: 1, guard: 12, rung: 10, tx: 'Shove the 3 squares in front {push}. {g} Guard.' },
+  brace: { n: 'Put Your Back In', cost: 1, ty: 'guard', art: 'tidewall', look: 'undertow', aim: 'dir', area: 'front', push: 1, guard: 16, rung: 10, tx: 'Shove the 3 squares in front {push}. {g} Guard.' },
   digin: { n: 'Dig In', cost: 1, ty: 'set', art: 'zeal', look: 'bastion', aim: 'self', pw: 'dig', exh: 1, rung: 11, tx: 'For this fight: {pw} Guard at the start of each turn if you held your square.' },
   whistle: { n: 'Whistle', cost: 1, ty: 'set', art: 'warhorn', look: 'warhorn', aim: 'self', order: 1, draw: 1, rung: 7, no: 'binder', tx: 'Your hired hand strikes now, if anybody is in reach. Draw a card.' },
   wave: { n: 'Rimewave', cost: 2, ty: 'move', el: 'cold', art: 'rimewave', aim: 'dir', area: 'wide', len: 3, v: 4, fx: { chill: 1 }, push: 1, rung: 13, tx: 'A wave 3 wide and {len} deep: {v}, 1 Chill, shoved {push}.' },
   stars: { n: 'Wrong Stars', cost: 2, ty: 'hit', el: 'fire', art: 'starfall', aim: 'self', area: 'nearest', most: 6, rad: 9, v: 4, fx: { burn: 2 }, rung: 15, tx: 'Hit the {most} nearest, anywhere, for {v}. {burn} Burn.' },
   sweepup: { n: 'Second Look', cost: 0, ty: 'set', art: 'soulrend', look: 'slipstream', aim: 'self', redraw: 1, exh: 1, rung: 14, tx: 'Put your hand back and draw as many. Once a fight.' },
-  ledge: { n: 'Mind the Edge', cost: 1, ty: 'move', art: 'undertow', look: 'undertow', aim: 'foe', rng: 3, area: 'one', push: 3, rung: 9, tx: 'Shove one within {rng} back {push}. Into deep water, it drowns.' },
+  ledge: { n: 'Mind the Edge', cost: 1, ty: 'move', art: 'undertow', look: 'undertow', aim: 'foe', rng: 3, area: 'one', push: 3, guard: 6, rung: 9, tx: 'Shove one within {rng} back {push}. Into deep water, it drowns. {g} Guard.' },
 };
 for (const k in CARDS) CARDS[k].id = k;
 
@@ -226,8 +226,8 @@ const RULES = {
   spike: { f: 1, d: 'Whoever a card of yours hit this turn takes half of what your Guard blocks of their blow. With Rooted, all of it.' },
   gsharp: { on: 'guard', do: [['hit', 2, 'near']], lim: 3 },
   gfirst: { on: 'fight', do: [['guard', 8]] },
-  gblock: { on: 'block', do: [['might', 1]], lim: 2 },
-  gheld: { on: 'held', do: [['guard', 5]] },
+  gblock: { on: 'block', do: [['might', 1], ['guard', 3]], lim: 2 },
+  gheld: { on: 'held', do: [['guard', 8]] },
   gdraw: { on: 'guard', if: 'third', do: [['draw', 1]], lim: 1 },
   // the Ledger: Bleed
   blood: { f: 1, d: 'Bleed on monsters no longer falls.' },
@@ -242,7 +242,7 @@ const RULES = {
   slam: { f: 1, d: 'Anything shoved into something takes 10, not 4. A boss takes it up to 3 times a turn, not once.' },
   ydraw: { on: 'bump', do: [['draw', 1]], lim: 1 },
   yring: { on: 'bump', do: [['hit', 3, 'by']], lim: 3 },
-  yguard: { on: 'shove', do: [['guard', 3]], lim: 3 },
+  yguard: { on: 'shove', do: [['guard', 5]], lim: 3 },
   yballast: { f: 1, d: 'What you shove into something also takes your Guard.' },
   yfar: { f: 1, d: 'Everything you shove goes a square further.' },
   yface: { f: 1, d: 'What you shove or drag ends with its back to you. Whoever stands so within 3 squares when you end your turn is Weakened.' },
@@ -289,7 +289,7 @@ const RULES = {
   // the Back Stairs: walking and backs
   stairs: { f: 1, d: 'You have 2 free squares a turn, not 1, and playing a card does not end them. Walking does not make you bleed.' },
   carry: { f: 1, d: 'Half your Guard comes with you when you walk.' },
-  wback: { on: 'back', do: [['breath', 1]], lim: 1 },
+  wback: { on: 'back', do: [['breath', 1], ['guard', 6]], lim: 1 },
   wguard: { on: 'walk', do: [['guard', 4]], lim: 3 },
   wkill: { on: 'kill', do: [['step', 1]], lim: 2 },
   wbehind: { f: 1, d: 'From behind, you hit for two and a half times, not twice. Whoever has his back to you within 3 squares when you end your turn is Weakened.' },
