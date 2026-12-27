@@ -17,7 +17,7 @@ def meet(t,id,seed,ghost=None):
     g=t.g; g.evaluate(MAP,[id,seed,ghost]); fight(g)
     for _ in range(12):
         if g.evaluate("()=>!!C.S.soul||!!C.S.over"): break
-        if g.evaluate("()=>C.S.quiet"): g.evaluate("()=>FIGHT.press('end')")
+        if g.evaluate("()=>C.S.quiet"): g.evaluate("()=>FIGHT.press('on')")
         idle(g)
     return g.evaluate("()=>C.S.soul")
 def go(z,w,hh):
@@ -60,7 +60,7 @@ def go(z,w,hh):
         g.evaluate(MAP,[None,21,'tobias']); fight(g)
         for _ in range(12):
             if t.js("()=>!!C.S.over||C.S.foes.some(e=>e.carry?.folk&&!e.slp&&e.hp>0)"): break
-            if t.js("()=>C.S.quiet"): t.js("()=>FIGHT.press('end')")
+            if t.js("()=>C.S.quiet"): t.js("()=>FIGHT.press('on')")
             else: t.js("()=>{C.S.me.hp=C.S.me.max;for(const e of C.S.foes)if(!e.slp)e.hp=1;const e=FT.awake(C.S)[0];FT.dies?FT.dies(C.S,e):0;C._a=null;C.n++;FIGHT.endTurn()}")
             idle(g)
         g.wait_for_timeout(700); ok(t.js("()=>F.I.tag?.n")=='Tobias Wray',f'{z}: his name is over him'); shot('ghost'); t.js("()=>{const e=C.S.foes.find(e=>e.carry?.folk);FIGHT.A.shut=0;FIGHT.tap(e.y,e.c)}"); g.wait_for_timeout(200); ok('iron hoops' in t.js("()=>$('fight').querySelector('.g-info').innerText"),f'{z}: and what became of him')
@@ -69,7 +69,7 @@ def go(z,w,hh):
         g.evaluate(MAP,[None,33,None]); fight(g); t.js("()=>{C.S.foes.forEach(e=>e.wears=null);const L=C.S.foes.filter(e=>e.hp>0&&!e.boss),e=L.find(e=>e.lead)||L[0],it=GEAR.drop(h,4,1,true);it.id??=99;e.wears=it;const c=L.find(x=>x!==e);if(c)c.wears=GEAR.found(h.cls,3,{kind:'boots'});F.start({...{units:[C.S.me,...C.S.pals,...C.S.foes].filter(u=>u.hp>0).map(FIGHT.unitOf),top:C.S.top,left:C.S.col,fire:{}},bio:C.map.bio,look:C.map.look,cls:C.S.K.cls,boss:C.map.bossN,h:C.w.h,g:C.w.g,w:C.w.w,things:[],pre:[]});window.W=e.id}"); fight(g); g.wait_for_timeout(1500); shot('worn1')
         for _ in range(6):
             if not t.js("()=>C.S.quiet"): break
-            t.js("()=>FIGHT.press('end')"); idle(g)
+            t.js("()=>FIGHT.press('on')"); idle(g)
         still(g); g.wait_for_function("()=>F.g.T.has(F.V.get(W)?.wear.ks[0])",timeout=60000); g.wait_for_timeout(600); shot('worn2'); ok(t.js("()=>!!F.V.get(W)?.wear"),f'{z}: it hangs on him'); t.js("()=>{const e=C.S.foes.find(e=>e.id===W);FIGHT.A.shut=0;FIGHT.tap(e.y,e.c)}"); g.wait_for_timeout(400); shot('worn3'); ok(t.js("()=>{const e=C.S.foes.find(e=>e.id===W);return $('fight').querySelector('.g-worn')?.innerText.includes(GEAR.itemName(e.wears))}"),f'{z}: a tap says what it is')
         # he falls: it flies to you, and it is yours
         t.js("()=>{FIGHT.A.sel=null;FIGHT.act(R=>R.act(S=>{const e=S.foes.find(e=>e.id===W);window.IT=e.wears.id;FT.hit(S,S.me,e,9999)}))}"); g.wait_for_function("()=>F.fly.some(o=>o.im)",timeout=20000); shot('fly'); idle(g); ok(t.js("()=>C.S.got.some(x=>x.k==='item'&&x.it.id===IT)"),f'{z}: it is his')
