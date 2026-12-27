@@ -68,7 +68,7 @@ Object.assign(Field.prototype, {
       L.F[i] = q.x;
       L.F[i + 1] = (v.boss ? this.at(v.Y - 0.45, v.X).y : q.y) + q.s * 0.02;
       L.F[i + 2] = r;
-      L.F[i + 3] = a * 1.12;
+      L.F[i + 3] = a * (v.boss ? 0.68 : 1.12);
       // the light in the air between you and him: broad, faint, with the damp drifting through it
       const S = q.S,
         tx = q.x,
@@ -80,7 +80,7 @@ Object.assign(Field.prototype, {
         ny = dx / D,
         w0 = U * 0.05,
         w1 = S * (v.boss ? 0.3 : 0.32),
-        al = 0.2 * a * Math.min(1, D / (U * 0.9)) * (0.75 + 0.25 / Math.max(1, n));
+        al = (v.boss ? 0.13 : 0.2) * a * Math.min(1, D / (U * 0.9)) * (0.75 + 0.25 / Math.max(1, n));
       for (let j = 0; j < 5; j++) {
         const u0 = j / 5,
           u1 = (j + 1) / 5,
