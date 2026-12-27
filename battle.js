@@ -28,7 +28,7 @@ const BFX = [ // per biome: fog colour, wetness, light shafts, ambient kinds, gr
   { fog: [.26, .44, .48], wet: 1, shaft: [.55, 1, 1, .36], amb: ['snow', 'fly'], gain: [1, 1, 1.01], lift: [.0, .010, .020], sat: 1, gr: [.9, 1], imm: 0.034, st: 'wet', sun: [0.4, 0.18] },
 ];
 // materials understood by the batch shader
-const M = { ATLAS: 0, PROP: 1, BOOM: 2, SMOKE: 3, FLAME: 4, BOLT: 5, SLASH: 6, RING: 7, FWALL: 8, ICEW: 9, BEAM: 10, DECAL: 11, FROST: 12, TENDRIL: 13, LOOT: 14, SHAFT: 15, MIST: 16, DOME: 17, UNDER: 18, FORE: 19 };
+const M = { ATLAS: 0, PROP: 1, BOOM: 2, SMOKE: 3, FLAME: 4, BOLT: 5, SLASH: 6, RING: 7, FWALL: 8, ICEW: 9, BEAM: 10, DECAL: 11, FROST: 12, TENDRIL: 13, LOOT: 14, SHAFT: 15, MIST: 16, DOME: 17, UNDER: 18, FORE: 19, SOFT: 20 };
 const A = { GLOW: 0, CORE: 1, STREAK: 2, FLARE: 3, ANA: 4, EMBER: 5, PUFF: 6, DROP: 7, FLAKE: 8, SPORE: 9, BUBBLE: 10, ASH: 11, RING: 12, RING2: 13, SHARD: 14, SHAFT: 15, RUNE: 16, EYE: 24, STAR: 25, SPIKY: 26, CURL: 27, CLAW: 28, RAIN: 29, BEAD: 30, WISP: 31, FOG: 32 };
 const D = { CRACK: 0, SCORCH: 1, FROST: 2, ROT: 3, SIGIL: 4, EYE: 5, WARD: 6, ELEC: 7, FOAM: 8 };
 const LG = 0, LF = ROWS + 1, LN = ROWS + 3, WR = 80, CX = 6, WC = 30; // layers: ground, one for every row, front. NSQ squares. WR rows of the place the ground sheet holds, CX points to a square on it
@@ -72,6 +72,7 @@ void main(){ int m=int(vM.x+.5); vec3 c=vC.rgb; float a=vC.a; vec2 u=vU;
  else if(m==16){ float n=texture(tN,vS*vec2(.7,.5)+vec2(uT*.012+vM.z,vM.z)).r; float t=texture(tA,u).r*(.45+n*1.1); vec3 L=lit(texture(tL,vS).rgb); o=vec4((c+L*.5)*t*a,t*a*vM.y); }
  else if(m==18){ float n=texture(tN,vec2(u.x*.55+uT*.05,u.y*.4+uT*.4)).r,g=texture(tN,vec2(u.x*.9-uT*.1,u.y*.55+uT*.55)).g; float v=u.y; float cr=smoothstep(.62,.95,v+(n-.5)*.35); float al=smoothstep(0.,.45,v)*smoothstep(1.,.9,v)*.85; vec3 L=lit(texture(tL,vS).rgb); vec3 w=mix(vec3(.01,.12,.15),c*.7,v*n*1.6)+c*pow(g,4.)*.8+vec3(.85,1.,1.)*cr*(.35+n)+L*.3; o=vec4(w*al,al)*a; }
  else if(m==19){ vec4 t=texture(tO,u,vM.y); vec3 L=lit(texture(tL,vS).rgb); o=vec4((t.rgb*c*1.25+t.rgb*L*.9*vM.z),t.a)*a; }
+ else if(m==20){ float v=u.y; float n=texture(tN,vS*vec2(5.,7.)).r; o=vec4(c*exp(-v*v*vM.y)*smoothstep(1.,.8,abs(v))*(.55+.9*n)*a,0.); } // light lying on the ground, no brighter in its middle than its colour
  else { float d=length(u); float n=texture(tN,u*.35+vec2(0.,-uT*.12)).g,n2=texture(tN,u*.5+vec2(uT*.05,uT*.09)).b; float r=smoothstep(.74,.98,d)*smoothstep(1.,.975,d); float in_=smoothstep(1.,.96,d); float hit=exp(-sq((d-vM.y)/.09)); o=vec4((c*(r*1.1+in_*(.05+pow(n,2.)*.5*(.25+d)+n2*n2*.25)+hit*.8*in_)+vec3(1.)*pow(r,4.)*.5)*a,in_*.07*a); }
  // soft clamp: bright light covers rather than piling up
  float mc=max(o.r,max(o.g,o.b)); o.rgb*=1./(1.+max(0.,mc-.9)*.55); o.a=max(o.a,min(m==0||m==7?.45:.75,mc*mc*(m==0||m==7?.2:.42))); }`;
@@ -81,16 +82,16 @@ void main(){ vec2 d; if(vM.x<.5){ float l=length(vU); float x=(l-vM.y)/vM.z; d=v
 // creatures: a mesh bent by its bones. Everything about each one sits in one row of a table, so a pack of the same kind goes down in a single call
 const VS_SPR = `#version 300 es
 precision highp float; precision highp sampler2D; precision highp int;
-layout(location=0) in vec4 aP; layout(location=1) in uvec4 aB; layout(location=2) in vec4 aW; uniform vec4 uV,uW; uniform float uT,uMode; uniform vec2 uSun; uniform int uI0; uniform sampler2D tL,tP;
-out vec4 vU4; out vec4 vS4; out vec4 vL4; flat out vec4 uQ,uA,uB,uO,uD,uF,uTn,uHt,uX; flat out float uTurn;
+layout(location=0) in vec4 aP; layout(location=1) in uvec4 aB; layout(location=2) in vec4 aW; uniform vec4 uV,uW; uniform float uT,uMode; uniform vec2 uSun; uniform int uI0; uniform sampler2D tL,tP,tW;
+out vec4 vU4; out vec4 vS4; out vec4 vL4; flat out vec4 uQ,uA,uB,uO,uD,uF,uTn,uHt,uX; flat out float uTurn; flat out vec4 uL,uK;
 #define H(i) texelFetch(tP,ivec2(i,r),0)
-void main(){ int r=uI0+gl_InstanceID; vec4 P=H(0),K=H(2); uQ=H(1); uA=H(3); uB=H(4); uO=H(5); uD=H(6); uF=H(7); uTn=H(8); uHt=H(9); uX=H(10); uTurn=H(11).x; vec3 q3=vec3(aP.xy,1.); vec4 w=uX.w>.5?vec4(1,0,0,0):aW; vec2 q=vec2(0.);
- for(int i=0;i<4;i++) if(w[i]>0.){ int b=12+int(aB[i])*2; q+=w[i]*vec2(dot(H(b).xyz,q3),dot(H(b+1).xyz,q3)); }
+void main(){ int r=uI0+gl_InstanceID; vec4 P=H(0),K=H(2); uQ=H(1); uA=H(3); uB=H(4); uO=H(5); uD=H(6); uF=H(7); uTn=H(8); uHt=H(9); uX=H(10); uTurn=H(11).x; uL=vec4(H(11).yzw,0.); uK=H(12); { vec2 z=(P.xy-uW.xy)*uV.z+uW.xy+uW.zw; uL.w=min(1.,textureLod(tW,vec2(z.x*uV.x,1.-z.y*uV.y),0.).r); } vec3 q3=vec3(aP.xy,1.); vec4 w=uX.w>.5?vec4(1,0,0,0):aW; vec2 q=vec2(0.);
+ for(int i=0;i<4;i++) if(w[i]>0.){ int b=13+int(aB[i])*2; q+=w[i]*vec2(dot(H(b).xyz,q3),dot(H(b+1).xyz,q3)); }
  float feet=uTn.w, h=max(0.,(feet-aP.y)/feet); q.x+=aP.z*sin(uT*3.1+aP.y*17.+uQ.w)*.011*K.w; q.y+=aP.z*sin(uT*2.3+aP.x*21.+uQ.w)*.004*K.w; float x=(q.x-.5)*uQ.z, y=feet-q.y; x*=K.x; y*=K.y; x+=K.z*y;
  if(uX.y>0.){ float m=uX.y; x*=1.+m*max(0.,.55-y)*2.6; x+=sin(y*38.+uT*7.+uQ.w)*.018*m; y*=1.-m*(.86+.1*sin(q.x*31.)); } y-=P.w; 
- vec2 p; float S=P.z; if(uMode<.5) p=P.xy+vec2(x,-y)*S; else if(uMode<1.5) p=P.xy+vec2(x+y*uSun.x,y*uSun.y)*S; else p=P.xy+vec2(x+(sin(y*41.+uT*2.2)+.6*sin(y*87.-uT*1.5))*(.003+.026*max(y,0.)),y*.62+.004)*S;
+ vec2 p; float S=P.z; if(uMode<.5) p=P.xy+vec2(x,-y)*S; else if(uMode<1.5) { vec2 m=vec2(x+y*uSun.x,y*uSun.y); if(dot(uL.yz,uL.yz)>0.){ vec2 g=normalize(uL.yz); m=mix(m,x*vec2(mix(.55,1.,abs(g.y)),g.x*.34)+y*uL.yz,min(1.,uL.x)); } p=P.xy+m*S; } else p=P.xy+vec2(x+(sin(y*41.+uT*2.2)+.6*sin(y*87.-uT*1.5))*(.003+.026*max(y,0.)),y*.62+.004)*S;
  p=(p-uW.xy)*uV.z+uW.xy+uW.zw; gl_Position=vec4(p.x*uV.x*2.-1.,1.-p.y*uV.y*2.,0,1); vS4.xy=gl_Position.xy*.5+.5; vU4=vec4(aP.xy,h,y); vec2 s=clamp(vS4.xy,.01,.99); vec3 L=textureLod(tL,s,0.).rgb; L/=1.+max(L.r,max(L.g,L.b))*.75; vL4=vec4(L,aP.w); float e=.035; vec3 z=vec3(1); vec2 g=vec2(dot(textureLod(tL,s+vec2(e,0),0.).rgb-textureLod(tL,s-vec2(e,0),0.).rgb,z),dot(textureLod(tL,s+vec2(0,e),0.).rgb-textureLod(tL,s-vec2(0,e),0.).rgb,z)); vS4.zw=g/(length(g)+.08)*vec2(sign(uQ.z),-1.); }`;
-const SPR_IN = `in vec4 vU4; in vec4 vS4; in vec4 vL4; flat in vec4 uQ,uA,uB,uO,uD,uF,uTn,uHt,uX; uniform sampler2D tX,tN; uniform float uT;
+const SPR_IN = `in vec4 vU4; in vec4 vS4; in vec4 vL4; flat in vec4 uQ,uA,uB,uO,uD,uF,uTn,uHt,uX,uL,uK; uniform sampler2D tX,tN; uniform float uT,uNt;
 #define vU vU4.xy
 #define vH vU4.z
 #define vS vS4.xy
@@ -105,6 +106,11 @@ void main(){ if(uX.w>.5){ vec2 dx=dFdx(vU4.xy),dy=dFdy(vU4.xy); if(abs(vL4.a-flo
  float b=(textureLod(tX,clamp(u,0.,1.),uLod).a+textureLod(tX,clamp(u,0.,1.),uLod+1.).a)*.5; vec2 of=max(vec2(0.),max(-u,u-1.)); b*=exp(-dot(of,of)*380.)*hd; if(a<.003&&b<.003){ o=vec4(0.); return; } float lum=dot(c,vec3(.3,.55,.15)); float rimA=clamp(a-textureLod(tX,u+vG*.03,1.5).a,0.,1.);
  float ry=clamp(a-textureLod(tX,u+vec2(sign(uQ.z)*.022,-.018)*uQ.x,1.2+(1.-uQ.x)*1.2).a,0.,1.); c=c*uTn.rgb*uB.z*(1.+vL*.42)+vL*rimA*.5+vec3(.62,.72,.78)*ry*.05*smoothstep(.05,.4,vH); c*=mix(.62,1.,smoothstep(-.01,.12,vH)); c=mix(c,uF.rgb*a,uF.a*(.75+.25*(1.-vH)));
  float n=texture(tN,nu*.9).r; vec4 nz=texture(tN,nu*1.7+vec2(0.,uT*.11));
+ // one lantern. Whoever it does not reach is cool and dim with a cold edge; whoever it reaches is lit from its side, with his far side in the dark
+ { float dk=uNt*(1.-min(1.,uL.x))*(1.-.6*uL.w)*mix(.72,1.,smoothstep(.4,1.,uQ.x)); if(dk>.004){ float q=dot(c,vec3(.3,.55,.15)); vec3 d=mix(vec3(q),c,.48)*vec3(.47,.60,.71)+vec3(.20,.37,.46)*ry*(.35+.5*vH); c=mix(c,d,dk); }
+  if(uL.x>.004){ vec2 e=vec2(.026,0.); float A3=textureLod(tX,u+e.xy,uLod-.6).a-textureLod(tX,u-e.xy,uLod-.6).a,A4=textureLod(tX,u+e.yx,uLod-.6).a-textureLod(tX,u-e.yx,uLod-.6).a; vec2 e2=vec2(.011,0.); vec3 w=vec3(.4,.5,.1); float l1=dot(textureLod(tX,u+e2.xy,2.).rgb-textureLod(tX,u-e2.xy,2.).rgb,w),l2=dot(textureLod(tX,u+e2.yx,2.).rgb-textureLod(tX,u-e2.yx,2.).rgb,w);
+   vec3 N=normalize(vec3(-vec2(A3,A4)*1.5-vec2(l1,l2)*.85,.62)); vec3 ld=normalize(vec3(-uL.y*sign(uQ.z)*1.25,-uL.z*1.5+.10,.62)); float nl=dot(N,ld),key=smoothstep(-.15,1.,nl),lum1=dot(c,w); float low=mix(1.12,.80,smoothstep(.2,1.,vH)); vec3 H_=normalize(ld+vec3(0.,0.,1.)); float sp=pow(max(dot(N,H_),0.),16.)*smoothstep(.05,.5,lum1);
+   vec3 lt=mix(vec3(dot(c,vec3(.3,.55,.15))),c,.86)*(vec3(.30,.31,.34)+vec3(1.72,1.22,.72)*key*low)+vec3(1.,.66,.30)*(sp*.34+clamp(a-textureLod(tX,u+ld.xy*.030,1.6).a,0.,1.)*.62*smoothstep(-.2,.4,nl))*a*low; c=mix(c,lt,min(1.,uL.x)); } }
  if(uA.x>.01){ float cov=smoothstep(0.,.12,uA.x*1.45-vH*.8-n*.4); float ln=nz.g*0.+texture(tN,nu*1.35).g; vec3 ice=mix(vec3(.03,.2,.34),vec3(.62,.93,1.08),smoothstep(.03,.62,lum+pow(ln,3.)*.16))*a; ice+=vec3(.75,.95,1.)*pow(ln,4.)*.55*a+vec3(.8,1.,1.1)*clamp(a-b+.12,0.,1.)*a*1.15; ice+=vec3(1.)*pow(max(0.,sin((u.x+u.y*1.4)*5.-uT*1.3)),60.)*.5*a; c=mix(c,c*.35+ice*(.7+vL*.5)*.72,cov*.8); }
  if(uA.y>.01){ float f=texture(tN,vec2(nu.x*1.9,nu.y*1.1+uT*.62)).r*.6+texture(tN,vec2(nu.x*3.4,nu.y*1.9+uT*1.05)).r*.55; float h=clamp((f-.56-smoothstep(.0,.16,vH)*.5)*3.,0.,1.); c=mix(c,c*vec3(1.05,.92,.86),uA.y*.4); c+=ramp(h,vec3(1.,.42,.1))*a*uA.y*.45+vec3(1.,.36,.08)*ry*.2*uA.y; }
  if(uA.z>.01){ float dr=smoothstep(.55,.95,texture(tN,vec2(nu.x*2.6,nu.y*.55-uT*.13)).b); c=mix(c,c*vec3(.86,1.06,.7),uA.z*.6); c+=vec3(.36,.85,.12)*dr*a*.42*uA.z*smoothstep(.75,.2,vH)+vec3(.35,.8,.15)*ry*.35*uA.z; }
@@ -115,13 +121,19 @@ void main(){ if(uX.w>.5){ vec2 dx=dFdx(vU4.xy),dy=dFdy(vU4.xy); if(abs(vL4.a-flo
  c=mix(c,(uHt.rgb*.55+vec3(.75))*a*(.75+lum),uHt.a);
  float dh=smoothstep(.0,.55,b)*(1.-a)*.34*uB.w; float al=a+max(oa,dh); if(uD.a>.001){ float dn=n*.62+texture(tN,nu*2.7).r*.2+vH*.18; float k=uD.a*1.12; float vis=smoothstep(k-.01,k+.02,dn); float eg=smoothstep(k+.075,k+.005,dn)*a; c=c*vis+(uD.rgb*1.7*eg+vec3(1.,.95,.85)*smoothstep(k+.022,k,dn)*a*1.2)*vis; al*=vis; }
  if(uX.z>.001){ float d=smoothstep(uX.z*1.05,uX.z*.25,zz); float ln=exp(-sq((zz-uX.z*.95)/.006)); c=mix(c,uF.rgb*(.35+vL)*a,d*.62)+ (uF.rgb*.8+vec3(.25)+vL*.5)*ln*a*.55; al*=1.-d*.72; c*=1.-d*.55; }
- o=vec4(c,al)*uB.w; }`;
+
+ // a ward: a skin of pearl over him, thin as oil on water, thickest where it turns away
+ if(uK.x>.01||uK.y>.01){ float th=texture(tN,nu*.42+vec2(uT*.017,-uT*.031)).r*2.1+vH*1.1+(1.-b)*1.3; vec3 ir=.5+.5*cos(6.2832*(th+vec3(0.,.33,.67))); vec3 pr=mix(vec3(.80,.92,.96),ir*vec3(1.15,1.05,1.2),.55); float sk=exp(-sq((b-.30)/.13))*(1.-a),fr=smoothstep(1.02,.45,b)*a,sw=smoothstep(.56,.80,texture(tN,nu*.8+vec2(-uT*.05,uT*.035)).g)*a,ln=pow(max(0.,sin(vH*5.2+u.x*3.-uT*.9)),24.)*a; float k=uK.x; c+=pr*(sk*.95+fr*.34+sw*.16+ln*.30+.045*a)*k; al=max(al,sk*.50*k); float br=uK.y; if(br>.01){ float cr=smoothstep(.70,.98,texture(tN,nu*1.2+.3).g); c+=vec3(.85,1.,1.05)*(cr*a*1.3+sk*1.4)*br; } }
+ // stone grown over him
+ if(uK.w>.01){ float m=smoothstep(.40,.56,texture(tN,nu*.75+.17).r+.18*(1.-vH))*a,ck=pow(texture(tN,nu*1.5+.4).g,3.); float q=dot(c,vec3(.34,.5,.16)); c=mix(c,(vec3(q)*vec3(1.02,1.05,1.02)*1.12+vec3(.035,.045,.045)*a)*(1.-ck*.55),m*.78*uK.w); }
+ // gone thin: the inside goes, the outline stays, so he can still be read. Before a square he only covers with his head, only the head goes
+ float th_=uK.z<0.?mix(1.+uK.z,sqrt(1.+uK.z),smoothstep(1.,.45,b)*smoothstep(.2,.9,a)):1.-uK.z*smoothstep(.34,.62,zz); o=vec4(c,al)*uB.w*th_; }`;
 const FS_SHD = HEAD + SPR_IN + `uniform float uMode,uBr;
-void main(){ if(vU4.w<0.||uX.w>.5&&abs(vL4.a-floor(vL4.a+.5))>.03) discard; vec2 u=vU; float hh=vU4.w; if(uMode<1.5){ float a=textureLod(tX,u,uLod-1.5+hh*3.2).a; a*=.72*(1.-smoothstep(0.,1.05,hh)*.85)*uB.w*(1.-uD.a); a/=1.+dot(vL,vec3(.9)); o=vec4(vec3(.018,.048,.072)*a,a); } else { float f=1.-smoothstep(.04,.44,hh); if(f<.004) discard; vec4 t=textureLod(tX,u,.8+hh*4.5); float n=texture(tN,vS*vec2(1.3,7.)+vec2(.13,uT*.012)).r; float k=(.45+.55*smoothstep(.32,.6,n))*f*uB.w*(1.-uD.a)*uBr; o=vec4(mix(vec3(dot(t.rgb,vec3(.3,.55,.15))),t.rgb,.7)*vec3(.80,1.02,1.16)*(.72+vL),t.a*.78)*k; } }`;
+void main(){ if(vU4.w<0.||uX.w>.5&&abs(vL4.a-floor(vL4.a+.5))>.03) discard; vec2 u=vU; float hh=vU4.w; if(uMode<1.5){ float a=textureLod(tX,u,uLod-1.5+hh*3.2).a; a*=.72*(1.-smoothstep(0.,1.05,hh)*.85)*uB.w*(1.-uD.a); a/=1.+dot(vL,vec3(.9)); if(uL.x>.01){ float z=textureLod(tX,u,uLod-2.2+hh*2.4).a*.86*(1.-smoothstep(.25,1.02,hh)*.72)*uB.w*(1.-uD.a)*smoothstep(-.02,.06,hh); a=mix(a,z,min(1.,uL.x)); } o=vec4(mix(vec3(.018,.048,.072),vec3(.020,.016,.018),min(1.,uL.x))*a,a); } else { float f=1.-smoothstep(.04,.44,hh); if(f<.004) discard; vec4 t=textureLod(tX,u,.8+hh*4.5); float n=texture(tN,vS*vec2(1.3,7.)+vec2(.13,uT*.012)).r; float k=(.45+.55*smoothstep(.32,.6,n))*f*uB.w*(1.-uD.a)*uBr; vec3 rf=mix(vec3(dot(t.rgb,vec3(.3,.55,.15))),t.rgb,.7); o=vec4(rf*mix(vec3(.80,1.02,1.16)*mix(1.,.42,uNt),vec3(2.3,1.45,.72),min(1.,uL.x))*(.72+vL),t.a*.78)*k; } }`;
 const VS_FULL = `#version 300 es
 precision highp float;
 out vec2 vS; void main(){ vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.); vS=p*.5+.5; gl_Position=vec4(p,0,1); }`;
-const FS_BG = HEAD + `in vec2 vS; uniform sampler2D tX,tN,tL,tG; uniform vec4 uV,uW; uniform vec2 uR; uniform vec4 uI; uniform vec4 uCam; uniform float uT,uWet,uHz,uFl,uFk; uniform vec3 uFog; uniform vec3 uGr;
+const FS_BG = HEAD + `in vec2 vS; uniform sampler2D tX,tN,tL,tG,tW; uniform float uNt; uniform vec4 uV,uW; uniform vec2 uR; uniform vec4 uI; uniform vec4 uCam; uniform float uT,uWet,uHz,uFl,uFk; uniform vec3 uFog; uniform vec3 uGr;
 // the shore under everybody's feet. uP: far edge, near edge, how much narrower the far edge is, where the board's plane meets the sky. uS: the row of the place that lies at the far edge, width of a square, half the screen, drop a row at the far edge
 // uK: squares in one piece of the ground picture, 1 when a square is one flagstone, how much of the painting's own ground stays, how far the skyline has come nearer
 uniform vec4 uP,uS,uK; uniform vec2 uX; uniform float uHi; // uX: the column of the place at the window's left edge, how many columns the place has
@@ -130,20 +142,22 @@ void main(){ vec2 s=vec2(vS.x*uR.x,(1.-vS.y)*uR.y); vec2 p=(s-uW.xy-uW.zw)/uV.z+
  float a=1.-uP.z,q=1.,sc,row; if(p.y>uP.x){ sc=uP.z+a*(p.y-uP.x)/(uP.y-uP.x); row=8.*(1.-uP.z/sc)/a; } else { float g=uP.x-uP.w; q=clamp((p.y-uP.w)/g,.004,1.); sc=uP.z*(1.-.5*(1.-q)*(1.-q)); row=g/uS.w*log(q); }
  vec2 w=vec2((p.x-uS.z)/(uS.y*sc)+3.5+uX.x,row+uS.x); vec4 n=texture(tN,w*vec2(.052,.047)+vec2(uT*.004,uT*.006)); vec4 n2=texture(tN,w*vec2(.13,.115)+vec2(-uT*.013,uT*.010)); float gd=smoothstep(0.,.05,v);
  vec3 c=texture(tX,uv,-.6).rgb; float lum=dot(c,vec3(.3,.55,.15)); float mxc=max(c.r,max(c.g,c.b)),hot=smoothstep(.5,.85,mxc)*smoothstep(.25,.6,mxc-min(c.r,min(c.g,c.b))); c=mix(vec3(lum),c,mix(uGr.z,1.,hot));
- float side=smoothstep(-1.9,-.35,w.x)*smoothstep(uX.y+1.9,uX.y+.35,w.x),m=smoothstep(.02,.85,q)*side*uHi*step(uP.w,p.y); float sh=lum;
+ float side=smoothstep(-1.9,-.35,w.x)*smoothstep(uX.y+1.9,uX.y+.35,w.x),m=smoothstep(.02,.85,q)*side*uHi*step(uP.w,p.y); float sh=lum,wp=uWet*.35;
  if(m>.002){ // the painting keeps its light, the ground moves under it
   vec3 lp=texture(tX,uv,5.).rgb*.7+texture(tX,uv,6.2).rgb*.3; float ll=dot(lp,vec3(.3,.55,.15)); lp=mix(vec3(ll),lp,mix(uGr.y,1.,.35)); float mid=1.-smoothstep(2.3,4.3,abs(w.x-uX.x-3.5)),bs=mid*.8; vec2 t=w/uK.x; vec3 d=texture(tG,t,bs).rgb; vec2 nk=uK.y>.5?(floor(w)+.5)*.137:w*.047; float k=smoothstep(.44,.56,texture(tN,nk+.31).r); vec3 d2=texture(tG,(vec2(-w.x,w.y)+vec2(1.,2.))/uK.x,bs).rgb; d=mix(d,d2,k)*2.5; float dl=dot(d,vec3(.3,.55,.15)); d=mix(vec3(1.),d,smoothstep(.05,.95,q)*uK.z*(1.-.42*mid));
   vec3 g=(lp*.80+uFog*.026)*d*(1.-.14*mid)*(.86+.30*texture(tN,w*.021+.6).r); float pud=smoothstep(.50,.72,texture(tN,w*vec2(.085,.10)+.17).r+(1.-dl)*.16)*uWet; // standing wet: it is darker, and the sky lies in it
-  vec2 ru=vec2(uv.x+(n2.r-.5)*.02,uh-(uv.y-uh)*.40-(n2.b-.5)*.03); vec3 rf=texture(tX,ru,2.6).rgb; g=mix(g,g*.42+rf*(.30+.34*exp(-max(v,0.)*2.2)),pud*.82); g+=rf*pow(clamp(dl-.95,0.,1.),1.4)*.5*uWet*(1.-.6*mid); c=mix(c,g,m); sh=mix(lum,dot(g,vec3(.3,.55,.15)),m); }
+  vec2 ru=vec2(uv.x+(n2.r-.5)*.02,uh-(uv.y-uh)*.40-(n2.b-.5)*.03); vec3 rf=texture(tX,ru,2.6).rgb; g=mix(g,g*.42+rf*(.30+.34*exp(-max(v,0.)*2.2)),pud*.82); wp=pud*.85+.15*uWet; g+=rf*pow(clamp(dl-.95,0.,1.),1.4)*.5*uWet*(1.-.6*mid); c=mix(c,g,m); sh=mix(lum,dot(g,vec3(.3,.55,.15)),m); }
  c*=mix(1.,.62,(1.-side)*uHi*smoothstep(-.02,.22,v)); float pl=smoothstep(-.04,.10,v)*smoothstep(uGr.x*1.18,uGr.x*.72,abs(p.x/uR.x-.5)); c=mix(c,c*.9,pl);
  c*=mix(1.,(.84+.24*n.r),gd*uCam.z); float ca=texture(tN,w*vec2(.105,.10)+vec2(uT*.017,-uT*.008)).g; float gl=pow(ca*n2.g,1.6); c+=(c*1.6+uFog*.35)*gl*uWet*gd*smoothstep(.12,.5,sh)*.26*(1.-.45*side*uHi)*(.3+n.r);
+ { // night, and what your lamp makes of it
+  float wl=texture(tW,vS).r,q=dot(c,vec3(.3,.55,.15)); c=mix(c,mix(vec3(q),c,.6)*vec3(.55,.67,.77),uNt*(1.-min(1.,wl*1.15))*mix(.62,1.,smoothstep(-.06,.10,v))); if(wl>.004){ float r1=smoothstep(.30,.78,n2.r*.65+n.b*.5); vec2 j=vec2((n2.r-.5)*.05,(n2.b-.5)*.10); float w2=texture(tW,vS+j).r; c+=(c*1.35+vec3(.070,.066,.060))*vec3(1.72,1.06,.50)*wl*(.72+.55*r1)*1.55; float gt=pow(max(0.,1.-abs(n2.g+ca-1.)*3.4),4.); c+=vec3(1.,.60,.25)*w2*w2*(gt*.55+.05)*wp; } }
  vec3 L=lit(texture(tL,vS).rgb); c+=(c*L*.95+L*.025*(1.+gd))*mix(.3,1.,gd);
  float sk=1.-smoothstep(-.02,.06,v); c+=vec3(.62,.72,1.)*uFl*sk*(.25+lum)+c*uFl*.35*(1.-sk);
  float f=exp(-abs(v)*(v>0.?6.5:9.))*(.3+n2.r*.75)+smoothstep(.15,.95,n.r*n2.r*2.1)*.30*gd*(1.-v*.6); c=mix(c,uFog*(1.+uFl)+L*.4,clamp(f*.10,0.,.2)*uCam.w); if(uHi>.5) c=mix(c,uFog*(1.05+.5*n2.r)+L*.3,exp(-sq((q-.30)/.42))*step(0.,v)*.42*side); if(uFk>.001){ vec4 fn=texture(tN,vec2(p.x/uR.x*.5+uT*.006,p.y/uR.y*.62-uT*.003)); float w=clamp(uFk*(.35+1.15*exp(-max(v,0.)*2.4))*(.66+.6*fn.r)+smoothstep(.55,1.,uFk)*.12,0.,.94); c=mix(c,(uFog*.42+vec3(.36,.40,.40))*(.72+.4*fn.b)+L*.35,w); } o=vec4(max(c,0.),1.); }`;
 const VS_GRID = `#version 300 es
 precision highp float;
 layout(location=0) in vec4 aG; uniform vec4 uV,uW; out vec2 vG; out vec2 vS; void main(){ vec2 p=(aG.xy-uW.xy)*uV.z+uW.xy+uW.zw; gl_Position=vec4(p.x*uV.x*2.-1.,1.-p.y*uV.y*2.,0,1); vS=gl_Position.xy*.5+.5; vG=aG.zw; }`;
-const FS_GRID = HEAD + `in vec2 vG; in vec2 vS; uniform sampler2D tN,tL,tC,tE,tM; uniform float uT,uPx,uOf,uOy,uSea,uMk; uniform vec3 uX; uniform vec3 uInk;
+const FS_GRID = HEAD + `in vec2 vG; in vec2 vS; uniform sampler2D tN,tL,tC,tE,tM,tW; uniform float uT,uPx,uOf,uOy,uSea,uMk,uNt; uniform vec3 uX; uniform vec3 uInk;
 // tC, tE: what lies on the ground, six points to a square, smooth. tM: the marks of the fight, painted flat by Field.paint (6_ten.js)
 vec2 cu(vec2 w){ return vec2((w.x+1.)/WCF,w.y/WRF); }
 float rim(float v,float a,float b,float c,float d){ return smoothstep(a,b,v)*(1.-smoothstep(c,d,v)); }
@@ -166,8 +180,14 @@ void main(){ vec2 g=vec2(vG.x-uX.x,vG.y-uOf),w=vec2(g.x+uX.y,g.y+uOy),i=floor(g)
  // the squares, worn into the ground
  float jx=(n2.r-.5)*.035; float ln=max(smoothstep(wd,wd*.25,abs(e.x+jx)),smoothstep(wd,wd*.25,abs(e.y+jx))); float hl=max(smoothstep(wd,0.,abs(e.x+jx-.035)),smoothstep(wd,0.,abs(e.y+jx-.035)));
  float dk=ln*.42*mix(wear,1.,.35)*fade; OVER(vec3(.012,.030,.036),dk); c+=(uInk*.55+L*.5)*hl*.085*wear*fade;
+ { float wl=min(1.,texture(tW,vS).r); c*=mix(vec3(1.),vec3(.42,.55,.66),uNt*(1.-wl)*.85)+vec3(1.5,.85,.35)*wl*.8; }
  if(in_){ vec4 m=texture(tM,vec2(g.x/7.,g.y/8.))*uMk; c=c*(1.-m.a)+m.rgb*1.12; al=max(al,m.a); }
  o=vec4(c,al)*smoothstep(-1.1,-.1,vG.y); }`.replace('WRF', WR + '.').replace('WCF', (WC + 2) + '.');
+// your lamp on the ground, small and soft: a pool at your feet, one round each it reaches, drawn out away from you, and the way there. uH: where you stand, a square, how bright. uF: the same of each
+const FS_LAMP = HEAD + `in vec2 vS; uniform vec4 uV,uW,uH; uniform vec4 uF[8]; uniform int uN; uniform vec2 uR;
+void main(){ vec2 s=vec2(vS.x*uR.x,(1.-vS.y)*uR.y),p=(s-uW.xy-uW.zw)/uV.z+uW.xy,K=vec2(1.,1.42); vec2 h=(p-uH.xy)*K/uH.z; float e=exp(-dot(h,h)*.85)*uH.w;
+ for(int i=0;i<8;i++){ if(i>=uN) break; vec4 f=uF[i]; vec2 q=(p-f.xy)*K/f.z,d=(f.xy-uH.xy)*K/f.z; float D=max(length(d),.05); vec2 n=d/D; float al=dot(q,n),ac=abs(dot(q,vec2(-n.y,n.x))); float r=length(vec2(al>0.?al/2.0:al/1.0,ac/(1.+.18*max(al,0.)))); float pool=smoothstep(1.35,.10,r); float t=(al+D)/D,w=mix(.22,.72,clamp(t,0.,1.)); float way=smoothstep(w*1.5,0.,ac)*smoothstep(-.05,.18,t)*smoothstep(1.25,.85,t)*.50; float g=max(pool,way)*f.w; e=e+g-min(e,1.)*g; }
+ o=vec4(e,0.,0.,1.); }`;
 const FS_DOWN = HEAD + `in vec2 vS; uniform sampler2D tX; uniform vec2 uR; uniform float uK; void main(){ vec2 d=uR; vec3 c=texture(tX,vS+d*vec2(-1,-1)).rgb+texture(tX,vS+d*vec2(1,-1)).rgb+texture(tX,vS+d*vec2(-1,1)).rgb+texture(tX,vS+d*vec2(1,1)).rgb; c=clamp(c*.25,0.,64.); if(uK>0.){ float l=max(c.r,max(c.g,c.b)); c*=smoothstep(uK,uK+.75,l); c=min(c,vec3(2.2)); } o=vec4(c,1.); }`;
 const FS_UP = HEAD + `in vec2 vS; uniform sampler2D tX; uniform vec2 uR; uniform float uK; void main(){ vec2 d=uR; vec3 c=texture(tX,vS).rgb*4.; c+=(texture(tX,vS+vec2(d.x,0)).rgb+texture(tX,vS-vec2(d.x,0)).rgb+texture(tX,vS+vec2(0,d.y)).rgb+texture(tX,vS-vec2(0,d.y)).rgb)*2.; c+=texture(tX,vS+d).rgb+texture(tX,vS-d).rgb+texture(tX,vS+vec2(d.x,-d.y)).rgb+texture(tX,vS+vec2(-d.x,d.y)).rgb; o=vec4(c/16.*uK,1.); }`;
 const FS_COMP = HEAD + `in vec2 vS; uniform sampler2D tX,tG,tZ,tN; uniform float uT,uBl,uDs,uHurt,uFlash,uVig,uSat,uCA,uFocus; uniform vec3 uGain,uLift,uFlC; uniform vec2 uR,uFp; uniform vec3 uVc;
@@ -197,7 +217,7 @@ class Gfx {
     const g = cv.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance' }); if (!g) throw Error('no webgl2'); this.g = g; this.cv = cv;
     this.hdr = !!g.getExtension('EXT_color_buffer_float') || !!g.getExtension('EXT_color_buffer_half_float') && false; this.T = new Map(); this.L = Array.from({ length: LN }, () => new Batch()); this.B = { light: new Batch(64), dist: new Batch(32) };
     this.white = this.tex(null, 1); this.fx = {};
-    const P = this.P = {}; P.fx = this.prog(VS, FS_FX, ['tA', 'tD', 'tN', 'tF', 'tK', 'tB', 'tR', 'tL', 'tO']); P.light = this.prog(VS, FS_LIGHT, []); P.dist = this.prog(VS, FS_DIST, ['tN']); P.spr = this.prog(VS_SPR, FS_SPR, ['tX', 'tN', 'tL', 'tP']); P.shd = this.prog(VS_SPR, FS_SHD, ['tX', 'tN', 'tL', 'tP']); P.bg = this.prog(VS_FULL, FS_BG, ['tX', 'tN', 'tL', 'tG']); P.grid = this.prog(VS_GRID, FS_GRID, ['tN', 'tL', 'tC', 'tE', 'tM']); P.down = this.prog(VS_FULL, FS_DOWN, ['tX']); P.up = this.prog(VS_FULL, FS_UP, ['tX']); P.comp = this.prog(VS_FULL, FS_COMP, ['tX', 'tG', 'tZ', 'tN']);
+    const P = this.P = {}; P.fx = this.prog(VS, FS_FX, ['tA', 'tD', 'tN', 'tF', 'tK', 'tB', 'tR', 'tL', 'tO']); P.light = this.prog(VS, FS_LIGHT, []); P.dist = this.prog(VS, FS_DIST, ['tN']); P.spr = this.prog(VS_SPR, FS_SPR, ['tX', 'tN', 'tL', 'tP', 'tW']); P.shd = this.prog(VS_SPR, FS_SHD, ['tX', 'tN', 'tL', 'tP', 'tW']); P.bg = this.prog(VS_FULL, FS_BG, ['tX', 'tN', 'tL', 'tG', 'tW']); P.grid = this.prog(VS_GRID, FS_GRID, ['tN', 'tL', 'tC', 'tE', 'tM', 'tW']); P.lamp = this.prog(VS_FULL, FS_LAMP, []); P.down = this.prog(VS_FULL, FS_DOWN, ['tX']); P.up = this.prog(VS_FULL, FS_UP, ['tX']); P.comp = this.prog(VS_FULL, FS_COMP, ['tX', 'tG', 'tZ', 'tN']);
     this.vb = g.createBuffer(); this.vcap = 0; const N = 16000, ix = new Uint16Array(N * 6); for (let i = 0; i < N; i++) ix.set([i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3], i * 6); this.ib = g.createBuffer(); 
     this.va = g.createVertexArray(); g.bindVertexArray(this.va); g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, this.ib); g.bufferData(g.ELEMENT_ARRAY_BUFFER, ix, g.STATIC_DRAW); g.bindBuffer(g.ARRAY_BUFFER, this.vb); for (let i = 0; i < 4; i++) g.enableVertexAttribArray(i);
     // the pose table: one row for each creature drawn
@@ -227,7 +247,7 @@ class Gfx {
   pic(k, make, opt) { let t = this.T.get(k); if (t) { t.used = this.fr; return t; } if (this.ups > (this.fr < this.rush ? 2 : 0)) return null; const im = make(); if (!im) return null; this.ups++; if (k.startsWith('mon/')) this.mesh(k, im); else if (k.startsWith('v:')) this.mesh(k, im); else if (k.startsWith('prop/') || k.startsWith('p:')) this.card(k); t = this.up(im, opt); t.used = this.fr; this.T.set(k, t); if (BM.has(k)) { BM.delete(k); im.close?.(); } return t; }
   drop(k) { const m = this.M.get(k); if (m) { this.g.deleteVertexArray(m.va); this.g.deleteBuffer(m.vb); this.g.deleteBuffer(m.ib); this.M.delete(k); } const t = this.T.get(k); if (t) { this.g.deleteTexture(t); this.T.delete(k); } }
   fbo(o, w, h, hdr) { const g = this.g; w = Math.max(2, Math.round(w)); h = Math.max(2, Math.round(h)); if (o && o.w === w && o.h === h) return o; if (o) { g.deleteTexture(o.t); g.deleteFramebuffer(o.f); } const t = this.tex(1, 1), f = g.createFramebuffer(); if (hdr && this.hdr) g.texImage2D(g.TEXTURE_2D, 0, g.R11F_G11F_B10F, w, h, 0, g.RGB, g.HALF_FLOAT, null); else g.texImage2D(g.TEXTURE_2D, 0, g.RGBA8, w, h, 0, g.RGBA, g.UNSIGNED_BYTE, null); g.bindFramebuffer(g.FRAMEBUFFER, f); g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, t, 0); if (hdr && this.hdr && g.checkFramebufferStatus(g.FRAMEBUFFER) !== g.FRAMEBUFFER_COMPLETE) { this.hdr = false; g.deleteTexture(t); g.deleteFramebuffer(f); return this.fbo(null, w, h, false); } g.clearColor(0, 0, 0, 1); g.clear(g.COLOR_BUFFER_BIT); return { t, f, w, h }; }
-  size(W, H, rs) { this.W = W; this.H = H; const w = Math.round(W * rs), h = Math.round(H * rs); if (this.cv.width !== w || this.cv.height !== h) { this.cv.width = w; this.cv.height = h; } this.w = w; this.h = h; this.sc = this.fbo(this.sc, w, h, true); this.li = this.fbo(this.li, W / 7, H / 7, true); this.di = this.fbo(this.di, w / 4, h / 4); this.bl = this.bl || []; let a = w / 4, b = h / 4; for (let i = 0; i < 4; i++) { this.bl[i] = this.fbo(this.bl[i], a, b, true); a /= 2; b /= 2; } }
+  size(W, H, rs) { this.W = W; this.H = H; const w = Math.round(W * rs), h = Math.round(H * rs); if (this.cv.width !== w || this.cv.height !== h) { this.cv.width = w; this.cv.height = h; } this.w = w; this.h = h; this.sc = this.fbo(this.sc, w, h, true); this.li = this.fbo(this.li, W / 7, H / 7, true); this.lw = this.fbo(this.lw, W / 7, H / 7, true); this.di = this.fbo(this.di, w / 4, h / 4); this.bl = this.bl || []; let a = w / 4, b = h / 4; for (let i = 0; i < 4; i++) { this.bl[i] = this.fbo(this.bl[i], a, b, true); a /= 2; b /= 2; } }
   grid(G) { const g = this.g, v = [], X = 10, Y = 48, m = Math.max(1.2, (this.W * .55 / (G.cw * G.sr(-4)) - COLS / 2) + .6), at = (i, j) => { const c = -m + (COLS + 2 * m) * i / X, r = j < 12 ? -4.2 + 4.2 * j / 12 : (ROWS + .7) * (j - 12) / (Y - 12); return [G.xr(c, r), G.yr(r), c, r]; }; for (let j = 0; j < Y; j++) for (let i = 0; i < X; i++) { const a = at(i, j), b = at(i + 1, j), c = at(i + 1, j + 1), d = at(i, j + 1); v.push(...a, ...b, ...c, ...a, ...c, ...d); } this.gn = v.length / 4; g.bindVertexArray(this.gva); g.bindBuffer(g.ARRAY_BUFFER, this.gb); g.bufferData(g.ARRAY_BUFFER, new Float32Array(v), g.STATIC_DRAW); g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 4, g.FLOAT, false, 0, 0); g.bindVertexArray(null); }
   use(P, tx) { const g = this.g; g.useProgram(P.p); tx.forEach((t, i) => { g.activeTexture(g.TEXTURE0 + i); g.bindTexture(g.TEXTURE_2D, t); }); const u = P.u, v = this.view; if (u.uV) g.uniform4f(u.uV, 1 / this.W, 1 / this.H, v.z, 0); if (u.uW) g.uniform4f(u.uW, v.x, v.y, v.sx, v.sy); if (u.uT) g.uniform1f(u.uT, this.t); return u; }
   // fresh: the old contents are about to be painted over, so tell a phone's tiled GPU not to load them back
@@ -370,7 +390,7 @@ for (const [k, way, gait, sp, die, wt] of [['potter', 'swing', 'heavy', 1.9, 'cr
 // a list of [angle, reach] read off all the way round, for the wheel shader
 const DN = 64, round = L => { const Q = L.map(q => [q[0], q[1] / 100]).sort((a, b) => a[0] - b[0]), n = Q.length; return Array.from({ length: DN }, (_, i) => { const a = i / DN * 360; let j = Q.findIndex(q => q[0] > a); const b = Q[(j < 0 ? 0 : j)], p = Q[((j < 0 ? 0 : j) + n - 1) % n], w = (b[0] - p[0] + 360) % 360 || 360; return lerp(p[1], b[1], ((a - p[0] + 360) % 360) / w); }); };
 const wrap = a => { while (a > Math.PI) a -= TAU; while (a < -Math.PI) a += TAU; return a; };
-const MAXB = 20, RH = 12, RW = RH + MAXB * 2; // bones, header texels, texels in a row of the pose table
+const MAXB = 20, RH = 13, RW = RH + MAXB * 2; // bones, header texels, texels in a row of the pose table
 class Rig {
   static m = new Map();
   static of(ty) { let r = this.m.get(ty); if (!r) { const d = RIGS[ty] || RIG0; for (const [t, q] of this.m) if (q.d === d && !d.auto) r = q; r = r || new Rig(d); this.m.set(ty, r); } return r; }
@@ -402,7 +422,7 @@ class Body {
   // 'gavel' goes up to the striking picture, waits a breath there and comes down hard on the standing one
   curve(t, w, h, o, r, way) { if (t <= 0) return 0; if (way === 'gavel') { if (t < w) return sm(0, .66, t / w) * (1 + .05 * Math.sin(t / w * 3.14)); if (t < w + h) { const q = (t - w) / h; return 1 - 1.045 * q * q; } const q = t - w - h; return -.045 * Math.exp(-q * 9) * Math.cos(q * 26); } if (way === 'cast' && this.R.d.snap) { const z = x => { x = sm(0, 1, x); return x * x * (3 - 2 * x); }; return t < w ? z(t / w) : t < w + h + o ? 1 + (t < w + h ? .08 * Math.sin((t - w) / h * 3.14) : 0) : 1 - z(Math.min(1, (t - w - h - o) / r)); } if (way === 'cast' || way === 'shoot') { if (t < w) { const q = t / w; return q * q * (3 - 2 * q) * 1.0; } if (t < w + h) return 1 + .12 * Math.sin((t - w) / h * 3.14); if (t < w + h + o) return 1; const q = (t - w - h - o) / r; return q >= 1 ? 0 : 1 - q * q * (3 - 2 * q); }
     const back = -.27; if (t < w) { const q = t / w; return back * (1 - (1 - q) * (1 - q)); } if (t < w + h) { const q = (t - w) / h; return back + (1.13 - back) * q * q; } if (t < w + h + o) { const q = (t - w - h) / o; return 1 + .13 * Math.exp(-q * 5) * Math.cos(q * 9); } const q = (t - w - h - o) / r; return q >= 1 ? 0 : 1 - q * q * (3 - 2 * q) * 1.0; }
-  strike(kind, pre = 0) { this.at = pre; this.kind = kind; this.tn = 0; this.rep = kind === 'volley' ? 3 : 1; }
+  strike(kind, pre = 0, k = 1) { this.at = pre; this.sk = k;  this.kind = kind; this.tn = 0; this.rep = kind === 'volley' ? 3 : 1; }
   get len() { const t = this.R.d.t; return t[0] + t[1] + t[2] + t[3]; }
   // one step of time. e: { face, spd: screen speed in sizes, wind, chg, stg, frz, calm }
   run(dt, v, e) {
@@ -414,7 +434,7 @@ class Body {
     // now and then a small gesture of its own
     this.gt -= dt; if (this.gt < 0) { this.gt = rnd(2.5, 8); this.gs = 1; this.gk = Math.random() < .5 ? -1 : 1; } this.gs = Math.max(0, this.gs - dt * 1.7); const gz = Math.sin(this.gs * Math.PI) * this.gk * cm;
     // the strike
-    let m = 0, lg = 0, tug = 0; const t = d.t, way = cg > 0 && this.at < 0 ? 'hold' : d.way === 'gavel' && this.kind !== 'haul' && !(d.pour && this.kind === 'summon') ? 'gavel' : this.kind === 'haul' ? 'slam' : this.kind === 'grind' || this.kind === 'cast' || this.kind === 'summon' || this.kind === 'mend' || this.kind === 'guard' || this.kind === 'hush' || this.kind === 'rot' || this.kind === 'drain' ? 'cast' : d.way; this.mt = 0; if (this.at >= 0) { this.at += dt; let a = this.at; if (this.rep > 1) { const c = t[0] + .18 * 3; if (a > t[0] && a < c) a = t[0] + (a - t[0]) % .18 * .6; else if (a >= c) a -= .54 - t[1]; } this.mt = a; m = this.curve(a, t[0], t[1], t[2], t[3], way); const k = a < t[0] ? -a / t[0] : a < t[0] + t[1] ? -1 + 2 * (a - t[0]) / t[1] : a < t[0] + t[1] + t[2] ? 1 : 1 - (a - t[0] - t[1] - t[2]) / t[3]; lg = k < 0 ? -.32 * Math.sin(-k * 1.57) : k * k * (3 - 2 * k); if (this.kind === 'haul') { tug = Math.max(0, m) + Math.max(0, -m) * .8; m = 0; lg = -.8 * tug * .3; } if (a > t[0] + t[1] + t[2] + t[3]) { this.at = -1; m = 0; lg = 0; tug = 0; } } if (cg > 0) { const sh = Math.sin(T * 43) * .012 * cg; m = Math.max(m, 0) ? m : (d.way === 'cast' || d.way === 'gavel' ? .0 : -.13) * cg + sh; lg = lg || -.25 * cg; } this.hm = (this.hm || 0) + ((e.hold || 0) - (this.hm || 0)) * Math.min(1, dt * 7); this.cr = (this.cr || 0) + ((e.crouch || 0) - (this.cr || 0)) * Math.min(1, dt * 8); const hm = this.hm; if (hm > .01 && this.at < 0) { m = hm + Math.sin(T * 38 + ph) * .012 * (e.shake || 0); lg = lg || -.2 * hm; } else if (this.at < 0) this.held = 0; if (hm > .6 && this.at < 0) this.held = 1; const hd = this.held && this.at >= 0 && this.mt < (d.way === 'gavel' ? t[0] : t[0] + t[1] + t[2]); if (hd) m = Math.max(m, 1); this.m = m; this.lg = lg; this.tug = tug; const c1 = cm / 1.7;
+    let m = 0, lg = 0, tug = 0; const t = d.t, way = cg > 0 && this.at < 0 ? 'hold' : d.way === 'gavel' && this.kind !== 'haul' && !(d.pour && this.kind === 'summon') ? 'gavel' : this.kind === 'haul' ? 'slam' : this.kind === 'grind' || this.kind === 'cast' || this.kind === 'summon' || this.kind === 'mend' || this.kind === 'guard' || this.kind === 'hush' || this.kind === 'rot' || this.kind === 'drain' ? 'cast' : d.way; this.mt = 0; if (this.at >= 0) { this.at += dt * (this.at < t[0] + t[1] ? this.sk || 1 : 1); let a = this.at; if (this.rep > 1) { const c = t[0] + .18 * 3; if (a > t[0] && a < c) a = t[0] + (a - t[0]) % .18 * .6; else if (a >= c) a -= .54 - t[1]; } this.mt = a; m = this.curve(a, t[0], t[1], t[2], t[3], way); const k = a < t[0] ? -a / t[0] : a < t[0] + t[1] ? -1 + 2 * (a - t[0]) / t[1] : a < t[0] + t[1] + t[2] ? 1 : 1 - (a - t[0] - t[1] - t[2]) / t[3]; lg = k < 0 ? -.32 * Math.sin(-k * 1.57) : k * k * (3 - 2 * k); if (this.kind === 'haul') { tug = Math.max(0, m) + Math.max(0, -m) * .8; m = 0; lg = -.8 * tug * .3; } if (a > t[0] + t[1] + t[2] + t[3]) { this.at = -1; m = 0; lg = 0; tug = 0; } } if (cg > 0) { const sh = Math.sin(T * 43) * .012 * cg; m = Math.max(m, 0) ? m : (d.way === 'cast' || d.way === 'gavel' ? .0 : -.13) * cg + sh; lg = lg || -.25 * cg; } this.hm = (this.hm || 0) + ((e.hold || 0) - (this.hm || 0)) * Math.min(1, dt * 7); this.cr = (this.cr || 0) + ((e.crouch || 0) - (this.cr || 0)) * Math.min(1, dt * 8); const hm = this.hm; if (hm > .01 && this.at < 0) { m = hm + Math.sin(T * 38 + ph) * .012 * (e.shake || 0); lg = lg || -.2 * hm; } else if (this.at < 0) this.held = 0; if (hm > .6 && this.at < 0) this.held = 1; const hd = this.held && this.at >= 0 && this.mt < (d.way === 'gavel' ? t[0] : t[0] + t[1] + t[2]); if (hd) m = Math.max(m, 1); this.m = m; this.lg = lg; this.tug = tug; const c1 = cm / 1.7;
     // great wheels: one goes round with the work, one leans on its water and rolls over when it is told
     if (d.spin) { const w = (d.spin + (this.at >= 0 && this.mt < t[0] + t[1] ? 2.2 : 0) + tug * 4 + cg * 1.5) * (1 - sg * .9) * c1; this.tw = (this.tw || 0) + (w - (this.tw || 0)) * Math.min(1, dt * 5); this.turn += this.tw * dt; }
     if (d.mill) { const L = t[0] + t[1] + t[2]; if (e.calm) { this.ta = this.tg; this.tv = 0; } else { this.tv += (8 * (this.tg - this.ta) - 3.3 * this.tv) * dt; this.ta += this.tv * dt; } this.turn = this.ta + (Math.sin(T * .75) * .13 + Math.sin(T * 1.9) * .025) * c1 * (1 - sg) + sg * (.32 + .05 * Math.sin(T * 5)) + (this.at >= 0 && !e.calm ? TAU * (this.kind === 'grind' ? 3 : 1) * sm(.05, 1, this.at / (L + t[3])) : 0); }
@@ -580,7 +600,7 @@ Object.assign(Fx.prototype, {
     const f = this.f, U = this.U, W = f.W, H = f.H, c = LC[e.ty] || LC.white, p = f.at(e.y || 0, e.c || 0), r = p.s * [.62, 1.25, 1.75, 2.5, 3.2, 4, 5][Math.min(6, e.rad || 0)], O_ = f.hand(), G_ = f.meAt(), hx = O_.x, hy = O_.y;
     const cx = e.cells && e.cells.length ? e.cells.reduce((a, q) => a + q[1] + .5, 0) / e.cells.length : 3;
     // a muzzle glow at the player's edge for everything cast from the hand
-    this.ev(.3, q => { this.spr(LF, A.CORE, hx, hy, U * 1.3, U * 1.3, 0, c, 1.1, (1 - q)); this.light(hx, hy, U * 2.6, c, .8 * (1 - q)); });
+    if (!e.swing) this.ev(.3, q => { this.spr(LF, A.CORE, hx, hy, U * 1.3, U * 1.3, 0, c, 1.1, (1 - q)); this.light(hx, hy, U * 2.6, c, .8 * (1 - q)); });
     switch (e.shape === 'after' ? 'after' : e.id) {
       case 'emberlob': {
         this.shot(hx + rnd(-30, 30), hy, p.x, p.y - p.s * .1, .1, { arc: U * .5, c, lr: 2.2, head: (x, y, a) => { this.prop(LF, 14, x, y, U * .62, U * .62, f.t * 14, LC.white, 1, 1.5, 1); this.spr(LF, A.GLOW, x, y, U * 1.6, U * 1.6, 0, c, 1.3, .9); }, trail: (x0, y0, x, y) => this.fireTrail(x0, y0, x, y, 1), hit: (x, y) => this.boom(x, y, r, 'fire', 1.15) }); break;
@@ -679,7 +699,7 @@ Object.assign(Fx.prototype, {
       case 'light': { const sd = rnd(1); this.ev(.22, (p, t) => { for (let i = 0; i < 3; i++) { const a = i * 2.1 + sd * 6 + Math.floor(t * 24); this.bolt(LF, x, y, x + Math.cos(a) * z * 1.1, y + Math.sin(a) * z, 3.4, c, 1 - p, (sd + i * .3 + Math.floor(t * 24) * .1) % 1, .3, 0); } }); this.sparks(x, y, 5 * k, 280, c); break; }
       case 'void': { for (let i = this.n(2 * k); i-- > 0;) this.tendril(x, y, rnd(TAU), z * rnd(.9, 1.5), c, .4, LF, .16); this.flash(x, y, z * .7, c, .8, .16, A.SPIKY); break; }
       case 'dot': { const g = v.burn && !v.pois ? LC.fire : v.bleed && !v.pois ? LC.blood : LC.dot; this.motes(x, y, 3, 70, g, { cell: v.burn && !v.pois ? A.EMBER : A.DROP, s: .8 }); break; }
-      default: { const a = rnd(TAU); this.slash(x, y, z * .9, a, 2.2, .36, c, .24, { fy: .9, dark: .1 }); this.flash(x, y, z * .7, c, .9, .13, A.STAR); this.sparks(x, y, 4 * k, 260, c); if (Math.random() < .4 * k) this.chunks(x, h.y, 2, 170, [10, 7], U * .24); }
+      default: { const a = e.a != null ? e.a - 1.1 : rnd(TAU); this.slash(x, y, z * (e.z > 1 ? 1.05 : .8), a, 2.2, e.z > 1 ? .4 : .3, c, .24, { fy: .9, dark: .1 }); this.flash(x, y, z * (e.z > 1 ? .75 : .5), c, .9, .11, A.STAR); this.sparks(x, y, 4 * k, 260, c); if (Math.random() < .4 * k) this.chunks(x, h.y, 2, 170, [10, 7], U * .24); }
     }
     this.lum(x, y, U * 1.6 * k, c, .45 * k, .16);
     if (e.crit) { this.ev(.18, p => { const s = z * (1.6 + p * 1.6); this.spr(LF, A.FLARE, x, y, s * .85, s * .85, .4 + p * .3, LC.white, 1, (1 - p)); this.spr(LF, A.ANA, x, y, s * 1.7, s * .3, -.35, c, 1.2, (1 - p)); }); this.warp(x, y, z * 1.2, .4, .3, .2); }
@@ -761,7 +781,7 @@ class Field {
     // weather, mist and shafts of light
   ambient(dt, B) {
     const X = this.FX, W = this.W, H = this.H, T = this.t, U = this.geo.cw, q = [.25, .5, .75, 1, 1][this.Q] * (this.cm ? .3 : 1), hz = this.geo.top - H * .012; if (this.flash < .02) this.fc = LC.white;
-    if (this.Q > 0) for (let i = 0; i < 3; i++) { const c = B.shaft, x = W * (.02 + i * .34) + Math.sin(T * .05 + i * 2) * 26, w = W * (.36 + .1 * Math.sin(i * 5)), k = c[3] * (.55 + .45 * Math.sin(T * .23 + i * 2.4)) * .45, y1 = H * (.86 - i * .07); X.g.L[LG].q(x - W * .20, -10, x - W * .20 + w * .55, -10, x + w * .95 + W * .16, y1, x + W * .10, y1, 0, 0, 1, 1, c[0] * k, c[1] * k, c[2] * k, i ? .55 : .35, M.SHAFT, i * .37, 0, 0); }
+    if (this.Q > 0) for (let i = 0; i < 3; i++) { const c = B.shaft, x = W * (.02 + i * .34) + Math.sin(T * .05 + i * 2) * 26, w = W * (.36 + .1 * Math.sin(i * 5)), k = c[3] * (.55 + .45 * Math.sin(T * .23 + i * 2.4)) * .45 * (1 - .55 * (this.nt || 0)), y1 = H * (.86 - i * .07); X.g.L[LG].q(x - W * .20, -10, x - W * .20 + w * .55, -10, x + w * .95 + W * .16, y1, x + W * .10, y1, 0, 0, 1, 1, c[0] * k, c[1] * k, c[2] * k, i ? .55 : .35, M.SHAFT, i * .37, 0, 0); }
     // low mist drifting across: some behind the packs, one bank in front
     const n = this.Q > 1 ? 6 : 3; for (let i = 0; i < n; i++) { const d = (((i + .5) / n + this.cum * .11) % 1 + 1) % 1, y = lerp(hz + U * .25, H * .97, d), sp = 5 + d * 13, w = W * (.6 + d * .55), x = ((i * .618 + T * sp / (W * 2)) % 1) * (W + w * 1.2) - w * .6; X.mist(LG, x, y, w, U * (1 + d * 1.1), 0, B.fog, .5, .1 * Math.min(1, d * 7, (1 - d) * 7) * (.7 + .3 * Math.sin(T * .3 + i)), .6, (i * .29) % 1); }
     X.mist(LG, W * .5, H + U * .15, W * 1.5, U * 1.5, 0, B.fog.map(v => v * .3), 1, .4, .9, .3);
@@ -792,9 +812,9 @@ Object.assign(Field.prototype, {
   curtain() { const G = this.g; if (!this.open) return false; if (!G || performance.now() - this.open > 2500 || !this.pre.length || this.pre[0].startsWith('mon/b_') && G.T.size) { this.open = 0; return false; } G.fr++; G.ups = 0; G.rush = G.fr + 60; for (let i = 0; i < 3; i++) this.ahead(G); return true; },
   step(dt) {
     if (!this.C || !this.geo) return; this.cm = calm(); if (!this.boot() || this.curtain()) return; const js0 = performance.now(); this.t += dt; this.stopCd -= dt; let ts = 1; if (this.stopT > 0) { this.stopT -= dt; ts = .05; } else if (this.slow > 0) { this.slow -= dt; ts = .28 + .72 * (1 - sm(0, .5, this.slow)); }
-    const back = this.q.length > 220 ? 3 : this.q.length > 90 ? 1.8 : 1; let ms = dt * 1000 * this.speed * (this.rush || 1) * back * ts, guard = 0;
+    const back = this.q.length > 220 ? 3 : this.q.length > 90 ? 1.8 : 1; if (this.bigT > 0) this.bigT -= dt; const pc = this.pace(); let ms = dt * 1000 * pc * (this.rush || 1) * back * ts, guard = 0;
     while (ms > 0 && guard++ < 400) { if (this.wait > 0) { const u = Math.min(this.wait, ms); this.wait -= u; ms -= u; if (this.wait > 0) break; } if (!this.q.length) break; const e = this.q.shift(); try { this.run(e); } catch (err) { if (!this.oops) { this.oops = 1; setTimeout(() => { throw err; }); } } } // a broken effect is reported once and never stops the fight
-    this.ahead2(); this.draw(dt * Math.min(2, this.speed) * ts, dt); this.js += (performance.now() - js0 - this.js) * .05;
+    this.ahead2(); this.draw(dt * Math.min(2.5, pc) * ts, dt); this.js += (performance.now() - js0 - this.js) * .05;
   },
   rowAt(py) { return 1 + clamp(Math.floor(this.geo.ry(py)), 0, ROWS - 1); },
   head(v) { const p = this.foot(v); if (v.boss) p.s = p.S * .62; return p; },
@@ -805,18 +825,18 @@ Object.assign(Field.prototype, {
     const G = this.g, gl = G.g, X = this.FX, W = this.W, H = this.H, B = this.air(), T = this.t, Q = this.Q, f = G.fx; G.t = T % 600; G.ups = 0; G.fr = (G.fr || 0) + 1;
     const sh = this.cm ? 0 : this.shake * .75, a = T * 47; this.cam[0] += ((this.cm ? 0 : Math.sin(T * .21) * 9 + Math.sin(T * .093) * 6) - this.cam[0]) * .05; this.cam[1] += ((this.cm ? 0 : Math.sin(T * .17) * 3) - this.cam[1]) * .05;
     this.lens(dt); const fc = this.foc; G.view = { x: fc.x, y: fc.y, z: fc.z + (this.cm ? 0 : this.zm * .03), sx: sh * (Math.sin(a * 1.13) + Math.sin(a * 2.71 + 1)) * .5, sy: sh * (Math.sin(a * 1.37 + 2) + Math.sin(a * 2.33)) * .5 + this.by };
-    X.run(dt); this.ambient(dt, B); this.auras(dt); this.shoreFx(dt); this.wings(dt); this.planFx(dt);
+    X.run(dt); this.lamp(dt); this.ambient(dt, B); this.auras(dt); this.shoreFx(dt); this.wings(dt); this.planFx(dt);
     if (this.skip) return this.text(dt); // tests step the clock without paying for the picture
     G.send(); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
     // light pools, then the refraction map
-    G.to(G.li); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); G.use(G.P.light, []); G.bat(G.B.light); const warp = Q > 1 && G.B.dist.n && !this.cm; if (warp) { G.to(G.di); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); G.use(G.P.dist, [f.noise]); G.bat(G.B.dist); }
+    G.to(G.li); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); G.use(G.P.light, []); G.bat(G.B.light); const warp = Q > 1 && G.B.dist.n && !this.cm; if (warp) { G.to(G.di); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); G.use(G.P.dist, [f.noise]); G.bat(G.B.dist); } this.lampPass(G, gl);
     // ground
-    const bio = this.C.bio, sc = this.scene, art = G.pic('bio/' + sc, () => artPx('bio/' + sc)), bg = art || (T - this.t0 < 5 ? G.white : null) || G.pic('scn', () => scenery(Math.round(W), Math.round(H), bio, this.geo), { mip: false }); this.ahead(G); G.to(G.sc, 1); gl.disable(gl.BLEND); const fl = art && this.floorPic(G); let u = G.use(G.P.bg, [bg || G.white, f.noise, G.li.t, fl || G.white]); this.floorSet(gl, u, fl); const hz = this.geo.top - H * .012;
+    const bio = this.C.bio, sc = this.scene, art = G.pic('bio/' + sc, () => artPx('bio/' + sc)), bg = art || (T - this.t0 < 5 ? G.white : null) || G.pic('scn', () => scenery(Math.round(W), Math.round(H), bio, this.geo), { mip: false }); this.ahead(G); G.to(G.sc, 1); gl.disable(gl.BLEND); const fl = art && this.floorPic(G); let u = G.use(G.P.bg, [bg || G.white, f.noise, G.li.t, fl || G.white, G.lw.t]); gl.uniform1f(u.uNt, this.nt); this.floorSet(gl, u, fl); const hz = this.geo.top - H * .012;
     const fr = this.frame(art); const D = this.dol, ax = art ? .5 - W / 2 / fr.w : .015, ay = art ? -fr.y / fr.h : .01, bx = art ? 1 / fr.w : .97 / W, by = art ? 1 / fr.h : .98 / H; gl.uniform4f(u.uI, ax + bx * (W / 2 - W / 2 / D.k), ay + by * (D.hz - D.hz / D.k), bx / D.k, by / D.k); 
     gl.uniform3f(u.uG, art ? fr.ky : 1, art ? fr.st : 0, fr.T); gl.uniform2f(u.uR, W, this.Hc); gl.uniform4f(u.uCam, this.cam[0] * (art ? 1 : .4), this.cam[1] * (art ? 1 : .4), art ? 1 : .8, art ? 1 : .8); gl.uniform1f(u.uWet, B.wet); gl.uniform1f(u.uHz, D.hz + ((art ? fr.hz : hz) - D.hz) * D.k); gl.uniform3f(u.uGr, Math.min(.62, this.geo.cw * 3.6 / W), B.gr[0], art ? B.gr[1] : 1); gl.uniform1f(u.uFl, this.cm ? 0 : X.sky * (.6 + .4 * Math.sin(T * 70))); gl.uniform3fv(u.uFog, B.fog); gl.uniform1f(u.uFk, this.fogK); G.tri();
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); this.drawGrid(G, gl, B); G.layer(LG);
     // creatures, far to near, with effects threaded between the rows
-    this.pack(G, B); G.poses(); this.shadows(G, gl, B); let r = 1; for (let i = 0; i < this.rn;) { const q = this.rw[i]; while (r < q.r) G.layer(r++); let j = i + 1; while (j < this.rn && this.rw[j].m === q.m && this.rw[j].r === q.r) j++; const u = G.use(G.P.spr, [q.t, f.noise, G.li.t, G.pt]); gl.uniform1f(u.uMode, 0); G.bodies(u, q.m, q.t, i, j - i); i = j; } while (r < LF) G.layer(r++); G.layer(LF); G.layer(LN - 1);
+    this.pack(G, B); G.poses(); this.shadows(G, gl, B); let r = 1; for (let i = 0; i < this.rn;) { const q = this.rw[i]; while (r < q.r) G.layer(r++); let j = i + 1; while (j < this.rn && this.rw[j].m === q.m && this.rw[j].r === q.r) j++; const u = G.use(G.P.spr, [q.t, f.noise, G.li.t, G.pt, G.lw.t]); gl.uniform1f(u.uMode, 0); gl.uniform1f(u.uNt, this.nt); G.bodies(u, q.m, q.t, i, j - i); i = j; } while (r < LF) G.layer(r++); G.layer(LF); G.layer(LN - 1);
     // glow, then the final grade
     gl.disable(gl.BLEND); const bl = Q > 0; if (bl) { u = G.use(G.P.down, [G.sc.t]); const lv = Q > 2 ? 4 : 3; let src = G.sc; for (let i = 0; i < lv; i++) { G.to(G.bl[i], 1); gl.bindTexture(gl.TEXTURE_2D, src.t); gl.uniform2f(u.uR, .5 / G.bl[i].w, .5 / G.bl[i].h); gl.uniform1f(u.uK, i ? 0 : .95); G.tri(); src = G.bl[i]; } gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); u = G.use(G.P.up, [G.sc.t]); for (let i = lv - 1; i > 0; i--) { G.to(G.bl[i - 1]); gl.bindTexture(gl.TEXTURE_2D, G.bl[i].t); gl.uniform2f(u.uR, 1 / G.bl[i].w, 1 / G.bl[i].h); gl.uniform1f(u.uK, .95); G.tri(); } gl.disable(gl.BLEND); }
     G.to(null); u = G.use(G.P.comp, [G.sc.t, G.bl[0].t, G.di.t, f.noise]); gl.uniform1f(u.uBl, bl ? .3 : 0); gl.uniform1f(u.uDs, warp ? 1 : 0); gl.uniform1f(u.uHurt, Math.min(1, this.hurt)); gl.uniform1f(u.uFlash, this.cm ? 0 : Math.min(.85, this.flash * .7)); gl.uniform3fv(u.uFlC, this.fc); gl.uniform1f(u.uVig, 1); gl.uniform3f(u.uVc, .10, .19, .22); gl.uniform1f(u.uSat, B.sat); gl.uniform1f(u.uCA, this.cm || Q < 2 ? 0 : this.ca); gl.uniform1f(u.uFocus, this.cm ? 0 : sm(0, .5, X.focus) * .8); gl.uniform2fv(u.uFp, X.fp); const dk = 1 - this.dk * (this.cm ? .4 : .76); gl.uniform3f(u.uGain, B.gain[0] * dk, B.gain[1] * dk, B.gain[2] * dk); gl.uniform3fv(u.uLift, B.lift); gl.uniform2f(u.uR, W, this.Hc); G.tri(); this.text(dt);
@@ -845,11 +865,11 @@ Object.assign(Field.prototype, {
   // ----- the pose table -----
   pack(G, B) {
     const L = this.ord; L.length = 0; const put = v => { v.lay = this.layerOf(v); v.key = v.lay * 100 + (v.kid ?? (v.kid = v.boss ? 0 : 1 + [...v.ty].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 89, 7))) + v.Y * .01; L.push(v); }; for (const v of this.V.values()) put(v); this.standing(L); for (let i = 1; i < L.length; i++) { const v = L[i]; let j = i - 1; while (j >= 0 && L[j].key > v.key) { L[j + 1] = L[j]; j--; } L[j + 1] = v; }
-    this.rn = 0; for (const v of L) if (v.thing) this.still(G, v, B); else this.rows(G, v, B); this.rs = this.rn; G.pn = this.rn;
+    this.rn = 0; for (const v of L) if (v.thing && v.wy != null) this.still(G, v, B); else this.rows(G, v, B); this.rs = this.rn; G.pn = this.rn;
   },
   row(G, pic, r, body, k) { const q = this.rw[this.rn]; if (this.rn >= G.PN) return 0; q.t = pic.t; q.m = pic.m; q.r = r; const o = this.rn++ * RW * 4; body.write(G.pa, o + RH * 4, k); G.pa.set(HD, o); return 1; },
         shadows(G, gl, B) {
-    if (!this.rs) return; const u = G.use(G.P.shd, [G.white, G.fx.noise, G.li.t, G.pt]); gl.uniform2f(u.uSun, B.sun[0], B.sun[1]); gl.uniform1f(u.uBr, (.50 + B.wet * .34)); for (let md = B.wet > .3 && this.Q > 1 ? 2 : 1; md > 0; md--) { gl.uniform1f(u.uMode, md); for (let i = 0; i < this.rs;) { const q = this.rw[i]; let j = i + 1; while (j < this.rs && this.rw[j].m === q.m) j++; G.bodies(u, q.m, q.t, i, j - i); i = j; } }
+    if (!this.rs) return; const u = G.use(G.P.shd, [G.white, G.fx.noise, G.li.t, G.pt, G.lw.t]); gl.uniform1f(u.uNt, this.nt); gl.uniform2f(u.uSun, B.sun[0], B.sun[1]); gl.uniform1f(u.uBr, (.50 + B.wet * .34)); for (let md = B.wet > .3 && this.Q > 1 ? 2 : 1; md > 0; md--) { gl.uniform1f(u.uMode, md); for (let i = 0; i < this.rs;) { const q = this.rw[i]; let j = i + 1; while (j < this.rs && this.rw[j].m === q.m) j++; G.bodies(u, q.m, q.t, i, j - i); i = j; } }
   },
   // ----- the ground answers -----
       // ----- coming in -----
@@ -883,10 +903,10 @@ Object.assign(Field.prototype, {
   alive(v, dt) {
     /* the way there may begin on the square he is already on: that one is behind him, moving or not */ while (v.wp && !v.dead && Math.hypot(v.wp[0][1] - v.X, v.wp[0][0] - v.Y) < .05) { v.wp.shift(); if (!v.wp.length) v.wp = null; }
     const B = v.B, d = B.R.d, tx = v.wp ? v.wp[0][1] : v.c + (v.w - 1) / 2, ty = v.wp ? v.wp[0][0] : v.y + v.h - 1, dx = tx - v.X, dy = ty - v.Y, D = Math.hypot(dx, dy), still = v.dead || v.frz; let go = 0;
-    if (D > .001 && !v.dead) { const sp = v.wp ? v.wsp : d.sp * (v.lure ? .5 : 1) * (v.drag ? .75 : 1) * Math.max(1, D / 1.1); v.mv = Math.min(1, v.mv + dt * 6); go = Math.min(D, Math.min(sp * v.mv, v.wp ? 99 : D * 9 + .25) * dt); if (v.wp && D < .3) { v.wp.shift(); if (!v.wp.length) v.wp = null; } v.X += dx / D * go; v.Y += dy / D * go; } else { v.mv = 0; v.drag = 0; } v.stp = D;
+    if (D > .001 && !v.dead) { const sp = v.wp ? v.wsp : d.sp * (v.lure ? .5 : 1) * (v.drag ? .75 : 1) * Math.max(1, D / 1.1); v.mv = Math.min(1, v.mv + dt * 6); go = v.shv ? Math.min(D, 14 * dt) : Math.min(D, Math.min(sp * v.mv, v.wp ? 99 : D * 9 + .25) * dt); if (v.wp && D < .3) { v.wp.shift(); if (!v.wp.length) v.wp = null; } v.X += dx / D * go; v.Y += dy / D * go; } else { v.mv = 0; v.drag = v.shv = 0; } v.stp = D;
     const face = this.face(v), sd = dt > 0 ? go / dt / 1.6 : 0, vx = (D > .001 ? dx / D : 0) * sd * face, ax = dt > 0 ? clamp((vx - v.pvx) / dt, -14, 14) * .5 : 0; v.pvx = vx; v.vx = lerp(v.vx, vx, Math.min(1, dt * 10));
     v.in = this.unseen(v) ? 0 : Math.min(1, v.in + dt * (v.boss ? (this.cm ? 1.6 : .62) : v.risen ? 1.05 : 2.5)); if (v.boss) this.arriving(v, dt);
-    v.hit *= Math.pow(.0009, dt); v.kb *= Math.pow(.002, dt); v.shp += (v.hp - v.shp) * (1 - Math.pow(.02, dt));
+    v.hit *= Math.pow(.0009, dt); v.kb *= Math.pow(.0012, dt); v.shp += (v.hp - v.shp) * (1 - Math.pow(.02, dt));
     const a = v.ax, w = v.st || {}; v.burn = +!!w.burn; v.pois = +!!w.poison; v.shk = +!!w.shock; v.hex = +!!w.exposed; v.bleed = +!!w.bleed; v.frz = (w.chill || 0) >= 3 && !v.me ? 1 : 0; const q = Math.min(1, this.rdt * 6); a[0] += ((v.frz && !v.boss ? 1 : v.frz ? .6 : 0) - a[0]) * q; a[1] += ((v.burn || 0) - a[1]) * q; a[2] += ((v.pois || 0) - a[2]) * q; a[3] += ((v.shk || 0) - a[3]) * q; a[4] += ((v.hex || 0) - a[4]) * q; a[5] += ((v.bleed || 0) - a[5]) * q;
     const E = this.en || (this.en = {}); E.spd = still || v.drag ? 0 : v.walkIn ? 1.1 : sd; E.ax = ax; E.lean = v.drag ? -.3 * face : clamp(vx * .1, -.14, .14); E.chg = v.chg ? 1 : 0; E.stg = v.stg; E.frz = v.frz && !v.dead || v.hold > 0; E.calm = this.cm; E.T = this.t; E.heat = 0; E.haul = 0; E.dir = Math.abs(dx) > .05 ? Math.sign(dx) * face : 1; this.posed(v, E); this.dozing(v, E, dt); if (v.boss && E.chg && d.way === 'gavel') { E.hold = 1; E.shake = 1; } B.run(Math.min(dt, .034), v, E); v.lunge = B.m > .5 ? 1 : 0; if (B.step && this.g && !v.dead) this.footfall(v);
     if (v.dead) this.dying(v, dt);
@@ -894,7 +914,7 @@ Object.assign(Field.prototype, {
   wind(v, e, at) { v.B.strike(e.big ? e.k : e.rng && v.B.R.d.way !== 'shoot' ? 'cast' : '', at); if (this.g) this.glint(v); },
   knock(v, e) { const p = this.foot(v), k = e.ty === 'dot' ? .12 : e.crit ? 1 : .5; if (v.frz) return; const from = this.lastFrom && this.t - this.lastFrom.t < .25 ? this.lastFrom : null, dx = from ? clamp((p.x - from.x) / this.geo.cw, -1, 1) : clamp((p.x - this.hand().x) / this.W * 2.4, -1, 1), n = this.t - (v.kt || 0) < .09 ? .35 : 1; v.kt = this.t; v.kx = dx; v.B.hit(dx || .2, -1, k * n * (v.boss ? .45 : 1), this.face(v)); },
   place(v) {
-    const o = v.o || (v.o = { p: null, S: 0, y: 0, sx: 1, sy: 1, br: 1, fr: -1, sink: 0 }); if (o.fr === this.fr) return o; o.fr = this.fr; const B = v.B, p = o.p = this.foot(v), wt = B.R.d.wt, e = eo(v.in), lg = B.lg * (this.cm ? .4 : 1); o.S = p.S * (v.boss ? 1 : v.sz) * (1 + lg * (v.boss ? .035 : .07)); o.y = p.y + p.s * .1 + lg * p.s * (v.boss ? .2 : v.ty === 'hound' || v.ty === 'skitter' ? .62 : .34); o.sx = B.sx; o.sy = B.sy; o.br = v.frz || this.cm || v.dead ? 0 : 1; o.sink = 0; o.al = 1; o.dis = 0; o.haze = 0; o.melt = 0;
+    const o = v.o || (v.o = { p: null, S: 0, y: 0, sx: 1, sy: 1, br: 1, fr: -1, sink: 0 }); if (o.fr === this.fr) return o; o.fr = this.fr; const B = v.B, p = o.p = this.foot(v), wt = B.R.d.wt, e = eo(v.in), lg = B.lg * (this.cm ? .4 : 1); o.S = p.S * (v.boss ? 1 : v.sz) * (1 + lg * (v.boss ? .035 : .07)); { const g = lg * (lg < 0 && !v.boss ? (v.me ? 2 : 1.5) : 1) * p.s * (v.boss ? .22 : v.ty === 'hound' || v.ty === 'skitter' ? .62 : .42), a = v.ld, b = v.kd, z = b ? (v.dead ? (v.sl || 0) * eo(Math.min(1, v.dead * 2.4)) : v.kb || 0) * p.s : 0; p.x += (a ? g * a[0] : 0) + (b ? z * b[0] : 0); o.y = p.y + p.s * .1 + (a ? g * a[1] * .8 : g) + (b ? z * b[1] * .75 : 0); } o.sx = B.sx; o.sy = B.sy; o.br = v.frz || this.cm || v.dead ? 0 : 1; o.sink = 0; o.al = 1; o.dis = 0; o.haze = 0; o.melt = 0;
     this.lying(v, o); if (v.in < 1 && !v.dead) { if (v.boss) { const k = ENTER[v.ty] || 'rise'; if (k === 'rise') o.sink = (1 - sm(0, .82, v.in)) * 1.02; else if (k === 'descend') { o.y -= Math.pow(1 - sm(0, .85, v.in), 2) * this.H * .62; } else if (k === 'stomp') { const q = sm(0, .86, v.in), z = .46 + .54 * q; o.S *= z; o.y = lerp(this.geo.top + 4, o.y, q * q * .4 + q * .6); o.haze = (1 - q) * .75; } else { o.dis = 1 - sm(.08, .8, v.in); } } else { o.sink = (1 - e) * .95; o.sy *= 1 + Math.sin(e * 3.14) * .07; } }
     if (v.dead) { const k = v.dead, w = v.way; if (w === 'scatter' || w === 'shatter' || w === 'spill') { o.dis = sm(.55, 1, k); o.sink = sm(.6, 1, k) * .05; } else if (w === 'sink') { o.sink = sm(.12, .95, k) * 1.0; o.sx *= 1 - k * .05; } else if (w === 'ravel') { o.y -= sm(.2, 1, k) * o.S * .22; o.sx *= 1 - sm(.3, 1, k) * .35; o.dis = sm(.15, .95, k); } else if (w === 'spark') { o.sx *= 1 + Math.sin(k * 70) * .03; o.dis = sm(.3, .95, k); } else if (w === 'ash') { o.dis = sm(.12, .98, k); } else if (w === 'melt') { o.melt = sm(0, .8, k); o.dis = sm(.5, 1, k); o.sink = sm(.7, 1, k) * .04; } else if (w === 'burst') { const q = Math.min(1, k * 2); o.sx *= 1 + q * q * .24; o.sy *= 1 + q * q * .16; o.al = k > .5 ? 0 : 1; } else if (v.boss) { const s = SINKS[v.ty]; o.sink = sm(.62, 1, k) * (s ? .8 : .12); o.dis = s ? sm(.84, 1, k) : sm(.58, .97, k); if (!s) o.melt = sm(.6, 1, k) * .55; } else { const q = v.flat ? sm(0, .14, k) : sm(.12, .6, k); o.sy *= 1 - q * (v.flat ? .72 : .3); if (v.flat) o.sx *= 1 + q * .35; o.sink = sm(.55, 1, k) * .3; o.dis = sm(.6, 1, k); } }
     return o;
@@ -902,7 +922,7 @@ Object.assign(Field.prototype, {
   rows(G, v, B) {
     const o = this.place(v); if (o.al <= 0 || v.in <= 0) return; const Y = v.B, m = Y.m, xf = Y.R.d.xf, f = clamp((m - (xf ? xf[0] : .34)) / (xf ? xf[1] : .3), 0, 1), A0 = f < 1 ? this.look(G, v.ty, 0) : null, A1 = f > 0 ? this.look(G, v.ty, 1) : null; if (!A0 && !A1) { const z = this.look(G, v.ty, 0); if (!z) return; return this.head2(G, v, B, o, z, 0, 1); }
     const s = Y.mt, t = Y.R.d.t; if (this.g && !this.cm && s > t[0] && s < t[0] + t[1] + .05 && Y.gh && this.Q > 0) { const z = A1 || A0, oo = this.rn * RW * 4; if (Y.ghk === (A1 ? 1 : 0) && this.head2(G, v, B, o, z, Y.ghk, .26)) { G.pa.set(Y.gh, oo + RH * 4); G.pa[oo + 36] = 1; G.pa[oo + 37] = .95; G.pa[oo + 38] = .85; G.pa[oo + 39] = .45; } }
-    if (A0) this.head2(G, v, B, o, A0, 0, A1 ? 1 - sm(.55, 1, f) : 1); if (A1) { const i = this.rn; this.head2(G, v, B, o, A1, 1, A0 ? sm(0, .5, f) : 1); if (this.rn > i) { (Y.gh || (Y.gh = new Float32Array(MAXB * 8))).set(G.pa.subarray(i * RW * 4 + RH * 4, i * RW * 4 + RH * 4 + MAXB * 8)); Y.ghk = 1; } } else Y.ghk = -1;
+    if (A0) this.head2(G, v, B, o, A0, 0, A1 ? 1 - sm(.55, 1, f) : 1); if (A1) { const i = this.rn; this.head2(G, v, B, o, A1, 1, A0 ? sm(0, .5, f) : 1); if (this.rn > i) { (Y.gh || (Y.gh = new Float32Array(MAXB * 8))).set(G.pa.subarray(i * RW * 4 + RH * 4, i * RW * 4 + RH * 4 + MAXB * 8)); Y.ghk = 1; } } else Y.ghk = -1; if (v.me) this.lantern(G, v);
   },
   head2(G, v, B, o, pic, k, al) {
     let t = v.tn; const h = HD, S = o.S * pic.k, a = v.ax, am = v.boss ? .45 : 1, st = v.stg ? .85 : 1, sp = v.tint, fly = v.B.R.d.gait === 'float' || v.B.R.d.gait === 'flap', fk = this.fogK || 0;
@@ -910,7 +930,7 @@ Object.assign(Field.prototype, {
     const oc = v.boss ? (v.stg ? LC.gold : LC[v.elt]) : v.ally ? v.me ? LC.gold : LC.mint : RL[v.r], oa = v.dead ? 0 : v.ally ? v.me ? .34 : .3 : v.boss ? (v.chg ? 1.2 + Math.sin(this.t * 14) * .4 : v.stg ? .8 : 0) : v.r === 2 ? .95 : v.r === 1 ? .55 : 0, dc = v.dead ? v.dc || LC.white : v.boss ? LC[v.elt] : [.4, .75, .72]; h[20] = oc[0]; h[21] = oc[1]; h[22] = oc[2]; h[23] = oa; h[24] = dc[0]; h[25] = dc[1]; h[26] = dc[2]; h[27] = o.dis;
     // distance: far rows sit back in the air of the place
     const vy = v.Y + this.off, far = v.boss ? 0 : clamp(1 - vy / (ROWS - 1), 0, 1); h[28] = B.fog[0]; h[29] = B.fog[1]; h[30] = B.fog[2]; h[31] = Math.min(.8, (v.boss ? .02 : .04 + far * far * .17) + o.haze + fk * (v.boss ? .22 : .12 + far * .5) + (vy < 0 ? Math.min(.62, .16 - vy * .22) : 0) + (v.slk || 0) * .03); const bt = B.tint || (B.tint = B.fog.map(q => lerp(1, q / (.3 * B.fog[0] + .55 * B.fog[1] + .15 * B.fog[2]), .1))); if (v.slk > .02 && !v.boss) { /* asleep: a cold thin edge that comes and goes with his breath; whoever carries something wears its colour */ const c = v.r ? RL[v.r] : SLEEPC, q = this.cm ? .5 : .5 + .5 * Math.sin(this.t * 1.25 + v.ph); h[20] = c[0]; h[21] = c[1]; h[22] = c[2]; h[23] = lerp(h[23], (v.r ? .8 : .62) + .22 * q, v.slk); } h[32] = t[0] * st * bt[0]; h[33] = t[1] * st * bt[1]; h[34] = t[2] * st * bt[2]; if (sp) { h[32] *= sp[0]; h[33] *= sp[1]; h[34] *= sp[2]; } h[35] = .94;
-    const hc = v.hc || LC.white, ht = this.cm ? v.hit * .3 : Math.min(v.boss ? .12 : .3, v.hit * v.hit * v.hit * (v.boss ? .15 : .36)); h[36] = hc[0]; h[37] = hc[1]; h[38] = hc[2]; h[39] = ht; h[40] = o.sink > .001 || v.dead ? 1 : 0; h[41] = o.melt; h[42] = fly || v.B.bits ? 0 : B.imm * (v.boss ? .55 : 1); h[44] = v.B.turn + (v.B.R.disc ? v.B.R.disc[k].off : 0); h[43] = v.B.bits ? S * (G.w / G.W) : 0; return this.row(G, pic, v.lay, v.B, k);
+    const hc = v.hc || LC.white, ht = this.cm ? v.hit * .3 : v.hit * v.hit * (v.boss ? HITB : HITL)[v.hz || 1]; h[36] = hc[0]; h[37] = hc[1]; h[38] = hc[2]; h[39] = ht; h[40] = o.sink > .001 || v.dead ? 1 : 0; h[41] = o.melt; h[42] = fly || v.B.bits ? 0 : B.imm * (v.boss ? .55 : 1); h[44] = v.B.turn + (v.B.R.disc ? v.B.R.disc[k].off : 0); h[43] = v.B.bits ? S * (G.w / G.W) : 0; this.lampOn(v, h); return this.row(G, pic, v.lay, v.B, k);
   },
   grounds(v, l, a) {
     const X = this.FX, o = this.place(v), S = o.S * (v.boss ? 1 : 1.06), R = v.B.R, fl = R.d.gait === 'float' || R.d.gait === 'flap', t = this.tp, k = a * (1 - Math.min(1, o.sink * 1.2)) * (v.B.bits ? .4 : 1), gy = v.boss && v.in < 1 && ENTER[v.ty] === 'descend' ? o.p.y + o.p.s * .1 : o.y; const w = v.boss ? .92 : R.d.wt > .6 ? .95 : .78; X.spr(LG, A.GLOW, o.p.x + S * .05, gy + S * .01, S * w * XR, S * w * .42, 0, [.016, .043, .066], 1, k * (fl ? .5 : .8), 1); if (!fl) X.spr(LG, A.GLOW, o.p.x, gy, S * w * .72, S * w * .2, 0, [.010, .028, .044], 1, k * .9, 1);
@@ -1163,7 +1183,7 @@ Object.assign(Field.prototype, {
   thingKeys(p) { const b = this.C.bio; return p.ks && p.kb === b + (p.open || 0) * 10 ? p.ks : (p.kb = b + (p.open || 0) * 10, p.ks = p.k === 'rock' ? [`prop/${b}_rock${1 + p.h % 3}`] : p.k === 'spore' ? ['prop/spore'] : p.k === 'sunk' ? ['prop/lamppost', 'prop/signal'] : p.k === 'crate' ? p.open ? ['prop/crate_open', 'prop/chest_open'] : ['prop/crate', 'prop/chest'] : SPARE[p.k] ? ['prop/' + p.k, 'prop/' + SPARE[p.k]] : p.open ? ['prop/chest_open', 'prop/chest'] : ['prop/' + p.k]); },
   still(G, p, B) {
     const pic = this.thingPic(G, p), q = this.rw[this.rn]; if (!pic || this.rn >= G.PN) return; const at = this.at(p.wy - this.oy, p.c - this.ox), h = HD, S = at.s * WIDE[p.k] * (p.k === 'rock' ? .94 + (p.h % 7) * .018 : 1), r = p.y, a = clamp((this.t - p.t0) * 4, 0, 1), hid = 1, far = clamp(1 - r / (ROWS - 1), 0, 1), hot = p.k === 'vent' && p.n <= 1; q.t = pic.t; q.m = pic.m; q.r = p.lay; const o = this.rn++ * RW * 4; h.fill(0);
-    h[0] = at.x + (hot && !this.cm ? Math.sin(this.t * 47) * at.s * .012 : 0); h[1] = at.y + at.s * .16; h[2] = S; h[4] = 1; h[5] = Math.log2(pic.t.w / 62); h[6] = p.k === 'rock' && p.h & 8 ? -1 : 1; h[7] = p.ph; h[8] = 1; h[9] = 1; h[18] = .92 + (r - 3) * .025; h[19] = a * (p.hd = (p.hd ?? 1) + (hid - (p.hd ?? 1)) * .12) * (1 - (p.fd || 0)); h[27] = 0; h[28] = B.fog[0]; h[29] = B.fog[1]; h[30] = B.fog[2]; h[31] = Math.min(.8, .05 + far * far * .2 + (this.fogK || 0) * (.12 + far * .5) + (r < 0 ? Math.min(.6, .14 - r * .2) : 0)); const w = this.sea - this.oy + this.off, wet = r + .6 > w ? .16 : B.imm * .6; h[32] = h[33] = h[34] = p.k === 'rock' ? .76 : 1; h[35] = .88; h[42] = p.k === 'rock' || r + .6 > w ? wet : 0; if ((p.k === 'chest' || p.k === 'crate') && !p.open) { h[20] = 1; h[21] = .74; h[22] = .3; h[23] = .55 + .2 * Math.sin(this.t * 2 + p.ph); } else if (LANDS.test(p.k)) { const on = !p.k.endsWith('_off'); h[20] = 1; h[21] = .74; h[22] = .3; h[23] = on ? .5 + .12 * Math.sin(this.t * 2.2 + p.ph) : .06; } else if (p.k === 'coffin' || p.k === 'ferry') { h[20] = 1; h[21] = p.k === 'ferry' ? .3 : .8; h[22] = p.k === 'ferry' ? .16 : .5; h[23] = .3 + .1 * Math.sin(this.t * 1.7 + p.ph); } else if (p.k === 'shrine') { h[20] = .3; h[21] = 1; h[22] = .74; h[23] = .5 + .2 * Math.sin(this.t * 1.6 + p.ph); } else if (p.k === 'vent') { h[20] = 1; h[21] = .4; h[22] = .1; h[23] = hot ? .9 + .3 * Math.sin(this.t * 13) : p.n === 2 ? .35 : .1; } else if (p.k === 'spore') { h[20] = .6; h[21] = 1; h[22] = .3; h[23] = .5; } G.pa.set(h, o); for (let i = 0; i < 8; i++) G.pa[o + RH * 4 + i] = i === 0 || i === 5 ? 1 : 0;
+    h[0] = at.x + (hot && !this.cm ? Math.sin(this.t * 47) * at.s * .012 : 0) + (p.jt && !this.cm && this.t - p.jt < .4 ? Math.sin(this.t * 71) * at.s * .045 * (1 - (this.t - p.jt) / .4) : 0); h[1] = at.y + at.s * .16; h[2] = S; h[4] = 1; h[5] = Math.log2(pic.t.w / 62); h[6] = p.k === 'rock' && p.h & 8 ? -1 : 1; h[7] = p.ph; h[8] = 1; h[9] = 1; h[18] = .92 + (r - 3) * .025; h[19] = a * (p.hd = (p.hd ?? 1) + (hid - (p.hd ?? 1)) * .12) * (1 - (p.fd || 0)); h[27] = 0; h[28] = B.fog[0]; h[29] = B.fog[1]; h[30] = B.fog[2]; h[31] = Math.min(.8, .05 + far * far * .2 + (this.fogK || 0) * (.12 + far * .5) + (r < 0 ? Math.min(.6, .14 - r * .2) : 0)); const w = this.sea - this.oy + this.off, wet = r + .6 > w ? .16 : B.imm * .6; h[32] = h[33] = h[34] = p.k === 'rock' ? .76 : 1; h[35] = .88; h[42] = p.k === 'rock' || r + .6 > w ? wet : 0; if ((p.k === 'chest' || p.k === 'crate') && !p.open) { h[20] = 1; h[21] = .74; h[22] = .3; h[23] = .55 + .2 * Math.sin(this.t * 2 + p.ph); } else if (LANDS.test(p.k)) { const on = !p.k.endsWith('_off'); h[20] = 1; h[21] = .74; h[22] = .3; h[23] = on ? .5 + .12 * Math.sin(this.t * 2.2 + p.ph) : .06; } else if (p.k === 'coffin' || p.k === 'ferry') { h[20] = 1; h[21] = p.k === 'ferry' ? .3 : .8; h[22] = p.k === 'ferry' ? .16 : .5; h[23] = .3 + .1 * Math.sin(this.t * 1.7 + p.ph); } else if (p.k === 'shrine') { h[20] = .3; h[21] = 1; h[22] = .74; h[23] = .5 + .2 * Math.sin(this.t * 1.6 + p.ph); } else if (p.k === 'vent') { h[20] = 1; h[21] = .4; h[22] = .1; h[23] = hot ? .9 + .3 * Math.sin(this.t * 13) : p.n === 2 ? .35 : .1; } else if (p.k === 'spore') { h[20] = .6; h[21] = 1; h[22] = .3; h[23] = .5; } G.pa.set(h, o); for (let i = 0; i < 8; i++) G.pa[o + RH * 4 + i] = i === 0 || i === 5 ? 1 : 0;
   },
   asleep(v, dt) { const X = this.FX, o = this.place(v), S = o.S, l = this.layerOf(v), k = v.slk, r = v.Y + this.off; if (r < -.6 || r > ROWS + .6) return; const br = this.cm ? .5 : .5 + .5 * Math.sin(this.t * 1.25 + v.ph), c0 = v.r ? RL[v.r] : SLEEPC, big = 1; X.spr(LG, A.GLOW, o.p.x, o.p.y + o.p.s * .08, S * 1.05 * big, S * .56 * big, 0, c0, (.20) + .06 * br, k); X.spr(LG, A.GLOW, o.p.x, o.p.y + o.p.s * .1, S * .74, S * .22, 0, [.006, .016, .024], 1, .9 * k, 1);  if (this.cm) return; const u = (this.t * .27 + v.ph) % 1, sd = v.ph > 3 ? 1 : -1, x = o.p.x + sd * S * .2, y = o.y - S * .34; for (let i = 0; i < 2; i++) { const q = u * 1.7 - i * .32; if (q <= 0 || q >= 1) continue; const z = S * (.10 + q * .13); X.spr(LF, A.CURL, x + sd * q * S * .14 + Math.sin(q * 5 + v.ph) * 3, y - q * S * .42, z * sd, z, q * .9 * sd, [.66, .84, .90], 1, Math.sin(q * 3.14) * .75 * k); } },
   stirs(e) { const X = this.FX, U = this.geo.cw; let n = 0, boss = null; for (const i of e.ids || []) { const v = this.V.get(i); if (!v) continue; v.slp = 0; n++; if (v.boss) { boss = v; continue; } const B = v.B; B.jolt = 1.4; B.hit(rnd(-.4, .4), -2.2, .9, 1); if (!this.g) continue; const p = this.foot(v), y = p.y + p.s * .1; X.after(.05 + n * .02, () => { if (!v.dead) this.glint(v); }); X.ev(.42, q => { const o = this.place(v), k = 1 - q; X.light(o.p.x, o.y - o.S * .4, o.S * 1.1, LAMP, .9 * k); X.ring(LG, o.p.x, y, U * (.25 + eo(q) * .6), [1, .74, .42], k * .9, .85, .07, .3, .4); }); X.puffs(p.x, y, 2, 70, U * .4, [.4, .42, .4], .45); }
@@ -1229,6 +1249,16 @@ const SG = {
     pull: 'M58 8v22c0 14-10 24-24 24-8 0-14-3-19-8l-9 8V30h24l-9 8c3 3 8 5 13 5 8 0 13-6 13-13V8z',
     mend: 'M26 6h12v20h20v12H38v20H26V38H6V26h20z',
     skull: IC.skull,
+    wind: 'M14 4h36v7h-4c0 10-5 15-10 21 5 6 10 11 10 21h4v7H14v-7h4c0-10 5-15 10-21-5-6-10-11-10-21h-4z',
+    burn: IC.flame,
+    bleed: IC.drop,
+    poison: IC.spore,
+    chill: IC.spike,
+    shock: IC.bolt,
+    exposed: IC.eye,
+    weak: IC.rend,
+    cage: IC.cards,
+    latch: IC.life,
     foot: 'M18 4h20v28c4 6 20 6 20 18v8H16zM16 60h42v3H16z'
   },
   SGP = {},
@@ -1275,7 +1305,9 @@ Object.assign(Field.prototype, {
     this.hurt = this.flash = this.shake = this.slow = this.stopT = 0;
     this.t0 = this.t;
     this.act = null;
-    this.rush = this.pc = 1;
+    this.rush = this.pc = this.qk = 1;
+    this.bigT = this.flare = this.swp = 0;
+    this.did = [];
     this.I = {};
     this.FX.reset();
     this.scene = v.look ?? v.bio;
@@ -1299,7 +1331,7 @@ Object.assign(Field.prototype, {
     this.lights(v.fire);
     const two = k => ['mon/' + k, 'mon/' + k + '_a'],
       gk = this.floorKey(),
-      first = [`bio/${this.scene}`, gk, ...v.units.flatMap(u => two(u.ty)), ...[1, 2, 3].map(n => `prop/${v.bio}_rock${n}`), 'prop/chest', 'prop/chest_open'],
+      first = [`bio/${this.scene}`, gk, ...v.units.flatMap(u => two(u.ty)), ...[1, 2, 3].map(n => `prop/${v.bio}_rock${n}`), 'prop/chest', 'prop/chest_open', 'prop/lantern'],
       keep = new Set([...first, ...v.pre.flatMap(two)]);
     const old = k => ((k.startsWith('bio') || k.startsWith('mon/b_')) && !keep.has(k)) || k.startsWith('v:') || k === 'scn';
     if (this.g) for (const k of [...this.g.T.keys()]) if (old(k)) this.g.drop(k);
@@ -1518,13 +1550,14 @@ Object.assign(Field.prototype, {
   },
   // ---------- playing it out ----------
   send(L) {
+    this.weigh(L);
     this.q.push(...L);
   },
   busy() {
     return this.q.length > 0 || this.wait > 0;
   },
   hurry() {
-    this.rush = 9;
+    this.rush = this.rush > 1 ? 9 : 3.5; /* one tap hastens it, a second one ends it */
   },
   // the state after everything has been played: what stands where is put right to the last figure
   rest(w) {
@@ -1538,13 +1571,14 @@ Object.assign(Field.prototype, {
       }
       const { hp, max, g, y, c, f, slp, r } = u;
       if (v.y !== y || v.c !== c) v.wp = null;
-      Object.assign(v, { hp, max, g, y, c, f, slp, r, st: { ...u.st }, chg: u.chg, pose: u.pose, drown: 0 });
+      Object.assign(v, { hp, max, g, y, c, f, slp, r, st: { ...u.st }, chg: u.chg, pose: u.pose, tr: u.tr, drown: 0 });
       v.w = v.h = v.s = u.s;
     }
     for (const v of this.V.values()) if (!seen.has(v.id) && !v.dead && !v.leave) this.V.delete(v.id);
     if (w.top !== this.top) this.top = w.top;
     if (w.left != null) this.left = w.left;
     this.lights(w.fire);
+    /* what is still in the air makes room for what comes next */ for (const n of this.N) if (!n.crit) n.d = Math.max(0.35, Math.min(n.d, n.t + 0.5));
     this.act = null;
     this.rush = this.pc = 1;
     this.nf = 0;
@@ -1561,7 +1595,7 @@ Object.assign(Field.prototype, {
       n = 0;
     for (const e of this.q) {
       if (eta > 520 || n++ > 30) return;
-      if (e.t === 'move') eta += 80;
+      if (e.t === 'move') eta += 75 * this.pc;
       else if (e.t === 'blow') {
         const v = this.V.get(e.id);
         if (!v || e.pre || v.dead) continue;
@@ -1569,18 +1603,27 @@ Object.assign(Field.prototype, {
           lead = t[0] + t[1] * 0.8;
         if (eta <= lead * 1000) {
           e.pre = 1;
-          this.wind(v, KB[e.k] || {}, lead - eta / 1000);
+          this.wind(v, KB[e.k] || {}, 0);
+          v.B.sk = lead / Math.max(v.boss ? 0.2 : 0.12, eta / 1000);
+          this.aimed(v, this.mark_(e));
+          this.crouch(v);
         }
-      } else if (/^(hit|spawn|die)$/.test(e.t)) return;
+        return; /* one draws back at a time */
+      } else if (e.t === 'hit') eta += 95 * this.pc;
+      else if (/^(spawn|die|rest)$/.test(e.t)) return;
     }
   },
   // begin a blow that was not seen coming; returns how long until it lands
   swing(v, e, o) {
-    if (e.pre) return 0;
     const t = v.B.R.d.t,
       l = t[0] + t[1] * 0.8;
-    this.wind(v, o, l * 0.35);
-    return this.cm ? 0 : Math.min(0.26, l * 0.5);
+    if (e.pre) return v.B.at >= 0 && v.B.at < l ? Math.min(0.2, (l - v.B.at) / v.B.sk) : 0;
+    this.wind(v, o, 0);
+    const s = v.boss ? 0.2 : 0.13;
+    v.B.sk = l / s;
+    this.aimed(v, this.mark_(e));
+    this.crouch(v);
+    return this.cm ? 0.04 : s;
   },
   roll(dt) {
     const x = this.cy - this.top,
@@ -1639,14 +1682,31 @@ Object.assign(Field.prototype, {
       }
     }
   },
-  // whoever stands straight in front of somebody goes thin, so that both can be read. A figure never leaves its square for it
+  // Whoever stands in front of something that matters goes thin: another body, or the square you have touched or aim at. You never go below about 60%, never while a blow is being played, and of bodies only for a low one: the rest look out over you.
+  // Nobody goes thin for a square that could merely be walked to. A figure never leaves its square for it
   apart() {
     const k = Math.min(1, this.rdt * 8),
       L = [...this.V.values()].filter(v => !v.dead && !v.leave),
-      hot = this.I.look;
-    const over = (o, y, c, w, h, tall) => L.some(t => t !== o && t.y + t.h - 1 < y && t.y + t.h - 1 >= y - tall && t.c < c + w && t.c + t.w > c);
+      I = this.I,
+      hot = I.look;
+    if (this.apI !== I) {
+      const F = (this.apF = new Set()),
+        a = p => F.add(p[0] * 100 + p[1]);
+      this.apI = I;
+      for (const p of I.aim || []) a(p);
+      if (I.path?.length) a(I.path[I.path.length - 1]);
+      if (I.go) a(I.go[1]);
+    }
+    const over = (o, y, c, w, h, tall, less) => L.some(t => t !== o && t.y + t.h - 1 < y && t.y + t.h - 1 >= y - tall && t.c < c + w && t.c + t.w > c && !(less && (t.boss || t.thing || t.slp || (less === 1 && !LOW[t.ty])))),
+      hides = (v, tall) => {
+        if (this.apF.size) for (let y = v.y - tall; y < v.y; y++) for (let c = v.c; c < v.c + v.w; c++) if (this.apF.has(y * 100 + c)) return 1;
+        return 0;
+      };
     for (const v of L) {
-      const n = v.id !== hot && v.id !== this.act && over(v, v.y, v.c, v.w, v.h, v.boss ? 2 : 1) ? (v.me ? 0.3 : v.boss ? 0.42 : 0.46) : 0;
+      const big = v.me || v.boss || v.r || (TALL[v.ty] || 0) >= 1.8,
+        tall = v.boss ? 2 : 1,
+        free = v.id !== hot && v.id !== this.act && !(v.me && this.busy()),
+        n = !free ? 0 : (big && hides(v, tall)) || over(v, v.y, v.c, v.w, v.h, tall, v.me ? 1 : v.boss ? 2 : 0) ? (v.me ? 0.38 : v.boss ? 0.45 : v.lit > 0.5 ? 0.42 : 0.5) : 0;
       v.fd = (v.fd || 0) + (n - (v.fd || 0)) * k;
       if (v.fd < 0.004) v.fd = 0;
     }
@@ -1662,15 +1722,6 @@ Object.assign(Field.prototype, {
     E.hold = p === 'wind' || p === 'aim' ? 1 : 0;
     E.shake = p === 'wind' ? 0.8 : 0;
     E.crouch = p === 'shell' ? 1 : 0;
-  },
-  heft(v, d) {
-    const k = clamp(d / Math.max(1, v.max), 0, 1);
-    this.shake = Math.max(this.shake, 1.5 + 8 * k * (v.boss ? 2.5 : 1));
-    if (k > 0.12 && this.stopCd < 0 && !this.cm && this.speed < 3 && this.rush === 1) {
-      this.stopT = 0.02 + 0.05 * Math.min(1, k);
-      this.stopCd = 0.13;
-    }
-    return k;
   },
   // a figure rising from somebody. Blows on one body in quick succession add up
   tell(v, s, st, z, sub, up = 0) {
@@ -1785,31 +1836,37 @@ Object.assign(Field.prototype, {
             y: e.y,
             c: e.c,
             cells: e.cells,
+            swing: e.swing,
             ty: e.ty,
             dir: e.dir
           };
-        m?.B.strike(e.swing ? '' : 'cast');
-        sfx('cast_' + (e.ty || 'phys'));
+        // a card with a blow in it: he draws back, longer for a heavier one, and what he does goes out at the end of that
+        const z = e.z || 0,
+          W = this.cm ? 60 : [70, 95, 125, 155][z],
+          fx = ms => (ms / 1000) * XR;
+        if (m) this.coil(m, e.y === m.y && e.c === m.c ? null : this.at(e.y, e.c), W, e.swing ? '' : 'cast', e.swing ? 1 : 0.5);
+        sfx('cast_' + (e.ty || 'phys'), { v: z === 1 ? 0.8 : 1 });
+        w = W;
         if (!g) break;
         if (e.swing && m) {
           const p = this.at(e.y, e.c),
             a = Math.atan2((p.y - h.y) * 1.5, p.x - h.x);
-          X.slash(h.x, h.y - U * 0.3, U * 1.15, a - 1.1, 2.2, 0.3, c, 0.42, { fy: 0.7 });
-          X.light(p.x, p.y, U * 2, c, 0.8);
-          if (e.area !== 'one') X.cast(look);
-          w = 110;
+          X.after(fx(W - 30), () => {
+            if (e.area === 'one') X.slash(h.x + Math.cos(a) * U * 0.2, h.y - U * 0.34 + Math.sin(a) * U * 0.2, U * (z > 1 ? 1.2 : 1.05), a - 1.1, 2.2, z > 1 ? 0.34 : 0.22, c, 0.36, { fy: 0.7 });
+            if (e.area !== 'one') X.cast(look);
+          });
         } else if (LOOKS[e.look]) {
-          X.cast(look);
+          X.after(fx(W - 40), () => X.cast(look));
           (e.ids || []).forEach((i, n) => {
             const t = V.get(i);
             if (!t) return;
             const o = { id: e.look, to: [t.Y, t.X], ty: e.ty };
-            X.after(n * 0.06, () => (LOOKS[e.look] === 'arc' ? X.arc(o) : X.proj(o)));
+            X.after(fx(W - 40) + n * 0.03, () => (LOOKS[e.look] === 'arc' ? X.arc(o) : X.proj(o)));
           });
-          w = 150;
+          w = W + 45;
         } else {
-          X.cast(look);
-          w = 170;
+          X.after(fx(W - 40), () => X.cast(look));
+          w = z ? W + 50 : W;
         }
         break;
       }
@@ -1819,27 +1876,43 @@ Object.assign(Field.prototype, {
             by = V.get(e.by);
           v.hp = Math.max(0, v.hp - l);
           v.g = Math.max(0, v.g - e.g);
-          v.hit = 1;
-          v.hc = LC[e.ty] || LC.white;
           v.last = e.ty;
           this.act = v.me ? e.by : this.act;
           if (v.me) this.hurtMe(e, l, by);
           else {
-            const k = this.heft(v, l);
-            this.knock(v, { ty: e.ty, crit: e.back });
-            if (g) X.hit(v, { ty: e.ty, crit: e.back, d: e.d });
-            const z = Math.round(17 + 15 * Math.min(1, k * (v.boss ? 3 : 1)));
-            if (l || !e.g)
-              this.tell(
+            const k = clamp(l / Math.max(1, v.max), 0, 1),
+              s = e.z || 1;
+            if (!e.d && !e.g && this.wardBreak(v)) {
+              this.jar(v, this.wayOf(v, by), 1, e.ty);
+              w = 60;
+              break;
+            }
+            if (e.g) this.clang(v, by, this.wayOf(v, by), l > 0);
+            if (l || !e.g) this.blow(v, by, e, s);
+            else {
+              v.hit = 0.4;
+              v.hz = 1;
+              v.hc = LC.gold;
+              this.hold(45);
+            }
+            const z = Math.round([0, 17, 23, 31][s] + 7 * Math.min(1, k * (v.boss ? 3 : 1)));
+            if (l || !e.g) {
+              const n = this.tell(
                 v,
                 String(l),
                 e.back ? 'crit' : v.ally ? 'ouch' : Glyph.st[e.ty] ? e.ty : 'phys',
                 z + (e.back ? 5 : 0),
                 e.back ? 'from behind' : e.shell ? 'shell' : ''
               );
-            if (e.g) this.tell(v, l ? e.g + ' blocked' : 'blocked', KC.guard, 14, '', l ? 20 : 0);
-            sfx(e.back ? 'crit' : 'hit', { ty: e.ty, ...pan });
-            w = v.ally ? 160 : 55;
+              n.vx = (v.kd?.[0] || 0) * 46;
+              if (s > 2) n.crit = 1;
+            }
+            if (e.g) {
+              this.tell(v, l ? e.g + ' blocked' : 'blocked', KC.guard, 14, '', l ? -20 : 0);
+              this.clank(0);
+            }
+            if (l || !e.g) this.ring_(v, e, s, pan);
+            /* several bodies in one sweep are struck as good as together; the last one is given its moment */ w = v.ally ? 110 : this.q[0]?.t === 'die' ? 12 : this.more(/^(hit|cast|blow|tick|bump)$/) ? 28 : 120;
           }
         }
         break;
@@ -1851,7 +1924,9 @@ Object.assign(Field.prototype, {
           v.g -= gg;
           v.hp = Math.max(0, v.hp - l);
           v.hit = 0.7;
-          v.hc = e.k === 'burn' ? LC.fire : e.k === 'poison' ? LC.dot : LC.blood;
+          v.hz = 1;
+          if (blunt) this.blow(v, null, { d: e.d, w: this.bw }, e.z || 1);
+          v.hc = e.k === 'burn' ? LC.fire : e.k === 'poison' ? LC.dot : blunt ? LC.gold : LC.blood;
           if (g) X.hit(v, { ty: 'dot', d: e.d });
           this.tell(
             v,
@@ -1862,21 +1937,22 @@ Object.assign(Field.prototype, {
           );
           if (v.me) this.hurt = Math.max(this.hurt, 0.4);
           sfx(/burn|poison|bleed/.test(e.k) ? e.k : 'hit', { ty: 'phys', ...pan });
-          w = v.me ? 200 : 90;
+          w = v.me ? 110 : this.q[0]?.t === 'die' ? 15 : 40;
         }
         break;
       case 'die':
         if (v && !v.dead) {
           v.hp = 0;
           v.dead = 0.001;
+          this.thrown(v, v.hz);
           this.fell2(v, e);
           if (g) X.die(v, e);
           if (v.boss) {
-            this.shake = 22;
-            this.flash = 0.25;
-            if (!this.cm) this.slow = 0.8;
+            this.great(v);
+            this.shake = 18;
+            this.flash = 0.2;
             sfx('bossdie');
-            w = this.cm ? 500 : 1300;
+            w = this.cm ? 400 : 850;
           } else if (v.me) {
             sfx('portal');
             this.flash = 0.5;
@@ -1885,8 +1961,7 @@ Object.assign(Field.prototype, {
           } else {
             sfx('die', { r: v.r, ...pan });
             if (v.ally && !v.thing) this.tell(v, 'falls', '#ff9a82', 18);
-            if (!this.cm && this.speed < 3 && this.rush === 1) this.stopT = Math.max(this.stopT, 0.06);
-            w = v.ally ? 260 : 60;
+            w = v.ally ? (v.thing ? 60 : 170) : this.more(/^(hit|cast|blow|tick|move|theirs)$/) ? 25 : 130;
           }
         }
         break;
@@ -1926,7 +2001,7 @@ Object.assign(Field.prototype, {
                 X.ev(0.9, q => X.ring(LG, p.x, p.y, p.s * (0.2 + eo(q) * 0.9), [0.72, 0.92, 0.92], 1 - q, 0.88, 0.06, 0.3, 0.4));
               });
           }
-          w = 200;
+          w = 160;
         }
         break;
       case 'st':
@@ -1941,7 +2016,7 @@ Object.assign(Field.prototype, {
           } else if (!near) v.stL = this.tell(v, w_, KC[e.k], 14, '', -18);
           if (e.k === 'chill' && v.st.chill >= 3 && !v.me && g) X.iceBurst(this.foot(v).x, this.foot(v).y, U * 0.7, 0.8);
           sfx({ burn: 'burn', poison: 'poison', bleed: 'bleed', chill: 'chill', shock: 'shock' }[e.k] || 'hex', { v: 0.7, ...pan });
-          w = 35;
+          w = 10;
         }
         break;
       case 'out':
@@ -1954,13 +2029,18 @@ Object.assign(Field.prototype, {
         if (v) {
           v.g += e.n;
           v.gf = 1;
-          this.tell(v, '+' + e.n, KC.guard, v.me ? 21 : 15);
+          if (v.me) {
+            // yours is said beside the shield it goes into
+            const p = this.at(v.Y, v.X),
+              n = { x: p.x + p.s * 0.72, y: p.y + p.s * 0.2, s: '+' + e.n, st: KC.guard, z: Math.round(19 * this.big_()), crit: 0, t: 0, vx: 0, d: 0.75 };
+            this.N.push(n);
+          } else this.tell(v, '+' + e.n, KC.guard, 15).d = 0.7;
           sfx('ward', { v: 0.9, ...pan });
           if (g) {
             const p = this.foot(v);
             X.ev(0.4, q => X.ring(LG, p.x, p.y + p.s * 0.06, p.s * (0.75 - eo(q) * 0.29), [1, 0.7, 0.34], 1 - q * 0.4, 0.85, 0.1, 0.4, 0.5));
           }
-          w = v.me ? 130 : 50;
+          w = v.me ? (this.more(/^(hit|theirs|cast)$/) ? 45 : 110) : 35;
         }
         break;
       case 'drop':
@@ -1970,7 +2050,7 @@ Object.assign(Field.prototype, {
           if (lost > 0) {
             this.shatter(v.y0 ?? v.y, v.c0 ?? v.c);
             if (v.me) this.tell(v, `-${lost} Guard`, KC.guard, 16);
-            w = v.me ? 110 : 30;
+            w = v.me ? 60 : 20;
           }
         }
         break;
@@ -1996,7 +2076,13 @@ Object.assign(Field.prototype, {
             v.Y = v.y;
           }
           if (e.how === 'walk') sfx('step', { v: v.me ? 1 : 0.6, ...pan });
-          w = v.me ? (this.q[0]?.t === 'scroll' ? 90 : 95) : e.how === 'follow' || e.how === 'swap' ? 10 : 62;
+          const on = this.q.find(x => x.t !== 'turnto' && x.t !== 'plan'),
+            own = on && on.id === v.id; /* while he walks, somebody whose business it is not may already begin his */
+          w = v.me ? (this.q[0]?.t === 'scroll' ? 90 : 95) : e.how === 'follow' || e.how === 'swap' ? 10 : own ? (on.t === 'blow' ? 85 : 62) : 24;
+          if (e.how === 'push') {
+            v.shv = 1; /* he flies, and is there when the rock is */
+            w = own && /^(move|bump)$/.test(on.t) ? 72 : 60;
+          }
         }
         break;
       case 'bump':
@@ -2004,20 +2090,9 @@ Object.assign(Field.prototype, {
           const gg = Math.min(v.g, e.d);
           v.g -= gg;
           v.hp = Math.max(0, v.hp - e.d + gg);
-          v.hit = 1;
-          v.hc = LC.white;
-          const p = this.at(e.y, e.c);
-          this.tell(v, String(e.d - gg), 'phys', 22, 'crash');
-          v.B.hit(e.c > v.c ? 1 : e.c < v.c ? -1 : 0.3, -1, 1.4, this.face(v));
-          if (g) {
-            X.flash(p.x, p.y - U * 0.4, U * 0.7, LC.gold, 1, 0.14, A.STAR);
-            X.sparks(p.x, p.y - U * 0.3, 10, 280, LC.phys);
-            X.chunks(p.x, p.y - U * 0.2, 5, 200, [4, 7], U * 0.16);
-          }
-          sfx('slam', { v: 0.9 });
-          this.kick(9);
-          if (!this.cm) this.stopT = 0.05;
-          w = 150;
+          this.crash(v, e);
+          this.tell(v, String(e.d - gg), 'phys', 25, 'crash');
+          w = this.q[0]?.t === 'die' ? 60 : 110;
         }
         break;
       case 'stuck':
@@ -2045,14 +2120,14 @@ Object.assign(Field.prototype, {
           }
         }
         this.kick(9);
-        w = 220;
+        w = 140;
         break;
       case 'boom': {
         const p = this.at(e.y, e.c);
         if (g) X.boom(p.x, p.y, p.s * (e.r * 1.1 + 0.55), LC[e.ty] ? e.ty : 'fire', 1);
         sfx('boom', { ty: e.ty, x: p.x / this.W });
         this.kick(8);
-        w = 120;
+        w = 60;
         break;
       }
       case 'fire':
@@ -2079,7 +2154,7 @@ Object.assign(Field.prototype, {
             X.motes(p.x, p.y - U * 0.3, 9, 90, v.ally ? [1, 0.5, 0.4] : [0.45, 1, 0.55]);
           }
           sfx('mend', pan);
-          w = 110;
+          w = v.me ? 60 : 35;
         }
         break;
       case 'flask':
@@ -2103,25 +2178,26 @@ Object.assign(Field.prototype, {
         if (v) {
           this.act = v.id;
           const t = V.get(e.at);
-          v.B.strike(e.t === 'mswing' ? '' : v.B.R.d.way === 'shoot' ? '' : 'cast');
+          const W = this.cm ? 60 : [100, 100, 125, 140][e.z || 0];
+          this.coil(v, t && this.at(t.Y, t.X), W, e.t === 'mswing' ? '' : v.B.R.d.way === 'shoot' ? '' : 'cast', e.t === 'mswing' ? 1 : 0.4);
           if (t && g) {
             const a = this.head(v),
               b = this.foot(t);
             if (e.t === 'mshot') {
-              X.after(0.05, () => (X.bolted ? X.bolted(a.x, a.y - a.S * 0.45, b.x, b.y - b.S * 0.4, 'phys', 0.14, 0.8) : 0));
+              X.after((W / 1000) * XR, () => (X.bolted ? X.bolted(a.x, a.y - a.S * 0.45, b.x, b.y - b.S * 0.4, 'phys', 0.14, 0.8) : 0));
             } else {
               const an = Math.atan2((b.y - a.y) * 1.5, b.x - a.x);
-              X.slash(a.x, a.y - U * 0.3, U, an - 1, 2, 0.26, LC.phys, 0.36, { fy: 0.7 });
+              X.after(((W - 25) / 1000) * XR, () => X.slash(a.x, a.y - U * 0.3, U, an - 1, 2, 0.26, LC.phys, 0.36, { fy: 0.7 }));
             }
           }
           sfx(e.t === 'mshot' ? 'shot' : 'cast_phys', { v: 0.8, ...pan });
-          w = 170;
+          w = W + (e.t === 'mshot' ? 85 : 0);
         }
         break;
       case 'theirs':
         this.act = null;
-        this.pc = Math.min(1, 4.6 / Math.max(1, this.foes().length));
-        w = 90;
+        this.pc = clamp((TURN_MS + Math.max(0, this.foes().length - 5) * 260) / Math.max(1, e.ms || 1), 0.42, 1);
+        w = 50;
         break; // the more of them there are, the quicker each has his say
       case 'blow':
         if (v) {
@@ -2145,9 +2221,10 @@ Object.assign(Field.prototype, {
             if (e.k === 'slam' || e.k === 'arc' || big) sfx('slam', { v: big ? 1 : 0.8 });
             if (e.k === 'shot') sfx('shot', pan);
           };
-          if (lag > 0.02 && g) X.after(lag * XR, go);
+          if (lag > 0.02 && g) X.after(Math.max(0, lag - 0.02) * XR, go);
           else go();
-          w = lag * 1000 + (o.rng ? 130 : 30);
+          this.wait += lag * 1000;
+          w = o.rng ? 115 : 12;
         }
         break;
       case 'miss':
@@ -2156,7 +2233,7 @@ Object.assign(Field.prototype, {
           if (e.t === 'miss') {
             this.tell(v, 'hits nobody', '#b3ad9c', 14);
             sfx('miss', { v: 0.6 });
-            w = 70;
+            w = 55;
           } else w = 30; /* the grey figure over him said so already */
         }
         break;
@@ -2165,14 +2242,14 @@ Object.assign(Field.prototype, {
           this.tell(v, 'frozen', KC.chill, 16);
           if (g) X.shards(this.head(v).x, this.head(v).y - U * 0.3, 7, 200);
           sfx('freeze', { v: 0.7 });
-          w = 150;
+          w = 60;
         }
         break;
       case 'wind':
         if (v) {
           this.glint(v);
           sfx('charge', { v: 0.5, ...pan });
-          w = 90;
+          w = v.boss ? 90 : 35;
         }
         break;
       case 'beam': {
@@ -2187,7 +2264,7 @@ Object.assign(Field.prototype, {
               this.thread(x.x, x.y - x.S * 0.6, y.x, y.y - y.S * 0.5, LC.gold, 1 - p, 3.4, -0.3);
             });
           sfx('cast_rite', { v: 0.6 });
-          w = 200;
+          w = 110;
         }
         break;
       }
@@ -2201,7 +2278,7 @@ Object.assign(Field.prototype, {
             X.shock(p.x, p.y, U * 0.9, LC.mint, 0.45, 0.9);
           }
           sfx(e.how === 'called' ? 'summon' : 'spawn', { v: 1.2 });
-          w = 110;
+          w = 45;
         }
         break;
       case 'pack':
@@ -2240,7 +2317,7 @@ Object.assign(Field.prototype, {
           }
           sfx(e.fine ? 'drop2' : 'drop1', { x: p.x / this.W });
         }
-        w = 90;
+        w = 40;
         break;
       case 'tide':
         this.big('The tide turns', '#8fe6d2', 'They hit harder every turn now', 0);
@@ -2252,6 +2329,14 @@ Object.assign(Field.prototype, {
         this.pc = 1;
         sfx('turn', { v: 0.7 });
         w = 40;
+        break;
+      case 'rush':
+        // three in one turn: said over your own head, in one line
+        if (this.hero) {
+          this.tell(this.hero, 'Rush', '#ffd27a', 25, 'one breath, one card').d = 1.1;
+          sfx('mom', { n: 4 });
+          w = 90;
+        }
         break;
       case 'undo':
         sfx('close');
@@ -2280,29 +2365,35 @@ Object.assign(Field.prototype, {
       X = this.FX,
       U = this.geo.cw,
       a = by && this.foot(by);
+    const way = this.wayOf(h, by);
     if (e.g) {
-      h.gf = 1;
-      this.tell(h, l ? e.g + ' blocked' : 'blocked ' + e.g, KC.guard, 17, '', l ? 26 : 0);
-      sfx('block');
-      if (this.g) {
-        X.ev(0.3, q => X.ring(LG, p.x, p.y + p.s * 0.06, p.s * (0.46 + q * 0.25), [1, 0.72, 0.36], 1.4 * (1 - q), 0.85, 0.1, 0.4, 0.5));
-        X.sparks(p.x, p.y - U * 0.3, 8, 260, LC.gold);
+      this.clang(h, by, way, l > 0);
+      this.clank(!l && e.g > h.max * 0.15);
+      if (!l) {
+        this.tell(h, String(e.g), KC.guard, 22, 'blocked', p.S * 0.22).d = 0.8;
+        h.hit = 0.6;
+        h.hz = 1;
+        h.hc = LC.gold;
+        this.hold(e.g > h.max * 0.15 ? 65 : 40);
+        this.kick(3);
       }
       if (!h.g) this.shatter(h.y, h.c);
     }
     if (l || !e.g) {
+      const z = e.z || 1;
       this.kick(3 + 15 * Math.min(1, k * 2.6));
       this.hurt = Math.max(this.hurt, Math.min(1, 0.16 + k * 2.6));
-      h.hit = 1;
-      h.hc = LC.blood;
-      h.B.hit(a ? clamp((p.x - a.x) / U, -1, 1) || 0.3 : 0.3, 1, 0.5 + k * 1.6, this.face(h));
-      const n = this.tell(h, '-' + l, 'ouch', Math.round(24 + 22 * Math.min(1, k * 2)), by?.n || '');
-      n.d = 1.3;
-      if (this.g) X.sparks(p.x, p.y - U * 0.5, 6 + 26 * k, 200 + 300 * k, LC.blood);
-      if (!this.cm && this.speed < 3 && this.rush === 1) this.stopT = Math.max(this.stopT, 0.03 + 0.07 * Math.min(1, k * 2));
+      this.jar(h, way, z, 'blood');
+      if (this.g) {
+        X.hit(h, { ty: 'phys', a: Math.atan2(way[1], way[0]), z });
+        this.chips(h, way, z, 'blood');
+      }
+      const n = this.tell(h, '-' + l, 'ouch', Math.round(24 + 20 * Math.min(1, k * 2)), [by?.n, e.g ? e.g + ' blocked' : ''].filter(Boolean).join(', '));
+      n.d = 1.15;
+      this.hold(z > 1 ? 70 : 45);
       sfx('ouch', { big: k > 0.2 });
     }
-    this.wait += (l ? 190 : 130) * this.pc;
+    this.wait += (this.more(/^(hit|blow|tick|move)$/) ? 110 : 150) * this.pc;
   },
   // ---------- the marks on the ground ----------
   // I: red [{y, c, d, soon, n (put the figure here)}], waves [{y, c, now}], can [{y, c, hit}], aim [[y, c]], walk [{y, c, cost}], wake [[y, c]], path [[y, c]], two [[y, c]] squares behind; lit: Set of squares a finger may mean
@@ -2386,7 +2477,21 @@ Object.assign(Field.prototype, {
         x.stroke();
         x.setLineDash([]);
       },
-      P = L => L.map(p => [p.y, p.c]);
+      P = L => L.map(p => [p.y, p.c]),
+      // a glow that lies inside a patch of squares, strongest at its border
+      ember = (L, col, a) => {
+        x.save();
+        x.beginPath();
+        for (const [y, c] of L) if (on(y)) x.rect(c * Q, (y - T) * Q, Q, Q);
+        x.clip();
+        x.globalAlpha = a;
+        x.shadowColor = col;
+        x.shadowBlur = 38;
+        edge(L, col, 5);
+        x.shadowBlur = 14;
+        edge(L, col, 3);
+        x.restore();
+      };
     const txt = (s, X, Y, z, col) => {
       x.font = `700 ${z}px ${FG}`;
       x.lineWidth = z * 0.22;
@@ -2436,10 +2541,10 @@ Object.assign(Field.prototype, {
       x.beginPath();
       for (const p of soon) x.rect(p.c * Q, (p.y - T) * Q, Q, Q);
       x.clip();
-      x.fillStyle = 'rgba(120,52,14,.20)';
+      x.fillStyle = 'rgba(104,48,16,.16)';
       x.fill();
-      x.strokeStyle = 'rgba(232,120,52,.36)';
-      x.lineWidth = 9;
+      x.strokeStyle = 'rgba(232,128,62,.20)';
+      x.lineWidth = 7;
       for (let i = -ROWS * Q; i < COLS * Q; i += 32) {
         x.beginPath();
         x.moveTo(i, 0);
@@ -2447,11 +2552,14 @@ Object.assign(Field.prototype, {
         x.stroke();
       }
       x.restore();
-      edge(P(soon), 'rgba(240,140,70,.85)', 4);
+      ember(P(soon), 'rgb(226,122,56)', 0.4);
+      edge(P(soon), 'rgba(240,150,84,.7)', 3);
     }
     if (now.length) {
-      fill(P(now), 'rgba(190,38,22,.46)');
-      edge(P(now), '#ff5a3e', 6);
+      const L = P(now);
+      fill(L, 'rgba(138,26,16,.22)');
+      ember(L, 'rgb(236,58,30)', 0.75);
+      edge(L, 'rgba(255,112,80,.9)', 3.5);
     }
     for (const w of I.waves || [])
       if (on(w.y)) {
@@ -2577,7 +2685,7 @@ Object.assign(Field.prototype, {
       this.mkA = Math.min(this.mkA ?? 0, 0.35);
     }
     this.mkA = Math.min(1, (this.mkA ?? 0) + this.rdt * 7);
-    const u = G.use(G.P.grid, [G.fx.noise, G.li.t, G.sheets[0], G.sheets[1], this.mtx]),
+    const u = G.use(G.P.grid, [G.fx.noise, G.li.t, G.sheets[0], G.sheets[1], this.mtx, G.lw.t]),
       V = G.view,
       W = ((this.top % WR) + WR) % WR;
     gl.uniform4f(u.uV, 1 / G.W, 1 / G.H, V.z, 0);
@@ -2586,6 +2694,7 @@ Object.assign(Field.prototype, {
     gl.uniform3f(u.uX, this.left - this.cx, this.left, this.wd);
     gl.uniform1f(u.uOy, W);
     gl.uniform1f(u.uSea, 999);
+    gl.uniform1f(u.uNt, this.nt);
     gl.uniform1f(u.uMk, this.mkA * (this.cm ? 1 : 0.93 + 0.07 * Math.sin(this.t * 3.4)));
     gl.uniform1f(u.uPx, 1 / this.geo.cw / (G.w / G.W));
     gl.uniform3f(u.uInk, 0.55 + B.fog[0], 0.55 + B.fog[1], 0.5 + B.fog[2]);
@@ -2618,49 +2727,42 @@ Object.assign(Field.prototype, {
         if (v.me) X.light(p.x, p.y - p.s * 0.4, p.s * 1.5, [1, 0.74, 0.42], 0.42);
         continue;
       }
+      // light on the ground, not a ring: warm before those who will strike you, a cold trace before the rest
       const A0 = v.fa,
         n = 11,
-        wd = v.slk > 0.5 ? 0.5 : 1,
-        c = v.slk > 0.5 ? [1.1, 1.5, 1.6] : this.I.look === v.id ? [5, 3.4, 1.6] : [4.6, 1.5, 0.8];
+        hot = this.I.look === v.id,
+        q0 = Math.max(v.lit || 0, hot ? 0.8 : 0),
+        a = v.slk > 0.5 ? 0.45 : 0.6 + 0.6 * q0,
+        c = [0.36 + 0.84 * q0, 0.6 - 0.1 * q0, 0.7 - 0.52 * q0],
+        S = p.s * (v.boss ? 1.5 : 1);
       for (let i = 0; i < n; i++) {
-        const a = A0 + (i / (n - 1) - 0.5) * 3.3;
+        const a = A0 + (i / (n - 1) - 0.5) * 2.7;
         q[i * 2] = p.x + Math.cos(a) * R;
         q[i * 2 + 1] = y + Math.sin(a) * R * fy;
       }
       X.strip(
         LG,
         q.subarray(0, n * 2),
-        u => p.s * 0.05 * wd * (1 - Math.pow(Math.abs(u * 2 - 1), 4) * 0.8),
-        u => 1 - Math.pow(Math.abs(u * 2 - 1), 3) * 0.8,
+        () => S * 0.085,
+        u => a * Math.pow(Math.sin(u * Math.PI), 1.5),
         c,
-        M.TENDRIL,
-        -0.97,
-        0.3,
-        0.6
+        M.SOFT,
+        3.2,
+        0,
+        0
       );
-      const h = p.s * (v.boss ? 0.24 : 0.17),
-        cx = p.x + Math.cos(A0) * (R + h * 0.45),
-        cy = y + Math.sin(A0) * (R + h * 0.45) * fy;
+      const h = p.s * (v.boss ? 0.26 : 0.17),
+        cx = p.x + Math.cos(A0) * (R + h * 0.5),
+        cy = y + Math.sin(A0) * (R + h * 0.5) * fy;
       for (const s of [-1, 1]) {
         q[0] = cx + Math.cos(A0) * h;
         q[1] = cy + Math.sin(A0) * h * fy;
-        q[2] = cx + Math.cos(A0 + s * 1.57) * h * 0.55;
-        q[3] = cy + Math.sin(A0 + s * 1.57) * h * 0.55 * fy;
-        q[4] = cx + Math.cos(A0 + s * 2.2) * h * 0.9;
-        q[5] = cy + Math.sin(A0 + s * 2.2) * h * 0.9 * fy;
-        X.strip(
-          LG,
-          q.subarray(0, 6),
-          () => p.s * 0.045 * (0.5 + wd / 2),
-          () => 1,
-          c,
-          M.TENDRIL,
-          -0.97,
-          0.1,
-          0.6
-        );
+        q[2] = cx + Math.cos(A0 + s * 1.57) * h * 0.8 + Math.cos(A0) * h * 0.1;
+        q[3] = cy + Math.sin(A0 + s * 1.57) * h * 0.8 * fy + Math.sin(A0) * h * 0.1 * fy;
+        X.strip(LG, q.subarray(0, 4), () => S * 0.07, u => a * (1.1 - u * 0.7), c, M.SOFT, 3.2, 0, 0);
       }
     }
+    this.turnFx();
   },
   // ---------- over the picture ----------
   text(dt) {
@@ -2794,103 +2896,104 @@ Object.assign(Field.prototype, {
     }
     x.globalAlpha = 1;
   },
-  // over somebody's head: what he means to do, to whom and for how much. Where the signs go is worked out once for a picture: those that find you first, and never over a head or each other
-  // full: verb and figure, below it what comes with it. mid: verb and figure. mini: a mark and the figure
-  signBox(x, s, form, z) {
-    const big = s.to === 'me',
-      f1 = `700 ${Math.round((big ? 15 : 13) * z)}px ${FN}`,
-      f2 = `700 ${Math.round((big ? 18 : 14.5) * z)}px ${FG}`,
+  // over somebody's head. Three kinds: a figure for a blow that lands on you or yours, with one mark for the word it leaves; one mark alone for what else matters; the words, only over whoever is touched.
+  // Where they go is worked out once for a picture, all together: none may lie on another, on a life bar, on your own total or on a figure that is being weighed
+  signBox(x, s, z, full) {
+    const me = s.to === 'me',
+      f1 = `700 ${Math.round(13 * z)}px ${FN}`,
+      f2 = `700 ${Math.round((me ? 19 : 16) * z)}px ${FG}`,
       f3 = `600 ${Math.round(11.5 * z)}px ${FN}`,
       n = s.n == null ? '' : String(s.n),
-      v = form === 'mini' ? s.m || '' : s.v || '',
-      sub = form === 'full' ? s.x || '' : '',
-      ic = ((form === 'mini' && !v) || !v || s.k === 'skull' || s.k === 'ice') && s.k ? (big ? 16 : 15) * z : 0;
+      v = full ? s.v || '' : '',
+      sub = full ? s.x || '' : '',
+      ic = !full && !n ? 15 * z : 0,
+      wi = !full && n && s.w ? 13 * z : 0;
     x.font = f1;
     const wv = v ? x.measureText(v).width : 0;
     x.font = f2;
     const wn = n ? x.measureText(n).width : 0;
     x.font = f3;
-    const ws = sub ? x.measureText(sub).width : 0;
-    const g = 4 * z,
-      row = ic + wv + wn + g * ([ic, wv, wn].filter(Boolean).length - 1),
-      w = Math.max(row, ws) + 12 * z,
-      h = (big ? 22 : 18) * z + (sub ? 13 * z : 0);
-    return { form, f1, f2, f3, n, v, sub, ic, wv, wn, row, w, h, g, z };
+    const ws = sub ? x.measureText(sub).width : 0,
+      g = 3.5 * z,
+      row = ic + wv + wn + wi + g * ([ic, wv, wn, wi].filter(Boolean).length - 1),
+      w = Math.max(row, ws) + (ic ? 7 : 11) * z,
+      h = (ic ? 21 : me ? 22 : 19) * z + (sub ? 13 * z : 0);
+    return { f1, f2, f3, n, v, sub, ic, wi, wv, wn, row, w, h, g, z };
+  },
+  // the rows of a life bar and what hangs under it
+  barBox(v, z) {
+    const p = this.at(v.Y, v.X),
+      w = p.s * (v.boss ? 1.6 : 0.7),
+      y = p.y + p.s * (v.boss ? 0.36 : 0.23),
+      hot = this.I.look === v.id || this.I.pv?.get(v.id)?.d,
+      st = Object.keys(v.st).some(k => v.st[k] > 0 && k !== 'guard');
+    return { x0: p.x - w / 2 - (v.g && !v.me ? 11 * z : 2), x1: p.x + w / 2 + (v.g && v.me ? 14 * z : 2), y0: y - (v.g ? 6 * z : 2), y1: y + (hot ? 12 : v.boss ? 9 : 6.5) * z + (st ? (hot || v.me ? 19 : 11) * z : 0), bar: v.id };
   },
   signLay(x) {
     const I = this.I,
       z = this.big_(),
       G = this.geo,
       R = this.R,
+      m = this.hero,
       L = [...this.V.values()].filter(v => !v.dead && !v.leave && v.in > 0.4),
       U = [],
-      heads = [],
-      top = v => {
-        const o = this.place(v);
-        return { x: o.p.x, y: o.y - o.S * (LOW[v.ty] ? 0.74 : v.boss ? 0.86 : 0.93) - 2 * z, S: o.S, f: o.y };
-      };
-    for (const v of L) {
-      const t = top(v),
-        hw = t.S * (v.boss ? 0.2 : 0.13);
-      heads.push({ id: v.id, x0: t.x - hw, x1: t.x + hw, y0: t.y, y1: t.y + t.S * (LOW[v.ty] ? 0.3 : 0.34), k: v.me ? 3 : 2 });
-      const s = I.sign?.get(v.id),
-        pv = I.pv?.get(v.id);
-      if (pv && (pv.d || pv.dead || pv.g)) {
-        heads.push({ x0: t.x - 24 * z, x1: t.x + 24 * z, y0: t.y - 26 * z, y1: t.y, k: 6 });
-        continue;
-      }
-      if (s) U.push({ v, s, t });
-    }
-    const m = this.hero,
+      hard = [],
+      soft = [],
       out = [],
-      crowd = U.length > 4,
-      rank = u => (u.s.to === 'me' ? 0 : u.s.to ? 1 : u.s.late || u.s.off ? 2 : 3);
-    if (m && I.mine) {
-      const p = this.at(m.Y, m.X);
-      out.push(this.mineBox(x, p, z));
+      lap = (a, b) => Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0)) * Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0));
+    for (const v of L) {
+      const o = this.place(v),
+        t = { x: o.p.x, y: o.y - o.S * (LOW[v.ty] ? 0.74 : v.boss ? 0.86 : 0.93) - 2 * z, S: o.S },
+        hw = t.S * (v.boss ? 0.2 : 0.13),
+        s = I.sign?.get(v.id),
+        pv = I.pv?.get(v.id),
+        hot = I.look === v.id;
+      soft.push({ id: v.id, x0: t.x - hw, x1: t.x + hw, y0: t.y, y1: t.y + t.S * 0.34, k: v.me ? 3 : 1.6 });
+      if (!(v.thing && v.ty === 'c_rod') && (v.slk < 0.5 || hot || pv)) hard.push(this.barBox(v, z));
+      if (pv && (pv.d || pv.dead || pv.g)) hard.push({ x0: t.x - 24 * z, x1: t.x + 24 * z, y0: Math.max(R.y, t.y - 26 * z), y1: Math.max(R.y, t.y - 26 * z) + 27 * z });
+      else if (s && (s.to || s.m || hot)) U.push({ v, s, t, hot });
     }
     for (const p of I.red || [])
       if (p.n) {
         const q = this.at(p.y, p.c),
           o = p.n === 1 ? 0 : q.s * 0.24;
-        heads.push({ x0: q.x + o - 15 * z, x1: q.x + o + 15 * z, y0: q.y - 12 * z, y1: q.y + 11 * z, k: 1.5 });
+        soft.push({ x0: q.x + o - 15 * z, x1: q.x + o + 15 * z, y0: q.y - 12 * z, y1: q.y + 11 * z, k: 5 });
       }
+    if (m && I.mine) {
+      const q = this.mineBox(x, this.at(m.Y, m.X), z, hard, [...soft, ...L.filter(v => !v.me).map(v => this.place(v)).map(o => ({ x0: o.p.x - o.S * 0.2, x1: o.p.x + o.S * 0.2, y0: o.y - o.S * 0.8, y1: o.y, k: 1 }))], lap);
+      out.push(q);
+      hard.push(q);
+    }
+    const rank = u => (u.hot ? 0 : u.s.to === 'me' ? 1 : u.s.to ? 2 : 3);
     U.sort((a, b) => rank(a) - rank(b) || b.v.Y - a.v.Y);
-    const hit = (a, b) => Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0)) * Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0));
+    // near his head first, then in widening rings: beside it, over it, down his side
+    const D = [[0, 0]];
+    for (const r of [0.22, 0.36, 0.52, 0.7, 0.9]) for (const [a, b] of [[0, -0.7], [-0.7, -0.35], [0.7, -0.35], [-1, 0.1], [1, 0.1], [-0.95, 0.55], [0.95, 0.55], [-0.8, 1], [0.8, 1]]) D.push([a * r, b * r]);
     for (const u of U) {
-      const r = rank(u),
-        forms = r === 0 ? ['full', 'mid', 'mini'] : crowd && r > 1 ? ['mini'] : crowd ? ['mid', 'mini'] : ['full', 'mid', 'mini'];
+      const S = u.t.S * (u.v.boss ? 0.7 : 1);
       let best = null;
-      for (const [fi, form] of forms.entries()) {
-        const b = this.signBox(x, u.s, form, r ? z * (crowd && r > 1 ? 0.92 : 1) : z),
-          S = u.t.S;
-        for (const [dx, dy] of [
-          [0, 0],
-          [-0.28, 0],
-          [0.28, 0],
-          [0, -0.2],
-          [-0.3, -0.2],
-          [0.3, -0.2],
-          [-0.5, 0.3],
-          [0.5, 0.3],
-          [0, -0.42],
-          [-0.55, 0.1],
-          [0.55, 0.1],
-          [-0.6, 0.55],
-          [0.6, 0.55]
-        ]) {
-          const cx = clamp(u.t.x + dx * S + Math.sign(dx) * (Math.abs(dx) > 0.4 ? b.w * 0.5 : 0), R.x + b.w / 2 + 2, R.x + R.w - b.w / 2 - 2),
-            cy = Math.max(R.y - 4 + b.h / 2, u.t.y - 5 * z - b.h / 2 + dy * S),
-            q = { x0: cx - b.w / 2 - 1, x1: cx + b.w / 2 + 1, y0: cy - b.h / 2 - 1, y1: cy + b.h / 2 + 1 };
-          let c = fi * (r ? 90 : 260) + Math.hypot(cx - u.t.x, (cy + b.h / 2 - u.t.y) * 1.2) * 4;
-          for (const h of heads) c += hit(q, h) * (h.k || 1) * (h.id === u.v.id ? 0.7 : 1);
-          for (const o of out) c += hit(q, o) * 14;
+      for (const f of [1, 0.86]) {
+        const b = this.signBox(x, u.s, z * f, u.hot);
+        for (const [dx, dy] of D) {
+          const cx = clamp(u.t.x + dx * S + Math.sign(dx) * (Math.abs(dy) < 0.3 && dy > -0.1 ? b.w * 0.5 : 0), R.x + b.w / 2 + 3, R.x + R.w - b.w / 2 - 3),
+            cy = Math.max(R.y - 4 + b.h / 2, u.t.y - 3 * z - b.h / 2 + dy * S),
+            q = { x0: cx - b.w / 2 - 2, x1: cx + b.w / 2 + 2, y0: cy - b.h / 2 - 2, y1: cy + b.h / 2 + 2 };
+          let c = (1 - f) * 900 + Math.hypot(cx - u.t.x, (cy + b.h / 2 - u.t.y) * 1.2) * 3;
+          for (const h of hard) {
+            const l = lap(q, h);
+            if (l > 0) c += 4000 + l * 20;
+          }
+          for (const h of soft) c += lap(q, h) * (h.id === u.v.id ? 0.35 : h.k);
+          /* nearer to somebody else's head it would be read as his */ const d0 = Math.hypot(cx - u.t.x, cy - u.t.y);
+          for (const o of U) if (o !== u && Math.hypot(cx - o.t.x, cy - o.t.y) < d0) c += 500;
           if (!best || c < best.c) best = { c, ...q, cx, cy, b, u };
         }
+        if (best.c < 3000) break;
       }
       out.push(best);
+      hard.push(best);
     }
-    this.sl = { I, z, cw: G.cw, cy: this.cy, L: out };
+    this.sl = { I, z, cw: G.cw, cy: this.cy, L: out, hard };
     return this.sl;
   },
   sign(x, v, calm_) {
@@ -2930,13 +3033,14 @@ Object.assign(Field.prototype, {
       D =
         s0 && s0.I === this.I && s0.z === this.big_() && s0.cw === this.geo.cw && Math.abs(s0.cy - this.cy) < 0.01 && Math.abs(s0.at - at) < 0.02 ? s0 : this.signLay(x);
     D.at = at;
+    // plates of dark glass; only those over whoever finds you are warm
     const C = {
-      me: ['#8f1f14', '#ff8a6b', '#ffe9e2', '#fff'],
-      pal: ['#4a3414', '#c99a50', '#ffe2b0', '#ffe2b0'],
-      good: ['rgba(8,38,38,.9)', 'rgba(143,211,203,.55)', '#bfeee6', '#bfeee6'],
-      late: ['rgba(52,26,8,.93)', '#d98a4a', '#ffcf9c', '#ffcf9c'],
-      off: ['rgba(9,12,13,.88)', 'rgba(255,122,92,.7)', '#ffc2b0', '#ffc2b0'],
-      help: ['rgba(9,12,13,.88)', 'rgba(243,198,119,.6)', '#f3d9a6', '#f3d9a6']
+      me: ['rgba(74,14,8,.88)', 'rgba(255,150,104,.62)', '#ffd2ba', '#fff1e4'],
+      pal: ['rgba(38,26,10,.86)', 'rgba(201,154,80,.5)', '#eacb94', '#f6dcab'],
+      good: ['rgba(6,20,22,.82)', 'rgba(143,211,203,.4)', '#bfe6df', '#bfe6df'],
+      late: ['rgba(24,15,8,.86)', 'rgba(232,150,84,.55)', '#ffc48e', '#ffc48e'],
+      off: ['rgba(9,12,13,.86)', 'rgba(200,150,130,.4)', '#dcc4b8', '#dcc4b8'],
+      help: ['rgba(9,14,16,.84)', 'rgba(210,190,150,.42)', '#e6d6b2', '#e6d6b2']
     };
     x.textBaseline = 'middle';
     for (const q of D.L)
@@ -2945,38 +3049,36 @@ Object.assign(Field.prototype, {
           s = u.s,
           z = b.z,
           [bg, ed, c1, c2] = C[s.to || (s.good ? 'good' : s.late ? 'late' : s.off ? 'off' : 'help')],
-          hot = this.I.look === u.v.id,
           X = cx - b.w / 2,
-          Y = cy - b.h / 2;
+          Y = cy - b.h / 2,
+          far = Math.hypot(cx - u.t.x, cy + b.h / 2 - u.t.y) > 16 * z;
         x.globalAlpha = 1;
-        const far = Math.hypot(cx - u.t.x, cy + b.h / 2 - u.t.y) > 12 * z;
-        x.strokeStyle = ed;
-        x.fillStyle = ed;
         if (far) {
-          x.lineWidth = 2;
+          // a hair of light from the plate to his head
+          x.strokeStyle = ed;
+          x.lineWidth = 1.3;
           x.beginPath();
-          x.moveTo(cx, cy);
-          x.lineTo(u.t.x, u.t.y + u.t.S * 0.1);
+          x.moveTo(clamp(u.t.x, X + 4, X + b.w - 4), clamp(u.t.y, Y, Y + b.h));
+          x.lineTo(u.t.x, u.t.y + u.t.S * 0.09);
           x.stroke();
-        } else {
-          x.beginPath();
-          x.moveTo(clamp(u.t.x, X + 8, X + b.w - 8) - 5, Y + b.h - 0.5);
-          x.lineTo(clamp(u.t.x, X + 8, X + b.w - 8), Y + b.h + 5);
-          x.lineTo(clamp(u.t.x, X + 8, X + b.w - 8) + 5, Y + b.h - 0.5);
-          x.fill();
         }
         x.fillStyle = bg;
-        x.lineWidth = hot ? 2.4 : 1.4;
+        x.strokeStyle = ed;
+        x.lineWidth = 1.1;
         x.beginPath();
-        x.roundRect(X, Y, b.w, b.h, 4);
+        x.roundRect(X, Y, b.w, b.h, b.sub ? 5 : b.h / 2.6);
         x.fill();
         x.stroke();
-        let l = cx - b.row / 2,
-          y1 = Y + (s.to === 'me' ? 11.5 : 9.5) * z;
+        let l = cx - b.row / 2;
+        const y1 = b.sub ? Y + 10.5 * z : cy;
         x.textAlign = 'left';
         if (b.ic) {
-          this.ico(x, s.k, l + b.ic / 2, y1, b.ic, c1);
-          l += b.ic + b.g;
+          x.save();
+          x.translate(l, y1 - b.ic / 2);
+          x.scale(b.ic / 64, b.ic / 64);
+          x.fillStyle = c1;
+          x.fill(sgp(s.k), 'evenodd');
+          x.restore();
         }
         if (b.v) {
           x.font = b.f1;
@@ -2987,7 +3089,16 @@ Object.assign(Field.prototype, {
         if (b.n) {
           x.font = b.f2;
           x.fillStyle = c2;
-          x.fillText(b.n, l, y1 + 1);
+          x.fillText(b.n, l, y1 + 1.2 * z);
+          l += b.wn + b.g;
+        }
+        if (b.wi) {
+          x.save();
+          x.translate(l, y1 - b.wi / 2);
+          x.scale(b.wi / 64, b.wi / 64);
+          x.fillStyle = KC[s.w] || c1;
+          x.fill(sgp(s.w), 'evenodd');
+          x.restore();
         }
         x.textAlign = 'center';
         if (b.sub) {
@@ -3001,7 +3112,7 @@ Object.assign(Field.prototype, {
     x.textBaseline = 'alphabetic';
   },
   // your own square: all that lands on it, what Guard takes of that, and what is left for you to lose
-  mineBox(x, p, z) {
+  mineBox(x, p, z, hard = [], soft = [], lap) {
     const M = this.I.mine,
       T =
         M.hit || M.lose
@@ -3015,15 +3126,40 @@ Object.assign(Field.prototype, {
     x.font = `700 ${Math.round(12.5 * z)}px ${FN}`;
     const w = Math.max(a, T[1] ? x.measureText(T[1]).width : 0) + 12 * z,
       h = (T[1] ? 35 : M.hit ? 21 : 17) * z,
-      words = this.hero && Object.keys(this.hero.st).some(k => this.hero.st[k] > 0 && k !== 'guard'),
       G = this.R,
-      y0 = Math.min(p.y + p.s * 0.23 + (words ? 26 : 9) * z, G.y + G.h - h + 3),
-      h_ = this.hero,
-      by = h_ && [...this.V.values()].filter(v => v !== h_ && !v.dead && !v.leave && v.y === h_.y + 1),
-      full = c => by && by.some(v => c >= v.c && c < v.c + v.w),
-      sd = !full(h_?.c) ? 0 : !full(h_.c + 1) && h_.c < this.left + COLS - 1 ? 1 : !full(h_.c - 1) ? -1 : 0,
-      cx = clamp(p.x + sd * (w / 2 + p.s * 0.34), G.x + w / 2 + 2, G.x + G.w - w / 2 - 2);
-    return { mine: M, T, x0: cx - w / 2, x1: cx + w / 2, y0, y1: y0 + h, cx, z };
+      own = hard.find(b => b.bar === 'me' || b.bar === this.hero?.id),
+      y0 = (own ? own.y1 : p.y + p.s * 0.3) + 4 * z;
+    let best = null;
+    for (const [dx, y] of [
+      [0, y0],
+      [1, y0],
+      [-1, y0],
+      [1, p.y - p.s * 0.1],
+      [-1, p.y - p.s * 0.1],
+      [1, p.y - p.s * 0.5],
+      [-1, p.y - p.s * 0.5],
+      [1, y0 + h * 0.6],
+      [-1, y0 + h * 0.6],
+      [0, y0 + h * 0.7],
+      [1.9, y0],
+      [-1.9, y0],
+      [1, p.y - p.s],
+      [-1, p.y - p.s]
+    ]) {
+      const cx = clamp(p.x + dx * (w / 2 + p.s * 0.36), G.x + w / 2 + 2, G.x + G.w - w / 2 - 2),
+        Y = Math.min(y, G.y + G.h - h + 3),
+        q = { x0: cx - w / 2, x1: cx + w / 2, y0: Y, y1: Y + h };
+      let c = Math.hypot(cx - p.x, Y - y0) * 3;
+      if (lap) {
+        for (const b of hard) {
+          const l = lap(q, b);
+          if (l > 0) c += 4000 + l * 20;
+        }
+        for (const b of soft) c += lap(q, b) * b.k;
+      }
+      if (!best || c < best.c) best = { c, mine: M, T, ...q, cx, z };
+    }
+    return best;
   },
   mineTag(x, q) {
     const { mine: M, T, z } = q,
@@ -3044,69 +3180,67 @@ Object.assign(Field.prototype, {
       x.fillText(T[1], q.cx, q.y0 + 27 * z);
     }
   },
-  // a thread from whoever strikes to whom he finds: red for you, bronze for your people, broken when it is not due yet
+  // a thread from whoever strikes you to you, thin as a spider's: it glows where it lands. Anybody else's only while he is touched
   threads(x) {
-    const K = { me: ['#ff5a3e', 3.4], pal: ['#e0a95a', 2.2], own: ['#8fd3cb', 2.2], late: ['#e8914e', 2.4], off: ['rgba(255,110,80,.75)', 2] },
-      L = this.I.links || [],
-      pv = this.I.pv?.size;
-    for (const l of L) {
+    const K = { me: '255,128,84', pal: '224,169,90', own: '143,211,203', late: '232,145,78', off: '255,140,110' },
+      I = this.I,
+      pv = I.pv?.size;
+    for (const l of I.links || []) {
+      if (l.c !== 'me' && I.look !== l.a) continue;
       const a = this.V.get(l.a),
         t = l.b && this.V.get(l.b);
       if (!a || a.dead || (!t && !l.at)) continue;
       const p = this.foot(a),
         q = t ? this.foot(t) : this.at(...l.at),
-        [c, w] = K[l.c],
         ax = p.x,
-        ay = p.y - p.s * (a.boss ? 0.5 : 0.3);
+        ay = p.y - p.s * (a.boss ? 0.5 : 0.34);
       let bx = q.x,
-        by = q.y - (t ? q.s * 0.28 : 0);
+        by = q.y - (t ? q.s * 0.3 : 0);
       const dx = bx - ax,
         dy = by - ay,
         d = Math.hypot(dx, dy) || 1,
-        stop = t ? q.s * (t.boss ? 0.7 : 0.3) : 6;
-      if (d < stop + 8) {
-        bx = q.x - (dx / d) * 4;
-        by = q.y - (dy / d) * 4;
-      } else {
-        bx -= (dx / d) * stop;
-        by -= (dy / d) * stop;
-      }
+        stop = t ? q.s * (t.boss ? 0.7 : 0.34) : 6;
+      if (d < stop + 26) continue; /* side by side needs no thread */
+      bx -= (dx / d) * stop;
+      by -= (dy / d) * stop;
       const bend = Math.min(20, d * 0.12) * (dx >= 0 ? 1 : -1),
         mx = (ax + bx) / 2 - (dy / d) * bend,
-        my = (ay + by) / 2 + (dx / d) * bend * 0.4 - Math.min(14, d * 0.08);
-      x.globalAlpha = (l.c === 'me' ? 1 : 0.85) * (pv ? 0.45 : 1);
+        my = (ay + by) / 2 + (dx / d) * bend * 0.4 - Math.min(14, d * 0.08),
+        c = K[l.c],
+        g = x.createLinearGradient(ax, ay, bx, by);
+      g.addColorStop(0, `rgba(${c},0)`);
+      g.addColorStop(0.3, `rgba(${c},.35)`);
+      g.addColorStop(1, `rgba(${c},.95)`);
+      x.globalAlpha = pv ? 0.4 : 0.9;
       x.lineCap = 'round';
-      for (const [lw, col] of [
-        [w + 3.4, 'rgba(10,3,2,.8)'],
-        [w, c]
+      x.strokeStyle = g;
+      x.setLineDash(l.c === 'late' ? [7, 7] : l.c === 'off' ? [2, 6] : []);
+      for (const [w, al] of [
+        [5, 0.16],
+        [1.7, 1]
       ]) {
-        x.lineWidth = lw;
-        x.strokeStyle = col;
-        x.setLineDash(l.c === 'late' ? [8, 7] : l.c === 'off' ? [2, 6] : []);
+        x.lineWidth = w;
+        x.globalAlpha = (pv ? 0.4 : 0.9) * al;
         x.beginPath();
         x.moveTo(ax, ay);
         x.quadraticCurveTo(mx, my, bx, by);
         x.stroke();
       }
       x.setLineDash([]);
-      if (l.c !== 'off') {
-        const an = Math.atan2(by - my, bx - mx),
-          s = l.c === 'me' ? 9 : 7;
-        x.save();
-        x.translate(bx, by);
-        x.rotate(an);
-        x.beginPath();
-        x.moveTo(s, 0);
-        x.lineTo(-s * 0.7, -s * 0.75);
-        x.lineTo(-s * 0.7, s * 0.75);
-        x.closePath();
-        x.lineWidth = 3;
-        x.strokeStyle = 'rgba(10,3,2,.8)';
-        x.stroke();
-        x.fillStyle = c;
-        x.fill();
-        x.restore();
-      }
+      x.globalAlpha = pv ? 0.4 : 0.95;
+      const an = Math.atan2(by - my, bx - mx);
+      x.save();
+      x.translate(bx, by);
+      x.rotate(an);
+      x.beginPath();
+      x.moveTo(6, 0);
+      x.lineTo(-4, -4);
+      x.lineTo(-2, 0);
+      x.lineTo(-4, 4);
+      x.closePath();
+      x.fillStyle = `rgb(${c})`;
+      x.fill();
+      x.restore();
     }
     x.globalAlpha = 1;
   },
@@ -3297,6 +3431,21 @@ Object.assign(Field.prototype, {
       x.lineTo(G.xr(COLS, r), G.yr(r));
     }
     x.stroke();
+    this.lamp(dt);
+    for (const v of this.V.values())
+      if (v.lit) {
+        const p = this.foot(v),
+          r = p.s * (v.boss ? 2 : 1.1),
+          g = x.createRadialGradient(0, 0, 0, 0, 0, r);
+        g.addColorStop(0, `rgba(255,170,80,${0.5 * v.lit})`);
+        g.addColorStop(1, 'rgba(255,150,60,0)');
+        x.save();
+        x.translate(p.x, p.y);
+        x.scale(1, 0.7);
+        x.fillStyle = g;
+        x.fillRect(-r, -r, r * 2, r * 2);
+        x.restore();
+      }
     const L = [...this.V.values(), ...this.gp.filter(p => p.wy >= this.top && p.wy < this.top + ROWS)].sort((a, b) => (a.Y ?? a.wy) - (b.Y ?? b.wy));
     for (const v of L) {
       if (v.thing && v.wy != null) {
@@ -3307,6 +3456,7 @@ Object.assign(Field.prototype, {
         im = ART.get('mon/' + v.ty + (v.B.m > 0.5 ? '_a' : '')) || ART.get('mon/' + v.ty);
       if (!im) continue;
       x.save();
+      if (!v.ally && !v.lit) x.filter = 'brightness(.62) saturate(.6)';
       x.globalAlpha = (1 - (v.fd || 0)) * (v.dead ? Math.max(0, 1 - v.dead) : v.in);
       x.translate(o.p.x, o.y);
       x.scale(this.face(v), 1);
@@ -3333,6 +3483,862 @@ Object.assign(Field.prototype, {
   }
 });
 const CRN = { burn: 1, poison: 1, bleed: 1, might: 1, chill: 1, shock: 1 };
+// ---------- 11.0: the signatures on the ground. Told by c.js in I.sig (studio/ui/work/sig.js): graves [{ y, c, t (what he would keep), hot }], arc [[y, c]], free [[y, c]], pass [{ a, b }]; sgs = { store, more } for the rods ----------
+{
+  const P0 = Field.prototype,
+    { paint, run, lines, planFx } = P0,
+    BOLT = new Path2D('M34 4L14 36h14l-6 24 28-36H34l8-20z'),
+    STONE = new Path2D('M13 60V23a19 19 0 0 1 38 0v37zM29 17h6v8h8v6h-8v15h-6V31h-8v-6h8z'),
+    FLAME = new Path2D('M30 60C16 60 8 51 8 39 8 22 26 18 24 2c17 10 32 25 32 39 0 12-10 19-26 19zM31 54c7 0 11-4 11-9 0-6-5-9-6-15-7 4-14 9-14 16 0 5 4 8 9 8z');
+  Object.assign(P0, {
+    paint(I = {}) {
+      paint.call(this, I);
+      const g = I.sig;
+      if (!g || !this.mcv) return;
+      const x = this.mcv.getContext('2d'),
+        Q = PQ,
+        L = this.left || 0,
+        T = this.top,
+        on = (y, c) => y >= T && y < T + ROWS && c >= L && c < L + COLS,
+        put = (y, c, p, s, dx, dy, f, st) => {
+          x.save();
+          x.translate((c - L + dx) * Q - s / 2, (y - T + dy) * Q - s / 2);
+          x.scale(s / 64, s / 64);
+          x.lineWidth = 9;
+          x.strokeStyle = st || 'rgba(4,8,10,.85)';
+          x.stroke(p);
+          x.fillStyle = f;
+          x.fill(p, 'evenodd');
+          x.restore();
+        };
+      for (const p of g.graves || [])
+        if (on(p.y, p.c)) {
+          if (p.t) {
+            const G = x.createRadialGradient((p.c - L + 0.5) * Q, (p.y - T + 0.55) * Q, 4, (p.c - L + 0.5) * Q, (p.y - T + 0.55) * Q, Q * 0.52);
+            G.addColorStop(0, `rgba(255,190,96,${p.hot ? 0.62 : 0.42})`);
+            G.addColorStop(1, 'rgba(255,170,80,0)');
+            x.fillStyle = G;
+            x.fillRect((p.c - L) * Q, (p.y - T) * Q, Q, Q);
+          }
+          put(p.y, p.c, STONE, p.t ? 54 : 34, 0.5, 0.52, p.t ? '#ffd58c' : 'rgba(150,158,152,.75)');
+        }
+      if (g.arc?.length) {
+        const C = g.arc.filter(p => on(...p));
+        x.fillStyle = 'rgba(255,226,92,.22)';
+        for (const [y, c] of C) x.fillRect((c - L) * Q + 5, (y - T) * Q + 5, Q - 10, Q - 10);
+        x.strokeStyle = 'rgba(255,232,120,.9)';
+        x.lineWidth = 4;
+        x.setLineDash([14, 9]);
+        for (const [y, c] of C) x.strokeRect((c - L) * Q + 7, (y - T) * Q + 7, Q - 14, Q - 14);
+        x.setLineDash([]);
+        for (const [y, c] of C) put(y, c, BOLT, 40, 0.24, 0.27, '#ffe85c');
+      }
+      for (const [y, c] of g.free || [])
+        if (on(y, c)) {
+          x.font = `700 32px ${FG}`;
+          x.lineWidth = 8;
+          x.strokeStyle = 'rgba(2,16,18,.9)';
+          x.fillStyle = '#0d4a4c';
+          x.beginPath();
+          x.arc((c - L + 0.17) * Q, (y - T + 0.24) * Q, 17, 0, 7);
+          x.stroke();
+          x.fill();
+          x.fillStyle = '#eafffa';
+          x.fillText('0', (c - L + 0.17) * Q, (y - T + 0.24) * Q + 2);
+        }
+      this.mch = 1;
+    },
+    // whom the fire of somebody who falls goes to
+    lines(x) {
+      lines.call(this, x);
+      for (const l of this.I.sig?.pass || []) {
+        const a = this.V.get(l.a),
+          b = this.V.get(l.b);
+        if (!a || !b) continue;
+        const p = this.foot(a),
+          q = this.foot(b),
+          x0 = p.x,
+          y0 = p.y - p.s * 0.5,
+          x1 = q.x,
+          y1 = q.y - q.s * 0.45,
+          mx = (x0 + x1) / 2,
+          my = Math.min(y0, y1) - p.s * 0.45,
+          at = k => [(1 - k) * (1 - k) * x0 + 2 * k * (1 - k) * mx + k * k * x1, (1 - k) * (1 - k) * y0 + 2 * k * (1 - k) * my + k * k * y1];
+        x.lineCap = 'round';
+        for (const [w, c] of [
+          [8, 'rgba(20,6,0,.75)'],
+          [4, '#ff8b3d']
+        ]) {
+          x.lineWidth = w;
+          x.strokeStyle = c;
+          x.beginPath();
+          x.moveTo(x0, y0);
+          x.quadraticCurveTo(mx, my, x1, y1);
+          x.stroke();
+        }
+        const k = this.cm ? 0.55 : (this.t * 0.8) % 1,
+          [fx, fy] = at(k),
+          s = p.s * 0.36;
+        for (const [X, Y, z] of [
+          [fx, fy, s],
+          [x1, y1, s * 0.8]
+        ]) {
+          x.save();
+          x.translate(X - z / 2, Y - z * 0.6);
+          x.scale(z / 64, z / 64);
+          x.lineWidth = 10;
+          x.strokeStyle = 'rgba(20,6,0,.85)';
+          x.stroke(FLAME);
+          x.fillStyle = '#ffc266';
+          x.fill(FLAME, 'evenodd');
+          x.restore();
+        }
+      }
+    },
+    // rods glow with what they store, and breathe with what End turn would add
+    planFx(dt) {
+      planFx.call(this, dt);
+      const s = this.sgs;
+      if (!s || !(s.store || s.more)) return;
+      const X = this.FX,
+        k = s.store + s.more * (0.3 + 0.3 * Math.sin(this.t * 4));
+      for (const v of this.V.values()) {
+        if (v.ty !== 'c_rod' || v.dead || v.in < 0.5) continue;
+        const p = this.foot(v),
+          y = p.y - p.S * 0.62;
+        X.light(p.x, p.y - p.s * 0.3, p.s * (1 + 0.35 * k), [1, 0.86, 0.36], 0.35 * k);
+        X.spr(LG, A.GLOW, p.x, y, p.s * (0.5 + 0.22 * k), p.s * (0.5 + 0.22 * k), 0, [1, 0.88, 0.42], 0.55 * k, 1);
+        X.ring(LG, p.x, p.y, p.s * 0.36, [1, 0.85, 0.35], 0.4 * k, 0.85, 0.08, 0.3, 0.6);
+        if (!this.cm && s.store && Math.random() < 0.05 * s.store) {
+          const a = Math.random() * TAU;
+          X.bolt(LF, p.x, y, p.x + Math.cos(a) * p.s * 0.4, p.y + Math.sin(a) * p.s * 0.2, 2.2, LC.light, 0.9, Math.random());
+        }
+      }
+    },
+    run(e) {
+      const X = this.FX,
+        U = this.geo.cw,
+        me = this.hero,
+        g = this.g,
+        more = w => (this.wait += (this.cm ? w * 0.6 : w) * this.pc);
+      switch (e.t) {
+        case 'mark':
+          if (me) this.tell(me, '+1 breath', '#a9f0e4', 18);
+          sfx('cast_rite', { v: 0.5, rate: 1.5 });
+          more(120);
+          break;
+        case 'paid':
+          if (me) this.tell(me, 'mark paid', '#e9e6da', 16, '', 26);
+          sfx('a_chime', { v: 0.6, rate: 1.3 });
+          more(60);
+          break;
+        case 'due':
+          if (me) {
+            const b = Math.min(me.g, e.d);
+            me.g -= b;
+            me.hp = Math.max(0, me.hp - e.d + b);
+            me.hit = 1;
+            me.hc = LC.blood;
+            this.hurt = Math.max(this.hurt, 0.5);
+            this.tell(me, '-' + (e.d - b), 'ouch', 26, 'the slate');
+            sfx('ouch', { big: 0 });
+            more(260);
+          }
+          break;
+        case 'hide':
+          sfx('card');
+          sfx('step', { v: 0.6 });
+          more(60);
+          break;
+        case 'store':
+          for (const v of this.V.values())
+            if (v.ty === 'c_rod' && !v.dead) {
+              const p = this.foot(v);
+              if (g) {
+                X.strike(p.x + rnd(-8, 8), p.y - p.S * 1.5, p.x, p.y - p.S * 0.6, LC.light, 4, 0);
+                X.lum(p.x, p.y - p.s * 0.4, p.s * 2, [1, 0.86, 0.36], 1.1, 0.5);
+              }
+            }
+          this.sgs = { store: e.n, more: 0 };
+          sfx('charge', { v: 0.6, rate: 1.3 });
+          more(150);
+          break;
+        case 'arc': {
+          const R = [...this.V.values()].filter(v => v.ty === 'c_rod' && !v.dead).map(v => this.foot(v)),
+            C = e.cells.map(p => this.at(...p)),
+            row = e.cells.every((p, i) => !i || Math.abs(p[0] - e.cells[i - 1][0]) + Math.abs(p[1] - e.cells[i - 1][1]) < 2);
+          if (g && R.length) {
+            const far = (p, q) => Math.hypot(p.x - q.x, p.y - q.y),
+              top = p => [p.x, p.y - (p.S || 0) * 0.6];
+            if (row && R.length > 1) {
+              const a = R.sort((p, q) => far(p, C[0]) - far(q, C[0]))[0],
+                L = [top(a), ...C.map(p => [p.x, p.y - p.s * 0.2]), top(R[1])];
+              for (let n = 0; n < 2; n++) for (let i = 1; i < L.length; i++) X.strike(...L[i - 1], ...L[i], LC.light, n ? 3 : 7, i * 0.02 + n * 0.07);
+            } else
+              C.forEach((p, i) => {
+                const a = R.slice().sort((r, q) => far(r, p) - far(q, p))[0];
+                X.strike(...top(a), p.x, p.y, LC.light, 5, i * 0.015);
+              });
+            for (const p of C) {
+              X.lum(p.x, p.y, p.s * 1.6, [1, 0.9, 0.5], 1.2, 0.35);
+              X.sparks(p.x, p.y - p.s * 0.1, 4, 200, LC.light);
+            }
+          }
+          this.sgs = { store: Math.max(0, (this.sgs?.store || 1) - 1), more: 0 };
+          sfx('hit_light');
+          sfx('a_thunder', { v: 1.1, rate: 1.4 });
+          this.kick(9);
+          more(230);
+          break;
+        }
+        case 'pass': {
+          const a = this.V.get(e.a),
+            b = this.V.get(e.b);
+          if (a && b) {
+            const p = this.foot(a),
+              q = this.foot(b),
+              x0 = p.x,
+              y0 = p.y - p.s * 0.4,
+              x1 = q.x,
+              y1 = q.y - q.s * 0.45,
+              up = Math.max(p.s * 0.7, Math.hypot(x1 - x0, y1 - y0) * 0.45);
+            if (g && !this.cm) {
+              let last = 0;
+              X.ev(0.34, k => {
+                const X_ = x0 + (x1 - x0) * k,
+                  Y = y0 + (y1 - y0) * k - Math.sin(k * Math.PI) * up;
+                X.light(X_, Y, U * 2, LC.fire, 1.1);
+                X.spr(LG, A.GLOW, X_, Y, U * 1.1, U * 1.1, 0, [1, 0.5, 0.14], 1.7, 1);
+                X.spr(LG, A.GLOW, X_, Y, U * 0.3, U * 0.34, 0, [1, 0.92, 0.6], 2.2, 1);
+                if (k - last > 0.05) {
+                  last = k;
+                  X.embers(X_, Y, 8, 80, LC.fire, 1.5);
+                }
+              });
+              X.after(0.32, () => {
+                X.embers(x1, y1, 16, 200, LC.fire);
+                X.lum(x1, y1, U * 2.2, LC.fire, 1.2, 0.4);
+              });
+            }
+            sfx('burn', { v: 1.2, rate: 0.85 });
+            more(this.cm ? 60 : 320);
+          }
+          break;
+        }
+        case 'rush': {
+          const h = this.meAt();
+          this.big('Three in one turn', '#ffd98a', '1 breath and a card', 1);
+          sfx('a_chime', { v: 1.6, rate: 0.8 });
+          sfx('level', { v: 0.55 });
+          this.kick(7);
+          if (!this.cm && this.speed < 3 && this.rush === 1) this.slow = Math.max(this.slow, 0.35);
+          if (g) {
+            for (let i = 0; i < 3; i++)
+              X.after(i * 0.09, () => X.ev(0.75, q => X.ring(LG, h.x, h.y, U * (0.4 + eo(q) * (2.2 + i)), i === 1 ? [0.55, 1, 0.92] : [1, 0.76, 0.36], (1 - q) * 1.2, 0.86, 0.06, 0.4, 0.5)));
+            X.lum(h.x, h.y - U * 0.4, U * 4.5, [1, 0.78, 0.42], 1.4, 0.7);
+            X.motes(h.x, h.y - U * 0.3, 26, U * 3, [1, 0.8, 0.42], { s: 1.4 });
+          }
+          more(380);
+          break;
+        }
+      }
+      return run.call(this, e);
+    }
+  });
+}
+// ================= impact: every blow has a wind-up, a contact and a follow-through, in three sizes =================
+// Sizes are read off the events themselves (weigh): 1 a graze, 2 a solid blow (a kill, or a big share of a life), 3 a boss falling, a rush, or a third of a boss gone in one act. 3 is rare: slow for less than half a second, the eye leans in, the lantern flares, the shore answers.
+// Time: this.wait is only as long as the next thing has to wait for this one. Bodies, sparks and figures go on by themselves; 'rest' (and with it the finger) does not wait for them.
+const TURN_MS = 1750, // what a whole turn of theirs may cost at speed 1, holds not counted; each beyond five adds to it
+  COST = { move: 70, blow: 150, hit: 110, tick: 50, st: 10, die: 45, guard: 35, drop: 40, miss: 55, short: 25, frozen: 60, wind: 45, beam: 110, spawn: 50, heal: 50, boom: 60, bump: 110, tide: 200, loot: 40 };
+const HITL = [0, 0.24, 0.46, 0.6],
+  HITB = [0, 0.1, 0.2, 0.34]; // how far a body lights up when it is struck, by the size of the blow
+Object.assign(Field.prototype, {
+  // ---------- before it is played: how much each blow is ----------
+  weigh(L) {
+    const H = new Map(),
+      at = id => (H.has(id) ? H.get(id) : this.V.get(id)?.hp ?? 0),
+      kills = [];
+    let foe = 0,
+      cast = null,
+      boss = 0,
+      great = 0,
+      need = 0,
+      mine = 0,
+      ms = 0;
+    for (const e of L) {
+      if (e.t === 'theirs') foe = e;
+      else if (e.t === 'turn' && foe) {
+        foe.ms = ms;
+        foe = 0;
+      }
+      if (foe) ms += COST[e.t] || 0;
+      if (e.t === 'cast' || e.t === 'blow' || e.t === 'mswing' || e.t === 'mshot') {
+        cast = e;
+        e.z = 0;
+        if (e.t === 'cast') {
+          boss = 0;
+          mine = 1;
+        }
+      } else if (e.t === 'spawn' && e.u) H.set(e.u.id, e.u.hp);
+      else if (e.t === 'heal') H.set(e.id, at(e.id) + e.n);
+      else if (e.t === 'hit' || e.t === 'tick' || e.t === 'bump') {
+        const v = this.V.get(e.id),
+          h = at(e.id),
+          l = Math.max(0, e.d - (e.g || 0));
+        H.set(e.id, h - l);
+        if (!v) continue;
+        const dies = h > 0 && h <= l,
+          k = l / Math.max(1, v.max);
+        e.z = dies || k >= (v.boss ? 0.12 : v.me ? 0.16 : 0.3) ? 2 : 1;
+        if (dies) {
+          kills.push(e);
+          if (!foe && !v.ally && l >= h * 2) need++;
+        }
+        if (v.boss) {
+          boss += l;
+          if (dies || (!great && !foe && boss >= v.max / 3 && l)) {
+            great = 1;
+            e.z = 3;
+          }
+        }
+        if (cast) cast.z = Math.max(cast.z, e.z);
+      } else if (e.t === 'rush') {
+        const k = kills.findLast(k => this.V.get(k.id) && !this.V.get(k.id).ally);
+        if (k) {
+          k.z = 3;
+          if (cast) cast.z = 3;
+          great = 1;
+        }
+      }
+    }
+    // a build that has outgrown the pack: kills with twice the strength they needed, one after another, or acts played without a pause. It quickens by itself and calms down as soon as something stands up to it
+    if (mine) {
+      const T = this.t;
+      this.did = [...(this.did || []).filter(t => t <= T && T - t < 2.6), T];
+      this.swp = need ? Math.min(4, (this.swp || 0) + need) : kills.length ? this.swp || 0 : 0;
+      this.qk = clamp(1 + 0.4 * this.swp + (this.did.length > 2 ? 0.5 : 0), 1, 2.5);
+      if (great) this.qk = 1; /* the great ones keep their time */
+    } else if (L.some(e => e.t === 'theirs')) this.qk = 1;
+  },
+  // how fast the clock of the fight goes: never quick through a great moment
+  pace() {
+    const s = this.speed;
+    return this.bigT > 0 ? Math.min(1, s) : Math.max(s, Math.min(3, s * (this.qk || 1)));
+  },
+  hold(ms) {
+    if (this.cm || this.rush > 1 || this.speed > 3 || this.stopCd > 0) return;
+    const q = Math.max(1, this.pace());
+    this.stopT = Math.max(this.stopT, ms / 1000 / q);
+    this.stopCd = 0.16;
+  },
+  more(re) {
+    return this.q.some(e => re.test(e.t));
+  },
+  // ---------- the wind-up ----------
+  // the body draws back from where it is going to strike and lands there after so many ms, however long its own swing is
+  coil(v, to, ms, kind, k = 1) {
+    const t = v.B.R.d.t,
+      l = t[0] + t[1] * 0.8;
+    v.B.strike(kind, 0, l / Math.max(0.03, ms / 1000));
+    this.aimed(v, to, k);
+    this.crouch(v);
+  },
+  // the knees give and the shoulders go back
+  crouch(v) {
+    if (this.cm || v.boss) return;
+    const w = v.ld || [0, -1],
+      B = v.B;
+    B.vy += 0.42;
+    B.vx -= w[0] * this.face(v) * 0.7;
+    B.rv -= w[0] * this.face(v) * 2.6;
+  },
+  aimed(v, to, k = 1) {
+    if (!to) return (v.ld = null);
+    const p = this.foot(v),
+      dx = to.x - p.x,
+      dy = to.y - p.y,
+      d = Math.hypot(dx, dy);
+    v.ld = d < 4 ? null : [(dx / d) * k, (dy / d) * k];
+  },
+  mark_(e) {
+    const m = this.hero,
+      L = e.L || [];
+    if (!L.length) return null;
+    const q = (m && L.find(p => p[0] === m.y && p[1] === m.c)) || L[Math.floor(L.length / 2)];
+    return this.at(q[0], q[1]);
+  },
+  // ---------- contact ----------
+  // the way a blow travels over the screen, from whoever dealt it to whoever has it
+  wayOf(v, by) {
+    const p = this.foot(v),
+      a = by && by !== v && this.foot(by),
+      dx = a ? p.x - a.x : 0,
+      dy = a ? p.y - a.y : 0,
+      d = Math.hypot(dx, dy);
+    return d < 4 ? [rnd(-0.5, 0.5), -0.8] : [dx / d, dy / d];
+  },
+  // the body gives way, lights up for a moment in the colour of what struck it, and comes back
+  jar(v, w, z, ty) {
+    const cm = this.cm ? 0.25 : 1,
+      h = 1.2 - v.B.R.d.wt * 0.55;
+    v.kx = w[0] || 0.1;
+    v.kd = w;
+    v.kt = this.t;
+    v.hit = 1;
+    v.hz = z;
+    v.hc = !ty || ty === 'phys' ? [1.3, 0.72, 0.22] : LC[ty] || LC.white;
+    if (v.frz) return;
+    v.kb = Math.max(v.kb || 0, [0, 0.1, 0.24, 0.34][z] * h * cm * (v.boss ? 0.45 : 1));
+    v.B.hit(w[0], w[1] * 0.7 - 0.2, [0, 0.35, 0.85, 1.25][z] * (v.boss ? 0.5 : 1) * cm, this.face(v));
+  },
+  // what flies: on along the blow, never back over the figures. The ground at his feet answers too
+  chips(v, w, z, ty) {
+    const X = this.FX,
+      p = this.foot(v),
+      S = p.S,
+      U = this.geo.cw,
+      c = LC[ty] || LC.phys,
+      an = Math.atan2(w[1], w[0]),
+      x = p.x - w[0] * S * 0.05,
+      y = p.y - S * (v.boss ? 0.34 : 0.4);
+    for (let i = X.n([0, 4, 9, 14][z]); i-- > 0; ) {
+      const a = an + rnd(-0.55, 0.55),
+        s = U * rnd(3, 8.5) * (0.7 + z * 0.2);
+      X.p({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s * 0.8 - U * 0.9, g: 560, dr: 2, m: rnd(0.22, 0.5), s: rnd(3, 6), cell: A.STREAK, st: 0.06, c: i % 3 ? c : LC.gold, k: 2.4 });
+    }
+    if (z > 1) {
+      const st = this.air().st,
+        l = this.layerOf(v),
+        fy = p.y + p.s * 0.1;
+      X.after(0.05, () => {
+        X.foot(p.x + w[0] * U * 0.18, fy, st, 1.2 + 0.4 * z, l);
+        if (st === 'wet') X.ev(0.7, q => X.ring(LG, p.x, fy, U * (0.3 + eo(q) * (0.35 + 0.2 * z)), [0.62, 0.84, 0.84], (1 - q) * 0.8, 0.88, 0.05, 0.3, 0.4));
+      });
+    }
+  },
+  // a guard that holds: the bronze rings between you and him, sparks thrown back in his face, and he is the one who gives way
+  clang(v, by, w, part) {
+    const X = this.FX,
+      p = this.foot(v),
+      U = this.geo.cw,
+      a = Math.atan2(-w[1], -w[0]),
+      cm = this.cm ? 0.25 : 1;
+    v.gf = 1.4;
+    v.kd = w;
+    v.kb = Math.max(v.kb || 0, 0.07 * cm);
+    v.B.hit(w[0] * 0.5, 0.5, 0.28 * cm, this.face(v));
+    if (by && by !== v && !part && Math.hypot(by.X - v.X, by.Y - v.Y) < 2.4 + (by.boss ? 1 : 0)) {
+      by.kd = [-w[0], -w[1]];
+      by.kb = Math.max(by.kb || 0, 0.2 * cm * (1.2 - by.B.R.d.wt * 0.7) * (by.boss ? 0.4 : 1));
+      by.B.hit(-w[0], -w[1] * 0.6, (by.boss ? 0.25 : 0.6) * cm, this.face(by));
+    }
+    if (!this.g) return;
+    // the bronze that lies round him flares where it was struck, and gives a little
+    const x = p.x,
+      y = p.y - (v.boss ? p.s * 0.4 : 0) + p.s * 0.02,
+      R = p.s * (v.boss ? 1.04 : 0.46),
+      q = new Float32Array(26);
+    X.ev(0.45, k => {
+      const f = 1 - k;
+      for (const [d, h, c, o] of [
+        [0.1 + 0.16 * eo(k), 0.075, [0.95, 0.52, 0.16], 1],
+        [0.05 + 0.05 * k, 0.05, [2, 1.3, 0.6], 1]
+      ]) {
+        for (let i = 0; i < 13; i++) {
+          const b = a + (i / 12 - 0.5) * 2.1;
+          q[i * 2] = x + Math.cos(b) * (R + d * U);
+          q[i * 2 + 1] = y + Math.sin(b) * (R + d * U) * 0.74;
+        }
+        X.strip(LG, q, u => U * h * Math.sin(0.25 + u * 2.64), () => Math.min(1, f * 1.8) * o, c, M.SOFT, 3, 0, 0);
+      }
+      X.light(x + Math.cos(a) * R, y + Math.sin(a) * R * 0.74, U * 1.5, LC.gold, 0.8 * f);
+    });
+    X.ev(0.2, k => {
+      for (let i = 0; i < 13; i++) {
+        const b = a + (i / 12 - 0.5) * 1.7;
+        q[i * 2] = x + Math.cos(b) * R * (1.1 + 0.2 * k);
+        q[i * 2 + 1] = y - p.S * (v.boss ? 0 : 0.24) + Math.sin(b) * R * (1 + 0.2 * k);
+      }
+      X.strip(LF, q, u => U * 0.034 * Math.sin(0.2 + u * 2.74), () => 1 - k, [2, 1.5, 0.8], M.SOFT, 3, 0, 0);
+    });
+    const hx = x + Math.cos(a) * R,
+      hy = y + Math.sin(a) * R * 0.74 - U * 0.3;
+    X.flash(hx, hy, U * (part ? 0.4 : 0.62), [1, 0.86, 0.6], 1.1, 0.16, A.STAR);
+    for (let i = X.n(part ? 7 : 16); i-- > 0; ) {
+      const b = a + rnd(-1, 1) + (Math.random() < 0.5 ? 0.7 : -0.7),
+        s = U * rnd(3, 8);
+      X.p({ x: hx, y: hy, vx: Math.cos(b) * s, vy: Math.sin(b) * s * 0.7 - U, g: 620, dr: 1.6, m: rnd(0.25, 0.55), s: rnd(2.5, 5), cell: A.STREAK, st: 0.05, c: i & 1 ? LC.gold : [1, 0.9, 0.7], k: 2.4 });
+    }
+  },
+  // everything one body feels of one blow
+  blow(v, by, e, z) {
+    const w = e.w || this.wayOf(v, by);
+    this.jar(v, w, z, e.ty);
+    if (this.g) {
+      this.FX.hit(v, { ty: e.ty, crit: e.back, d: e.d, a: Math.atan2(w[1], w[0]), z });
+      this.chips(v, w, z, e.ty);
+    }
+    this.kick(v.me ? 3 + z * 3 : [0, 1.5, 5, 10][z]);
+    if (z > 2) this.great(v);
+    this.hold([0, 40, 65, 110][z]);
+    return w;
+  },
+  // the great one. Nothing is thrown over the figures: light, water and the ground do it
+  great(v) {
+    if (this.bigT > 0) return;
+    const X = this.FX,
+      p = this.foot(v),
+      U = this.geo.cw,
+      y = p.y + p.s * 0.1,
+      wet = this.air().st === 'wet',
+      c = wet ? [0.6, 0.86, 0.86] : [0.9, 0.78, 0.55];
+    if (this.rush > 1) this.rush = 1;
+    this.bigT = v.boss ? 0.62 : 0.55;
+    this.flare = 0.55;
+    if (!this.cm) {
+      this.slow = 0.44;
+      this.focus(v, v.boss ? 1.09 : 1.13, 0.4);
+    }
+    sfx('boom', { v: 1.1, rate: 0.62, x: p.x / this.W });
+    sfx('cascade', { v: 0.8 });
+    if (!this.g) return;
+    for (let i = 0; i < 3; i++)
+      X.ev(1.15, k => X.ring(LG, p.x, y, U * (0.4 + eo(k) * (3.4 - i * 0.75)), c, (1 - k) * (0.62 - i * 0.1), 0.9, 0.05 + 0.05 * (1 - k), 0.2, 0.5), i * 0.14);
+    X.lum(p.x, y - U * 0.4, U * 3, LAMP, 0.32, 0.5);
+    X.warp(p.x, y, U * 2, 0.4, 0.14, 0.5);
+    // the wave goes out and lifts whoever and whatever it passes
+    for (const u of this.V.values()) {
+      if (u === v || u.dead || u.leave) continue;
+      const q = this.foot(u),
+        d = Math.hypot(q.x - p.x, (q.y - p.y) * 1.4) / U;
+      if (d > 0.3)
+        X.after(0.06 + d * 0.06, () => {
+          if (u.dead || u.frz) return;
+          u.B.hit(clamp((q.x - p.x) / U / 3, -0.5, 0.5), -1, (this.cm ? 0.1 : 0.55) / (0.7 + d * 0.25), 1);
+        });
+    }
+    for (const r of this.gp) {
+      if (r.wy < this.top - 0.5 || r.wy > this.top + ROWS) continue;
+      const q = this.at(r.wy, r.c),
+        d = Math.hypot(q.x - p.x, (q.y - p.y) * 1.4) / U;
+      X.after(0.06 + d * 0.06, () => {
+        r.jt = this.t;
+        if (wet && d < 5 && Math.random() < 0.6) X.foot(q.x + rnd(-0.3, 0.3) * q.s, q.y + q.s * 0.2, 'wet', 1.1);
+      });
+    }
+  },
+  // where a body lies in the end: thrown on along the blow, and then the water has it
+  thrown(v, z) {
+    if (v.boss || v.me || this.cm || v.frz) return;
+    v.sl = [0, 0.16, 0.34, 0.5][z || 1] * (1.25 - v.B.R.d.wt * 0.6);
+    v.kd = v.kd || [v.kx || 0, -0.4];
+    if (!this.g) return;
+    const p = this.foot(v),
+      st = this.air().st,
+      x = p.x + v.kd[0] * v.sl * p.s,
+      y = p.y + p.s * 0.12 + v.kd[1] * v.sl * p.s * 0.75,
+      X = this.FX;
+    X.after(0.4, () => {
+      X.foot(x, y, st, 1.5, this.layerOf(v));
+      if (st === 'wet') {
+        X.mark(D.FOAM, x, y, this.geo.cw * 0.46, [0.42, 0.6, 0.6], 1.1, { m: M.FROST, dark: 0.3, heat: 0.15, sp: 6, gr: 1 });
+        X.ev(1, k => X.ring(LG, x, y, this.geo.cw * (0.2 + eo(k) * 0.55), [0.55, 0.78, 0.8], (1 - k) * 0.6, 0.9, 0.04, 0.3, 0.4), 0.12);
+      }
+    });
+  },
+  // against a rock: he stops dead, the rock gives a little, and it is the stone that comes off
+  crash(v, e) {
+    const X = this.FX,
+      p = this.foot(v),
+      r = this.at(e.y, e.c),
+      U = this.geo.cw,
+      dx = r.x - p.x,
+      dy = r.y - p.y,
+      d = Math.hypot(dx, dy) || 1,
+      w = (this.bw = [dx / d, dy / d]);
+    this.jar(v, w, 2);
+    v.kb = this.cm ? 0.06 : 0.3;
+    v.B.hit(-w[0], -0.6, this.cm ? 0.2 : 1, this.face(v));
+    for (const q of this.gp) if (Math.hypot(q.c - e.c, q.wy - e.y) < 1.01) q.jt = this.t;
+    if (this.g) {
+      const y = r.y - U * 0.3;
+      X.flash(r.x, y, U * 0.5, LC.gold, 1, 0.13, A.STAR);
+      const a0 = Math.atan2(-w[1], -w[0]);
+      for (let i = X.n(9); i-- > 0; ) {
+        const a = a0 + rnd(-1.1, 1.1),
+          s = U * rnd(1.4, 3.6);
+        X.p({ x: r.x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s * 0.6 - U * rnd(1, 2.6), g: 980, dr: 0.4, m: rnd(0.5, 0.9), s: U * rnd(0.07, 0.17), s1: U * 0.06, prop: [4, 7][i & 1], r: rnd(TAU), vr: rnd(-12, 12), fl: r.y + rnd(0, 14), c: LC.white, fade: 1 });
+      }
+      X.puffs(r.x, r.y, 4, 120, U * 0.5, [0.42, 0.42, 0.38], 0.5);
+      X.foot(p.x, p.y + p.s * 0.1, this.air().st, 1.8, this.layerOf(v));
+      X.shock(r.x, r.y + U * 0.1, U * 1.1, LC.phys, 0.35, 0.8, 0.1, 0.5);
+    }
+    sfx('slam', { v: 1, rate: 0.9 });
+    sfx('hit', { v: 0.9, rate: 0.7, x: p.x / this.W });
+    this.kick(11);
+    this.hold(85);
+  },
+  // ---------- how each size sounds: light, full, and the big one (great). A boss is heavier to strike, a shield is iron ----------
+  ring_(v, e, z, pan) {
+    if (e.back) sfx('crit', { ty: e.ty, ...pan });
+    else sfx('hit', { ty: e.ty, ...pan, v: z > 1 ? 1.1 : 0.62, rate: z > 1 ? 0.88 : 1.22 });
+    if (v.boss) sfx('stagger', { v: 0.22 + 0.18 * z, rate: 0.72 });
+    else if (z > 1) sfx('cull', { v: 0.7, rate: 0.9, ...pan });
+  },
+  clank(big) {
+    sfx('block', { v: big ? 1.3 : 1, rate: big ? 0.72 : 0.92 });
+    if (big) sfx('stagger', { v: 0.35, rate: 1.75 });
+  }
+});
+// ================= one lantern: yours. It falls on whoever will hit you if you end the turn now; everybody else stands in the cold and the dark =================
+// v.lit goes to 1 for him. The light itself is made in the shaders (1_gl.js: FS_LAMP lays it on the ground, FS_SPR on the bodies, FS_SHD throws the shadow); here is only who, where and how much.
+// the lamp itself, cut from the post it hangs on along the shore
+const lanternArt = im => {
+  const cv = Object.assign(document.createElement('canvas'), { width: 128, height: 128 }),
+    x = cv.getContext('2d'),
+    W = im.naturalWidth || im.width;
+  x.beginPath();
+  x.rect(38, 2, 88, 124);
+  x.clip();
+  x.drawImage(im, W * 0.427, W * 0.158, W * 0.36, W * 0.36, 0, 0, 128, 128);
+  return cv;
+};
+Object.assign(Field.prototype, {
+  // who is lit: those whose blow finds you, as the marks say. While things are being played out it stays as it was, and whoever strikes is lit
+  lampOf(I) {
+    if (!I.sign) return;
+    this.lampS = I.sign;
+  },
+  lamp(dt) {
+    const k = 1 - Math.pow(0.0025, this.rdt),
+      k1 = 1 - Math.pow(0.03, this.rdt),
+      S = this.lampS,
+      h = this.hero;
+    let up = 0,
+      n = 0;
+    for (const v of this.V.values()) {
+      if (v.ally || v.dead) continue;
+      if (v.slk < 0.5 && !v.leave) up = 1;
+      const on = !v.leave && (S?.get(v.id)?.to === 'me' || (this.act === v.id && this.busy())) ? 1 : 0;
+      v.lit = (v.lit || 0) + (on - (v.lit || 0)) * (on ? k : k1);
+      if (v.lit < 0.004) v.lit = 0;
+      n = Math.max(n, v.lit);
+    }
+    const to = up ? 1 : 0.3;
+    this.nt = this.nt == null || this.open ? to : this.nt + (to - this.nt) * k1;
+    // where it hangs: in your hand, on the side of the nearest of them
+    const L = this.lp || (this.lp = { x: 0, y: 0, gx: 0, gy: 0, s: 1, k: 1, n: 0, F: new Float32Array(32), sd: 1 });
+    if (!h) return;
+    const p = this.foot(h),
+      cm = this.cm,
+      T = this.t,
+      o = this.place(h);
+    L.k = cm ? 1 : 0.95 + 0.035 * Math.sin(T * 5.3) + 0.025 * Math.sin(T * 11.7 + 1);
+    // it flares at a great blow
+    if (this.flare > 0.01) L.k *= 1 + 0.9 * (this.flare *= Math.pow(0.06, this.rdt));
+    L.gx = p.x;
+    L.gy = p.y + p.s * 0.06;
+    L.s = p.s;
+    L.x = p.x + p.S * 0.19;
+    L.y = o.y - o.S * 0.3 + (cm ? 0 : Math.sin(T * 1.7) * 1.2);
+    L.n = 0;
+    const X = this.FX,
+      live = h.dead ? Math.max(0, 1 - h.dead * 2) : h.in;
+    L.own = (0.62 + 0.2 * n) * live * L.k * (0.35 + 0.65 * this.nt);
+    if (!live || this.g == null) return;
+    // the flame itself, and what the wet ground gives back of it
+    const f = (0.55 + 0.45 * n) * live * L.k * (0.4 + 0.6 * this.nt) * (1 - 0.7 * (h.fd || 0)),
+      U = p.s,
+      l = this.layerOf(h);
+    X.spr(l, A.GLOW, L.x, L.y, U * 0.95, U * 0.95, 0, LAMP, 0.24 * f, 1);
+    X.spr(l, A.CORE, L.x, L.y, U * 0.17, U * 0.21, 0, [1, 0.8, 0.46], 1.6 * f, 1);
+    X.spr(LG, A.GLOW, L.x, p.y + U * 0.42, U * 0.34, U * 0.95, 0, LAMP, 0.32 * f, 1);
+    for (const v of this.V.values()) {
+      if (!v.lit || L.n > 7) continue;
+      const q = this.foot(v),
+        a = v.lit * live * (v.dead ? Math.max(0, 1 - v.dead * 1.5) : v.in) * L.k,
+        r = q.s * (v.boss ? 1.85 : 0.92 + 0.12 * (BIG(v) - 1.6)),
+        i = L.n++ * 4;
+      L.F[i] = q.x;
+      L.F[i + 1] = (v.boss ? this.at(v.Y - 0.45, v.X).y : q.y) + q.s * 0.02;
+      L.F[i + 2] = r;
+      L.F[i + 3] = a * (v.boss ? 0.68 : 1.12);
+      // the light in the air between you and him: broad, faint, with the damp drifting through it
+      const S = q.S,
+        tx = q.x,
+        ty = q.y - S * (v.boss ? 0.36 : 0.42),
+        dx = tx - L.x,
+        dy = ty - L.y,
+        D = Math.hypot(dx, dy) || 1,
+        nx = -dy / D,
+        ny = dx / D,
+        w0 = U * 0.05,
+        w1 = S * (v.boss ? 0.3 : 0.32),
+        al = (v.boss ? 0.13 : 0.2) * a * Math.min(1, D / (U * 0.9)) * (0.75 + 0.25 / Math.max(1, n));
+      for (let j = 0; j < 5; j++) {
+        const u0 = j / 5,
+          u1 = (j + 1) / 5,
+          a0 = w0 + (w1 - w0) * u0,
+          a1 = w0 + (w1 - w0) * u1,
+          B = X.g.L[l > this.layerOf(v) ? l - 1 || 1 : l];
+        B.q(L.x + dx * u0 - nx * a0, L.y + dy * u0 - ny * a0, L.x + dx * u0 + nx * a0, L.y + dy * u0 + ny * a0, L.x + dx * u1 + nx * a1, L.y + dy * u1 + ny * a1, L.x + dx * u1 - nx * a1, L.y + dy * u1 - ny * a1, 0, u0 * 0.97 + 0.03, 1, u1 * 0.97 + 0.03, LAMP[0], LAMP[1], LAMP[2], al, M.SHAFT, (v.ph * 0.37) % 1, 0, 0);
+      }
+      if (!cm && Math.random() < dt * 2.2 * a) {
+        const u = rnd(0.2, 0.9);
+        X.p({ x: L.x + dx * u + rnd(-0.12, 0.12) * S, y: L.y + dy * u + rnd(-0.1, 0.1) * S, vx: rnd(-7, 7), vy: rnd(-12, 2), m: rnd(0.9, 1.7), s: rnd(2.5, 4.5), cell: A.GLOW, c: [1, 0.74, 0.42], k: 1.3, a: 0.75, fade: 1, wb: 7, l: LF });
+      }
+    }
+  },
+  // the lantern at your belt, the same casting as the one on the shore. It swings a little
+  lantern(G, v) {
+    const pic = G.pic('p:lantern', () => ART.get('prop/lantern') && lanternArt(ART.get('prop/lantern'))),
+      L = this.lp,
+      q = this.rw[this.rn];
+    if (!pic || !L || this.rn >= G.PN || v.dead) return;
+    const o = this.place(v),
+      h = HD,
+      S = o.S * 0.27;
+    q.t = pic;
+    q.m = G.M.get('p:lantern');
+    q.r = v.lay;
+    const at = this.rn++ * RW * 4;
+    h.fill(0);
+    h[0] = L.x;
+    h[1] = L.y + S * 0.46;
+    h[2] = S;
+    h[4] = 1;
+    h[5] = Math.log2(pic.w / 40);
+    h[6] = h[8] = h[9] = 1;
+    h[10] = this.cm ? 0 : Math.sin(this.t * 1.7 + 0.6) * 0.07 - (v.vx || 0) * 0.12;
+    h[18] = 1.25;
+    h[19] = (1 - (v.fd || 0)) * v.in;
+    h[32] = 1.25;
+    h[33] = 1.05;
+    h[34] = 0.85;
+    h[35] = 0.9;
+    h[45] = 0.2;
+    G.pa.set(h, at);
+    for (let i = 0; i < 8; i++) G.pa[at + RH * 4 + i] = i === 0 || i === 5 ? 1 : 0;
+  },
+  // which way they would turn if you stood on the square you have touched: a bow of light on the ground from where he looks now to where he will look, with its head there.
+  // I.turns: [{ id, f: [dy, dx] }]
+  turnFx() {
+    const X = this.FX,
+      q = this.tq || (this.tq = new Float32Array(40));
+    for (const w of this.I.turns || []) {
+      const v = this.V.get(w.id);
+      if (!v || v.dead || v.leave) continue;
+      const p = this.at(v.Y - (v.boss ? 0.5 : 0), v.X),
+        y = p.y + p.s * 0.02,
+        R = p.s * (v.boss ? 1.42 : 0.66),
+        fy = 0.74,
+        A0 = Math.atan2(v.f[0], v.f[1]);
+      let d = Math.atan2(w.f[0], w.f[1]) - A0;
+      d = Math.atan2(Math.sin(d), Math.cos(d));
+      if (Math.abs(d) < 0.2) continue;
+      const A1 = A0 + d,
+        n = 16,
+        T = this.cm ? 1 : (this.t * 0.55) % 1.35,
+        c = [1.25, 0.72, 0.26],
+        k = p.s * (v.boss ? 0.15 : 0.1);
+      const e = A0 + d * 0.9;
+      for (let i = 0; i < n; i++) {
+        const a = A0 + ((e - A0) * i) / (n - 1);
+        q[i * 2] = p.x + Math.cos(a) * R;
+        q[i * 2 + 1] = y + Math.sin(a) * R * fy;
+      }
+      X.strip(LG, q.subarray(0, n * 2), u => k * (0.5 + 0.8 * u), u => Math.min(1, u * 1.8) * (0.62 + 0.55 * Math.exp(-Math.pow((u - T) * 5, 2))), c, M.SOFT, 2.4, 0, 0);
+      // its head
+      const s = Math.sign(d),
+        hx = p.x + Math.cos(A1) * R,
+        hy = y + Math.sin(A1) * R * fy,
+        tx = -Math.sin(A1) * s,
+        ty = Math.cos(A1) * s,
+        l = p.s * (v.boss ? 0.42 : 0.26);
+      for (const z of [-1, 1]) {
+        q[0] = hx + tx * l * 0.35;
+        q[1] = hy + ty * l * 0.35 * fy;
+        q[2] = hx - tx * l * 0.55 + Math.cos(A1) * z * l * 0.62;
+        q[3] = hy - ty * l * 0.55 * fy + Math.sin(A1) * z * l * 0.62 * fy;
+        X.strip(LG, q.subarray(0, 4), () => k * 1.15, u => 1.15 - u * 0.5, c, M.SOFT, 2.4, 0, 0);
+      }
+      X.light(hx, hy, p.s * (v.boss ? 1.3 : 0.8), LAMP, 0.5);
+    }
+  },
+  lampPass(G, gl) {
+    const L = this.lp,
+      u = (gl.disable(gl.BLEND), G.to(G.lw, 1), G.use(G.P.lamp, []));
+    gl.uniform2f(u.uR, this.W, this.Hc);
+    gl.uniform4f(u.uH, L.gx, L.gy, L.s * 1.15, this.hero ? L.own : 0);
+    gl.uniform4fv(u.uF, L.F);
+    gl.uniform1i(u.uN, L.n);
+    G.tri();
+    gl.enable(gl.BLEND);
+  },
+  // the last rows of the pose table: how much lamp is on him, which way it throws his shadow, and what he wears over his skin
+  lampOn(v, h) {
+    const L = this.lp;
+    h[45] = h[46] = h[47] = 0;
+    if (v.me) h[45] = 0.5 * (0.4 + 0.6 * this.nt);
+    else if (v.ally) h[45] = 0.24 * this.nt;
+    else if (v.lit && L) {
+      const p = this.foot(v),
+        dx = p.x - L.gx,
+        dy = (p.y - (v.boss ? p.s * 0.6 : 0) - L.gy) * 1.42,
+        D = Math.hypot(dx, dy) || 1,
+        z = (v.boss ? 0.85 : 1.12) + 0.2 * Math.min(1.6, D / (L.s * 3));
+      h[45] = Math.min(1, v.lit * (0.9 + 0.1 * L.k));
+      h[46] = (dx / D) * z;
+      h[47] = (dy / D) * z * 0.72 || -0.01;
+    }
+    const w = v.tr === 'warded' && !v.dead ? 1 : 0,
+      q = 1 - Math.pow(w ? 0.05 : 0.00001, this.rdt);
+    v.wf = (v.wf || 0) + (w - (v.wf || 0)) * q;
+    v.wb = (v.wb || 0) * Math.pow(0.004, this.rdt);
+    h[48] = v.wf < 0.01 ? 0 : v.wf * (1 - (v.slk || 0) * 0.6);
+    h[49] = v.wb < 0.02 ? 0 : v.wb;
+    h[50] = v.fh || 0;
+    if (v.fd > 0 && v.fd < 0.9 && !v.leave) {
+      h[19] /= 1 - v.fd;
+      h[50] = -v.fd;
+    }
+    h[51] = v.tr === 'stone' ? 1 : 0;
+  },
+  // the first blow of a turn breaks a ward: the skin goes in pieces and he stands there without it
+  wardBreak(v) {
+    if (v.tr !== 'warded') return 0;
+    v.tr = '';
+    v.wb = 1;
+    const p = this.foot(v),
+      S = p.S,
+      X = this.FX,
+      y = p.y - S * 0.42;
+    sfx('freeze', { v: 0.6, rate: 1.35, x: p.x / this.W });
+    this.tell(v, 'ward breaks', '#dff4f2', 15);
+    if (!this.g) return 1;
+    X.ev(0.4, q => X.dome(LF, p.x, y, S * (0.34 + q * 0.16), S * (0.46 + q * 0.16), [0.8, 0.95, 1], (1 - q) * 0.8, q));
+    for (let i = X.n ? X.n(14) : 14; i-- > 0; ) {
+      const a = rnd(TAU),
+        c = i % 3 ? [0.82, 0.96, 1] : [1, 0.84, 0.95];
+      X.p({ x: p.x + Math.cos(a) * S * 0.2, y: y + Math.sin(a) * S * 0.32, vx: Math.cos(a) * rnd(40, 150), vy: Math.sin(a) * rnd(40, 110) - 40, g: 260, dr: 1.2, m: rnd(0.4, 0.85), s: rnd(6, 13), s1: 3, cell: A.SHARD, c, k: 1.1, r: a, vr: rnd(-6, 6), fl: p.y + rnd(8) });
+    }
+    return 1;
+  }
+});
+{
+  const show = Field.prototype.show,
+    start = Field.prototype.start;
+  Field.prototype.show = function (I) {
+    this.lampOf(I);
+    show.call(this, I);
+  };
+  Field.prototype.start = function (v) {
+    this.lampS = null;
+    this.nt = null;
+    start.call(this, v);
+  };
+}
 
 return { num, calm, Field };
 })();

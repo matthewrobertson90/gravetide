@@ -1,12 +1,14 @@
 // The encyclopaedia against the game: every id has an entry, every link lands, every picture is there, nothing is left unsaid, and wiki/ is what the game says today. node tests/wiki.js
 const fs = require('fs'), cp = require('child_process'), R = __dirname + '/..', W = R + '/wiki'; let n = 0, bad = 0; const ok = (c, ...m) => { n++; if (!c && ++bad < 40) console.log('BAD', ...m); };
-Object.assign(globalThis, require(R + '/down.js'), require(R + '/data.js'), require(R + '/endgame_data.js'), require(R + '/engine.js'), require(R + '/aims.js')); const { FIG } = require(W + '/fig.js');
+Object.assign(globalThis, require(R + '/down.js'), require(R + '/data.js'), require(R + '/endgame_data.js'), require(R + '/engine.js'), require(R + '/aims.js'), require(R + '/people.js')); const { FIG } = require(W + '/fig.js');
 const src = fs.readFileSync(W + '/book.js', 'utf8'), { BOOK, KINDS, GROUPS, NAMES, SIGNS } = Function(src + ';return { BOOK, KINDS, GROUPS, NAMES, SIGNS }')(), B = new Map(BOOK.map(b => [b[0], b])); ok(B.size === BOOK.length, 'an address twice');
 // 1. everything in the data
 const has = (k, L) => { for (const i of L) ok(B.has(k + '/' + i), 'no entry', k + '/' + i); }, K = Object.keys;
 has('word', K(WORDS)); has('card', K(CARDS)); has('rig', K(RIGS)); has('class', K(CLASSES)); has('tree', WARDS.map(w => w.id)); has('stone', WARDS.flatMap(w => [...w.r, ...w.o])); has('foe', K(FOES).filter(k => !FOES[k].rival)); has('rival', K(FOES).filter(k => FOES[k].rival)); has('boss', K(BOSS)); has('boss', BOSSES.map(b => b.art)); has('trait', K(TRAITS)); has('hand', K(HIRES)); has('oath', K(OATHS));
 has('named', K(GEAR.NAMED)); has('kept', K(GEAR.KEPT_)); has('base', K(GEAR.BASE)); has('hbase', K(GEAR.HBASE)); has('line', [...K(GEAR.LINE), ...K(GEAR.PATCH)]); has('hline', K(GEAR.HLINE)); has('ember', K(GEAR.EMBER)); has('danger', CHARTMODS.map(m => m.id)); has('lure', LURES.map(l => l.id)); has('letter', LETTERS.map(l => l.id)); has('sounding', SOUNDINGS.map(s => s.id)); has('place', ATLAS.map(p => p.id)); has('shore', K(OPEN.PLACES)); has('mission', K(OPEN.MISSIONS)); has('aim', K(AIMS.INFO)); has('power', K(DOWN.POW)); has('prize', K(DOWN.PRIZES)); has('build', K(require(R + '/studio/ten/tools/plans.js')));
-const slug = s => s.toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-'); has('pack', SHORE.SETS.map(s => slug(s.n)));
+const slug = s => s.toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-'); has('pack', [...SHORE.SETS, ...Object.values(SHORE.SPOIL).flat()].map(s => slug(s.n))); has('sig', K(SIGS)); has('person', PEOPLE.list.map(p => p.id));
+// what becomes of somebody in danger is not told here, and what a raised one keeps is told in full
+for (const p of PEOPLE.list) for (const t of [p.thanks, p.lost]) ok(!src.includes(t), 'the book gives away', p.n); for (const k in TAKES) ok(B.get('sig/binder')[7].includes('t:' + k), 'the raised', k);
 // 2. links, pictures, words
 const pic = (p, w) => p[0] === '@' ? ok(SIGNS[p.replace(/@/g, '')], w, 'no sign', p) : ok(fs.existsSync(`${R}/assets/${p}.webp`), w, 'no picture', p), text = h => h.replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&'), SAY = /undefined|NaN|\[object|\{|\}|\[\[|\]\]|\bnull\b|\?\?|(^|\s)\?|\bthe The\b|\ba [aeiou]\w+ing\b|  \./;
 for (const [id, name, s, p, x, , at, h] of BOOK) {

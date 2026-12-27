@@ -235,12 +235,14 @@ var GUIDE = (() => {
   box.innerHTML =
     '<div class="gd-gc no" role="status"><img class="gd-gk" src="assets/ui/dot_s.webp" alt="Dot"><p></p><div class="gd-gb"><button class="bare" data-a="gdstop">Turn tips off</button><button class="bare" data-a="gdok">Got it</button></div></div>';
   document.body.append(box);
-  let T = 0;
+  let T = 0,
+    own = 0; // what is written there is what she is saying aloud: a tip waits until it is gone
   const hush = () => {
+    own = 0;
     clearTimeout(T);
     box.hidden = true;
   };
-  function dot(t, ms) {
+  function dot(t, ms, still) {
     const c = q('.gd-gc', box),
       I = q('#fight .g-info')?.getBoundingClientRect(),
       fight = I && !$('fight').hidden;
@@ -252,7 +254,8 @@ var GUIDE = (() => {
     /* in a fight it lies on the strip of words over your hand, so that the shore stays in view */ c.classList.remove('in');
     void c.offsetWidth;
     c.classList.add('in');
-    sfx('dot');
+    own = still;
+    if (!still) sfx('dot');
     clearTimeout(T);
     T = setTimeout(hush, ms || 5200 + t.length * 45);
   }
@@ -267,48 +270,99 @@ var GUIDE = (() => {
     save();
     if (x === h && !$('town').hidden) town();
   };
-  // Dot's lines on the first maps (M.dot: [when, what]). Called by the fight screen after every act; looks at the fight and says at most one thing at a time, each once a character
-  let on = null;
+  // which lesson this map has for him: its own, or the other one (M.or) if nothing in his deck can do it. null: none he could do
+  const ABLE = {
+      sig: S => S.K.cls !== 'storm' ? S.K.cls !== 'binder' || some(S, c => c.raise) : some(S, c => c.rod),
+      turn: S => some(S, c => c.push || c.pull || c.lure)
+    },
+    some = (S, f) => Object.values(S.K.cards).some(f),
+    task = C => {
+      const M = C?.map;
+      return !M?.les ? null : !ABLE[M.see] || ABLE[M.see](C.S) ? M : M.or || null;
+    };
+  // what Dot says once a character, when it is there for the first time: [name, from how many maps won, when, words]. Each under 14 words
+  const real = S => S.pals.some(p => p.hp > 0 && !p.thing),
+    MET = [
+      // your signature, the first time it can be used once that lesson has come. Also for whoever began before there were any
+      [
+        'sig',
+        4,
+        S => {
+          const g = FT.sig(S);
+          return g && (g.can || (g.k !== 'borrow' && g.k !== 'hide' && (g.k === 'store' ? g.more : g.val) > 0));
+        },
+        () => `<b>${SIGS[h.cls].n}.</b> ${MINE[h.cls]}`,
+        1
+      ],
+      ['red', 2, S => Object.keys(FT.danger(S)).length, () => '<b>Red squares are hit when you end the turn.</b> Monsters on them too.'],
+      ['shot', 2, S => FT.awake(S).some(e => e.k === 'archer'), () => '<b>An archer shoots in a straight line.</b> Put a rock or body between.'],
+      ['shell', 2, S => FT.awake(S).some(e => e.k === 'crab'), () => '<b>A Shellback hardly feels blows from the front.</b> Get behind it.'],
+      ['opts', 2, () => true, () => '<b>Touch Move.</b> Claws mark a strike there, broken ground a slam.'],
+      ['hand', 4, real, () => (h.cls === 'binder' ? '<b>Your dead act after you.</b>' : '<b>Your hired hand acts after you.</b>') + ' Tap them to give an order.']
+    ],
+    MINE = {
+      reaver: 'One more breath now. Kill somebody and it costs nothing.',
+      stalker: 'Hide a card. Played from behind, it costs nothing.',
+      pyre: 'If it dies burning, the one beside it catches fire.',
+      storm: 'Cards that bring no Thunder are kept for next time.',
+      binder: 'What gets up there keeps what that monster did best.'
+    };
+  // called by the fight screen after every act; looks at the fight and says at most one thing a turn, each once a character. First what this map has to say (dot: [when, what]), then what is there by chance
+  let on = null,
+    spoke = '';
   function tick(C) {
-    if (!C || !h || st().off || !C.map.dot) return;
+    if (!C || !h || st().off) return;
     if (on !== C) {
       on = C;
-      hush();
+      spoke = '';
+      if (!own) hush();
     }
     const S = C.S,
       g = st(),
+      turn = S.fights + '.' + S.turn,
+      T = task(C),
       now = k => (k === 'start' ? S.quiet && S.turns + S.turn === 0 : k === 'boss' ? S.foes.some(e => e.boss && !e.slp && e.hp > 0) : k === 'wake' ? !S.quiet : false);
-    if (!box.hidden) return;
-    for (const [k, t] of C.map.dot) {
-      const id = C.map.see + '_' + k;
-      if (g.d[id] || !now(k)) continue;
+    if (!box.hidden || S.over || spoke === turn) return;
+    const say = (id, t) => {
       g.d[id] = 1;
-      return dot(t.replace('{guard}', (CARDS[h.deck.find(c => c && CARDS[c]?.guard && CARDS[c].ty === 'guard')] || { n: 'A Guard card' }).n));
+      spoke = turn;
+      dot(t);
+    };
+    for (const [k, t] of T?.dot || []) {
+      const id = T.see + '_' + k;
+      if (!g.d[id] && now(k))
+        return say(id, t.replace('{breath}', T10.breath).replace('{guard}', (CARDS[h.deck.find(c => c && CARDS[c]?.guard && CARDS[c].ty === 'guard')] || { n: 'A Guard card' }).n));
     }
-    if (!S.quiet && !S.over && offers(C).move) once('opts', '<b>Hit, Guard, Move.</b> Touch one, and every way of doing it says what you would then lose.');
+    if (!S.quiet) for (const [id, n, f, t, late] of MET) if (!g.d[id] && maps() >= n && (late || C.map.les) && f(S)) return say(id, t());
   }
 
   // the one thing to do on this map. It stands where the name of the place stands until it has been done, the cards it is about glow, and what the hand can do is offered a little more on each map
-  const HAVE = ['strike', 'guard', 'walk', 'slam', 'behind', 'hand'],
-    lesson = C =>
-      C?.map.les && h && !st().off && !st().d['did_' + C.map.see]
-        ? { n: h.cls === 'binder' && C.map.see === 'hand' ? 'Your dead' : C.map.les[0], t: C.map.les[1], k: C.map.see }
-        : null;
+  const HAVE = ['strike', 'guard', 'walk', 'lit', 'sig', 'turn'],
+    lesson = C => {
+      const T = h && !st().off && task(C);
+      return T && !st().d['did_' + T.see] ? { n: T.les[0], t: T.les[1], k: T.see } : null;
+    };
   const offers = C => {
-      const i = C?.map.les && !st().off ? HAVE.indexOf(C.map.see) : 9;
-      return { hit: i > 0, hold: i > 0, move: i > 1, shove: i > 3, hand: i > 4 };
+      const i = C?.map.les && !st().off ? HAVE.indexOf(C.map.see) : 9,
+        n = i < 0 ? 9 : i; /* a map that was begun before 11.0 */
+      return { hit: n > 0, hold: n > 0, move: n > 1, sig: n > 3, hand: n > 3, shove: n > 4 };
     },
     about = (C, ty) => {
       const l = lesson(C);
-      return !!l && (l.k === 'strike' || l.k === 'behind' ? ty === 'hit' : l.k === 'guard' && ty === 'guard');
+      return !!l && ({ strike: 'hit', behind: 'hit', guard: 'guard', turn: 'move' }[l.k] || '') === ty;
     };
-  // what has just happened (the events of the rules, before the field plays them): was that it?
+  // what has just happened (the events of the rules, before the field plays them; S as it is now): was that it?
   const DID = {
     strike: e => e.t === 'hit' && e.by === 'me',
     guard: e => e.t === 'hit' && e.id === 'me' && e.d > 0 && e.g >= e.d,
-    walk: e => e.t === 'short',
-    slam: e => e.t === 'miss' || (e.t === 'hit' && e.id?.[0] === 'e' && e.by?.[0] === 'e' && e.id !== e.by),
-    behind: e => e.t === 'hit' && e.by === 'me' && e.back,
+    walk: (e, S) => e.t === 'card' && e.n === 1 && S.walked > 0,
+    lit: e => e.t === 'short' || e.t === 'miss' || (e.t === 'hit' && e.id?.[0] === 'e' && e.by?.[0] === 'e' && e.id !== e.by),
+    sig: (e, S) => (({ reaver: 'paid', pyre: 'pass', storm: 'store' })[S.K.cls] || 0) === e.t || (e.t === 'card' && !!e.hid) || (e.t === 'spawn' && !!e.trait),
+    third: e => e.t === 'card' && e.n >= 3,
+    turn: e => e.t === 'bump' || e.t === 'drown' || (e.t === 'turnto' && e.how === 'turned') || (e.t === 'move' && e.id?.[0] === 'e' && ['push', 'drag', 'lured'].includes(e.how)),
+    behind: e => e.t === 'hit' && e.id?.[0] === 'e' && e.by?.[0] !== 'e' && e.back,
+    // of 10.0, for a map that was begun then
+    slam: e => DID.lit(e),
     hand: e => e.t === 'order'
   };
   const once = (id, t) => {
@@ -318,7 +372,7 @@ var GUIDE = (() => {
   };
   const saw = (C, L) => {
     const l = lesson(C);
-    if (!l || !L.some(DID[l.k])) return null;
+    if (!l || !DID[l.k] || !L.some(e => DID[l.k](e, C.S))) return null;
     st().d['did_' + l.k] = 1;
     return l;
   };
@@ -421,7 +475,7 @@ var GUIDE = (() => {
     }
     save();
   };
-  return { due, heard, due1, QUEUE, once, lesson, offers, about, saw, st, shut, shown: k => !shut(k), drawn, reveal, next, tick, dot, hush, skip, NAME };
+  return { due, heard, due1, QUEUE, MET, MINE, DID, task, once, lesson, offers, about, saw, st, shut, shown: k => !shut(k), drawn, reveal, next, tick, dot, hush, skip, NAME };
 })();
 const FIRST = {
   once: (id, t) => GUIDE.once(id, t),

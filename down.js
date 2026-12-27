@@ -111,8 +111,8 @@ const DOWN = (() => {
     once: { n: 'Butterfingers', t: 'You cannot play the same card twice in a turn', r: 'd_once' },
     boots: { n: 'Rubber Boots', t: 'Nobody can be shoved or dragged more than one square', d: 1 },
     proof: { n: 'Strong Stomach', t: 'Burn, Poison and Bleed on them fall by half each turn', d: 1 },
-    still: { n: 'Dead Calm', t: 'You have no free square. The first turn of a fight you have 1 breath more', r: 'd_still' },
-    numb: { n: 'Numb Fingers', t: 'You draw 3 cards, and begin each fight with 5 Guard', r: 'd_numb' }
+    still: { n: 'Dead Calm', t: 'No square is free, not even before your first card. The first turn of a fight you have 1 breath more', r: 'd_still' },
+    numb: { n: 'Numb Fingers', t: 'You draw a card less each turn, and begin each fight with a little Guard', r: 'd_numb' }
   };
   X.count = n => (n <= K.fair ? 0 : Math.min(K.top, Math.ceil(n / K.step) - Math.floor(K.fair / K.step)));
   const hash = s => {

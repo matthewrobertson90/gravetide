@@ -6,7 +6,7 @@ Object.assign(Fx.prototype, {
     const f = this.f, U = this.U, W = f.W, H = f.H, c = LC[e.ty] || LC.white, p = f.at(e.y || 0, e.c || 0), r = p.s * [.62, 1.25, 1.75, 2.5, 3.2, 4, 5][Math.min(6, e.rad || 0)], O_ = f.hand(), G_ = f.meAt(), hx = O_.x, hy = O_.y;
     const cx = e.cells && e.cells.length ? e.cells.reduce((a, q) => a + q[1] + .5, 0) / e.cells.length : 3;
     // a muzzle glow at the player's edge for everything cast from the hand
-    this.ev(.3, q => { this.spr(LF, A.CORE, hx, hy, U * 1.3, U * 1.3, 0, c, 1.1, (1 - q)); this.light(hx, hy, U * 2.6, c, .8 * (1 - q)); });
+    if (!e.swing) this.ev(.3, q => { this.spr(LF, A.CORE, hx, hy, U * 1.3, U * 1.3, 0, c, 1.1, (1 - q)); this.light(hx, hy, U * 2.6, c, .8 * (1 - q)); });
     switch (e.shape === 'after' ? 'after' : e.id) {
       case 'emberlob': {
         this.shot(hx + rnd(-30, 30), hy, p.x, p.y - p.s * .1, .1, { arc: U * .5, c, lr: 2.2, head: (x, y, a) => { this.prop(LF, 14, x, y, U * .62, U * .62, f.t * 14, LC.white, 1, 1.5, 1); this.spr(LF, A.GLOW, x, y, U * 1.6, U * 1.6, 0, c, 1.3, .9); }, trail: (x0, y0, x, y) => this.fireTrail(x0, y0, x, y, 1), hit: (x, y) => this.boom(x, y, r, 'fire', 1.15) }); break;
@@ -105,7 +105,7 @@ Object.assign(Fx.prototype, {
       case 'light': { const sd = rnd(1); this.ev(.22, (p, t) => { for (let i = 0; i < 3; i++) { const a = i * 2.1 + sd * 6 + Math.floor(t * 24); this.bolt(LF, x, y, x + Math.cos(a) * z * 1.1, y + Math.sin(a) * z, 3.4, c, 1 - p, (sd + i * .3 + Math.floor(t * 24) * .1) % 1, .3, 0); } }); this.sparks(x, y, 5 * k, 280, c); break; }
       case 'void': { for (let i = this.n(2 * k); i-- > 0;) this.tendril(x, y, rnd(TAU), z * rnd(.9, 1.5), c, .4, LF, .16); this.flash(x, y, z * .7, c, .8, .16, A.SPIKY); break; }
       case 'dot': { const g = v.burn && !v.pois ? LC.fire : v.bleed && !v.pois ? LC.blood : LC.dot; this.motes(x, y, 3, 70, g, { cell: v.burn && !v.pois ? A.EMBER : A.DROP, s: .8 }); break; }
-      default: { const a = rnd(TAU); this.slash(x, y, z * .9, a, 2.2, .36, c, .24, { fy: .9, dark: .1 }); this.flash(x, y, z * .7, c, .9, .13, A.STAR); this.sparks(x, y, 4 * k, 260, c); if (Math.random() < .4 * k) this.chunks(x, h.y, 2, 170, [10, 7], U * .24); }
+      default: { const a = e.a != null ? e.a - 1.1 : rnd(TAU); this.slash(x, y, z * (e.z > 1 ? 1.05 : .8), a, 2.2, e.z > 1 ? .4 : .3, c, .24, { fy: .9, dark: .1 }); this.flash(x, y, z * (e.z > 1 ? .75 : .5), c, .9, .11, A.STAR); this.sparks(x, y, 4 * k, 260, c); if (Math.random() < .4 * k) this.chunks(x, h.y, 2, 170, [10, 7], U * .24); }
     }
     this.lum(x, y, U * 1.6 * k, c, .45 * k, .16);
     if (e.crit) { this.ev(.18, p => { const s = z * (1.6 + p * 1.6); this.spr(LF, A.FLARE, x, y, s * .85, s * .85, .4 + p * .3, LC.white, 1, (1 - p)); this.spr(LF, A.ANA, x, y, s * 1.7, s * .3, -.35, c, 1.2, (1 - p)); }); this.warp(x, y, z * 1.2, .4, .3, .2); }

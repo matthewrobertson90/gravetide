@@ -835,7 +835,7 @@ const uFace = cls => `<span class="face" style="--tc:${CLASSES[cls].col}">${uPic
 // ---------- keyword help: tap an underlined word ----------
 const U_KW = {
   ...Object.fromEntries(Object.entries(WORDS).map(([k, w]) => [k, [w.n, new RegExp('\\b' + w.n.replace(/(ed|en)$/, '(ed|en)?') + '\\b'), w.d]])),
-  breath: ['Breath', /\bbreath\b/i, 'What cards cost. You have 3, and all of it comes back each turn.'],
+  breath: ['Breath', /\bbreath\b/i, `What cards and steps cost. You have ${T10.breath}, and all of it comes back each turn.`],
   strike: ['Strike', /\bStrike\b/, 'What your cards hit for. Might and what a shove into something does go by it too.'],
   craft: ['Craft', /\bCraft\b/, 'How much Burn, Poison and Bleed you leave.'],
   behind: ['From behind', /\bfrom behind\b/i, 'A hit from behind does double. Whoever is asleep counts as turned away.'],

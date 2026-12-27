@@ -202,6 +202,9 @@
 .hmf{position:absolute;left:0;right:0;bottom:0;z-index:3;display:grid;gap:10px;justify-items:center;padding:0 20px 18px;pointer-events:none}.hmf .go{pointer-events:auto;width:min(100%,360px)}
 .hmc{display:grid;gap:2px;justify-items:center;text-align:center;max-width:34em;text-shadow:0 1px 4px #000,0 0 14px #000}.hmc b{font:400 24px/1.15 var(--disp);color:var(--lamp)}.hmc small{font:600 var(--t2)/1.25 var(--sans);color:var(--ink2)}.hmc p{margin:3px 0 0;font:500 var(--t3)/1.35 var(--sans);text-wrap:balance}.hmc .dim{color:var(--ink2);font-size:var(--t2)}
 /* the way there stands with the other pages, and is there from the first window on */
-.gh-flags .flags.hm{display:flex}
+.gh-flags .flags.hm{display:flex!important}
 @container hb (max-width:430px){.hb .flags.hm button{font-size:13px;padding-inline:2px}}
-@container hb (max-height:400px){.hmt{text-align:left;padding:2px 24px 0}.hmt h1{font-size:24px}.hmf{grid-template-columns:minmax(0,1fr) 220px;align-items:end;justify-items:start;padding:0 24px 10px}.hmc{justify-items:start;text-align:left}.hmc p{font-size:var(--t2)}.hmc b{font-size:21px}}
+/* the wide picture: hung from the top so that every window is under the row of pages, and one line of words over the water */
+.hmv.l .hmp{top:0;transform:translateX(-50%)}.hmv.l~.hmt{display:none}.hmv.l~.hmf{grid-template-columns:minmax(0,1fr) minmax(200px,300px);align-items:end;padding:0 max(20px,calc(50cqw - 480px)) 16px}.hmv.l~.hmf .hmc{justify-items:start;text-align:left}.hmv.l::after{background:linear-gradient(#05090bcc,#05090b66 60px,#05090b00 110px),linear-gradient(#05090b00 70%,#05090b99 88%,#05090be6)}
+@container hb (max-height:400px){.hmv.l .hmp{width:calc(124cqh*var(--ar));-webkit-mask:linear-gradient(90deg,#0000,#000 18%,#000 82%,#0000);mask:linear-gradient(90deg,#0000,#000 18%,#000 82%,#0000)}.hmv.l~.hmf{padding:0 24px 8px}.hmc b{font-size:20px}.hmc p{font-size:var(--t2);margin:0}}
+.hmi:has(.hmw.on) .hmw:not(.on) .hml{filter:brightness(.74)}
