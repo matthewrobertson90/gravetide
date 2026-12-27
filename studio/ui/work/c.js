@@ -227,10 +227,12 @@ const FIGHT = (() => {
     const b = u.int;
     return !b || u.slp || u.side !== 'foe' ? null : FT.froze(u) ? null : b.k === 'shell' ? 'shell' : b.k === 'shot' ? 'aim' : !b.go && b.d ? 'wind' : null;
   };
+  const folk_ = (f, ...a) => (typeof FOLK === 'undefined' ? null : FOLK[f](...a)); // somebody in danger, and what a leader wears: folk.js
   const unitOf = u => ({
     id: u.id,
     ty: artOf(u),
     n: nm(u),
+    wear: folk_('wear', u),
     y: u.y,
     c: u.c,
     s: u.s,
@@ -250,7 +252,7 @@ const FIGHT = (() => {
     pose: poseOf(u)
   });
   const unitsOf = () => [S.me, ...S.pals, ...S.foes].filter(u => u.hp > 0 && (S.w.open ? FT.on(S, u.y, u.c) : u.y >= S.top - 2 && u.y < S.top + 9)).map(unitOf),
-    view = () => ({ units: unitsOf(), top: S.top, left: S.col, fire: { ...S.fire } }),
+    view = () => ({ units: unitsOf(), top: S.top, left: S.col, fire: { ...S.fire }, soul: folk_('soul', C) }),
     byId = id => (id === 'me' ? S.me : S.pals.find(p => p.id === id) || S.foes.find(e => e.id === id));
   // the rules' events as they are, with what the field cannot know from them alone
   const lootT = w =>
@@ -276,6 +278,7 @@ const FIGHT = (() => {
       slots = [];
     }
     for (const e of L) {
+      folk_('ev', e, C);
       if (e.t === 'spawn') {
         const u = byId(e.id);
         if (u) {
@@ -507,6 +510,7 @@ const FIGHT = (() => {
     if (sl?.t === 'sq' && !PV) I.sign = signs(P, I);
     const key = (y, c) => y * S.w.w + c;
     A.note = null;
+    folk_('paint', I, C);
     if (S.aim && AIMS.ok(S.aim.k) && (S.ps[0] || S.top === 0)) {
       I.goal = AIMS.squares(S);
       if (S.aim.k === 'run') I.way = AIMS.way(S)?.path;
@@ -573,6 +577,7 @@ const FIGHT = (() => {
         if (!S.quiet) {
           const N = FT.copy(S);
           FT.step(N, sl.y, sl.c);
+          folk_('walk', N, t);
           if (N.over) t.push('you fall');
           else if (!N.quiet) {
             const a = FT.ahead(N);
@@ -910,7 +915,7 @@ const FIGHT = (() => {
         top = `${notes.length && S.w.open ? uShr.note(notes) + ' ' : ''}${a ? `<b class="${a.ok ? 'ok' : 'wrn'}">${{ strip: 'Crates', run: 'He is away in', hold: 'Winch' }[S.aim.k]} ${a.n}${S.aim.k === 'run' ? '' : `. ${a.s}`}.</b> ` : ''}${w ? `<b class="wrn">${w}</b> ` : ''}${goes ? `<b class="wrn">${deep ? 'The undertow carries you' : 'You are moved'} to the marked square${S.me.g ? ', and half of your Guard is lost' : ''}.</b> ` : ''}`;
       s = `${optRow()}${act_}${top ? `<p class="do">${top}</p>` : ''}${dueT() || (top ? '' : `<p class="do">Nothing hits you if you end the turn now.</p>`)}`;
     }
-    uHtml(E.info, s);
+    uHtml(E.info, folk_('info', s, C) ?? s);
     E.info.classList.remove('over');
     if (sl && E.info.scrollHeight > E.info.clientHeight + 6)
       E.info.classList.add('over'); /* what does not fit rises over the near edge of the board while it is asked for */
@@ -2128,6 +2133,7 @@ const FIGHT = (() => {
     const M = C.map;
     const pre = new Set(C.w.packs.flatMap(p => [...p.mem.map(m => m.k), ...(p.waves || []).flatMap(w => w.ks.map(k => k.k || k))]));
     for (const k of [...pre]) for (const b of BOSS[k]?.loop || []) if (b.call) pre.add(b.call[0]);
+    folk_('scene', C);
     F.start({ ...view(), bio: M.bio ?? 0, look: M.look, cls: S.K.cls, boss: M.bossN, h: C.w.h, g: C.w.g, w: C.w.w, things: thingsOf(), pre: [...pre] });
   }
   // put away from outside (another character, the title): nothing of it may go on running

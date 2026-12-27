@@ -1749,6 +1749,7 @@ Object.assign(Field.prototype, {
           o = p.n === 1 ? 0 : q.s * 0.24;
         soft.push({ x0: q.x + o - 15 * z, x1: q.x + o + 15 * z, y0: q.y - 12 * z, y1: q.y + 11 * z, k: 5 });
       }
+    if (this.so) hard.push(...this.soulBox(z)); // no sign over somebody in danger (6_soul.js)
     if (m && I.mine) {
       const q = this.mineBox(x, this.at(m.Y, m.X), z, hard, [...soft, ...L.filter(v => !v.me).map(v => this.place(v)).map(o => ({ x0: o.p.x - o.S * 0.2, x1: o.p.x + o.S * 0.2, y0: o.y - o.S * 0.8, y1: o.y, k: 1 }))], lap);
       out.push(q);

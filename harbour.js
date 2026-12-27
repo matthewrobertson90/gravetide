@@ -308,19 +308,19 @@ const HB = (() => {
   const HOME_W = { p: [[0.2434, 0.5626, 0.0403, 0.0363, 0.7205, 1], [0.3375, 0.3957, 0.0307, 0.0302, 0.8631, 0], [0.3673, 0.2684, 0.0218, 0.0215, 0.9584, 0], [0.3599, 0.4968, 0.0353, 0.0348, 0.7857, 1], [0.806, 0.5013, 0.0338, 0.0333, 0.7806, 1], [0.2507, 0.3296, 0.0238, 0.0234, 0.9107, 0], [0.1736, 0.4959, 0.0356, 0.0351, 0.7872, 1], [0.627, 0.4986, 0.0347, 0.0342, 0.7835, 1], [0.5738, 0.3972, 0.0294, 0.0289, 0.8613, 0], [0.4196, 0.2684, 0.0218, 0.0215, 0.9584, 0], [0.4443, 0.4968, 0.0353, 0.0348, 0.7857, 1], [0.1818, 0.3956, 0.0281, 0.0277, 0.8628, 0], [0.4336, 0.3275, 0.0242, 0.0239, 0.9135, 0], [0.2589, 0.4959, 0.0356, 0.0351, 0.7872, 1], [0.7913, 0.5646, 0.0382, 0.0344, 0.7174, 1], [0.7288, 0.3983, 0.0303, 0.0298, 0.8605, 0], [0.6481, 0.2651, 0.0224, 0.022, 0.9619, 0], [0.6119, 0.5635, 0.0392, 0.0354, 0.7186, 1], [0.2641, 0.3957, 0.0307, 0.0302, 0.8631, 0], [0.5674, 0.3197, 0.0261, 0.0257, 0.9204, 0], [0.429, 0.5629, 0.0399, 0.036, 0.7196, 1], [0.7252, 0.5013, 0.0338, 0.0333, 0.7806, 1], [0.8012, 0.3983, 0.0303, 0.0298, 0.8605, 0], [0.544, 0.4986, 0.0347, 0.0342, 0.7835, 1]], l: [[0.2773, 0.5993, 0.0205, 0.0533, 0.8293, 1], [0.4718, 0.5041, 0.0179, 0.0507, 0.9256, 1], [0.7049, 0.5119, 0.017, 0.0483, 0.9182, 1], [0.4328, 0.1709, 0.0111, 0.0314, 1.1775, 0], [0.3779, 0.5028, 0.0181, 0.0512, 0.9278, 1], [0.6475, 0.603, 0.0194, 0.0502, 0.8259, 1], [0.3737, 0.2602, 0.012, 0.0341, 1.1079, 0], [0.2852, 0.5014, 0.0181, 0.0515, 0.9272, 1], [0.5567, 0.6014, 0.0199, 0.0516, 0.8277, 1], [0.4177, 0.3567, 0.0155, 0.0441, 1.0385, 0], [0.4593, 0.1709, 0.0111, 0.0314, 1.1775, 0], [0.464, 0.6005, 0.0202, 0.0525, 0.8292, 1], [0.6141, 0.5107, 0.0171, 0.0486, 0.9182, 1], [0.4664, 0.2571, 0.0123, 0.0348, 1.1121, 0], [0.37, 0.6002, 0.0204, 0.053, 0.8305, 1], [0.5374, 0.3589, 0.0149, 0.0422, 1.0359, 0], [0.575, 0.1661, 0.0113, 0.0321, 1.1826, 0], [0.429, 0.5041, 0.0179, 0.0507, 0.9256, 1], [0.655, 0.5107, 0.0171, 0.0486, 0.9182, 1], [0.5341, 0.2458, 0.0132, 0.0376, 1.1221, 0], [0.3347, 0.5028, 0.0181, 0.0512, 0.9278, 1], [0.5643, 0.5067, 0.0176, 0.0499, 0.9224, 1], [0.6159, 0.3605, 0.0153, 0.0435, 1.0348, 0], [0.5223, 0.5067, 0.0176, 0.0499, 0.9224, 1]] },
     who = id => (typeof PEOPLE !== 'undefined' && PEOPLE.list?.[id]) || null,
     folk = () => (typeof PEOPLE !== 'undefined' && h?.folk ? Object.keys(PEOPLE.list || {}).filter(id => h.folk[id] === 'safe') : []),
-    isNew = () => !!h?.folkNew && folk().includes(h.folkNew),
+    isNew = () => !FOLK.due() && folk().includes(h?.folkNew?.at(-1)), // what they give is chosen first
     // everybody has a window of their own for good: their place in the list of all people. Past the 24th they share a house
     homeOf = id => Object.keys(PEOPLE.list).indexOf(id) % 24;
   let homeSel = null;
   V.home = r => {
     const L = folk(),
-      fresh = isNew() ? h.folkNew : null,
+      fresh = isNew() ? h.folkNew.at(-1) : null,
       by = new Map(L.map(id => [homeOf(id), id]));
     if (!L.length) return go('slip');
     if (fresh) {
       by.set(homeOf(fresh), fresh);
       homeSel = fresh;
-      delete h.folkNew;
+      PEOPLE.seen(h);
       save();
     }
     if (!L.includes(homeSel)) homeSel = null;
@@ -2436,7 +2436,8 @@ const HB = (() => {
       ['k', 'Kept'],
       ['u', 'Named'],
       ['l', 'Letters'],
-      ['b', 'Bosses']
+      ['b', 'Bosses'],
+      ...(FOLK.met() ? [['p', 'People']] : [])
     ];
     let body = '',
       n = 0,
@@ -2461,6 +2462,7 @@ const HB = (() => {
       n = L.filter(u => g[u.i]).length;
       body = `<div class="wall">${L.map(u => `<button class="n wi ${g[u.i] ? 'got' : ''}" style="--r:var(--r3);--g:${g[u.i] ? 1 : 0}" data-a="hbuq" data-v="${u.i}" aria-label="${g[u.i] ? esc(u.n) : 'Not found yet'}"><span class="fi">${uPicOf(u)}</span>${g[u.i] > 1 ? `<small>${g[u.i]}</small>` : ''}</button>`).join('')}</div>`;
     }
+    if (S.lg === 'p') ({ body, n, of } = FOLK.book());
     if (S.lg === 'l') {
       const L = LT(),
         dn = h.ledger?.l || {};
@@ -2489,7 +2491,8 @@ const HB = (() => {
       k: 'There are nine. Tap one to see where it comes from.',
       u: 'Tap one to see what it does and where to look for it.',
       l: 'Every set of letters. Tap one to read it.',
-      b: 'Every boss, and what he is known for.'
+      b: 'Every boss, and what he is known for.',
+      p: 'Everybody you found in danger out there.'
     }[S.lg];
     r.innerHTML = `${placeBg('ledger')}<div class="office">${flags()}${head('Collection', say, `<span class="cnt2"><b>${n}</b> of ${of}</span>`)}<div class="tabs2"><div class="k-tabs ${T.length > 5 ? 'six' : ''}">${T.map(([k, n]) => `<button data-a="hblg" data-v="${k}" ${k === 'l' ? 'class="plt"' : ''} aria-pressed="${S.lg === k}">${n}</button>`).join('')}</div></div><div class="desk">${body}</div></div>`;
   };

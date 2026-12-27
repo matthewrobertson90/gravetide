@@ -157,6 +157,7 @@ var GUIDE = (() => {
       full = !shut('post') && LETTERS.find(l => (h.letters[l.id] || 0) >= l.need);
     if (h.pick?.length) return { t: 'Choose a rig', go: () => uOwed() };
     if (h.cardPick) return { t: 'Choose a card', go: () => uOwed() };
+    if (h.folkGift) return FOLK.next();
     if (nw && !shut('gear')) return { t: nw === 1 ? 'Look at what you found' : `Look at ${nw} new finds`, go: to('gear') };
     if (h.lvl >= 3 && !h.hand && uHireDue() && !shut('hand')) return { t: 'Hire somebody to come along', go: to('gear') };
     if (tp > 0 && !shut('tree')) return { t: `Spend ${tp} point${tp > 1 ? 's' : ''} on the tree`, go: to('tree') };
