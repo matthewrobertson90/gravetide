@@ -729,8 +729,10 @@ const FT = (() => {
     if (mine && u.side === 'foe' && k !== 'might' && has(S, 'p_twice')) n *= 2;
     if ((k === 'exposed' || k === 'weak') && mine && u.side === 'foe' && has(S, 'llong')) n++;
     if (n <= 0) return;
-    if (k === 'exposed' || k === 'weak') u.st[k] = Math.min(5, Math.max(u.st[k] || 0, n) + (u.st[k] ? 1 : 0));
-    else u.st[k] = (u.st[k] || 0) + n;
+    /* what falls by 1 each turn, left on one who has none of it when your turn is over: this round does not count, or it would be gone before you could use it. Exposed always, the others once he has struck */
+    const q = n + (mine && u.side === 'foe' && !u.isnew && !u.st[k] && (k === 'exposed' ? S.yet : S.acts === u.id && (k === 'weak' || k === 'chill')) ? 1 : 0);
+    if (k === 'exposed' || k === 'weak') u.st[k] = Math.min(5, Math.max(u.st[k] || 0, q) + (u.st[k] ? 1 : 0));
+    else u.st[k] = (u.st[k] || 0) + q;
     emit(S, { t: 'st', id: u.id, k, n });
     if (mine && u.side === 'foe') fire_(S, 'word', u, k);
   });
@@ -1820,6 +1822,7 @@ const FT = (() => {
   // nobody left awake: the turn is over, everything is put back, and you may walk
   const rest = S => {
     if (S.over || S.quiet) return;
+    S.yet = S.acts = 0;
     crowd(S);
     if (!S.clear) {
       rouse(S);
@@ -2271,6 +2274,8 @@ const FT = (() => {
       for (const k in S.K.hand?.on || {}) a[k] = (a[k] || 0) + S.K.hand.on[k];
       if (p.oaths.includes('mark')) a.exposed = (a.exposed || 0) + 1;
       if (p.oaths.includes('bucket')) a.poison = (a.poison || 0) + 3;
+      /* in your own turn this one counts as well: until your next turn ends */
+      if (S.mine && (p.oaths.includes('mark') || HIRES[p.k]?.on?.exposed || S.K.hand?.on?.exposed)) a.exposed++;
       for (const k in a) o[k] = CR[k] ? Math.max(1, Math.round((a[k] * S.K.ps.strike) / 10)) : a[k];
       return o;
     });
@@ -2582,6 +2587,7 @@ const FT = (() => {
     S.left += S.breath;
     sigs(S, 'end');
     S.mine = 0;
+    S.yet = 1;
     S.hitme = 0;
     for (const p of [...S.pals]) {
       palAct(S, p);
@@ -2599,6 +2605,7 @@ const FT = (() => {
         continue;
       }
       e.wd = 0;
+      S.acts = e.id;
       e.g = Math.floor(e.g * R.keepGuard);
       const was = e.ice;
       if (e.ice) e.ice--;
@@ -2663,6 +2670,7 @@ const FT = (() => {
             }
       }
     }
+    S.yet = S.acts = 0;
     if (S.over) return;
     for (const u of [S.me, ...S.pals])
       if (u.hp > 0) {
@@ -2939,6 +2947,8 @@ const FT = (() => {
       foot: 1,
       rushed: 0,
       many: 0,
+      yet: 0,
+      acts: 0,
       walked: 0,
       held: 0,
       nbreath: 0,

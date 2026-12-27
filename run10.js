@@ -163,7 +163,7 @@ class Run {
         !this.opened.includes(t.k + t.y + '_' + t.c) &&
         S.me.y === t.y &&
         S.me.c === t.c &&
-        (t.pk == null || !S.foes.some(e => e.pk === t.pk && e.hp > 0))
+        (t.pk == null || !(S.foes.some(e => e.pk === t.pk && e.hp > 0) || S.waves.some(w => w.ks.some(k => k.u?.pk === t.pk)))) /* some of them may wait for room */
       ) {
         this.opened.push(t.k + t.y + '_' + t.c);
         const n = Math.round(GEAR.salt(this.map.tier) * 0.5 * (1 + (this.map.chestx || 0)));
