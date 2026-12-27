@@ -57,7 +57,7 @@ const CARDS = {
   shoulder: { n: 'Shoulder', cls: 'reaver', cost: 1, ty: 'move', art: 'undertow', look: 'undertow', aim: 'near', area: 'one', v: 7, push: 2, tx: 'Hit one next to you for {v} and shove it {push}.' },
   lastcall: { n: 'Last Call', cls: 'reaver', cost: 0, ty: 'set', art: 'warhorn', look: 'warhorn', aim: 'self', area: 'ring', rad: 2, fx: { weak: 1 }, mightPer: 1, mightMax: 3, rung: 6, tx: 'Everyone within {rad} is Weakened. {mp} Might for each, 3 of them at most.' },
   open: { n: 'Open the Book', cls: 'reaver', cost: 1, ty: 'set', art: 'bonecyclone', look: 'reapersarc', aim: 'foe', rng: 2, area: 'one', v: 4, dbl: 'bleed', cash: 1, rung: 9, tx: 'Hit one within {rng} for {v} and double its Bleed. A boss also takes its Bleed at once.' },
-  quake: { n: 'Gravequake', cls: 'reaver', cost: 2, ty: 'hit', art: 'gravequake', aim: 'self', area: 'ring', rad: 1, v: 9, push: 1, rung: 12, tx: 'Hit everyone next to you for {v} and shove them {push}.' },
+  quake: { n: 'Gravequake', cls: 'reaver', cost: 2, ty: 'hit', art: 'gravequake', aim: 'self', area: 'ring', rad: 1, v: 12, push: 1, guard: 8, rung: 12, tx: 'Hit everyone next to you for {v} and shove them {push}.' },
   seawall: { n: 'Sea Wall', cls: 'reaver', cost: 2, ty: 'guard', art: 'bastion', look: 'bastion', aim: 'self', guard: 55, rung: 16, tx: '{g} Guard.' },
   // the Wrecklight: fire on the ground, lures, Burn
   lob: { n: 'Emberlob', cls: 'pyre', cost: 1, ty: 'hit', el: 'fire', art: 'emberlob', aim: 'far', rng: 3, area: 'spot', rad: 0, v: 4, fire: 1, tx: 'Hit a square within {rng} for {v} and set it on fire: {fire} Burn.' },
@@ -243,7 +243,7 @@ const RULES = {
   // the Yard: shoves
   slam: { f: 1, d: 'Anything shoved into something takes 10, not 4. A boss takes it up to 3 times a turn, not once.' },
   ydraw: { on: 'bump', do: [['draw', 1]], lim: 1 },
-  yring: { on: 'bump', do: [['hit', 3, 'by']], lim: 3 },
+  yring: { on: 'bump', do: [['hit', 6, 'by']], lim: 3 },
   yguard: { on: 'shove', do: [['guard', 5]], lim: 3 },
   yballast: { f: 1, d: 'What you shove into something also takes your Guard.' },
   yfar: { f: 1, d: 'Everything you shove goes a square further.' },
