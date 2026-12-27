@@ -58,7 +58,7 @@ No turn without end. Every rule that gives a breath or a card has a limit a turn
 |---|---|
 | Exposed left when your turn is over (Ada, Good Eye, Overreached) no longer fades in that same round. Chill and Weakened left on somebody who has just struck neither (Cold Iron) | Bug: they were gone before you could use them. Good Eye with Ada Finch lasts a turn longer, and says so |
 | A guarded chest waits for guards who are off the board | Bug |
-| On the Slate: the kill that wipes a mark heals 4% of full life. A mark never takes your last life | It killed 18 of 52 beaten Tallymen in one run |
+| On the Slate: the kill that wipes a mark heals 4% of full life. A mark never takes your last life | In one run it was what killed about a third of the beaten Tallymen |
 | Tallyman: life 84 > 98, Stand Fast 26 > 30, Sweep 4 > 6 Guard, Boathook 6 > 8, Shoulder 4 > 7, Gravequake 9 > 12 and 8 Guard. Two of his three spoiling packs have no Deacon | Lost twice the life of anybody else |
 | Shock with nobody near strikes the same one again for half. A boss bleeds with every blow he strikes | Long bosses |
 | Wrecking Yard: a boss takes three shoves a turn, not one. Spun Round, Blind Side: whoever has his back to you at End turn is Weakened. Lean In 5, Splinters 6 | Yard |
