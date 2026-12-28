@@ -15,7 +15,7 @@ Running list. What was chosen, what else was considered, why.
 | 10 | Ground | Kegs, oil, shallows | High ground, tall reeds, tides that move the shore | These four needed no new controls. High ground is the best next one |
 | 11 | Free steps on the larger board | One, as before | Two (built and tested) | With two, testers walked out of everything. Your rule: every escape costs something |
 | 12 | Walking up to sleepers | They come to meet you | They wait, as before | Otherwise the first turn is a free salvo |
-| 13 | Life between fights | A beaten company gives back 12% (8% on shores, none on the way down) | None; full life | Fights may cost more without ending the outing |
+| 13 | Life between fights | A beaten company gives back 12% (10% on shores, none on the way down) | None; full life | Fights may cost more without ending the outing |
 | 14 | Kinds of ground on charts | Six, fixed for each chart and written on it | Random each time; tied to the place's picture | You can choose a chart for its ground |
 | 15 | Pay | Captains wear a find on one map in three (one in five before), 15% more experience, 12% more salt | Leave it; pay for each monster | Maps are about four turns longer |
 | 16 | Boss fights | From tier 5 a boss has a few of his own people, and four different rooms | Boss alone; a full company with him | Companies had made bosses the emptiest fights |
@@ -25,6 +25,6 @@ Running list. What was chosen, what else was considered, why.
 | 20 | What a step costs you | The exact life you would lose is written on every square you can reach | Only on the square you touch (the rule of 11.0); colours without figures | With eight attackers you must compare squares, not try them one after another |
 | 21 | Edge of danger | One bright line round all squares where something hits you; three washes: safe, hurts, you fall | A line for each monster; hatching; arrows only | Several lines cross into a net |
 | 22 | The order | One plate at the top: who commands and what it does | Bubbles over each head; a list at the side | It has to be read once a turn, without looking for it |
-| 23 | The same company twice | Never within five maps | Chance; a fixed order for each chart | You called it repetitive |
+| 23 | The same company twice | Never one of the last five companies (about two maps) | Chance; a fixed order for each chart | You called it repetitive |
 | 24 | Gentle beginning | Blows at low tiers fell again after everything was in (28 Dec, evening) | Fewer monsters; more life for new characters; leave it | Many monsters is the new feeling; it should be there early, only softer |
 | 25 | How hard an even match is | Close to nine won in ten, and two tiers over it about four in ten | Harder everywhere; a switch for difficulty | You choose the tier, so the tier is the switch |
