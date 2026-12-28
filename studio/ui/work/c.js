@@ -1180,7 +1180,7 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
             mend: 'Heals',
             pot: 'Pot'
           }[b.k] || b.k;
-      return `<li${i ? '' : ' class="on"'}><b>${n}${d ? ' ' + d : ''}</b>${b.n > 1 ? `<small>${i || !e.int ? b.n : e.int.n} turns</small>` : ''}</li>`;
+      return `<li${i ? '' : ' class="on"'}><b>${n}${d ? ' ' + d : ''}</b>${(n => (n > 1 ? `<small>${n} turns</small>` : ''))(i || !e.int ? (b.n || 1) - (e.boss && b.n > 1 && e.hp <= e.max / 2 && S.w.tier >= 5 ? 1 : 0) : e.int.n)}</li>`;
     }).join('')}</ol>`;
   };
   // what is on you, and what takes it off: said for as long as it is on you, because there is always an answer (13.0)
