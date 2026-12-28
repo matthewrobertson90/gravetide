@@ -2,7 +2,7 @@
 // GRAVETIDE 10: everything a fight is made of, as plain data. The rules that read it are in fight.js. No screen, no save.
 // Numbers are written for somebody with Strike 10, Guard 10 and Craft 10 (level 1, bare hands). What is shown and dealt is n * stat / 10, rounded.
 // Strike: what your cards hit for, Might, and what a shove into something does. Guard: how much Guard you gain. Craft: Burn, Poison and Bleed.
-const T10 = { grow: 1.125, growL: 1.225, growB: 1.24, hump: { 3: 1.08 }, lifeAt1: .66, lifeAt5: 1.8, blowAt1: 1.2, blowAt5: 2.55, breath: 3, draw: 4, free: 1, rest: 2, back: 2, exposed: 1.5, weak: .7, shell: .3, bump: 4, deep: 14, freeze: 3, keepGuard: .5, wake: 3, most: 8, close: 3, mend: .12, rows: 10, cols: 9, pinch: 1.5, ranks: .67, grudge: 2, shields: 4, more: 3, moreMax: 4, pile: .25, pileMax: 3, lid: 2, lidHit: 6, purse: 2, rush: 3, spread: 2, pass: 3, flask: .3, flasks: 2, life: 60, thunder: 4, store: 2, debt: .12, paid: .04, dry: 3, late: 12, last: 25, draws: 3, lone: .5, jumps: 2, later: .5, bite: .5, embers: .25, slams: 3, watch: 2, bossLow: .65, bossFlat: 5, bossTo: 9, spoil: [1 / 2, 1 / 3], spoilTo: 5 };
+const T10 = { grow: 1.125, growL: 1.225, growB: 1.24, hump: { 3: 1.08 }, lifeAt1: .66, lifeAt5: 1.8, blowAt1: 1.2, blowAt5: 2.55, breath: 3, draw: 4, free: 1, rest: 2, back: 2, exposed: 1.5, weak: .7, shell: .3, bump: 4, deep: 14, freeze: 3, keepGuard: .5, wake: 3, most: 8, close: 3, mend: .12, rows: 10, cols: 9, pinch: 1.5, ranks: .67, grudge: 2, shields: 4, more: 3, moreMax: 4, pile: .25, pileMax: 3, sore: .03, soreMax: .15, foot: { cap: 2, capTo: 7, more: 3, rival: 3, boss: 3 }, footCap: 1 / 3, footBoss: 1 / 4, footBack: 2, corner: 1.5, chase: 2, swell: { from: 2, every: 2, me: .16, foe: .3 }, bossBx: 1.2, lid: 2, lidHit: 6, purse: 2, rush: 3, spread: 2, pass: 3, flask: .3, flasks: 2, life: 60, thunder: 4, store: 2, debt: .12, paid: .04, dry: 3, late: 12, last: 25, draws: 3, lone: .5, jumps: 2, later: .5, bite: .5, embers: .25, slams: 3, watch: 2, bossLow: .65, bossFlat: 5, bossTo: 9, spoil: [1 / 2, 1 / 3], spoilTo: 5 };
 // what each begins with: those who stand in front have more of it
 const LIFE = { reaver: 98, pyre: 64, storm: 53, stalker: 56, binder: 40 };
 
@@ -32,9 +32,27 @@ const GROUND = {
   oil: { n: 'Oil', g: 3, d: 'Fire on one square of it runs through all of it, and burns whoever stands there. Fire from your own cards burns you only if you walk into it.' },
   shallow: { n: 'Shallows', g: 4, d: 'A step out of it counts as two. No fire takes on it.' },
   hatch: { n: 'Hatch', d: 'Those who come later come up here. End your turn on it, or have one of yours do it, and he stays down, but his blows hurt whoever stands there. Two turns in a row, and he drowns. A rod or a decoy holds him once, then breaks.' },
+  swell: { n: 'Swell', d: 'Every second turn a wave breaks over two rows or two columns of the board, yours among them. It takes {m} life from you, Guard first, and {f} from every monster it finds, and puts out all fire there.' },
   keg: { n: 'Powder keg', d: 'Goes off when anything hits it, and hurts everyone next to it, you too. It can be shoved and dragged.' },
 };
+GROUND.swell.d = GROUND.swell.d.replace('{m}', Math.round(T10.swell.me * 100) + '% of your').replace(' life from you', ' life').replace('{f}', Math.round(T10.swell.foe * 100) + '%');
 // what stands about and belongs to nobody. In S.foes with prop: 1, never awake, never counted
+// 13.0. A leader keeps his footing until he has been troubled in so many different ways: then he goes over. Until then nobody takes more than a share of his life from him in one turn. The rules: FOOT_ in fight.js
+const FOOT = {
+  back: { n: 'From behind', d: 'Hit him from behind.' },
+  move: { n: 'Moved', d: 'Shove, drag or lure him. A boss only has to turn.' },
+  word: { n: 'Marked', d: 'Leave Burn, Poison, Bleed, Chill, Shock, Exposed or Weakened on him.' },
+  third: { n: 'Third card', d: 'Hit him with your third card of a turn, or a later one.' },
+  hand: { n: 'By a friend', d: 'Let somebody of yours hit him.' },
+  block: { n: 'Blocked', d: 'Stop a blow of his whole with your Guard.' },
+  ground: { n: 'By the ground', d: 'Hurt him with a keg, a burst, a wall or one of his own.' },
+};
+// what is on you, and what takes it off you (13.0). Each asks for something else: to walk, to stand, to keep a breath
+const SORE = {
+  burn: { n: 'Burn', way: 'Walk', d: 'Takes this much life when you end your turn, and does not go out by itself. Each square you walk halves it, and shallows put it out.' },
+  bleed: { n: 'Bleed', way: 'Stand still', d: 'Takes this much life for each square you move. End a turn on the square where you began it, and it closes.' },
+  poison: { n: 'Poison', way: 'Keep a breath', d: 'Takes this much life when you end your turn, through Guard, and falls by a quarter. Each breath you have not spent by then halves it first.' },
+};
 const PROPS = { keg: { n: 'Powder keg', hp: 1, mv: 0, pop: 17, blow: { k: 'shell' }, d: 'Goes off when anything hits it.' } };
 // what the raised keep of the monster they were
 const TAKES = {
@@ -174,7 +192,7 @@ const FOES = {
   archer: { n: 'Drowned Archer', hp: 9, mv: 1, w: 1, blow: { k: 'shot', d: 12, go: 1 }, q: 'Whom can you put in the way?', d: 'Shoots in a straight line at any distance. A rock or a body in the way stops it. After 3 turns without a shot he comes looking, through deep water if need be.' },
   crab: { n: 'Shellback', hp: 12, mv: 2, w: 1.2, shell: 1, blow: { k: 'jab', d: 13, go: 1 }, q: 'How do you get behind it?', d: 'Its shell takes 70% off everything from the front.' },
   acolyte: { n: 'Drowned Deacon', hp: 9, mv: 1, w: 1, blow: { k: 'cross', d: 10, fx: { exposed: 2 } }, q: 'Can his friends stand where you did?', d: 'Curses a cross of squares from anywhere. It leaves you Exposed.' },
-  lamplighter: { n: 'Lamplighter', hp: 8, mv: 1, w: 1, t: 2, blow: { k: 'light', might: 3 }, alt: { k: 'drop', d: 6 }, q: 'Cut the source, or the strongest?', d: 'Gives another monster Might every second turn.' },
+  lamplighter: { n: 'Lamplighter', hp: 8, mv: 1, w: 1, t: 2, blow: { k: 'light', might: 3 }, alt: { k: 'drop', d: 6, fx: { burn: 2 } }, q: 'Cut the source, or the strongest?', d: 'Gives another monster Might every second turn. On the others he drops burning oil.' },
   whaler: { n: 'Harpooner', hp: 12, mv: 1, w: 1.3, t: 3, blow: { k: 'shot', d: 9, go: 1, pull: 2 }, q: 'Where do you want to be dragged from?', d: 'His harpoon drags you 2 squares to him, and half of your Guard is lost. After 3 turns without a shot he comes looking, through deep water if need be.' },
   brute: { n: 'Barnacle Brute', hp: 26, mv: 2, w: 2.2, t: 3, big: 1, blow: { k: 'arc', d: 31, n: 2 }, q: 'Whose head will it land on in two turns?', d: 'Takes two turns to swing. He turns to follow you until the last one.' },
   netter: { n: 'Net Maker', hp: 10, mv: 1, w: 1, t: 3, blow: { k: 'net', d: 8, fx: { chill: 2 } }, q: 'What if your free square is gone next turn?', d: 'Throws a net over three squares by three. It leaves you Chilled.' },
@@ -182,10 +200,10 @@ const FOES = {
   wisp: { n: 'Lost Keeper', hp: 7, mv: 2, w: 1, t: 2, blow: { k: 'mend', heal: 5 }, alt: { k: 'shot', d: 8, go: 1 }, q: 'Who should be standing next to him?', d: 'Every second turn he heals whoever is nearest to him.' },
   potter: { n: 'Potman', hp: 12, mv: 1, w: 1.2, t: 3, blow: { k: 'pot', d: 9, cage: 1, n: 2 }, q: 'Whom would you rather see in the pot?', d: 'Throws a crab pot that lands in two turns. You draw a card less if it catches you. A monster it catches misses a turn.' },
   eels: { n: 'Eel Knot', hp: 11, mv: 2, w: 1.2, t: 3, split: 1, blow: { k: 'jab', d: 10, go: 1 }, q: 'One big hit, or two small problems?', d: 'A hit that does not kill it splits it in two.' },
-  stoker: { n: 'Stoker', hp: 14, mv: 1, w: 1.4, t: 4, pop: 23, blow: { k: 'burst', d: 23, n: 3 }, q: 'Kill him now, or shove him into them?', d: 'Goes off in three turns, or when he dies.' },
+  stoker: { n: 'Stoker', hp: 14, mv: 1, w: 1.4, t: 4, pop: 23, blow: { k: 'burst', d: 23, n: 3 }, popFx: { burn: 3 }, q: 'Kill him now, or shove him into them?', d: 'Goes off in three turns, or when he dies, and leaves Burn.' },
   chorister: { n: 'Chorister', hp: 8, mv: 2, w: .8, t: 4, choir: 1, blow: { k: 'jab', d: 9, go: 1 }, q: 'Can you hit them all at once?', d: 'What one takes is shared between all of them.' },
   bearer: { n: 'Pallbearer', hp: 21, mv: 2, w: 1.8, t: 5, raise: 1, blow: { k: 'jab', d: 16, go: 1 }, q: 'Who has to die first?', d: 'While it stands, the first to die gets up again.' },
-  leech: { n: 'Sick Nurse', hp: 14, mv: 2, w: 1.5, t: 5, latch: 3, blow: { k: 'jab', d: 9, go: 1 }, q: 'How long will you let her?', d: 'Each time she hurts you she heals, and hits harder.' },
+  leech: { n: 'Sick Nurse', hp: 14, mv: 2, w: 1.5, t: 5, latch: 3, blow: { k: 'jab', d: 9, go: 1, fx: { poison: 2 } }, q: 'How long will you let her?', d: 'Each time she hurts you she heals, hits harder and leaves Poison.' },
   cart: { n: 'Bone Cart', hp: 16, mv: 0, w: 1.4, t: 4, blow: { k: 'roll', d: 29, n: 2 }, q: 'Who is standing in its road?', d: 'Waits a turn, then rolls to the far end and crushes whoever is in the way.' },
   ray: { n: 'Glass Ray', hp: 15, mv: 2, w: 1.4, t: 5, learn: 1, blow: { k: 'lunge', d: 12, go: 1 }, q: 'What else can you do?', d: 'A card that has hit it before does 70% less to it.' },
   buoy: { n: 'Buoy Maid', hp: 21, mv: 0, w: 1.6, t: 5, cover: 1, blow: { k: 'light', might: 2 }, q: 'Her first, or move the others away from her?', d: 'Takes half of what is meant for those next to her.' },
@@ -252,7 +270,7 @@ const RULES = {
   gfirst: { on: 'fight', do: [['guard', 8]] },
   gblock: { on: 'block', do: [['might', 1], ['guard', 3]], lim: 2 },
   gheld: { on: 'held', do: [['guard', 8]] },
-  gdraw: { on: 'guard', if: 'third', do: [['draw', 1]], lim: 1, also: 'A blow your Guard stops whole leaves nothing on you.' },
+  gdraw: { on: 'guard', if: 'third', do: [['draw', 1]], lim: 1, also: 'A blow your Guard stops whole also takes Burn, Poison and Bleed off you.' },
   // the Ledger: Bleed
   blood: { f: 1, d: 'Bleed on monsters no longer falls.' },
   bdraw: { on: 'wordkill:bleed', do: [['draw', 1], ['breath', 1]], lim: 2 },
@@ -422,4 +440,4 @@ const ruleText = (k, x = (s, n) => n) => {
   const L = R.do.map(([a, n, t]) => { const q = x({ guard: 'guard', mguard: 'guard', hit: 'strike', might: 'strike', tmight: 'strike', heal: 'life', mheal: 'life', burn: 'craft', poison: 'craft', bleed: 'craft' }[a] || '', n); return { breath: `${q} breath`, nbreath: `${q} breath next turn`, draw: q > 1 ? `draw ${q} cards` : 'draw a card', guard: `${q} Guard`, might: `${q} Might`, tmight: `${q} Might until your next turn`, heal: `heal ${q}`, flask: 'a flask fills again', mheal: `they heal ${q}`, step: `${q} free ${q > 1 ? 'squares' : 'square'} to walk`, hit: `${q} damage to ${who[t]}`, mstrike: 'they strike at once if anybody is in reach' }[a] || (W[a] ? `${q} ${W[a].n} on ${who[t]}` : a); });
   if (R.if === 'third') return 'If a Guard card is your third card in a turn, ' + L.join(' and ') + '.' + (R.also ? ' ' + R.also : ''); return `${on_}: ${L.join(' and ')}.` + (R.lim ? ` ${R.lim === 1 ? 'Once' : R.lim === 2 ? 'Twice' : R.lim + ' times'} a turn.` : '');
 };
-if (typeof module !== 'undefined') module.exports = { T10, ORDERS, orderText, GROUND, PROPS, SIGS, sigText, TAKES, LIFE, WORDS, CARDS, RIGS, FOES, BOSS, BOSSWAYS, TRAITS, HIRES, OATHS, RULES, WARDS, ruleText };
+if (typeof module !== 'undefined') module.exports = { T10, ORDERS, orderText, GROUND, PROPS, FOOT, SORE, SIGS, sigText, TAKES, LIFE, WORDS, CARDS, RIGS, FOES, BOSS, BOSSWAYS, TRAITS, HIRES, OATHS, RULES, WARDS, ruleText };

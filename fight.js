@@ -69,6 +69,32 @@ const FT = (() => {
   // a number as this character has it
   const sc = (X.sc = (S, k, n) => Math.round(n * (k === 'life' ? S.K.s.life / R.life : (S.K.s[k] || 10) / 10))),
     CR = { burn: 1, poison: 1, bleed: 1 };
+  // Burn, Poison and Bleed on you are a share of your life, whatever you wear: nobody grows out of them (13.0)
+  const sore = (X.sore = (S, n) => Math.max(1, Math.round(n * R.sore * S.me.max))),
+    soreTop = u => Math.max(1, Math.ceil(u.max * R.soreMax));
+  // takes one of the three down on somebody of yours. n: what is left of it
+  const ease = (S, u, k, n) => {
+    if (!u.st[k] || n >= u.st[k]) return;
+    if (n > 0) u.st[k] = n;
+    else delete u.st[k];
+    if (u.raw?.[k]) u.raw = { ...u.raw, [k]: Math.min(u.raw[k], n) };
+    emit(S, { t: 'ease', id: u.id, k, n: u.st[k] || 0 });
+  };
+  // ---------- footing (13.0) ----------
+  // whoever leads: e.foot how many ways are still wanted, e.ways those he has felt, e.lost what this turn has taken from him, e.trip he misses his turn, e.fell the turn in which he went over (a boss gets up again)
+  const footCap = (X.footCap = e => (e.foot > 0 ? Math.max(1, Math.ceil(e.max * (e.boss ? R.footBoss : R.footCap))) : Infinity));
+  const footOf = (S, e) => (e.boss ? R.foot.boss : D(e).rival ? R.foot.rival : e.cap ? (S.w.tier >= R.foot.capTo ? R.foot.more : R.foot.cap) : 0);
+  const trouble = (S, e, w) => {
+    if (!e || !(e.foot > 0) || e.hp <= 0 || e.slp || S.over || (e.ways || []).includes(w)) return;
+    e.ways = [...(e.ways || []), w];
+    e.foot--;
+    emit(S, { t: 'foot', id: e.id, w, n: e.foot });
+    if (e.foot) return;
+    e.trip = 1;
+    e.fell = S.turn;
+    e.st.exposed = Math.max(e.st.exposed || 0, 2) + (S.yet ? 1 : 0);
+    emit(S, { t: 'trip', id: e.id });
+  };
 
   // ---------- geometry. Never slantwise ----------
   const key = (X.key = (S, y, c) => y * S.w.w + c),
@@ -226,7 +252,8 @@ const FT = (() => {
   const under = (X.under = (S, e, k) => (S.cmds || []).some(o => o.k === k && o.pk === e.pk)),
     /* three or fewer left and nobody on his way: they do not run and do not hang back, they close in */
     closing = (X.closing = S => !S.quiet && !S.waves.length && ((L => L.length > 0 && L.length <= R.close && !L.some(e => e.boss))(awake(S)))),
-    pace = (X.pace = (S, e) => (e.mv ? e.mv + (under(S, e, 'quick') || (!e.run && closing(S)) || (e.boss && gap(e, prey(S, e)) > AFAR) ? 1 : 0) : 0));
+    cornered = (X.cornered = S => S.w.tier >= 3 && closing(S)),
+    pace = (X.pace = (S, e) => (e.mv ? e.mv + (under(S, e, 'quick') || (!e.run && closing(S)) || (e.boss && gap(e, prey(S, e)) > AFAR) ? 1 : 0) + (S.w.tier >= 3 ? Math.min(R.chase, e.dry || 0) : 0) : 0));
   // the gap in the mill wheel: along the columns and back again
   const lane = (S, n) => ((w, p) => (p < w ? p : 2 * w - 2 - p))(CN(S), n % (2 * CN(S) - 2));
   // the other one of two who have somebody between them: straight across from e, as seen from t
@@ -537,6 +564,7 @@ const FT = (() => {
     if (t.st.exposed) v *= R.exposed;
     if (!mine && t.side === 'us' && src.id) {
       if (pinch(S, src, t)) v *= R.pinch;
+      if (!src.boss && cornered(S)) v *= R.corner; /* the last of them have nothing to lose (13.0) */
       if (t === S.me && S.struck && under(S, src, 'pile')) v *= 1 + R.pile * Math.min(R.pileMax, S.struck);
     }
     if (mine && foe && under(S, t, 'ranks') && near(S, t).some(e => !e.slp && e.pk === t.pk)) v *= R.ranks;
@@ -591,6 +619,14 @@ const FT = (() => {
     const g = why === 'hit' || why === 'bump' ? Math.min(u.g, v) : 0;
     u.g -= g;
     let l = v - g;
+    if (u.foot > 0 && why !== 'deep' && why !== 'burst') {
+      const most = Math.max(0, footCap(u) - (u.lost || 0));
+      if (l > most) {
+        l = most;
+        emit(S, { t: 'firm', id: u.id });
+      }
+    }
+    if (u.side === 'foe') u.lost = (u.lost || 0) + l;
     if (u.max < l && why !== 'deep') l = Math.min(l, 9999);
     if (u === S.me && l >= u.hp && has(S, 'vone') && !S.saved) {
       S.saved = 1;
@@ -672,8 +708,10 @@ const FT = (() => {
         if (t.slp) wake(S, t.pk, 'hit');
         const [w] = amount(S, { side: 'foe', st: {} }, t, gas && t.side === 'foe' ? Math.round(v / 3) : v);
         emit(S, { t: 'hit', id: t.id, by: u.id, d: w, g: Math.min(t.g, w), ty: 'fire', burst: 1 });
-        lose(S, t, w, 'hit');
+        const gone = lose(S, t, w, 'hit');
+        if (t.foot > 0) trouble(S, t, 'ground');
         if (S.over) return;
+        if (gone && t.side === 'us' && !t.thing && D(u).popFx) for (const k in D(u).popFx) give(S, t, k, sore(S, D(u).popFx[k]));
       }
     }
     if (u.boss && !mode(S, 'boss', u)) {
@@ -739,7 +777,10 @@ const FT = (() => {
       return lose(S, t, 1, 'hit', src);
     }
     let [v, sd] = amount(S, src, t, d, o);
-    if (t.slp) wake(S, t.pk, 'hit');
+    if (t.slp) {
+      wake(S, t.pk, 'hit');
+      o = { ...o, nap: 1 }; /* struck asleep: he had no footing to lose */
+    }
     if (t.tr === 'warded' && !t.wd && src.side === 'us') t.wd = 1;
     const foe = t.side === 'foe';
     if (foe && o.card && src === S.me) t.hk = S.turn; /* you hit him this turn: Hooks Outward */
@@ -768,6 +809,12 @@ const FT = (() => {
     emit(S, { t: 'hit', id: t.id, by: src.id, d: v, g, back: sd < 0, shell: sd > 0, ty: o.ty || 'phys' });
     if (t === S.me && src.side === 'foe') S.struck = (S.struck || 0) + 1;
     const l = lose(S, t, v, 'hit', src);
+    if (foe && t.foot > 0 && !o.nap) {
+      if (src.side === 'foe') trouble(S, t, 'ground');
+      else if (src.pal) trouble(S, t, 'hand');
+      else if (o.card && S.nc >= 3) trouble(S, t, 'third');
+      if (sd < 0 && src === S.me) trouble(S, t, 'back');
+    }
     if (o.cid && foe && D(t).learn) t.knows = [...(t.knows || []), o.cid];
     if (l > 0 && src.trait && TAKES[src.trait].latch) heal(S, src, l);
     if (src.side === 'foe' && src.hp > 0) {
@@ -778,8 +825,12 @@ const FT = (() => {
         lose(S, src, q, 'spike');
       }
       if (t === S.me && l > 0) fire_(S, 'hurt', src);
-      if (t === S.me && !l && v) fire_(S, 'block', src);
-      if (t === S.me && l > 0 && dng(S, 'cuts')) give(S, t, 'bleed', Math.round(2 * S.B));
+      if (t === S.me && !l && v) {
+        trouble(S, src, 'block');
+        fire_(S, 'block', src);
+        if (has(S, 'gdraw')) for (const k in CR) ease(S, t, k, 0);
+      }
+      if (t === S.me && l > 0 && dng(S, 'cuts')) give(S, t, 'bleed', sore(S, 2));
       if (l > 0 && D(src).latch) {
         heal(S, src, l);
         give(S, src, 'might', Math.round(D(src).latch * S.B));
@@ -804,8 +855,8 @@ const FT = (() => {
         emit(S, { t: 'spawn', id: n.id, how: 'split' });
       }
     }
-    /* Third Coat: what your Guard stops whole leaves nothing on you */
-    if (t.hp > 0 && !(t === S.me && src.side === 'foe' && !l && v && has(S, 'gdraw'))) for (const k in o.fx || {}) give(S, t, k, o.fx[k], src.side === 'us');
+    /* what Guard stops whole leaves nothing on you or yours */
+    if (t.hp > 0 && !(t.side === 'us' && src.side === 'foe' && !l && v)) for (const k in o.fx || {}) give(S, t, k, o.fx[k], src.side === 'us');
     if (sd < 0 && src === S.me && foe && !S.over) {
       if (o.card && (t.boss || D(t).rival) && t.hp > 0) t.felt = 1; /* he turns round once the card has landed: rounds */
       if (o.backFx && t.hp > 0) for (const k in o.backFx) give(S, t, k, sc(S, 'craft', o.backFx[k]), 1);
@@ -876,6 +927,12 @@ const FT = (() => {
     const q = n + (mine && u.side === 'foe' && !u.isnew && !u.st[k] && (k === 'exposed' ? S.yet : S.acts === u.id && (k === 'weak' || k === 'chill')) ? 1 : 0);
     if (k === 'exposed' || k === 'weak') u.st[k] = Math.min(5, Math.max(u.st[k] || 0, q) + (u.st[k] ? 1 : 0));
     else u.st[k] = (u.st[k] || 0) + q;
+    if (CR[k] && u.side === 'us') {
+      /* never more than a share of your life, and it waits until the end of your next turn: there is always a turn to answer it in */
+      u.st[k] = Math.min(u.st[k], soreTop(u));
+      u.raw = { ...u.raw, [k]: Math.min(u.st[k], (u.raw?.[k] || 0) + q) };
+    }
+    if (u.foot > 0 && mine && k !== 'might') trouble(S, u, 'word');
     emit(S, { t: 'st', id: u.id, k, n });
     if (mine && u.side === 'foe') fire_(S, 'word', u, k);
   });
@@ -910,7 +967,7 @@ const FT = (() => {
         }
         if (u && u.side === 'us' && !u.thing && !own && !(u === S.me && has(S, 'torch')) && oil(S, ...p) && !done.includes(u)) {
           done.push(u);
-          give(S, u, 'burn', Math.max(1, Math.round(2 * S.B)));
+          give(S, u, 'burn', sore(S, 2));
         }
       }
     emit(S, { t: 'fire', L, on: 1 });
@@ -967,9 +1024,12 @@ const FT = (() => {
       emit(S, { t: 'tick', id: u.id, k: 'bleed', d: v });
       lose(S, u, v, 'bleed');
     }
+    /* walked off: every square takes half of the fire off you, and shallows put it out */
+    if (u.side === 'us' && u.st.burn && (how === 'walk' || shallow(S, y, c))) ease(S, u, 'burn', shallow(S, y, c) ? 0 : Math.floor(u.st.burn / 2));
+    if (u.side === 'foe' && u.foot > 0 && how !== 'walk' && how !== 'follow' && S.mine) trouble(S, u, 'move');
     if (u.hp > 0 && S.fire[key(S, y, c)] && !u.pal) {
       if (u.side === 'foe') catches(S, u);
-      else if ((S.foefire || oil(S, y, c)) && !(u === S.me && has(S, 'torch'))) give(S, u, 'burn', Math.max(1, Math.round(2 * S.B)));
+      else if ((S.foefire || oil(S, y, c)) && !(u === S.me && has(S, 'torch'))) give(S, u, 'burn', sore(S, 2));
     }
   });
   const bumpV = S => sc(S, 'strike', has(S, 'slam') ? 10 : R.bump) + (has(S, 'yballast') ? S.me.g : 0);
@@ -990,6 +1050,7 @@ const FT = (() => {
     if ((f[0] === a && f[1] === b) || !count(S, '_turn', 1)) return false;
     e.f = f;
     astray(S, e);
+    trouble(S, e, 'move');
     emit(S, { t: 'turnto', id: e.id, f, how: 'turned' });
     emit(S, { t: 'plan', id: e.id });
     return true;
@@ -1069,9 +1130,11 @@ const FT = (() => {
         const v = u.side === 'foe' ? bumpV(S) : Math.round(R.bump * S.B);
         emit(S, { t: 'bump', id: u.id, y: u.y + a / 2, c: u.c + b / 2, d: v });
         lose(S, u, v, 'bump');
+        if (u.foot > 0) trouble(S, u, 'ground');
         if (w && w.hp > 0 && !S.over && w.side === 'foe') {
           emit(S, { t: 'tick', id: w.id, k: 'bump', d: v });
           lose(S, w, v, 'bump');
+          if (w.foot > 0) trouble(S, w, 'ground');
         }
         if (mine && !S.over && !u.prop) fire_(S, 'bump', u);
         break;
@@ -1712,6 +1775,7 @@ const FT = (() => {
       const v = u.id === 'me' ? N.me : u.side === 'us' ? N.pals.find(p => p.id === u.id) : N.foes.find(e => e.id === u.id) || waits(N, u.id),
         d = u.hp - Math.max(0, v ? v.hp : 0),
         st = {};
+      const ft = v && u.foot > 0 && v.foot !== u.foot ? v.foot : null;
       if (v)
         for (const k in WORDS) {
           const n = k === 'guard' ? v.g - u.g : (v.st[k] || 0) - (u.st[k] || 0);
@@ -1723,8 +1787,8 @@ const FT = (() => {
       const off = v?.int?.off && !u.int?.off ? u.int.might || 'call' : null;
       /* fool: he will strike a friend now */
       const fool = v?.fool && !u.fool ? 1 : 0;
-      if (d || turned || off || fool || Object.keys(st).length || (v && (v.y !== u.y || v.c !== u.c)))
-        o.push({ id: u.id, side: u.side, d, dead: !v || v.hp <= 0, st, y: v?.y, c: v?.c, ...(turned ? { turned } : {}), ...(off ? { off } : {}), ...(fool ? { fool } : {}) });
+      if (d || turned || off || fool || ft != null || Object.keys(st).length || (v && (v.y !== u.y || v.c !== u.c)))
+        o.push({ id: u.id, side: u.side, d, dead: !v || v.hp <= 0, st, y: v?.y, c: v?.c, ...(turned ? { turned } : {}), ...(off ? { off } : {}), ...(fool ? { fool } : {}), ...(ft != null ? { foot: ft } : {}) });
     }
     return o;
   });
@@ -1817,12 +1881,13 @@ const FT = (() => {
     }
   };
   X.drink = S => {
-    if (S.fl < 1 || S.drank || S.over || S.me.hp >= S.me.max) return false;
+    if (S.fl < 1 || S.drank || S.over || (S.me.hp >= S.me.max && !Object.keys(CR).some(k => S.me.st[k]))) return false;
     S.fl--;
     S.drank = S.quiet ? 0 : 1;
     S.mine = 1;
     emit(S, { t: 'flask' });
     heal(S, S.me, Math.round(S.me.max * (S.K.flask || R.flask)));
+    for (const k in CR) ease(S, S.me, k, 0);
     if (has(S, 'vflask') && !S.quiet) {
       give(S, S.me, 'guard', sc(S, 'guard', 15));
       draw(S, 1);
@@ -1864,6 +1929,7 @@ const FT = (() => {
       int: null,
       ...(PROPS[k] ? { prop: 1, hp: 1, max: 1 } : {}),
       ...(o.cap ? { cap: 1 } : {}),
+      ...(footOf(S, { boss: BOSS[k] ? 1 : 0, k, cap: o.cap }) && !S.w.soft ? { foot: footOf(S, { boss: BOSS[k] ? 1 : 0, k, cap: o.cap }) } : {}),
       ...(o.purse ? { purse: o.purse } : {}),
       ...(o.bx ? { bx: o.bx } : {}),
       ...(o.run ? { run: 1, mv: 1 } : {}),
@@ -2153,6 +2219,7 @@ const FT = (() => {
     S.waves = [];
     S.cmds = [];
     calmed(S);
+    S.sea = null;
     S.store = 0;
     fresh(S);
     emit(S, { t: 'quiet' });
@@ -2325,8 +2392,64 @@ const FT = (() => {
       m.c = c0;
     }
     S.struck = n0;
+    if (S.sea)
+      for (const p of seaCells(S)) {
+        const q = (o[key(S, ...p)] ??= { d: 0, soon: 0, by: [] });
+        q.d += seaD(S);
+        q.by.push('swell');
+      }
     return o;
   };
+  // the Swell (13.0): danger nobody can kill. Shown when the turn begins, breaks when it ends, over them as well as you.
+  // Two rows, or two columns, yours and one beside it: the side changes, so that one step does not always do. S.sea: { a: 'y' | 'c', at: [n, n] }
+  const seaCells = (X.seaCells = S => {
+      const o = [],
+        q = S.sea;
+      if (!q) return o;
+      for (let y = S.top; y < S.top + S.w.rows; y++) for (let c = S.col; c < S.col + CN(S); c++) if (q.at.includes(q.a === 'y' ? y : c) && !wall(S, y, c) && !wet(S, y, c)) o.push([y, c]);
+      return o;
+    }),
+    seaD = (X.seaD = S => Math.max(1, Math.round(S.me.max * R.swell.me))),
+    gather = S => {
+      S.sea = null;
+      const q = R.swell;
+      if (!S.w.sea || S.w.open || S.quiet || S.over || S.turn < q.from || (S.turn - q.from) % q.every || awake(S).some(e => e.boss)) return;
+      const a = S.w.sea,
+        m = S.me[a],
+        lo = a === 'y' ? S.top : S.col,
+        hi = lo + (a === 'y' ? S.w.rows : CN(S)) - 1,
+        d = ((S.turn - q.from) / q.every) % 2 ? 1 : -1,
+        n = m + d < lo || m + d > hi ? m - d : m + d;
+      S.sea = { a, at: [Math.min(m, n), Math.max(m, n)] };
+      emit(S, { t: 'gather', L: seaCells(S) });
+    },
+    breaks = S => {
+      if (!S.sea) return;
+      const L = seaCells(S),
+        T = bodies(S, L);
+      S.sea = null;
+      emit(S, { t: 'swell', L });
+      for (const p of L) delete S.fire[key(S, ...p)];
+      for (const u of T) {
+        if (S.over) return;
+        if (u.hp <= 0 || u.slp) continue;
+        if (u.prop) {
+          lose(S, u, 1, 'deep'); /* wet powder: it only sinks */
+          continue;
+        }
+        if (u.side === 'us') ease(S, u, 'burn', 0);
+        else if (u.st.burn) {
+          delete u.st.burn;
+          emit(S, { t: 'out', id: u.id });
+        }
+        if (u.thing) continue;
+        const v = Math.max(1, Math.round(u.max * (u.side === 'us' ? R.swell.me : R.swell.foe)));
+        emit(S, { t: 'hit', id: u.id, by: 'swell', d: v, g: Math.min(u.g, v), ty: 'cold' });
+        if (u === S.me) S.by = 'The Swell';
+        lose(S, u, v, 'hit');
+        if (u.foot > 0 && u.hp > 0) trouble(S, u, 'ground');
+      }
+    };
   // Long Swell: on every other turn of a fight they only stand there
   const calm = (X.calm = S => !!has(S, 'p_swell') && S.turn > 0 && S.turn % 2 === 0);
   // ---------- monsters ----------
@@ -2377,6 +2500,7 @@ const FT = (() => {
       if (d.heat && !(d.cool && cools(S, e))) give(S, e, 'might', Math.round(d.heat * S.B));
       e.turn++;
       e.int = { n: 1, ...b };
+      if (e.boss && e.int.n > 1 && e.hp <= e.max / 2 && S.w.tier >= 5) e.int.n--; /* under half of his life he no longer waits (13.0) */
       if (b.k === 'comb') {
         e.lane = e.lane == null ? S.me.c - S.col : e.lane + 1;
         e.int.lane = lane(S, e.lane);
@@ -2384,9 +2508,9 @@ const FT = (() => {
       if (d.loop && e.hp <= e.max / 2 && (b.k === 'rows' || b.k === 'cols')) e.int.alt = n % 2;
       if (e.int.fx) {
         e.int.fx = { ...b.fx };
-        for (const k in e.int.fx) if (CR[k]) e.int.fx[k] = Math.max(1, Math.round(b.fx[k] * S.B));
+        for (const k in e.int.fx) if (CR[k]) e.int.fx[k] = sore(S, b.fx[k]);
       }
-      for (const k of ['d', 'might']) if (b[k]) e.int[k] = Math.max(1, Math.round(b[k] * S.B * (e.bx || 1)));
+      for (const k of ['d', 'might']) if (b[k]) e.int[k] = Math.max(1, Math.round(b[k] * S.B * (e.bx || 1) * (e.boss && k === 'd' && S.w.tier >= 5 ? R.bossBx : 1)));
       /* three turns without reaching anybody: he comes looking. The one who shoots always, anybody else only if there is no dry way */ if (
         b.go &&
         !d.loop &&
@@ -2748,8 +2872,16 @@ const FT = (() => {
   const tick = (S, u) => {
     for (const k of ['burn', 'poison'])
       if (u.st[k] && u.hp > 0 && !S.over) {
-        const v = bite(u, u.st[k]),
-          foe = u.side === 'foe';
+        const foe = u.side === 'foe',
+          v = foe ? bite(u, u.st[k]) : u.st[k] - (u.raw?.[k] || 0);
+        if (!foe) {
+          if (v <= 0) continue;
+          emit(S, { t: 'tick', id: u.id, k, d: v });
+          lose(S, u, v, k);
+          if (k === 'burn' && u === S.me && has(S, 'vclean')) ease(S, u, k, 0);
+          if (k === 'poison') ease(S, u, k, u.st[k] - q4(u.st[k]));
+          continue;
+        }
         if (k === 'burn' && foe && has(S, 'fuse')) {
           const q = bite(u, u.hp); /* what it takes to go off: his life, or as much of it as Burn may take at one time */
           if (u.st.burn >= q) {
@@ -2766,7 +2898,6 @@ const FT = (() => {
         lose(S, u, v, k);
         if (k === 'burn') {
           if (u.st[k]) u.st[k] += q4(u.st[k]);
-          if (u === S.me && has(S, 'vclean')) delete u.st[k];
         } else if (u.st[k] && !(foe && has(S, 'brew'))) {
           u.st[k] -= q4(u.st[k]);
           if (u.st[k] <= 0) delete u.st[k];
@@ -2786,6 +2917,15 @@ const FT = (() => {
     S.paces = S.fast = 0;
     S.nc = 0;
     feet(S, S.nfree);
+    for (const e of S.foes) {
+      e.lost = 0;
+      if (e.boss && e.fell && S.turn - e.fell > R.footBack && e.hp > 0) {
+        e.fell = 0;
+        e.ways = [];
+        e.foot = R.foot.boss;
+        emit(S, { t: 'foot', id: e.id, n: e.foot, up: 1 });
+      }
+    }
     S.used = [];
     S.cnt = {};
     S.tk = S.rushed = 0;
@@ -2828,6 +2968,7 @@ const FT = (() => {
     S.nbreath = S.ndraw = S.nfree = 0;
     pay_(S);
     S.mine = 0;
+    gather(S);
     emit(S, { t: 'turn', n: S.turn });
     rest(S);
   };
@@ -2960,6 +3101,7 @@ const FT = (() => {
     S.hand = kept;
     S.keep = 0;
     S.left += S.breath;
+    S.left_ = S.breath;
     sigs(S, 'end');
     S.mine = 0;
     S.yet = 1;
@@ -2973,6 +3115,8 @@ const FT = (() => {
     S.held = !S.moved;
     S.walked1 = S.paces === 1 ? 1 : 0;
     if (S.held) S.holds++;
+    if (S.held) ease(S, S.me, 'bleed', 0);
+    if (S.me.st.poison && S.left_ > 0) ease(S, S.me, 'poison', Math.floor(S.me.st.poison / 2 ** S.left_));
     S.struck = 0;
     emit(S, { t: 'theirs' });
     /* whoever is turned on a friend is quicker than the friend */ const slow = e => (e.fool && e.int ? 0 : 1);
@@ -2988,7 +3132,11 @@ const FT = (() => {
       e.g = Math.floor(e.g * R.keepGuard);
       const was = e.ice;
       if (e.ice) e.ice--;
-      if (froze(e) || was) {
+      if (e.trip) {
+        e.trip = 0;
+        emit(S, { t: 'over_', id: e.id });
+        if (e.int?.n > 1 && !PLACED.includes(e.int.k)) e.int.n = Math.max(2, e.int.n);
+      } else if (froze(e) || was) {
         emit(S, { t: 'frozen', id: e.id });
         if (e.st.chill >= R.freeze) {
           delete e.st.chill;
@@ -3052,6 +3200,8 @@ const FT = (() => {
     }
     S.yet = S.acts = 0;
     if (S.over) return;
+    breaks(S);
+    if (S.over) return;
     /* lit kegs, and those that stand in fire */
     for (const e of S.foes)
       if (e.prop && e.hp > 0 && (e.lit || S.fire[key(S, e.y, e.c)]) && !S.over && on(S, e.y, e.c)) lose(S, e, 1, 'burn');
@@ -3060,7 +3210,8 @@ const FT = (() => {
       if (u.hp > 0) {
         tick(S, u);
         if (S.over) return;
-        fade(S, u, ['bleed', 'exposed', 'weak']);
+        if (u.raw) u.raw = null;
+        fade(S, u, u === S.me ? ['exposed', 'weak'] : ['bleed', 'exposed', 'weak']);
       }
     if (has(S, 'catch'))
       for (const [e, n] of awake(S)
@@ -3125,6 +3276,12 @@ const FT = (() => {
   // does he fall before he has had his turn, if you end yours now? Burn, Poison and a fuse work after he has struck, so whoever only burns to death strikes first. A: FT.ahead(S), if it is there already
   X.diesBefore = (S, id, A = X.ahead(S)) => A.before.includes(id);
   // the same for one square: you step to (y, c) and end the turn. null: you cannot get there. hits: every blow on you, on the way there too
+  // new Burn, Poison or Bleed the end of the turn leaves on you: { burn: n }. ev: what happened, N: how it stands then
+  X.leaves = (N, ev) => {
+    const o = {};
+    for (const e of ev || []) if (e.t === 'st' && e.id === 'me' && CR[e.k] && N.me.st[e.k]) o[e.k] = N.me.st[e.k];
+    return o;
+  };
   X.stand = (S, y, c) => {
     if (S.over || S.quiet) return null;
     const N = copy(S);
@@ -3133,7 +3290,7 @@ const FT = (() => {
     const hits = N.ev.filter(e => e.t === 'tick' && e.id === 'me').map(e => ({ by: e.k, id: 'me', d: e.d, g: 0 }));
     if (N.over) return { me: S.me.hp - Math.max(0, N.me.hp), dead: N.over === 'lost', hits };
     const A = X.ahead(N);
-    return { me: S.me.hp - Math.max(0, A.N.me.hp), dead: A.dead, hits: [...hits, ...A.hits.filter(h => h.id === 'me')] };
+    return { me: S.me.hp - Math.max(0, A.N.me.hp), dead: A.dead, sore: X.leaves(A.N, A.N.ev), hits: [...hits, ...A.hits.filter(h => h.id === 'me')] };
   };
   // who could reach you on each square you may step to, and on your own. No figures: the exact loss is stand().
   // strike: somebody who, moving as he would, could hit you there. slam: a square that is red now and struck when this turn ends. soon: red, but not struck yet
@@ -3547,6 +3704,7 @@ const FT = (() => {
       debt: [],
       fire: {},
       foefire: 0,
+      sea: null,
       clear: 0,
       store: 0,
       many: 0,

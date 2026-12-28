@@ -21,7 +21,7 @@ const worth = S => {
     Math.min(20, lf) * 0.8 +
     (m.g / B) * (S.K.r.keep && !S.moved ? 0.75 : 0.3) +
     ((m.st.might || 0) / L) * 2.5 -
-    ((m.st.poison || 0) * 2 + (m.st.burn || 0) * 3 + (m.st.bleed || 0)) / B -
+    (((m.st.poison || 0) * 1.6 + (m.st.burn || 0) * 1.8 + (m.st.bleed || 0) * 0.6) / B) * 1.5 -
     (m.st.exposed || 0) * 2 -
     (m.st.weak || 0) * 2 +
     S.fl * 9 +
@@ -40,6 +40,7 @@ const worth = S => {
       (s.weak || 0) +
       (s.chill || 0) * 1.5 +
       (s.shock || 0);
+    if (e.ways) v += e.ways.length * (e.boss ? 3 : 2) + (e.trip ? 6 : 0);
   }
   /* who waits for room counts as much as if he stood there */ for (const w of S.waves) for (const k of w.ks) v -= 5 + (k.u ? k.u.hp / L : FOES[k.k || k].hp * (k.x || w.x || 1));
   if (S.soul) v += PEOPLE.worth(S);

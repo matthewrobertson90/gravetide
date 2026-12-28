@@ -13,7 +13,7 @@ const SHORE = (() => {
   // C the captain, S who shoots or curses, F the front, B somebody big, L who comes round the side. A place nobody takes is open ground. Ten rows; they come from the top and you from below, and the last three rows are yours
   const LANDS = (X.LANDS = {
     streets: {
-      n: 'Streets', d: 'House fronts and alleys. Few of them can reach you at a time, but shots carry far.',
+      n: 'Streets', sea: 'c', d: 'The swell runs up them. House fronts and alleys. Few of them can reach you at a time, but shots carry far.',
       T: T_(`
         ..S.C.S..  .##...##.  .##F.F##.  L..F.F..L  .##...##.  .##.K.##.  .........  ....H....  .#.....#.  .........
 
@@ -26,7 +26,7 @@ const SHORE = (() => {
         #..SCS..#  #.......#  ...F.F...  .##.B.##.  .##...##.  L.......L  ..K.H.K..  .........  ##.....##  .........`)
     },
     causeway: {
-      n: 'The causeway', d: 'A road with deep water on both sides. Anyone small shoved off it drowns.',
+      n: 'The causeway', sea: 'y', d: 'A swell breaks across it. A road with deep water on both sides. Anyone small shoved off it drowns.',
       T: T_(`
         ~~.SCS.~~  ~~..B..~~  ~..F.F..~  ~..F.F..~  ~~..w..~~  ~~.www.~~  L..w.w..L  ~.......~  ~~..H..~~  ~~~...~~~
 
@@ -52,7 +52,7 @@ const SHORE = (() => {
         .C.....S.  ..F...F..  ...F.F...  ..S.B....  .#.....#.  ...K.....  L.......L  .....H...  .H.....#.  .........`)
     },
     islands: {
-      n: 'Islands', d: 'Ground in pieces, with water between. Every crossing is narrow.',
+      n: 'Islands', sea: 'y', d: 'A swell breaks over them. Ground in pieces, with water between. Every crossing is narrow.',
       T: T_(`
         .S.~C~.S.  ...~.~...  .F.....F.  ~~.F.F.~~  ~~..w..~~  ....w....  .L..w..L.  .H.~~~.H.  ...~~~...  .........
 
@@ -65,7 +65,7 @@ const SHORE = (() => {
         ~~.S.S.~~  ~...C...~  ..F.~.F..  .F.~~~.F.  L..~~~..L  ...~~~...  ~...K...~  ~~.....~~  ...H.H...  .........`)
     },
     wharf: {
-      n: 'The wharf', d: 'Powder kegs and spilt oil. Fire and blasts hurt you as well as them.',
+      n: 'The wharf', sea: 'c', d: 'A swell runs up it. Powder kegs and spilt oil. Fire and blasts hurt you as well as them.',
       T: T_(`
         .S..C..S.  .K.....K.  ..F.F.F..  ...ooo...  L..ooo..L  ...o.o...  .K.....K.  ....H....  ~~.....~~  ~~~...~~~
 
@@ -221,6 +221,7 @@ const SHORE = (() => {
     return out.sort((a, b) => FOES[b].w - FOES[a].w);
   };
   // somebody out of SPOIL steps in for those of a company who do the same work
+  X.LATER = { n: [1, 2], t: 4, move: 0 };
   const spoiled = (X.spoil = (P, Z) => {
     const Q = { ...P, F: [...(P.F || [])], S: [...(P.S || [])], L: [...(P.L || [])], B: [...(P.B || [])] };
     Z.k.forEach((k, i) => {
@@ -250,6 +251,16 @@ const SHORE = (() => {
     const cap = t >= 3 && !o.early;
     out.C = { k: P.C, cap: cap ? 1 : 0, ...(cap ? PAR.cap : part(P.C)) };
     out.waves = (P.W || []).map(([n, ks]) => ({ t: n, ks: ks.map(k => ({ k, ...part(k) })) }));
+    /* 13.0: not all of them at once, or the first turn is the whole fight. From tier 4 some of the front come up when it has begun: studio/thirteen/DESIGN.md */
+    if (t >= 4 && !o.early) {
+      const L = out.L.length > 1 ? out.L : out.F,
+        n = X.LATER.n[t >= 9 ? 1 : 0],
+        m = X.LATER.move ? Math.min(n, L.length - 1) : 0,
+        ks = L.slice(L.length - Math.min(n, L.length)).map(q => ({ ...q }));
+      while (ks.length < n) ks.push({ k: 'husk', ...PAR.file });
+      L.length -= Math.max(0, m);
+      out.waves.push({ t: X.LATER.t, ks });
+    }
     if (t >= 10) out.waves[0].ks.push({ k: pick(['husk', 'hound']), ...PAR.file });
     if (o.second) out.waves.push({ t: 4, ks: ['husk', 'hound', 'husk'].map(k => ({ k, ...PAR.file })) });
     const up = Math.min(1, Math.max(0, (t - GROWN.from) / (GROWN.to - GROWN.from)));
@@ -448,6 +459,7 @@ const SHORE = (() => {
       hatch,
       kegs,
       land,
+      ...(t >= 4 && !o.early && !o.room && LANDS[land].sea ? { sea: LANDS[land].sea } : {}),
       mend: T10.mend,
       top: Math.max(0, h - ROWS),
       me: [h - 2, 4],

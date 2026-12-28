@@ -1592,7 +1592,7 @@ Object.assign(Field.prototype, {
       }
       const { hp, max, g, y, c, f, slp, r } = u;
       if (v.y !== y || v.c !== c) v.wp = null;
-      Object.assign(v, { hp, max, g, y, c, f, slp, r, st: { ...u.st }, chg: u.chg, pose: u.pose, tr: u.tr, drown: 0 });
+      Object.assign(v, { hp, max, g, y, c, f, slp, r, foot: u.foot, foot0: u.foot0, st: { ...u.st }, chg: u.chg, pose: u.pose, tr: u.tr, drown: 0 });
       v.w = v.h = v.s = u.s;
     }
     for (const v of this.V.values()) if (!seen.has(v.id) && !v.dead && !v.leave) v.slp ? (v.leave = this.t) : this.V.delete(v.id);
@@ -2060,6 +2060,79 @@ Object.assign(Field.prototype, {
           if (e.k === 'chill' && v.st.chill >= 3 && !v.me && g) X.iceBurst(this.foot(v).x, this.foot(v).y, U * 0.7, 0.8);
           sfx({ burn: 'burn', poison: 'poison', bleed: 'bleed', chill: 'chill', shock: 'shock' }[e.k] || 'hex', { v: 0.7, ...pan });
           w = 10;
+        }
+        break;
+      case 'gather':
+        /* a wave is on its way: the board shows where */
+        if (!this.seaSaid) {
+          this.seaSaid = 1;
+          this.big('The swell', '#bfeee6', 'Breaks when you end the turn. It cannot be fought', 0);
+          w = 420;
+        } else w = 60;
+        sfx('tide_up', { v: 0.7 });
+        break;
+      case 'swell':
+        /* it breaks: square after square along the way it runs, spray and foam */
+        sfx('tide_up', { v: 1.3, rate: 0.8 });
+        this.kick(8);
+        if (g)
+          e.L.forEach(([y, c], i) => {
+            const a = new Set(e.L.map(p => p[0])).size < 3 ? c - (this.left || 0) : this.top + ROWS - y;
+            X.after(a * 0.035, () => {
+              const p = this.at(y, c);
+              for (let j = 0; j < 3; j++) X.spray(p.x + rnd(-0.4, 0.4) * p.s, p.y, 'wet', 0.9);
+              X.ev(0.5, q => X.ring(LG, p.x, p.y, p.s * (0.2 + eo(q) * 0.6), [0.72, 0.94, 0.92], 1 - q, 0.88, 0.07, 0.3, 0.4));
+            });
+          });
+        w = 330;
+        break;
+      case 'ease':
+        if (v) {
+          /* walked off, closed or breathed out: said in what is left of it */
+          if (e.n) v.st[e.k] = e.n;
+          else delete v.st[e.k];
+          if (v.me) this.tell(v, e.n ? `${WN[e.k]} ${e.n}` : { burn: 'fire out', bleed: 'wound closes', poison: 'poison gone' }[e.k], e.n ? KC[e.k] : '#a9f0e4', 15, '', -22);
+          if (g && e.k === 'burn') X.puffs(this.foot(v).x, this.foot(v).y - U * 0.3, 2, 40, U * 0.45, [0.6, 0.7, 0.72], 0.4);
+          w = v.me && !e.n ? 60 : 10;
+        }
+        break;
+      case 'foot':
+        if (v) {
+          v.foot = e.n;
+          if (e.up) this.tell(v, 'finds his feet', '#e9dcc0', 15);
+          else if (e.n) {
+            this.tell(v, FOOT[e.w].n, '#ffd98a', 16, `footing ${e.n}`, 12);
+            sfx('a_creak', { v: 0.9, ...pan });
+            if (g) this.kick(3);
+          }
+          w = e.up || e.n ? 45 : 0;
+        }
+        break;
+      case 'trip':
+        if (v) {
+          v.foot = 0;
+          this.tell(v, 'Goes down', '#ffd27a', 25, 'misses a turn, Exposed').d = 1.1;
+          sfx('hit_phys', { v: 1.3, rate: 0.7, ...pan });
+          if (g) {
+            const p = this.foot(v);
+            X.puffs(p.x, p.y, 8, 200, U * 0.8, [0.5, 0.44, 0.36], 0.7);
+            X.ev(0.5, q => X.ring(LG, p.x, p.y, p.s * (0.3 + eo(q) * 1.1), [1, 0.78, 0.42], 1 - q, 0.88, 0.07, 0.3, 0.4));
+            this.kick(9);
+          }
+          w = 230;
+        }
+        break;
+      case 'firm':
+        if (v && this.t - (v.fmT ?? -9) > 1.2) {
+          v.fmT = this.t;
+          this.tell(v, 'keeps his feet', '#c9c0aa', 14, '', 10);
+          w = 30;
+        }
+        break;
+      case 'over_':
+        if (v) {
+          this.tell(v, 'getting up', '#c9c0aa', 15);
+          w = 60;
         }
         break;
       case 'out':
@@ -2972,6 +3045,30 @@ Object.assign(Field.prototype, {
       x.fillText(s, bx, by);
       x.textBaseline = 'alphabetic';
     }
+    if (v.foot0 && !v.slp) {
+      /* his footing: a bronze stud for each way that is still wanted. Hollow: gone, or it would go with what you are holding */
+      const n = v.foot0,
+        lit = v.foot || 0,
+        pv = this.I.pv?.get(v.id)?.foot,
+        r = (v.boss ? 5.2 : 4.2) * z,
+        gp = r * 2.5,
+        Y = v.tag ? y + h / 2 : y - r - 2.5 * z;
+      for (let i = 0; i < n; i++) {
+        /* the plaque of a captain stands where they would be: beside his bar then */ const X = v.tag ? l + w + r + 4 * z + i * gp : p.x + (i - (n - 1) / 2) * gp,
+          goes = pv != null && i >= pv && i < lit;
+        x.beginPath();
+        x.moveTo(X, Y - r);
+        x.lineTo(X + r, Y);
+        x.lineTo(X, Y + r);
+        x.lineTo(X - r, Y);
+        x.closePath();
+        x.fillStyle = i < lit && !goes ? '#e8b25c' : 'rgba(8,10,10,.85)';
+        x.fill();
+        x.lineWidth = goes ? 2.2 * z : 1.4 * z;
+        x.strokeStyle = goes ? '#fff0c8' : i < lit ? '#3a2408' : '#8a7550';
+        x.stroke();
+      }
+    }
     const W = Object.keys(v.st).filter(k => v.st[k] > 0 && k !== 'guard');
     if (W.length) {
       if (hot || v.me) {
@@ -2987,9 +3084,17 @@ Object.assign(Field.prototype, {
           x.roundRect(X, Y - 8 * z, ws[i], 16 * z, 4);
           x.fill();
           x.fillStyle = KC[k];
-          x.beginPath();
-          x.arc(X + 7 * z, Y, 3.4 * z, 0, 7);
-          x.fill();
+          if (v.me && IC10_[k]) {
+            x.save();
+            x.translate(X + 1.2 * z, Y - 5.6 * z);
+            x.scale((11 * z) / 64, (11 * z) / 64);
+            x.fill(sgp(k), 'evenodd');
+            x.restore();
+          } else {
+            x.beginPath();
+            x.arc(X + 7 * z, Y, 3.4 * z, 0, 7);
+            x.fill();
+          }
           x.textAlign = 'left';
           x.fillText(v.st[k], X + 12 * z, Y + 0.5);
           X += ws[i] + 3;
@@ -3024,7 +3129,7 @@ Object.assign(Field.prototype, {
       sub = full ? s.x || '' : '',
       ic = (!full || s.warn) && !n ? (s.idle ? 10 : 15) * z : 0,
       tn = !full && s.tn ? String(s.tn) : '',
-      wi = !full && n && s.w ? 13 * z : 0,
+      wi = !full && n && s.w ? (IC10_[s.w] ? 19 : 13) * z : 0,
       sk = n && s.sk ? 16 * z : 0;
     x.font = f1;
     const wv = v ? x.measureText(v).width : 0;
@@ -3284,9 +3389,17 @@ Object.assign(Field.prototype, {
         }
         if (b.wi) {
           x.save();
-          x.translate(l, y1 - b.wi / 2);
-          x.scale(b.wi / 64, b.wi / 64);
-          x.fillStyle = KC[s.w] || c1;
+          if (IC10_[s.w]) {
+            /* what it leaves on you if any of it gets through: a seal in its own colour, as loud as the figure */
+            x.fillStyle = KC[s.w];
+            x.beginPath();
+            x.arc(l + b.wi / 2, y1, b.wi / 2 + 1, 0, 7);
+            x.fill();
+          }
+          const wi = IC10_[s.w] ? b.wi * 0.72 : b.wi;
+          x.translate(l + (b.wi - wi) / 2, y1 - wi / 2);
+          x.scale(wi / 64, wi / 64);
+          x.fillStyle = IC10_[s.w] ? '#1c0a04' : KC[s.w] || c1;
           x.fill(sgp(s.w), 'evenodd');
           x.restore();
         }
@@ -3312,7 +3425,7 @@ Object.assign(Field.prototype, {
   // your own square: all that lands on it, what Guard takes of that, and what is left for you to lose
   mineBox(x, p, z, hard = [], soft = [], lap) {
     const M = this.I.mine,
-      T = [`${M.then ? 'then ' : ''}${M.dead ? 'you fall' : M.lose ? `lose ${M.lose}` : M.hit ? 'Guard holds' : 'safe'}`, '']; /* blow by blow, and what Guard takes of it: under the board */
+      T = [`${M.then ? 'then ' : ''}${M.dead ? 'you fall' : M.lose ? `lose ${M.lose}` : M.hit ? 'Guard holds' : 'safe'}`, Object.entries(M.sore || {}).map(([k, n]) => `${WN[k]} ${n}`).join(', ')]; /* blow by blow, and what Guard takes of it: under the board */
     x.font = `700 ${Math.round((M.lose ? 17 : 13) * z)}px ${M.lose ? FG : FN}`;
     const a = x.measureText(T[0]).width;
     x.font = `700 ${Math.round(12.5 * z)}px ${FN}`;
@@ -3738,6 +3851,7 @@ Object.assign(Field.prototype, {
     else this.flat(dt);
   }
 });
+const IC10_ = { burn: 1, poison: 1, bleed: 1 }; // drawn as themselves on you: what is on you has an answer, so it has to be seen
 const CRN = { burn: 1, poison: 1, bleed: 1, might: 1, chill: 1, shock: 1 };
 // ---------- 11.0: the signatures on the ground. Told by c.js in I.sig (studio/ui/work/sig.js): graves [{ y, c, t (what he would keep), hot }], arc [[y, c]], free [[y, c]], pass [{ a, b }]; sgs = { store, more } for the rods ----------
 {
@@ -6021,6 +6135,31 @@ TALL.keg = 1.45;
         edge(4, '#cdeee4', 1);
         x.restore();
       }
+      if (I.sea) {
+        /* the swell, before it breaks: rows of foam across the squares it takes, thickest where it comes from */
+        x.save();
+        x.lineCap = 'round';
+        for (const [y, c] of I.sea.L) {
+          if (!on({ y, c })) continue;
+          const X = (c - A0) * Q,
+            Y = (y - T) * Q;
+          for (const k of [0.22, 0.52, 0.82]) {
+            for (const [w, col] of [[9, 'rgba(4,20,24,.5)'], [4.5, `rgba(206,240,234,${0.75 - k * 0.45})`]]) {
+              x.lineWidth = w;
+              x.strokeStyle = col;
+              x.beginPath();
+              for (let i = 0; i <= 8; i++) {
+                const u = (i / 8) * Q,
+                  h = Math.sin((i / 8) * Math.PI * 2 + (y + c) * 0) * Q * 0.045 + k * Q;
+                /* rows are crossed by crests that lie along the way it runs */ if (I.sea.a === 'y') i ? x.lineTo(X + h, Y + u) : x.moveTo(X + h, Y + u);
+                else i ? x.lineTo(X + u, Y + h) : x.moveTo(X + u, Y + h);
+              }
+              x.stroke();
+            }
+          }
+        }
+        x.restore();
+      }
       const r = I.reach;
       if (r) {
         const L = r.cells.map(([y, c]) => ({ y, c })).filter(on),
@@ -6148,6 +6287,25 @@ TALL.keg = 1.45;
           x.strokeText(q.n, p.x, p.y);
           x.fillStyle = '#f0c9b4';
           x.fillText(q.n, p.x, p.y);
+          /* and what it would leave on you: Burn, Poison or Bleed in its own colour beside the figure */
+          (q.sore || []).slice(0, 2).forEach((k, i) => {
+            const r = f * 0.42,
+              X = p.x + x.measureText(q.n).width / 2 + r * 1.25,
+              Y = p.y + (q.sore.length > 1 ? (i ? 1 : -1) * r * 1.05 : 0);
+            x.fillStyle = KC[k];
+            x.beginPath();
+            x.arc(X, Y, r, 0, 7);
+            x.fill();
+            x.lineWidth = 1.2;
+            x.strokeStyle = 'rgba(16,4,3,.85)';
+            x.stroke();
+            x.save();
+            x.translate(X - r * 0.72, Y - r * 0.72);
+            x.scale((r * 1.44) / 64, (r * 1.44) / 64);
+            x.fillStyle = '#1c0a04';
+            x.fill(sgp(k), 'evenodd');
+            x.restore();
+          });
         }
         out.push({ x0: p.x - f * 0.8, x1: p.x + f * 0.8, y0: p.y - f * 0.55, y1: p.y + f * 0.55, k: 5 });
       }

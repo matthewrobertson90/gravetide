@@ -197,3 +197,6 @@
 #fight .g-dob{grid-area:info;align-self:end;justify-self:end;position:relative;z-index:4;pointer-events:none;padding:0 12px 5px 0}#fight .g-dob:empty{display:none}#fight .g-dob .g-do{pointer-events:auto;min-width:112px;min-height:44px;margin:0;padding:3px 14px;border:0 solid;border-image:url(assets/ui/bronze/plate.webp) 40 44 fill/12px 13px stretch;font-size:16px;line-height:1.1;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}#fight .g-dob .g-do small{font-size:13px;color:#cfc7b4}
 #fight .g-info.dbr:not(.hi){padding-right:136px}#fight .g-info.dbb:not(.hi){padding-bottom:54px}
 .cpk header p.cwn{margin:6px auto 0;max-width:none;color:#ffb27a;font-weight:600}
+
+/* 13.0: what is on you and what takes it off; his footing */
+#fight .g-sore{display:inline-block;margin:0 6px 2px 0;padding:1px 7px 1px 3px;border-left:3px solid var(--k,#ff8b3d);background:#05090b99;border-radius:3px}#fight .g-ways2{display:flex;flex-wrap:wrap;gap:4px;margin:3px 0}#fight .g-ways2 i{font:600 11.5px/1 "Gravetide Text",sans-serif;padding:4px 7px;border-radius:4px;color:#e8c98a;background:#05090bd9;border:1px solid #6b532b}#fight .g-ways2 i.on{color:#8d887c;border-color:#33302a;text-decoration:line-through}

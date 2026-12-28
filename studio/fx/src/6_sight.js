@@ -69,6 +69,31 @@
         edge(4, '#cdeee4', 1);
         x.restore();
       }
+      if (I.sea) {
+        /* the swell, before it breaks: rows of foam across the squares it takes, thickest where it comes from */
+        x.save();
+        x.lineCap = 'round';
+        for (const [y, c] of I.sea.L) {
+          if (!on({ y, c })) continue;
+          const X = (c - A0) * Q,
+            Y = (y - T) * Q;
+          for (const k of [0.22, 0.52, 0.82]) {
+            for (const [w, col] of [[9, 'rgba(4,20,24,.5)'], [4.5, `rgba(206,240,234,${0.75 - k * 0.45})`]]) {
+              x.lineWidth = w;
+              x.strokeStyle = col;
+              x.beginPath();
+              for (let i = 0; i <= 8; i++) {
+                const u = (i / 8) * Q,
+                  h = Math.sin((i / 8) * Math.PI * 2 + (y + c) * 0) * Q * 0.045 + k * Q;
+                /* rows are crossed by crests that lie along the way it runs */ if (I.sea.a === 'y') i ? x.lineTo(X + h, Y + u) : x.moveTo(X + h, Y + u);
+                else i ? x.lineTo(X + u, Y + h) : x.moveTo(X + u, Y + h);
+              }
+              x.stroke();
+            }
+          }
+        }
+        x.restore();
+      }
       const r = I.reach;
       if (r) {
         const L = r.cells.map(([y, c]) => ({ y, c })).filter(on),
@@ -196,6 +221,25 @@
           x.strokeText(q.n, p.x, p.y);
           x.fillStyle = '#f0c9b4';
           x.fillText(q.n, p.x, p.y);
+          /* and what it would leave on you: Burn, Poison or Bleed in its own colour beside the figure */
+          (q.sore || []).slice(0, 2).forEach((k, i) => {
+            const r = f * 0.42,
+              X = p.x + x.measureText(q.n).width / 2 + r * 1.25,
+              Y = p.y + (q.sore.length > 1 ? (i ? 1 : -1) * r * 1.05 : 0);
+            x.fillStyle = KC[k];
+            x.beginPath();
+            x.arc(X, Y, r, 0, 7);
+            x.fill();
+            x.lineWidth = 1.2;
+            x.strokeStyle = 'rgba(16,4,3,.85)';
+            x.stroke();
+            x.save();
+            x.translate(X - r * 0.72, Y - r * 0.72);
+            x.scale((r * 1.44) / 64, (r * 1.44) / 64);
+            x.fillStyle = '#1c0a04';
+            x.fill(sgp(k), 'evenodd');
+            x.restore();
+          });
         }
         out.push({ x0: p.x - f * 0.8, x1: p.x + f * 0.8, y0: p.y - f * 0.55, y1: p.y + f * 0.55, k: 5 });
       }
