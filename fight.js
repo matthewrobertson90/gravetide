@@ -84,7 +84,7 @@ const FT = (() => {
   // ---------- footing (13.0) ----------
   // whoever leads: e.foot how many ways are still wanted, e.ways those he has felt, e.lost what this turn has taken from him, e.trip he misses his turn, e.fell the turn in which he went over (a boss gets up again)
   const footCap = (X.footCap = e => (e.foot > 0 ? Math.max(1, Math.ceil(e.max * (e.boss ? R.footBoss : R.footCap))) : Infinity));
-  const footOf = (X.footOf = (S, e) => (e.boss ? R.foot.boss : D(e).rival ? R.foot.rival : e.cap ? (S.w.tier >= R.foot.capTo ? R.foot.more : R.foot.cap) : 0));
+  const footOf = (X.footOf = (S, e) => (S.w.early /* the first six maps */ ? 0 : e.boss ? R.foot.boss : D(e).rival ? R.foot.rival : e.cap ? (S.w.tier >= R.foot.capTo ? R.foot.more : R.foot.cap) : 0));
   const trouble = (S, e, w) => {
     if (!e || !(e.foot > 0) || e.hp <= 0 || e.slp || S.over || (e.ways || []).includes(w)) return;
     e.ways = [...(e.ways || []), w];
@@ -1906,8 +1906,10 @@ const FT = (() => {
       emit(S, { t: 'draw', u: k.u });
     }
   };
+  // is there anything a flask would do: life to mend, or Burn, Poison or Bleed to take off
+  X.thirst = S => S.me.hp < S.me.max || Object.keys(CR).some(k => S.me.st[k] > 0);
   X.drink = S => {
-    if (S.fl < 1 || S.drank || S.over || (S.me.hp >= S.me.max && !Object.keys(CR).some(k => S.me.st[k]))) return false;
+    if (S.fl < 1 || S.drank || S.over || !X.thirst(S)) return false;
     S.fl--;
     S.drank = S.quiet ? 0 : 1;
     S.mine = 1;
@@ -1955,7 +1957,7 @@ const FT = (() => {
       int: null,
       ...(PROPS[k] ? { prop: 1, hp: 1, max: 1 } : {}),
       ...(o.cap ? { cap: 1 } : {}),
-      ...(footOf(S, { boss: BOSS[k] ? 1 : 0, k, cap: o.cap }) && !S.w.soft ? { foot: footOf(S, { boss: BOSS[k] ? 1 : 0, k, cap: o.cap }) } : {}),
+      ...(footOf(S, { boss: BOSS[k] ? 1 : 0, k, cap: o.cap }) ? { foot: footOf(S, { boss: BOSS[k] ? 1 : 0, k, cap: o.cap }) } : {}),
       ...(o.purse ? { purse: o.purse } : {}),
       ...(o.bx ? { bx: o.bx } : {}),
       ...(o.run ? { run: 1, mv: 1 } : {}),
