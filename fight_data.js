@@ -393,7 +393,7 @@ WARDS.forEach(w => w.r.forEach((k, i) => { RULES[k].n = w.nm[i]; RULES[k].w = w.
 const DOOR = {
   wall: { o_hooks: ['Bared Hooks', 'guard', 'bleed', 1, 'near'], o_follow: ['Follow Through', 'shove', 'step', 1], o_rail: ['Cut on the Rail', 'block', 'bleed', 2, 'it'] },
   kiln: { o_warm: ['Warm Side', 'word:burn', 'guard', 3], o_singe: ['Singed Sleeves', 'short', 'burn', 2, 'it'], o_quick: ['Out of the Smoke', 'kill', 'step', 1] },
-  spire: { o_land: ['Safe Landing', 'third', 'guard', 3], o_feet: ['Quick Feet', 'word:shock', 'step', 1], o_daze: ['Ringing Ears', 'jump', 'weak', 1, 'it'] },
+  spire: { o_land: ['Safe Landing', 'third', 'guard', 3], o_feet: ['Quick Feet', 'kill', 'step', 1], o_daze: ['Ringing Ears', 'jump', 'weak', 1, 'it'] },
   stairs: { o_gone: ['Gone Again', 'back', 'step', 1], o_dose: ['Careful Dose', 'word:poison', 'guard', 2], o_look: ['Look Over There', 'kill', 'exposed', 1, 'by'] },
   parish: { o_cold: ['Cold Hands', 'mstrike', 'weak', 1, 'it'], o_blanket: ['Shared Blanket', 'guard', 'mheal', 3], o_after: ['Stand Behind Me', 'mfall', 'guard', 4] },
 };
