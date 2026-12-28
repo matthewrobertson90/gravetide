@@ -169,7 +169,7 @@
 #fight.g-wide.g-short .g-end{margin-left:14px;font-size:15.5px;padding-inline:4px}#fight.g-wide.g-short .g-info.over{margin-bottom:14px!important}
 
 /* ---------- 12.0: the order a company is under, a small plate over the board. It gives way when the captain falls ---------- */
-.g-cmd{flex:0 1 auto;display:flex;gap:4px;min-width:0}.g-cmd:empty{display:none}
+.g-cmd{flex:0 1 auto;display:flex;gap:4px;min-width:0;margin-left:3px}.g-cmd:empty{display:none}
 #fight .g-ord{min-height:40px;height:40px;min-width:0;max-width:190px;display:flex;align-items:center;gap:6px;padding:0 13px 1px 11px;border:0 solid;border-image:url(assets/ui/bronze/plate.webp) 40 44 fill/12px 13px stretch;color:#ffd98a;white-space:nowrap;filter:drop-shadow(0 3px 5px #000a)}
 #fight .g-ord svg{flex:none;width:17px;height:17px;display:block}#fight .g-ord b{font:700 14.5px/1 "Gravetide Text",sans-serif;color:#fff3dc;overflow:hidden;text-overflow:ellipsis}#fight .g-ord.on{filter:brightness(1.3) drop-shadow(0 0 6px #f3b56188)}
 .g-ord.new{animation:gordin .55s cubic-bezier(.2,.9,.3,1.3)}@keyframes gordin{0%{transform:translateY(-46px)}100%{transform:none}}
@@ -178,3 +178,4 @@
 @media(max-width:780px){#fight.g-ords:not(.g-les) .g-name b{display:none}#fight.g-ords .g-cmd:has(>:nth-child(2)) .g-ord b{max-width:78px}}
 @media(max-width:480px){#fight .g-ord{max-width:150px;padding:0 10px 1px 8px;gap:5px}#fight .g-ord b{font-size:13.5px}#fight.g-ords .g-cmd:has(>:nth-child(2)) .g-ord b{display:none}}
 @media(prefers-reduced-motion:reduce){.g-ord{animation:none!important}}
+#fight.g-short.g-ords:not(.g-les) .g-name{display:none}.g-short .g-cmd{flex:1 1 auto}#fight.g-short .g-ord{min-height:36px;height:36px;max-width:none;padding:0 7px 1px;gap:3px}#fight.g-short .g-ord b{font-size:12.5px}#fight.g-short .g-ord svg{width:14px;height:14px}

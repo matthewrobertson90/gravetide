@@ -704,6 +704,7 @@ const FIGHT = (() => {
         const w = S.quiet ? trial(sl.y, sl.c).up : (k => S.foes.filter(e => e.hp > 0 && e.slp && String(e.pk) in k))(FT.wakesAt(S, sl.y, sl.c)),
           t = [];
         if (!S.quiet) t.push(p.cost ? `${p.cost} breath` : 'Free');
+        if (!S.quiet && p.cost && p.n > p.path?.length) t.push(`the shallows count ${p.n - p.path.length} of it`);
         if (S.me.g && !S.quiet && !FT.has(S, 'carry') && !S.carry) t.push(`leaves ${S.me.g} Guard behind`);
         if (w.length) t.push(`wakes ${packT(w)}`);
         if (!S.quiet) {
@@ -1144,7 +1145,7 @@ const FIGHT = (() => {
     }
     uHtml(E.info, folk_('info', s, C) ?? s);
     E.info.classList.remove('over', 'hi', 't1', 't2', 't3');
-    /* never cut in the middle of a sentence: smaller first, then without what your square and End turn say as well */ if (!sl && A.mode !== 'wide') for (const k of ['t1', 't2', 't3']) if (E.info.scrollHeight > E.info.clientHeight + 1) E.info.classList.add(k);
+    /* never cut in the middle of a sentence: smaller first, then without what your square and End turn say as well */ if (!sl && (A.mode !== 'wide' || E.f.classList.contains('g-short'))) for (const k of ['t1', 't2', 't3']) if (E.info.scrollHeight > E.info.clientHeight + 1) E.info.classList.add(k);
     if (sl && E.info.scrollHeight > E.info.clientHeight + 6)
       E.info.classList.add('over'); /* what does not fit rises over the near edge of the board while it is asked for */
     if (sl && F?.geo && E.info.classList.contains('over') && A.mode !== 'wide') {

@@ -245,7 +245,7 @@ Object.assign(Field.prototype, {
     const R = this.R,
       s0 = 0.86,
       a = 1 - s0;
-    const HEAD_ = 0.5, // room over the far row for whoever stands in it, in squares
+    const HEAD_ = R.y > 8 ? 0.5 : 0.95, // (nothing lies over it on a phone on its side) room over the far row for whoever stands in it, in squares
       FLAT = 0.6; // no square is lower than this, to its width
     let cw = Math.min((R.w - 8) / COLS, 150),
       hd = cw * HEAD_,
@@ -1876,7 +1876,7 @@ Object.assign(Field.prototype, {
         const b = this.signBox(x, u.s, z * f, u.hot);
         for (const [dx, dy] of D) {
           const cx = clamp(u.t.x + dx * S + Math.sign(dx) * (Math.abs(dy) < 0.3 && dy > -0.1 ? b.w * 0.5 : 0), R.x + b.w / 2 + 3, R.x + R.w - b.w / 2 - 3),
-            cy = Math.max(R.y - 4 + b.h / 2, u.t.y - 3 * z - b.h / 2 + dy * S),
+            cy = Math.max(R.y + (R.y > 8 ? -4 : 3) + b.h / 2, u.t.y - 3 * z - b.h / 2 + dy * S),
             q = { x0: cx - b.w / 2 - 2, x1: cx + b.w / 2 + 2, y0: cy - b.h / 2 - 2, y1: cy + b.h / 2 + 2 };
           let c = (1 - f) * 900 + Math.hypot(cx - u.t.x, (cy + b.h / 2 - u.t.y) * 1.2) * 3;
           for (const h of hard) {

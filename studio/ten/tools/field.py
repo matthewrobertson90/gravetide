@@ -29,7 +29,7 @@ def wake(g,n=14):
         if g.evaluate("()=>!!OVER||!C.S.quiet"): return
         g.evaluate("()=>FIGHT.press('on')"); idle(g)
 def ready(g): g.wait_for_function("()=>F&&F.g&&!F.open&&[...F.V.values()].every(v=>!F.unseen(v))",timeout=60000)
-def shot(g,name): g.evaluate("()=>{F.skip=1}"); g.wait_for_function("()=>[...F.V.values()].every(v=>v.in>=1||v.dead)&&!F.N.length&&!F.B",timeout=60000); g.evaluate("()=>{F.skip=0;window._f=F.fr}"); g.wait_for_function("()=>F.fr>_f+2",timeout=60000); g.screenshot(path=f'{T}/{name}.png'); print(T+'/'+name+'.png')
+def shot(g,name): g.evaluate("()=>{F.skip=1}"); g.wait_for_function("()=>[...F.V.values()].every(v=>v.in>=1||v.dead)&&!F.N.length&&!F.B&&!F.co",timeout=60000); g.evaluate("()=>{F.skip=0;window._f=F.fr}"); g.wait_for_function("()=>F.fr>_f+2",timeout=60000); g.screenshot(path=f'{T}/{name}.png'); print(T+'/'+name+'.png')
 # scene: hero, map, what is done before the picture
 SC={
  'walk':('yard6',dict(tier=6,bio=0,packs=3,boss='b_crab'),""),

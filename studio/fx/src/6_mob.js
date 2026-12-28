@@ -10,7 +10,7 @@ TALL.keg = 1.45;
     KEG = v => v.ty === 'keg',
     HOT = [1, 0.5, 0.18],
     FLAME = new Path2D(IC.flame);
-  for (const k of ['start', 'unit', 'rest', 'look', 'foes', 'standing', 'still', 'shoreFx', 'planFx', 'run', 'paint', 'text', 'lines', 'bar', 'barBox', 'sign']) was[k] = P[k];
+  for (const k of ['start', 'unit', 'rest', 'look', 'foes', 'standing', 'still', 'shoreFx', 'planFx', 'run', 'paint', 'text', 'show', 'lines', 'bar', 'barBox', 'sign']) was[k] = P[k];
   Object.assign(P, {
     signOf: k => SG[k] || SG.blade, // for the plate over the board (c.js)
     start(v) {
@@ -81,7 +81,7 @@ TALL.keg = 1.45;
     pennon(G, v, B) {
       const o = this.place(v),
         s = o.p.s,
-        S = v.boss ? this.geo.cw * 2.2 : s * 1.72,
+        S = v.boss ? this.geo.cw * 2.2 : Math.max(s * 1.72, 80), /* on a phone too its sign can be read */
         right = v.wear ? o.p.x > this.R.x + this.R.w * 0.72 : o.p.x < this.R.x + this.R.w * 0.8,
         d = right ? 1 : -1,
         x = o.p.x + d * (s * 0.2 + S * 0.17),
@@ -147,6 +147,11 @@ TALL.keg = 1.45;
           if (Math.random() < dt * 5) X.puffs(x, y - S * 0.3, 1, 18, S * 0.3, [0.16, 0.14, 0.14], 0.5, { up: 46 });
         }
       }
+    },
+    // whoever touches the board has read it
+    show(I) {
+      if (this.co && (I.path || I.aim || I.look || I.can?.length)) this.co.d = Math.min(this.co.d, this.co.t + 0.25);
+      was.show.call(this, I);
     },
     // ---------- the marks on the ground ----------
     paint(I = {}) {
@@ -292,6 +297,7 @@ TALL.keg = 1.45;
       const b = this.co;
       if (!b) return;
       b.t += this.rdt;
+      if (!this.busy()) b.d = Math.min(b.d, Math.max(2.3, b.t)); /* long enough to be read, and gone once it is your turn */
       const a = Math.min(1, b.t * 4, (b.d - b.t) * 2.2);
       if (b.t >= b.d) return void (this.co = null);
       if (a <= 0) return;
