@@ -583,7 +583,6 @@ const changed = () => {
   cache.clear();
   const K = GEAR.kit(h);
   P0 = { K, might: Math.max(1, Math.round(GEAR.might(h, K) * 10) / 10) };
-  uWorksTell();
 };
 
 // ---------- what an item would change: shown in full and never as a score ----------
@@ -845,7 +844,8 @@ const U_KW = {
   craft: ['Craft', /\bCraft\b/, 'How much Burn, Poison and Bleed you leave.'],
   behind: ['From behind', /\bfrom behind\b/i, 'A hit from behind does double. Whoever is asleep counts as turned away.'],
   power: ['Strength', /\bStrength\b/, 'How strong they are, on the same scale as the tier of a map. Each one more gives them more life and harder blows.'],
-  tide: ['The tide', /\b[Tt]he tide\b/, 'From the ninth turn of a fight every monster gains Might each turn.'],
+  din: [DIN.n, /\b[Tt]he Din\b/, `What you do is heard below. Louder: ${DIN.up} Quieter: ${DIN.down} When it is full, the Listener comes up where you stand.`],
+  foot: ['Footing', /\b[Ff]ooting\b/, `While a captain, rival or boss has footing, one turn takes only a share of his life. Shake him in different ways and he goes down.`],
   wave: ['More of them', /\bcome behind\b/, 'More of them than the company has by itself, shown a turn before they come.'],
   rig: ['Rig', /\brigs?\b/i, 'Changes how one card lands. It goes back in your box when you take it out.']
 };
@@ -1353,7 +1353,6 @@ function uMarks(id, G = h.gear) {
       if (N?.p?.[id]) o.push({ it, d: uCut(N.d, id) });
     }
   }
-  if (G === h.gear) for (const q of P0?.K.wk || []) if (q.at && (WORKS[q.w].all || q.cd.includes(id))) o.push({ it: null, w: q.w, n: uWard(q.w).n, d: GEAR.worksText(q.w, q.at) });
   if (id === 'count' && P0?.K.r.keep) {
     const it = Object.values(G).find(i => i && GEAR.rulesOf(i).keep);
     o.push({ it, n: it ? '' : RULES.keep.n, d: 'hits everyone next to you.' });
@@ -1399,7 +1398,7 @@ function uKard(id, i, was) {
     R = uRigsOn(id).filter(Boolean),
     pl = GEAR.rigPlaces(h.lvl),
     t = uCardSay(P0.K, id);
-  return `<button class="kd bare t-${c.ty} ${own ? '' : 'auto'}" data-a="cardo" data-v="${i}" data-id="${id}" data-g="card${i}" aria-label="${esc(`${c.n}, ${uPl(c.cost, 'breath', 'breath')}. ${t}`)}"><span class="kart">${uPic(uCardArt(id), icon('cards'))}</span>${uCost(c)}<span class="kdx">${own ? '&times;' + uCopies(id) : ''}</span><span class="kdb"><b class="kdn">${esc(c.n)}</b><span class="kdt">${uTx(t, was)}</span>${M.length ? `<span class="kmk">${M.map(m => `<span>${m.it ? itArt(m.it) : m.w ? uSign(m.w, 1) : icon('star')}<em>${esc(m.n || GEAR.itemName(m.it))}</em></span>`).join('')}</span>` : ''}${own ? '' : '<span class="kmk new"><em>New place. Tap to choose a card.</em></span>'}</span>${pl ? `<span class="krg n${pl}">${Array.from({ length: pl }, (_, j) => (R[j] ? uBrass(R[j]) : '<span class="brz e"></span>')).join('')}</span>` : ''}</button>`;
+  return `<button class="kd bare t-${c.ty} ${own ? '' : 'auto'}" data-a="cardo" data-v="${i}" data-id="${id}" data-g="card${i}" aria-label="${esc(`${c.n}, ${uPl(c.cost, 'breath', 'breath')}. ${t}`)}"><span class="kart">${uPic(uCardArt(id), icon('cards'))}</span>${uCost(c)}<span class="kdx">${own ? '&times;' + uCopies(id) : ''}</span><span class="kdb"><b class="kdn">${esc(c.n)}</b><span class="kdt">${uTx(t, was)}</span>${M.length ? `<span class="kmk">${M.map(m => `<span>${m.it ? itArt(m.it) : icon('star')}<em>${esc(m.n || GEAR.itemName(m.it))}</em></span>`).join('')}</span>` : ''}${own ? '' : '<span class="kmk new"><em>New place. Tap to choose a card.</em></span>'}</span>${pl ? `<span class="krg n${pl}">${Array.from({ length: pl }, (_, j) => (R[j] ? uBrass(R[j]) : '<span class="brz e"></span>')).join('')}</span>` : ''}</button>`;
 }
 // ---------- what works together: read off the cards, stones and things you wear. Nothing is guessed ----------
 const U_WK = {
@@ -1480,157 +1479,6 @@ const uWkSay = q =>
   q.miss
     ? `<b class="dn">${q.n}</b><span>${uJoinN(q.b.map(x => esc(x.n)))} ${q.b.length > 1 ? 'want' : 'wants'} it, and nothing you have leaves it.</span>`
     : `<b>${q.n}</b><span>From ${uJoinN(q.a.map(x => esc(x.n)))}. Used by ${uJoinN(q.b.map(x => esc(x.n)))}.</span>`;
-// ---------- places that work again (WORKS in fight_data.js): the great stone, the stones beside it and the cards that go with it, as they are on the tree and in the hand ----------
-const uLow = s => String(s).replace(/^./, c => c.toLowerCase()),
-  uWard = w => WARDS.find(q => q.id === w),
-  uNode = (k, on) => `<img src="assets/ui/node_${k}${on ? '_on' : ''}.webp" alt="" draggable="false">`,
-  uSign = (w, on) => `<i class="wsg ${on ? 'on' : ''}">${uNode('key', on)}<svg viewBox="0 0 64 64" aria-hidden="true"><path fill-rule="evenodd" d="${UT.sign(uWard(w).r[0])}"/></svg></i>`;
-// those worth telling of: what works, then what is nearest to it
-const uPlaces = (K = P0.K) =>
-  K.wk
-    .filter(q => q.at || q.g || q.st > 1)
-    .sort((a, b) => b.at - a.at || !!b.g - !!a.g || b.st + b.cd.length - a.st - a.cd.length);
-const uPlaceSay = q => {
-  const [st, cd] = q.need,
-    i = Math.min(1, q.at),
-    a = Math.max(0, st[i] - q.st),
-    b = Math.max(0, cd[i] - q.cd.length),
-    L = [q.g ? '' : 'its great stone', a ? uPl(a, 'more stone') : '', b ? uPl(b, 'more card') : ''].filter(Boolean),
-    say = GEAR.worksText(q.w, Math.max(1, q.at));
-  if (q.at > 1) return say;
-  return q.at ? `${say} <span class="nx1">${uCap1(uJoinN(L))} to go, then ${GEAR.worksText(q.w, 2, 1)}.</span>` : `<span class="nx1">${uCap1(uJoinN(L))} to go.</span> ${say}`;
-};
-const uPlaceRow = q => {
-  const [st, cd] = q.need,
-    pip = (n, max, f) => Array.from({ length: Math.max(max, n) }, (_, i) => f(i, i < n)).join('');
-  return `<div class="plc at${q.at}" role="group" aria-label="${esc(`${uWard(q.w).n}. ${q.st} of ${st[1]} stones, ${q.cd.length} of ${cd[1]} cards`)}"><button class="bare plg" data-a="toplace" data-v="${q.w}" aria-label="See it on the tree">${uSign(q.w, q.g)}</button><div class="plb"><h3>${uWard(q.w).n}${q.at ? `<em>${q.at > 1 ? 'works in full' : 'works again'}</em>` : ''}</h3><div class="pip"><span class="pst">${pip(q.st, st[1], (i, on) => `<i class="${i === st[0] ? 'gap' : ''}">${uNode('notable', on)}</i>`)}</span><span class="pcd">${pip(q.cd.length, cd[1], (i, on) => `<i class="${on ? 'on' : ''} ${i === cd[0] ? 'gap' : ''}">${on ? uPic(uCardArt(q.cd[i]), icon('cards')) : ''}</i>`)}</span></div><p>${uPlaceSay(q)}</p></div></div>`;
-};
-acts.toplace = w => {
-  shut();
-  town('tree');
-  acts.node(GEAR.TREE.find(n => n.r === uWard(w).r[0]).id);
-};
-// the first time a place works, and the first time it works in full, it is held up like a great stone. After that a line is enough: trying things out should not be stopped
-let uWkWas = null;
-function uWorksTell() {
-  const now = Object.fromEntries(P0.K.wk.map(q => [q.w, q.at])),
-    was = uWkWas?.h === h ? uWkWas.at : null;
-  uWkWas = { h, at: now };
-  if (!was || C) return;
-  const up = P0.K.wk.filter(q => q.at > (was[q.w] || 0)),
-    dn = Object.keys(was).filter(w => was[w] > (now[w] || 0));
-  if (!up.length) return dn.length ? toast(`${uWard(dn[0]).n} ${now[dn[0]] ? 'no longer works in full' : 'has stopped'}`) : 0;
-  const told = ((h.ui ??= {}).wk ??= {}),
-    q = up[0],
-    first = (told[q.w] || 0) < q.at,
-    say = () => {
-      if (C || uWkWas?.h !== h) return;
-      if (uPrize.up() || UT.busy()) return setTimeout(say, 300);
-      if (!first) return toast(`${uWard(q.w).n} ${q.at > 1 ? 'works in full' : 'works again'}`);
-      uPrize.show({ r: 2, z: 4, cl: 'stn', art: uSign(q.w, 1), kind: q.at > 1 ? 'Works in full' : 'Works again', n: uWard(q.w).n, lines: [GEAR.worksText(q.w, q.at)], more: `Changes ${uJoinN((WORKS[q.w].all ? uDeckIds() : q.cd).slice(0, 4).map(k => CARDS[k].n))}` }, { go: 'Good', done: () => tab === 'skills' && !$('town').hidden && town() });
-    };
-  for (const x of up) told[x.w] = Math.max(told[x.w] || 0, x.at);
-  setTimeout(say, 350);
-}
-
-// ---------- builds: kept to go back to, and a company to try one on. Nothing here costs anything ----------
-let bdS = null; // { t: the tier to practise at, ask: which one is about to go }
-const uBuildSay = b => {
-    const K = (() => {
-      const x = JSON.parse(JSON.stringify({ ...h, pending: null, log: [], builds: [b] }));
-      const r = wearBuild(x, 0);
-      return { K: GEAR.kit(x), r, m: Math.max(1, GEAR.might(x)) };
-    })(),
-      W = K.K.wk.filter(q => q.at);
-    return { ...K, say: W.length ? uJoinN(W.map(q => uWard(q.w).n)) : 'No place works yet', sign: W.length ? W.slice(0, 2).map(q => uSign(q.w, 1)).join('') : uSign(uWard(GEAR.TREE[b.tree[0]].w).id, 0) };
-  },
-  uSameB = b => {
-    const s = L => L.slice().sort().join();
-    return s(b.tree.map(String)) === s(h.tree.map(String)) && s(b.deck) === s(h.deck.filter(Boolean)) && Object.keys(h.gear).every(k => !h.gear[k] || String(h.gear[k].id) === String(b.gear[k])) && b.hand === h.hand && JSON.stringify(b.rigs) === JSON.stringify(h.rigs);
-  };
-acts.bldk = () => {
-  bdS = { t: Math.max(1, Math.min(16, h.maxTier, Math.round(P0.might))), ask: null };
-  uBuilds();
-};
-function uBuilds() {
-  const L = h.builds,
-    on = L.findIndex(uSameB),
-    top = Math.min(16, h.maxTier),
-    n = Object.keys(h.wins).length,
-    wk = P0.K.wk.filter(q => q.at),
-    fresh = wk.filter(q => !h.wins[q.w]);
-  sheet(
-    `<h2>Builds</h2><p class="dim">Keep the one you have, change anything you like, and put it back on when you want it. It costs nothing.</p>
-  <div class="bls">${L.map((b, i) => {
-    const q = uBuildSay(b);
-    return `<div class="blr ${i === on ? 'cur' : ''}"><span class="bsg">${q.sign}</span><span class="sp"><b>${esc(b.n)}</b><small>${esc(q.say)}. Strength ${MIGHT.fmt(q.m)}${q.r.gone ? `. ${uPl(q.r.gone, 'thing')} gone` : ''}</small></span>${bdS.ask === i ? `<button data-a="bldrop" data-v="${i}">Forget it</button><button data-a="blask" data-v="">Keep it</button>` : `<button class="bare blx" data-a="blask" data-v="${i}" aria-label="Forget ${esc(b.n)}">&times;</button>${i === on ? '<em>You have this on</em>' : `<button data-a="blwear" data-v="${i}">Put it on</button>`}`}</div>`;
-  }).join('')}${on < 0 && L.length < KEEPS ? `<div class="blr new"><span class="bsg">${wk.length ? uSign(wk[0].w, 1) : uSign(uWard(GEAR.TREE[h.tree[0]].w).id, 0)}</span><span class="sp"><b>What you have on now</b><small>${wk.length ? uJoinN(wk.map(q => uWard(q.w).n)) : 'No place works yet'}</small></span><button data-a="blkeep">Keep it</button></div>` : ''}</div>
-  <section class="prc"><h3>Try it out</h3><p>One company, with you as you are now. Nothing is won and nothing is lost.</p><div class="row"><button class="bare prs" data-a="prt" data-v="-1" ${bdS.t <= 1 ? 'disabled' : ''} aria-label="A tier lower">&minus;</button><span class="prv">Tier <b class="k-num">${bdS.t}</b></span><button class="bare prs" data-a="prt" data-v="1" ${bdS.t >= top ? 'disabled' : ''} aria-label="A tier higher">+</button><button class="go sp" data-a="prgo">Practise</button></div></section>
-  <section class="fwn"><h3>Won with <b class="k-num">${n}</b> of ${WARDS.length} places</h3><p>The first map you win with a place working pays ${FIRSTWITH.graft} Graft Embers and a rig. Once for each.${fresh.length ? ` <b>${uCap1(uJoinN(fresh.map(q => uLow(uWard(q.w).n))))} ${fresh.length > 1 ? 'are' : 'is'} next.</b>` : ''}</p><div class="fws">${WARDS.map(w => `<button class="bare ${h.wins[w.id] ? 'won' : ''} ${fresh.some(q => q.w === w.id) ? 'nxt' : ''}" data-a="toplace" data-v="${w.id}" aria-label="${esc(w.n)}${h.wins[w.id] ? ', won with' : ''}" title="${esc(w.n)}">${uSign(w.id, h.wins[w.id])}</button>`).join('')}</div></section>`,
-    'wks1 blds'
-  );
-}
-acts.blkeep = () => {
-  const wk = P0.K.wk.filter(q => q.at)[0],
-    n0 = wk ? uWard(wk.w).n : 'Build',
-    has = n => h.builds.some(b => b.n === n);
-  let n = n0;
-  for (let i = 2; has(n); i++) n = `${n0} ${i}`;
-  const r = keepBuild(h, n);
-  if (!r.ok) return toast(r.why);
-  sfx('place');
-  save();
-  uSame(uBuilds);
-};
-acts.blask = i => {
-  bdS.ask = i === '' ? null : +i;
-  uSame(uBuilds);
-};
-acts.bldrop = i => {
-  dropBuild(h, +i);
-  bdS.ask = null;
-  save();
-  uSame(uBuilds);
-};
-acts.blwear = i => {
-  const n = h.builds[+i]?.n,
-    r = wearBuild(h, +i);
-  if (!r.ok) return toast(r.why);
-  sfx('equip');
-  buzz('place');
-  changed();
-  save();
-  town();
-  uSame(uBuilds);
-  toast(`${n} is on${r.gone ? `. ${uPl(r.gone, 'thing')} from it ${r.gone > 1 ? 'are' : 'is'} gone` : r.spare ? `. ${uPl(r.spare, 'point')} to spend` : ''}`);
-};
-acts.prt = d => {
-  bdS.t = clamp(bdS.t + +d, 1, Math.min(16, h.maxTier));
-  uSame(uBuilds);
-};
-acts.prgo = () => {
-  if (h.pending) return toast('Finish the map you are on first');
-  mapGo(practice(h, bdS.t));
-};
-// a practice company is over. Never settled: nothing of it reaches the character
-function uPracticeEnd(run) {
-  const won = run.over === 'won',
-    S = run.S,
-    life = Math.round((Math.max(0, S.me.hp) / S.me.max) * 100),
-    t = run.map.tier;
-  C = null;
-  h.pending = null;
-  save(1);
-  music('town');
-  if (typeof uCoachHide === 'function') uCoachHide();
-  bdS = { t, ask: null };
-  F?.stop?.();
-  town('skills');
-  sheet(
-    `<h2>${won ? 'They are down' : run.map.left ? 'You stopped' : 'They had you'}</h2><p class="dim">Practice, tier ${t}. Nothing was lost.</p><div class="prr"><span><b class="k-num">${S.turns + S.turn}</b>${S.turns + S.turn === 1 ? 'turn' : 'turns'}</span><span><b class="k-num">${S.kills}</b>beaten</span><span><b class="k-num">${life}%</b>life left</span></div><div class="row"><button data-a="bldk">Builds</button><button data-a="shut">Change something</button><button class="go sp" data-a="prgo">Again</button></div>`,
-    'wks1 blds'
-  );
-}
 // a page that goes on below the menu says so, until its end is in view
 const U_MORE1 = `<div class="more1" aria-hidden="true" hidden>More below${U_CHEV}</div>`,
   uMoreCue = e => {
@@ -1654,13 +1502,12 @@ function vSkills() {
     pr = GEAR.rigPlaces(h.lvl),
     box = Object.keys(h.rigbag).reduce((a, k) => a + Math.max(0, uRigFree(k)), 0),
     W = uWorks(),
-    PL = uPlaces(),
     each = new Set(ids.map(uCopies)),
     say =
       each.size > 1
         ? 'The first two have three copies each, the others two.'
         : `${[...each][0] > 2 ? 'Three' : 'Two'} copies of each. ${ids.length < 5 ? 'With more kinds it is two.' : ''}`;
-  scr(`<div class="skp"><header class="ph1"><div class="sp"><h2>Your deck</h2><p>${P0.K.deck.length} cards. ${spare.length && ids.length >= pl ? `You also know <b class="know1">${spare.length > 2 ? uPl(spare.length, 'other card') : uJoinN(spare.map(k => CARDS[k].n))}</b>. Tap a card to change it.` : say}</p></div>${W.length || PL.length ? `<button class="wkh" data-a="works" data-v="${W[0]?.w || ''}">Works together</button>` : ''}${h.lvl >= 5 ? '<button data-a="bldk" data-g="builds">Builds</button>' : ''}${pr ? `<button data-a="rigbox" data-g="rigbox">Rigs <b class="k-num ${uRigRoom() ? 'hot1' : ''}">${box}</b></button>` : ''}</header>
+  scr(`<div class="skp"><header class="ph1"><div class="sp"><h2>Your deck</h2><p>${P0.K.deck.length} cards. ${spare.length && ids.length >= pl ? `You also know <b class="know1">${spare.length > 2 ? uPl(spare.length, 'other card') : uJoinN(spare.map(k => CARDS[k].n))}</b>. Tap a card to change it.` : say}</p></div>${W.length ? `<button class="wkh" data-a="works" data-v="${W[0].w}">Works together</button>` : ''}${pr ? `<button data-a="rigbox" data-g="rigbox">Rigs <b class="k-num ${uRigRoom() ? 'hot1' : ''}">${box}</b></button>` : ''}</header>
   <div class="kds">${ids
     .slice(0, pl)
     .map((id, i) => uKard(id, i, was?.[id]))
@@ -1668,7 +1515,6 @@ function vSkills() {
     .filter(l => l > h.lvl)
     .map((l, i) => `<div class="kd shut2" aria-label="Closed until level ${l}"><span>${['A fifth card', 'A sixth card'][l > 4 ? 1 : 0]}</span><b>Level ${l}</b></div>`)
     .join('')}</div>
-  ${PL.length ? `<section class="plcs">${PL.slice(0, 2).map(uPlaceRow).join('')}</section>` : ''}
   ${
     W.length
       ? `<section class="wks"><h3>What works together</h3><div class="wkl">${W.map(q => `<div class="wk ${q.miss ? 'miss' : ''}">${uWkSay(q)}</div>`).join('')}</div><div class="wkc">${W.slice(
@@ -1690,7 +1536,7 @@ function vSkills() {
 }
 acts.works = w =>
   sheet(
-    `<h2>What works together</h2><p class="dim">Read off your cards, your stones and what you wear.</p>${uPlaces().map(uPlaceRow).join('')}<div class="wkl big">${uWorks()
+    `<h2>What works together</h2><p class="dim">Read off your cards, your stones and what you wear.</p><div class="wkl big">${uWorks()
       .map(q => `<div class="wk ${q.w === w ? 'cur' : ''} ${q.miss ? 'miss' : ''}">${uWkSay(q)}</div>`)
       .join('')}</div>`,
     'wks1'
@@ -2272,15 +2118,6 @@ const uItemHead = it => {
     GEAR.uOf(it)
       .map(u => `<p class="ep1">${esc(GEAR.NAMED[u].say)}</p>`)
       .join('');
-// a rule with the name of a stone is as good as the stone, and a thing that is part of a build he keeps says so before it is sold
-const uIsStone = it => {
-  const W = it.h ? [] : [...new Set(Object.keys(GEAR.rulesOf(it)).map(k => RULES[k].w).filter(Boolean))],
-    B = inBuild(h, it);
-  return (
-    (W.length ? `<p class="ist">${W.map(w => uSign(w, uTworn(it) && P0.K.wk.some(q => q.w === w && q.at))).join('')}<span>Counts as ${Object.keys(GEAR.rulesOf(it)).filter(k => RULES[k].w).length > 1 ? 'stones' : 'a stone'} of ${uJoinN(W.map(w => uLow(uWard(w).n)))}.</span></p>` : '') +
-    (B.length && !uTworn(it) ? `<p class="ist"><span>Part of a build you keep: <b>${esc(B[0].n)}</b>.</span></p>` : '')
-  );
-};
 function uItem() {
   const it = uFindIt(iS.id);
   if (!it) return shut();
@@ -2299,7 +2136,7 @@ function uItem() {
       .filter(x => x !== it && uTslots(x).some(s => S.includes(s)))
       .slice(0, 12);
   sheet(
-    `${uItemHead(it)}${c ? `<div class="vs">${S.length > 1 ? `<div class="k-tabs">${S.map((s, i) => `<button data-a="islot" data-v="${s}" aria-pressed="${c.slot === s}">${i ? 'Right hand' : 'Left hand'}</button>`).join('')}</div>` : ''}${old ? `<button class="bare vsb" data-a="item" data-v="${old.id}"><span class="it r${old.r}">${itArt(old)}</span><span>Against what you wear: <b>${esc(GEAR.itemName(old))}</b> ${uTierTag(old, 1)}</span></button>` : `<p>You wear nothing here now.</p>`}</div>${uChangeHtml(it, c)}` : ''}${w && more.length ? `<h3>Others that fit here</h3><div class="bag alt1">${more.map(uCell).join('')}</div>` : ''}${uIsStone(it)}${uEpi(it)}
+    `${uItemHead(it)}${c ? `<div class="vs">${S.length > 1 ? `<div class="k-tabs">${S.map((s, i) => `<button data-a="islot" data-v="${s}" aria-pressed="${c.slot === s}">${i ? 'Right hand' : 'Left hand'}</button>`).join('')}</div>` : ''}${old ? `<button class="bare vsb" data-a="item" data-v="${old.id}"><span class="it r${old.r}">${itArt(old)}</span><span>Against what you wear: <b>${esc(GEAR.itemName(old))}</b> ${uTierTag(old, 1)}</span></button>` : `<p>You wear nothing here now.</p>`}</div>${uChangeHtml(it, c)}` : ''}${w && more.length ? `<h3>Others that fit here</h3><div class="bag alt1">${more.map(uCell).join('')}</div>` : ''}${uEpi(it)}
   <div class="foot ift">${w ? '<button data-a="takeoff">Take off</button>' : `<button data-a="sell1">${iS.sure ? 'Sell it for good?' : 'Sell'}<small>${num(GEAR.sell(it))} salt</small></button>`}${it.h || !Object.values(h.cur).some(n => n > 0) ? '' : `<button data-a="ibench" class="${can ? '' : 'dimb'}">Embers</button>`}${uMayBlend(it) ? `<button data-a="blend" class="${uBells() && DOWN.blendWith(h, it).length ? '' : 'dimb'}">Blend</button>` : ''}${w ? '' : `<button class="go" data-a="wear1">${it.h ? 'Give it to them' : 'Wear it'}</button>`}</div>`,
     'itx r' + it.r
   );
@@ -3400,7 +3237,7 @@ const FIGHT = (() => {
   function paint() {
     if (A.busy || !C || !F) return;
     const P = now_(),
-      I = { red: S.quiet ? [] : reds(), waves: [], hats: [], can: [], walk: [], pals: [], lit: new Set(), me: [S.me.y, S.me.c], two: [], rise: !S.quiet && S.rise ? { ...S.rise, L: FT.riseCells(S) } : null },
+      I = { red: S.quiet ? [] : reds(), waves: [], hats: [], can: [], walk: [], pals: [], lit: new Set(), me: [S.me.y, S.me.c], two: [], rise: !S.quiet && S.rise ? { ...S.rise, L: FT.riseCells(S) } : null, din: FT.loud(S) && !S.over ? { n: S.din || 0, of: FT.dinFull(S) } : null },
       sl = A.sel,
       i = selI();
     const PV = i >= 0 ? null : sl?.t === 'sq' ? thenWalk(sl) : null;
@@ -3823,20 +3660,21 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
     }).join('')}</ol>`;
   };
   // what is on you, and what takes it off: said for as long as it is on you, because there is always an answer (13.0)
-  const soreT = () =>
-    Object.keys(SORE)
-      .filter(k => S.me.st[k] > 0)
-      .map(k => `<span class="g-sore w-${k}">${kwB(k, `${SORE[k].n} ${S.me.st[k]}`)} ${{ burn: 'Walk: each square halves it.', bleed: S.moved ? 'It takes that for each square you move.' : 'Stay on this square and it closes.', poison: 'Each breath you keep halves it.' }[k]}</span> `)
+  const soreT = () => {
+    const L = Object.keys(SORE).filter(k => S.me.st[k] > 0);
+    /* two or three at once: each in two words, or they do not fit */ if (L.length > 1) return L.map(k => `${kwB(k, `${SORE[k].n} ${S.me.st[k]}`)}: ${SORE[k].way.toLowerCase()}. `).join('');
+    return L.map(k => `<span class="g-sore w-${k}">${kwB(k, `${SORE[k].n} ${S.me.st[k]}`)} ${{ burn: 'Each square you walk halves it.', bleed: S.moved ? 'It takes that for each square you move.' : 'Hold your square this turn and it closes.', poison: 'Each breath you keep halves it.' }[k]}</span> `)
       .join('');
+  };
   // his footing: how much of it is left, what has shaken it already and what still would
   const footT = e => {
-    if (e.boss && e.fell && !(e.foot > 0)) return `<p class="tx g-ft"><b class="ok">Off his feet.</b> Nothing holds back what you do to {him}, and {he} find{s} his footing again in ${Math.max(1, T10.footBack + 1 - (S.turn - e.fell))} ${pl(Math.max(1, T10.footBack + 1 - (S.turn - e.fell)), 'turn')}.</p>`;
+    if (e.boss && e.fell && !(e.foot > 0)) return `<p class="tx g-ft"><b class="ok">Down.</b> One turn may take all of {his} life. {He} find{s} {his} footing again in ${Math.max(1, T10.footBack + 1 - (S.turn - e.fell))} ${pl(Math.max(1, T10.footBack + 1 - (S.turn - e.fell)), 'turn')}.</p>`;
     if (!(e.foot > 0)) return '';
     const W = e.ways || [];
-    return `<p class="tx g-ft"><b class="wrn">Footing ${e.foot}.</b> No turn takes more than <b>${FT.footCap(e)}</b> life from {him}. ${e.foot > 1 ? `${uCap(NUMW[e.foot])} new ways` : 'One new way'} to trouble {him} and {he} go{es} down: {he} miss{es} a turn, is Exposed, and takes all you have.</p><p class="g-ways2">${Object.keys(FOOT).map(k => `<i class="${W.includes(k) ? 'on' : ''}" title="${FOOT[k].d}">${FOOT[k].n}</i>`).join('')}</p>`;
+    return `<p class="tx g-ft"><b class="wrn">Footing ${e.foot}.</b> No turn takes more than <b>${FT.footCap(e)}</b> life from {him}. Shake {him} in ${e.foot > 1 ? `${NUMW[e.foot]} more ways` : 'one more way'} and {he} go{es} down: {he} miss{es} a turn, Exposed, and one turn may take all of {his} life.</p><p class="g-ways2">${Object.keys(FOOT).map(k => `<i class="${W.includes(k) ? 'on' : ''}" title="${FOOT[k].d}">${FOOT[k].n}</i>`).join('')}</p>`;
   };
   const NUMW = ['no', 'one', 'two', 'three', 'four', 'five'];
-  const footed = e => footT(e).replace(/\{(he|him|his|es|s)\}/g, (_, k) => (k === 'es' ? (pro(e).s ? 'es' : '') : pro(e)[k])).replace(/\bhis footing/g, pro(e).his + ' footing').replace(/Off his feet/, `Off ${pro(e).his} feet`);
+  const footed = e => footT(e).replace(/\{(he|him|his|He|es|s)\}/g, (_, k) => (k === 'es' ? (pro(e).s ? 'es' : '') : pro(e)[k]));
   const chips = u =>
     Object.keys(u.st)
       .filter(k => u.st[k] > 0)
@@ -3883,7 +3721,7 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
     if (me?.st.guard < 0) o.push(`<b class="red">${me.st.guard}</b> Guard`);
     if (me?.d > 0) o.push(`<b class="red">you lose ${me.d}</b>`);
     for (const x of r.L)
-      if (x.foot != null) o.push(x.foot > 0 ? `<b class="ok">shakes ${named(byId(x.id)) ? esc_(nm(byId(x.id))) : 'the ' + esc_(nm(byId(x.id)))}</b>, footing ${x.foot} left` : `<b class="ok">${esc_(nm(byId(x.id)))} goes down</b>`);
+      if (x.foot != null) o.push(x.foot > 0 ? `<b class="ok">shakes ${named(byId(x.id)) ? esc_(nm(byId(x.id))) : 'the ' + esc_(nm(byId(x.id)))}</b>, footing ${x.foot}` : `<b class="ok">${esc_(nm(byId(x.id)))} goes down</b>`);
     for (const x of r.L) {
       /* a boss turned, or what he was about to do undone, as the rules have it */ const t = FT.turnSay?.(S, x);
       if (t) o.push(`<b class="ok">${t}</b>`);
@@ -3942,7 +3780,7 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
       i = selI();
     let s = '';
     if (sl?.t === 'sig') s = uSig.info(C);
-    else if (sl?.t === 'din') s = `<h3>${DIN.n}<small>${S.din || 0} of ${FT.dinFull(S)}</small></h3><p class="do"><b>${S.rise ? 'The Listener comes up when you end the turn. Get off the marked ground.' : 'What you do is heard below.'}</b></p><p class="tx"><b class="wrn">Louder:</b> ${DIN.up} <b class="ok">Quieter:</b> ${DIN.down} ${DIN.d}</p>`;
+    else if (sl?.t === 'din') s = `<h3>${DIN.n}<small>${S.din || 0} of ${FT.dinFull(S)}</small></h3><p class="do"><b>${S.rise ? 'The Listener comes up when you end the turn. Leave the marked ground.' : 'What you do is heard below.'}</b></p><p class="tx"><b class="wrn">Louder:</b> ${DIN.up} <b class="ok">Quieter:</b> ${DIN.down} ${DIN.d}</p>`;
     else if (sl?.t === 'cmd') {
       const e = byId(sl.id);
       s = `<h3>${ORDERS[sl.k].n}${e ? `<small>${esc_(nm(e))}, captain</small>` : ''}</h3><p class="do"><b>${orderText(sl.k, S)}</b> <u>${ORDERS[sl.k].ask}</u></p><p class="tx">It holds while the captain stands. When he falls, all of them are Weakened. ${e ? purseT(e) : ''}</p>`;
@@ -3961,7 +3799,7 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
         no = why(i)?.[1] || '';
       s = `${book('card', c.id || S.hand[i].id, c.n)}<h3>${c.n}</h3>${A.pre && !L[0]?.self ? '' : `<p class="tx">${told(FT.text(S, c))}</p>`}<p class="do">${no ? `<b class="red">${no}</b>` : A.pre ? `${seen()}${L[0]?.self ? '' : '<u>Tap there again to do it</u>, or the card to put it back'}` : `${c.draw && !(c.cost > 0) && S.used.includes('+' + c.id) ? `<b class="wrn">${uSig.noDraw(S, c, S)}.</b> ` : ''}${reachT(i) ? `<b class="red">${reachT(i)}</b> You can still play it: tap a lit square` : '<u>Tap a lit square</u>'}${A.I?.two?.length ? `. \u00d7${A.I.twoN} is behind somebody: hits from there do ${A.I.twoN === 2 ? 'twice' : A.I.twoN + ' times'} as much` : ''}`}</p>${!no && L[0]?.self ? '<button class="bare g-b g-do" data-g="play">Play it</button>' : ''}`;
     } else if (sl?.t === 'flask')
-      s = `<h3>Flask</h3><p class="do">Heals <b class="ok">${Math.min(S.me.max - S.me.hp, Math.round(S.me.max * (S.K.flask || T10.flask)))}</b> life. You carry ${S.fl}, for the whole map.</p><button class="bare g-b g-do" data-g="drink2">Drink</button>`;
+      s = `<h3>Flask</h3><p class="do">${((n, L) => [n && `Heals <b class="ok">${n}</b> life`, L && `${n ? 'takes' : 'Takes'} off ${L}`].filter(Boolean).join(' and ') || 'Heals nothing now')(Math.min(S.me.max - S.me.hp, Math.round(S.me.max * (S.K.flask || T10.flask))), Object.keys(SORE).filter(k => S.me.st[k] > 0).map(k => SORE[k].n).join(', ').replace(/, ([^,]*)$/, ' and $1'))}. You carry ${S.fl}, for the whole map.</p><button class="bare g-b g-do" data-g="drink2">Drink</button>`;
     else if (sl?.t === 'foe') {
       const e = byId(sl.id),
         d = FT.D(e);
@@ -3976,7 +3814,7 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
     } else if (sl?.t === 'me')
       s = `<h3>You<small>${S.me.hp} of ${S.me.max}</small></h3>${chips(S.me) ? `<p class="ch">${chips(S.me)}</p>` : ''}<p class="tx">${
         S.me.g
-          ? 'Guard takes damage before life does. Leave this square and it stays behind.'
+          ? 'Guard takes damage before life does. A blow it stops whole leaves nothing on you. Leave this square and it stays behind.'
           : Object.keys(S.me.st)
               .filter(k => !SORE[k])
               .map(k => `<b>${WORDS[k].n}.</b> ${WORDS[k].d}`)
@@ -4008,7 +3846,7 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
           (cl
             ? `<button class="bare g-b g-do" data-g="call"><b>Call ${esc_(cl.p.n.replace(/^The /, 'the '))}</b><small>${cl.n} more${cl.pay ? ', and pay +50%' : ''}</small></button>`
             : ''),
-        top = `${S.rise ? '<b class="red">The Listener comes up here when you end the turn.</b> ' : FT.loud(S) && now_()?.N.rise ? '<b class="wrn">The Din is full: the Listener finds you next turn.</b> ' : ''}${soreT()}${handT(P0)}${three}${pn ? `<b class="red">Caught between ${pn.ids.map(i => nm(byId(i))).join(' and ')}.</b> ` : ''}${notes.length && S.w.open ? uShr.note(notes) + ' ' : ''}${A.dry?.n === C.n ? `<b class="wrn">${A.dry.s}.</b> ` : ''}${wk.length ? `<b class="wrn">Ending the turn wakes ${sleepT(wk)}.</b> ` : ''}${a ? `<b class="${a.ok ? 'ok' : 'wrn'}">${{ strip: 'Crates', run: 'He is away in', hold: 'Winch' }[S.aim.k]} ${AIMS.canLeave(S) ? S.aim.n : a.n}${S.aim.k === 'run' ? '' : `. ${a.s}`}.</b> ` : ''}${w ? `<b class="wrn">${w}</b> ` : ''}${goes ? `<b class="wrn">${deep ? 'The undertow carries you' : 'You are moved'} to the marked square${S.me.g ? ', and half of your Guard is lost' : ''}.</b> ` : ''}`;
+        top = `${S.rise ? '<b class="red">The Listener comes up on the marked ground when you end the turn.</b> ' : FT.loud(S) && now_()?.N.rise ? '<b class="wrn">End the turn now and the Listener hears you.</b> ' : ''}${soreT()}${handT(P0)}${three}${pn ? `<b class="red">Caught between ${pn.ids.map(i => nm(byId(i))).join(' and ')}.</b> ` : ''}${notes.length && S.w.open ? uShr.note(notes) + ' ' : ''}${A.dry?.n === C.n ? `<b class="wrn">${A.dry.s}.</b> ` : ''}${wk.length ? `<b class="wrn">Ending the turn wakes ${sleepT(wk)}.</b> ` : ''}${a ? `<b class="${a.ok ? 'ok' : 'wrn'}">${{ strip: 'Crates', run: 'He is away in', hold: 'Winch' }[S.aim.k]} ${AIMS.canLeave(S) ? S.aim.n : a.n}${S.aim.k === 'run' ? '' : `. ${a.s}`}.</b> ` : ''}${w ? `<b class="wrn">${w}</b> ` : ''}${goes ? `<b class="wrn">${deep ? 'The undertow carries you' : 'You are moved'} to the marked square${S.me.g ? ', and half of your Guard is lost' : ''}.</b> ` : ''}`;
       s = `${optRow()}${act_}${top ? `<p class="do">${top}</p>` : ''}${dueT() || (top ? '' : `<p class="do">Nothing hits you if you end the turn now.</p>`)}`;
     }
     s = folk_('info', s, C) ?? s;
@@ -4216,10 +4054,15 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
     if (!S || !FT.loud(S) || S.over) return '';
     const f = FT.dinFull(S),
       n = A.busy && F?.dinN != null ? F.dinN : S.din || 0,
+      up = A.busy && F?.g ? F.ls?.m === 'lie' : !!S.rise, // while it is played out: as the board shows it
       q = A.busy || S.quiet ? null : selI() >= 0 ? A.pre?.N : null,
-      to = S.rise ? 0 : q ? q.din || 0 : n,
-      end = A.busy || S.quiet || q || S.rise ? null : now_()?.N.din;
-    return `<i class="g-din${S.rise ? ' up' : n >= f - 2 ? ' hot' : ''}" data-g="din" role="img" aria-label="The Din, ${n} of ${f}"><b>${S.rise ? 'It is coming up' : 'Din'}</b>${Array.from({ length: f }, (_, i) => `<u class="${S.rise ? 'x' : i < n ? (end != null && i >= end ? 'x off' : 'x') : i < to ? 'add' : ''}" style="--i:${i}"></u>`).join('')}</i>`;
+      to = up ? 0 : q ? q.din || 0 : n,
+      end = A.busy || S.quiet || q || up ? null : now_()?.N.din;
+    // a bell that has just been rung swings once
+    if (n > (A.din0 ?? n)) A.dinA = { from: A.din0, t: performance.now() };
+    A.din0 = n;
+    const was = A.dinA && performance.now() - A.dinA.t < 900 ? A.dinA.from : n;
+    return `<i class="g-din${up ? ' up' : n >= f - 2 ? ' hot' : ''}" style="--n:${f}" data-g="din" role="img" aria-label="${up ? 'The Listener is coming up' : `The Din, ${n} of ${f}`}"><b>${up ? 'It comes' : 'Din'}</b>${Array.from({ length: f }, (_, i) => `<u class="${up ? 'x' : i < n ? (end != null && i >= end ? 'x off' : i >= was ? 'x new' : 'x') : i < to ? 'add' : ''}" style="--i:${i}"></u>`).join('')}</i>`;
   };
   function endText() {
     if (A.busy) return ['', 'Wait', ''];
@@ -5356,6 +5199,9 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
         setTimeout(() => hud(), 900);
       } else hud();
       hap('good');
+    } else if (/^(din|rising|risen)$/.test(e.t)) {
+      hud();
+      if (e.t !== 'din') hap(e.t === 'risen' ? 'rare' : 'good');
     } else if (e.t === 'gain' || e.t === 'draw') {
       if (e.t === 'draw') say('draw', { v: 0.7 });
     } else if (/^(hit|tick|guard|drop|heal|move|st)$/.test(e.t) && e.id === 'me') {
@@ -6090,7 +5936,7 @@ acts.leave = () => {
 };
 // ---------- a fight that is still on, written down after every turn ----------
 function pend() {
-  if (h && C && !C.over && !C.map.practice && typeof C.snap === 'function') {
+  if (h && C && !C.over && typeof C.snap === 'function') {
     h.pending = C.snap();
     save(1);
   }
@@ -6420,11 +6266,6 @@ function finish(run = C) {
     HB.S.under = 1;
     uDownEnd(run);
     HB.S.under = 0;
-    return;
-  }
-  if (run.map.practice) {
-    uEnded = run;
-    uPracticeEnd(run);
     return;
   }
   const M = run.map,
@@ -7890,7 +7731,7 @@ const uSlug = s => String(s).toLowerCase().replace(/['\u2019]/g, '').replace(/[^
 function uWikiAt(kind, id) { // the address in the book
   if (!kind) return 'home'; const none = id == null || id === '';
   if (kind === 'item') { const it = typeof id === 'object' && id ? id : h && uFindIt(id); if (!it) return 'items'; return it.h ? 'hbase/' + it.b : it.kp != null ? 'kept/' + it.kp : it.u != null ? 'named/' + it.u : 'base/' + it.b; }
-  if (none) return kind + '/'; if (kind === 'word') { const k = { breath: 'how/breath', strike: 'how/amounts', craft: 'how/amounts', life: 'how/amounts', behind: 'how/behind', tide: 'how/tide', wave: 'how/waves', free: 'how/free', rush: 'how/rush', light: 'how/light', marks: 'how/marks', turn: 'how/turn', power: 'shores', prize: 'how/prize', rig: 'rig/', lure: 'lure/', rough: 'chart/rough' }[id]; if (k) return k; }
+  if (none) return kind + '/'; if (kind === 'word') { const k = { breath: 'how/breath', strike: 'how/amounts', craft: 'how/amounts', life: 'how/amounts', behind: 'how/behind', din: 'how/din', foot: 'how/footing', wave: 'how/waves', free: 'how/free', rush: 'how/rush', light: 'how/light', marks: 'how/marks', turn: 'how/turn', power: 'shores', prize: 'how/prize', rig: 'rig/', lure: 'lure/', rough: 'chart/rough' }[id]; if (k) return k; }
   if (kind === 'foe' && PROPS[id] || kind === 'ground') return 'how/' + id; if (kind === 'pack') return 'pack/' + uSlug(id);
   if (kind === 'foe' && FOES[id]?.rival) return 'rival/' + id; if ((kind === 'foe' || kind === 'boss') && FOES[id]?.rival) return 'rival/' + id; if (kind === 'boss' || kind === 'foe' && BOSS[id]) return 'boss/' + (BOSSES[id]?.art || id); if (kind === 'place' && id === 'harbour') return 'boss/b_harbour'; if (kind === 'spot') { const [p, k] = String(id).split('.'), q = OPEN.all(p)?.[k]; return k === 'stair' ? 'down' : q ? `spot/${p}-${uSlug(q[0])}` : 'shore/' + p; } if (kind === 'key') return 'charts'; return `${kind}/${id}`;
 }
