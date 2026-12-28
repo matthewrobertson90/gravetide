@@ -338,7 +338,8 @@ var GUIDE = (() => {
       ['red', 2, S => Object.keys(FT.danger(S)).length, () => '<b>Red squares are hit when you end the turn.</b> Monsters on them too.'],
       ['shot', 2, S => FT.awake(S).some(e => e.k === 'archer'), () => '<b>An archer shoots in a straight line.</b> Put a rock or body between.'],
       ['shell', 2, S => FT.awake(S).some(e => e.k === 'crab'), () => '<b>A Shellback hardly feels blows from the front.</b> Get behind it.'],
-      ['opts', 2, () => true, () => '<b>Touch Move.</b> Claws mark a strike there, broken ground a slam.'],
+      ['opts', 2, () => true, () => '<b>Pale squares are safe.</b> The bright line is where they reach.'],
+      ['eye', 6, S => FT.awake(S).length >= 6 && FIGHT.figs(), () => '<b>Too much to read?</b> The eye at the top shows less.', 1],
       ['hand', 4, real, () => (h.cls === 'binder' ? '<b>Your dead act after you.</b>' : '<b>Your hired hand acts after you.</b>') + ' Tap them to give an order.'],
       // 12.0: companies and the ground they stand on. Nobody was told of these on the first maps, so everybody hears them, however far along
       ['cap', 6, S => (S.cmds || []).some(o => S.foes.some(e => e.id === o.id && e.hp > 0 && seen(S, e.y, e.c))), () => '<b>They have a captain.</b> His order holds for all until he falls.', 1],

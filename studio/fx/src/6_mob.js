@@ -297,6 +297,7 @@ TALL.keg = 1.45;
       const b = this.co;
       if (!b) return;
       b.t += this.rdt;
+      if (b.over) b.d = Math.min(b.d, 1.3); /* over somebody it does not stay: the plate at the top says it as well */
       if (!this.busy()) b.d = Math.min(b.d, Math.max(2.3, b.t)); /* long enough to be read, and gone once it is your turn */
       const a = Math.min(1, b.t * 4, (b.d - b.t) * 2.2);
       if (b.t >= b.d) return void (this.co = null);
@@ -315,7 +316,7 @@ TALL.keg = 1.45;
       if (b.s) for (const w of b.s.split(' ')) (t => (L[L.length - 1] && x.measureText(t).width > most * 0.92 ? L.push(w) : (L[L.length - 1] = t)))((L[L.length - 1] + ' ' + w).trim());
       const row = 25 * z,
         h = f * 1.1 + (b.o ? row + L.length * fs * 1.25 : 0),
-        Y = R.y + R.h * 0.4 - h / 2,
+        Y = b.Y ?? (b.Y = this.free_(X, most, h)),
         e = eo(Math.min(1, b.t * 2.4));
       x.save();
       this.soft(x, X, Y + h * 0.48, Math.min(R.w * 0.62, most * 0.72), h * 1.05, 0.95 * a);
@@ -347,6 +348,21 @@ TALL.keg = 1.45;
         L.forEach((s, j) => put(s, y + fs * (1.35 + j * 1.25), `600 ${fs}px ${FN}`, '#e9dcc0', 3.5));
       }
       x.restore();
+    },
+    // where nobody stands, or as little as can be: the height for words so wide and so high
+    free_(X, w, h) {
+      const R = this.R,
+        L = [...this.V.values()].filter(v => !v.dead && !v.leave && v.o?.p).map(v => ({ x0: v.o.p.x - v.o.S * 0.3, x1: v.o.p.x + v.o.S * 0.3, y0: v.o.y - v.o.S * 0.85, y1: v.o.y + 6, k: v.slk > 0.5 || v.prop ? 0.5 : 1 }));
+      let best = 0,
+        least = 1e9;
+      for (let i = 0; i <= 14; i++) {
+        const y = R.y + 4 + ((R.h - h - 10) * i) / 14;
+        let c = Math.abs(i - 6) * 40;
+        for (const q of L) c += Math.max(0, Math.min(X + w * 0.42, q.x1) - Math.max(X - w * 0.42, q.x0)) * Math.max(0, Math.min(y + h, q.y1) - Math.max(y, q.y0)) * q.k;
+        if (c < least) [least, best] = [c, y];
+      }
+      if (this.co) this.co.over = least > w * h * 0.12;
+      return best;
     },
     // ---------- what happens ----------
     run(e) {
@@ -458,7 +474,7 @@ TALL.keg = 1.45;
           // a company beaten gives some of your life back (c.js says which heal that is)
           if (v?.me && e.mend) {
             v.hp = Math.min(v.max, v.hp + e.n);
-            this.tell(v, '+' + e.n, '#86efb0', 34, 'life, for a company beaten').d = 1.7;
+            this.tell(v, '+' + e.n, '#86efb0', 34, 'life, for a company beaten', this.at(v.Y, v.X).s * 0.75).d = 1.7; /* over the salt that is counted there */
             sfx('mend');
             sfx('a_chime', { v: 1 });
             if (g) {

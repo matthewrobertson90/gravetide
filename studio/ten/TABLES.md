@@ -149,7 +149,7 @@ Made by `node studio/ten/tools/tables.js`. Do not edit. Figures are for level 1:
 | The Marsh | Under the Ribs | When you hit from behind: 3 Poison on them. 3 times a turn. |
 | The Marsh | Bad Air | At the start of your turn, for each monster with Poison: 2 Guard. |
 | The Marsh | In Passing | When you walk past somebody’s back: 2 Poison on them. 3 times a turn. |
-| The Back Stairs | **Great:** Knows the House | You have 3 free squares a turn, not 2, and playing a card does not end them. Walking does not make you bleed. |
+| The Back Stairs | **Great:** Knows the House | You have 2 free squares a turn, not 1, and playing a card does not end them. Walking does not make you bleed. |
 | The Back Stairs | Take It With You | Half your Guard comes with you when you walk. |
 | The Back Stairs | Nobody Looks Up | When you hit from behind: 1 breath and 6 Guard. Once a turn. |
 | The Back Stairs | Light Feet | For each square you walk: 4 Guard. 3 times a turn. |
@@ -318,13 +318,13 @@ When he falls: the rest Weakened for 2 turns, his purse yours, times 2 if at lea
 | Pile In | Each blow on you after the first in a turn hits a quarter harder. | Count how many can reach you. |  | 6 |
 
 ## The ground
-The board is 9 wide and 10 deep. 2 free squares before the first card. Caught between two: both hit 1.5 times as hard. 3 or fewer left and nobody on his way: they walk a square further.
+The board is 9 wide and 10 deep. 1 free squares before the first card. Caught between two: both hit 1.5 times as hard. 3 or fewer left and nobody on his way: they walk a square further.
 
 | What | What it does |
 |---|---|
 | Oil | Fire on one square of it runs through all of it, and burns whoever stands there. Fire from your own cards burns you only if you walk into it. |
 | Shallows | A step out of it counts as two. No fire takes on it. |
-| Hatch | Those who come later come up here. While you or anything of yours stands on it, he stays down. Two turns, and he drowns. |
+| Hatch | Those who come later come up here. Stand on it, or have somebody of yours do it, and he stays down for a turn but beats against it, which hurts. Two turns running, and he drowns. A rod or a decoy holds him once, then breaks. |
 | Powder keg | Goes off when anything hits it, and hurts everyone next to it, you too. It can be shoved and dragged. |
 
 A keg hurts monsters for 14, 56, 285 and you for 26, 88, 394 at tiers 2, 8, 16. A hatch held down for 2 turns drowns whoever waits under it.
@@ -662,7 +662,7 @@ One or two amounts, sometimes a word, and always exactly one line that changes a
 | Handshake from Below | Wraps | 4 | When your Guard stops a whole blow: 1 Chill on them. Twice a turn. When you leave Chill on somebody: 2 damage to them. 4 times a turn. |  |
 | Red Ledger | Gauntlets | 3 | When you leave Bleed on somebody: 2 Guard. 4 times a turn. When Bleed kills: draw a card and 1 breath. Twice a turn. | Tallyman |
 | Second Hand | Grips | 8 | Your first card in a fight costs nothing and lands twice. |  |
-| Wake Runners | Treads | 1 | You have 3 free squares a turn, not 2, and playing a card does not end them. Walking does not make you bleed. |  |
+| Wake Runners | Treads | 1 | You have 2 free squares a turn, not 1, and playing a card does not end them. Walking does not make you bleed. |  |
 | Stillstep | Slippers | 10 | Hold your square for two turns running and have 1 more breath. At the start of a turn, if you held your square: 1 Might. |  |
 | Room for More | Vial Sash | 1 | You carry one more flask. (x2) |  |
 | Threefold Knot | Chain Belt | 11 | When a fight begins: 3 Burn on everyone awake. When a fight begins: 1 Chill on everyone awake. When a fight begins: 1 Shock on everyone awake. |  |
@@ -690,7 +690,7 @@ One or two amounts, sometimes a word, and always exactly one line that changes a
 | Bloodglass Plate | Plate | 8 | Whoever a card of yours hit this turn takes half of what your Guard blocks of their blow. With Rooted, all of it. When a monster hurts you: 2 Might. Twice a turn. |  |
 | Hands of the Kelpmother | Wraps | 12 | Four of the dead can stand with you, not three. Whoever fights beside you strikes twice. | Wakekeeper |
 | Final Argument | Gauntlets | 9 | When you play a Guard card: 2 damage to everyone next to you. 3 times a turn. Your Might also adds to every Guard card. |  |
-| Warm Feet | Slippers | 5 | You leave fire on every square you walk out of. For each square you walk: 4 Guard. 3 times a turn. You have 3 free squares a turn, not 2, and playing a card does not end them. Walking does not make you bleed. | Wrecklight |
+| Warm Feet | Slippers | 5 | You leave fire on every square you walk out of. For each square you walk: 4 Guard. 3 times a turn. You have 2 free squares a turn, not 1, and playing a card does not end them. Walking does not make you bleed. | Wrecklight |
 | Mourning Tide | Pearl Amulet | 12 | Burn on monsters does no harm but doubles each turn, and burners hit 30% softer. When it reaches their life, they go up. A boss goes up when it reaches half of his full life. He loses that much, and a quarter of the fire is left. When you hit a burning monster: 1 Burn on them. 4 times a turn. | Wrecklight |
 | Needle and Thread | Tooth Amulet | 6 | When you hit from behind: 3 Poison on them. 3 times a turn. When you hit from behind: 3 Bleed on them. 3 times a turn. |  |
 | Undertow Loop | Rime Ring | 6 | When you shove or drag somebody: 5 Guard. 3 times a turn. When you shove or drag somebody: 1 Chill on them. Twice a turn. |  |
@@ -710,7 +710,7 @@ One or two amounts, sometimes a word, and always exactly one line that changes a
 | One Eel | Quiver | 7 | You hit monsters who are unhurt for 3 more. Eel Knives costs 2, hits twice as hard and leaves {9poison} Poison. | Smuggler |
 | The Long Cellar | Vial Sash | 7 | When a pack is beaten: a flask fills again. Once a turn. |  |
 | Bill of Lading | Coral Amulet | 9 | With your third card in a turn: 1 breath. Once a turn. Your decoys have three times the life. | Smuggler |
-| The Back Stairs | Treads | 10 | You have 3 free squares a turn, not 2, and playing a card does not end them. Walking does not make you bleed. When you walk past somebody’s back: 2 Poison on them. 3 times a turn. | Smuggler |
+| The Back Stairs | Treads | 10 | You have 2 free squares a turn, not 1, and playing a card does not end them. Walking does not make you bleed. When you walk past somebody’s back: 2 Poison on them. 3 times a turn. | Smuggler |
 | Moth's Coat | Leathers | 11 | From behind, you hit for two and a half times, not twice. Whoever has his back to you within 3 squares when you end your turn is Weakened. From the side, you hit half as hard again. Lamp Out costs nothing. | Smuggler |
 | Sexton's Spade | Bone Sceptre | 9 | You hit half as hard again when somebody of yours stands next to your target. Burial at Sea reaches a square further and hits half as hard again. | Wakekeeper |
 | Sunday Best | Robe | 7 | Your Might is theirs too, whoever fights beside you. When a fight begins: 2 Might. | Wakekeeper |
@@ -725,14 +725,14 @@ One or two amounts, sometimes a word, and always exactly one line that changes a
 | What the Rope Was Holding | You have 4 breath. You draw 3 cards, not 4. Breath you do not spend is kept for next turn, 1 at most. |
 | The Unposted Letter | You keep 3 cards at the end of a turn, not 1. Each kill on your turn: draw a card. 3 times a turn. When a fight begins: draw 2 cards. |
 | Hands That Let Go | Anything shoved into something takes 10, not 4. A boss takes it up to 3 times a turn, not once. Everything you shove goes a square further. When you shove somebody into something: draw a card. Once a turn. |
-| Shoes by the Door | You have 3 free squares a turn, not 2, and playing a card does not end them. Walking does not make you bleed. Half your Guard comes with you when you walk. When you hit from behind: 1 breath and 6 Guard. Once a turn. |
+| Shoes by the Door | You have 2 free squares a turn, not 1, and playing a card does not end them. Walking does not make you bleed. Half your Guard comes with you when you walk. When you hit from behind: 1 breath and 6 Guard. Once a turn. |
 | Two of a Kind | Your first card in a fight costs nothing and lands twice. Every fourth turn of a fight, your first card costs nothing. |
 | The Harbour Bell | Your Might also adds to every Guard card. Each kill on your turn: 1 Might. 3 times a turn. When a fight begins: 2 Might. |
 | Somebody's Heart | Once a map, a blow that would drop you leaves you on 1. When a pack is beaten: heal 3. Once a turn. Below half your life you draw a card more and have 1 more breath. |
 
 ## Money and prices
-- A map pays 12, 16, 22, 31, 44 salt at tiers 1, 4, 8, 12, 16, and 12% more for each danger.
-- Finds: the boss carries an item 100% of the time up to tier 4 and 45% after, somebody on the way 20%. A hard side always has one, a tier better. A found item sells for 6, 11, 22 at tiers 1, 8, 16.
+- A map pays 14, 17, 25, 35, 49 salt at tiers 1, 4, 8, 12, 16, and 12% more for each danger.
+- Finds: the boss carries an item 100% of the time up to tier 4 and 45% after, somebody on the way 34%. A hard side always has one, a tier better. A found item sells for 6, 11, 22 at tiers 1, 8, 16.
 - A Named one 3.5000000000000004% of finds, and always by the 18th map without one. That count is on the screen. A Kept one 0.4% of finds from tier 13.
 - An ember on 45% of maps, 15% more for each danger. One rig of three every 3 maps.
 - Levels: 1.7 maps at 1, 1.8 maps at 5, 2.0 maps at 10, 3.4 maps at 20, 6.2 maps at 30, 10.7 maps at 40. Cap 50.

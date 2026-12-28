@@ -32,7 +32,7 @@ const SG = {
     blade: 'M56 3l5 5-33 33 6 6-5 5-8-8-11 12-6-6 12-11-8-8 5-5 6 6z',
     bow: 'M12 4c26 4 44 22 48 48l-6-2C48 30 34 16 14 10zM12 4l46 46-4 4L10 10zM6 50l36-36 8 8-36 36z',
     slam: 'M32 60L10 34h13V4h18v30h13z',
-    help: 'M28 2h8v6c10 4 14 12 14 24v18H14V32c0-12 4-20 14-24zM12 54h40v8H12z',
+help: 'M32 4l25 26H42v12H22V30H7zM22 48h20v10H22z', // he makes the others stronger
     call: 'M8 24h12L44 8v48L20 40H8zM50 20c8 6 8 18 0 24z',
     shell: 'M32 3l25 8v18c0 16-10 26-25 32C17 55 7 45 7 29V11z',
     ice: 'M32 2l9 26-3 34h-12l-3-34zM14 26l6 12-2 24H8L6 40zM50 26l8 14-2 22H46l-2-24z',
@@ -1337,7 +1337,8 @@ Object.assign(Field.prototype, {
         x.fill();
         return 1;
       };
-    for (const p of [...(I.waves || []), ...(I.red || []).filter(p => p.n)]) dark(p.y, p.c);
+    this.under(x, I); // what each square would cost you (6_sight.js)
+    for (const p of [...(I.waves || []), ...(I.red || []).filter(p => p.n && p.n < 3)]) dark(p.y, p.c);
     for (const p of [...(I.near || []), ...(I.two || [])]) dark(p[0], p[1], 0.5);
     if (I.wake?.length) {
       fill(I.wake, 'rgba(243,181,97,.10)');
@@ -1502,6 +1503,19 @@ Object.assign(Field.prototype, {
         x.strokeRect(X + 9, Y + 9, Q - 18, Q - 18);
         txt(p.n === 'fall' ? 'fall' : String(p.n), X + Q / 2, Y + Q / 2, p.n === 'fall' ? 32 : 38, '#dff5f0');
       }
+    // a slam that lands later, on squares that say what they cost now: only when
+    for (const p of R)
+      if (p.n === 3) {
+        const X = (p.c + 1) * Q - 19,
+          Y = (p.y - T) * Q + 20;
+        x.fillStyle = '#f0a05a';
+        x.beginPath();
+        x.arc(X, Y, 15, 0, 7);
+        x.fill();
+        x.font = `700 22px ${FG}`;
+        x.fillStyle = '#241003';
+        x.fillText('2', X, Y + 1.5);
+      }
     // each red place says its figure once
     for (const p of R)
       if (p.n === 1) {
@@ -1535,7 +1549,8 @@ Object.assign(Field.prototype, {
       gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this.mcv);
       gl.generateMipmap(gl.TEXTURE_2D);
-      this.mkA = Math.min(this.mkA ?? 0, 0.35);
+      if (!this.mkKeep) this.mkA = Math.min(this.mkA ?? 0, 0.35);
+      this.mkKeep = 0;
     }
     this.mkA = Math.min(1, (this.mkA ?? 0) + this.rdt * 7);
     const u = G.use(G.P.grid, [G.fx.noise, G.li.t, G.sheets[0], G.sheets[1], this.mtx, G.lw.t]),
@@ -1804,20 +1819,21 @@ Object.assign(Field.prototype, {
       n = s.n == null ? '' : String(s.n),
       v = full ? s.v || '' : '',
       sub = full ? s.x || '' : '',
-      ic = !full && !n ? 15 * z : 0,
+      ic = !full && !n ? (s.idle ? 10 : 15) * z : 0,
+      tn = !full && s.tn ? String(s.tn) : '',
       wi = !full && n && s.w ? 13 * z : 0,
       sk = n && s.sk ? 16 * z : 0;
     x.font = f1;
     const wv = v ? x.measureText(v).width : 0;
     x.font = f2;
-    const wn = n ? x.measureText(n).width : 0;
+    const wn = n ? x.measureText(n).width : tn ? x.measureText(tn).width : 0;
     x.font = f3;
     const ws = sub ? x.measureText(sub).width : 0,
       g = 3.5 * z,
       row = ic + wv + wn + wi + sk + g * ([ic, wv, wn, wi, sk].filter(Boolean).length - 1),
-      w = Math.max(row, ws) + (ic ? 7 : 11) * z,
-      h = (ic ? 21 : me ? 22 : 19) * z + (sub ? 13 * z : 0);
-    return { f1, f2, f3, n, v, sub, ic, wi, sk, wv, wn, row, w, h, g, z };
+      w = Math.max(row, ws) + (s.idle && ic ? 2 : tn ? 10 : ic ? 7 : 11) * z,
+      h = (s.idle && ic ? 12 : ic ? 21 : me ? 22 : 19) * z + (sub ? 13 * z : 0);
+    return { f1, f2, f3, n: n || tn, v, sub, ic, wi, sk, wv, wn, row, w, h, g, z };
   },
   // the rows of a life bar and what hangs under it
   barBox(v, z) {
@@ -1868,19 +1884,20 @@ Object.assign(Field.prototype, {
       }
     if (this.so) hard.push(...this.soulBox(z)); // no sign over somebody in danger (6_soul.js)
     if (m && I.mine) {
-      const q = this.mineBox(x, this.at(m.Y, m.X), z, hard, [...soft, ...L.map(v => this.place(v)).map(o => ({ x0: o.p.x - o.S * 0.2, x1: o.p.x + o.S * 0.2, y0: o.y - o.S * 0.8, y1: o.y, k: o === this.hero?.o ? 4 : 1 }))], lap);
+      const q = this.mineBox(x, this.at(m.Y, m.X), z, hard, [...soft, ...(I.ground?.ok ? I.ground.L.filter(q => q.k === 'safe' && !q.own).map(q => ((p => ({ x0: p.x - p.s * 0.48, x1: p.x + p.s * 0.48, y0: p.y - p.s * 0.35, y1: p.y + p.s * 0.25, k: I.mine.lose ? 2.2 : 0 }))(this.at(q.y, q.c)))) : []), /* a loss is not written on safe ground if there is another place */ ...L.map(v => this.place(v)).map(o => ({ x0: o.p.x - o.S * 0.2, x1: o.p.x + o.S * 0.2, y0: o.y - o.S * 0.8, y1: o.y, k: o === this.hero?.o ? 4 : 1 }))], lap);
       out.push(q);
       hard.push(q);
     }
-    const rank = u => (u.hot ? 0 : u.s.to === 'me' ? 1 : u.s.to ? 2 : 3);
+    for (const p of this.fgL || []) soft.push(p);
+    const rank = u => (u.hot ? 0 : u.s.to === 'me' ? 1 : u.s.to || u.s.miss ? 2 : u.s.idle ? 4 : 3);
     U.sort((a, b) => rank(a) - rank(b) || b.v.Y - a.v.Y);
     // near his head first, then in widening rings: beside it, over it, down his side
     const D = [[0, 0]];
-    for (const r of [0.22, 0.36, 0.52, 0.7, 0.9]) for (const [a, b] of [[0, -0.7], [-0.7, -0.35], [0.7, -0.35], [-1, 0.1], [1, 0.1], [-0.95, 0.55], [0.95, 0.55], [-0.8, 1], [0.8, 1]]) D.push([a * r, b * r]);
+    for (const r of [0.22, 0.36, 0.52, 0.7, 0.9, 1.15, 1.45]) for (const [a, b] of [[0, -0.7], [-0.7, -0.35], [0.7, -0.35], [-1, 0.1], [1, 0.1], [-0.95, 0.55], [0.95, 0.55], [-0.8, 1], [0.8, 1]]) D.push([a * r, b * r]);
     for (const u of U) {
       const S = u.t.S * (u.v.boss ? 0.7 : 1);
       let best = null;
-      for (const f of [1, 0.86]) {
+      for (const f of [1, 0.86, 0.74]) {
         const b = this.signBox(x, u.s, z * f, u.hot);
         for (const [dx, dy] of D) {
           const cx = clamp(u.t.x + dx * S + Math.sign(dx) * (Math.abs(dy) < 0.3 && dy > -0.1 ? b.w * 0.5 : 0), R.x + b.w / 2 + 3, R.x + R.w - b.w / 2 - 3),
@@ -1898,6 +1915,7 @@ Object.assign(Field.prototype, {
         }
         if (best.c < 3000) break;
       }
+      if (best.c > 3900 && !u.hot && u.s.to !== 'me') continue; /* no room: a sign is left out before two lie on each other */
       out.push(best);
       hard.push(best);
     }
@@ -1966,9 +1984,11 @@ Object.assign(Field.prototype, {
       me: ['rgba(74,14,8,.88)', 'rgba(255,150,104,.62)', '#ffd2ba', '#fff1e4'],
       pal: ['rgba(38,26,10,.86)', 'rgba(201,154,80,.5)', '#eacb94', '#f6dcab'],
       good: ['rgba(6,20,22,.82)', 'rgba(143,211,203,.4)', '#bfe6df', '#bfe6df'],
-      late: ['rgba(24,15,8,.86)', 'rgba(232,150,84,.55)', '#ffc48e', '#ffc48e'],
+      late: ['rgba(10,9,8,.6)', '#e8965a', '#ffc48e', '#ffc48e'],
       off: ['rgba(9,12,13,.86)', 'rgba(200,150,130,.4)', '#dcc4b8', '#dcc4b8'],
-      help: ['rgba(9,14,16,.84)', 'rgba(210,190,150,.42)', '#e6d6b2', '#e6d6b2']
+      idle: ['rgba(9,12,13,.8)', 'rgba(160,160,150,.35)', '#a8a798', '#a8a798'],
+      miss: ['rgba(6,20,22,.88)', 'rgba(143,211,203,.7)', '#a9cfc8', '#a9cfc8'],
+      help: ['rgba(9,22,22,.84)', 'rgba(120,186,170,.75)', '#d6e2cc', '#d6e2cc']
     };
     x.textBaseline = 'middle';
     for (const q of D.L)
@@ -1976,7 +1996,7 @@ Object.assign(Field.prototype, {
         const { b, cx, cy, u } = q,
           s = u.s,
           z = b.z,
-          [bg, ed, c1, c2] = C[s.to || (s.good ? 'good' : s.late ? 'late' : s.off ? 'off' : 'help')],
+          [bg, ed, c1, c2] = C[s.miss ? 'miss' : s.to || (s.good ? 'good' : s.late ? 'late' : s.idle ? 'idle' : s.off ? 'off' : 'help')],
           X = cx - b.w / 2,
           Y = cy - b.h / 2,
           far = Math.hypot(cx - u.t.x, cy + b.h / 2 - u.t.y) > 16 * z;
@@ -1992,11 +2012,15 @@ Object.assign(Field.prototype, {
         }
         x.fillStyle = bg;
         x.strokeStyle = ed;
-        x.lineWidth = 1.1;
+        x.lineWidth = s.late ? 1.9 * z : 1.1;
         x.beginPath();
-        x.roundRect(X, Y, b.w, b.h, b.sub ? 5 : b.h / 2.6);
-        x.fill();
-        x.stroke();
+        // helps the others: round. Anything of a blow: a plate
+        if (s.help && b.ic) x.arc(cx, cy, b.h / 2, 0, 7);
+        else x.roundRect(X, Y, b.w, b.h, b.sub ? 5 : b.h / 2.6);
+        if (!(s.idle && b.ic)) {
+          x.fill();
+          x.stroke();
+        }
         let l = cx - b.row / 2;
         const y1 = b.sub ? Y + 10.5 * z : cy;
         x.textAlign = 'left';
@@ -2005,8 +2029,14 @@ Object.assign(Field.prototype, {
           x.translate(l, y1 - b.ic / 2);
           x.scale(b.ic / 64, b.ic / 64);
           x.fillStyle = c1;
+          if (s.idle) {
+            x.lineWidth = 16;
+            x.strokeStyle = 'rgba(5,8,9,.75)';
+            x.stroke(sgp(s.k));
+          }
           x.fill(sgp(s.k), 'evenodd');
           x.restore();
+          l += b.ic + b.g;
         }
         if (b.v) {
           x.font = b.f1;
@@ -2018,6 +2048,14 @@ Object.assign(Field.prototype, {
           x.font = b.f2;
           x.fillStyle = c2;
           x.fillText(b.n, l, y1 + 1.2 * z);
+          if (s.miss) {
+            /* struck out: not any more */ x.strokeStyle = '#d9f4ec';
+            x.lineWidth = 2 * z;
+            x.beginPath();
+            x.moveTo(l - 3 * z, y1 + 4.5 * z);
+            x.lineTo(l + b.wn + 3 * z, y1 - 4.5 * z);
+            x.stroke();
+          }
           l += b.wn + b.g;
         }
         if (b.wi) {
@@ -2050,19 +2088,12 @@ Object.assign(Field.prototype, {
   // your own square: all that lands on it, what Guard takes of that, and what is left for you to lose
   mineBox(x, p, z, hard = [], soft = [], lap) {
     const M = this.I.mine,
-      /* what is on your shield now, and what the end of the turn adds to it */ gd = M.g > M.g0 && M.g0 != null ? (M.g0 ? `${M.g0}+${M.g - M.g0}` : M.g) : M.g,
-      T =
-        M.hit || M.lose
-          ? [
-              `${M.then ? 'then hit' : 'hit'} ${M.hit}`,
-              M.dead ? `${M.g ? `Guard ${gd}, ` : ''}you fall` : M.g ? `Guard ${gd}, lose ${M.lose}` : M.lose !== M.hit ? `lose ${M.lose}` : ''
-            ]
-          : [M.then ? 'then nothing hits you' : 'nothing hits you', ''];
-    x.font = `700 ${Math.round((M.hit ? 17 : 12.5) * z)}px ${M.hit ? FG : FN}`;
+      T = [`${M.then ? 'then ' : ''}${M.dead ? 'you fall' : M.lose ? `lose ${M.lose}` : M.hit ? 'Guard holds' : 'safe'}`, '']; /* blow by blow, and what Guard takes of it: under the board */
+    x.font = `700 ${Math.round((M.lose ? 17 : 13) * z)}px ${M.lose ? FG : FN}`;
     const a = x.measureText(T[0]).width;
     x.font = `700 ${Math.round(12.5 * z)}px ${FN}`;
     const w = Math.max(a, T[1] ? x.measureText(T[1]).width : 0) + 12 * z,
-      h = (T[1] ? 35 : M.hit ? 21 : 17) * z,
+      h = (T[1] ? 35 : M.lose ? 21 : 18) * z,
       G = this.R,
       own = hard.find(b => b.bar === 'me' || b.bar === this.hero?.id),
       y0 = (own ? own.y1 : p.y + p.s * 0.3) + 4 * z;
@@ -2112,8 +2143,8 @@ Object.assign(Field.prototype, {
     x.fill();
     x.stroke();
     x.fillStyle = bad ? '#fff' : '#bfeee6';
-    x.font = `700 ${Math.round((M.hit ? 17 : 12.5) * z)}px ${M.hit ? FG : FN}`;
-    x.fillText(T[0], q.cx, q.y0 + (M.hit ? 11 : 9) * z);
+    x.font = `700 ${Math.round((M.lose ? 17 : 13) * z)}px ${M.lose ? FG : FN}`;
+    x.fillText(T[0], q.cx, q.y0 + (M.lose ? 11 : 9.5) * z);
     if (T[1]) {
       x.font = `700 ${Math.round(12.5 * z)}px ${FN}`;
       x.fillStyle = bad ? '#ffd9cc' : '#bfeee6';
@@ -2334,12 +2365,44 @@ Object.assign(Field.prototype, {
         else L[L.length - 1] = t;
       }
     }
-    const w = Math.max(...L.map(s => x.measureText(s).width)) + 14 * z,
+    const w = Math.max(...L.map((s, i) => x.measureText(s).width * (o.end && !i ? 1.22 : 1))) + 14 * z,
       lh = 16 * z,
       h = L.length * lh + 6 * z,
-      X = clamp(p.x, this.R.x + w / 2 + 3, this.R.x + this.R.w - w / 2 - 3),
-      low = p.y - p.s * 0.5 - h < this.R.y + 4,
+      low = p.y - p.s * 0.5 - h < this.R.y + 4;
+    let X = clamp(p.x, this.R.x + w / 2 + 3, this.R.x + this.R.w - w / 2 - 3),
       Y = low ? p.y + p.s * 0.42 : p.y - p.s * 0.42 - h;
+    if (o.end) {
+      // what it comes to is said by your ghost, where it covers least of whoever has a sign, of you and of the ghost
+      const m = this.hero && this.at(this.hero.Y, this.hero.X),
+        rh = this.geo.yr(o.y + 1 + this.off) - this.geo.yr(o.y + this.off),
+        near = { x0: p.x - p.s * 1.5, x1: p.x + p.s * 1.5, y0: p.y - rh * 1.6, y1: p.y + rh * 1.4 },
+        B = [{ x0: p.x - p.s * 0.45, x1: p.x + p.s * 0.45, y0: p.y - p.s * 1.15, y1: p.y + p.s * 0.2 }, ...(m ? [{ x0: m.x - m.s * 0.4, x1: m.x + m.s * 0.4, y0: m.y - m.s * 1.1, y1: m.y + m.s * 0.3 }] : []), ...(this.sl?.hard || [])],
+        N = [...this.V.values()].filter(v => !v.dead && !v.leave && !v.me && v.o?.p).map(v => ({ x0: v.o.p.x - v.o.S * 0.24, x1: v.o.p.x + v.o.S * 0.24, y0: v.o.y - v.o.S * 0.8, y1: v.o.y })),
+        U = this.fgL || [];
+      let least = 1e9;
+      const up = near.y0 - h - 3,
+        dn = near.y1 + 3,
+        sd = 1.5 * p.s + w / 2 + 4;
+      for (const [dx, y] of [[0, up], [0, dn], [sd, p.y - h / 2], [-sd, p.y - h / 2], [sd * 0.6, up], [-sd * 0.6, up], [sd * 0.6, dn], [-sd * 0.6, dn], [sd, up], [-sd, up], [sd, dn], [-sd, dn], [0, up - rh * 1.2], [0, dn + rh * 1.2], [0, p.y - p.s * 1.2 - h], [0, p.y + p.s * 0.34]]) {
+        const a = clamp(p.x + dx, this.R.x + w / 2 + 3, this.R.x + this.R.w - w / 2 - 3),
+          b = clamp(y, this.R.y - 2, this.R.y + this.R.h - h),
+          lap = q => Math.max(0, Math.min(a + w / 2, q.x1) - Math.max(a - w / 2, q.x0)) * Math.max(0, Math.min(b + h, q.y1) - Math.max(b, q.y0));
+        let c = Math.hypot(a - p.x, b + h / 2 - p.y) * 1.6 + lap(near) * 0.8;
+        for (const q of B) c += lap(q);
+        for (const q of U) c += lap(q) * 0.35;
+        for (const q of N) c += lap(q) * 0.7;
+        if (c < least) [least, X, Y] = [c, a, b];
+      }
+    }
+    if (o.end) {
+      /* a hair of light to the square it speaks of */ const q = [clamp(p.x, X - w / 2, X + w / 2), clamp(p.y, Y, Y + h)];
+      x.strokeStyle = 'rgba(169,240,228,.8)';
+      x.lineWidth = 1.5;
+      x.beginPath();
+      x.moveTo(...q);
+      x.lineTo(p.x, p.y);
+      x.stroke();
+    }
     x.fillStyle = 'rgba(6,12,13,.93)';
     x.strokeStyle = o.bad ? '#e2674e' : 'rgba(143,211,203,.65)';
     x.lineWidth = 1.2;
@@ -2348,7 +2411,10 @@ Object.assign(Field.prototype, {
     x.fill();
     x.stroke();
     x.fillStyle = o.bad ? '#ffc2b0' : '#dff5f0';
-    L.forEach((s, i) => x.fillText(s, X, Y + lh * (i + 0.78) + 2 * z));
+    L.forEach((s, i) => {
+      /* what it comes to stands first, larger than the rest */ if (o.end) x.font = i ? f : `700 ${Math.round(14.5 * z)}px ${FG}`;
+      x.fillText(s, X, Y + lh * (i + 0.78) + 2 * z);
+    });
   },
   // ---------- without WebGL: flat pictures on the same board ----------
   flat(dt) {
