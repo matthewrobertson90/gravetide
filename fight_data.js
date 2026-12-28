@@ -177,7 +177,7 @@ const FOES = {
   lamplighter: { n: 'Lamplighter', hp: 8, mv: 1, w: 1, t: 2, blow: { k: 'light', might: 3 }, alt: { k: 'drop', d: 6 }, q: 'Cut the source, or the strongest?', d: 'Gives another monster Might every second turn.' },
   whaler: { n: 'Harpooner', hp: 12, mv: 1, w: 1.3, t: 3, blow: { k: 'shot', d: 9, go: 1, pull: 2 }, q: 'Where do you want to be dragged from?', d: 'His harpoon drags you 2 squares to him, and half of your Guard is lost. After 3 turns without a shot he comes looking, through deep water if need be.' },
   brute: { n: 'Barnacle Brute', hp: 26, mv: 2, w: 2.2, t: 3, big: 1, blow: { k: 'arc', d: 31, n: 2 }, q: 'Whose head will it land on in two turns?', d: 'Takes two turns to swing. He turns to follow you until the last one.' },
-  netter: { n: 'Net Maker', hp: 10, mv: 1, w: 1, t: 3, blow: { k: 'net', d: 8, fx: { chill: 2 } }, q: 'What if your free step is gone tomorrow?', d: 'Throws a net over three squares by three. It leaves you Chilled.' },
+  netter: { n: 'Net Maker', hp: 10, mv: 1, w: 1, t: 3, blow: { k: 'net', d: 8, fx: { chill: 2 } }, q: 'What if your free steps are gone tomorrow?', d: 'Throws a net over three squares by three. It leaves you Chilled.' },
   bloater: { n: 'Bloater', hp: 9, mv: 2, w: 1, t: 2, pop: 12, blow: { k: 'burst', d: 12, n: 2 }, q: 'Where should it be when it goes?', d: 'Goes off when it dies or is ready, and hits everyone next to it.' },
   wisp: { n: 'Lost Keeper', hp: 7, mv: 2, w: 1, t: 2, blow: { k: 'mend', heal: 5 }, alt: { k: 'shot', d: 8, go: 1 }, q: 'Who should be standing next to him?', d: 'Every second turn he heals whoever is nearest to him.' },
   potter: { n: 'Potman', hp: 12, mv: 1, w: 1.2, t: 3, blow: { k: 'pot', d: 9, cage: 1, n: 2 }, q: 'Whom would you rather see in the pot?', d: 'Throws a crab pot that lands in two turns. You draw a card less if it catches you. A monster it catches misses a turn.' },
@@ -344,7 +344,7 @@ const RULES = {
   mhired: { f: 1, d: 'Your Might is theirs too, whoever fights beside you.' },
   // the Gate: how a fight begins
   first: { f: 1, d: 'Your first card in a fight costs nothing and lands twice.' },
-  ghush: { f: 1, d: 'Sleepers take three times from a hit, not twice, and packs wake a square later.' },
+  ghush: { f: 1, d: 'Sleepers take three times from a hit, not twice, and companies wake a square later.' },
   gexp: { on: 'fight', do: [['exposed', 1, 'all']] },
   gbreath: { on: 'fight', do: [['breath', 1]] },
   gfresh: { f: 1, d: 'You hit monsters who are unhurt for 3 more.' },

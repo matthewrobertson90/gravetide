@@ -447,7 +447,7 @@ const EG = (() => {
   E.strength = c => c.t + c.m.reduce((a, k) => a + (CHARTMOD[k]?.s || 0), 0);
   const worth_ = (E.worth = c => c.m.reduce((a, k) => a + (CHARTMOD[k]?.s || 0) * 2, 0)); // what its dangers pay, in half tiers
   // the kind of ground a chart lies on (SHORE.LANDS), by its number k, so that a chart always has the same. What a kind says of itself has to be true: there are no kegs and shallows on tier 1 and no oil before tier 3 (SHORE.plain). les: a first map, where the ground is plain
-  const lands = t => SHORE.LANDK.filter(q => (t < 2 ? ['streets', 'yards'].includes(q) : t < 3 ? q !== 'wharf' : 1)),
+  const lands = (E.lands = t => SHORE.LANDK.filter(q => (t < 2 ? ['streets', 'yards'].includes(q) : t < 3 ? q !== 'wharf' : 1))),
     landOf = (t, k, les) => (les ? (FIRST.indexOf(les) % 2 ? 'streets' : 'yards') : (L => L[(k >>> 13) % L.length])(lands(t))),
     numOf = (h, c) => hash(c.free ? c.cid + h.st.maps : c.cid + c.id),
     lesOf = (h, c) => (!c.r && c.t < 3 && h.st.maps < FIRST.length && ATL[c.cid] && !ATL[c.cid].g ? FIRST[h.st.maps] : null);

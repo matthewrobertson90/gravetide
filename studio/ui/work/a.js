@@ -841,7 +841,7 @@ const U_KW = {
   behind: ['From behind', /\bfrom behind\b/i, 'A hit from behind does double. Whoever is asleep counts as turned away.'],
   power: ['Strength', /\bStrength\b/, 'How strong they are, on the same scale as the tier of a map. Each one more gives them more life and harder blows.'],
   tide: ['The tide', /\b[Tt]he tide\b/, 'From the ninth turn of a fight every monster gains Might each turn.'],
-  wave: ['More of them', /\bcome behind\b/, 'A second lot, shown a turn before it comes.'],
+  wave: ['More of them', /\bcome behind\b/, 'More of them than the company has by itself, shown a turn before they come.'],
   rig: ['Rig', /\brigs?\b/i, 'Changes how one card lands. It goes back in your box when you take it out.']
 };
 const uKw = s => {

@@ -695,7 +695,7 @@ acts.amt = k => {
   if (n) R.push([`${uPl(n, 'small stone')} on the tree`, n * GEAR.SMALL[k]]);
   const U = uDeckIds().filter(id => uCardSay({ ...P0.K, s: { ...P0.K.s, [k]: P0.K.s[k] * 3 } }, id) !== uCardSay(P0.K, id));
   sheet(
-    `<h2>${GEAR.AM[k].n} ${F[k]}</h2><p>${{ life: 'What you can lose before you fall. It does not come back between packs.', strike: 'What your cards hit for. Might, and what a shove into something does, go by it too.', guard: 'How much Guard you gain, from cards and from stones.', craft: 'How much Burn, Poison and Bleed you leave.' }[k]}</p>${uWikiT('how', 'amounts', 'More about your four amounts')}${R.map(([a, b]) => `<div class="k-line"><span>${esc(a)}</span><b class="k-num">${b}</b></div>`).join('')}${U.length ? `<h3>Cards that go by it</h3><p>${uJoinN(U.map(id => esc(CARDS[id].n)))}.</p>` : k === 'life' ? '' : '<h3>Cards that go by it</h3><p>None of those you play.</p>'}`,
+    `<h2>${GEAR.AM[k].n} ${F[k]}</h2><p>${{ life: `What you can lose before you fall. On a chart, ${Math.round(T10.mend * 100)}% of it comes back with each company you beat.`, strike: 'What your cards hit for. Might, and what a shove into something does, go by it too.', guard: 'How much Guard you gain, from cards and from stones.', craft: 'How much Burn, Poison and Bleed you leave.' }[k]}</p>${uWikiT('how', 'amounts', 'More about your four amounts')}${R.map(([a, b]) => `<div class="k-line"><span>${esc(a)}</span><b class="k-num">${b}</b></div>`).join('')}${U.length ? `<h3>Cards that go by it</h3><p>${uJoinN(U.map(id => esc(CARDS[id].n)))}.</p>` : k === 'life' ? '' : '<h3>Cards that go by it</h3><p>None of those you play.</p>'}`,
     'amx'
   );
 };
