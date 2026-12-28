@@ -31,7 +31,7 @@ Ordinary companies at tier 11 (`mobs.js`): 5.1 turns and 30% untouched before (5
 ## Changes
 | What | Why | Effect |
 |---|---|---|
-| Pass It On reaches 3 squares, not 2 (`T10.pass`) | Only 1.4 others stand within two squares now, so the fire often died with its bearer | With the two rows below it: +5 (4) over 168 maps |
+| Pass It On reaches 3 squares, not 2 (`T10.pass`) | Only 1.4 others stand within two squares now, so the fire often died with its bearer | With Walking Torch and Tar Barrel, before Slow Fuse: +5 (4) over 168 maps |
 | Slow Fuse: whoever goes up sets fire to every square round him. Not bosses | The weakest plan, and "they go up" did nothing to anybody. Now it lights friends, oil and kegs | Fuse 61 > 70, +9 (5) over 56 maps |
 | Walking Torch: fire on the ground does not burn you | The stone cost wins. On oil I was shut in by my own fire and could not reach somebody I wanted to save | The stone on the wharf: -3 (2) before, +4 (3) now |
 | Tar Barrel doubles the Burn on what it hits, once a turn for each, shared with Stoke | It had nothing to do with the class's fire | Not measured alone |
