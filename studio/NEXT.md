@@ -1,4 +1,5 @@
-# START HERE: after 12.0 (28 Dec 2026)
+# START HERE: after 12.1 (28 Dec 2026)
+12.1 made three things plain to see: who the captain is, what a chart without a boss asks for, and what tier an item is (`CHANGELOG.md`). **Ask him:** does he know at a glance what to do at the winch, the wreck and the runner? Is the bell worth it the tenth time? Is the captain clear on his Fold in a full crowd? Do the lit, bronze and iron tags help, or does he read iron as "bad"?
 12.0 changed the fight: a board of 9 by 10, written companies with captains and orders, hatches, kegs, oil and shallows, six kinds of ground, and a board that says what each square costs. Why: `studio/twelve/DESIGN.md`. What was decided without asking him: `studio/twelve/DECISIONS.md`. How to add to it: `studio/HANDBOOK.md`. Win rates and what the last players said: `CHANGELOG.md`, 12.0. To go back: branch `release-11.3`, if the release made it (step 3 of the release).
 **Ask the owner first:**
 1. Do they now get to work together before they die, and does he stop to think? Does he still feel powerful?

@@ -829,6 +829,10 @@ const uArtList = it => {
   else if (it.u != null) L.unshift('item/u' + it.u);
   return L;
 };
+// what tier an item is: a cast tag, the same wherever an item is shown. Lit: as high as the highest tier won. Plain bronze: up to three under it. Iron: further behind. It says how old a thing is, never whether it is better
+const uTierK = it => (it.t >= (h?.maxTier || 1) ? 'now' : it.t >= (h?.maxTier || 1) - 3 ? 'near' : 'old'),
+  uTierTag = (it, long) => `<span class="ttg ${uTierK(it)}${long ? ' lg' : ''}">${long ? 'Tier ' : '<i>T</i>'}${it.t}</span>`,
+  uTierSay = it => (m => (it.t > m ? 'Above any tier you have won.' : it.t === m ? 'As high as you have won.' : `Your highest won is ${m}.`))(h.maxTier || 1);
 const itArt = it => uPicL(uArtList(it), icon(GEAR.baseOf(it)?.[2])) + (it.u2 != null ? `<span class="u2p">${uPic('item/u' + it.u2, '')}</span>` : '');
 const uFace = cls => `<span class="face" style="--tc:${CLASSES[cls].col}">${uPic('ui/portrait_' + cls, icon('hero'))}</span>`;
 

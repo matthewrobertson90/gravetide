@@ -1683,7 +1683,7 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
         I = AIMS.INFO[aq.k];
       uHtml(
         E.cmd,
-        `<button class="bare g-b g-ord g-aim s-${aq.st}${A.sel?.t === 'aim' ? ' on' : ''}" data-g="aimq" aria-label="${I.n}: ${aq.k === 'run' ? `${aq.left} turns left` : `${n} of ${aq.of}`}"><img src="assets/prop/${{ hold: 'winch_0', strip: 'crate', run: 'jetty' }[aq.k]}.webp" alt=""><b>${I.n}</b><i class="nn">${{ hold: 'Winch', strip: 'Wreck', run: 'Runner' }[aq.k]}</i>${aq.k === 'run' ? `<em>${aq.left || ''}<small> turn${aq.left === 1 ? '' : 's'}</small></em>` : `<span class="gp">${Array.from({ length: aq.of }, (_, i) => `<u class="${i < n ? 'x' : i === n && aq.st === 'on' ? 'nx' : ''}"></u>`).join('')}</span>`}</button>`
+        `<button class="bare g-b g-ord g-aim s-${aq.st}${A.sel?.t === 'aim' ? ' on' : ''}" data-g="aimq" aria-label="${I.n}: ${aq.k === 'run' ? `${aq.left} turns left` : `${n} of ${aq.of}`}"><img src="assets/prop/${{ hold: 'winch_0', strip: 'crate', run: 'jetty' }[aq.k]}.webp" alt=""><b>${I.n}</b><i class="nn">${{ hold: 'Winch', strip: 'Wreck', run: 'Runner' }[aq.k]}</i>${aq.k === 'run' ? `<em>${aq.left || ''}<small> turn${aq.left === 1 ? '' : 's'}</small></em>` : `<span class="gp${aq.of > 5 ? ' many' : ''}">${Array.from({ length: aq.of }, (_, i) => `<u class="${i < n ? 'x' : i === n && aq.st === 'on' ? 'nx' : ''}"></u>`).join('')}</span>`}</button>`
       );
     }
     E.f.classList.toggle('g-ords', !!A.cmds?.length || !!aq);

@@ -1,3 +1,5 @@
+12.1 (28 Dec 2026) changed what is shown, not the rules: see CHANGELOG.md. Nothing below was measured again.
+
 # 12.0: where it stands (28 Dec 2026)
 The fight has changed since the tables below: board 9 by 10, companies, captains, new ground (`studio/twelve/DESIGN.md`). SAVE_GEN is still 10, there was no reset, and fights in progress from 11.3 are carried over. The figures below are of 10.0 and were not measured again.
 - Before the last changes, on part of the plans (`studio/twelve/BALANCE.md`): 75% of maps won at an even match, aim 85 to 92. No run with all fifteen plans and every change.

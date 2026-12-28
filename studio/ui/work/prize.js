@@ -75,7 +75,7 @@ const uPrize = (() => {
       q.html ? li(q.html) : '',
       q.say ? li(`<p class="pzf">${esc(q.say)}</p>`) : ''
     ].join('');
-    e.innerHTML = `<i class="pzv"></i><i class="pzg"></i><i class="pzr"></i><canvas aria-hidden="true"></canvas><div class="pzc"><span class="pza">${q.art}</span><div class="pzt"><small class="pzk">${esc(q.kind || '')}</small><h2>${esc(q.n)}</h2>${q.up ? `<p class="pzs">Strength <i>${MIGHT.fmt(q.up[0])}</i> to <b>${MIGHT.fmt(q.up[1])}</b></p>` : ''}${body}</div></div><div class="pzb" ${o.auto ? 'hidden' : ''}>${o.alt ? `<button data-a="pzalt">${esc(o.alt[0])}</button>` : ''}<button class="go" data-a="pztake">${esc(o.go || 'Take it')}</button></div>`;
+    e.innerHTML = `<i class="pzv"></i><i class="pzg"></i><i class="pzr"></i><canvas aria-hidden="true"></canvas><div class="pzc"><span class="pza">${q.art}</span><div class="pzt"><small class="pzk">${q.it ? uTierTag(q.it, 1) + ' ' : ''}${esc((q.kind || '').replace(/, tier \d+/, ''))}</small><h2>${esc(q.n)}</h2>${q.up ? `<p class="pzs">Strength <i>${MIGHT.fmt(q.up[0])}</i> to <b>${MIGHT.fmt(q.up[1])}</b></p>` : ''}${body}</div></div><div class="pzb" ${o.auto ? 'hidden' : ''}>${o.alt ? `<button data-a="pzalt">${esc(o.alt[0])}</button>` : ''}<button class="go" data-a="pztake">${esc(o.go || 'Take it')}</button></div>`;
     document.body.append(e);
     fit(e);
     e.focus({ preventScroll: true });
@@ -289,7 +289,7 @@ const uPack = (() => {
     b.innerHTML = `${uSvg('M5 9.500h14l1 10.500H4zM8.500 9.500V7.500a3.500 3.500 0 0 1 7 0v2M4.600 14h5.400M14 14h5.400M10 12.500h4v3.500h-4z')}${c ? `<b>${c}</b>` : ''}`;
     b.setAttribute('aria-label', c ? `Your pack, ${c} found on this trip` : 'Your pack');
   };
-  const told = g => (g.k === 'deep' ? { s: DOWN.PRIZES[g.z.id].n, sub: DOWN.PRIZES[g.z.id].d, r: 3, pic: uZPic(g.z.id) } : g.k === 'item' ? { s: GEAR.itemName(g.it), r: g.it.r, pic: itArt(g.it) } : (q => ({ ...q, pic: uPicL(q.ks, icon('gem')) }))(FIGHT.lootT(g)));
+  const told = g => (g.k === 'deep' ? { s: DOWN.PRIZES[g.z.id].n, sub: DOWN.PRIZES[g.z.id].d, r: 3, pic: uZPic(g.z.id) } : g.k === 'item' ? { s: GEAR.itemName(g.it), r: g.it.r, pic: itArt(g.it) + uTierTag(g.it) } : (q => ({ ...q, pic: uPicL(q.ks, icon('gem')) }))(FIGHT.lootT(g)));
   // what becomes of it. Only what is sure is said
   const fate = R => {
     const M = R.map;
@@ -314,7 +314,7 @@ const uPack = (() => {
     return `<div class="pkf"><header><h2>Found so far</h2><p class="pks"><b class="k-num">${num(s)}</b> salt</p><p class="pkw">${fate(R)}</p></header>${
       L.length
         ? `<div class="pkl">${L.map((x, i) => `<button class="bare pki r${x.q.r}" data-a="pkat" data-v="${i}" aria-pressed="${i === at}"><span class="it r${x.q.r}">${x.q.pic}${x.g.n > 1 ? `<b class="n k-num">${x.g.n}</b>` : ''}</span><em>${esc(x.q.s)}</em></button>`).join('')}</div>
-      <section class="pkd find"><header><span class="sp"><b class="nmx r${c.q.r}">${esc(c.q.s)}</b>${it ? `<small>${uKindSay(it)}</small>${on ? '<small>You are wearing it</small>' : uTchange(it).old ? `<small>In place of ${esc(GEAR.itemName(uTchange(it).old))}</small>` : ''}` : ''}</span>${up ? `<p class="pzs">Strength <i>${MIGHT.fmt(up[0])}</i> to <b>${MIGHT.fmt(up[1])}</b></p>` : ''}</header>${on ? GEAR.lines(it, P0.K.s).map(l => `<p>${esc(l)}</p>`).join('') : it ? uChgHtml(uTchange(it), it) : `<p>${esc(c.q.sub || '')}</p>`}</section>`
+      <section class="pkd find"><header><span class="sp"><b class="nmx r${c.q.r}">${esc(c.q.s)}</b>${it ? `<small>${uKindH(it)}</small>${on ? '<small>You are wearing it</small>' : uTchange(it).old ? `<small>In place of ${esc(GEAR.itemName(uTchange(it).old))}</small>` : ''}` : ''}</span>${up ? `<p class="pzs">Strength <i>${MIGHT.fmt(up[0])}</i> to <b>${MIGHT.fmt(up[1])}</b></p>` : ''}</header>${on ? GEAR.lines(it, P0.K.s).map(l => `<p>${esc(l)}</p>`).join('') : it ? uChgHtml(uTchange(it), it) : `<p>${esc(c.q.sub || '')}</p>`}</section>`
         : `<div class="pk0">${uSvg('M5 9.500h14l1 10.500H4zM8.500 9.500V7.500a3.500 3.500 0 0 1 7 0v2')}<p>${s ? 'Only salt so far.' : 'Nothing yet.'} Chests, captains and the boss have the rest.</p></div>`
     }</div>`;
   };

@@ -123,7 +123,8 @@ const U_KN = {
     hcharm: 'Charm for your hired hand'
   },
   U_RAR = { 2: 'Found', 3: 'Named', 4: 'Kept' },
-  uKindSay = it => `${U_RAR[it.r]} ${U_KN[GEAR.kind(it)].toLowerCase()}, tier ${it.t}`;
+  uKindSay = it => `${U_RAR[it.r]} ${U_KN[GEAR.kind(it)].toLowerCase()}, tier ${it.t}`,
+  uKindH = it => `${uTierTag(it, 1)} ${U_RAR[it.r]} ${U_KN[GEAR.kind(it)].toLowerCase()}`; /* the same with the tag, for the eye */
 // what it would change, in full: the amounts, then every card whose text is different, then the rules it brings. c: uTchange()
 const uChgHtml = (c, it) => {
   const am = c.amounts.map(a => `<span class="am ${a.b > a.a ? 'up' : 'dn'}"><em>${a.n}</em> ${a.a} <i>to</i> <b>${a.b}</b></span>`).join(''),
@@ -141,7 +142,7 @@ function uFind(it) {
   const F_ = acts._fs[it.id],
     st = F_.st,
     own = it.h && !h.hand;
-  return `<article class="find r${it.r} ${st}" data-id="${it.id}"><header><span class="it r${it.r}">${itArt(it)}</span><span class="sp"><b class="nmx">${esc(GEAR.itemName(it))}</b><small>${uKindSay(it)}</small>${F_.c.old ? `<small>${st === 'wear' ? 'Took the place of' : 'In place of'} ${esc(GEAR.itemName(F_.c.old))}</small>` : own ? '<small>You have nobody to give it to yet.</small>' : st === 'wear' ? '' : `<small class="emp">${uEmptySay(it, F_.c.slot)}</small>`}</span>${uWikiB('item', it.id, GEAR.itemName(it))}</header>${uChgHtml(F_.c, it)}</article>`;
+  return `<article class="find r${it.r} ${st}" data-id="${it.id}"><header><span class="it r${it.r}">${itArt(it)}</span><span class="sp"><b class="nmx">${esc(GEAR.itemName(it))}</b><small>${uKindH(it)}</small>${F_.c.old ? `<small>${st === 'wear' ? 'Took the place of' : 'In place of'} ${esc(GEAR.itemName(F_.c.old))}</small>` : own ? '<small>You have nobody to give it to yet.</small>' : st === 'wear' ? '' : `<small class="emp">${uEmptySay(it, F_.c.slot)}</small>`}</span>${uWikiB('item', it.id, GEAR.itemName(it))}</header>${uChgHtml(F_.c, it)}</article>`;
 }
 // nothing is there now: said, because a place with nothing in it is the best reason to put something on
 const uEmptySay = (it, sl) => {
@@ -159,7 +160,7 @@ const U_FST = { wear: 'Wear', keep: 'Keep', sell: 'Sell' },
     `<div class="fst" role="tablist" aria-label="What you found">${R.map((it, i) => {
       const F_ = acts._fs[it.id],
         w = F_.st === 'wear' ? (it.h ? 'Given' : 'Worn') : U_FST[F_.st];
-      return `<button class="bare fs1 is-${F_.st}" role="tab" data-a="fst" data-v="${i}" aria-selected="${fi === i}" aria-label="${esc(GEAR.itemName(it))}, ${w}${F_.seen ? '' : ', not looked at yet'}"><span class="it r${it.r}">${itArt(it)}${F_.seen || fi === i ? '' : '<span class="nwd"></span>'}</span><em>${w}</em></button>`;
+      return `<button class="bare fs1 is-${F_.st}" role="tab" data-a="fst" data-v="${i}" aria-selected="${fi === i}" aria-label="${esc(GEAR.itemName(it))}, ${w}${F_.seen ? '' : ', not looked at yet'}"><span class="it r${it.r}">${itArt(it)}${uTierTag(it)}${F_.seen || fi === i ? '' : '<span class="nwd"></span>'}</span><em>${w}</em></button>`;
     }).join(
       ''
     )}${pickN ? `<button class="bare fs1 rg" role="tab" data-a="fst" data-v="rig" aria-selected="${fi === 'rig'}" aria-label="A rig to choose"><span class="it">${uPic('sup/piercing', icon('gem'))}${fi === 'rig' ? '' : '<span class="nwd"></span>'}</span><em>A rig</em></button>` : ''}</div>`;
@@ -244,7 +245,7 @@ const uTile = t =>
   `<button class="it r${t.r} th-${t.k} tl" data-a="tinfo" data-k="${t.k}" data-key="${t.key}" data-v="${esc(t.n)}" data-id="${t.id || ''}" aria-label="${esc(t.n)}${t.c > 1 ? ', ' + t.c : ''}">${uPicL(t.art, '')}${t.c > 1 ? `<b class="n k-num">${t.c}</b>` : t.b ? `<b class="n k-num">${t.b}</b>` : ''}</button>`;
 // everything you bring home, laid out: the small things in a quick run of notes, then the finds from least to best, each with its own weight. It fills the page the result stands on. Nothing is decided here
 const uLayHtml = (R, T, salt) =>
-  `<section class="hbrt n${Math.min(5, R.length)}" aria-label="What you brought home">${R.length ? `<div class="hli">${R.map((it, i) => ({ it, i })).map(({ it, i }) => `<figure class="hl1 r${it.r}" data-i="${i}" style="--pc:${BEATS.HEX[it.r]}"><span class="hla">${itArt(it)}</span><figcaption><b>${esc(GEAR.itemName(it))}</b><small>${uKindSay(it)}</small></figcaption></figure>`).join('')}</div>` : ''}${T.length || salt ? `<div class="hls">${salt ? `<span class="hl2 slt r2" data-n="${salt}" style="--pc:${BEATS.HEX[2]}"><span class="hla">${uPic('item/x_salt')}</span><small><b class="k-num">${num(salt)}</b> salt</small></span>` : ''}${T.map(t => `<span class="hl2 r${t.r} th-${t.k}" style="--pc:${BEATS.HEX[t.r]}"><span class="hla">${uPicL(t.art, '')}${t.c > 1 ? `<b class="k-num">${t.c}</b>` : ''}</span><small>${esc(t.n.replace(/^A letter from (the )?/, 'Letter, ').split(',').slice(0, 2).join(','))}</small></span>`).join('')}</div>` : ''}</section>`;
+  `<section class="hbrt n${Math.min(5, R.length)}" aria-label="What you brought home">${R.length ? `<div class="hli">${R.map((it, i) => ({ it, i })).map(({ it, i }) => `<figure class="hl1 r${it.r}" data-i="${i}" style="--pc:${BEATS.HEX[it.r]}"><span class="hla">${itArt(it)}</span><figcaption><b>${esc(GEAR.itemName(it))}</b><small>${uKindH(it)}</small></figcaption></figure>`).join('')}</div>` : ''}${T.length || salt ? `<div class="hls">${salt ? `<span class="hl2 slt r2" data-n="${salt}" style="--pc:${BEATS.HEX[2]}"><span class="hla">${uPic('item/x_salt')}</span><small><b class="k-num">${num(salt)}</b> salt</small></span>` : ''}${T.map(t => `<span class="hl2 r${t.r} th-${t.k}" style="--pc:${BEATS.HEX[t.r]}"><span class="hla">${uPicL(t.art, '')}${t.c > 1 ? `<b class="k-num">${t.c}</b>` : ''}</span><small>${esc(t.n.replace(/^A letter from (the )?/, 'Letter, ').split(',').slice(0, 2).join(','))}</small></span>`).join('')}</div>` : ''}</section>`;
 function uLayOut(R, seen, done) {
   revealT.forEach(clearTimeout);
   revealT = [];

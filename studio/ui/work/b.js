@@ -550,11 +550,11 @@ let gPage = 'you',
   gLand = null,
   U_WAS = null; // gSell: a Set while several are being sold. gNew: what was new when this page was opened
 const uCell = it =>
-  `<button class="it r${it.r} ${gSell?.has(it.id) ? 'pick1' : ''}" data-a="${gSell ? 'gsel' : 'item'}" data-v="${it.id}" aria-label="${esc(`${GEAR.itemName(it)}, ${uKindN(it)}, tier ${it.t}${gNew.has(it.id) ? ', new' : ''}${uCardy(it) ? ', changes a card you play' : ''}`)}">${itArt(it)}<span class="tn">${it.t}</span>${gNew.has(it.id) ? '<span class="nwd"></span>' : ''}${uCardy(it) ? '<span class="cdm"></span>' : ''}${it.cor ? '<span class="cr"></span>' : ''}</button>`;
+  `<button class="it r${it.r} ${gSell?.has(it.id) ? 'pick1' : ''}" data-a="${gSell ? 'gsel' : 'item'}" data-v="${it.id}" aria-label="${esc(`${GEAR.itemName(it)}, ${uKindN(it)}, tier ${it.t}${gNew.has(it.id) ? ', new' : ''}${uCardy(it) ? ', changes a card you play' : ''}`)}">${itArt(it)}${uTierTag(it)}${gNew.has(it.id) ? '<span class="nwd"></span>' : ''}${uCardy(it) ? '<span class="cdm"></span>' : ''}${it.cor ? '<span class="cr"></span>' : ''}</button>`;
 const uSlotB = (s, G) => {
   const it = G[s];
   return it
-    ? `<button class="it r${it.r} s-${s} ${gLand === s ? 'lnd' : ''}" data-a="item" data-v="${it.id}" data-s="${s}" aria-label="${esc(`${uSlotN(s)}: ${GEAR.itemName(it)}, tier ${it.t}`)}">${itArt(it)}<span class="tn">${it.t}</span></button>`
+    ? `<button class="it r${it.r} s-${s} ${gLand === s ? 'lnd' : ''}" data-a="item" data-v="${it.id}" data-s="${s}" aria-label="${esc(`${uSlotN(s)}: ${GEAR.itemName(it)}, tier ${it.t}`)}">${itArt(it)}${uTierTag(it)}</button>`
     : `<button class="it e s-${s} ${uBagOf(/^h(w|co|ch)/.test(s)).some(i => uTslots(i).includes(s)) ? 'has' : ''}" data-a="slot0" data-v="${s}" data-s="${s}" aria-label="${uSlotN(s)}, empty">${icon(U_SLOT[s], 'pic')}<small>${uSlotN(s)}</small></button>`;
 };
 const uAmts = (F, was) =>
@@ -845,7 +845,7 @@ const uItemHead = it => {
       L = GEAR.lines(it, K.s),
       R = GEAR.rulesOf(it),
       have = h.tree.map(i => GEAR.TREE[i].r).filter(r => r && R[r] && RULES[r].f && r !== 'stairs' && r !== 'vextra'); // the same test as GEAR.doubled
-    return `<div class="ith">${uWikiB('item', it.id, GEAR.itemName(it))}<div class="ipc r${it.r}">${itArt(it)}</div><div class="sp"><h2>${esc(GEAR.itemName(it))}</h2><p class="cxk">${U_RN[it.r]}. ${uKindN(it)}, tier ${it.t}.${it.h ? ' For your hired hand.' : ''}</p><div class="iam">${Object.keys(
+    return `<div class="ith">${uWikiB('item', it.id, GEAR.itemName(it))}<div class="ipc r${it.r}">${itArt(it)}</div><div class="sp"><h2>${esc(GEAR.itemName(it))}</h2><p class="cxk tgl">${uTierTag(it, 1)}<span>${U_RN[it.r]} ${uKindN(it).toLowerCase()}. ${uTierSay(it)}${it.h ? ' For your hired hand.' : ''}</span></p><div class="iam">${Object.keys(
       A
     )
       .map(k => `<span><b class="k-num" ${iS.was?.[k] && iS.was[k] !== A[k] ? `data-to="${A[k]}" data-was="${iS.was[k]}"` : ''}>${A[k]}</b> ${GEAR.AM[k].n}</span>`)
@@ -874,7 +874,7 @@ function uItem() {
       .filter(x => x !== it && uTslots(x).some(s => S.includes(s)))
       .slice(0, 12);
   sheet(
-    `${uItemHead(it)}${c ? `<div class="vs">${S.length > 1 ? `<div class="k-tabs">${S.map((s, i) => `<button data-a="islot" data-v="${s}" aria-pressed="${c.slot === s}">${i ? 'Right hand' : 'Left hand'}</button>`).join('')}</div>` : ''}${old ? `<button class="bare vsb" data-a="item" data-v="${old.id}"><span class="it r${old.r}">${itArt(old)}</span><span>Against what you wear: <b>${esc(GEAR.itemName(old))}</b>, tier ${old.t}</span></button>` : `<p>You wear nothing here now.</p>`}</div>${uChangeHtml(it, c)}` : ''}${w && more.length ? `<h3>Others that fit here</h3><div class="bag alt1">${more.map(uCell).join('')}</div>` : ''}${uEpi(it)}
+    `${uItemHead(it)}${c ? `<div class="vs">${S.length > 1 ? `<div class="k-tabs">${S.map((s, i) => `<button data-a="islot" data-v="${s}" aria-pressed="${c.slot === s}">${i ? 'Right hand' : 'Left hand'}</button>`).join('')}</div>` : ''}${old ? `<button class="bare vsb" data-a="item" data-v="${old.id}"><span class="it r${old.r}">${itArt(old)}</span><span>Against what you wear: <b>${esc(GEAR.itemName(old))}</b> ${uTierTag(old, 1)}</span></button>` : `<p>You wear nothing here now.</p>`}</div>${uChangeHtml(it, c)}` : ''}${w && more.length ? `<h3>Others that fit here</h3><div class="bag alt1">${more.map(uCell).join('')}</div>` : ''}${uEpi(it)}
   <div class="foot ift">${w ? '<button data-a="takeoff">Take off</button>' : `<button data-a="sell1">${iS.sure ? 'Sell it for good?' : 'Sell'}<small>${num(GEAR.sell(it))} salt</small></button>`}${it.h || !Object.values(h.cur).some(n => n > 0) ? '' : `<button data-a="ibench" class="${can ? '' : 'dimb'}">Embers</button>`}${uMayBlend(it) ? `<button data-a="blend" class="${uBells() && DOWN.blendWith(h, it).length ? '' : 'dimb'}">Blend</button>` : ''}${w ? '' : `<button class="go" data-a="wear1">${it.h ? 'Give it to them' : 'Wear it'}</button>`}</div>`,
     'itx r' + it.r
   );

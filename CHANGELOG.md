@@ -1,6 +1,19 @@
 # Changelog
 Newest first. Every session that changes the game adds an entry here before it releases: what changed for the player, anything a later session must know, and what is still open.
 
+## 12.1 (28 Dec 2026): who leads them, what the map asks, and what tier a thing is
+Why: the owner: it is not clear who the captain of a company is; on charts without a boss "its not clear from the animations and visuals what we need to do", the winch above all; item tiers should be clearer "than just a little white number". Found on the way: when the winch turned or a crate came up the rules said so and the screen did nothing at all.
+- **The captain** stands on a round bronze base with a plaque that says Captain, is an eighth larger than others of his kind, and his pennant is larger. When they wake, lines run from him to each of his. The order at the top has his face on it; tap it, or him, and the lines come back. Tap one of his and it says who leads.
+- **What the map asks stands at the top all the time** ("Hold the winch", a notch for each turn that counts, one lit for each that is done), as soon as you see the place. Tap it for the rule. When it begins, the name and the rule are said once, large.
+- **The winch turns.** Its bars go round, the chain runs in, and a sunken bell comes up out of the water a fifth at a time, and rings when it is up. One bronze band round the squares that count is the count as well. On it stands Turns, Blocked or Stand next to it; whoever blocks it is marked and named.
+- **The wreck is an open hold.** Each turn on it a crate breaks out and goes up on the rope. Before, it was two crates on the ground.
+- **The runner** has a plaque; his whole way is a line with an arrow for each of his turns, a light runs along it, and the turns left stand on his boat. All of it turns red for the last two.
+- All of these answer to what you are looking at: touch a square or hold a card and see whether the winch would turn. End turn says "winch turns" or "crate comes up".
+- **Tiers of items** stand on a cast tag, "T10", everywhere an item is shown: lit when as high as the highest tier you have won, bronze up to three under it, iron further behind. The page of an item says it in words.
+No rule, figure or monster was changed, and no character.
+A later session must know: how an aim stands is `AIMS.look(S, P)` (st: on, jam, off, done, go, last), and the plate, the board, the words and End turn all read it: change it there. Drawing: `studio/fx/src/6_aim.js` (`goal` at start, `aim` with the units, `I.aimT`, `I.co`, `tag` on a unit). Pictures: `studio/art/props/aims.py`. Red ground is only ever ground where you are hurt: blocked is said by a plate, never by red squares. Tier: `uTierTag uTierSay` in a.js, `.ttg` in build.css. Test: `tests/goals.py [folder] [sizes]`, not in release.py.
+Open: sounds are those there are, in a new order, heard by nobody; a captain in the top row still stands partly under the line along the top; not seen on a real phone.
+
 ## 12.0 (28 Dec 2026): companies
 Why: the owner: fights are too easy and repetitive. He walks up to mobs and chains Thunder; "mobs die before they can really get coordinated", and "the last guy often flees". He wants bigger boards, configured monsters that work together, more varied maps, and clear intentions of enemies. Measured in 11.3 (`studio/twelve/DESIGN.md`): on charts three tiers under him a pack lasted 1.4 turns, and 81% of its monsters never struck once. Characters carry on: no reset, and a map half played is carried over to the larger board.
 - **A larger board**: 9 squares wide and 10 deep, 90 in place of 56. Still one free step, and only before your first card.

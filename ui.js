@@ -829,6 +829,10 @@ const uArtList = it => {
   else if (it.u != null) L.unshift('item/u' + it.u);
   return L;
 };
+// what tier an item is: a cast tag, the same wherever an item is shown. Lit: as high as the highest tier won. Plain bronze: up to three under it. Iron: further behind. It says how old a thing is, never whether it is better
+const uTierK = it => (it.t >= (h?.maxTier || 1) ? 'now' : it.t >= (h?.maxTier || 1) - 3 ? 'near' : 'old'),
+  uTierTag = (it, long) => `<span class="ttg ${uTierK(it)}${long ? ' lg' : ''}">${long ? 'Tier ' : '<i>T</i>'}${it.t}</span>`,
+  uTierSay = it => (m => (it.t > m ? 'Above any tier you have won.' : it.t === m ? 'As high as you have won.' : `Your highest won is ${m}.`))(h.maxTier || 1);
 const itArt = it => uPicL(uArtList(it), icon(GEAR.baseOf(it)?.[2])) + (it.u2 != null ? `<span class="u2p">${uPic('item/u' + it.u2, '')}</span>` : '');
 const uFace = cls => `<span class="face" style="--tc:${CLASSES[cls].col}">${uPic('ui/portrait_' + cls, icon('hero'))}</span>`;
 
@@ -1807,11 +1811,11 @@ let gPage = 'you',
   gLand = null,
   U_WAS = null; // gSell: a Set while several are being sold. gNew: what was new when this page was opened
 const uCell = it =>
-  `<button class="it r${it.r} ${gSell?.has(it.id) ? 'pick1' : ''}" data-a="${gSell ? 'gsel' : 'item'}" data-v="${it.id}" aria-label="${esc(`${GEAR.itemName(it)}, ${uKindN(it)}, tier ${it.t}${gNew.has(it.id) ? ', new' : ''}${uCardy(it) ? ', changes a card you play' : ''}`)}">${itArt(it)}<span class="tn">${it.t}</span>${gNew.has(it.id) ? '<span class="nwd"></span>' : ''}${uCardy(it) ? '<span class="cdm"></span>' : ''}${it.cor ? '<span class="cr"></span>' : ''}</button>`;
+  `<button class="it r${it.r} ${gSell?.has(it.id) ? 'pick1' : ''}" data-a="${gSell ? 'gsel' : 'item'}" data-v="${it.id}" aria-label="${esc(`${GEAR.itemName(it)}, ${uKindN(it)}, tier ${it.t}${gNew.has(it.id) ? ', new' : ''}${uCardy(it) ? ', changes a card you play' : ''}`)}">${itArt(it)}${uTierTag(it)}${gNew.has(it.id) ? '<span class="nwd"></span>' : ''}${uCardy(it) ? '<span class="cdm"></span>' : ''}${it.cor ? '<span class="cr"></span>' : ''}</button>`;
 const uSlotB = (s, G) => {
   const it = G[s];
   return it
-    ? `<button class="it r${it.r} s-${s} ${gLand === s ? 'lnd' : ''}" data-a="item" data-v="${it.id}" data-s="${s}" aria-label="${esc(`${uSlotN(s)}: ${GEAR.itemName(it)}, tier ${it.t}`)}">${itArt(it)}<span class="tn">${it.t}</span></button>`
+    ? `<button class="it r${it.r} s-${s} ${gLand === s ? 'lnd' : ''}" data-a="item" data-v="${it.id}" data-s="${s}" aria-label="${esc(`${uSlotN(s)}: ${GEAR.itemName(it)}, tier ${it.t}`)}">${itArt(it)}${uTierTag(it)}</button>`
     : `<button class="it e s-${s} ${uBagOf(/^h(w|co|ch)/.test(s)).some(i => uTslots(i).includes(s)) ? 'has' : ''}" data-a="slot0" data-v="${s}" data-s="${s}" aria-label="${uSlotN(s)}, empty">${icon(U_SLOT[s], 'pic')}<small>${uSlotN(s)}</small></button>`;
 };
 const uAmts = (F, was) =>
@@ -2102,7 +2106,7 @@ const uItemHead = it => {
       L = GEAR.lines(it, K.s),
       R = GEAR.rulesOf(it),
       have = h.tree.map(i => GEAR.TREE[i].r).filter(r => r && R[r] && RULES[r].f && r !== 'stairs' && r !== 'vextra'); // the same test as GEAR.doubled
-    return `<div class="ith">${uWikiB('item', it.id, GEAR.itemName(it))}<div class="ipc r${it.r}">${itArt(it)}</div><div class="sp"><h2>${esc(GEAR.itemName(it))}</h2><p class="cxk">${U_RN[it.r]}. ${uKindN(it)}, tier ${it.t}.${it.h ? ' For your hired hand.' : ''}</p><div class="iam">${Object.keys(
+    return `<div class="ith">${uWikiB('item', it.id, GEAR.itemName(it))}<div class="ipc r${it.r}">${itArt(it)}</div><div class="sp"><h2>${esc(GEAR.itemName(it))}</h2><p class="cxk tgl">${uTierTag(it, 1)}<span>${U_RN[it.r]} ${uKindN(it).toLowerCase()}. ${uTierSay(it)}${it.h ? ' For your hired hand.' : ''}</span></p><div class="iam">${Object.keys(
       A
     )
       .map(k => `<span><b class="k-num" ${iS.was?.[k] && iS.was[k] !== A[k] ? `data-to="${A[k]}" data-was="${iS.was[k]}"` : ''}>${A[k]}</b> ${GEAR.AM[k].n}</span>`)
@@ -2131,7 +2135,7 @@ function uItem() {
       .filter(x => x !== it && uTslots(x).some(s => S.includes(s)))
       .slice(0, 12);
   sheet(
-    `${uItemHead(it)}${c ? `<div class="vs">${S.length > 1 ? `<div class="k-tabs">${S.map((s, i) => `<button data-a="islot" data-v="${s}" aria-pressed="${c.slot === s}">${i ? 'Right hand' : 'Left hand'}</button>`).join('')}</div>` : ''}${old ? `<button class="bare vsb" data-a="item" data-v="${old.id}"><span class="it r${old.r}">${itArt(old)}</span><span>Against what you wear: <b>${esc(GEAR.itemName(old))}</b>, tier ${old.t}</span></button>` : `<p>You wear nothing here now.</p>`}</div>${uChangeHtml(it, c)}` : ''}${w && more.length ? `<h3>Others that fit here</h3><div class="bag alt1">${more.map(uCell).join('')}</div>` : ''}${uEpi(it)}
+    `${uItemHead(it)}${c ? `<div class="vs">${S.length > 1 ? `<div class="k-tabs">${S.map((s, i) => `<button data-a="islot" data-v="${s}" aria-pressed="${c.slot === s}">${i ? 'Right hand' : 'Left hand'}</button>`).join('')}</div>` : ''}${old ? `<button class="bare vsb" data-a="item" data-v="${old.id}"><span class="it r${old.r}">${itArt(old)}</span><span>Against what you wear: <b>${esc(GEAR.itemName(old))}</b> ${uTierTag(old, 1)}</span></button>` : `<p>You wear nothing here now.</p>`}</div>${uChangeHtml(it, c)}` : ''}${w && more.length ? `<h3>Others that fit here</h3><div class="bag alt1">${more.map(uCell).join('')}</div>` : ''}${uEpi(it)}
   <div class="foot ift">${w ? '<button data-a="takeoff">Take off</button>' : `<button data-a="sell1">${iS.sure ? 'Sell it for good?' : 'Sell'}<small>${num(GEAR.sell(it))} salt</small></button>`}${it.h || !Object.values(h.cur).some(n => n > 0) ? '' : `<button data-a="ibench" class="${can ? '' : 'dimb'}">Embers</button>`}${uMayBlend(it) ? `<button data-a="blend" class="${uBells() && DOWN.blendWith(h, it).length ? '' : 'dimb'}">Blend</button>` : ''}${w ? '' : `<button class="go" data-a="wear1">${it.h ? 'Give it to them' : 'Wear it'}</button>`}</div>`,
     'itx r' + it.r
   );
@@ -4154,7 +4158,7 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
         I = AIMS.INFO[aq.k];
       uHtml(
         E.cmd,
-        `<button class="bare g-b g-ord g-aim s-${aq.st}${A.sel?.t === 'aim' ? ' on' : ''}" data-g="aimq" aria-label="${I.n}: ${aq.k === 'run' ? `${aq.left} turns left` : `${n} of ${aq.of}`}"><img src="assets/prop/${{ hold: 'winch_0', strip: 'crate', run: 'jetty' }[aq.k]}.webp" alt=""><b>${I.n}</b><i class="nn">${{ hold: 'Winch', strip: 'Wreck', run: 'Runner' }[aq.k]}</i>${aq.k === 'run' ? `<em>${aq.left || ''}<small> turn${aq.left === 1 ? '' : 's'}</small></em>` : `<span class="gp">${Array.from({ length: aq.of }, (_, i) => `<u class="${i < n ? 'x' : i === n && aq.st === 'on' ? 'nx' : ''}"></u>`).join('')}</span>`}</button>`
+        `<button class="bare g-b g-ord g-aim s-${aq.st}${A.sel?.t === 'aim' ? ' on' : ''}" data-g="aimq" aria-label="${I.n}: ${aq.k === 'run' ? `${aq.left} turns left` : `${n} of ${aq.of}`}"><img src="assets/prop/${{ hold: 'winch_0', strip: 'crate', run: 'jetty' }[aq.k]}.webp" alt=""><b>${I.n}</b><i class="nn">${{ hold: 'Winch', strip: 'Wreck', run: 'Runner' }[aq.k]}</i>${aq.k === 'run' ? `<em>${aq.left || ''}<small> turn${aq.left === 1 ? '' : 's'}</small></em>` : `<span class="gp${aq.of > 5 ? ' many' : ''}">${Array.from({ length: aq.of }, (_, i) => `<u class="${i < n ? 'x' : i === n && aq.st === 'on' ? 'nx' : ''}"></u>`).join('')}</span>`}</button>`
       );
     }
     E.f.classList.toggle('g-ords', !!A.cmds?.length || !!aq);
@@ -5916,7 +5920,8 @@ const U_KN = {
     hcharm: 'Charm for your hired hand'
   },
   U_RAR = { 2: 'Found', 3: 'Named', 4: 'Kept' },
-  uKindSay = it => `${U_RAR[it.r]} ${U_KN[GEAR.kind(it)].toLowerCase()}, tier ${it.t}`;
+  uKindSay = it => `${U_RAR[it.r]} ${U_KN[GEAR.kind(it)].toLowerCase()}, tier ${it.t}`,
+  uKindH = it => `${uTierTag(it, 1)} ${U_RAR[it.r]} ${U_KN[GEAR.kind(it)].toLowerCase()}`; /* the same with the tag, for the eye */
 // what it would change, in full: the amounts, then every card whose text is different, then the rules it brings. c: uTchange()
 const uChgHtml = (c, it) => {
   const am = c.amounts.map(a => `<span class="am ${a.b > a.a ? 'up' : 'dn'}"><em>${a.n}</em> ${a.a} <i>to</i> <b>${a.b}</b></span>`).join(''),
@@ -5934,7 +5939,7 @@ function uFind(it) {
   const F_ = acts._fs[it.id],
     st = F_.st,
     own = it.h && !h.hand;
-  return `<article class="find r${it.r} ${st}" data-id="${it.id}"><header><span class="it r${it.r}">${itArt(it)}</span><span class="sp"><b class="nmx">${esc(GEAR.itemName(it))}</b><small>${uKindSay(it)}</small>${F_.c.old ? `<small>${st === 'wear' ? 'Took the place of' : 'In place of'} ${esc(GEAR.itemName(F_.c.old))}</small>` : own ? '<small>You have nobody to give it to yet.</small>' : st === 'wear' ? '' : `<small class="emp">${uEmptySay(it, F_.c.slot)}</small>`}</span>${uWikiB('item', it.id, GEAR.itemName(it))}</header>${uChgHtml(F_.c, it)}</article>`;
+  return `<article class="find r${it.r} ${st}" data-id="${it.id}"><header><span class="it r${it.r}">${itArt(it)}</span><span class="sp"><b class="nmx">${esc(GEAR.itemName(it))}</b><small>${uKindH(it)}</small>${F_.c.old ? `<small>${st === 'wear' ? 'Took the place of' : 'In place of'} ${esc(GEAR.itemName(F_.c.old))}</small>` : own ? '<small>You have nobody to give it to yet.</small>' : st === 'wear' ? '' : `<small class="emp">${uEmptySay(it, F_.c.slot)}</small>`}</span>${uWikiB('item', it.id, GEAR.itemName(it))}</header>${uChgHtml(F_.c, it)}</article>`;
 }
 // nothing is there now: said, because a place with nothing in it is the best reason to put something on
 const uEmptySay = (it, sl) => {
@@ -5952,7 +5957,7 @@ const U_FST = { wear: 'Wear', keep: 'Keep', sell: 'Sell' },
     `<div class="fst" role="tablist" aria-label="What you found">${R.map((it, i) => {
       const F_ = acts._fs[it.id],
         w = F_.st === 'wear' ? (it.h ? 'Given' : 'Worn') : U_FST[F_.st];
-      return `<button class="bare fs1 is-${F_.st}" role="tab" data-a="fst" data-v="${i}" aria-selected="${fi === i}" aria-label="${esc(GEAR.itemName(it))}, ${w}${F_.seen ? '' : ', not looked at yet'}"><span class="it r${it.r}">${itArt(it)}${F_.seen || fi === i ? '' : '<span class="nwd"></span>'}</span><em>${w}</em></button>`;
+      return `<button class="bare fs1 is-${F_.st}" role="tab" data-a="fst" data-v="${i}" aria-selected="${fi === i}" aria-label="${esc(GEAR.itemName(it))}, ${w}${F_.seen ? '' : ', not looked at yet'}"><span class="it r${it.r}">${itArt(it)}${uTierTag(it)}${F_.seen || fi === i ? '' : '<span class="nwd"></span>'}</span><em>${w}</em></button>`;
     }).join(
       ''
     )}${pickN ? `<button class="bare fs1 rg" role="tab" data-a="fst" data-v="rig" aria-selected="${fi === 'rig'}" aria-label="A rig to choose"><span class="it">${uPic('sup/piercing', icon('gem'))}${fi === 'rig' ? '' : '<span class="nwd"></span>'}</span><em>A rig</em></button>` : ''}</div>`;
@@ -6037,7 +6042,7 @@ const uTile = t =>
   `<button class="it r${t.r} th-${t.k} tl" data-a="tinfo" data-k="${t.k}" data-key="${t.key}" data-v="${esc(t.n)}" data-id="${t.id || ''}" aria-label="${esc(t.n)}${t.c > 1 ? ', ' + t.c : ''}">${uPicL(t.art, '')}${t.c > 1 ? `<b class="n k-num">${t.c}</b>` : t.b ? `<b class="n k-num">${t.b}</b>` : ''}</button>`;
 // everything you bring home, laid out: the small things in a quick run of notes, then the finds from least to best, each with its own weight. It fills the page the result stands on. Nothing is decided here
 const uLayHtml = (R, T, salt) =>
-  `<section class="hbrt n${Math.min(5, R.length)}" aria-label="What you brought home">${R.length ? `<div class="hli">${R.map((it, i) => ({ it, i })).map(({ it, i }) => `<figure class="hl1 r${it.r}" data-i="${i}" style="--pc:${BEATS.HEX[it.r]}"><span class="hla">${itArt(it)}</span><figcaption><b>${esc(GEAR.itemName(it))}</b><small>${uKindSay(it)}</small></figcaption></figure>`).join('')}</div>` : ''}${T.length || salt ? `<div class="hls">${salt ? `<span class="hl2 slt r2" data-n="${salt}" style="--pc:${BEATS.HEX[2]}"><span class="hla">${uPic('item/x_salt')}</span><small><b class="k-num">${num(salt)}</b> salt</small></span>` : ''}${T.map(t => `<span class="hl2 r${t.r} th-${t.k}" style="--pc:${BEATS.HEX[t.r]}"><span class="hla">${uPicL(t.art, '')}${t.c > 1 ? `<b class="k-num">${t.c}</b>` : ''}</span><small>${esc(t.n.replace(/^A letter from (the )?/, 'Letter, ').split(',').slice(0, 2).join(','))}</small></span>`).join('')}</div>` : ''}</section>`;
+  `<section class="hbrt n${Math.min(5, R.length)}" aria-label="What you brought home">${R.length ? `<div class="hli">${R.map((it, i) => ({ it, i })).map(({ it, i }) => `<figure class="hl1 r${it.r}" data-i="${i}" style="--pc:${BEATS.HEX[it.r]}"><span class="hla">${itArt(it)}</span><figcaption><b>${esc(GEAR.itemName(it))}</b><small>${uKindH(it)}</small></figcaption></figure>`).join('')}</div>` : ''}${T.length || salt ? `<div class="hls">${salt ? `<span class="hl2 slt r2" data-n="${salt}" style="--pc:${BEATS.HEX[2]}"><span class="hla">${uPic('item/x_salt')}</span><small><b class="k-num">${num(salt)}</b> salt</small></span>` : ''}${T.map(t => `<span class="hl2 r${t.r} th-${t.k}" style="--pc:${BEATS.HEX[t.r]}"><span class="hla">${uPicL(t.art, '')}${t.c > 1 ? `<b class="k-num">${t.c}</b>` : ''}</span><small>${esc(t.n.replace(/^A letter from (the )?/, 'Letter, ').split(',').slice(0, 2).join(','))}</small></span>`).join('')}</div>` : ''}</section>`;
 function uLayOut(R, seen, done) {
   revealT.forEach(clearTimeout);
   revealT = [];
@@ -6695,7 +6700,7 @@ const uPrize = (() => {
       q.html ? li(q.html) : '',
       q.say ? li(`<p class="pzf">${esc(q.say)}</p>`) : ''
     ].join('');
-    e.innerHTML = `<i class="pzv"></i><i class="pzg"></i><i class="pzr"></i><canvas aria-hidden="true"></canvas><div class="pzc"><span class="pza">${q.art}</span><div class="pzt"><small class="pzk">${esc(q.kind || '')}</small><h2>${esc(q.n)}</h2>${q.up ? `<p class="pzs">Strength <i>${MIGHT.fmt(q.up[0])}</i> to <b>${MIGHT.fmt(q.up[1])}</b></p>` : ''}${body}</div></div><div class="pzb" ${o.auto ? 'hidden' : ''}>${o.alt ? `<button data-a="pzalt">${esc(o.alt[0])}</button>` : ''}<button class="go" data-a="pztake">${esc(o.go || 'Take it')}</button></div>`;
+    e.innerHTML = `<i class="pzv"></i><i class="pzg"></i><i class="pzr"></i><canvas aria-hidden="true"></canvas><div class="pzc"><span class="pza">${q.art}</span><div class="pzt"><small class="pzk">${q.it ? uTierTag(q.it, 1) + ' ' : ''}${esc((q.kind || '').replace(/, tier \d+/, ''))}</small><h2>${esc(q.n)}</h2>${q.up ? `<p class="pzs">Strength <i>${MIGHT.fmt(q.up[0])}</i> to <b>${MIGHT.fmt(q.up[1])}</b></p>` : ''}${body}</div></div><div class="pzb" ${o.auto ? 'hidden' : ''}>${o.alt ? `<button data-a="pzalt">${esc(o.alt[0])}</button>` : ''}<button class="go" data-a="pztake">${esc(o.go || 'Take it')}</button></div>`;
     document.body.append(e);
     fit(e);
     e.focus({ preventScroll: true });
@@ -6909,7 +6914,7 @@ const uPack = (() => {
     b.innerHTML = `${uSvg('M5 9.500h14l1 10.500H4zM8.500 9.500V7.500a3.500 3.500 0 0 1 7 0v2M4.600 14h5.400M14 14h5.400M10 12.500h4v3.500h-4z')}${c ? `<b>${c}</b>` : ''}`;
     b.setAttribute('aria-label', c ? `Your pack, ${c} found on this trip` : 'Your pack');
   };
-  const told = g => (g.k === 'deep' ? { s: DOWN.PRIZES[g.z.id].n, sub: DOWN.PRIZES[g.z.id].d, r: 3, pic: uZPic(g.z.id) } : g.k === 'item' ? { s: GEAR.itemName(g.it), r: g.it.r, pic: itArt(g.it) } : (q => ({ ...q, pic: uPicL(q.ks, icon('gem')) }))(FIGHT.lootT(g)));
+  const told = g => (g.k === 'deep' ? { s: DOWN.PRIZES[g.z.id].n, sub: DOWN.PRIZES[g.z.id].d, r: 3, pic: uZPic(g.z.id) } : g.k === 'item' ? { s: GEAR.itemName(g.it), r: g.it.r, pic: itArt(g.it) + uTierTag(g.it) } : (q => ({ ...q, pic: uPicL(q.ks, icon('gem')) }))(FIGHT.lootT(g)));
   // what becomes of it. Only what is sure is said
   const fate = R => {
     const M = R.map;
@@ -6934,7 +6939,7 @@ const uPack = (() => {
     return `<div class="pkf"><header><h2>Found so far</h2><p class="pks"><b class="k-num">${num(s)}</b> salt</p><p class="pkw">${fate(R)}</p></header>${
       L.length
         ? `<div class="pkl">${L.map((x, i) => `<button class="bare pki r${x.q.r}" data-a="pkat" data-v="${i}" aria-pressed="${i === at}"><span class="it r${x.q.r}">${x.q.pic}${x.g.n > 1 ? `<b class="n k-num">${x.g.n}</b>` : ''}</span><em>${esc(x.q.s)}</em></button>`).join('')}</div>
-      <section class="pkd find"><header><span class="sp"><b class="nmx r${c.q.r}">${esc(c.q.s)}</b>${it ? `<small>${uKindSay(it)}</small>${on ? '<small>You are wearing it</small>' : uTchange(it).old ? `<small>In place of ${esc(GEAR.itemName(uTchange(it).old))}</small>` : ''}` : ''}</span>${up ? `<p class="pzs">Strength <i>${MIGHT.fmt(up[0])}</i> to <b>${MIGHT.fmt(up[1])}</b></p>` : ''}</header>${on ? GEAR.lines(it, P0.K.s).map(l => `<p>${esc(l)}</p>`).join('') : it ? uChgHtml(uTchange(it), it) : `<p>${esc(c.q.sub || '')}</p>`}</section>`
+      <section class="pkd find"><header><span class="sp"><b class="nmx r${c.q.r}">${esc(c.q.s)}</b>${it ? `<small>${uKindH(it)}</small>${on ? '<small>You are wearing it</small>' : uTchange(it).old ? `<small>In place of ${esc(GEAR.itemName(uTchange(it).old))}</small>` : ''}` : ''}</span>${up ? `<p class="pzs">Strength <i>${MIGHT.fmt(up[0])}</i> to <b>${MIGHT.fmt(up[1])}</b></p>` : ''}</header>${on ? GEAR.lines(it, P0.K.s).map(l => `<p>${esc(l)}</p>`).join('') : it ? uChgHtml(uTchange(it), it) : `<p>${esc(c.q.sub || '')}</p>`}</section>`
         : `<div class="pk0">${uSvg('M5 9.500h14l1 10.500H4zM8.500 9.500V7.500a3.500 3.500 0 0 1 7 0v2')}<p>${s ? 'Only salt so far.' : 'Nothing yet.'} Chests, captains and the boss have the rest.</p></div>`
     }</div>`;
   };

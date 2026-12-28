@@ -2280,7 +2280,7 @@ const HB = (() => {
             : k === 'rig'
               ? uRigPic(id)
               : k === 'item'
-                ? `<span class="k-well r${o.it.r}">${itArt(o.it)}</span>`
+                ? `<span class="k-well r${o.it.r}">${itArt(o.it)}${uTierTag(o.it)}</span>`
                 : I('all', 'pic');
   };
   // what it is, in one line, for the strip at the foot

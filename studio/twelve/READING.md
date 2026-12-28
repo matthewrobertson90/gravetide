@@ -40,6 +40,10 @@ The owner: "It is not obvious what would be the resulting resolution of actions 
 | Whole green line, a ring | Where the one you hired walks, and whom he strikes | for a monster |
 | Red plate "Falls" | The one you hired falls if you end the turn. Under the board: to whom | left out for want of room |
 | "from behind", "asleep" or "unhurt" with ×2 | Why this hit counts more. The nearest of each kind in words, the rest only ×2 | on another figure |
+| A thick bronze band round squares | What the map asks: end your turn there. As many pieces as turns are asked, one lit for each done | for anything that hurts |
+| A plaque on the edge of a base | Who somebody is: Captain, Runner. The only words at rest, besides the state of the winch, the wreck or the boat | for figures |
+| Four short orange marks round somebody's feet | He keeps the winch from turning | |
+| Amber lines from the captain | To each of his, while his order is read, and for a moment when they wake | at rest |
 
 ## Calm
 At rest there are no words on the board and no ways of theirs. Colours are light on wet stone: the washes are weak, the line is thin and sharp, figures are bone. Gone: the claws and broken ground of Move, the dots on every square, the slam's figure on squares that already say what you would lose, the Guard sum on your own plate (it stands under the board).

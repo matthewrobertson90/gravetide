@@ -39,3 +39,15 @@ Running list. What was chosen, what else was considered, why.
 | 34 | "Play it" button | Always bottom right under the board | Beside the words, where it jumped | A thumb learns one place |
 | 35 | A deck without a Guard card | Says so in one line when your last one would go | Forbid it; say nothing | A new player did it unawares, an old one may want it |
 | 36 | "Wake them" | Of the nearest squares that wake them, takes the one where they can do you least | Always the nearest, as before | It put a new player between two of them |
+| 37 | How to know the captain | The word Captain on a plaque at his feet, a bronze base, an eighth larger | A crown or cap over his head; an amber glow; a colour for all captains | A word needs no learning. Amber light already means "he will hit you", and heads carry the figures |
+| 38 | Who belongs to him | Lines from him to each, when they wake and when you ask | Always there; one colour for each company; none | Always there would lie over every figure |
+| 39 | The plate of the order | Has the captain's face on it | His name; a line down to him | Shows whom to look for, and costs no room on a phone |
+| 40 | Where the goal stands | At the top, always, where the order stands on other maps | Under the board, as before; in a corner; only at the start | A thumb never covers it, and these maps' last rooms have no captain |
+| 41 | How the count is shown | The band round the squares is the count: a piece for each turn | A bar over the winch; figures only; a ring on the ground | Says where to stand and how far you are with one mark |
+| 42 | What the winch does | Draws a sunken bell out of the water, a fifth a turn | The sea goes back; a gate opens; only the drum turns | You see how far you are, and it can ring at the end |
+| 43 | Blocked | A red plate on the winch, orange marks round whoever stops it, his name under the board | Red squares round the winch (built first) | Red ground means you are hurt there. Nothing else may be red |
+| 44 | The wreck | An open hold in the deck; each crate goes up on the rope | A whole hull on the board; crates piled up beside it | You stand on it, so it must be flat. A pile would hide the squares |
+| 45 | The runner's way | One line with an arrow for each of his turns, the turns left on his boat | His next step only; figures on every square | The question is how long, and where to stand in his way |
+| 46 | How long the moment lasts | Just over a second, shorter with calm motion, a tap hastens it | Half a second; a film for the last one | Five times a map: long enough to enjoy, short enough to repeat |
+| 47 | Tier of an item | A cast tag "T10" on every picture, "Tier 10" in words on its page | A larger number; dots; Roman figures; colour of the frame | The frame already says Found, Named or Kept. T says what the number is |
+| 48 | What the tag's light means | Against the highest tier you have won: lit, bronze (up to three under), iron | Against what you wear; no meaning; green and red | It says how old a thing is. Which one is better stays yours to judge |
