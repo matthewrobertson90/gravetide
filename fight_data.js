@@ -426,8 +426,8 @@ for (const w of WARDS) { w.o = Object.keys(DOOR[w.id] || {}); for (const k of w.
 // A rule on a Named or Kept thing is as good as the stone it is named after. c: which cards go with it, ok: the same asked of a card as he has it, with its rigs and lines on (so a rig can make a card belong).
 // n: how many such cards, for the first step and the second (else WORKS.n). m, k and d: what it does where it is not simply more of the same. The kit does all of it (build10.js, works), so every figure on a card has it in
 const WORKS = {
-  st: [3, 5], n: [3, 4], x: [1.5, 2.25],
-  wall: { c: 'give Guard', ok: c => c.guard || c.guardHit || c.by === 'guard' },
+  st: [2, 5], n: [3, 4], x: [1.5, 2.5],
+  wall: { c: 'give Guard', n: [4, 5], ok: c => c.guard || c.guardHit || c.by === 'guard' },
   ledger: { c: 'leave or use Bleed', n: [2, 3], ok: c => c.fx?.bleed || c.backFx?.bleed || c.dbl === 'bleed' || c.by === 'bleed' },
   yard: { c: 'shove or drag', ok: c => c.push || c.pull },
   kiln: { c: 'leave or use Burn', ok: c => c.fire || c.trail || c.fx?.burn || [c.dbl, c.by, c.need].includes('burn') },
@@ -435,8 +435,8 @@ const WORKS = {
   spire: { c: 'leave or use Shock', ok: c => c.fx?.shock || c.rod || c.guardPer?.k === 'shock' },
   count: { c: 'cost nothing or draw a card', ok: c => !c.cost || c.draw, all: 1 },
   marsh: { c: 'leave or use Poison', n: [2, 3], ok: c => c.fx?.poison || c.by === 'poison' || c.need === 'poison' },
-  stairs: { c: 'walk, or hit harder from behind', ok: c => c.aim === 'step' || c.blink || c.swap || c.carry || c.steps || c.walk || c.face || c.backX || c.backFx },
-  parish: { c: 'call on whoever fights beside you', ok: c => c.raise || c.call || c.palGuard || c.palHeal || c.palMight || c.bury || c.swap || c.order || c.follow, side: 1 },
+  stairs: { c: 'walk, or hit harder from behind', n: [4, 5], ok: c => c.aim === 'step' || c.blink || c.swap || c.carry || c.steps || c.walk || c.face || c.backX || c.backFx },
+  parish: { c: 'call on whoever fights beside you', n: [5, 6], ok: c => c.raise || c.call || c.palGuard || c.palHeal || c.palMight || c.bury || c.swap || c.order || c.follow, side: 1 },
   ice: { c: 'leave Chill', n: [2, 3], ok: c => c.fx?.chill },
   bell: { c: 'hit', n: [4, 5], ok: c => c.v || c.by },
   gate: { c: 'reach 4 squares or more', ok: c => c.aim !== 'step' && c.aim !== 'pal' && (c.rng >= 4 || c.len >= 4 || c.rad >= 4) },

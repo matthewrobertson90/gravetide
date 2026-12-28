@@ -870,6 +870,7 @@ const uPoor = B =>
         i.r < 3 &&
         !uCardy(i) &&
         !i.cor &&
+        !inBuild(h, i).length &&
         uTslots(i).every(s => {
           const o = uTin(s);
           return o && o.t > i.t;

@@ -1801,7 +1801,7 @@ const GEAR = (() => {
   X.worksText = (id, at, more) => {
     const W = WORKS[id], i = at - 1;
     if (W.all) return more ? 'they do two fifths more as well' : `Every card that hits or gives Guard lands twice as your third or later in a turn${i ? ', and does two fifths more' : ''}.`;
-    const x = ['half as much again', 'more than twice as much'][i], and = W.life ? `, and you have ${Math.round((W.life[i] - 1) * 100)}% more life` : W.side ? ', and so does whoever fights beside you' : '';
+    const x = ['half as much again', 'two and a half times as much'][i], and = W.life ? `, and you have ${Math.round((W.life[i] - 1) * 100)}% more life` : W.side ? ', and so does whoever fights beside you' : '';
     return more ? `they do ${x}${and}` : `Cards that ${W.c} do ${x}${and}.`;
   };
   const NM = { reaver: 'Tallyman', pyre: 'Wrecklight', storm: 'Steeplejack', stalker: 'Smuggler', binder: 'Wakekeeper' };
@@ -1898,7 +1898,7 @@ const GEAR = (() => {
     };
   };
   // your strength, on the same scale as the tiers. Fitted to what bots win: studio/ten/tools/fit.js
-  const FIT = (X.FIT = { a: 1, rule: 0.14, great: 0.45, rig: 0.1, line: 0.1, small: 0.05, base: 3.35, step: 1.215 });
+  const FIT = (X.FIT = { a: 1, rule: 0.14, great: 0.45, rig: 0.1, line: 0.1, small: 0.05, base: 3.35, step: 1.215, works: [0, 1, 2.2] });
   X.might = (h, K = X.kit(h)) => {
     const g = v => Math.log(Math.max(0.3, v / 10)) / Math.log(FIT.step),
       c = K.cls,
@@ -1908,6 +1908,7 @@ const GEAR = (() => {
     for (const k in K.r) n += (RULES[k].great ? FIT.great : RULES[k].small ? FIT.small : FIT.rule) * (RULES[k].f ? 1 : Math.min(2, K.r[k]));
     for (const id in h.rigs) n += Math.min(X.rigPlaces(h.lvl), h.rigs[id].filter(Boolean).length) * FIT.rig;
     for (const sl in h.gear) for (const l of h.gear[sl]?.l || []) if (PATCH[l]) n += h.deck.includes(PATCH[l].card) ? (PATCH[l].sm ? FIT.small : FIT.line) : 0;
+    /* a place that works, in tiers, as measured by builds.js. A second one counts for half: they share cards */ K.wk.map(q => FIT.works[q.at]).sort((a, b) => b - a).forEach((v, i) => (n += i ? v / 2 : v));
     return Math.max(0, FIT.base + FIT.a * (0.5 * off + 0.5 * def) + n);
   };
 
