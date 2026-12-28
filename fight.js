@@ -1921,7 +1921,7 @@ const FT = (() => {
   const mk = (X.foe = (S, k, y, c, o = {}) => {
     const d = FOES[k] || BOSS[k] || PROPS[k],
       rare = o.r || 0,
-      hp = Math.max(1, Math.round(d.hp * (o.L || S.L) * [1, 1.5, 2.2][rare] * (o.x || 1) * (BOSS[k] ? bossLife(S.w.tier) : 1)));
+      hp = Math.max(1, Math.round(d.hp * (o.L || S.L) * [1, 1.5, 2.2][rare] * (o.x || 1) * (BOSS[k] ? bossLife(S.w.tier) * (R.bossL || 1) : 1)));
     return {
       id: 'e' + ++S.eid,
       side: 'foe',
@@ -2945,7 +2945,8 @@ const FT = (() => {
       if (e.boss && e.fell && S.turn - e.fell > R.footBack && e.hp > 0) {
         e.fell = 0;
         e.ways = [];
-        e.foot = R.foot.boss;
+        e.falls = (e.falls || 0) + 1;
+        e.foot = Math.min(Object.keys(FOOT).length, R.foot.boss + e.falls); /* each time he is harder to put down: nobody is kept on the floor */
         emit(S, { t: 'foot', id: e.id, n: e.foot, up: 1 });
       }
     }
