@@ -324,7 +324,7 @@ const FT = (() => {
       },
       sig: S => ({ val: S.graves.filter(k => TAKES[S.graveOf?.[k]]).length })
     },
-    // fire that is passed on: to the nearest within R.spread of the dead, straight beside before slantwise, then the one with most life left. No word rules, so nothing doubles it
+    // fire that is passed on: to the nearest within R.pass of the dead, straight beside before slantwise, then the one with most life left. No word rules, so nothing doubles it
     pyre: {
       dies: (S, u) => {
         const t = passTo(S, u);
@@ -390,8 +390,8 @@ const FT = (() => {
       return Math.abs(y - q) + Math.abs(c - r);
     };
     return (
-      round(S, u)
-        .filter(e => !e.slp)
+      awake(S)
+        .filter(e => e !== u && gap(e, u) <= R.pass)
         .sort((a, b) => gap(a, u) - gap(b, u) || far(a) - far(b) || b.hp - a.hp)[0] || null
     );
   });
@@ -883,7 +883,7 @@ const FT = (() => {
           done.push(u);
           catches(S, u);
         }
-        if (u && u.side === 'us' && !u.thing && !own && oil(S, ...p) && !done.includes(u)) {
+        if (u && u.side === 'us' && !u.thing && !own && !(u === S.me && has(S, 'torch')) && oil(S, ...p) && !done.includes(u)) {
           done.push(u);
           give(S, u, 'burn', Math.max(1, Math.round(2 * S.B)));
         }
@@ -943,7 +943,7 @@ const FT = (() => {
     }
     if (u.hp > 0 && S.fire[key(S, y, c)] && !u.pal) {
       if (u.side === 'foe') catches(S, u);
-      else if (S.foefire || oil(S, y, c)) give(S, u, 'burn', Math.max(1, Math.round(2 * S.B)));
+      else if ((S.foefire || oil(S, y, c)) && !(u === S.me && has(S, 'torch'))) give(S, u, 'burn', Math.max(1, Math.round(2 * S.B)));
     }
   });
   const bumpV = S => sc(S, 'strike', has(S, 'slam') ? 10 : R.bump) + (has(S, 'yballast') ? S.me.g : 0);
@@ -2715,7 +2715,9 @@ const FT = (() => {
             emit(S, { t: 'boom', y: mid(u)[0], c: mid(u)[1], r: 0, ty: 'fire' });
             emit(S, { t: 'tick', id: u.id, k, d: q });
             if (u.boss) u.st.burn = Math.max(1, Math.round(q * R.embers)); /* that little is left, and he has to be lit again */
+            const y = u.y, c = u.c, up = !u.boss;
             lose(S, u, q, 'burn');
+            if (up && !S.over) light(S, box(S, y, c, 1), 2, 0, 1); /* and what stands round him catches: friends, oil, kegs */
           } else u.st.burn *= 2;
           continue;
         }

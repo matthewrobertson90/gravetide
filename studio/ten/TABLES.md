@@ -21,7 +21,7 @@ Made by `node studio/ten/tools/tables.js`. Do not edit. Figures are for level 1:
 | Wrecklight | Leave It Lit | 0 | move | Walk up to 2 and leave fire behind you. Draw a card. | 6 |
 | Wrecklight | Wet Smoke | 1 | guard | Weaken everyone round a square for 2 turns. 14 Guard. | 9 |
 | Wrecklight | Stoke | 1 | set | Double the Burn on one within 4, once a turn for each monster. Draw a card. | 12 |
-| Wrecklight | Tar Barrel | 1 | move | First in a line of 5: 4, 2 Exposed, shoved 2. | 16 |
+| Wrecklight | Tar Barrel | 1 | move | First in a line of 5: 4, 2 Exposed, shoved 2. Its Burn doubles, once a turn for each. | 16 |
 | Steeplejack | Stormleash | 1 | hit | Hit one within 3 for 5. 1 Shock. | 1 |
 | Steeplejack | Safety Belt | 1 | guard | 15 Guard, 24 as your third card or later. | 1 |
 | Steeplejack | Live Wire | 1 | hit | Hit everyone in a line of 5 for 4. 1 Shock. | 1 |
@@ -114,9 +114,9 @@ Made by `node studio/ten/tools/tables.js`. Do not edit. Figures are for level 1:
 | The Breaker’s Yard | Ballast | What you shove into something also takes your Guard. |
 | The Breaker’s Yard | Good Shoulders | Everything you shove goes a square further. |
 | The Breaker’s Yard | Spun Round | What you shove or drag ends with its back to you. Whoever stands so within 3 squares when you end your turn is Weakened. |
-| The Kiln | **Great:** Slow Fuse | Burn on monsters does no harm but doubles each turn, and burners hit 30% softer. When it reaches their life, they go up. A boss goes up when it reaches half of his full life. He loses that much, and a quarter of the fire is left. |
+| The Kiln | **Great:** Slow Fuse | Burn on monsters does no harm but doubles each turn, and burners hit 30% softer. When it reaches their life, they go up and set fire to every square round them. A boss goes up when it reaches half of his full life. He loses that much, and a quarter of the fire is left. |
 | The Kiln | Dry Coats | At the end of their turn, Burn spreads to every monster within 2 squares of it. |
-| The Kiln | Walking Torch | You leave fire on every square you walk out of. |
+| The Kiln | Walking Torch | You leave fire on every square you walk out of. Fire on the ground does not burn you. |
 | The Kiln | Read by Firelight | When Burn kills: draw a card and 1 breath. Twice a turn. |
 | The Kiln | Warm Hands | At the start of your turn, for each monster with Burn: 3 Guard. |
 | The Kiln | Smell of Smoke | When a fight begins: 3 Burn on everyone awake. |
@@ -230,7 +230,7 @@ Made by `node studio/ten/tools/tables.js`. Do not edit. Figures are for level 1:
 | Magistrate Quill | 5 | 36 | 1 | a cross on you, 5, slam, 3 Exposed / Might 2 for all / shoots in a line, 18, STRIKE. Reads the charge, then passes sentence on you. The second is much worse if you are still Exposed. | Do you interrupt him? |
 | Wilf | 5 | 26 | 4 | your square, 8, slam / your square, 13, slam. Throws what he finds, and runs. Tidy him into a corner. | Is he worth chasing? |
 
-Life is multiplied by 0.7 at tier 1, 1.4 at tier 4, 3.3 at tier 8, 7.5 at tier 12, 16.8 at tier 16; blows by 1.2, 2.4, 5.2, 10.9, 23.2.
+Life is multiplied by 0.7 at tier 1, 1.4 at tier 4, 3.3 at tier 8, 7.5 at tier 12, 16.8 at tier 16; blows by 1.2, 2.1, 4.7, 10.4, 23.1.
 
 ## Bosses
 | Who | Life | Walks | His round | The question |
@@ -311,7 +311,7 @@ When he falls: the rest Weakened for 2 turns, his purse yours, times 2 if at lea
 | Order | While he stands | What it asks | At tier 3, 8, 16 | Companies |
 |---|---|---|---|---|
 | Close Ranks | Whoever stands next to another of them takes a third less from your hits. | Shove them apart, or take the captain. |  | 5 |
-| One for One | Each of them who falls gives all the others some Might. | Take them all at once, or the captain first. | 4, 10, 46 Might | 4 |
+| One for One | Each of them who falls gives all the others some Might. | Take them all at once, or the captain first. | 4, 9, 46 Might | 4 |
 | Shields Up | Each of them gains some Guard after their turn. It is gone once they walk or are moved. | Move them, or be quick. | 4, 13, 67 Guard | 5 |
 | On the Double | Each of them walks a square further. | Stand where only one can reach you. |  | 5 |
 | More to Come | Every third turn he calls two more. | Take the captain, or stand on the hatches. |  | 5 |
@@ -327,7 +327,7 @@ The board is 9 wide and 10 deep. 1 free squares before the first card. Caught be
 | Hatch | Those who come later come up here. Stand on it, or have somebody of yours do it, and he stays down for a turn but beats against it, which hurts. Two turns running, and he drowns. A rod or a decoy holds him once, then breaks. |
 | Powder keg | Goes off when anything hits it, and hurts everyone next to it, you too. It can be shoved and dragged. |
 
-A keg hurts monsters for 14, 56, 285 and you for 26, 88, 394 at tiers 2, 8, 16. A hatch held down for 2 turns drowns whoever waits under it.
+A keg hurts monsters for 14, 56, 285 and you for 25, 79, 393 at tiers 2, 8, 16. A hatch held down for 2 turns drowns whoever waits under it.
 
 ## Kinds of ground
 A chart has one of these, by its number, and always the same. How many of its scenes have what:
@@ -690,8 +690,8 @@ One or two amounts, sometimes a word, and always exactly one line that changes a
 | Bloodglass Plate | Plate | 8 | Whoever a card of yours hit this turn takes half of what your Guard blocks of their blow. With Rooted, all of it. When a monster hurts you: 2 Might. Twice a turn. |  |
 | Hands of the Kelpmother | Wraps | 12 | Four of the dead can stand with you, not three. Whoever fights beside you strikes twice. | Wakekeeper |
 | Final Argument | Gauntlets | 9 | When you play a Guard card: 2 damage to everyone next to you. 3 times a turn. Your Might also adds to every Guard card. |  |
-| Warm Feet | Slippers | 5 | You leave fire on every square you walk out of. For each square you walk: 4 Guard. 3 times a turn. You have 2 free squares a turn, not 1, and playing a card does not end them. Walking does not make you bleed. | Wrecklight |
-| Mourning Tide | Pearl Amulet | 12 | Burn on monsters does no harm but doubles each turn, and burners hit 30% softer. When it reaches their life, they go up. A boss goes up when it reaches half of his full life. He loses that much, and a quarter of the fire is left. When you hit a burning monster: 1 Burn on them. 4 times a turn. | Wrecklight |
+| Warm Feet | Slippers | 5 | You leave fire on every square you walk out of. Fire on the ground does not burn you. For each square you walk: 4 Guard. 3 times a turn. You have 2 free squares a turn, not 1, and playing a card does not end them. Walking does not make you bleed. | Wrecklight |
+| Mourning Tide | Pearl Amulet | 12 | Burn on monsters does no harm but doubles each turn, and burners hit 30% softer. When it reaches their life, they go up and set fire to every square round them. A boss goes up when it reaches half of his full life. He loses that much, and a quarter of the fire is left. When you hit a burning monster: 1 Burn on them. 4 times a turn. | Wrecklight |
 | Needle and Thread | Tooth Amulet | 6 | When you hit from behind: 3 Poison on them. 3 times a turn. When you hit from behind: 3 Bleed on them. 3 times a turn. |  |
 | Undertow Loop | Rime Ring | 6 | When you shove or drag somebody: 5 Guard. 3 times a turn. When you shove or drag somebody: 1 Chill on them. Twice a turn. |  |
 | Sea Wall Seal | Rime Ring | 14 | If a Guard card is your third card in a turn, draw a card. When your Guard stops a whole blow: 1 Might and 3 Guard. Twice a turn. Sea Wall costs 1. | Tallyman |

@@ -472,7 +472,7 @@ const GEAR = (() => {
       'Tar Barrel rolls on through everybody.',
       c => {
         c.stop = 0;
-        c.tx = 'Everyone in a line of {len}: {v}, 2 Exposed, shoved {push}.';
+        c.tx = 'Everyone in a line of {len}: {v}, 2 Exposed, shoved {push}. Their Burn doubles, once a turn for each.';
       },
       'Heavy'
     ),
@@ -482,7 +482,7 @@ const GEAR = (() => {
       c => {
         c.cost = 0;
         c.v = 0;
-        c.tx = 'First in a line of {len}: 2 Exposed, shoved {push}.';
+        c.tx = 'First in a line of {len}: 2 Exposed, shoved {push}. Its Burn doubles, once a turn for each.';
       },
       'Empty'
     ),
