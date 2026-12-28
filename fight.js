@@ -493,7 +493,7 @@ const FT = (() => {
       for (const p of pals(S)) palHit(S, p);
       return;
     }
-    const L = who === 'it' ? [e] : who === 'by' ? round(S, e) : who === 'near' ? near(S, S.me).filter(x => !x.slp) : awake(S);
+    const L = who === 'it' ? [e] : who === 'by' ? round(S, e) : who === 'near' ? near(S, S.me).filter(x => !x.slp) : who === 'rods' ? awake(S).filter(x => [S.me, ...rodsOf(S)].some(r => gap(r, x) <= 1)) : who === 'lead' ? awake(S).sort((p, q) => !!q.boss - !!p.boss || !!q.cap - !!p.cap || q.hp - p.hp).slice(0, 1) : awake(S);
     for (const t of L)
       if (t && t.hp > 0 && t.side === 'foe')
         k === 'hit'
@@ -801,21 +801,27 @@ const FT = (() => {
         t.st.shock -= n;
         if (!t.st.shock) delete t.st.shock;
         const far = has(S, 'arc');
-        const J = S.foes
-          .filter(e => e.hp > 0 && !e.slp && !e.prop && e !== t && (far || gap(e, t) <= 2))
-          .sort((a, b) => gap(a, t) - gap(b, t))
+        const to = S.foes.filter(e => e.hp > 0 && !e.slp && !e.prop && e !== t && (far || gap(e, t) <= 2));
+        /* a card jumps to nobody twice */
+        const J = to
+          .filter(e => !(S.jumped || []).includes(e.id))
+          .sort((a, b) => (far ? leads(S, b) - leads(S, a) : 0) || gap(a, t) - gap(b, t))
           .slice(0, n);
         /* nobody to jump to: it strikes the same one again */
-        if (!J.length && t.hp > 0) {
-          const w = Math.round(v * R.lone);
+        if (!to.length && t.hp > 0) {
+          const w = Math.round(v * (far ? 1 : R.lone));
           emit(S, { t: 'hit', id: t.id, by: src.id, d: w, g: Math.min(t.g, w), ty: 'light' });
           lose(S, t, w, 'hit', src);
           if (S.over) return l;
         }
         for (const e of J) {
           emit(S, { t: 'jump', a: t.id, b: e.id });
-          const w = far ? v * 2 : v;
-          emit(S, { t: 'hit', id: e.id, by: src.id, d: w, g: Math.min(e.g, w), back: far, ty: 'light' });
+          /* a card's first two jumps (R.jumps), and any to somebody who leads it, are whole. Every other does R.later of it */
+          const on_ = leads(S, e),
+            bk = far && on_ === 2,
+            w = Math.round((bk ? v * 2 : v) * (S.jumped?.length >= R.jumps && !on_ ? R.later : 1));
+          S.jumped = [...(S.jumped || []), e.id];
+          emit(S, { t: 'hit', id: e.id, by: src.id, d: w, g: Math.min(e.g, w), back: bk, ty: 'light' });
           lose(S, e, w, 'hit', src);
           fire_(S, 'jump', e);
           if (S.over) return l;
@@ -824,6 +830,8 @@ const FT = (() => {
     }
     return l;
   });
+  // who leads Shock on: 2 a boss, or whoever stands in shallows or next to a rod, 1 a captain
+  const leads = (X.leads = (S, e) => (cellsOf(e).some(p => X.shallow(S, ...p)) || rodsOf(S).some(r => gap(r, e) <= 1) || e.boss ? 2 : e.cap ? 1 : 0));
   const give = (X.give = (S, u, k, n, mine) => {
     if (u.hp <= 0 || !n) return;
     if (u.prop) {
@@ -1115,6 +1123,8 @@ const FT = (() => {
       T = e ? [e] : targets(S, c, a.y, a.c, a.dir);
     return T.length && T.every(e => (e.slp ? !dng(S, 'light') : side(e, S.me.y, S.me.c) < 0 || (c.fresh && e.hp === e.max))) ? 0 : n;
   });
+  // is the card in hand, or the one being played, the third of the turn or a later one
+  const late3 = S => (S.nc || 0) + (S.mine ? 0 : 1) >= 3;
   // the squares a card touches, played at (y, c) or that way
   const cells = (X.cells = (S, c, y, x, d) => {
     const m = S.me;
@@ -1138,7 +1148,8 @@ const FT = (() => {
         return o;
       }
       case 'line':
-        return line(S, m.y, m.c, d, c.len, c.stop);
+        /* third.back: as a late card it runs behind you as well */
+        return [...line(S, m.y, m.c, d, c.len, c.stop), ...(c.third?.back && late3(S) ? line(S, m.y, m.c, [-d[0], -d[1]], c.len, c.stop) : [])];
       case 'ring':
         return box(S, m.y, m.c, c.rad).filter(p => p[0] !== m.y || p[1] !== m.c);
       case 'spot':
@@ -1386,7 +1397,7 @@ const FT = (() => {
     if (c.push && !S.over) {
       const O = c.bury ? { y: a.y, c: a.c, s: 1 } : m,
         S2 = T.filter(e => e.hp > 0).sort((p, q) => gap(q, O) - gap(p, O));
-      for (const e of S2) push(S, e, a.dir && c.area !== 'front1' ? a.dir : way(O, e), c.push, 1, O);
+      for (const e of S2) push(S, e, a.dir && c.area !== 'front1' && !c.third?.back ? a.dir : way(O, e), c.push + (c.third?.push && late3(S) ? c.third.push : 0), 1, O);
     }
     if (c.pull && !S.over) for (const e of T.filter(e => e.hp > 0).sort((p, q) => gap(p, m) - gap(q, m))) drag(S, e, m, c.pull, 1);
     if (c.lure)
@@ -1428,6 +1439,7 @@ const FT = (() => {
     S.used = [...S.used, c.id];
     if (c.once0) S.fr = [...(S.fr || []), c.id];
     S.nc++;
+    S.jumped = [];
     footless(S);
     if (free1) S.firstDone = 1;
     emit(S, { t: 'card', id: c.id, u: k.u, n: S.nc, ...(h.hid ? { hid: 1 } : {}) });
@@ -1475,7 +1487,7 @@ const FT = (() => {
       if (S.over) break;
       if (c.guard) {
         let g = c.guard;
-        if (c.third && S.nc >= 3) g += c.third.guard;
+        if (c.third?.guard && S.nc >= 3) g += c.third.guard;
         let v = sc(S, 'guard', g);
         if (c.guardPer) v += sc(S, 'guard', c.guardPer.n) * awake(S).filter(e => e.st[c.guardPer.k]).length;
         if (has(S, 'loud')) v += m.st.might || 0;

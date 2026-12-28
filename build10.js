@@ -523,9 +523,9 @@ const GEAR = (() => {
     ),
     p_belt2: P(
       'belt',
-      `Safety Belt gives {28guard} Guard more as your third card, not {${CARDS.belt.third.guard}guard}.`,
+      `Safety Belt gives {20guard} Guard more as your third card, not {${CARDS.belt.third.guard}guard}.`,
       c => {
-        c.third = { guard: 28 };
+        c.third = { guard: 20 };
       },
       'Double'
     ),

@@ -2,7 +2,7 @@
 // GRAVETIDE 10: everything a fight is made of, as plain data. The rules that read it are in fight.js. No screen, no save.
 // Numbers are written for somebody with Strike 10, Guard 10 and Craft 10 (level 1, bare hands). What is shown and dealt is n * stat / 10, rounded.
 // Strike: what your cards hit for, Might, and what a shove into something does. Guard: how much Guard you gain. Craft: Burn, Poison and Bleed.
-const T10 = { grow: 1.125, growL: 1.225, growB: 1.222, hump: { 3: 1.08 }, lifeAt1: .66, lifeAt5: 1.8, blowAt1: 1.2, blowAt5: 2.55, breath: 3, draw: 4, free: 1, rest: 2, back: 2, exposed: 1.5, weak: .7, shell: .3, bump: 4, deep: 14, freeze: 3, keepGuard: .5, wake: 3, most: 8, close: 3, mend: .12, rows: 10, cols: 9, pinch: 1.5, ranks: .67, grudge: 2, shields: 4, more: 3, moreMax: 4, pile: .25, pileMax: 3, lid: 2, lidHit: 6, purse: 2, rush: 3, spread: 2, flask: .3, flasks: 2, life: 60, thunder: 4, store: 2, debt: .12, paid: .04, dry: 3, late: 12, last: 25, lone: .5, bite: .5, embers: .25, slams: 3, watch: 2, bossLow: .65, bossFlat: 5, bossTo: 9, spoil: [1 / 2, 1 / 3], spoilTo: 5 };
+const T10 = { grow: 1.125, growL: 1.225, growB: 1.222, hump: { 3: 1.08 }, lifeAt1: .66, lifeAt5: 1.8, blowAt1: 1.2, blowAt5: 2.55, breath: 3, draw: 4, free: 1, rest: 2, back: 2, exposed: 1.5, weak: .7, shell: .3, bump: 4, deep: 14, freeze: 3, keepGuard: .5, wake: 3, most: 8, close: 3, mend: .12, rows: 10, cols: 9, pinch: 1.5, ranks: .67, grudge: 2, shields: 4, more: 3, moreMax: 4, pile: .25, pileMax: 3, lid: 2, lidHit: 6, purse: 2, rush: 3, spread: 2, flask: .3, flasks: 2, life: 60, thunder: 4, store: 2, debt: .12, paid: .04, dry: 3, late: 12, last: 25, lone: .5, jumps: 2, later: .5, bite: .5, embers: .25, slams: 3, watch: 2, bossLow: .65, bossFlat: 5, bossTo: 9, spoil: [1 / 2, 1 / 3], spoilTo: 5 };
 // what each begins with: those who stand in front have more of it
 const LIFE = { reaver: 98, pyre: 64, storm: 53, stalker: 56, binder: 40 };
 
@@ -58,7 +58,7 @@ const WORDS = {
   poison: { n: 'Poison', d: 'Works after they have struck, and goes through Guard: takes this much, then falls by a quarter, 1 at least. It adds up.' },
   bleed: { n: 'Bleed', d: 'Takes this much for every square moved, by choice or not. A boss takes it once for every blow he strikes as well. Falls by a quarter each turn, 1 at least.' },
   chill: { n: 'Chill', d: 'Moves this many squares less. At 3 it freezes and misses its turn. Falls by 1 each turn.' },
-  shock: { n: 'Shock', d: 'The next card to hit it jumps to this many others nearby, for the same damage. With nobody near, it strikes the same one again for half.' },
+  shock: { n: 'Shock', d: 'The next card to hit it jumps to this many others within 2 squares, for the same damage. A card jumps to nobody twice, and from its third jump on it does half, except to a boss or captain, or to whoever stands in shallows or next to a rod. With nobody near, it strikes the same one again for half.' },
   exposed: { n: 'Exposed', d: 'Takes half as much again from every hit. Falls by 1 each turn.' },
   weak: { n: 'Weakened', d: 'Hits 30% softer. Falls by 1 each turn.' },
 };
@@ -92,12 +92,12 @@ const CARDS = {
   // the Steeplejack: Shock, lines, rods. The third card in a turn brings Thunder
   leash: { n: 'Stormleash', cls: 'storm', cost: 1, ty: 'hit', el: 'light', art: 'stormleash', aim: 'foe', rng: 3, area: 'one', v: 5, fx: { shock: 1 }, tx: 'Hit one within {rng} for {v}. {shock} Shock.' },
   belt: { n: 'Safety Belt', cls: 'storm', cost: 1, ty: 'guard', art: 'tidewall', look: 'bastion', aim: 'self', guard: 15, third: { guard: 9 }, tx: '{g} Guard, {g3} as your third card or later.' },
-  rail: { n: 'Live Wire', cls: 'storm', cost: 1, ty: 'hit', el: 'light', art: 'railshot', aim: 'dir', area: 'line', len: 5, v: 4, fx: { shock: 1 }, tx: 'Hit everyone in a line of {len} for {v}. {shock} Shock.' },
+  rail: { n: 'Live Wire', cls: 'storm', cost: 1, ty: 'hit', el: 'light', art: 'railshot', aim: 'dir', area: 'line', len: 5, v: 4, fx: { shock: 1 }, third: { back: 1 }, tx: 'Hit everyone in a line of {len} for {v}. {shock} Shock. As your third card or later, behind you too.' },
   tick: { n: 'Quick Hands', cls: 'storm', cost: 0, ty: 'set', art: 'zeal', look: 'slipstream', aim: 'self', draw: 1, exh: 0, tx: 'Draw a card. It counts towards Thunder.' },
   rod: { n: 'Plant a Rod', cls: 'storm', cost: 1, ty: 'set', art: 'cr_rod', look: 'hex', aim: 'far', rng: 3, area: 'spot', rad: 0, empty: 1, rod: 1, guard: 7, rung: 3, tx: 'Stand a rod within {rng}. Thunder also hits all next to it. {g} Guard. Two rods at most.' },
-  clap: { n: 'Thunderclap', cls: 'storm', cost: 1, ty: 'move', el: 'light', art: 'thunderclap', look: 'thunderclap', aim: 'self', area: 'ring', rad: 1, v: 5, push: 1, rung: 6, tx: 'Hit everyone next to you for {v} and shove them {push}.' },
+  clap: { n: 'Thunderclap', cls: 'storm', cost: 1, ty: 'move', el: 'light', art: 'thunderclap', look: 'thunderclap', aim: 'self', area: 'ring', rad: 1, v: 5, push: 1, third: { push: 1 }, rung: 6, tx: 'Hit everyone next to you for {v} and shove them {push}, one more as your third card or later.' },
   climb: { n: 'Up the Ladder', cls: 'storm', cost: 0, ty: 'move', art: 'slipstream', aim: 'step', rng: 2, rung: 9, tx: 'Walk up to {rng}. It counts towards Thunder.' },
-  cloud: { n: 'Thunderhead', cls: 'storm', cost: 2, ty: 'hit', el: 'light', art: 'thunderhead', aim: 'far', rng: 3, area: 'spot', rad: 1, v: 7, fx: { shock: 1 }, rung: 12, tx: 'Hit everyone round a square for {v}. {shock} Shock.' },
+  cloud: { n: 'Thunderhead', cls: 'storm', cost: 2, ty: 'hit', el: 'light', art: 'thunderhead', aim: 'far', rng: 3, area: 'spot', rad: 1, v: 7, fx: { shock: 1 }, guard: 10, rung: 12, tx: 'Hit everyone round a square for {v}. {shock} Shock. {g} Guard.' },
   earth: { n: 'Earth It', cls: 'storm', cost: 1, ty: 'guard', art: 'stormherald', look: 'bastion', aim: 'self', guard: 12, guardPer: { k: 'shock', n: 6 }, rung: 16, tx: '{g} Guard, and {gp} for each Shocked monster.' },
   // the Smuggler: Poison, decoys, getting behind
   knives: { n: 'Eel Knives', cls: 'stalker', cost: 1, ty: 'hit', el: 'void', art: 'venomfang', aim: 'foe', rng: 3, area: 'one', v: 4, fx: { poison: 3 }, tx: 'Hit one within {rng} for {v}. {poison} Poison.' },
@@ -287,13 +287,13 @@ const RULES = {
   lpull: { on: 'word:exposed', do: [['hit', 3, 'it']], lim: 3 },
   llong: { f: 1, d: 'Exposed and Weakened on monsters last a turn longer.' },
   // the Spire: Shock
-  arc: { f: 1, d: 'Shock jumps to anybody, however far, and lands from behind.' },
-  sthird: { on: 'third', do: [['shock', 1, 'all']], lim: 1 },
+  arc: { f: 1, d: 'Shock jumps to anybody, however far. It goes first to a boss, or to whoever stands in shallows or next to a rod, and lands on them from behind, then to a captain. With nobody to jump to, it strikes the same one again in full.' },
+  sthird: { on: 'third', do: [['shock', 1, 'rods']], lim: 1 },
   sguard: { on: 'jump', do: [['guard', 3]], lim: 4 },
   skill: { on: 'kill', if: 'shock', do: [['shock', 1, 'by']], lim: 3 },
   sbreath: { on: 'jump', do: [['breath', 1]], lim: 1 },
   shit: { on: 'word:shock', do: [['hit', 2, 'it']], lim: 4 },
-  sstart: { on: 'fight', do: [['shock', 1, 'all']] },
+  sstart: { on: 'fight', do: [['shock', 2, 'lead']] },
   // the Long Count: cards
   keep2: { f: 1, d: 'You keep 3 cards at the end of a turn, not 1.' },
   cthird: { on: 'third', do: [['breath', 1]], lim: 1 },
@@ -418,7 +418,7 @@ const ruleText = (k, x = (s, n) => n) => {
   const R = RULES[k]; if (!R) return ''; if (R.f) return R.d.replace(/\b(3|4|5|10|15)\b(?= Guard| more\.|, not)|(?<=takes )10|(?<=nearest for )3/g, m => x(/Guard/.test(R.d) ? 'guard' : 'strike', +m)); const [on, w] = R.on.split(':'), W = WORDS;
   const C = R.if && W[R.if] ? { hit: `When you hit ${{ burn: 'a burning', bleed: 'a bleeding' }[R.if] || 'a ' + W[R.if].n + 'ed'} monster`, kill: `When you kill ${{ burn: 'a burning', bleed: 'a bleeding', poison: 'a poisoned', shock: 'a Shocked', chill: 'a Chilled' }[R.if]} monster` }[on] : 0;
   const on_ = C || { kill: 'Each kill on your turn', hit: 'When your card hits', back: 'When you hit from behind', guard: 'When you play a Guard card', walk: 'For each square you walk', held: 'At the start of a turn, if you held your square', start: R.per ? `At the start of your turn, for each monster with ${W[R.per].n}` : R.if === 'alone' ? 'At the start of your turn, if nobody is next to you' : 'At the start of your turn', fight: 'When a fight begins', shove: 'When you shove or drag somebody', bump: 'When you shove somebody into something', word: `When you leave ${W[w]?.n} on somebody`, third: 'With your third card in a turn', empty: 'When your hand is empty', hurt: 'When a monster hurts you', block: 'When your Guard stops a whole blow', short: 'When a strike falls short of you', mstrike: 'When whoever fights beside you hits', mkill: 'When whoever fights beside you kills', wordkill: `When ${W[w]?.n} kills`, own: 'When a monster hits one of its own', jump: 'When Shock jumps', mfall: 'When one of yours falls', behindwalk: 'When you walk past somebody’s back', wakes: 'When a pack wakes', packdown: 'When a pack is beaten' }[on];
-  const who = { it: 'them', by: `everyone within ${T10.spread} of them`, near: 'everyone next to you', all: 'everyone awake' };
+  const who = { it: 'them', by: `everyone within ${T10.spread} of them`, near: 'everyone next to you', all: 'everyone awake', rods: 'everyone next to you or to a rod', lead: 'the boss or captain, or else on whoever has most life' };
   const L = R.do.map(([a, n, t]) => { const q = x({ guard: 'guard', mguard: 'guard', hit: 'strike', might: 'strike', tmight: 'strike', heal: 'life', mheal: 'life', burn: 'craft', poison: 'craft', bleed: 'craft' }[a] || '', n); return { breath: `${q} breath`, nbreath: `${q} breath next turn`, draw: q > 1 ? `draw ${q} cards` : 'draw a card', guard: `${q} Guard`, might: `${q} Might`, tmight: `${q} Might until your next turn`, heal: `heal ${q}`, flask: 'a flask fills again', mheal: `they heal ${q}`, step: `${q} free ${q > 1 ? 'squares' : 'square'} to walk`, hit: `${q} damage to ${who[t]}`, mstrike: 'they strike at once if anybody is in reach' }[a] || (W[a] ? `${q} ${W[a].n} on ${who[t]}` : a); });
   if (R.if === 'third') return 'If a Guard card is your third card in a turn, ' + L.join(' and ') + '.'; return `${on_}: ${L.join(' and ')}.` + (R.lim ? ` ${R.lim === 1 ? 'Once' : R.lim === 2 ? 'Twice' : R.lim + ' times'} a turn.` : '');
 };
