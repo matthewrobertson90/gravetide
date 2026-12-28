@@ -23,6 +23,7 @@ class Run {
       this.picked = picked;
       this.S = { ...S, K: this.K, w, ev: [] };
       for (const u of [this.S.me, ...this.S.pals, ...this.S.foes]) u.int ??= null;
+      if (M.early || M.sets) w.early = 1; /* not written down before 13.0 */
       Run.sores(this.S);
       if (M.open && S.quiet && !S.over) FT.refit(this.S, this.K);
     } else {
