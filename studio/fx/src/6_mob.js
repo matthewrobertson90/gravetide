@@ -334,11 +334,12 @@ TALL.keg = 1.45;
       x.font = `600 ${fs}px ${FN}`;
       if (b.s) for (const w of b.s.split(' ')) (t => (L[L.length - 1] && x.measureText(t).width > most * 0.92 ? L.push(w) : (L[L.length - 1] = t)))((L[L.length - 1] + ' ' + w).trim());
       const row = 25 * z,
-        h = f * 1.1 + (b.o ? row + L.length * fs * 1.25 : 0),
-        Y = b.Y ?? (b.Y = this.free_(X, most, h)),
+        up = b.way ? fs * 1.4 : 0,
+        h = up + f * 1.1 + (b.o ? row + L.length * fs * 1.25 : 0),
+        Y = (b.Y ?? (b.Y = this.free_(X, most, h))) + up,
         e = eo(Math.min(1, b.t * 2.4));
       x.save();
-      this.soft(x, X, Y + h * 0.48, Math.min(R.w * 0.62, most * 0.72), h * 1.05, 0.95 * a);
+      this.soft(x, X, Y - up + h * 0.48, Math.min(R.w * 0.62, most * 0.72), h * 1.05, 0.95 * a);
       x.globalAlpha = a;
       x.textBaseline = 'alphabetic';
       x.lineJoin = 'round';
@@ -356,6 +357,7 @@ TALL.keg = 1.45;
       x.translate(-X, -Y - f * 0.8);
       put(b.n, Y + f * 0.8, `700 ${f}px ${FG}`, '#f6ecd6', 5);
       x.restore();
+      if (up) put(b.way, Y - fs * 0.35, `600 ${fs}px ${FN}`, '#ffb27a', 3.5);
       if (b.o) {
         x.globalAlpha = a * clamp((b.t - 0.16) * 5, 0, 1);
         const y = Y + f * 1.1 + row * 0.62,
@@ -419,7 +421,7 @@ TALL.keg = 1.45;
       switch (e.t) {
         case 'wake':
           if (e.n && !e.boss) {
-            this.co = { n: e.n, o: e.on || '', ic: e.ic, s: e.os || '', t: -0.12, d: e.on ? 3.1 : 1.7 };
+            this.co = { n: e.n, o: e.on || '', ic: e.ic, s: e.os || '', way: e.way || '', t: -0.12, d: e.on ? 3.1 : e.way ? 2.6 : 1.7 };
             if (e.on) sfx('a_bell', { v: 0.7, rate: 0.75 });
             was.run.call(this, e);
             more(e.on ? 620 : 240);
