@@ -246,7 +246,7 @@ const OATHS = {
 // do: [what, how much, to whom]. Whom: it (the one it happened to), near (all next to you), by (all awake within T10.spread of it, 12.0: they stand further apart than they did), all, far (a random... never: the furthest), me
 const RULES = {
   // the Wall: Guard
-  keep: { f: 1, d: 'The first square you walk in a turn costs you no Guard. Walk no further and Guard up to your full life does not halve. Keep the Count spends none of it, and hits everyone next to you.' },
+  keep: { f: 1, d: 'Your first square in a turn costs no Guard. Walk no further and Guard up to your full life stays whole. Keep the Count spends none of it, and hits everyone next to you.' },
   spike: { f: 1, d: 'Whoever a card of yours hit this turn takes half of what your Guard blocks of their blow. With Rooted, all of it.' },
   gsharp: { on: 'guard', do: [['hit', 2, 'near']], lim: 3 },
   gfirst: { on: 'fight', do: [['guard', 8]] },

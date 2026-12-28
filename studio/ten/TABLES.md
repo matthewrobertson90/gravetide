@@ -93,7 +93,7 @@ Made by `node studio/ten/tools/tables.js`. Do not edit. Figures are for level 1:
 ## Stones
 | Place | Stone | Rule |
 |---|---|---|
-| The Sea Wall | **Great:** Rooted | The first square you walk in a turn costs you no Guard. Walk no further and Guard up to your full life does not halve. Keep the Count spends none of it, and hits everyone next to you. |
+| The Sea Wall | **Great:** Rooted | Your first square in a turn costs no Guard. Walk no further and Guard up to your full life stays whole. Keep the Count spends none of it, and hits everyone next to you. |
 | The Sea Wall | Hooks Outward | Whoever a card of yours hit this turn takes half of what your Guard blocks of their blow. With Rooted, all of it. |
 | The Sea Wall | Elbows | When you play a Guard card: 2 damage to everyone next to you. 3 times a turn. |
 | The Sea Wall | Up Before Them | When a fight begins: 8 Guard. |
@@ -702,7 +702,7 @@ One or two amounts, sometimes a word, and always exactly one line that changes a
 | Struck Every Year | Drowned Staff | 13 | Thunder hits everyone awake. | Steeplejack |
 | The Wet Coat | Robe | 6 | When Shock jumps: 3 Guard. 4 times a turn. When your Guard stops a whole blow: 1 Shock on them. 3 times a turn. | Steeplejack |
 | The Thirteenth Stroke | Wraps | 11 | Thunder comes with your second card as well as your third. | Steeplejack |
-| The Harbour Wall | Kite Shield | 6 | The first square you walk in a turn costs you no Guard. Walk no further and Guard up to your full life does not halve. Keep the Count spends none of it, and hits everyone next to you. When you play a Guard card: 2 damage to everyone next to you. 3 times a turn. | Tallyman |
+| The Harbour Wall | Kite Shield | 6 | Your first square in a turn costs no Guard. Walk no further and Guard up to your full life stays whole. Keep the Count spends none of it, and hits everyone next to you. When you play a Guard card: 2 damage to everyone next to you. 3 times a turn. | Tallyman |
 | Tow Rope | Chain Belt | 4 | What you shove or drag ends with its back to you. Whoever stands so within 3 squares when you end your turn is Weakened. When you shove or drag somebody: 5 Guard. 3 times a turn. Boathook takes everybody in its line. | Tallyman |
 | Receipt | Coral Amulet | 5 | When a bleeding monster dies, its Bleed goes to the nearest one left. When Bleed kills: draw a card and 1 breath. Twice a turn. | Tallyman |
 | The Second Lamp | Tide Focus | 5 | When you leave Exposed on somebody: 3 damage to them. 3 times a turn. When a monster hits one of its own: 1 breath next turn. Once a turn. False Light costs nothing. | Wrecklight |
@@ -720,7 +720,7 @@ One or two amounts, sometimes a word, and always exactly one line that changes a
 ## Kept
 | Item | What it does |
 |---|---|
-| The Harbourmaster's Chain | Nobody can drag or shove you. Whoever a card of yours hit this turn takes half of what your Guard blocks of their blow. With Rooted, all of it. The first square you walk in a turn costs you no Guard. Walk no further and Guard up to your full life does not halve. Keep the Count spends none of it, and hits everyone next to you. |
+| The Harbourmaster's Chain | Nobody can drag or shove you. Whoever a card of yours hit this turn takes half of what your Guard blocks of their blow. With Rooted, all of it. Your first square in a turn costs no Guard. Walk no further and Guard up to your full life stays whole. Keep the Count spends none of it, and hits everyone next to you. |
 | Everybody's Coat | Whoever fights beside you strikes twice. Your Might is theirs too, whoever fights beside you. When whoever fights beside you hits: 3 Guard. 3 times a turn. |
 | What the Rope Was Holding | You have 4 breath. You draw 3 cards, not 4. Breath you do not spend is kept for next turn, 1 at most. |
 | The Unposted Letter | You keep 3 cards at the end of a turn, not 1. Each kill on your turn: draw a card. 3 times a turn. When a fight begins: draw 2 cards. |
