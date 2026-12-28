@@ -113,6 +113,15 @@ const SHORE = (() => {
     ..S.#....  .C..#.M$.  .F.F#.ZZ.  .F..#.Q..  ....#....  .L..#.Z..  ....#....  .........  ...#.....  .........
 
     .S..#..$.  ..C.#..M.  .F..#.Z..  ..F.#..Q.  L...#.Z..  ....#....  ..K.#....  .........  .........  ..#...#..`));
+  // where a boss lives: nine rows of nine. B his upper left corner (he takes two by two, and there is always a way two wide for him), Z who sleeps beside him (house in BOSS), H and K as above, R what his room is promised (room in BOSS): rock or deep water, a rock or nothing if it is promised neither
+  const ROOMS = (X.ROOMS = T_(`
+    .........  ...B.....  .Z.....Z.  ..R...R..  ....Z....  .H.....H.  ..#...#..  .........  .........
+
+    .........  ....B....  .Z.....Z.  ..R...R..  .....Z...  H..ww...H  ..wwww...  ~.www...~  .........
+
+    .........  ...B.....  .K.....K.  Z.R...R.Z  ...ooo...  .H.oZ..H.  ..ooo....  ......K..  .........
+
+    .........  ....B....  Z.......Z  ..R...R..  ....Z....  ##.....##  .H..K..H.  .........  .........`));
   const mirror = T => T.map(r => [...r].reverse().join(''));
   // who comes together, and how. t: from which tier. C the captain. W: who comes later, [turns after they wake, who]. o, o2: his order, one of the two, from the third tier on. d: what they are up to, one line
   // The names are those of a harbour town. What they do is in their kinds, their places and the order
@@ -354,15 +363,29 @@ const SHORE = (() => {
       join(o.room.mem.map(m => ({ r: 0, ...m })), { boss: 1, seat: 1, y0: 0, y1: 2, name: o.room.k });
       things.push(...(o.room.things || []));
     } else if (o.boss) {
-      const g = Array.from({ length: 9 }, () => Array(w).fill(0)),
-        n = 1 + Math.floor(rnd() * 3);
-      for (let i = 0; i < n; i++) g[2 + Math.floor(rnd() * 4)][pick([0, 1, 7, 8])] = rnd() < 0.5 ? 1 : 2;
-      const Q = BOSS[o.boss]?.room || {}; // on either side of him, two squares away from the edge
-      for (const [k, v] of [['rock', 1], ['deep', 2]]) for (let i = 0; i < (Q[k] || 0); i++) g[3 + Math.floor(rnd() * 2)][i % 2 ? 6 : 2] = v;
-      const K = [];
-      if (t >= 3 && rnd() < 0.5) for (const c of [1, 7]) if (!g[5][c]) K.push([5, c]);
-      put({ g, hatch: [], kegs: K });
-      join([{ k: o.boss, y: 1, c: 3 + Math.floor(rnd() * 2), r: 0, ...(o.bossx ? { x: o.bossx } : {}) }], { boss: 1, y0: 1, y1: 2, name: 'boss' });
+      const him = { k: o.boss, y: 1, c: 3 + Math.floor(rnd() * 2), r: 0, ...(o.bossx ? { x: o.bossx } : {}) },
+        q = BOSS[o.boss],
+        pr = q?.room || {},
+        more = { boss: 1, y0: 1, y1: 2, name: 'boss' };
+      if (t < 3 || o.sets) {
+        /* to learn on: he is alone, and there is little in his way */
+        const g = Array.from({ length: 9 }, () => Array(w).fill(0)),
+          n = 1 + Math.floor(rnd() * 3);
+        for (let i = 0; i < n; i++) g[2 + Math.floor(rnd() * 4)][pick([0, 1, 7, 8])] = rnd() < 0.5 ? 1 : 2;
+        for (const [k, v] of [['rock', 1], ['deep', 2]]) for (let i = 0; i < (pr[k] || 0); i++) g[3 + Math.floor(rnd() * 2)][i % 2 ? 6 : 2] = v;
+        put({ g, hatch: [], kegs: [] });
+        join([him], more);
+      } else {
+        const T = pick(ROOMS),
+          m = rnd() < 0.5,
+          Q = X.scene(m ? mirror(T) : T),
+          h = t >= 5 && q?.house;
+        for (const [y, c] of Q.at.R) Q.g[y][c] = pr.deep ? 2 : pr.rock || rnd() < 0.5 ? 1 : 0;
+        him.c = Q.at.B[0][1] - (m ? 1 : 0); /* turned round, his mark is his right side */
+        if (!h) Q.hatch = [];
+        put(Q);
+        join([him, ...(h?.by || []).map((k, i) => ({ k, r: 0, ...PAR.file, y: Q.at.Z[i][0], c: Q.at.Z[i][1] }))], { ...more, waves: h?.up ? [{ t: h.t || 2, ks: h.up.map(k => ({ k, ...PAR.file })) }] : [] });
+      }
     }
     const n = o.packs,
       fk = o.fork ? Math.floor(rnd() * n) : -1;

@@ -219,10 +219,14 @@ const FT = (() => {
 
   // ---------- companies (12.0) ----------
   // S.cmds: [{ k, id, pk }] the orders that hold now, k in ORDERS, id the captain. Objects in it are never changed, only taken out
+  // further off than this, a boss walks a square more, and walks while he winds up as well: nobody shoots him from the far end for nothing
+  const AFAR = 3;
   const under = (X.under = (S, e, k) => (S.cmds || []).some(o => o.k === k && o.pk === e.pk)),
     /* three or fewer left and nobody on his way: they do not run and do not hang back, they close in */
     closing = (X.closing = S => !S.quiet && !S.waves.length && ((L => L.length > 0 && L.length <= R.close && !L.some(e => e.boss))(awake(S)))),
-    pace = (X.pace = (S, e) => (e.mv ? e.mv + (under(S, e, 'quick') || (!e.run && closing(S)) ? 1 : 0) : 0));
+    pace = (X.pace = (S, e) => (e.mv ? e.mv + (under(S, e, 'quick') || (!e.run && closing(S)) || (e.boss && gap(e, prey(S, e)) > AFAR) ? 1 : 0) : 0));
+  // the gap in the mill wheel: along the columns and back again
+  const lane = (S, n) => ((w, p) => (p < w ? p : 2 * w - 2 - p))(CN(S), n % (2 * CN(S) - 2));
   // the other one of two who have somebody between them: straight across from e, as seen from t
   const pinch = (X.pinch = (S, e, t) => {
     if (!e.id || e.prop || t.thing || gap(e, t) !== 1) return null;
@@ -977,7 +981,7 @@ const FT = (() => {
     b.turned = 1;
     if (PLACED.includes(b.k)) before(S, e);
     else if (b.k === 'rows' || b.k === 'cols') b.alt = b.alt ? 0 : 1;
-    else if (b.k === 'comb') b.lane = ++e.lane % CN(S);
+    else if (b.k === 'comb') b.lane = lane(S, ++e.lane);
     else if (b.k === 'oars') b.across = b.across ? 0 : 1;
     else if (D(e).cut && D(e).cut.includes(b.k)) {
       if (b.call) b.call = [b.call[0], 0];
@@ -2225,21 +2229,22 @@ const FT = (() => {
       return o;
     };
     if (K === 'oars') return board().filter(p => (b.across ? p[1] !== e.c && p[1] !== e.c + 1 : p[0] !== e.y && p[0] !== e.y + 1));
-    if (K === 'comb') return board().filter(p => p[1] - S.col !== (b.lane ?? 0) % CN(S));
+    if (K === 'comb') return board().filter(p => p[1] - S.col !== (b.lane ?? 0));
     if (K === 'ring') return board().filter(p => gapTo(e, ...p) === 1);
     if (K === 'outer') return board().filter(p => gapTo(e, ...p) > 1);
     if (K === 'rows') return board().filter(p => (p[0] - S.top + (b.odd ? 1 : 0) + (b.alt ? 1 : 0)) % 2 === 0);
     if (K === 'cols') return board().filter(p => (p[1] - S.col + (b.odd ? 1 : 0) + (b.alt ? 1 : 0)) % 2 === 0);
     if (!b.at) return [];
-    const [y, c] = b.at;
+    const [y, c] = b.at,
+      /* r: a boss's slam goes so many squares each way from its middle, corners cut */ slam = () => (b.r ? box(S, y, c, b.r).filter(p => Math.abs(p[0] - y) + Math.abs(p[1] - c) <= b.r) : box(S, y, c, 1));
     if (b.turned) {
       const s = e.s - 1;
-      return (K === 'cross' ? [[y, c], ...DIR.map(([p, q]) => [y + p, c + q])] : K === 'net' || K === 'slam' ? box(S, y, c, 1) : [[y, c]]).filter(
+      return (K === 'cross' ? [[y, c], ...DIR.map(([p, q]) => [y + p, c + q])] : K === 'net' || K === 'slam' ? slam() : [[y, c]]).filter(
         p => !wall(S, ...p) && (a ? (a > 0 ? p[0] > e.y + s : p[0] < e.y) : d > 0 ? p[1] > e.c + s : p[1] < e.c)
       );
     }
     if (K === 'cross') return [[y, c], ...DIR.map(([p, q]) => [y + p, c + q])].filter(p => !wall(S, ...p));
-    if (K === 'net' || K === 'slam') return box(S, y, c, 1).filter(p => !wall(S, ...p));
+    if (K === 'net' || K === 'slam') return slam().filter(p => !wall(S, ...p));
     return [[y, c]];
   });
   // every red square: what lands there on you, and when
@@ -2324,7 +2329,7 @@ const FT = (() => {
       e.int = { n: 1, ...b };
       if (b.k === 'comb') {
         e.lane = e.lane == null ? S.me.c - S.col : e.lane + 1;
-        e.int.lane = e.lane % CN(S);
+        e.int.lane = lane(S, e.lane);
       }
       if (d.loop && e.hp <= e.max / 2 && (b.k === 'rows' || b.k === 'cols')) e.int.alt = n % 2;
       if (e.int.fx) {
@@ -2384,7 +2389,7 @@ const FT = (() => {
       for (const f of abs ? [way(e, t)] : DIR) {
         e.f = f;
         let v = base;
-        if (abs) v += e.boss ? (b.k === 'ring' ? g * 2 : 0) : b.k === 'burst' ? g * 2 : Math.abs(g - (near3 ? 2 : e.cap ? 5 : 4)) * 1.2;
+        if (abs) v += e.boss ? (b.k === 'ring' ? g * 2 : b.k === 'outer' ? 0 : Math.max(0, g - AFAR) * 2) : b.k === 'burst' ? g * 2 : Math.abs(g - (near3 ? 2 : e.cap ? 5 : 4)) * 1.2;
         else {
           const L = blowCells(S, e);
           let h = 0;
