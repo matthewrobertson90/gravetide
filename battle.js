@@ -2738,7 +2738,7 @@ Object.assign(Field.prototype, {
         x.fill();
         x.font = `700 22px ${FG}`;
         x.fillStyle = '#241003';
-        x.fillText('2', X, Y + 1.5);
+        x.fillText(p.tn || 2, X, Y + 1.5);
       }
     // each red place says its figure once
     for (const p of R)
@@ -2756,7 +2756,7 @@ Object.assign(Field.prototype, {
           x.fill();
           x.font = `700 21px ${FG}`;
           x.fillStyle = '#241003';
-          x.fillText('2', bx, by + 1.5);
+          x.fillText(p.tn || 2, bx, by + 1.5);
         }
       }
   },
@@ -3106,6 +3106,8 @@ Object.assign(Field.prototype, {
         const q = this.at(y, c);
         soft.push({ x0: q.x - 20 * z, x1: q.x + 20 * z, y0: q.y - 14 * z, y1: q.y + 17 * z, k: 2 });
       }
+    for (const h of I.hats || [])
+      if (h.us) hard.push((p => ({ x0: p.x - p.s * 0.6, x1: p.x - p.s * 0.2, y0: p.y - p.s * 0.18, y1: p.y + p.s * 0.22 }))(this.at(h.y, h.c))); // the count at a hatch held down (6_mob.js)
     if (this.so) hard.push(...this.soulBox(z)); // no sign over somebody in danger (6_soul.js)
     if (m && I.mine) {
       const q = this.mineBox(x, this.at(m.Y, m.X), z, hard, [...soft, ...(I.ground?.ok ? I.ground.L.filter(q => q.k === 'safe' && !q.own).map(q => ((p => ({ x0: p.x - p.s * 0.48, x1: p.x + p.s * 0.48, y0: p.y - p.s * 0.35, y1: p.y + p.s * 0.25, k: I.mine.lose ? 2.2 : 0 }))(this.at(q.y, q.c)))) : []), /* a loss is not written on safe ground if there is another place */ ...L.map(v => this.place(v)).map(o => ({ x0: o.p.x - o.S * 0.2, x1: o.p.x + o.S * 0.2, y0: o.y - o.S * 0.8, y1: o.y, k: o === this.hero?.o ? 4 : 1 }))], lap);
@@ -3342,7 +3344,7 @@ Object.assign(Field.prototype, {
       [-0.6, p.y - p.s * 1.75 - h, 1]
     ]) {
       const cx = clamp(p.x + dx * (w / 2 + p.s * 0.36), G.x + w / 2 + 2, G.x + G.w - w / 2 - 2),
-        Y = Math.min(y, G.y + G.h - h + 3),
+        Y = clamp(y, G.y - (G.y > 8 ? 4 : -3), G.y + G.h - h + 3),
         q = { x0: cx - w / 2, x1: cx + w / 2, y0: Y, y1: Y + h };
       let c = Math.hypot(cx - p.x, Y - y0) * (up ? 1.2 : 3);
       if (lap) {
@@ -5447,7 +5449,7 @@ TALL.keg = 1.45;
     KEG = v => v.ty === 'keg',
     HOT = [1, 0.5, 0.18],
     FLAME = new Path2D(IC.flame);
-  for (const k of ['start', 'unit', 'rest', 'look', 'foes', 'standing', 'still', 'shoreFx', 'planFx', 'run', 'paint', 'text', 'show', 'lines', 'bar', 'barBox', 'sign']) was[k] = P[k];
+  for (const k of ['start', 'unit', 'unseen', 'rest', 'look', 'foes', 'standing', 'still', 'shoreFx', 'planFx', 'run', 'paint', 'text', 'show', 'lines', 'bar', 'barBox', 'sign']) was[k] = P[k];
   Object.assign(P, {
     signOf: k => SG[k] || SG.blade, // for the plate over the board (c.js)
     start(v) {
@@ -5462,6 +5464,10 @@ TALL.keg = 1.45;
       const n = was.unit.call(this, u, still);
       if (u.cap != null) this.first(['prop/pennon']);
       return n;
+    },
+    // its picture is no monster's: waited for under that name it would stand unseen for four seconds
+    unseen(v) {
+      return !KEG(v) && was.unseen.call(this, v);
     },
     rest(w) {
       was.rest.call(this, w);
@@ -5724,8 +5730,23 @@ TALL.keg = 1.45;
         for (const h of this.I.hats || [])
           if (h.us && h.now) {
             const p = this.at(h.y, h.c),
-              left = h.of - h.n - 1;
-            this.speech(x, left > 0 ? `One held down here. ${left + 1} turns and he drowns` : 'One held down here. He drowns when you end the turn', p.x, p.y - p.s * 1.25, z, 1);
+              r = clamp(p.s * 0.17, 9, 13) * Math.min(z, 1.15),
+              X = p.x - p.s * 0.4,
+              Y = p.y + p.s * 0.02,
+              left = h.of - h.n;
+            // held down: how many turns more until he drowns. Never a skull: at your own feet it would be read as yours. Who it is, on a touch
+            x.beginPath();
+            x.arc(X, Y, r, 0, 7);
+            x.fillStyle = 'rgba(14,8,4,.93)';
+            x.fill();
+            x.lineWidth = 1.8;
+            x.strokeStyle = '#ffb27a';
+            x.stroke();
+            x.font = `700 ${Math.round(r * 1.4)}px ${FG}`;
+            x.textBaseline = 'middle';
+            x.fillStyle = '#ffe2c4';
+            x.fillText(left, X, Y + 1);
+            x.textBaseline = 'alphabetic';
           }
       this.company(x);
     },
@@ -5944,6 +5965,7 @@ TALL.keg = 1.45;
     ground_() {
       this.paint(this.I);
       this.mkKeep = 1;
+      this.sl = null; /* the signs make room for the figures that have come */
     },
     // under every other mark: light on wet stone where you may go, a dull red where it costs life, one line between the two
     under(x, I) {
@@ -6031,10 +6053,14 @@ TALL.keg = 1.45;
     },
     // where the figure of a square lies: in its middle, or at its side if somebody stands before it
     figAt(q) {
-      const p = this.at(q.y, q.c),
-        L = [...this.V.values()].filter(v => !v.dead && !v.leave && v.in > 0.4 && v.c <= q.c && v.c + v.w > q.c),
-        front = L.some(v => v.y > q.y && v.y - q.y <= (v.boss ? 2 : 1)),
-        hid = front || L.some(v => v.y <= q.y && v.y + v.h > q.y);
+      const p = this.at(q.y, q.c);
+      let front = false,
+        hid = false;
+      /* for every square in every picture: nothing is made here */ for (const v of this.V.values()) {
+        if (v.dead || v.leave || !(v.in > 0.4) || v.c > q.c || v.c + v.w <= q.c) continue;
+        if (v.y > q.y && v.y - q.y <= (v.boss ? 2 : 1)) front = hid = true;
+        else if (v.y <= q.y && v.y + v.h > q.y) hid = true;
+      }
       return { x: p.x + (hid ? p.s * 0.31 : 0), y: p.y - p.s * (hid ? 0.02 : 0.07), s: p.s, hid, front };
     },
     figures(x) {
