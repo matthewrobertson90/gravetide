@@ -19,8 +19,7 @@ const DOWN = (() => {
       fair: 16,
       top: 6, // floor 16 is an even match for a finished build. Below it strength nearly stands still and dangers pile up, one more every landing, until there are six; only then do they grow again
       tier: n => (n <= 16 ? 4 + (n - 1) * 1.1 : 20.5 + (n - 16) * 0.25 + Math.max(0, n - 33) * 0.5),
-      mob: n => 5 + n * 0.22,
-      hard: 1.3,
+      big: n => Math.max(0, Math.floor((n - 6) / 7)), // so many more in a company
       even: 13, // up to this strength a blow is what it is on a chart. After it blows grow by soft a tier, no faster than your own life does: an ordinary one takes about two thirds of a full life at the strength shown, and no more
       soft: 1.1,
       key: 0.8,
@@ -329,24 +328,22 @@ const DOWN = (() => {
     };
   };
   X.is = R => !!R?.map?.down;
-  const ROOMS =
-      `.......,.#...#.,.......,.......,...#...,.......,.......,....... ..~.~..,.......,#.....#,.......,.......,#.....#,.......,....... .......,~~...~~,.......,...#...,.......,.......,.......,....... #.....#,.......,.......,...~...,...~...,.......,#.....#,....... .......,.......,.#...#.,.......,.......,.#...#.,.......,....... ....~~.,.......,.......,.#.....,.....#.,.......,.......,.~~.... .......,.~...~.,.......,..#.#..,.......,.......,.......,....... ...#...,.......,~.....~,.......,.......,~.....~,.......,.......`
-        .split(' ')
-        .map(r => r.split(',')),
-    KROOM = '.......,.......,#.....#,.......,.......,.......,.#...#.,.......'.split(',');
-  const room = (h, n, T, mem, more = {}) => {
-    const t = X.tier(n),
-      flip = rn() < 0.5;
+  const KROOM = '.........,.........,#.......#,.........,..#...#..,.........,.K.....K.,.........,.........,.........'.split(',');
+  // T: rows of a scene (shore10.js), Q: the same read already
+  const room = (h, n, T, mem, more = {}, Q = SHORE.scene(T)) => {
+    const t = X.tier(n);
     return {
-      h: 8,
-      w: 7,
-      rows: 8,
+      h: T10.rows,
+      w: T10.cols,
+      rows: T10.rows,
       fixed: 1,
-      g: T.map(r => (flip ? [...r].reverse() : [...r]).map(ch => (ch === '#' ? 1 : ch === '~' ? 2 : 0))),
+      g: Q.g,
+      hatch: Q.hatch,
+      kegs: Q.kegs,
       packs: [{ i: 0, mem, waves: [], y0: 0, y1: 2, ...more }],
       things: [],
       top: 0,
-      me: [6, 3],
+      me: [T10.rows - 2, T10.cols >> 1],
       gate: -1,
       tier: t,
       weak: 0,
@@ -356,7 +353,7 @@ const DOWN = (() => {
       aim: { k: 'down' }
     };
   };
-  const HALL = Array(8).fill('.......');
+  const HALL = Array(T10.rows).fill('.'.repeat(T10.cols));
   X.build = R => {
     const M = R.map;
     R.way = { n: M.from, from: M.from, pw: M.take.slice(), bag: [], ropes: 0, won: 0, more: 0, best: X.mark(R.h), door: null, ask: null };
@@ -413,14 +410,16 @@ const DOWN = (() => {
     }
   };
   // two doors, never the same gift. What waits behind each is on it: the better the gift, the worse the company
+  // o: which place in a scene he takes, late: he comes up later, in so many turns
   const company = (n, hard) => {
     const t = X.tier(n),
-      L = SHORE.band(rn, t, K.mob(n) * (hard ? K.hard : 1), { not: ['buoy'] }).map(k => ({ k }));
+      P = SHORE.company(rn, t, { big: K.big(n) + (hard ? 2 : 0), second: n > 20 }),
+      L = ['C', 'B', 'F', 'S', 'L'].flatMap(o => [P[o]].flat().map(m => ({ ...m, o })));
     if (hard) {
       L[0].r = 1;
       L[0].tr = ra(Object.keys(TRAITS));
     }
-    return L;
+    return { L: [...L, ...P.waves.flatMap(w => w.ks.map(m => ({ ...m, late: w.t })))], name: P.n, d: P.d, order: P.order };
   };
   const doors = (R, start) => {
     const h = R.h,
@@ -449,7 +448,7 @@ const DOWN = (() => {
       i = rn() < 0.5 ? 1 : 0,
       L = [a, b].map((g, j) => {
         const hard = same ? j === 0 : g.k !== 'life';
-        return { n, gift: g, hard: hard ? 1 : 0, L: company(n, hard) };
+        return { n, gift: g, hard: hard ? 1 : 0, ...company(n, hard) };
       });
     return i ? L.reverse() : L;
   };
@@ -461,19 +460,7 @@ const DOWN = (() => {
     if (!q) return false;
     const S = R.S,
       h = R.h,
-      n = q.n,
-      rnd = [
-        [0, 3],
-        [1, 2],
-        [1, 4],
-        [0, 1],
-        [0, 5],
-        [2, 3],
-        [2, 1],
-        [2, 5],
-        [1, 0],
-        [1, 6]
-      ];
+      n = q.n;
     for (const x of W.ask.L) if (x !== q && x.gift?.k === 'power') (W.no ??= []).push(x.gift.id);
     W.ask = null;
     W.door = q;
@@ -486,30 +473,17 @@ const DOWN = (() => {
     R.map.tier = R.map.s = X.tier(n);
     R.map.n = `Floor ${n}`;
     let w;
-    if (q.boss) w = room(h, n, KROOM, [{ k: q.boss, y: 0, c: 2 + Math.floor(rn() * 2), r: 0, x: K.key }], { boss: 1 });
+    if (q.boss) w = room(h, n, KROOM, [{ k: q.boss, y: 0, c: 3 + Math.floor(rn() * 2), r: 0, x: K.key }], { boss: 1 });
     else {
-      w = room(h, n, ra(ROOMS), []);
-      const wide = n > 4 && rn() < 0.6,
-        at = (
-          wide
-            ? [
-                [0, 1],
-                [0, 5],
-                [2, 3],
-                [1, 0],
-                [1, 6],
-                [2, 1],
-                [2, 5],
-                [0, 3],
-                [1, 2],
-                [1, 4]
-              ]
-            : rnd
-        ).filter(([y, c]) => !w.g[y][c]),
-        late = n > 4 && q.L.length > 3 ? Math.ceil(q.L.length / 3) : 0;
-      /* further down they do not all stand where one card finds them: some come later, from a side that is shown */ if (late)
-        w.packs[0].waves = [{ t: 1 + Math.floor(rn() * 2), from: ra(['n', 'w', 'e']), ks: q.L.slice(-late).map(m => ({ ...m })) }];
-      w.packs[0].mem = q.L.slice(0, Math.min(at.length, q.L.length - late)).map((m, j) => ({ r: 0, ...m, y: at[j][0], c: at[j][1] }));
+      const T = SHORE.pickScene(rn, ra(SHORE.LANDK)),
+        Q = SHORE.scene(T),
+        now = q.L.filter(m => !m.late),
+        P = { C: null, B: [], F: [], S: [], L: [] };
+      /* a door from before 12.0 only says who is behind it */
+      for (const { o, late, ...m } of now) o === 'C' || (!o && !P.C) ? (P.C = m) : P[o || SHORE.ROLE(m.k)].push(m);
+      const W = {};
+      for (const { late, o, ...m } of q.L.filter(m => m.late)) (W[late] ??= { t: +late, ks: [] }).ks.push(m);
+      w = room(h, n, T, SHORE.seat(Q, P, rn), { waves: Object.values(W), name: q.name || '', d: q.d, order: q.order || null }, Q);
     }
     w.d = Object.fromEntries(deep.map(k => [k, 1]));
     w.aim.deep = deep;

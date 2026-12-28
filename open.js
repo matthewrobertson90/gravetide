@@ -22,7 +22,9 @@ const OPEN = (() => {
       ember: [0, 0.03, 0.07, 1],
       chart: [0, 0.03, 0.08, 1],
       more: 1.5,
-      crowd: { x: 0.5, bx: 0.55, n: t => (t < 5 ? 5 : t < 10 ? 6 : 7) },
+      mend: 0.08, // a beaten company gives back that share of your life
+      crowd: { x: 0.42, bx: 0.42, n: t => (t < 5 ? 6 : t < 10 ? 8 : 9) },
+      band: { x: 0.6, bx: 0.6, w: 1.6 }, // who is with somebody: so much more of them, and so much slighter
       guard: t => 3 + t * 0.09,
       weak: 1,
       // the hunt. need: what has to be beaten before he comes out (OPEN.worth). big: every so manieth all three have something with a name, and it takes longer. x, w: his own life, and who is with him. far: he comes out no nearer than that
@@ -230,7 +232,8 @@ const OPEN = (() => {
     rn = () => GEAR.rng(),
     ra = L => L[Math.floor(rn() * L.length)],
     the = s => s.replace(/^The /, 'the '),
-    clampT = (v, a, b) => Math.max(a, Math.min(b, v));
+    clampT = (v, a, b) => Math.max(a, Math.min(b, v)),
+    shut = v => v === 1 || v === 2; // rock and deep water: nobody walks there. Oil and shallows are ground
   for (const k in P0) {
     const P = P0[k];
     P.rows = P.rows.map((r, y) =>
@@ -362,11 +365,44 @@ const OPEN = (() => {
         zone[y][c] = Math.max(...L.map(t => zone[t[0]][t[1]]));
       }
   }
+  // what lies about on a shore, the same for everybody and for good: shallows along the water in the Marsh, whale oil in the Ribs, a hatch and two kegs near whoever holds a crossing. Never on a way one square wide, a landing or a place
+  for (const id in P0) {
+    const P = P0[id],
+      open = (y, c) => /[.g]/.test(P.rows[y]?.[c] || '#'),
+      any = (y, c) => !/[~#xyN]/.test(P.rows[y]?.[c] || '#'),
+      dice = (y, c, n) => ((Math.imul(y * 73 + c * 151 + n * 977, 2654435761) >>> 0) % 1000) / 1000,
+      wide = (y, c) => [-1, 0, 1].every(a => [-1, 0, 1].every(b => any(y + a, c + b))),
+      far = (y, c) => Object.values(P.land).length && Object.keys(P.land).every(k => cheb(y, c, ...P.at[k]) > 2);
+    P.soil = {};
+    P.hatch = [];
+    P.kegs = [];
+    for (let y = 1; y < P.h - 1; y++)
+      for (let c = 1; c < P.w - 1; c++) {
+        if (!open(y, c) || !far(y, c)) continue;
+        const wet = D4.filter(([a, b]) => P.rows[y + a][c + b] === '~').length;
+        if (id === 'marsh' && wet && dice(y >> 1, c >> 1, 3) < 0.3) P.soil[y * P.w + c] = GROUND.shallow.g;
+        if (id === 'ribs' && dice(y >> 1, c >> 1, 5) < 0.13) P.soil[y * P.w + c] = GROUND.oil.g;
+      }
+    for (const k in P.spots) {
+      const [y0, c0] = P.at[k],
+        L = [];
+      for (let y = y0 - 4; y <= y0 + 4; y++) for (let c = c0 - 4; c <= c0 + 4; c++) if (open(y, c) && far(y, c) && wide(y, c) && !P.soil[y * P.w + c]) L.push([dice(y, c, 7), y, c, cheb(y, c, y0, c0)]);
+      L.sort((a, b) => a[0] - b[0]);
+      const free = q => ![...P.hatch, ...P.kegs].some(t => cheb(t[0], t[1], q[1], q[2]) < 2),
+        h = L.find(q => q[3] >= 3 && free(q));
+      if (h) P.hatch.push([h[1], h[2]]);
+      if (P.spots[k][1] === 1 && dice(y0, c0, 1) < 0.5) continue;
+      for (const q of L.filter(q => q[3] === 2 || q[3] === 3).slice(0, 9)) {
+        if (!free(q) || P.kegs.filter(t => cheb(...t, y0, c0) < 4).length >= 2) continue;
+        P.kegs.push([q[1], q[2]]);
+      }
+    }
+  }
   // the ways that a win opens for good: under water in the Marsh, shut by bones in the Ribs
   const wallAt = (P, gate, y, c, sea) => {
     const ch = P.rows[y][c],
       g = /[xy]/.test(ch);
-    return ch === '#' || ch === 'N' ? 1 : ch === '~' ? 2 : g && !gate[ch] ? (P.id === 'marsh' ? 2 : 1) : P.deep[y][c] > sea ? 2 : 0;
+    return ch === '#' || ch === 'N' ? 1 : ch === '~' ? 2 : g && !gate[ch] ? (P.id === 'marsh' ? 2 : 1) : P.deep[y][c] > sea ? 2 : P.soil[y * P.w + c] || 0;
   };
   // everything that is dry for him now, and what a win has brought up: what is dry after it and was not before. A shore that opens counts as risen, with all that is dry on it
   X.up = h => X.list(h).flatMap(p => [...Object.keys(X.all(p)), ...(P0[p].stair ? ['stair'] : [])].filter(k => X.dry(h, p, k)).map(k => p + '.' + k));
@@ -545,8 +581,11 @@ const OPEN = (() => {
       open: 1,
       h: P.h,
       w: P.w,
-      cols: 7,
-      rows: 8,
+      cols: T10.cols,
+      rows: T10.rows,
+      mend: K.mend,
+      hatch: P.hatch,
+      kegs: P.kegs.filter(([y, c]) => !g[y][c]),
       g,
       packs: [],
       things: [],
@@ -578,8 +617,8 @@ const OPEN = (() => {
         ro: 0
       }
     };
-    w.top = clampT(w.me[0] - 4, 0, w.h - 8);
-    w.left = clampT(w.me[1] - 3, 0, w.w - 7);
+    w.top = clampT(w.me[0] - 5, 0, w.h - w.rows);
+    w.left = clampT(w.me[1] - 4, 0, w.w - w.cols);
     if (!lit.includes('1')) lit.push('1');
     const dry = k => X.dry(h, P.id, k);
     s.lit[P.id] = lit.filter(k => dry(k));
@@ -636,7 +675,7 @@ const OPEN = (() => {
           const p = a + d,
             r = b + e,
             k = key(w, p, r);
-          if (p < 0 || r < 0 || p >= w.h || r >= w.w || seen.has(k) || w.g[p][r]) continue;
+          if (p < 0 || r < 0 || p >= w.h || r >= w.w || seen.has(k) || shut(w.g[p][r]) || w.kegs?.some(q => q[0] === p && q[1] === r)) continue;
           seen.add(k);
           o.push([p, r]);
         }
@@ -656,6 +695,7 @@ const OPEN = (() => {
     p.B = SHORE.blow(p.S);
     p.weak = GEAR.might(R.h) - p.S >= K.weak || (p.kind === 1 && GEAR.might(R.h) >= p.S) ? 1 : 0;
     p.waves = [];
+    if (p.kind !== 2) p.name = p.order = null;
     p.mem = at.map((s, i) => ({ r: 0, ...ks[i], y: s[0], c: s[1] }));
     if (p.mem[0]) p.mem[0].lead = 1;
     p.done = 0;
@@ -687,15 +727,19 @@ const OPEN = (() => {
         return { k, x: K.crowd.x * clampT(11 / FOES[k].hp, 0.8, 1.6), bx: K.crowd.bx };
       });
     } else if (p.kind === 2) {
-      ks = SHORE.band(rnd, t, K.guard(t), {}).map(k => ({ k, x: 0.85 }));
+      const q = SHORE.company(rnd, t);
+      ks = [q.C, ...q.B, ...q.F.slice(0, 5), ...q.S, ...q.L];
       ks[0].r = 1;
       ks[0].tr = ra(Object.keys(TRAITS));
-      ks[0].x = 0.8;
+      ks[0].x = 0.9;
+      Object.assign(p, { name: q.n, d: q.d, order: q.order, later: q.waves });
     } else {
       const B = P0[o.p].boss;
-      ks = [{ k: B.id, x: 1.1 }, ...SHORE.band(rnd, t, 2.2, {}).map(k => ({ k, x: 0.8 }))];
+      ks = [{ k: B.id, x: 1.1 }, ...SHORE.band(rnd, t, 2.2 * K.band.w, {}).map(k => ({ k, x: K.band.x + 0.1, bx: K.band.bx }))];
     }
     seat(R, p, ks);
+    p.waves = p.kind === 2 ? p.later || [] : [];
+    delete p.later;
     load(R, p);
   };
   // what the first of them carries: it can be seen on him before the fight
@@ -1033,7 +1077,7 @@ const OPEN = (() => {
       )
         continue;
       const d = Math.min(...p.mem.map(m => D.get(key(w, m.y, m.c)) ?? 99));
-      if (d <= K.call && (S.quiet || up + p.mem.length <= 11) && (!b || d < b.d)) b = { p, n: p.mem.length, d, pay: !S.quiet && FT.awake(S).length >= 3 ? 1 : 0 };
+      if (d <= K.call && (S.quiet || up + p.mem.length <= 15) && (!b || d < b.d)) b = { p, n: p.mem.length, d, pay: !S.quiet && FT.awake(S).length >= 3 ? 1 : 0 };
     }
     return b;
   };
@@ -1065,8 +1109,8 @@ const OPEN = (() => {
       w = R.w,
       D = X.dist(w, [S.me.y, S.me.c], 9),
       at = [];
-    for (let y = S.top; y < S.top + 8; y++)
-      for (let c = S.col; c < S.col + 7; c++) {
+    for (let y = S.top; y < S.top + S.w.rows; y++)
+      for (let c = S.col; c < S.col + FT.cols(S); c++) {
         const d = D.get(key(w, y, c));
         if (d >= 3 && !FT.at(S, y, c)) at.push([y, c, near ? cheb(y, c, p.y, p.c) + (d < 4 ? 2 : 0) : (d > 4 ? 0 : 3) + rn() * 3]);
       }
@@ -1102,12 +1146,12 @@ const OPEN = (() => {
       seat(
         R,
         p,
-        SHORE.band(rn, t, 3 + q.n * 0.8, { not: ['cart', 'buoy'] }).map((k, i) => ({ k, x: 0.7, ...(i || !q.n ? {} : { r: 1, tr: ra(Object.keys(TRAITS)) }) })),
+        SHORE.band(rn, t, (3 + q.n * 0.8) * K.band.w, { not: ['cart', 'buoy'] }).map((k, i) => ({ k, x: K.band.x, bx: K.band.bx, ...(i || !q.n ? {} : { r: 1, tr: ra(Object.keys(TRAITS)) }) })),
         t + q.n
       );
       p.done = 0;
       R.w.o.bell.up = 1;
-      if (q.n) p.waves = [{ t: 2, ks: SHORE.band(rn, t, 1.5 + q.n * 0.5, { small: 1 }), x: 0.7, from: ra(['n', 's', 'w', 'e']) }];
+      if (q.n) p.waves = [{ t: 2, ks: SHORE.band(rn, t, 2 + q.n, { small: 1 }), x: K.band.x, bx: K.band.bx, from: ra(['n', 's', 'w', 'e']) }];
       S.ev.push({ t: 'ring' });
       return gather(R, p, 0);
     }, 0);
@@ -1161,8 +1205,8 @@ const OPEN = (() => {
       const t = P.spots[k][2],
         N = o.party.n,
         big = t > 3 ? 'bearer' : 'crab';
-      seat(R, p, [{ k: big, x: 0.8 }, ...Array.from({ length: Math.min(6, N - 1) }, () => ({ k: 'husk', x: 0.6, bx: 0.6 }))], t);
-      if (N > 7) p.waves = [{ t: 2, ks: Array(N - 7).fill('husk'), x: 0.6, bx: 0.6 }];
+      seat(R, p, [{ k: big, x: 0.8 }, ...Array.from({ length: Math.min(7, N - 1) }, () => ({ k: 'husk', x: 0.55, bx: 0.5 }))], t);
+      if (N > 8) p.waves = [{ t: 2, ks: Array(N - 8).fill('husk'), x: 0.6, bx: 0.6 }];
       S.ps[p.i] = 0;
       S.ev.push({ t: 'things' });
       return more;
@@ -1350,7 +1394,7 @@ const OPEN = (() => {
     [p.y, p.c] = P.at[k];
     p.at = k;
     p.n = FOES[q.who].n;
-    seat(R, p, [{ k: q.who, x: K.hunt.x, hunt: 1 }, ...SHORE.band(rn, q.S, K.hunt.w(q.S), { not: ['cart', 'buoy'] }).map(k => ({ k, x: 0.8 }))], q.S);
+    seat(R, p, [{ k: q.who, x: K.hunt.x, hunt: 1 }, ...SHORE.band(rn, q.S, K.hunt.w(q.S) * K.band.w, { not: ['cart', 'buoy'] }).map(k => ({ k, x: K.band.x + 0.1, bx: K.band.bx }))], q.S);
     p.weak = 0;
     const m = p.mem[0];
     if (q.k === 'item') m.wears = JSON.parse(JSON.stringify(q.it));
@@ -1391,7 +1435,7 @@ const OPEN = (() => {
           const a = y + d,
             b = c + e,
             k = key(w, a, b);
-          if (a < 0 || b < 0 || a >= w.h || b >= w.w || D.has(k) || w.g[a][b] || stop?.has(k)) continue;
+          if (a < 0 || b < 0 || a >= w.h || b >= w.w || D.has(k) || shut(w.g[a][b]) || stop?.has(k)) continue;
           D.set(k, s);
           o.push([a, b]);
         }

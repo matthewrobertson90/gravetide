@@ -1861,8 +1861,8 @@ const FT = (() => {
   const scroll = (X.scroll = (S, to = 0) => {
     if (S.quiet && S.w.open) {
       const W = S.w,
-        t = lim(S.me.y - 4, 0, W.h - W.rows),
-        l = lim(S.me.c - 3, 0, W.w - CN(S));
+        t = lim(S.me.y - (W.rows >> 1), 0, W.h - W.rows),
+        l = lim(S.me.c - (CN(S) >> 1), 0, W.w - CN(S));
       if (t !== S.top || l !== S.col) {
         slide(S, t, l);
         S.foes = S.foes.filter(e => e.hp > 0);

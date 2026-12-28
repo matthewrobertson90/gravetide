@@ -44,6 +44,7 @@ class Run {
             room: aim ? AIMS.room(M, () => FT.rnd(R)) : null,
             weak: M.weak ?? GEAR.might(h, this.K) - M.tier >= 2.5,
             danger: M.danger,
+            land: M.land,
             fork: M.fork,
             rival: M.rival,
             first: M.first,

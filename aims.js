@@ -10,9 +10,10 @@ const AIMS = (() => {
     K = (X.K = {
       from: 4,
       one: 3,
-      strip: { need: 4, most: 8, w: t => 1.4 + t * 0.04, x: 0.8, pay: 0.3 },
-      run: { x: 1, w: t => 1.8 + t * 0.07 },
-      hold: { need: 5, w: t => 1.5 + t * 0.05, x: 0.8 }
+      mob: { x: 0.6, bx: 0.55 }, // who is there, and who keeps coming: more of them than up to 11.3, and slighter
+      strip: { need: 4, most: 8, w: t => 2.1 + t * 0.06, x: 1, pay: 0.3 },
+      run: { x: 1, w: t => 2.8 + t * 0.1 },
+      hold: { need: 5, w: t => 2.2 + t * 0.07, x: 1 }
     });
   const NUMS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'];
   X.INFO = {
@@ -26,50 +27,54 @@ const AIMS = (() => {
   X.of = (c, k) => (X.ok(c.aim) ? c.aim : c.free || c.t < K.from || !ATL[c.cid] || ATL[c.cid].g ? null : (k >>> 11) % K.one ? null : X.IDS[(k >>> 14) % 3]);
   const RUNNERS = ['r_ferryman', 'r_widow', 'r_diver', 'r_magistrate', 'r_boy'],
     sq = (y, c) => ({ y, c });
-  // the last eight rows. rnd: 0 to 1, the map's own luck. M: the map
+  // the last ten rows, nine squares wide. rnd: 0 to 1, the map's own luck. M: the map
   X.room = (M, rnd) => {
     const t = M.tier,
       flip = rnd() < 0.5,
-      m = c => (flip ? 6 - c : c),
+      m = c => (flip ? T10.cols - 1 - c : c),
       G = L =>
         L.trim()
           .split(/\s+/)
           .map(r => (flip ? [...r].reverse() : [...r]).join('')),
-      sit = (ks, S) => ks.map((k, i) => ({ k, y: S[i % S.length][0], c: m(S[i % S.length][1]) }));
+      sit = (ks, S) => ks.slice(0, S.length).map((k, i) => ({ k, ...K.mob, y: S[i][0], c: m(S[i][1]) }));
     if (M.aim === 'strip') {
       const at = [
-        [3, 2],
-        [3, 3],
-        [2, 3]
+        [4, 3],
+        [4, 4],
+        [3, 4]
       ].map(p => sq(p[0], m(p[1])));
       return {
         k: 'strip',
-        rows: G('....... .#..... ....... ....~.. #...... ......# ....... .......'),
-        mem: sit(SHORE.band(rnd, t, 2.4, { not: ['cart', 'buoy'] }), [
-          [1, 3],
-          [2, 2],
+        rows: G('......... .#.....#. ......... ......... ......~.. #........ ........# .H.....H. ......... .........'),
+        mem: sit(SHORE.band(rnd, t, 3.8, { not: ['cart', 'buoy'] }), [
           [1, 4],
-          [2, 5],
-          [1, 2],
-          [0, 3]
+          [2, 2],
+          [1, 5],
+          [2, 6],
+          [1, 3],
+          [0, 4],
+          [2, 7]
         ]),
         things: at.map(p => ({ k: 'crate', ...p })),
         aim: { k: 'strip', at, n: 0, need: K.strip.need, most: K.strip.most, t, won: 0, s: 0 }
       };
     }
     if (M.aim === 'run') {
-      const c = m(rnd() < 0.5 ? 1 : 2),
+      const c = m(rnd() < 0.5 ? 2 : 3),
         who = M.who || RUNNERS[Math.floor(rnd() * RUNNERS.length)];
       return {
         k: 'run',
-        rows: G('....... ....... .~..#.. ....... ....... #....~. ....... .......'),
+        rows: G('......... ......... .~...#... ......... ......... ......... #...K..~. ..w...w.. ....H.... .........'),
         mem: [
-          { k: who, y: 4, c: m(4), r: 1, x: K.run.x / 1.5, run: 1 },
+          { k: who, y: 4, c: m(5), r: 1, x: K.run.x / 1.5, run: 1 },
           ...sit(SHORE.band(rnd, t, K.run.w(t), { not: ['cart', 'buoy', 'stoker'] }), [
-            [2, 3],
-            [3, 5],
-            [3, 1],
-            [2, 5]
+            [3, 4],
+            [5, 4],
+            [4, 2],
+            [3, 6],
+            [5, 6],
+            [2, 4],
+            [4, 7]
           ])
         ],
         things: [{ k: 'jetty', y: 0, c }],
@@ -78,28 +83,29 @@ const AIMS = (() => {
     }
     return {
       k: 'hold',
-      rows: G('....... .~...#. ....... ...#... ....... #.....~ ....... .......'),
-      mem: sit(SHORE.band(rnd, t, 2.2, { not: ['cart', 'buoy'] }), [
-        [1, 3],
-        [2, 2],
+      rows: G('......... .~.....#. ......... ......... ....#.... ......... #.......~ .H.....H. ......... .........'),
+      mem: sit(SHORE.band(rnd, t, 3.5, { not: ['cart', 'buoy'] }), [
         [1, 4],
-        [0, 2],
-        [0, 4]
+        [2, 2],
+        [1, 5],
+        [2, 6],
+        [0, 3],
+        [0, 5]
       ]).map(q => ({ ...q, goer: 1 })),
-      things: [{ k: 'winch', y: 3, c: 3 }],
-      aim: { k: 'hold', y: 3, c: 3, n: 0, need: K.hold.need, t, s: 0 }
+      things: [{ k: 'winch', y: 4, c: 4 }],
+      aim: { k: 'hold', y: 4, c: 4, n: 0, need: K.hold.need, t, s: 0 }
     };
   };
   // the next of them, called on when none are on their way
   const more = (S, w, x, goer) => {
     const a = S.aim,
-      from = ['n', 'w', 'e', 's'][a.s % (goer ? 4 : 3)];
+      from = goer ? ['n', null, 'w', null, 'e'][a.s % 5] : ['n', null, 'w', 'e'][a.s % 4]; /* null: up through the hatches */
     a.s++;
     S.waves.push({
       t: S.turn + 2,
       L: null,
       from,
-      ks: SHORE.band(() => FT.rnd(S), a.t, w, { not: ['cart', 'buoy', 'bearer'] }).map((k, i) => ({ k, x: 0.8 * x, ...(goer && i < 3 ? { goer: 1 } : {}) }))
+      ks: SHORE.band(() => FT.rnd(S), a.t, w, { not: ['cart', 'buoy', 'bearer'] }).map((k, i) => ({ k, x: K.mob.x * x, bx: K.mob.bx, ...(goer && i < 3 ? { goer: 1 } : {}) }))
     });
   };
   const on = S => S.ps[0] === 2,
