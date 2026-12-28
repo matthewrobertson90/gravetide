@@ -2842,6 +2842,11 @@ const FT = (() => {
         next(S, e);
         e.f = way(e, prey(S, e));
         aimed(S, e);
+        const PK = e.cap && S.w.packs[e.pk];
+        if (PK?.order && !(S.cmds || []).some(o => o.id === e.id)) {
+          S.cmds = [...(S.cmds || []), { k: PK.order, id: e.id, pk: e.pk }];
+          e.of ??= PK.mem.length;
+        }
         emit(S, { t: 'spawn', id: e.id, how: 'wave' });
       }
       if (held.length) left.push({ ...w, t: S.turn + 1, L: held, ks: held.map(x => x.o || x.k) });

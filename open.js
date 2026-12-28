@@ -16,19 +16,20 @@ const OPEN = (() => {
       call: 18,
       far: 7,
       wade: 6,
-      salt: [0, 0.105, 0.17, 1],
+      salt: [0, 0.105, 0.12, 1],
+      purse: 0.035, // what the captain of the guards has on him, as a share of a chart: twice that if half of his still stand (fight.js)
       xp: [0, 0.1, 0.15, 0.8],
       gear: [0, 0.07, 0.22, 1],
       ember: [0, 0.03, 0.07, 1],
       chart: [0, 0.03, 0.08, 1],
       more: 1.5,
-      mend: 0.08, // a beaten company gives back that share of your life
-      crowd: { x: 0.42, bx: 0.42, n: t => (t < 5 ? 6 : t < 10 ? 8 : 9) },
+      mend: 0.1, // a beaten company gives back that share of your life
+      crowd: { x: 0.42, bx: 0.36, n: t => (t < 5 ? 6 : t < 10 ? 8 : 9) },
       band: { x: 0.6, bx: 0.6, w: 1.6 }, // who is with somebody: so much more of them, and so much slighter
-      guard: t => 3 + t * 0.09,
+      guard: 0.7, // a company on a shore against the same one on a chart: life does not come back out here, so its blows are lighter
       weak: 1,
       // the hunt. need: what has to be beaten before he comes out (OPEN.worth). big: every so manieth all three have something with a name, and it takes longer. x, w: his own life, and who is with him. far: he comes out no nearer than that
-      hunt: { need: 5, big: 6, bigNeed: 8, x: 1.6, w: t => 1.7 + t * 0.05, far: 6, salt: 0.3, xp: 0.3 }
+      hunt: { need: 5, big: 6, bigNeed: 8, x: 1.45, bx: 0.75, w: t => 1.3 + t * 0.04, far: 6, salt: 0.3, xp: 0.3 }
     });
   const P0 = {
     marsh: {
@@ -385,14 +386,17 @@ const OPEN = (() => {
       }
     for (const k in P.spots) {
       const [y0, c0] = P.at[k],
-        L = [];
-      for (let y = y0 - 4; y <= y0 + 4; y++) for (let c = c0 - 4; c <= c0 + 4; c++) if (open(y, c) && far(y, c) && wide(y, c) && !P.soil[y * P.w + c]) L.push([dice(y, c, 7), y, c, cheb(y, c, y0, c0)]);
+        L = [],
+        W = new Map([[y0 * P.w + c0, 0]]);
+      /* only what is a short walk from there and dry as soon as it is: across the water is out of reach */
+      for (const [k, n] of W) if (n < 7) for (const [a, b] of D4) if (any(((k / P.w) | 0) + a, (k % P.w) + b) && P.deep[((k / P.w) | 0) + a][(k % P.w) + b] <= P.deep[y0][c0] && !W.has(k + a * P.w + b)) W.set(k + a * P.w + b, n + 1);
+      for (let y = y0 - 4; y <= y0 + 4; y++) for (let c = c0 - 4; c <= c0 + 4; c++) if (W.has(y * P.w + c) && open(y, c) && far(y, c) && !P.soil[y * P.w + c]) L.push([dice(y, c, 7) + (wide(y, c) ? 0 : 1), y, c, cheb(y, c, y0, c0)]);
       L.sort((a, b) => a[0] - b[0]);
       const free = q => ![...P.hatch, ...P.kegs].some(t => cheb(t[0], t[1], q[1], q[2]) < 2),
         h = L.find(q => q[3] >= 3 && free(q));
       if (h) P.hatch.push([h[1], h[2]]);
       if (P.spots[k][1] === 1 && dice(y0, c0, 1) < 0.5) continue;
-      for (const q of L.filter(q => q[3] === 2 || q[3] === 3).slice(0, 9)) {
+      for (const q of L.filter(q => q[0] < 1 && (q[3] === 2 || q[3] === 3)).slice(0, 9)) {
         if (!free(q) || P.kegs.filter(t => cheb(...t, y0, c0) < 4).length >= 2) continue;
         P.kegs.push([q[1], q[2]]);
       }
@@ -584,7 +588,7 @@ const OPEN = (() => {
       cols: T10.cols,
       rows: T10.rows,
       mend: K.mend,
-      hatch: P.hatch,
+      hatch: P.hatch.filter(([y, c]) => !g[y][c]),
       kegs: P.kegs.filter(([y, c]) => !g[y][c]),
       g,
       packs: [],
@@ -684,11 +688,12 @@ const OPEN = (() => {
     }
     return out;
   };
-  const busy = w => new Set([...w.things.filter(t => !t.scene).map(t => key(w, t.y, t.c)), ...w.packs.flatMap(p => p.mem).map(m => key(w, m.y, m.c))]);
+  // S: a keg may have been shoved, and nobody lies down on it
+  const busy = (w, S) => new Set([...(S?.foes || []).filter(e => e.prop && e.hp > 0).map(e => key(w, e.y, e.c)), ...(w.hatch || []).map(q => key(w, ...q)), ...w.things.filter(t => !t.scene).map(t => key(w, t.y, t.c)), ...w.packs.flatMap(p => p.mem).map(m => key(w, m.y, m.c))]);
   const seat = (R, p, ks, S) => {
     const w = R.w,
       t = S ?? P0[w.o.p].spots[p.key][2],
-      at = round(w, p.y, p.c, ks.length, busy(w));
+      at = round(w, p.y, p.c, ks.length, busy(w, R.S));
     p.S = Math.min(20, t);
     p.wade = X.wades(R.h, w.o.p, p) ? 1 : 0;
     p.L = SHORE.life(p.S);
@@ -728,10 +733,12 @@ const OPEN = (() => {
       });
     } else if (p.kind === 2) {
       const q = SHORE.company(rnd, t);
-      ks = [q.C, ...q.B, ...q.F.slice(0, 5), ...q.S, ...q.L];
+      ks = [q.C, ...q.S, ...q.B, ...q.F.slice(0, 5), ...q.L]; /* you may come from any side: the captain in the middle, bows next to him, the rest round them */
+      for (const m of [...ks, ...q.waves.flatMap(v => v.ks)]) m.bx = (m.bx || 1) * K.guard;
       ks[0].r = 1;
       ks[0].tr = ra(Object.keys(TRAITS));
       ks[0].x = 0.9;
+      ks[0].purse = Math.ceil(GEAR.salt(t) * K.purse * X.pay(h, t));
       Object.assign(p, { name: q.n, d: q.d, order: q.order, later: q.waves });
     } else {
       const B = P0[o.p].boss;
@@ -917,6 +924,8 @@ const OPEN = (() => {
       ) {
         fill(R, p);
         R.S.ps[p.i] = 0;
+        /* and somebody has rolled up new powder */
+        for (const [y, c] of w.kegs || []) if (cheb(y, c, p.y, p.c) <= 4 && cheb(y, c, me.y, me.c) >= K.far && !R.S.foes.some(e => e.prop && e.hp > 0 && cheb(e.y, e.c, y, c) < 2)) R.S.foes.push(FT.foe(R.S, 'keg', y, c));
       }
     for (const t of w.things) if (t.k === 'chest' && t.used && !(o.back['c' + t.id] > o.fights) && cheb(t.y, t.c, me.y, me.c) >= K.far) t.used = 0;
   };
@@ -1096,8 +1105,9 @@ const OPEN = (() => {
       S.waves.push({
         t: S.turn + 1,
         L: null,
+        pk: p.i,
         from: Math.abs(dy) >= Math.abs(dc) ? (dy < 0 ? 'n' : 's') : dc < 0 ? 'w' : 'e',
-        ks: p.mem.map(({ y, c, ...m }) => ({ ...m, L: p.L }))
+        ks: p.mem.map(({ y, c, cap, ...m }) => ({ ...m, L: p.L })) /* whoever is called into a fight comes without his order */
       });
       S.n0 += p.mem.length;
       FT.waveSpots(S);
@@ -1394,7 +1404,7 @@ const OPEN = (() => {
     [p.y, p.c] = P.at[k];
     p.at = k;
     p.n = FOES[q.who].n;
-    seat(R, p, [{ k: q.who, x: K.hunt.x, hunt: 1 }, ...SHORE.band(rn, q.S, K.hunt.w(q.S) * K.band.w, { not: ['cart', 'buoy'] }).map(k => ({ k, x: K.band.x + 0.1, bx: K.band.bx }))], q.S);
+    seat(R, p, [{ k: q.who, x: K.hunt.x, bx: K.hunt.bx, hunt: 1 }, ...SHORE.band(rn, q.S, K.hunt.w(q.S) * K.band.w, { not: ['cart', 'buoy'] }).map(k => ({ k, x: K.band.x + 0.1, bx: K.band.bx }))], q.S);
     p.weak = 0;
     const m = p.mem[0];
     if (q.k === 'item') m.wears = JSON.parse(JSON.stringify(q.it));
@@ -1459,7 +1469,7 @@ const OPEN = (() => {
       hot = X.hot(R),
       me = [S.me.y, S.me.c],
       T = X.dist(w, [y, c]),
-      D = X.dist(w, me, 999, hot),
+      D = X.dist(w, me, 999, new Set([...hot.keys(), ...S.foes.filter(e => e.prop && e.hp > 0).map(e => key(w, e.y, e.c))])),
       v = k => T.get(k) ?? 999;
     let b = key(w, ...me);
     for (const k of D.keys()) if (v(k) < v(b) || (v(k) === v(b) && D.get(k) < D.get(b))) b = k;
