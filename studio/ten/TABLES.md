@@ -142,7 +142,7 @@ Made by `node studio/ten/tools/tables.js`. Do not edit. Figures are for level 1:
 | The Long Count | Fresh Hand | Each kill on your turn: draw a card. 3 times a turn. |
 | The Long Count | Come Prepared | When a fight begins: draw 2 cards. |
 | The Long Count | Small Change | Cards that cost nothing also give 3 Guard. |
-| The Marsh | **Great:** Strong Stock | Poison on monsters grows by a quarter each turn, and no longer falls. |
+| The Marsh | **Great:** Strong Stock | Poison on monsters no longer falls. |
 | The Marsh | Goes Round the Village | When you kill a poisoned monster: 3 Poison on everyone awake. 3 times a turn. |
 | The Marsh | Queasy | When you leave Poison on somebody: 1 Weakened on them. 3 times a turn. |
 | The Marsh | Funeral Cakes | When Poison kills: draw a card and 1 breath. Twice a turn. |
@@ -477,8 +477,8 @@ One or two amounts, sometimes a word, and always exactly one line that changes a
 | Rank | Eel Knives leaves twice the Poison and hits for half. |
 | Fleet | Slip By goes 2 squares further. |
 | Wary | Slip By also gives 6 Guard where you stop. |
-| Snug | Collar Up draws a card. |
-| Light | After Collar Up you may walk 2 squares for free. |
+| Snug | Collar Up gives 9 Guard less and draws a card. |
+| Light | Collar Up gives 9 Guard less, and you may walk 2 squares for free after it. |
 | Barbed | Gutting Knife also leaves 4 Bleed. |
 | Little | Gutting Knife costs nothing and hits for half. |
 | Cheap | Set a Decoy costs nothing. |
@@ -678,7 +678,7 @@ One or two amounts, sometimes a word, and always exactly one line that changes a
 | The Third Bell | Grave Axe | 10 | With your third card in a turn: 1 breath. Once a turn. With your third card in a turn: 3 Might until your next turn. Once a turn. Last Call costs nothing. | Tallyman |
 | Lone Oar | Grave Axe | 6 | Anything shoved into something takes 10, not 4. A boss takes it up to 3 times a turn, not once. When you shove somebody into something: 6 damage to everyone within 2 of them. 3 times a turn. |  |
 | The Splintered King | Bone Sceptre | 13 | Monsters who hit each other do three times the damage. When a monster hits one of its own: 1 breath next turn. Once a turn. |  |
-| Murkwater Knife | Rot Knife | 10 | Poison on monsters grows by a quarter each turn, and no longer falls. | Smuggler |
+| Murkwater Knife | Rot Knife | 10 | Poison on monsters no longer falls. | Smuggler |
 | Pallbearer | Kite Shield | 8 | What you shove into something also takes your Guard. What you shove or drag ends with its back to you. Whoever stands so within 3 squares when you end your turn is Weakened. |  |
 | Compound Interest | Kite Shield | 6 | Bleed on monsters no longer falls. When you kill a bleeding monster: 4 Bleed on everyone within 2 of them. 3 times a turn. Flensing Sweep costs nothing. | Tallyman |
 | Kindling Saint | Grave Idol | 7 | When a monster hurts you: 4 Burn on them. 3 times a turn. When Burn kills: draw a card and 1 breath. Twice a turn. Running Fire goes 3 squares further. |  |

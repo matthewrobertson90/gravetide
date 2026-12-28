@@ -303,7 +303,7 @@ const RULES = {
   cfirst: { on: 'fight', do: [['draw', 2]] },
   czero: { f: 1, d: 'Cards that cost nothing also give 3 Guard.' },
   // the Marsh: Poison
-  brew: { f: 1, d: 'Poison on monsters grows by a quarter each turn, and no longer falls.' },
+  brew: { f: 1, d: 'Poison on monsters no longer falls.' },
   pspread: { on: 'kill', if: 'poison', do: [['poison', 3, 'all']], lim: 3 },
   pweak: { on: 'word:poison', do: [['weak', 1, 'it']], lim: 3 },
   pdraw: { on: 'wordkill:poison', do: [['draw', 1], ['breath', 1]], lim: 2 },

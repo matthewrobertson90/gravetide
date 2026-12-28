@@ -662,8 +662,10 @@ const GEAR = (() => {
     ),
     p_coat1: P(
       'coat',
-      'Collar Up draws a card.',
+      'Collar Up gives {9guard} Guard less and draws a card.',
       c => {
+        if (c.draw) return;
+        c.guard -= 9;
         c.draw = 1;
         c.tx += ' Draw a card.';
       },
@@ -671,8 +673,10 @@ const GEAR = (() => {
     ),
     p_coat2: P(
       'coat',
-      'After Collar Up you may walk 2 squares for free.',
+      'Collar Up gives {9guard} Guard less, and you may walk 2 squares for free after it.',
       c => {
+        if (c.steps) return;
+        c.guard -= 9;
         c.steps = 2;
         c.tx += ' 2 free squares to walk.';
       },

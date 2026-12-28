@@ -2724,8 +2724,7 @@ const FT = (() => {
         if (k === 'burn') {
           if (u.st[k]) u.st[k] += q4(u.st[k]);
           if (u === S.me && has(S, 'vclean')) delete u.st[k];
-        } else if (u.st[k] && foe && has(S, 'brew')) u.st[k] += q4(u.st[k]);
-        else if (u.st[k]) {
+        } else if (u.st[k] && !(foe && has(S, 'brew'))) {
           u.st[k] -= q4(u.st[k]);
           if (u.st[k] <= 0) delete u.st[k];
         }
