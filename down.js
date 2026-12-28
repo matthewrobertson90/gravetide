@@ -338,7 +338,7 @@ const DOWN = (() => {
     const y0 = T10.rows - 2,
       c0 = T10.cols >> 1,
       L = [];
-    Q.g.forEach((r, y) => r.forEach((v, c) => y >= y0 - 1 && !v && !Q.kegs.some(k => k[0] === y && k[1] === c) && L.push([y, c])));
+    Q.g.forEach((r, y) => r.forEach((v, c) => y >= y0 - 1 && !v && !(Q.kegs || []).concat(Q.hatch || []).some(k => k[0] === y && k[1] === c) && L.push([y, c])));
     const d = p => Math.abs(p[0] - y0) + Math.abs(p[1] - c0);
     return L.sort((a, b) => d(a) - d(b))[0] || [y0, c0];
   };
