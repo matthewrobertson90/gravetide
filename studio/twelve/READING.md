@@ -25,7 +25,7 @@ The owner: "It is not obvious what would be the resulting resolution of actions 
 | Dull red wash, small figure | You can step there; the figure is the life you lose if you then end the turn, Guard counted. The more, the darker | without the figure being true. Left out where a body in front hides the ground |
 | Dark red, a skull | You would fall there | |
 | **The one bright line** | Where safe ground meets ground they reach | round anything else |
-| A drop with a number | Breath it costs to step there. None: free | |
+| A drop with a number | Breath it costs to step there. While Move is open, squares that cost none say "free" | |
 | Red with a hard border | A slam that lands when you end the turn | for a strike |
 | Hatched, a 2 beside the figure | A slam that lands later | |
 | Amber field, one outline | Everywhere the monster you touched can strike. Dashed: not this turn | at rest |
@@ -37,9 +37,12 @@ The owner: "It is not obvious what would be the resulting resolution of actions 
 | Round sign | He helps the others: arrow stronger, cross heals, horn calls | |
 | Thin thread | From whoever strikes you, over a distance, to where you are looked at | from all of them at rest |
 | Dotted red way | How he walks before he strikes | at rest |
+| Whole green line, a ring | Where the one you hired walks, and whom he strikes | for a monster |
+| Red plate "Falls" | The one you hired falls if you end the turn. Under the board: to whom | left out for want of room |
+| "from behind", "asleep" or "unhurt" with ×2 | Why this hit counts more. The nearest of each kind in words, the rest only ×2 | on another figure |
 
 ## Calm
 At rest there are no words on the board and no ways of theirs. Colours are light on wet stone: the washes are weak, the line is thin and sharp, figures are bone. Gone: the claws and broken ground of Move, the dots on every square, the slam's figure on squares that already say what you would lose, the Guard sum on your own plate (it stands under the board).
-**Detailed and simple.** The owner: "It would be good to have a button that toggles between detailed and simple." The eye at the top, or V, remembered in `DB.fig`. Simple: washes, the line, plates of those who hit you, your own tag, slams that land now. Detailed: all of the table. A touch is answered in full in both, and Move shows the figures in both. Until somebody has chosen: simple on the first six maps, detailed after.
+**Detailed and simple.** The owner: "It would be good to have a button that toggles between detailed and simple." The eye at the top, or V, remembered in `DB.fig`. Simple: washes, the line, plates of those who hit you, your own tag, and all that will hurt later: every slam with its hatching and its count, whoever winds one up, a keg that goes off. Left out: figures on squares you could step to, helpers, whoever reaches nobody. Detailed: all of the table. A touch is answered in full in both, and Move shows the figures in both. Until somebody has chosen: simple on the first six maps, detailed after.
 A loss is never below nothing. What a beaten company gives back is said as gain on End turn.
 Every figure is `FT.stand`: the step and the end of the turn played on a copy. `studio/ten/tools/field.py ground` holds it against what really happens.

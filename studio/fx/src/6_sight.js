@@ -148,12 +148,26 @@
           x.fillStyle = '#eafffa';
           x.fillText(q.cost, X, Y + 0.4);
         }
-        if (q.k === 'safe' || !I.figs || (q.k === 'hurt' && !q.n)) continue;
-        const M = this.sl?.I === I && this.sl.L.find(b => b.mine);
+        const low = q.k !== 'safe' && I.figs && !(q.k === 'hurt' && !q.n),
+          M = this.sl?.I === I && this.sl.L.find(b => b.mine);
         /* under the plate at your own feet it goes lower */ if (M && p.x > M.x0 - h * 0.6 && p.x < M.x1 + h * 0.6 && p.y > M.y0 - h * 0.4 && p.y < M.y1 + h * 0.45) {
           p.y = M.y1 + h * 0.5;
-          p.hid = 1;
+          p.hid = p.under = 1;
         }
+        if (!q.cost && I.free) {
+          // costs no breath: said on the square itself, while Move is open
+          const f = clamp(p.s * 0.2, 10, 13.5);
+          x.globalAlpha = G ? 0.55 : 1;
+          x.font = `700 ${Math.round(f)}px ${FN}`;
+          x.lineWidth = 3.5;
+          x.strokeStyle = 'rgba(4,16,16,.9)';
+          const Y = p.under ? p.y : this.geo.yr(q.y + 1 + this.off) - Math.max(f * 0.6, row * 0.17);
+          const X_ = p.x + (p.under && low ? h * 1.5 : 0); /* beside the figure if that had to go under your plate */
+          x.strokeText('free', X_, Y);
+          x.fillStyle = '#a9f0e4';
+          x.fillText('free', X_, Y);
+        }
+        if (!low) continue;
         const f = p.hid ? h * 0.86 : h;
         x.globalAlpha = G ? 0.5 : 1;
         if (q.k === 'fall') {
