@@ -23,6 +23,10 @@ async def main():
             except Exception: await asyncio.sleep(.2)
         await pg.wait_for_function("document.getElementById('load').hidden",timeout=90000); await pg.wait_for_timeout(900)
     async def rest():
+        for _ in range(6): # what is held up has to be taken (11.3)
+            g=await pg.query_selector('#prize .go')
+            if not g or not await g.is_visible(): break
+            await g.click(); await pg.wait_for_timeout(700)
         try: await pg.wait_for_function("!C||$('fight').hidden||C.over||!FIGHT.A.busy&&!F.busy()",timeout=20000)
         except Exception: ok(0,'it never came to rest')
         await pg.wait_for_timeout(120)
@@ -46,10 +50,10 @@ async def main():
     await load(); await pg.click('[data-a=fplay]'); await pg.wait_for_timeout(1500); await js("STORY.next(h),['way','t8','t12','t16'].forEach(k=>STORY.state(h).told[k]=1),h.ui={},1")
     # the shore
     if PART in ('','shore'):
-     await js("$('deep')?.remove(),$('ov').hidden||shut(),HB.open('slip'),1"); await pg.click('[data-a=hbway][data-v="1"]'); await shot('shore_out'); ok(await js("!/undefined|NaN/.test($('main').innerText)"),'words on Set out'); await pg.click('[data-a=oset]'); await pg.wait_for_function("C&&!$('fight').hidden",timeout=30000); await rest(); await shot('shore_quiet')
+     await js("$('deep')?.remove(),$('ov').hidden||shut(),HB.open('slip'),1"); await pg.click('[data-a=hbway][data-v="1"]'); await shot('shore_out'); ok(await js("!/undefined|NaN/.test($('main').innerText)"),'words on Set out'); await pg.click('[data-a=ohunt],[data-a=oset]'); await pg.wait_for_function("C&&!$('fight').hidden",timeout=30000); await rest(); await shot('shore_quiet')
      await play('shore',26,"!C.quiet&&C.S.turn>1"); await shot('shore_fight'); await again('shore'); await play('shore',60,"C.quiet&&C.S.fights>2")
      if await js("!!C&&!C.over"):
-         await play('shore',60,"C.quiet"); await js("FIGHT.press('p:plan'),1"); await shot('shore_plan'); cv=await pg.query_selector('.g-map canvas'); bx=await cv.bounding_box(); await pg.mouse.click(bx['x']+bx['width']*.2,bx['y']+bx['height']*.82); await shot('shore_plan2'); await js("document.querySelector('.g-ask').hidden=true")
+         await play('shore',60,"C.quiet"); await rest(); await js("FIGHT.press('p:plan'),1"); await shot('shore_plan'); cv=await pg.query_selector('.g-map canvas'); bx=await cv.bounding_box(); await pg.mouse.click(bx['x']+bx['width']*.2,bx['y']+bx['height']*.82); await shot('shore_plan2'); await js("document.querySelector('.g-ask').hidden=true")
          await js("FIGHT.press('p:town:gear'),1"); await shot('shore_town'); ok(await js("!!h.pending&&!$('uback').hidden&&!$('town').hidden"),'in town, and the way back is there'); await pg.click('#uback'); await pg.wait_for_function("C&&!$('fight').hidden",timeout=30000); await rest(); r=await js(CHECK); ok(not r,'back from town '+r); await js("FIGHT.press('p:home'),1"); await pg.wait_for_timeout(1200)
      await pg.wait_for_timeout(2500); await shot('shore_home'); ok(await js("!C&&!h.pending"),'home'); ok(await js("!/undefined|NaN/.test($('sheet').innerText)"),'words at home'); await js("takeGem(),shut(),1")
      # the sea goes back: shown once, by name, and the ladder and the Next line agree

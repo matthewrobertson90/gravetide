@@ -1867,9 +1867,9 @@ const GEAR = (() => {
   };
 
   // ---------- what a map pays. Set when you set out, by how dangerous it is, not by how many you kill ----------
-  const PAY = (X.PAY = { purse: 0.1, boss: 0.45, early: 1, second: 0.2, rare: 0.035, dry: 18, kept: 0.004, keptT: 13, rig: 3, salt: 12, ember: 0.45, hand: 0.3 });
+  const PAY = (X.PAY = { purse: 0.1, boss: 0.45, early: 1, second: 0.34, rare: 0.035, dry: 18, kept: 0.004, keptT: 13, rig: 3, salt: 13.5, ember: 0.45, hand: 0.3 });
   X.need = l => Math.round(170 * (1 + Math.pow(l / 20, 2.4))); // a place far beneath you teaches you little: from two levels a tier on, a quarter less for each level over
-  X.xpOf = (t, d = 0, lvl = 1) => Math.round(100 * (1 + 0.1 * d) * Math.pow(0.75, Math.max(0, lvl - 2 * (t + d * 0.7) - 1)));
+  X.xpOf = (t, d = 0, lvl = 1) => Math.round(115 * (1 + 0.1 * d) * Math.pow(0.75, Math.max(0, lvl - 2 * (t + d * 0.7) - 1)));
   X.CAP = 50;
   // one item from tier t. odd: how much likelier a Named one is than usual
   X.drop = (h, t, odd = 1, must, from) => {
