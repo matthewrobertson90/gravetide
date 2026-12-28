@@ -712,6 +712,7 @@ const FT = (() => {
           S.fled++;
           drops(S, e);
           emit(S, { t: 'flee', id: e.id, why: 'late' });
+          S.cmds = [];
         }
     }
     if (!awake(S).length && !more) S.clear = 1;
@@ -1925,6 +1926,7 @@ const FT = (() => {
     const seat = S.w.seatTop ?? 0;
     let t = Math.max(0, Math.min(S.top, Math.max(S.me.y, to) - (S.w.rows - 2)));
     /* a side room goes out of sight only once you have gone by its door */ for (const e of asleep(S)) if (e.y > S.me.y && on(S, e.y, e.c)) t = Math.max(t, Math.min(S.top, e.y + e.s - S.w.rows, S.me.y - 4));
+    /* but never so long that you walk in among the next company before it is there */ S.w.packs.forEach((P, i) => !S.ps[i] && P.y0 < S.top && P.y0 >= Math.max(S.me.y, to) - (S.w.rows - 2) && (t = Math.min(t, P.y0)));
     if (S.me.y <= S.w.gate) t = Math.min(t, seat);
     if (t !== S.top) {
       const d = t - S.top;
@@ -2809,12 +2811,12 @@ const FT = (() => {
         mix_(S, E);
         /* up through the hatches first, whatever stands on them now; more than there are come one after the other round the same ones, or over the edge */
         if (H.length) E.splice(0, 99, ...(w.ks.length > H.length * 2 ? [...H, ...E] : H));
-        w.L = w.ks.map((k, i) => ({ ...(k.k ? { k: k.k, o: k } : { k }), p: E[i % Math.max(1, E.length)] || [S.top, S.col + (i % CN(S))] }));
+        w.L = w.ks.map((k, i) => ({ ...(w.from ? { side: 1 } : {}), ...(k.k ? { k: k.k, o: k } : { k }), p: E[i % Math.max(1, E.length)] || [S.top, S.col + (i % CN(S))] }));
         emit(S, { t: 'coming', L: w.L, n: w.t - S.turn });
       }
   });
-  // a lid held down by you or yours: x is one of a wave's L
-  const lidded = (X.lidded = (S, x) => !!S.w.hatch?.some(q => q[0] === x.p[0] && q[1] === x.p[1]) && at(S, ...x.p)?.side === 'us');
+  // a lid held down by you or yours: x is one of a wave's L. side: he comes over the edge, and only crosses the hatch
+  const lidded = (X.lidded = (S, x) => !x.side && !!S.w.hatch?.some(q => q[0] === x.p[0] && q[1] === x.p[1]) && at(S, ...x.p)?.side === 'us');
   const arrive = S => {
     if (!S.waves.length) return;
     if (!awake(S).length) {
