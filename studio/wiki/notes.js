@@ -11,7 +11,7 @@ const HELPS = {
   lamplighter: ['He gives Might every second turn, so he is worth killing first, and he has little life.', 'If you cannot reach him, kill or freeze the one he has lit.'],
   whaler: ['Being dragged costs you half of your Guard before the others strike. Keep a rock or a body between you, or keep off his row and column.', 'If he will reach you anyway, stand so that he pulls you away from his friends.'],
   brute: ['He turns to follow you while he winds up, but on the last turn his squares stay where they are. Step aside then.', 'Better still, leave his friends in front of him. Shoves, Chill and [[card/false_]] can put them there.'],
-  netter: ['Chill takes your free square away for as many turns as you have of it. Walking still works for breath, so keep one.', 'Step out of the three by three, or stand where other monsters are inside it with you.'],
+  netter: ['Each Chill takes one of your free squares away for as long as you have it. Walking still works for breath, so keep one.', 'Step out of the three by three, or stand where other monsters are inside it with you.'],
   bloater: ['Kill it while it stands next to its friends and not next to you. The blast hits them as well.', 'Shove it back into them with [[card/shoulder]], [[card/clap]] or [[card/barrel]], then hit it from a distance.'],
   wisp: ['He heals whoever is nearest to him, every second turn. Drag or shove the others away from him, or kill him first: he has little life.'],
   potter: ['The pot follows you until the last turn, then stays. Walk out from under it.', 'A monster caught under it misses a turn, so stand where one of them will follow you in.'],
@@ -59,6 +59,6 @@ const BUILDS = {
   decoy: { n: 'The Decoy', why: 'Monsters near a decoy go for it instead of you. Their strikes fall short, [[stone/lexpose]] leaves them Exposed, and [[stone/triple]] makes them hurt each other.', trouble: 'You do little damage yourself. Slams on the ground do not care whom they were meant for.' },
   parish: { n: 'The Parish', why: 'Three of the dead stand with you and [[stone/second]] lets each strike twice. [[stone/hguard]] gives you Guard for each of those hits, and [[card/choir]] makes all of them stronger at once.', trouble: 'Blows that cover many squares, because they hit all your dead together. The first turn, before anybody has got up.' },
   burial: { n: 'The Burial', why: 'You raise the dead to set them off. [[card/bury]] hits everyone next to one of them and shoves them, and [[card/swap]] puts you where he stood.', trouble: 'It needs a body in the right place each time, not in the turn he gets up, and after the first of a fight they only get up where somebody fell.' },
-  registrar: { n: 'The Registrar', why: 'You mark one of them and everybody hits it. [[card/eye]] and [[stone/hmark]] keep it Exposed, [[stone/hpile]] adds half again when one of yours stands beside it, and [[card/toll]] sends them all.', trouble: 'It kills one at a time. Large packs of small ones take too long.' },
+  registrar: { n: 'The Registrar', why: 'You mark one of them and everybody hits it. [[card/eye]] and [[stone/hmark]] keep it Exposed, [[stone/hpile]] adds half again when one of yours stands beside it, and [[card/toll]] sends them all.', trouble: 'It kills one at a time. Large companies of small ones take too long.' },
 };
 module.exports = { HELPS, BUILDS };

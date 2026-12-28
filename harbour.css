@@ -181,6 +181,8 @@
 .gv>i{flex:none;width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}
 .hb .ems .safe,.hb .ems .emb{flex-direction:row;align-items:center;justify-content:flex-start;text-align:left;gap:10px;min-height:60px;padding:6px 10px}.hb .ems{grid-template-columns:1.35fr 1fr}.hb .ems .safe{grid-column:auto}.hb .ems .safe:only-child{grid-column:1/-1}.hb .cg>div{grid-template-columns:repeat(4,minmax(0,1fr))}@container hb (max-width:560px){.hb .cg>div{grid-template-columns:1fr 1fr}.hb .cg .cp{width:48px;height:48px}}.hb .safe .pic{width:36px;height:36px;flex:none}.hb .ems .safe b{font-size:var(--t3)}.hb .ems .safe:disabled .pic{opacity:.4}
 
+/* 12.0: the kind of ground a chart lies on, in one quiet line */
+.hb .hero .lnd{font:500 var(--t2)/1.35 var(--sans);color:var(--ink2);max-width:40ch;text-wrap:balance}.hb .lnd b{font-weight:600;color:var(--ink)}.st small.lnd{color:var(--ink2)}
 .st small.aim{color:var(--lamp,#f3c677);font-weight:600}
 
 /* the chart that moves you on; and the card that opens a part of the harbour */

@@ -315,6 +315,13 @@ var GUIDE = (() => {
       return !M?.les ? null : !ABLE[M.see] || ABLE[M.see](C.S) ? M : M.or || null;
     };
   // what Dot says once a character, when it is there for the first time: [name, from how many maps won, when, words]. Each under 14 words
+  const seen = (S, y, c) => FT.on(S, y, c),
+    // is there ground of this kind in view, or no further than n squares from him
+    ground = (S, f, n = 99) => {
+      const m = S.me;
+      for (let y = Math.max(0, m.y - Math.min(n, T10.rows)); y <= m.y + Math.min(n, T10.rows); y++) for (let c = Math.max(S.col, m.c - n); c <= Math.min(S.col + FT.cols(S) - 1, m.c + n); c++) if (seen(S, y, c) && f(S, y, c)) return true;
+      return false;
+    };
   const real = S => S.pals.some(p => p.hp > 0 && !p.thing),
     MET = [
       // your signature, the first time it can be used once that lesson has come. Also for whoever began before there were any
@@ -332,7 +339,14 @@ var GUIDE = (() => {
       ['shot', 2, S => FT.awake(S).some(e => e.k === 'archer'), () => '<b>An archer shoots in a straight line.</b> Put a rock or body between.'],
       ['shell', 2, S => FT.awake(S).some(e => e.k === 'crab'), () => '<b>A Shellback hardly feels blows from the front.</b> Get behind it.'],
       ['opts', 2, () => true, () => '<b>Touch Move.</b> Claws mark a strike there, broken ground a slam.'],
-      ['hand', 4, real, () => (h.cls === 'binder' ? '<b>Your dead act after you.</b>' : '<b>Your hired hand acts after you.</b>') + ' Tap them to give an order.']
+      ['hand', 4, real, () => (h.cls === 'binder' ? '<b>Your dead act after you.</b>' : '<b>Your hired hand acts after you.</b>') + ' Tap them to give an order.'],
+      // 12.0: companies and the ground they stand on. Nobody was told of these on the first maps, so everybody hears them, however far along
+      ['cap', 6, S => (S.cmds || []).some(o => S.foes.some(e => e.id === o.id && e.hp > 0 && seen(S, e.y, e.c))), () => '<b>They have a captain.</b> His order holds for all until he falls.', 1],
+      ['hatch', 6, S => S.waves.some(w => w.L?.some(x => (S.w.hatch || []).some(q => q[0] === x.p[0] && q[1] === x.p[1]))), () => '<b>Somebody is coming up there.</b> Stand on the hatch to keep him down.', 1],
+      ['pinch', 6, S => FT.awake(S).some(e => FT.pinch(S, e, S.me)), () => '<b>You are caught between two.</b> Both hit half as hard again. Step out.', 1],
+      ['keg', 6, S => S.foes.some(k => k.prop && k.k === 'keg' && k.hp > 0 && seen(S, k.y, k.c) && FT.awake(S).some(e => FT.gap(e, k) <= 1)), () => '<b>A powder keg.</b> Hit it, and everyone next to it is hurt.', 1],
+      ['oil', 6, S => ground(S, FT.oil), () => '<b>That is oil.</b> Fire on one square runs through all of it.', 1],
+      ['shallow', 6, S => ground(S, FT.shallow, 2), () => '<b>Those are shallows.</b> A step out of them counts as two.', 1]
     ],
     MINE = {
       reaver: 'One more breath now. Kill somebody and it costs nothing.',

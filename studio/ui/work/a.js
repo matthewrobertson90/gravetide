@@ -764,7 +764,7 @@ function uVeil(list, say, cap = 12000, ep = '') {
 const uOutArt = M => {
   const K = P0.K,
     boss = M.boss && !M.aim ? 'mon/' + M.boss : 'mon/husk',
-    who = new Set(M.sets ? M.sets.flatMap(q => q.k) : SHORE.SETS.filter(q => q.t <= M.tier && (M.tier < 6 || q.t >= M.tier - 9)).flatMap(q => q.k));
+    who = new Set(M.sets ? M.sets.flatMap(q => q.k) : SHORE.SETS.filter(q => q.t <= M.tier && (M.tier < 7 || q.t >= Math.min(3, M.tier - 9))).flatMap(q => q.k));
   return [
     ...new Set([
       `bio/${M.look ?? M.bio}`,
@@ -841,7 +841,7 @@ const U_KW = {
   behind: ['From behind', /\bfrom behind\b/i, 'A hit from behind does double. Whoever is asleep counts as turned away.'],
   power: ['Strength', /\bStrength\b/, 'How strong they are, on the same scale as the tier of a map. Each one more gives them more life and harder blows.'],
   tide: ['The tide', /\b[Tt]he tide\b/, 'From the ninth turn of a fight every monster gains Might each turn.'],
-  wave: ['More of them', /\bcome behind\b/, 'A second lot, shown a turn before it comes.'],
+  wave: ['More of them', /\bcome behind\b/, 'More of them than the company has by itself, shown a turn before they come.'],
   rig: ['Rig', /\brigs?\b/i, 'Changes how one card lands. It goes back in your box when you take it out.']
 };
 const uKw = s => {

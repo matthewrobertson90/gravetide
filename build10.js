@@ -97,7 +97,7 @@ const GEAR = (() => {
     wexp: word('exposed', 1, 'Bright'),
     wopen: { kind: 'word', d: 'You begin a fight with {6guard} Guard.', r: 'i_open', nm: 'Ready' },
     wrage: { kind: 'word', d: 'You begin a fight with {1strike} Might.', r: 'i_rage', nm: 'Loud' },
-    wtea: { kind: 'word', d: 'You heal {2life} when a pack is beaten.', r: 'i_tea', nm: 'Kind' },
+    wtea: { kind: 'word', d: 'You heal {2life} when a company is beaten.', r: 'i_tea', nm: 'Kind' },
     wflask: { kind: 'word', d: 'Your flasks heal half as much again.', flask: 0.15, nm: 'Deep' }
   });
   Object.assign(RULES, { i_open: { on: 'fight', do: [['guard', 6]] }, i_rage: { on: 'fight', do: [['might', 1]] }, i_tea: { on: 'packdown', do: [['heal', 2]] } });
