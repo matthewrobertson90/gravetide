@@ -2,7 +2,7 @@
 // GRAVETIDE - battlefield renderer. Plays back the engine's event list as animation.
 // WebGL2 path: Gfx (shaders, batches, post) driven by Field. If WebGL2 or the fx art is missing, Field.flat() draws the old way on the overlay canvas.
 const { num, calm, Field } = (() => {
-const ROWS = 8, COLS = 7, ROCK = 1, DEEP = 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), BTY = ['cold', 'fire', 'light', 'void', 'phys', 'cold'];
+const ROWS = T10.rows, COLS = T10.cols, ROCK = 1, DEEP = 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), BTY = ['cold', 'fire', 'light', 'void', 'phys', 'cold'];
 const num = v => v < 1000 ? String(Math.round(v)) : v < 1e6 ? (v / 1e3).toFixed(v < 1e4 ? 1 : 0) + 'k' : (v / 1e6).toFixed(v < 1e7 ? 1 : 0) + 'm';
 const CALM = matchMedia('(prefers-reduced-motion:reduce)'), calm = () => CALM.matches;
 const FXN = ['atlas', 'decal', 'noise', 'flame', 'smoke', 'boom', 'props'], FXP = FXN.map(n => 'fx/' + n);
@@ -133,18 +133,21 @@ void main(){ if(vU4.w<0.||uX.w>.5&&abs(vL4.a-floor(vL4.a+.5))>.03) discard; vec2
 const VS_FULL = `#version 300 es
 precision highp float;
 out vec2 vS; void main(){ vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.); vS=p*.5+.5; gl_Position=vec4(p,0,1); }`;
-const FS_BG = HEAD + `in vec2 vS; uniform sampler2D tX,tN,tL,tG,tW; uniform float uNt; uniform vec4 uV,uW; uniform vec2 uR; uniform vec4 uI; uniform vec4 uCam; uniform float uT,uWet,uHz,uFl,uFk; uniform vec3 uFog; uniform vec3 uGr;
+const NCR = `#define NC ${COLS}.
+#define NR ${ROWS}.
+`; // the board, for the shaders
+const FS_BG = HEAD + NCR + `in vec2 vS; uniform sampler2D tX,tN,tL,tG,tW; uniform float uNt; uniform vec4 uV,uW; uniform vec2 uR; uniform vec4 uI; uniform vec4 uCam; uniform float uT,uWet,uHz,uFl,uFk; uniform vec3 uFog; uniform vec3 uGr;
 // the shore under everybody's feet. uP: far edge, near edge, how much narrower the far edge is, where the board's plane meets the sky. uS: the row of the place that lies at the far edge, width of a square, half the screen, drop a row at the far edge
 // uK: squares in one piece of the ground picture, 1 when a square is one flagstone, how much of the painting's own ground stays, how far the skyline has come nearer
 uniform vec4 uP,uS,uK; uniform vec2 uX; uniform float uHi; // uX: the column of the place at the window's left edge, how many columns the place has
  uniform vec3 uG; // uG: how much the sky is pressed, how far the near ground is drawn out, over what height
 void main(){ vec2 s=vec2(vS.x*uR.x,(1.-vS.y)*uR.y); vec2 p=(s-uW.xy-uW.zw)/uV.z+uW.xy; float v=(p.y-uHz)/(uR.y-uHz); float dp=v>0.?.22+.78*v:.22+.12*v; float ey=p.y-uHz; ey=ey<0.?ey*uG.x:ey-uG.y*pow(min(1.,ey/uG.z),1.5); vec2 uv=(vec2(p.x,uHz+ey)+uCam.xy*mix(dp,.22,uHi))*uI.zw+uI.xy; float uh=(uHz+uCam.y*.22)*uI.w+uI.y; uv=vec2(.5,uh)+(uv-vec2(.5,uh))*(1.-uK.w);
- float a=1.-uP.z,q=1.,sc,row; if(p.y>uP.x){ sc=uP.z+a*(p.y-uP.x)/(uP.y-uP.x); row=8.*(1.-uP.z/sc)/a; } else { float g=uP.x-uP.w; q=clamp((p.y-uP.w)/g,.004,1.); sc=uP.z*(1.-.5*(1.-q)*(1.-q)); row=g/uS.w*log(q); }
- vec2 w=vec2((p.x-uS.z)/(uS.y*sc)+3.5+uX.x,row+uS.x); vec4 n=texture(tN,w*vec2(.052,.047)+vec2(uT*.004,uT*.006)); vec4 n2=texture(tN,w*vec2(.13,.115)+vec2(-uT*.013,uT*.010)); float gd=smoothstep(0.,.05,v);
+ float a=1.-uP.z,q=1.,sc,row; if(p.y>uP.x){ sc=uP.z+a*(p.y-uP.x)/(uP.y-uP.x); row=NR*(1.-uP.z/sc)/a; } else { float g=uP.x-uP.w; q=clamp((p.y-uP.w)/g,.004,1.); sc=uP.z*(1.-.5*(1.-q)*(1.-q)); row=g/uS.w*log(q); }
+ vec2 w=vec2((p.x-uS.z)/(uS.y*sc)+NC*.5+uX.x,row+uS.x); vec4 n=texture(tN,w*vec2(.052,.047)+vec2(uT*.004,uT*.006)); vec4 n2=texture(tN,w*vec2(.13,.115)+vec2(-uT*.013,uT*.010)); float gd=smoothstep(0.,.05,v);
  vec3 c=texture(tX,uv,-.6).rgb; float lum=dot(c,vec3(.3,.55,.15)); float mxc=max(c.r,max(c.g,c.b)),hot=smoothstep(.5,.85,mxc)*smoothstep(.25,.6,mxc-min(c.r,min(c.g,c.b))); c=mix(vec3(lum),c,mix(uGr.z,1.,hot));
  float side=smoothstep(-1.9,-.35,w.x)*smoothstep(uX.y+1.9,uX.y+.35,w.x),m=smoothstep(.02,.85,q)*side*uHi*step(uP.w,p.y); float sh=lum,wp=uWet*.35;
  if(m>.002){ // the painting keeps its light, the ground moves under it
-  vec3 lp=texture(tX,uv,5.).rgb*.7+texture(tX,uv,6.2).rgb*.3; float ll=dot(lp,vec3(.3,.55,.15)); lp=mix(vec3(ll),lp,mix(uGr.y,1.,.35)); float mid=1.-smoothstep(2.3,4.3,abs(w.x-uX.x-3.5)),bs=mid*.8; vec2 t=w/uK.x; vec3 d=texture(tG,t,bs).rgb; vec2 nk=uK.y>.5?(floor(w)+.5)*.137:w*.047; float k=smoothstep(.44,.56,texture(tN,nk+.31).r); vec3 d2=texture(tG,(vec2(-w.x,w.y)+vec2(1.,2.))/uK.x,bs).rgb; d=mix(d,d2,k)*2.5; float dl=dot(d,vec3(.3,.55,.15)); d=mix(vec3(1.),d,smoothstep(.05,.95,q)*uK.z*(1.-.42*mid));
+  vec3 lp=texture(tX,uv,5.).rgb*.7+texture(tX,uv,6.2).rgb*.3; float ll=dot(lp,vec3(.3,.55,.15)); lp=mix(vec3(ll),lp,mix(uGr.y,1.,.35)); float mid=1.-smoothstep(NC*.5-1.2,NC*.5+.8,abs(w.x-uX.x-NC*.5)),bs=mid*.8; vec2 t=w/uK.x; vec3 d=texture(tG,t,bs).rgb; vec2 nk=uK.y>.5?(floor(w)+.5)*.137:w*.047; float k=smoothstep(.44,.56,texture(tN,nk+.31).r); vec3 d2=texture(tG,(vec2(-w.x,w.y)+vec2(1.,2.))/uK.x,bs).rgb; d=mix(d,d2,k)*2.5; float dl=dot(d,vec3(.3,.55,.15)); d=mix(vec3(1.),d,smoothstep(.05,.95,q)*uK.z*(1.-.42*mid));
   vec3 g=(lp*.80+uFog*.026)*d*(1.-.14*mid)*(.86+.30*texture(tN,w*.021+.6).r); float pud=smoothstep(.50,.72,texture(tN,w*vec2(.085,.10)+.17).r+(1.-dl)*.16)*uWet; // standing wet: it is darker, and the sky lies in it
   vec2 ru=vec2(uv.x+(n2.r-.5)*.02,uh-(uv.y-uh)*.40-(n2.b-.5)*.03); vec3 rf=texture(tX,ru,2.6).rgb; g=mix(g,g*.42+rf*(.30+.34*exp(-max(v,0.)*2.2)),pud*.82); wp=pud*.85+.15*uWet; g+=rf*pow(clamp(dl-.95,0.,1.),1.4)*.5*uWet*(1.-.6*mid); c=mix(c,g,m); sh=mix(lum,dot(g,vec3(.3,.55,.15)),m); }
  c*=mix(1.,.62,(1.-side)*uHi*smoothstep(-.02,.22,v)); float pl=smoothstep(-.04,.10,v)*smoothstep(uGr.x*1.18,uGr.x*.72,abs(p.x/uR.x-.5)); c=mix(c,c*.9,pl);
@@ -157,11 +160,11 @@ void main(){ vec2 s=vec2(vS.x*uR.x,(1.-vS.y)*uR.y); vec2 p=(s-uW.xy-uW.zw)/uV.z+
 const VS_GRID = `#version 300 es
 precision highp float;
 layout(location=0) in vec4 aG; uniform vec4 uV,uW; out vec2 vG; out vec2 vS; void main(){ vec2 p=(aG.xy-uW.xy)*uV.z+uW.xy+uW.zw; gl_Position=vec4(p.x*uV.x*2.-1.,1.-p.y*uV.y*2.,0,1); vS=gl_Position.xy*.5+.5; vG=aG.zw; }`;
-const FS_GRID = HEAD + `in vec2 vG; in vec2 vS; uniform sampler2D tN,tL,tC,tE,tM,tW; uniform float uT,uPx,uOf,uOy,uSea,uMk,uNt; uniform vec3 uX; uniform vec3 uInk;
+const FS_GRID = HEAD + NCR + `in vec2 vG; in vec2 vS; uniform sampler2D tN,tL,tC,tE,tM,tW; uniform float uT,uPx,uOf,uOy,uSea,uMk,uNt; uniform vec3 uX; uniform vec3 uInk;
 // tC, tE: what lies on the ground, six points to a square, smooth. tM: the marks of the fight, painted flat by Field.paint (6_ten.js)
 vec2 cu(vec2 w){ return vec2((w.x+1.)/WCF,w.y/WRF); }
 float rim(float v,float a,float b,float c,float d){ return smoothstep(a,b,v)*(1.-smoothstep(c,d,v)); }
-void main(){ vec2 g=vec2(vG.x-uX.x,vG.y-uOf),w=vec2(g.x+uX.y,g.y+uOy),i=floor(g),f=g-i; bool in_=g.x>0.&&g.x<7.&&g.y>0.&&g.y<8.; vec4 n=texture(tN,w*.19),n2=texture(tN,w*.61+.3); vec2 e=min(f,1.-f); float wd=.022+uPx*.5; float fx=smoothstep(-.30,.25,w.x)*smoothstep(uX.z+.30,uX.z-.25,w.x)*(uX.z>7.5?mix(.55,1.,smoothstep(-.12,.02,g.x)*smoothstep(7.12,6.98,g.x)):1.),fade=fx*smoothstep(-.6,.5,vG.y)*smoothstep(8.3,7.7,vG.y); float wear=smoothstep(.34,.66,n.r+(n2.r-.5)*.5);
+void main(){ vec2 g=vec2(vG.x-uX.x,vG.y-uOf),w=vec2(g.x+uX.y,g.y+uOy),i=floor(g),f=g-i; bool in_=g.x>0.&&g.x<NC&&g.y>0.&&g.y<NR; vec4 n=texture(tN,w*.19),n2=texture(tN,w*.61+.3); vec2 e=min(f,1.-f); float wd=.022+uPx*.5; float fx=smoothstep(-.30,.25,w.x)*smoothstep(uX.z+.30,uX.z-.25,w.x)*(uX.z>NC+.5?mix(.55,1.,smoothstep(-.12,.02,g.x)*smoothstep(NC+.12,NC-.02,g.x)):1.),fade=fx*smoothstep(-.6,.5,vG.y)*smoothstep(NR+.3,NR-.3,vG.y); float wear=smoothstep(.34,.66,n.r+(n2.r-.5)*.5);
  vec3 L=lit(texture(tL,vS).rgb); vec3 c=vec3(0.); float al=0.;
 #define OVER(col,a) { float A_=a; c=c*(1.-A_)+(col)*A_; al=al*(1.-A_)+A_; }
  vec2 dz=w+(n2.rb-.5)*.20+(n.rb-.5)*.16; vec4 K=texture(tC,cu(dz)); vec2 ds=w+(n2.rb-.5)*.07+(n.rb-.5)*.12; float oil=texture(tC,cu(ds)).b,hot=texture(tE,cu(ds)).r; float wet=0.;
@@ -171,7 +174,7 @@ void main(){ vec2 g=vec2(vG.x-uX.x,vG.y-uOf),w=vec2(g.x+uX.y,g.y+uOy),i=floor(g)
   // deep water: a hole in the ground with foam at its lip, darker ring by ring like the soundings on a chart
   if(K.g>.06){ float a=smoothstep(.34,.47,K.g),z=smoothstep(.42,1.,K.g); vec3 q=mix(vec3(.045,.150,.200),vec3(.004,.022,.045),z); float ct=abs(fract(K.g*3.1+(n.b-.5)*.25-uT*.035)-.5); q+=vec3(.10,.30,.36)*smoothstep(.10,.02,ct)*(1.-z)*.75; float sw=pow(max(0.,sin(w.y*5.2+fl.r*7.-uT*.8+w.x*.7)),9.); q+=vec3(.14,.36,.44)*sw*fk.r*.9+L*.30; OVER(q,a*.965); float lip=rim(K.g+(fk.r-.5)*.12,.32,.44,.50,.64)*smoothstep(.30,.62,fl.b+.22*sin(uT*1.1+w.x*3.)); c+=vec3(.72,.90,.90)*lip*.72; al=max(al,lip*.6); float ed=rim(K.g,.18,.32,.33,.42); OVER(vec3(.006,.018,.022),ed*.55); }
   // oil: black glass with a skin of colours and one hard highlight along its edge
-  float ob=max(oil,hot); if(ob>.06){ float a=smoothstep(.40,.48,ob),bv=(ob-max(texture(tC,cu(ds+lo)).b,texture(tE,cu(ds+lo)).r))*3.2; float fi=textureLod(tN,w*vec2(.075,.10)+vec2(uT*.006,uT*.004),2.).r*2.6+ob*.9+w.x*.10; vec3 ir=.5+.5*cos(6.2832*(fi+vec3(.0,.33,.62))); vec3 q=vec3(.012,.011,.014)+ir*vec3(.17,.15,.22)*pow(max(0.,sin(fi*9.+fl.b*3.)),4.)*smoothstep(.46,.70,ob)*(.5+.6*fk.r)+uInk*pow(max(0.,1.-abs(fl.b-.55)*7.),3.)*.12; q+=vec3(.95,.90,.80)*clamp(bv,0.,1.)*rim(ob,.44,.50,.56,.70)*.80+vec3(.42,.40,.38)*rim(ob,.43,.47,.48,.54)*.55+L*L*.8; OVER(q,a*.93);
+  float ob=max(oil,hot); if(ob>.06){ float a=smoothstep(.40,.48,ob),bv=(ob-max(texture(tC,cu(ds+lo)).b,texture(tE,cu(ds+lo)).r))*3.2; float fi=textureLod(tN,w*vec2(.075,.10)+vec2(uT*.006,uT*.004),2.).r*2.6+ob*.9+w.x*.10; vec3 ir=.5+.5*cos(6.2832*(fi+vec3(.0,.33,.62))); vec3 q=vec3(.020,.016,.015)+ir*vec3(.40,.31,.46)*pow(max(0.,sin(fi*11.+fl.b*3.)),2.6)*smoothstep(.46,.70,ob)*(.5+.6*fk.r)+uInk*pow(max(0.,1.-abs(fl.b-.55)*7.),3.)*.12; q+=vec3(.95,.90,.80)*clamp(bv,0.,1.)*rim(ob,.44,.50,.56,.70)*.80+vec3(.42,.40,.38)*rim(ob,.43,.47,.48,.54)*.55+L*L*.8; OVER(q,a*.93);
    if(hot>.05){ float t0=texture(tN,w*vec2(.45,.50)+vec2(uT*.02,uT*.16)).r,t1=texture(tN,w*vec2(.95,1.1)+vec2(-uT*.05,uT*.27)).r; float h=clamp((t0*.75+t1*.55-.38)*1.9,0.,1.15)*smoothstep(.36,.66,hot); c=mix(c,c*.35,hot)+ramp(h*.78,vec3(1.,.40,.10))*.62*hot; c+=vec3(1.,.50,.14)*rim(hot+(t1-.5)*.2,.34,.44,.50,.62)*.9; al=max(al,h*.5); } }
   // ice: pale and hard, cracks through it, a lit edge
   if(K.a>.06){ float ka=texture(tC,cu(w+(floor(n2.rb*5.)/5.-.4)*.16)).a,a=smoothstep(.40,.46,ka),bv=(K.a-K2.a)*3.; float cr=pow(texture(tN,w*.23+.4).g,3.),c2=pow(texture(tN,w*.52+.1).g,5.); vec3 q=mix(vec3(.30,.52,.60),vec3(.62,.82,.88),n.r*.6+n2.r*.5)*.72; q=q*(1.-cr*.5)+vec3(.9,1.,1.)*(c2*.6+clamp(bv,0.,1.)*.45)-vec3(.2,.16,.12)*clamp(-bv,0.,1.); q+=vec3(1.)*pow(max(0.,sin((w.x+w.y*1.3)*2.2-uT*.7)),50.)*.22+L*.5; OVER(q,a*.90); c+=vec3(.9,1.,1.)*rim(ka,.36,.44,.47,.56)*.5; } }
@@ -181,7 +184,7 @@ void main(){ vec2 g=vec2(vG.x-uX.x,vG.y-uOf),w=vec2(g.x+uX.y,g.y+uOy),i=floor(g)
  float jx=(n2.r-.5)*.035; float ln=max(smoothstep(wd,wd*.25,abs(e.x+jx)),smoothstep(wd,wd*.25,abs(e.y+jx))); float hl=max(smoothstep(wd,0.,abs(e.x+jx-.035)),smoothstep(wd,0.,abs(e.y+jx-.035)));
  float dk=ln*.42*mix(wear,1.,.35)*fade; OVER(vec3(.012,.030,.036),dk); c+=(uInk*.55+L*.5)*hl*.085*wear*fade;
  { float wl=min(1.,texture(tW,vS).r); c*=mix(vec3(1.),vec3(.42,.55,.66),uNt*(1.-wl)*.85)+vec3(1.5,.85,.35)*wl*.8; }
- if(in_){ vec4 m=texture(tM,vec2(g.x/7.,g.y/8.))*uMk; c=c*(1.-m.a)+m.rgb*1.12; al=max(al,m.a); }
+ if(in_){ vec4 m=texture(tM,vec2(g.x/NC,g.y/NR))*uMk; c=c*(1.-m.a)+m.rgb*1.12; al=max(al,m.a); }
  o=vec4(c,al)*smoothstep(-1.1,-.1,vG.y); }`.replace('WRF', WR + '.').replace('WCF', (WC + 2) + '.');
 // your lamp on the ground, small and soft: a pool at your feet, one round each it reaches, drawn out away from you, and the way there. uH: where you stand, a square, how bright. uF: the same of each
 const FS_LAMP = HEAD + `in vec2 vS; uniform vec4 uV,uW,uH; uniform vec4 uF[8]; uniform int uN; uniform vec2 uR;
@@ -833,10 +836,10 @@ Object.assign(Field.prototype, {
     // ground
     const bio = this.C.bio, sc = this.scene, art = G.pic('bio/' + sc, () => artPx('bio/' + sc)), bg = art || (T - this.t0 < 5 ? G.white : null) || G.pic('scn', () => scenery(Math.round(W), Math.round(H), bio, this.geo), { mip: false }); this.ahead(G); G.to(G.sc, 1); gl.disable(gl.BLEND); const fl = art && this.floorPic(G); let u = G.use(G.P.bg, [bg || G.white, f.noise, G.li.t, fl || G.white, G.lw.t]); gl.uniform1f(u.uNt, this.nt); this.floorSet(gl, u, fl); const hz = this.geo.top - H * .012;
     const fr = this.frame(art); const D = this.dol, ax = art ? .5 - W / 2 / fr.w : .015, ay = art ? -fr.y / fr.h : .01, bx = art ? 1 / fr.w : .97 / W, by = art ? 1 / fr.h : .98 / H; gl.uniform4f(u.uI, ax + bx * (W / 2 - W / 2 / D.k), ay + by * (D.hz - D.hz / D.k), bx / D.k, by / D.k); 
-    gl.uniform3f(u.uG, art ? fr.ky : 1, art ? fr.st : 0, fr.T); gl.uniform2f(u.uR, W, this.Hc); gl.uniform4f(u.uCam, this.cam[0] * (art ? 1 : .4), this.cam[1] * (art ? 1 : .4), art ? 1 : .8, art ? 1 : .8); gl.uniform1f(u.uWet, B.wet); gl.uniform1f(u.uHz, D.hz + ((art ? fr.hz : hz) - D.hz) * D.k); gl.uniform3f(u.uGr, Math.min(.62, this.geo.cw * 3.6 / W), B.gr[0], art ? B.gr[1] : 1); gl.uniform1f(u.uFl, this.cm ? 0 : X.sky * (.6 + .4 * Math.sin(T * 70))); gl.uniform3fv(u.uFog, B.fog); gl.uniform1f(u.uFk, this.fogK); G.tri();
-    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); this.drawGrid(G, gl, B); G.layer(LG);
+    gl.uniform3f(u.uG, art ? fr.ky : 1, art ? fr.st : 0, fr.T); gl.uniform2f(u.uR, W, this.Hc); gl.uniform4f(u.uCam, this.cam[0] * (art ? 1 : .4), this.cam[1] * (art ? 1 : .4), art ? 1 : .8, art ? 1 : .8); gl.uniform1f(u.uWet, B.wet); gl.uniform1f(u.uHz, D.hz + ((art ? fr.hz : hz) - D.hz) * D.k); gl.uniform3f(u.uGr, Math.min(.62, this.geo.cw * COLS * .515 / W), B.gr[0], art ? B.gr[1] : 1); gl.uniform1f(u.uFl, this.cm ? 0 : X.sky * (.6 + .4 * Math.sin(T * 70))); gl.uniform3fv(u.uFog, B.fog); gl.uniform1f(u.uFk, this.fogK); G.tri();
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); this.pack(G, B); G.poses(); const bod = (i, j, q) => { const u = G.use(G.P.spr, [q.t, f.noise, G.li.t, G.pt, G.lw.t]); gl.uniform1f(u.uMode, 0); gl.uniform1f(u.uNt, this.nt); G.bodies(u, q.m, q.t, i, j - i); }; for (let i = 0; i < this.rf; i++) bod(i, i + 1, this.rw[i]); /* grates in the ground: under the squares and every mark */ this.drawGrid(G, gl, B); G.layer(LG);
     // creatures, far to near, with effects threaded between the rows
-    this.pack(G, B); G.poses(); this.shadows(G, gl, B); let r = 1; for (let i = 0; i < this.rn;) { const q = this.rw[i]; while (r < q.r) G.layer(r++); let j = i + 1; while (j < this.rn && this.rw[j].m === q.m && this.rw[j].r === q.r) j++; const u = G.use(G.P.spr, [q.t, f.noise, G.li.t, G.pt, G.lw.t]); gl.uniform1f(u.uMode, 0); gl.uniform1f(u.uNt, this.nt); G.bodies(u, q.m, q.t, i, j - i); i = j; } while (r < LF) G.layer(r++); G.layer(LF); G.layer(LN - 1);
+    this.shadows(G, gl, B); let r = 1; for (let i = this.rf; i < this.rn;) { const q = this.rw[i]; while (r < q.r) G.layer(r++); let j = i + 1; while (j < this.rn && this.rw[j].m === q.m && this.rw[j].r === q.r) j++; bod(i, j, q); i = j; } while (r < LF) G.layer(r++); G.layer(LF); G.layer(LN - 1);
     // glow, then the final grade
     gl.disable(gl.BLEND); const bl = Q > 0; if (bl) { u = G.use(G.P.down, [G.sc.t]); const lv = Q > 2 ? 4 : 3; let src = G.sc; for (let i = 0; i < lv; i++) { G.to(G.bl[i], 1); gl.bindTexture(gl.TEXTURE_2D, src.t); gl.uniform2f(u.uR, .5 / G.bl[i].w, .5 / G.bl[i].h); gl.uniform1f(u.uK, i ? 0 : .95); G.tri(); src = G.bl[i]; } gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); u = G.use(G.P.up, [G.sc.t]); for (let i = lv - 1; i > 0; i--) { G.to(G.bl[i - 1]); gl.bindTexture(gl.TEXTURE_2D, G.bl[i].t); gl.uniform2f(u.uR, 1 / G.bl[i].w, 1 / G.bl[i].h); gl.uniform1f(u.uK, .95); G.tri(); } gl.disable(gl.BLEND); }
     G.to(null); u = G.use(G.P.comp, [G.sc.t, G.bl[0].t, G.di.t, f.noise]); gl.uniform1f(u.uBl, bl ? .3 : 0); gl.uniform1f(u.uDs, warp ? 1 : 0); gl.uniform1f(u.uHurt, Math.min(1, this.hurt)); gl.uniform1f(u.uFlash, this.cm ? 0 : Math.min(.85, this.flash * .7)); gl.uniform3fv(u.uFlC, this.fc); gl.uniform1f(u.uVig, 1); gl.uniform3f(u.uVc, .10, .19, .22); gl.uniform1f(u.uSat, B.sat); gl.uniform1f(u.uCA, this.cm || Q < 2 ? 0 : this.ca); gl.uniform1f(u.uFocus, this.cm ? 0 : sm(0, .5, X.focus) * .8); gl.uniform2fv(u.uFp, X.fp); const dk = 1 - this.dk * (this.cm ? .4 : .76); gl.uniform3f(u.uGain, B.gain[0] * dk, B.gain[1] * dk, B.gain[2] * dk); gl.uniform3fv(u.uLift, B.lift); gl.uniform2f(u.uR, W, this.Hc); G.tri(); this.text(dt);
@@ -865,11 +868,11 @@ Object.assign(Field.prototype, {
   // ----- the pose table -----
   pack(G, B) {
     const L = this.ord; L.length = 0; const put = v => { v.lay = this.layerOf(v); v.key = v.lay * 100 + (v.kid ?? (v.kid = v.boss ? 0 : 1 + [...v.ty].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 89, 7))) + v.Y * .01; L.push(v); }; for (const v of this.V.values()) put(v); this.standing(L); for (let i = 1; i < L.length; i++) { const v = L[i]; let j = i - 1; while (j >= 0 && L[j].key > v.key) { L[j + 1] = L[j]; j--; } L[j + 1] = v; }
-    this.rn = 0; for (const v of L) if (v.thing && !v.B) this.still(G, v, B); else this.rows(G, v, B); this.rs = this.rn; G.pn = this.rn;
+    this.rn = 0; for (const v of L) if (v.thing && !v.B) this.still(G, v, B); else this.rows(G, v, B); this.rs = this.rn; G.pn = this.rn; this.rf = 0; while (this.rf < this.rn && this.rw[this.rf].r === 0) this.rf++;
   },
   row(G, pic, r, body, k) { const q = this.rw[this.rn]; if (this.rn >= G.PN) return 0; q.t = pic.t; q.m = pic.m; q.r = r; const o = this.rn++ * RW * 4; body.write(G.pa, o + RH * 4, k); G.pa.set(HD, o); return 1; },
         shadows(G, gl, B) {
-    if (!this.rs) return; const u = G.use(G.P.shd, [G.white, G.fx.noise, G.li.t, G.pt, G.lw.t]); gl.uniform1f(u.uNt, this.nt); gl.uniform2f(u.uSun, B.sun[0], B.sun[1]); gl.uniform1f(u.uBr, (.50 + B.wet * .34)); for (let md = B.wet > .3 && this.Q > 1 ? 2 : 1; md > 0; md--) { gl.uniform1f(u.uMode, md); for (let i = 0; i < this.rs;) { const q = this.rw[i]; let j = i + 1; while (j < this.rs && this.rw[j].m === q.m) j++; G.bodies(u, q.m, q.t, i, j - i); i = j; } }
+    if (!this.rs) return; const u = G.use(G.P.shd, [G.white, G.fx.noise, G.li.t, G.pt, G.lw.t]); gl.uniform1f(u.uNt, this.nt); gl.uniform2f(u.uSun, B.sun[0], B.sun[1]); gl.uniform1f(u.uBr, (.50 + B.wet * .34)); for (let md = B.wet > .3 && this.Q > 1 ? 2 : 1; md > 0; md--) { gl.uniform1f(u.uMode, md); for (let i = this.rf; i < this.rs;) { const q = this.rw[i]; let j = i + 1; while (j < this.rs && this.rw[j].m === q.m) j++; G.bodies(u, q.m, q.t, i, j - i); i = j; } }
   },
   // ----- the ground answers -----
       // ----- coming in -----
@@ -987,9 +990,9 @@ Object.assign(Field.prototype, {
         // a soft dark breath behind words, never a box
   soft(x, cx, cy, rx, ry, a) { x.save(); x.globalAlpha = a; x.translate(cx, cy); x.scale(1, ry / rx); const g = x.createRadialGradient(0, 0, 0, 0, 0, rx); g.addColorStop(0, 'rgba(3,7,9,1)'); g.addColorStop(.45, 'rgba(3,7,9,.72)'); g.addColorStop(1, 'rgba(3,7,9,0)'); x.fillStyle = g; x.fillRect(-rx, -rx, rx * 2, rx * 2); x.restore(); },
   banner(x) {
-    const b = this.B, W = this.W, H = this.H; b.t += this.rdt; const a = Math.min(1, b.t * 4, (b.d - b.t) * 2.4); if (a <= 0 && b.t > .1) { this.B = null; if (this.BQ?.length) this.big(...this.BQ.shift()); return; } const hero = b.k > 1, bs = b.k === 2 && this.hero, y = bs ? Math.min(H * .60, this.head(this.hero).y - this.hero.o.S * .95 - 30) : H * (hero ? .86 : .47), e = eo(Math.min(1, b.t * 2.2)); let z = Math.min(hero ? 36 : 27, W * (hero ? .086 : .066)); x.font = `700 ${z}px ${FG}`; const w0 = x.measureText(b.s).width; if (w0 > W * .86) z *= W * .86 / w0; z = Math.round(z); const g = Glyph.get(b.s, b.c, z, 700, FG), hh = z * 1.15 + (b.sub ? 20 : 4);
-    this.soft(x, W / 2, y + hh / 2 - z * .7, Math.min(W * .62, 420), hh * 1.15, .86 * a); x.globalAlpha = a; 
-    const s = 1 + (1 - e) * .16; x.drawImage(g.cv, W / 2 - g.w * s / 2, y - g.h * s * .74 + z * .06, g.w * s, g.h * s); if (b.sub) { x.globalAlpha = a * clamp((b.t - .18) * 5, 0, 1); x.font = `500 14px ${FN}`; x.fillStyle = '#e9dcc0'; x.fillText(b.sub, W / 2, y + z * .28 + 12, W * .92); } x.globalAlpha = 1;
+    const b = this.B, W = Math.min(this.W, this.R.w + 16), H = this.H, MX = this.R.x + this.R.w / 2; /* over the board, not under the cards beside it */ b.t += this.rdt; const a = Math.min(1, b.t * 4, (b.d - b.t) * 2.4); if (a <= 0 && b.t > .1) { this.B = null; if (this.BQ?.length) this.big(...this.BQ.shift()); return; } const hero = b.k > 1, bs = b.k === 2 && this.hero, y = bs ? Math.min(H * .60, this.head(this.hero).y - this.hero.o.S * .95 - 30) : H * (hero ? .86 : .47), e = eo(Math.min(1, b.t * 2.2)); let z = Math.min(hero ? 36 : 27, W * (hero ? .086 : .066)); x.font = `700 ${z}px ${FG}`; const w0 = x.measureText(b.s).width; if (w0 > W * .86) z *= W * .86 / w0; z = Math.round(z); const g = Glyph.get(b.s, b.c, z, 700, FG), hh = z * 1.15 + (b.sub ? 20 : 4);
+    this.soft(x, MX, y + hh / 2 - z * .7, Math.min(W * .62, 420), hh * 1.15, .86 * a); x.globalAlpha = a; 
+    const s = 1 + (1 - e) * .16; x.drawImage(g.cv, MX - g.w * s / 2, y - g.h * s * .74 + z * .06, g.w * s, g.h * s); if (b.sub) { x.globalAlpha = a * clamp((b.t - .18) * 5, 0, 1); x.font = `500 14px ${FN}`; x.fillStyle = '#e9dcc0'; x.fillText(b.sub, MX, y + z * .28 + 12, W * .92); } x.globalAlpha = 1;
   },
   // ----- loot -----
           });
@@ -1334,6 +1337,8 @@ Object.assign(Field.prototype, {
     this.gp = [];
     this.gk.fill(0);
     this.shOn = null;
+    for (const q of this.sh) (q.want.fill(0), q.cur.fill(0)); /* nothing of the last place lies about in this one */
+    this.shT = 0;
     this.fire0 = '';
     this.L0 = [];
     this.laid(v.things);
@@ -1341,7 +1346,7 @@ Object.assign(Field.prototype, {
     for (const t of v.things) if (t.open) for (const p of this.gp) if (p.wy === t.y && p.c === t.c) p.open = 1;
     for (const u of v.units) this.unit(u, 1);
     this.lights(v.fire);
-    const two = k => ['mon/' + k, 'mon/' + k + '_a'],
+    const two = k => (k === 'keg' ? ['prop/keg'] : ['mon/' + k, 'mon/' + k + '_a']),
       gk = this.floorKey(),
       first = [`bio/${this.scene}`, gk, ...v.units.flatMap(u => two(u.ty)), ...[1, 2, 3].map(n => `prop/${v.bio}_rock${n}`), 'prop/chest', 'prop/chest_open', 'prop/lantern'],
       keep = new Set([...first, ...v.pre.flatMap(two)]);
@@ -1382,7 +1387,7 @@ Object.assign(Field.prototype, {
       at = t => (THING[t.k] ? t.k : 'shrine');
     this.L0 = [];
     for (let y = 0; y < v.h; y++)
-      for (let c = 0; c < this.wd; c++) if (v.g[y][c] === DEEP || (v.g[y][c] && !S.has(y * this.wd + c))) this.L0.push([y, c, v.g[y][c] === ROCK ? 'rock' : 'deep']);
+      for (let c = 0; c < this.wd; c++) if (v.g[y][c] === DEEP || (v.g[y][c] && !S.has(y * this.wd + c))) this.L0.push([y, c, ['', 'rock', 'deep', 'oil', 'pool'][v.g[y][c]] || 'deep']);
     for (const t of things) this.L0.push([t.y, t.c, at(t)]);
   },
   things(L) {
@@ -1427,7 +1432,7 @@ Object.assign(Field.prototype, {
     this.V.set(n.id, n);
     if (n.me) this.hero = n;
     const k = 'mon/' + n.ty;
-    if (this.g && !this.g.T.has(k)) this.pre = [k, k + '_a', ...this.pre.filter(q => q !== k && q !== k + '_a')];
+    if (this.g && n.ty !== 'keg' && !this.g.T.has(k)) this.pre = [k, k + '_a', ...this.pre.filter(q => q !== k && q !== k + '_a')];
     return n;
   },
   // ---------- where the board lies ----------
@@ -1466,17 +1471,19 @@ Object.assign(Field.prototype, {
     const R = this.R,
       s0 = 0.86,
       a = 1 - s0;
+    const HEAD_ = R.y > 8 ? 0.5 : 0.95, // (nothing lies over it on a phone on its side) room over the far row for whoever stands in it, in squares
+      FLAT = 0.6; // no square is lower than this, to its width
     let cw = Math.min((R.w - 8) / COLS, 150),
-      hd = cw * 0.74,
-      hh = R.h - hd - 8;
+      hd = cw * HEAD_,
+      hh = R.h - hd - 6;
     const most = cw * ROWS * 0.9;
     if (hh > most) hh = most;
-    else if (hh < cw * ROWS * 0.62) {
-      cw = (R.h - 8) / (ROWS * 0.62 + 0.74);
-      hd = cw * 0.74;
-      hh = cw * ROWS * 0.62;
+    else if (hh < cw * ROWS * FLAT) {
+      cw = (R.h - 6) / (ROWS * FLAT + HEAD_);
+      hd = cw * HEAD_;
+      hh = cw * ROWS * FLAT;
     }
-    const spare = R.h - hd - 8 - hh,
+    const spare = R.h - hd - 6 - hh,
       top = R.y + hd + spare * 0.62,
       bot = top + hh,
       hz = top - Math.max(16, cw * 0.42),
@@ -2008,7 +2015,7 @@ Object.assign(Field.prototype, {
           v.f = [-1, 0];
           v.pose = null;
           if (!this.nf++) {
-            this.big('They run', '#ffe2a0', e.why === 'half' ? 'Half are down. The rest are no match' : e.why === 'lone' ? 'Alone and hurt' : 'What they carry they drop', 1);
+            this.big('They leave', '#ffe2a0', e.why === 'harmless' ? 'Nobody is left who could hurt you' : 'What they carry they drop', 1);
             sfx('tide_down', { v: 0.7 });
             sfx('a_cry', { v: 0.7 });
             w = 260;
@@ -2098,6 +2105,10 @@ Object.assign(Field.prototype, {
           v.y = e.y;
           v.c = e.c;
           const far = Math.abs(v.y - v.y0) + Math.abs(v.c - v.c0) > 1;
+          if (e.wk) {
+            /* all his steps come at once: he goes square by square, never across a corner */ (v.wp ??= []).push([v.y + v.h - 1, v.c + (v.w - 1) / 2]);
+            v.wsp = 8;
+          } else v.wp = null;
           if (e.how === 'drag' || e.how === 'push') {
             v.drag = 1;
             if (g && e.how === 'drag') this.heels(v);
@@ -2188,7 +2199,7 @@ Object.assign(Field.prototype, {
           sfx('burn', { v: 1.1 });
           const o = {};
           for (const k of this.fire0.split(',')) if (k) o[k] = 1;
-          for (const [y, c] of e.L) if (this.C.g[y]?.[c] === 0) o[y * this.wd + c] = 1;
+          for (const [y, c] of e.L) if ((v => v === 0 || v === GROUND.oil.g)(this.C.g[y]?.[c])) o[y * this.wd + c] = 1;
           this.lights(o);
           if (g)
             for (const [y, c] of e.L) {
@@ -2249,7 +2260,7 @@ Object.assign(Field.prototype, {
         break;
       case 'theirs':
         this.act = null;
-        this.pc = clamp((TURN_MS + Math.max(0, this.foes().length - 5) * 260) / Math.max(1, e.ms || 1), 0.42, 1);
+        this.pc = clamp((TURN_MS + Math.max(0, this.foes().length - 5) * 150) / Math.max(1, e.ms || 1), 0.42, 1);
         w = 50;
         break; // the more of them there are, the quicker each has his say
       case 'blow':
@@ -2392,6 +2403,8 @@ Object.assign(Field.prototype, {
         w = 500;
         break;
     }
+    if (e.wk) w = 0;
+    if (e.t === 'turn' && e.wks && [...this.V.values()].some(v => v.wp && !v.dead)) w += Math.min(300, 60 + e.wks * 70);
     this.wait += (this.cm ? w * 0.6 : w) * this.pc;
     this.on(e);
   },
@@ -2636,9 +2649,10 @@ Object.assign(Field.prototype, {
         x.fillStyle = '#ffb27a';
         for (const o of [0, 20]) {
           x.beginPath();
-          x.moveTo(X + Q / 2 - 17, Y + 26 + o);
-          x.lineTo(X + Q / 2, Y + 40 + o);
-          x.lineTo(X + Q / 2 + 17, Y + 26 + o);
+          const u = w.hat ? 14 : 0; /* over the edge they come down the shore, through a hatch they come up */
+          x.moveTo(X + Q / 2 - 17, Y + 26 + o + u);
+          x.lineTo(X + Q / 2, Y + 40 + o - u);
+          x.lineTo(X + Q / 2 + 17, Y + 26 + o + u);
           x.lineWidth = 6;
           x.stroke();
         }
@@ -3059,6 +3073,7 @@ Object.assign(Field.prototype, {
         hot = I.look === v.id;
       soft.push({ id: v.id, x0: t.x - hw, x1: t.x + hw, y0: t.y, y1: t.y + t.S * 0.34, k: v.me ? 3 : 1.6 });
       if (!(v.thing && v.ty === 'c_rod') && (v.slk < 0.5 || hot || pv)) hard.push(this.barBox(v, z));
+      if (v.cap != null && v.px != null) hard.push({ x0: v.px - v.pS * 0.17, x1: v.px + v.pS * 0.17, y0: v.py - v.pS * 0.17, y1: v.py + v.pS * 0.17 }); // the plate of a captain's pennant (6_mob.js)
       if (v.wear && v.wx != null) hard.push({ x0: v.wx - v.wS * 0.36, x1: v.wx + v.wS * 0.36, y0: v.wy_ - v.wS * 0.38, y1: v.wy_ + v.wS * 0.36 });
       if (pv && (pv.d || pv.dead || pv.g)) hard.push({ x0: t.x - (pv.x ? 52 : 24) * z, x1: t.x + (pv.x ? 52 : 24) * z, y0: Math.max(R.y, t.y - 26 * z), y1: Math.max(R.y, t.y - 26 * z) + (pv.x ? 46 : 27) * z });
       else if (s && (s.to || s.m || hot)) U.push({ v, s, t, hot });
@@ -3093,7 +3108,7 @@ Object.assign(Field.prototype, {
         const b = this.signBox(x, u.s, z * f, u.hot);
         for (const [dx, dy] of D) {
           const cx = clamp(u.t.x + dx * S + Math.sign(dx) * (Math.abs(dy) < 0.3 && dy > -0.1 ? b.w * 0.5 : 0), R.x + b.w / 2 + 3, R.x + R.w - b.w / 2 - 3),
-            cy = Math.max(R.y - 4 + b.h / 2, u.t.y - 3 * z - b.h / 2 + dy * S),
+            cy = Math.max(R.y + (R.y > 8 ? -4 : 3) + b.h / 2, u.t.y - 3 * z - b.h / 2 + dy * S),
             q = { x0: cx - b.w / 2 - 2, x1: cx + b.w / 2 + 2, y0: cy - b.h / 2 - 2, y1: cy + b.h / 2 + 2 };
           let c = (1 - f) * 900 + Math.hypot(cx - u.t.x, (cy + b.h / 2 - u.t.y) * 1.2) * 3;
           for (const h of hard) {
@@ -3602,6 +3617,11 @@ Object.assign(Field.prototype, {
       x.lineTo(G.xr(COLS, r), G.yr(r));
     }
     x.stroke();
+    for (const p of this.hx || []) {
+      const q = this.at(p.wy, p.c),
+        im = ART.get('prop/hatch');
+      if (im && p.wy >= this.top && p.wy < this.top + ROWS) x.drawImage(im, q.x - q.s / 2, q.y - q.s * 0.56, q.s, q.s * 0.94);
+    }
     this.lamp(dt);
     for (const v of this.V.values())
       if (v.lit) {
@@ -3624,7 +3644,7 @@ Object.assign(Field.prototype, {
         continue;
       }
       const o = this.place(v),
-        im = ART.get('mon/' + v.ty + (v.B.m > 0.5 ? '_a' : '')) || ART.get('mon/' + v.ty);
+        im = v.ty === 'keg' ? ART.get('prop/keg') : ART.get('mon/' + v.ty + (v.B.m > 0.5 ? '_a' : '')) || ART.get('mon/' + v.ty);
       if (!im) continue;
       x.save();
       if (!v.ally && !v.lit) x.filter = 'brightness(.62) saturate(.6)';
@@ -4377,7 +4397,7 @@ const SOULW = 1.98,
 // Sizes are read off the events themselves (weigh): 1 a graze, 2 a solid blow (a kill, or a big share of a life), 3 a boss falling, a rush, or a third of a boss gone in one act. 3 is rare: slow for less than half a second, the eye leans in, the lantern flares, the shore answers.
 // Time: this.wait is only as long as the next thing has to wait for this one. Bodies, sparks and figures go on by themselves; 'rest' (and with it the finger) does not wait for them.
 const TURN_MS = 1750, // what a whole turn of theirs may cost at speed 1, holds not counted; each beyond five adds to it
-  COST = { move: 70, blow: 150, hit: 110, tick: 50, st: 10, die: 45, guard: 35, drop: 40, miss: 55, short: 25, frozen: 60, wind: 45, beam: 110, spawn: 50, heal: 50, boom: 60, bump: 110, tide: 200, loot: 40 };
+  COST = { move: 70, blow: 150, hit: 110, tick: 50, st: 10, die: 45, guard: 35, drop: 40, miss: 55, short: 25, frozen: 60, wind: 45, beam: 110, spawn: 50, heal: 50, boom: 60, bump: 110, tide: 200, loot: 40, called: 260, lid: 260, broke: 520 };
 const HITL = [0, 0.24, 0.46, 0.6],
   HITB = [0, 0.1, 0.2, 0.34]; // how far a body lights up when it is struck, by the size of the blow
 Object.assign(Field.prototype, {
@@ -4393,13 +4413,14 @@ Object.assign(Field.prototype, {
       need = 0,
       mine = 0,
       ms = 0;
+    this.strollers(L);
     for (const e of L) {
       if (e.t === 'theirs') foe = e;
       else if (e.t === 'turn' && foe) {
         foe.ms = ms;
         foe = 0;
       }
-      if (foe) ms += COST[e.t] || 0;
+      if (foe && !e.wk) ms += COST[e.t] || 0;
       if (e.t === 'cast' || e.t === 'blow' || e.t === 'mswing' || e.t === 'mshot') {
         cast = e;
         e.z = 0;
@@ -4447,6 +4468,24 @@ Object.assign(Field.prototype, {
       this.qk = clamp(1 + 0.4 * this.swp + (this.did.length > 2 ? 0.5 : 0), 1, 2.5);
       if (great) this.qk = 1; /* the great ones keep their time */
     } else if (L.some(e => e.t === 'theirs')) this.qk = 1;
+  },
+  // in their turn, whoever only walks has no moment of his own: he sets out with the others and the next one begins. wk on his events
+  strollers(L) {
+    const a = L.findIndex(e => e.t === 'theirs'),
+      b = L.findIndex((e, i) => i > a && e.t === 'turn');
+    if (a < 0) return;
+    const T = L.slice(a, b < 0 ? undefined : b),
+      busy = new Set();
+    for (const e of T) {
+      if (!/^(move|turnto|plan|short|st|guard|wind)$/.test(e.t) || (e.t === 'move' && e.how !== 'walk')) for (const k of [e.id, e.by, e.a, e.b]) if (k != null) busy.add(k);
+    }
+    const n = {};
+    for (const e of T)
+      if (e.id && !busy.has(e.id) && /^(move|short|wind)$/.test(e.t) && !this.V.get(e.id)?.boss) {
+        e.wk = 1;
+        if (e.t === 'move') n[e.id] = (n[e.id] || 0) + 1;
+      }
+    if (b >= 0) L[b].wks = Math.max(0, ...Object.values(n)); /* they are there before it is your turn */
   },
   // how fast the clock of the fight goes: never quick through a great moment
   pace() {
@@ -5329,6 +5368,484 @@ Object.assign(Field.prototype, {
     this.nt = null;
     start.call(this, v);
   };
+}
+// ================= 12.0: companies. Kegs, hatches, the captain's pennant, who is caught between, the name of a company when it wakes =================
+// The rules are fight.js. c.js gives with the units: prop (a keg), fuse (it burns), cap (the sign of his order, '' without one). With start(v): hatch [[y, c]].
+// In I: hats [{ y, c, now, n, of, us }] hatches somebody comes up through next turn (n: turns he has been held down, us: one of yours stands on it), pin [[a, b]] the two squares you are caught between,
+// burn [[y, c]] what a card would set on fire, blast [[y, c]] where a keg would hurt. Pictures: studio/art/props/hatch.py, pennon.py; prop/keg.
+RIGS.keg = { t: [.2, .08, .2, .4], way: 'cast', gait: 'still', sp: 6, die: 'burst', wt: 0.9, b: ['hip -1 40 50 88 50 60  50 88 50 60'] };
+TALL.keg = 1.45;
+{
+  const P = Field.prototype,
+    was = {},
+    KEG = v => v.ty === 'keg',
+    HOT = [1, 0.5, 0.18],
+    FLAME = new Path2D(IC.flame);
+  for (const k of ['start', 'unit', 'rest', 'look', 'foes', 'standing', 'still', 'shoreFx', 'planFx', 'run', 'paint', 'text', 'show', 'lines', 'bar', 'barBox', 'sign']) was[k] = P[k];
+  Object.assign(P, {
+    signOf: k => SG[k] || SG.blade, // for the plate over the board (c.js)
+    start(v) {
+      this.hx = (v.hatch || []).map(([y, c]) => ({ thing: 1, k: 'hatch', wy: y, c, ph: y * 1.7 + c, sh: 0, on: 0 }));
+      this.co = this.pf = null;
+      this.HL = 0;
+      was.start.call(this, v);
+      this.first([...(this.hx.length ? ['prop/hatch', 'prop/hatch_on'] : []), ...(v.units.some(u => u.cap != null) ? ['prop/pennon'] : []), 'prop/keg']);
+      for (const k of ['hatch', 'hatch_on', 'pennon', 'keg']) ART.get('prop/' + k);
+    },
+    unit(u, still) {
+      const n = was.unit.call(this, u, still);
+      if (u.cap != null) this.first(['prop/pennon']);
+      return n;
+    },
+    rest(w) {
+      was.rest.call(this, w);
+      for (const u of w.units) {
+        const v = this.V.get(u.id);
+        if (v) Object.assign(v, { fuse: u.fuse, cap: u.cap });
+      }
+    },
+    look(G, ty, atk) {
+      if (ty !== 'keg') return was.look.call(this, G, ty, atk);
+      const t = G.pic('prop/keg', () => artPx('prop/keg'));
+      return t ? { t, m: G.M.get('prop/keg'), k: 1 } : null;
+    },
+    // a keg is nobody: it does not strike, and the turn is not quicker or slower for it
+    foes() {
+      return was.foes.call(this).filter(v => !v.prop);
+    },
+    // ---------- what is put among the bodies: grates first, under everything; a pennant just behind whoever carries it ----------
+    standing(L) {
+      const n = L.length;
+      was.standing.call(this, L);
+      for (let i = 0; i < n; i++) {
+        const v = L[i];
+        if (v.cap == null || v.dead || v.leave || v.in < 0.5) continue;
+        const w = v.pn || (v.pn = { thing: 1, k: 'pennon', v });
+        w.lay = v.lay;
+        w.key = v.key - 0.004;
+        L.push(w);
+      }
+      for (const p of this.hx || []) {
+        const r = p.wy - this.oy + this.off;
+        if (r < -2.2 || r > ROWS + 0.2) continue;
+        p.y = r;
+        p.lay = 0;
+        p.key = r - 50;
+        L.push(p);
+      }
+    },
+    still(G, p, B) {
+      if (p.k === 'pennon') return this.pennon(G, p.v, B);
+      if (p.k !== 'hatch') return was.still.call(this, G, p, B);
+      const r = p.wy + this.off,
+        a = this.geo.yr(Math.max(-3, r + 0.03)),
+        q = this.at(p.wy, p.c),
+        b = this.geo.yr(r + 0.97),
+        S = q.s * 1.02,
+        sy = (b - a) / (S * 0.66),
+        rat = p.sh > 0 && !this.cm ? Math.max(0, Math.sin(this.t * 38 + p.ph)) * Math.min(1, p.sh * 2) : 0,
+        far = clamp(1 - r / (ROWS - 1), 0, 1),
+        o = { sy, br: 0.6 + 0.28 * p.on, haze: Math.min(0.7, 0.05 + far * far * 0.18 + (r < 0 ? 0.14 - r * 0.2 : 0)), a: r < -1 ? 1 + (r + 1) : 1, rim: HOT, rimK: 0 };
+      this.soulPut(G, B, p.on > 0.35 ? ['prop/hatch_on', 'prop/hatch'] : ['prop/hatch'], q.x + rat * S * 0.012, b - rat * S * 0.05, S, 0, o);
+    },
+    // his staff stands at his shoulder, on the side where there is room, and away from what he has on him
+    pennon(G, v, B) {
+      const o = this.place(v),
+        s = o.p.s,
+        S = v.boss ? this.geo.cw * 2.2 : Math.max(s * 1.72, 80), /* on a phone too its sign can be read */
+        right = v.wear ? o.p.x > this.R.x + this.R.w * 0.72 : o.p.x < this.R.x + this.R.w * 0.8,
+        d = right ? 1 : -1,
+        x = o.p.x + d * (s * 0.2 + S * 0.17),
+        y = o.p.y + s * 0.02,
+        sw = this.cm ? 0 : Math.sin(this.t * 1.3 + v.ph) * 0.02;
+      v.px = x + d * S * 0.015;
+      v.py = y - S * 0.485;
+      v.pS = S;
+      this.soulPut(G, B, ['prop/pennon'], x, y, S, v.lay, { sx: d, lean: sw, br: 1.35, rim: [1, 0.72, 0.36], rimK: 0.35, a: Math.min(1, v.in * 1.5), ph: v.ph, haze: 0.03 });
+    },
+    // ---------- light and sparks ----------
+    shoreFx(dt) {
+      was.shoreFx.call(this, dt);
+      const X = this.FX,
+        T = this.t,
+        H = new Map((this.I.hats || []).filter(h => h.now).map(h => [h.y * 100 + h.c, h]));
+      for (const p of this.hx || []) {
+        const r = p.wy + this.off,
+          h = H.get(p.wy * 100 + p.c);
+        p.on += ((h ? 1 : 0) - p.on) * Math.min(1, dt * 5);
+        if (r < -1 || r > ROWS) continue;
+        const q = this.at(p.wy, p.c),
+          s = q.s;
+        X.spr(LG, A.GLOW, q.x, q.y, s * 1.5, s * 0.9, 0, [0.004, 0.012, 0.018], 1, 0.3, 1);
+        if (p.sh > 0) p.sh -= dt;
+        if (p.on < 0.03) continue;
+        // whoever is under it knocks, and lets it be, and knocks again
+        const k = (T * 0.62 + p.ph) % 1;
+        if (k < 0.3 && p.sh <= 0 && !this.busy()) p.sh = 0.34;
+        const f = p.on * (0.85 + 0.15 * Math.sin(T * 7 + p.ph));
+        X.light(q.x, q.y - s * 0.1, s * 1.7, HOT, 0.75 * f);
+        X.spr(LG, A.GLOW, q.x, q.y, s * 1.25, s * 0.75, 0, HOT, 0.42 * f, 1);
+        if (!this.cm && Math.random() < dt * 5) X.embers(q.x + rnd(-0.3, 0.3) * s, q.y, 1, 60, LC.fire, 0.8);
+        if (!this.cm && Math.random() < dt * 1.5) X.puffs(q.x, q.y - s * 0.1, 1, 14, s * 0.35, [0.3, 0.2, 0.14], 0.35, { up: 30 });
+      }
+    },
+    planFx(dt) {
+      // a keg looks nowhere and guards nothing
+      const K = [];
+      for (const [id, v] of this.V) if (KEG(v)) K.push([id, v]);
+      const slp = K.map(([, v]) => v.leave);
+      K.forEach(([, v]) => (v.leave = v.leave || 1e-9));
+      was.planFx.call(this, dt);
+      K.forEach(([, v], i) => (v.leave = slp[i]));
+      const X = this.FX,
+        T = this.t;
+      for (const [id, v] of K) {
+        if (v.dead || v.in < 0.5) continue;
+        const o = this.place(v),
+          S = o.S,
+          hot = v.fuse || v.st?.burn || String(this.fire0 || '').split(',').includes(String(v.y * this.wd + v.c));
+        if (this.I.look === id) X.ring(LG, o.p.x, o.p.y, o.p.s * 0.5, [1, 0.7, 0.34], 0.9, 0.86, 0.08, 0.3, 0.72);
+        X.light(o.p.x, o.y - S * 0.2, o.p.s * 0.8, LAMP, 0.22);
+        if (!hot) continue;
+        const f = 0.8 + 0.2 * Math.sin(T * 23 + v.ph),
+          x = o.p.x + S * 0.02,
+          y = o.y - S * 0.24;
+        X.light(x, y, o.p.s * 1.9, LC.fire, 1.05 * f);
+        X.spr(v.lay || LF, A.GLOW, x, y, S * 0.7 * f, S * 0.6 * f, 0, HOT, 0.8, 1);
+        for (const i of [0, 1]) X.book(v.lay || LF, M.FLAME, x + (i ? 0.17 : -0.12) * S, y - S * (i ? 0.3 : 0.16), S * 0.34, S * 0.52, (T * 34 + i * 13) % 35, LC.fire, 0.95, 1.2, 0.1, i);
+        if (!this.cm) {
+          if (Math.random() < dt * 40) X.sparks(x + rnd(-0.05, 0.05) * S, y, 1, 170, LC.gold);
+          if (Math.random() < dt * 5) X.puffs(x, y - S * 0.3, 1, 18, S * 0.3, [0.16, 0.14, 0.14], 0.5, { up: 46 });
+        }
+      }
+    },
+    // whoever touches the board has read it
+    show(I) {
+      if (this.co && (I.path || I.aim || I.look || I.can?.length)) this.co.d = Math.min(this.co.d, this.co.t + 0.25);
+      was.show.call(this, I);
+    },
+    // ---------- the marks on the ground ----------
+    paint(I = {}) {
+      was.paint.call(this, I);
+      if (!this.mcv || (!I.burn?.length && !I.blast?.length)) return;
+      const x = this.mcv.getContext('2d'),
+        Q = PQ,
+        L = this.left || 0,
+        T = this.top,
+        on = ([y, c]) => y >= T && y < T + ROWS && c >= L && c < L + COLS;
+      for (const [y, c] of (I.burn || []).filter(on)) {
+        const X = (c - L) * Q,
+          Y = (y - T) * Q,
+          G = x.createRadialGradient(X + Q / 2, Y + Q / 2, 6, X + Q / 2, Y + Q / 2, Q * 0.7);
+        G.addColorStop(0, 'rgba(255,150,54,.62)');
+        G.addColorStop(1, 'rgba(255,92,24,.28)');
+        x.fillStyle = G;
+        x.fillRect(X, Y, Q, Q);
+        x.save();
+        x.translate(X + Q * 0.5 - 17, Y + Q * 0.5 - 17);
+        x.scale(34 / 64, 34 / 64);
+        x.lineWidth = 9;
+        x.strokeStyle = 'rgba(30,8,0,.8)';
+        x.stroke(FLAME);
+        x.fillStyle = '#ffd08a';
+        x.fill(FLAME, 'evenodd');
+        x.restore();
+      }
+      const B = (I.blast || []).filter(on),
+        S = new Set(B.map(p => p[0] * 100 + p[1]));
+      x.fillStyle = 'rgba(255,120,40,.17)';
+      for (const [y, c] of B) x.fillRect((c - L) * Q, (y - T) * Q, Q, Q);
+      x.strokeStyle = 'rgba(255,158,84,.95)';
+      x.lineWidth = 5;
+      x.setLineDash([16, 10]);
+      x.beginPath();
+      for (const [y, c] of B) {
+        const X = (c - L) * Q,
+          Y = (y - T) * Q;
+        for (const [a, b, x0, y0, x1, y1] of [[-1, 0, 0, 3, Q, 3], [1, 0, 0, Q - 3, Q, Q - 3], [0, -1, 3, 0, 3, Q], [0, 1, Q - 3, 0, Q - 3, Q]])
+          if (!S.has((y + a) * 100 + c + b)) {
+            x.moveTo(X + x0, Y + y0);
+            x.lineTo(X + x1, Y + y1);
+          }
+      }
+      x.stroke();
+      x.setLineDash([]);
+      this.mch = 1;
+    },
+    // ---------- over the picture ----------
+    bar(x, v) {
+      if (!KEG(v)) was.bar.call(this, x, v);
+    },
+    barBox(v, z) {
+      if (!KEG(v)) return was.barBox.call(this, v, z);
+      const p = this.at(v.Y, v.X);
+      return { x0: p.x, x1: p.x, y0: p.y, y1: p.y, bar: v.id };
+    },
+    sign(x, v, calm_) {
+      const pv = KEG(v) && calm_ && this.I.pv?.get(v.id);
+      if (!pv) return KEG(v) ? undefined : was.sign.call(this, x, v, calm_);
+      if (!pv.dead) return;
+      const z = this.big_(),
+        o = this.place(v);
+      this.ico(x, 'burn', o.p.x, o.y - o.S * 0.86, (27 + Math.sin(this.t * 9) * 1.5) * z, '#ffb45e');
+    },
+    lines(x) {
+      was.lines.call(this, x);
+      // caught between two of them: two jaws on your square, each on the side it comes from
+      const z = this.big_(),
+        m = this.hero;
+      for (const [a, b] of m ? this.I.pin || [] : [])
+        for (const q of [a, b]) {
+          const p = this.at(m.y, m.c),
+            t = this.at(...q),
+            y0 = p.y - p.s * 0.06,
+            an = Math.atan2(t.y - p.y, t.x - p.x),
+            k = p.s * 0.5 - (this.cm ? 0 : Math.max(0, Math.sin(this.t * 4.2)) * p.s * 0.05),
+            X = p.x + Math.cos(an) * k,
+            Y = y0 + Math.sin(an) * k * 0.8,
+            w = p.s * 0.24,
+            d = p.s * 0.17;
+          x.save();
+          x.translate(X, Y);
+          x.rotate(an);
+          x.lineCap = x.lineJoin = 'round';
+          x.beginPath();
+          x.moveTo(d * 0.9, -w);
+          x.lineTo(d * 0.1, -w * 0.55);
+          x.lineTo(-d, 0);
+          x.lineTo(d * 0.1, w * 0.55);
+          x.lineTo(d * 0.9, w);
+          x.lineTo(d * 0.45, 0);
+          x.closePath();
+          x.lineWidth = 4.5 * z;
+          x.strokeStyle = 'rgba(24,4,2,.9)';
+          x.stroke();
+          x.fillStyle = '#ff7d52';
+          x.fill();
+          x.lineWidth = 1.2 * z;
+          x.strokeStyle = '#ffd9c2';
+          x.stroke();
+          x.restore();
+        }
+    },
+    text(dt) {
+      was.text.call(this, dt);
+      if (this.open) return;
+      const x = this.x,
+        d = this.d,
+        z = this.big_(),
+        V = this.g?.view;
+      x.setTransform(d, 0, 0, d, 0, 0);
+      if (V) x.setTransform(d * V.z, 0, 0, d * V.z, d * (V.x + V.sx - V.x * V.z), d * (V.y + V.sy - V.y * V.z));
+      // the sign of his order on the plate of his pennant
+      for (const v of this.V.values()) {
+        if (!v.cap || v.dead || v.leave || v.px == null || v.in < 0.5) continue;
+        const s = Math.max(11, v.pS * 0.2);
+        x.save();
+        x.globalAlpha = Math.min(1, v.in * 1.5);
+        x.translate(v.px - s / 2, v.py - s * 0.56);
+        x.scale(s / 64, s / 64);
+        x.lineWidth = 9;
+        x.strokeStyle = 'rgba(20,9,2,.85)';
+        x.stroke(sgp(v.cap));
+        x.fillStyle = v.slk > 0.5 ? '#c9b184' : '#ffdf9e';
+        x.fill(sgp(v.cap), 'evenodd');
+        x.restore();
+      }
+      x.setTransform(d, 0, 0, d, 0, 0);
+      x.textAlign = 'center';
+      if (!this.busy())
+        for (const h of this.I.hats || [])
+          if (h.us && h.now) {
+            const p = this.at(h.y, h.c),
+              left = h.of - h.n - 1;
+            this.speech(x, left > 0 ? `One held down here. ${left + 1} turns and he drowns` : 'One held down here. He drowns when you end the turn', p.x, p.y - p.s * 1.25, z, 1);
+          }
+      this.company(x);
+    },
+    // a company wakes: its name, the order it is under, and what that means. Once, and out of the way
+    company(x) {
+      const b = this.co;
+      if (!b) return;
+      b.t += this.rdt;
+      if (!this.busy()) b.d = Math.min(b.d, Math.max(2.3, b.t)); /* long enough to be read, and gone once it is your turn */
+      const a = Math.min(1, b.t * 4, (b.d - b.t) * 2.2);
+      if (b.t >= b.d) return void (this.co = null);
+      if (a <= 0) return;
+      const R = this.R,
+        z = clamp(this.geo.cw / 48, 1, 1.5),
+        most = Math.min(R.w * 0.9, 430 * z),
+        X = R.x + R.w / 2,
+        L = [''];
+      let f = 29 * z;
+      x.font = `700 ${f}px ${FG}`;
+      const w0 = x.measureText(b.n).width;
+      if (w0 > most) f *= most / w0;
+      const fs = 14.5 * z;
+      x.font = `600 ${fs}px ${FN}`;
+      if (b.s) for (const w of b.s.split(' ')) (t => (L[L.length - 1] && x.measureText(t).width > most * 0.92 ? L.push(w) : (L[L.length - 1] = t)))((L[L.length - 1] + ' ' + w).trim());
+      const row = 25 * z,
+        h = f * 1.1 + (b.o ? row + L.length * fs * 1.25 : 0),
+        Y = R.y + R.h * 0.4 - h / 2,
+        e = eo(Math.min(1, b.t * 2.4));
+      x.save();
+      this.soft(x, X, Y + h * 0.48, Math.min(R.w * 0.62, most * 0.72), h * 1.05, 0.95 * a);
+      x.globalAlpha = a;
+      x.textBaseline = 'alphabetic';
+      x.lineJoin = 'round';
+      const put = (s, y, font, col, lw = 4) => {
+        x.font = font;
+        x.lineWidth = lw;
+        x.strokeStyle = 'rgba(3,7,9,.85)';
+        x.strokeText(s, X, y);
+        x.fillStyle = col;
+        x.fillText(s, X, y);
+      };
+      x.save();
+      x.translate(X, Y + f * 0.8);
+      x.scale(1 + (1 - e) * 0.14, 1 + (1 - e) * 0.14);
+      x.translate(-X, -Y - f * 0.8);
+      put(b.n, Y + f * 0.8, `700 ${f}px ${FG}`, '#f6ecd6', 5);
+      x.restore();
+      if (b.o) {
+        x.globalAlpha = a * clamp((b.t - 0.16) * 5, 0, 1);
+        const y = Y + f * 1.1 + row * 0.62,
+          i = 17 * z;
+        x.font = `700 ${18 * z}px ${FG}`;
+        const w = x.measureText(b.o).width;
+        this.ico(x, b.ic, X - w / 2 - i * 0.75, y - 6 * z, i, '#ffcf85');
+        put(b.o, y, `700 ${18 * z}px ${FG}`, '#f3b561');
+        L.forEach((s, j) => put(s, y + fs * (1.35 + j * 1.25), `600 ${fs}px ${FN}`, '#e9dcc0', 3.5));
+      }
+      x.restore();
+    },
+    // ---------- what happens ----------
+    run(e) {
+      const X = this.FX,
+        g = this.g,
+        v = e.id != null ? this.V.get(e.id) : null,
+        more = w => (this.wait += (this.cm ? w * 0.6 : w) * this.pc);
+      if (v && KEG(v)) {
+        if (e.t === 'hit' || e.t === 'tick') {
+          v.hp = 0;
+          sfx('block', { v: 0.6, rate: 0.7 });
+          more(20);
+          return this.on(e);
+        }
+        if (e.t === 'bump') return this.on(e);
+        if (e.t === 'st') {
+          v.fuse = 1;
+          sfx('burn', { v: 1, rate: 1.5 });
+          if (g) X.sparks(this.foot(v).x, this.foot(v).y - v.o.S * 0.3, 14, 260, LC.gold);
+          more(60);
+          return this.on(e);
+        }
+        if (e.t === 'die') {
+          const p = this.foot(v);
+          this.V.delete(v.id);
+          if (g && e.why !== 'deep') {
+            X.chunks(p.x, p.y - p.S * 0.3, 14, 420, [8, 9, 10], p.s * 0.4);
+            X.lum(p.x, p.y - p.s * 0.3, p.s * 5, LC.fire, 1.5, 0.45);
+            this.kick(14);
+            if (!this.cm) this.flash = Math.max(this.flash, 0.16);
+          } else if (g) X.spray(p.x, p.y, 'wet', 1);
+          return this.on(e);
+        }
+      }
+      switch (e.t) {
+        case 'wake':
+          if (e.n && !e.boss) {
+            this.co = { n: e.n, o: e.on || '', ic: e.ic, s: e.os || '', t: -0.12, d: e.on ? 3.1 : 1.7 };
+            if (e.on) sfx('a_bell', { v: 0.7, rate: 0.75 });
+            was.run.call(this, e);
+            more(e.on ? 620 : 240);
+            return;
+          }
+          break;
+        case 'broke': {
+          // his pennant goes down, and it goes through all of them
+          const p = v ? this.foot(v) : this.meAt(),
+            U = this.geo.cw;
+          this.co = null;
+          sfx('stagger', { v: 1.1, rate: 0.7 });
+          sfx('a_bell', { v: 1.2, rate: 0.55 });
+          if (!this.cm && this.speed < 3 && this.rush === 1) this.slow = Math.max(this.slow, 0.5);
+          this.kick(11);
+          if (g) {
+            const px = v?.px ?? p.x,
+              py = v?.py ?? p.y - U;
+            for (let i = 0; i < 12; i++) {
+              const a = (i / 12) * TAU;
+              X.p({ x: px + Math.cos(a) * U * 0.14, y: py + Math.sin(a) * U * 0.14, vx: Math.cos(a) * rnd(40, 170), vy: rnd(-230, -60), g: 640, m: rnd(0.6, 1), s: rnd(8, 16), s1: 7, cell: A.SHARD, c: [1, 0.7, 0.32], k: 1.3, r: a, vr: rnd(-9, 9), fl: p.y + 8 });
+            }
+            X.flash(px, py, U * 1.1, LC.gold, 1.2, 0.3, A.STAR);
+            X.ev(0.9, k => X.ring(LG, p.x, p.y, U * (0.4 + eo(k) * 4.2), [1, 0.74, 0.36], (1 - k) * 1.1, 0.9, 0.05, 0.3, 0.7));
+            for (const id of e.ids || []) {
+              const t = this.V.get(id);
+              if (t && !t.dead) X.after(0.12 + Math.hypot(t.Y - (v?.Y ?? t.Y), t.X - (v?.X ?? t.X)) * 0.05, () => t.B && ((t.B.jolt = 1.6), t.B.hit(rnd(-0.5, 0.5), 1.6, 0.9, 1)));
+            }
+          }
+          if (v) v.cap = null;
+          this.big(`${e.on} is over`, '#ffd98a', e.ids?.length ? 'Their captain is down. All of them are Weakened' : 'Their captain is down', 1);
+          more(520);
+          return this.on(e);
+        }
+        case 'called':
+          if (v) {
+            v.B.strike('cast');
+            this.tell(v, 'calls two more', '#ffb27a', 17);
+            sfx('a_cry', { v: 0.9, rate: 0.8 });
+            if (g) {
+              const p = this.foot(v);
+              for (const i of [0, 1]) X.ev(0.7, k => X.ring(LF, p.x, p.y - p.S * 0.6, p.s * (0.2 + eo(k) * 1.5), HOT, (1 - k) * 0.9, 0.9, 0.05, 0.4, 0.7), i * 0.16);
+            }
+            more(260);
+          }
+          return this.on(e);
+        case 'coming':
+          for (const h of this.hx || []) if ((e.L || []).some(q => q.p[0] === h.wy && q.p[1] === h.c)) h.sh = 0.8;
+          if ((this.hx || []).some(h => h.sh > 0.7)) sfx('a_creak', { v: 1.1, rate: 0.8 });
+          break;
+        case 'lid': {
+          const p = this.at(e.y, e.c),
+            h = this.hx?.find(h => h.wy === e.y && h.c === e.c),
+            t = [...this.V.values()].find(t => t.ally && !t.dead && t.y === e.y && t.c === e.c);
+          if (h) h.sh = 0.9;
+          sfx('block', { v: 1, rate: 0.55 });
+          this.kick(e.dead ? 7 : 5);
+          if (t) {
+            t.B.hit(0, -1.4, 0.7, 1);
+            this.tell(t, e.dead ? 'drowned under it' : 'held down', e.dead ? '#bfe8ec' : '#ffcf9c', 18, e.dead ? '' : `${e.n} turn of ${e.of}`);
+          }
+          if (g) {
+            X.puffs(p.x, p.y, 4, 90, p.s * 0.4, [0.4, 0.4, 0.38], 0.5);
+            if (e.dead) for (let i = 0; i < 3; i++) X.after(i * 0.12, () => X.spray(p.x + rnd(-0.3, 0.3) * p.s, p.y, 'wet', 0.7));
+          }
+          if (e.dead) sfx('a_drip', { v: 2 });
+          more(e.dead ? 380 : 260);
+          return this.on(e);
+        }
+        case 'heal':
+          // a company beaten gives some of your life back (c.js says which heal that is)
+          if (v?.me && e.mend) {
+            v.hp = Math.min(v.max, v.hp + e.n);
+            this.tell(v, '+' + e.n, '#86efb0', 34, 'life, for a company beaten').d = 1.7;
+            sfx('mend');
+            sfx('a_chime', { v: 1 });
+            if (g) {
+              const p = this.foot(v);
+              X.motes(p.x, p.y - p.s * 0.3, 30, p.s * 2.4, [0.5, 1, 0.6], { s: 1.4 });
+              X.lum(p.x, p.y - p.s * 0.4, p.s * 3.4, [0.45, 1, 0.6], 1, 0.9);
+              for (const i of [0, 1]) X.ev(1, k => X.ring(LG, p.x, p.y, p.s * (0.3 + eo(k) * 1.6), [0.5, 1, 0.62], (1 - k) * 0.9, 0.88, 0.05, 0.3, 0.72), i * 0.18);
+            }
+            more(420);
+            return this.on(e);
+          }
+          break;
+      }
+      return was.run.call(this, e);
+    }
+  });
 }
 
 return { num, calm, Field };
