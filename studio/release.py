@@ -10,7 +10,7 @@ ok=run(['node','studio/wiki/build.js']) and run(['node','tests/wiki.js']) and ok
 def rules():   # without a screen
     r=run(['node','studio/ten/tools/smoke.js'])   # every card, rig, line, Named item, blend and place of the tree in some fight
     r=run(['node','tests/ten.js','60' if fast else '300','5']) and r   # careers through launch, Run, settle and the Market; saves there and back, and broken
-    for t in ('sea','open','hunt','aims','down','mission','people','loot','lessons'): r=run(['node',f'tests/{t}.js']) and r
+    for t in ('widen','sea','open','hunt','aims','down','mission','people','loot','lessons'): r=run(['node',f'tests/{t}.js']) and r
     return (fast or run(['node','studio/ten/tools/gates.js','6','12'])) and r
 def screens():   # in a browser
     r=run(['python3','tests/town.py'])   # the town, every badge, a fight taken up again, old drawers untouched

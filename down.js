@@ -329,6 +329,15 @@ const DOWN = (() => {
   };
   X.is = R => !!R?.map?.down;
   const KROOM = '.........,.........,#.......#,.........,..#...#..,.........,.K.....K.,.........,.........,.........'.split(',');
+  // where you come in: the middle of the last row but one, or the nearest free square to it if something is there
+  const stand = Q => {
+    const y0 = T10.rows - 2,
+      c0 = T10.cols >> 1,
+      L = [];
+    Q.g.forEach((r, y) => r.forEach((v, c) => y >= y0 - 1 && !v && !Q.kegs.some(k => k[0] === y && k[1] === c) && L.push([y, c])));
+    const d = p => Math.abs(p[0] - y0) + Math.abs(p[1] - c0);
+    return L.sort((a, b) => d(a) - d(b))[0] || [y0, c0];
+  };
   // T: rows of a scene (shore10.js), Q: the same read already
   const room = (h, n, T, mem, more = {}, Q = SHORE.scene(T)) => {
     const t = X.tier(n);
@@ -343,7 +352,7 @@ const DOWN = (() => {
       packs: [{ i: 0, mem, waves: [], y0: 0, y1: 2, ...more }],
       things: [],
       top: 0,
-      me: [T10.rows - 2, T10.cols >> 1],
+      me: stand(Q),
       gate: -1,
       tier: t,
       weak: 0,
