@@ -13,6 +13,7 @@
     ground_() {
       this.paint(this.I);
       this.mkKeep = 1;
+      this.sl = null; /* the signs make room for the figures that have come */
     },
     // under every other mark: light on wet stone where you may go, a dull red where it costs life, one line between the two
     under(x, I) {
