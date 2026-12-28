@@ -761,7 +761,7 @@ const FIGHT = (() => {
   function paint() {
     if (A.busy || !C || !F) return;
     const P = now_(),
-      I = { red: S.quiet ? [] : reds(), waves: [], hats: [], can: [], walk: [], pals: [], lit: new Set(), me: [S.me.y, S.me.c], two: [], rise: !S.quiet && S.rise ? { ...S.rise, L: FT.riseCells(S) } : null },
+      I = { red: S.quiet ? [] : reds(), waves: [], hats: [], can: [], walk: [], pals: [], lit: new Set(), me: [S.me.y, S.me.c], two: [], rise: !S.quiet && S.rise ? { ...S.rise, L: FT.riseCells(S) } : null, din: FT.loud(S) && !S.over ? { n: S.din || 0, of: FT.dinFull(S) } : null },
       sl = A.sel,
       i = selI();
     const PV = i >= 0 ? null : sl?.t === 'sq' ? thenWalk(sl) : null;
@@ -1577,10 +1577,15 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
     if (!S || !FT.loud(S) || S.over) return '';
     const f = FT.dinFull(S),
       n = A.busy && F?.dinN != null ? F.dinN : S.din || 0,
+      up = A.busy && F?.g ? F.ls?.m === 'lie' : !!S.rise, // while it is played out: as the board shows it
       q = A.busy || S.quiet ? null : selI() >= 0 ? A.pre?.N : null,
-      to = S.rise ? 0 : q ? q.din || 0 : n,
-      end = A.busy || S.quiet || q || S.rise ? null : now_()?.N.din;
-    return `<i class="g-din${S.rise ? ' up' : n >= f - 2 ? ' hot' : ''}" data-g="din" role="img" aria-label="The Din, ${n} of ${f}"><b>${S.rise ? 'It is coming up' : 'Din'}</b>${Array.from({ length: f }, (_, i) => `<u class="${S.rise ? 'x' : i < n ? (end != null && i >= end ? 'x off' : 'x') : i < to ? 'add' : ''}" style="--i:${i}"></u>`).join('')}</i>`;
+      to = up ? 0 : q ? q.din || 0 : n,
+      end = A.busy || S.quiet || q || up ? null : now_()?.N.din;
+    // a bell that has just been rung swings once
+    if (n > (A.din0 ?? n)) A.dinA = { from: A.din0, t: performance.now() };
+    A.din0 = n;
+    const was = A.dinA && performance.now() - A.dinA.t < 900 ? A.dinA.from : n;
+    return `<i class="g-din${up ? ' up' : n >= f - 2 ? ' hot' : ''}" style="--n:${f}" data-g="din" role="img" aria-label="${up ? 'The Listener is coming up' : `The Din, ${n} of ${f}`}"><b>${up ? 'It comes' : 'Din'}</b>${Array.from({ length: f }, (_, i) => `<u class="${up ? 'x' : i < n ? (end != null && i >= end ? 'x off' : i >= was ? 'x new' : 'x') : i < to ? 'add' : ''}" style="--i:${i}"></u>`).join('')}</i>`;
   };
   function endText() {
     if (A.busy) return ['', 'Wait', ''];
@@ -2717,6 +2722,9 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
         setTimeout(() => hud(), 900);
       } else hud();
       hap('good');
+    } else if (/^(din|rising|risen)$/.test(e.t)) {
+      hud();
+      if (e.t !== 'din') hap(e.t === 'risen' ? 'rare' : 'good');
     } else if (e.t === 'gain' || e.t === 'draw') {
       if (e.t === 'draw') say('draw', { v: 0.7 });
     } else if (/^(hit|tick|guard|drop|heal|move|st)$/.test(e.t) && e.id === 'me') {

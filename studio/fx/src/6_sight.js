@@ -21,7 +21,7 @@
         Q = PQ,
         on = p => p.y >= T && p.y < T + ROWS && p.c >= A0 && p.c < A0 + COLS;
       if (g?.ok) this.chartOf(x, g, I, on);
-      if (I.rise) this.maw(x, I.rise, T, A0);
+      if (I.rise) this.maw(x, I.rise, T, A0); // the Listener (6_din.js)
       const r = I.reach;
       if (r) {
         const L = r.cells.map(([y, c]) => ({ y, c })).filter(on),
@@ -168,54 +168,6 @@
       edge(22, `rgba(170,232,220,${0.1 * dim})`, [], safe, 9);
       edge(8, `rgba(4,14,15,${0.55 * dim})`, [], safe, 1);
       edge(4, `rgba(205,238,228,${dim})`, [], safe, 1);
-      x.restore();
-    },
-    // the Listener, under the squares it is about to take
-    maw(x, q, T, A0) {
-      const Q = PQ,
-        X = (q.c - A0 + 0.5) * Q,
-        Y = (q.y - T + 0.5) * Q,
-        R = Q * 2.35;
-      x.save();
-      x.beginPath();
-      for (const [y, c] of q.L) x.rect((c - A0) * Q, (y - T) * Q, Q, Q);
-      x.clip();
-      let G = x.createRadialGradient(X, Y, 0, X, Y, R);
-      G.addColorStop(0, 'rgba(0,3,5,.96)');
-      G.addColorStop(0.62, 'rgba(2,10,13,.86)');
-      G.addColorStop(1, 'rgba(6,26,30,.3)');
-      x.fillStyle = G;
-      x.fillRect(X - R * 1.1, Y - R * 1.1, R * 2.2, R * 2.2);
-      // rings of water, and teeth like the ribs of a boat, all pointing in
-      x.lineCap = 'round';
-      for (let k = 0; k < 3; k++) {
-        x.lineWidth = 5 - k;
-        x.strokeStyle = `rgba(140,214,206,${0.3 - k * 0.08})`;
-        x.beginPath();
-        x.arc(X, Y, R * (0.98 - k * 0.09), 0, 7);
-        x.stroke();
-      }
-      for (const [n, r0, r1, w, a] of [[34, 0.86, 0.5, 13, 0.62], [21, 0.52, 0.3, 9, 0.4]])
-        for (let i = 0; i < n; i++) {
-          const t = (i / n) * Math.PI * 2 + (r0 < 0.6 ? 0.1 : 0),
-            l = r1 + 0.07 * Math.sin(i * 2.7),
-            bend = 0.16,
-            g2 = x.createLinearGradient(X + Math.cos(t) * R * r0, Y + Math.sin(t) * R * r0, X + Math.cos(t + bend) * R * l, Y + Math.sin(t + bend) * R * l);
-          g2.addColorStop(0, `rgba(120,132,120,${a * 0.25})`);
-          g2.addColorStop(1, `rgba(232,224,196,${a})`);
-          x.fillStyle = g2;
-          x.beginPath();
-          x.moveTo(X + Math.cos(t - w / R / 1.4) * R * r0, Y + Math.sin(t - w / R / 1.4) * R * r0);
-          x.quadraticCurveTo(X + Math.cos(t + bend * 0.3) * R * (r0 + l) * 0.5, Y + Math.sin(t + bend * 0.3) * R * (r0 + l) * 0.5, X + Math.cos(t + bend) * R * l, Y + Math.sin(t + bend) * R * l);
-          x.quadraticCurveTo(X + Math.cos(t + bend * 0.7 + w / R) * R * (r0 + l) * 0.5, Y + Math.sin(t + bend * 0.7 + w / R) * R * (r0 + l) * 0.5, X + Math.cos(t + w / R / 1.4) * R * r0, Y + Math.sin(t + w / R / 1.4) * R * r0);
-          x.fill();
-        }
-      G = x.createRadialGradient(X, Y, 0, X, Y, R * 0.3);
-      G.addColorStop(0, 'rgba(190,255,238,.55)');
-      G.addColorStop(0.25, 'rgba(80,190,176,.3)');
-      G.addColorStop(1, 'rgba(10,40,44,0)');
-      x.fillStyle = G;
-      x.fillRect(X - R, Y - R, R * 2, R * 2);
       x.restore();
     },
     figures(x) {
