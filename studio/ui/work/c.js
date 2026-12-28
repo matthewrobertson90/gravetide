@@ -761,7 +761,7 @@ const FIGHT = (() => {
   function paint() {
     if (A.busy || !C || !F) return;
     const P = now_(),
-      I = { red: S.quiet ? [] : reds(), waves: [], hats: [], can: [], walk: [], pals: [], lit: new Set(), me: [S.me.y, S.me.c], two: [], rise: !S.quiet && S.rise ? { ...S.rise, L: FT.riseCells(S) } : null },
+      I = { red: S.quiet ? [] : reds(), waves: [], hats: [], can: [], walk: [], pals: [], lit: new Set(), me: [S.me.y, S.me.c], two: [], rise: !S.quiet && S.rise ? { ...S.rise, L: FT.riseCells(S) } : null, din: FT.loud(S) && !S.over ? { n: S.din || 0, of: FT.dinFull(S) } : null },
       sl = A.sel,
       i = selI();
     const PV = i >= 0 ? null : sl?.t === 'sq' ? thenWalk(sl) : null;
@@ -1184,20 +1184,21 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
     }).join('')}</ol>`;
   };
   // what is on you, and what takes it off: said for as long as it is on you, because there is always an answer (13.0)
-  const soreT = () =>
-    Object.keys(SORE)
-      .filter(k => S.me.st[k] > 0)
-      .map(k => `<span class="g-sore w-${k}">${kwB(k, `${SORE[k].n} ${S.me.st[k]}`)} ${{ burn: 'Walk: each square halves it.', bleed: S.moved ? 'It takes that for each square you move.' : 'Stay on this square and it closes.', poison: 'Each breath you keep halves it.' }[k]}</span> `)
+  const soreT = () => {
+    const L = Object.keys(SORE).filter(k => S.me.st[k] > 0);
+    /* two or three at once: each in two words, or they do not fit */ if (L.length > 1) return L.map(k => `${kwB(k, `${SORE[k].n} ${S.me.st[k]}`)}: ${SORE[k].way.toLowerCase()}. `).join('');
+    return L.map(k => `<span class="g-sore w-${k}">${kwB(k, `${SORE[k].n} ${S.me.st[k]}`)} ${{ burn: 'Each square you walk halves it.', bleed: S.moved ? 'It takes that for each square you move.' : 'Hold your square this turn and it closes.', poison: 'Each breath you keep halves it.' }[k]}</span> `)
       .join('');
+  };
   // his footing: how much of it is left, what has shaken it already and what still would
   const footT = e => {
-    if (e.boss && e.fell && !(e.foot > 0)) return `<p class="tx g-ft"><b class="ok">Off his feet.</b> Nothing holds back what you do to {him}, and {he} find{s} his footing again in ${Math.max(1, T10.footBack + 1 - (S.turn - e.fell))} ${pl(Math.max(1, T10.footBack + 1 - (S.turn - e.fell)), 'turn')}.</p>`;
+    if (e.boss && e.fell && !(e.foot > 0)) return `<p class="tx g-ft"><b class="ok">Down.</b> One turn may take all of {his} life. {He} find{s} {his} footing again in ${Math.max(1, T10.footBack + 1 - (S.turn - e.fell))} ${pl(Math.max(1, T10.footBack + 1 - (S.turn - e.fell)), 'turn')}.</p>`;
     if (!(e.foot > 0)) return '';
     const W = e.ways || [];
-    return `<p class="tx g-ft"><b class="wrn">Footing ${e.foot}.</b> No turn takes more than <b>${FT.footCap(e)}</b> life from {him}. ${e.foot > 1 ? `${uCap(NUMW[e.foot])} new ways` : 'One new way'} to trouble {him} and {he} go{es} down: {he} miss{es} a turn, is Exposed, and takes all you have.</p><p class="g-ways2">${Object.keys(FOOT).map(k => `<i class="${W.includes(k) ? 'on' : ''}" title="${FOOT[k].d}">${FOOT[k].n}</i>`).join('')}</p>`;
+    return `<p class="tx g-ft"><b class="wrn">Footing ${e.foot}.</b> No turn takes more than <b>${FT.footCap(e)}</b> life from {him}. Shake {him} in ${e.foot > 1 ? `${NUMW[e.foot]} more ways` : 'one more way'} and {he} go{es} down: {he} miss{es} a turn, Exposed, and one turn may take all of {his} life.</p><p class="g-ways2">${Object.keys(FOOT).map(k => `<i class="${W.includes(k) ? 'on' : ''}" title="${FOOT[k].d}">${FOOT[k].n}</i>`).join('')}</p>`;
   };
   const NUMW = ['no', 'one', 'two', 'three', 'four', 'five'];
-  const footed = e => footT(e).replace(/\{(he|him|his|es|s)\}/g, (_, k) => (k === 'es' ? (pro(e).s ? 'es' : '') : pro(e)[k])).replace(/\bhis footing/g, pro(e).his + ' footing').replace(/Off his feet/, `Off ${pro(e).his} feet`);
+  const footed = e => footT(e).replace(/\{(he|him|his|He|es|s)\}/g, (_, k) => (k === 'es' ? (pro(e).s ? 'es' : '') : pro(e)[k]));
   const chips = u =>
     Object.keys(u.st)
       .filter(k => u.st[k] > 0)
@@ -1244,7 +1245,7 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
     if (me?.st.guard < 0) o.push(`<b class="red">${me.st.guard}</b> Guard`);
     if (me?.d > 0) o.push(`<b class="red">you lose ${me.d}</b>`);
     for (const x of r.L)
-      if (x.foot != null) o.push(x.foot > 0 ? `<b class="ok">shakes ${named(byId(x.id)) ? esc_(nm(byId(x.id))) : 'the ' + esc_(nm(byId(x.id)))}</b>, footing ${x.foot} left` : `<b class="ok">${esc_(nm(byId(x.id)))} goes down</b>`);
+      if (x.foot != null) o.push(x.foot > 0 ? `<b class="ok">shakes ${named(byId(x.id)) ? esc_(nm(byId(x.id))) : 'the ' + esc_(nm(byId(x.id)))}</b>, footing ${x.foot}` : `<b class="ok">${esc_(nm(byId(x.id)))} goes down</b>`);
     for (const x of r.L) {
       /* a boss turned, or what he was about to do undone, as the rules have it */ const t = FT.turnSay?.(S, x);
       if (t) o.push(`<b class="ok">${t}</b>`);
@@ -1303,7 +1304,7 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
       i = selI();
     let s = '';
     if (sl?.t === 'sig') s = uSig.info(C);
-    else if (sl?.t === 'din') s = `<h3>${DIN.n}<small>${S.din || 0} of ${FT.dinFull(S)}</small></h3><p class="do"><b>${S.rise ? 'The Listener comes up when you end the turn. Get off the marked ground.' : 'What you do is heard below.'}</b></p><p class="tx"><b class="wrn">Louder:</b> ${DIN.up} <b class="ok">Quieter:</b> ${DIN.down} ${DIN.d}</p>`;
+    else if (sl?.t === 'din') s = `<h3>${DIN.n}<small>${S.din || 0} of ${FT.dinFull(S)}</small></h3><p class="do"><b>${S.rise ? 'The Listener comes up when you end the turn. Leave the marked ground.' : 'What you do is heard below.'}</b></p><p class="tx"><b class="wrn">Louder:</b> ${DIN.up} <b class="ok">Quieter:</b> ${DIN.down} ${DIN.d}</p>`;
     else if (sl?.t === 'cmd') {
       const e = byId(sl.id);
       s = `<h3>${ORDERS[sl.k].n}${e ? `<small>${esc_(nm(e))}, captain</small>` : ''}</h3><p class="do"><b>${orderText(sl.k, S)}</b> <u>${ORDERS[sl.k].ask}</u></p><p class="tx">It holds while the captain stands. When he falls, all of them are Weakened. ${e ? purseT(e) : ''}</p>`;
@@ -1322,7 +1323,7 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
         no = why(i)?.[1] || '';
       s = `${book('card', c.id || S.hand[i].id, c.n)}<h3>${c.n}</h3>${A.pre && !L[0]?.self ? '' : `<p class="tx">${told(FT.text(S, c))}</p>`}<p class="do">${no ? `<b class="red">${no}</b>` : A.pre ? `${seen()}${L[0]?.self ? '' : '<u>Tap there again to do it</u>, or the card to put it back'}` : `${c.draw && !(c.cost > 0) && S.used.includes('+' + c.id) ? `<b class="wrn">${uSig.noDraw(S, c, S)}.</b> ` : ''}${reachT(i) ? `<b class="red">${reachT(i)}</b> You can still play it: tap a lit square` : '<u>Tap a lit square</u>'}${A.I?.two?.length ? `. \u00d7${A.I.twoN} is behind somebody: hits from there do ${A.I.twoN === 2 ? 'twice' : A.I.twoN + ' times'} as much` : ''}`}</p>${!no && L[0]?.self ? '<button class="bare g-b g-do" data-g="play">Play it</button>' : ''}`;
     } else if (sl?.t === 'flask')
-      s = `<h3>Flask</h3><p class="do">Heals <b class="ok">${Math.min(S.me.max - S.me.hp, Math.round(S.me.max * (S.K.flask || T10.flask)))}</b> life. You carry ${S.fl}, for the whole map.</p><button class="bare g-b g-do" data-g="drink2">Drink</button>`;
+      s = `<h3>Flask</h3><p class="do">${((n, L) => [n && `Heals <b class="ok">${n}</b> life`, L && `${n ? 'takes' : 'Takes'} off ${L}`].filter(Boolean).join(' and ') || 'Heals nothing now')(Math.min(S.me.max - S.me.hp, Math.round(S.me.max * (S.K.flask || T10.flask))), Object.keys(SORE).filter(k => S.me.st[k] > 0).map(k => SORE[k].n).join(', ').replace(/, ([^,]*)$/, ' and $1'))}. You carry ${S.fl}, for the whole map.</p><button class="bare g-b g-do" data-g="drink2">Drink</button>`;
     else if (sl?.t === 'foe') {
       const e = byId(sl.id),
         d = FT.D(e);
@@ -1337,7 +1338,7 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
     } else if (sl?.t === 'me')
       s = `<h3>You<small>${S.me.hp} of ${S.me.max}</small></h3>${chips(S.me) ? `<p class="ch">${chips(S.me)}</p>` : ''}<p class="tx">${
         S.me.g
-          ? 'Guard takes damage before life does. Leave this square and it stays behind.'
+          ? 'Guard takes damage before life does. A blow it stops whole leaves nothing on you. Leave this square and it stays behind.'
           : Object.keys(S.me.st)
               .filter(k => !SORE[k])
               .map(k => `<b>${WORDS[k].n}.</b> ${WORDS[k].d}`)
@@ -1369,7 +1370,7 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
           (cl
             ? `<button class="bare g-b g-do" data-g="call"><b>Call ${esc_(cl.p.n.replace(/^The /, 'the '))}</b><small>${cl.n} more${cl.pay ? ', and pay +50%' : ''}</small></button>`
             : ''),
-        top = `${S.rise ? '<b class="red">The Listener comes up here when you end the turn.</b> ' : FT.loud(S) && now_()?.N.rise ? '<b class="wrn">The Din is full: the Listener finds you next turn.</b> ' : ''}${soreT()}${handT(P0)}${three}${pn ? `<b class="red">Caught between ${pn.ids.map(i => nm(byId(i))).join(' and ')}.</b> ` : ''}${notes.length && S.w.open ? uShr.note(notes) + ' ' : ''}${A.dry?.n === C.n ? `<b class="wrn">${A.dry.s}.</b> ` : ''}${wk.length ? `<b class="wrn">Ending the turn wakes ${sleepT(wk)}.</b> ` : ''}${a ? `<b class="${a.ok ? 'ok' : 'wrn'}">${{ strip: 'Crates', run: 'He is away in', hold: 'Winch' }[S.aim.k]} ${AIMS.canLeave(S) ? S.aim.n : a.n}${S.aim.k === 'run' ? '' : `. ${a.s}`}.</b> ` : ''}${w ? `<b class="wrn">${w}</b> ` : ''}${goes ? `<b class="wrn">${deep ? 'The undertow carries you' : 'You are moved'} to the marked square${S.me.g ? ', and half of your Guard is lost' : ''}.</b> ` : ''}`;
+        top = `${S.rise ? '<b class="red">The Listener comes up on the marked ground when you end the turn.</b> ' : FT.loud(S) && now_()?.N.rise ? '<b class="wrn">End the turn now and the Listener hears you.</b> ' : ''}${soreT()}${handT(P0)}${three}${pn ? `<b class="red">Caught between ${pn.ids.map(i => nm(byId(i))).join(' and ')}.</b> ` : ''}${notes.length && S.w.open ? uShr.note(notes) + ' ' : ''}${A.dry?.n === C.n ? `<b class="wrn">${A.dry.s}.</b> ` : ''}${wk.length ? `<b class="wrn">Ending the turn wakes ${sleepT(wk)}.</b> ` : ''}${a ? `<b class="${a.ok ? 'ok' : 'wrn'}">${{ strip: 'Crates', run: 'He is away in', hold: 'Winch' }[S.aim.k]} ${AIMS.canLeave(S) ? S.aim.n : a.n}${S.aim.k === 'run' ? '' : `. ${a.s}`}.</b> ` : ''}${w ? `<b class="wrn">${w}</b> ` : ''}${goes ? `<b class="wrn">${deep ? 'The undertow carries you' : 'You are moved'} to the marked square${S.me.g ? ', and half of your Guard is lost' : ''}.</b> ` : ''}`;
       s = `${optRow()}${act_}${top ? `<p class="do">${top}</p>` : ''}${dueT() || (top ? '' : `<p class="do">Nothing hits you if you end the turn now.</p>`)}`;
     }
     s = folk_('info', s, C) ?? s;
@@ -1577,10 +1578,15 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
     if (!S || !FT.loud(S) || S.over) return '';
     const f = FT.dinFull(S),
       n = A.busy && F?.dinN != null ? F.dinN : S.din || 0,
+      up = A.busy && F?.g ? F.ls?.m === 'lie' : !!S.rise, // while it is played out: as the board shows it
       q = A.busy || S.quiet ? null : selI() >= 0 ? A.pre?.N : null,
-      to = S.rise ? 0 : q ? q.din || 0 : n,
-      end = A.busy || S.quiet || q || S.rise ? null : now_()?.N.din;
-    return `<i class="g-din${S.rise ? ' up' : n >= f - 2 ? ' hot' : ''}" data-g="din" role="img" aria-label="The Din, ${n} of ${f}"><b>${S.rise ? 'It is coming up' : 'Din'}</b>${Array.from({ length: f }, (_, i) => `<u class="${S.rise ? 'x' : i < n ? (end != null && i >= end ? 'x off' : 'x') : i < to ? 'add' : ''}" style="--i:${i}"></u>`).join('')}</i>`;
+      to = up ? 0 : q ? q.din || 0 : n,
+      end = A.busy || S.quiet || q || up ? null : now_()?.N.din;
+    // a bell that has just been rung swings once
+    if (n > (A.din0 ?? n)) A.dinA = { from: A.din0, t: performance.now() };
+    A.din0 = n;
+    const was = A.dinA && performance.now() - A.dinA.t < 900 ? A.dinA.from : n;
+    return `<i class="g-din${up ? ' up' : n >= f - 2 ? ' hot' : ''}" style="--n:${f}" data-g="din" role="img" aria-label="${up ? 'The Listener is coming up' : `The Din, ${n} of ${f}`}"><b>${up ? 'It comes' : 'Din'}</b>${Array.from({ length: f }, (_, i) => `<u class="${up ? 'x' : i < n ? (end != null && i >= end ? 'x off' : i >= was ? 'x new' : 'x') : i < to ? 'add' : ''}" style="--i:${i}"></u>`).join('')}</i>`;
   };
   function endText() {
     if (A.busy) return ['', 'Wait', ''];
@@ -2717,6 +2723,9 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
         setTimeout(() => hud(), 900);
       } else hud();
       hap('good');
+    } else if (/^(din|rising|risen)$/.test(e.t)) {
+      hud();
+      if (e.t !== 'din') hap(e.t === 'risen' ? 'rare' : 'good');
     } else if (e.t === 'gain' || e.t === 'draw') {
       if (e.t === 'draw') say('draw', { v: 0.7 });
     } else if (/^(hit|tick|guard|drop|heal|move|st)$/.test(e.t) && e.id === 'me') {

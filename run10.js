@@ -23,6 +23,7 @@ class Run {
       this.picked = picked;
       this.S = { ...S, K: this.K, w, ev: [] };
       for (const u of [this.S.me, ...this.S.pals, ...this.S.foes]) u.int ??= null;
+      Run.sores(this.S);
       if (M.open && S.quiet && !S.over) FT.refit(this.S, this.K);
     } else {
       this.seed = M.seed ?? Math.floor(GEAR.rng() * 2147483647);
@@ -224,6 +225,20 @@ class Run {
     return o;
   }
 }
+// A fight written down before 13.0: nothing has been heard yet, whoever leads gets his footing, and what burns on you or will is a share of your life like any other. Changes S; one from 13.0 stays as it is
+Run.sores = S => {
+  if (S.din != null) return S;
+  S.din = 0;
+  S.rise = null;
+  const top = Math.max(1, Math.ceil(S.me.max * T10.soreMax)),
+    K = ['burn', 'poison', 'bleed'];
+  for (const u of [S.me, ...S.pals]) for (const k of K) if (u.st[k]) u.st[k] = Math.min(u.st[k], Math.max(1, Math.ceil(u.max * T10.soreMax)));
+  for (const e of [...S.foes, ...S.waves.flatMap(w => w.ks.map(k => k.u).filter(Boolean))]) {
+    if (e.foot == null && FT.footOf(S, e)) e.foot = FT.footOf(S, e);
+    for (const k of K) if (e.int?.fx?.[k]) e.int.fx[k] = Math.min(e.int.fx[k], top);
+  }
+  return S;
+};
 // A fight or a map written down before 12.0, when the board was 7 by 8, made to fit the board of 9 by 10. Gives a new one and leaves the old as it was; what fits already is given back as it is.
 // A chart gets a column on either side, so everything moves one to the right; the way down two rows on top as well. An open shore stays as it is and only the window grows. Whoever is awake stays where he was to everybody else.
 Run.widen = snap => {

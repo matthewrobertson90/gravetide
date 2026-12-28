@@ -34,4 +34,3 @@ Figures always true. Readable on his Fold (690x735, with browser bars 690x600). 
 13. The shore: an emptied chest that still looked full to one player; the Marsh has little to do above tier 11.
 14. Skills at 690x640: a Wakekeeper's last row still ends a few pixels under the menu in about one build in fifteen (`sn1 sn2` in `vSkills`); the page says that it goes on.
 15. A new player at the start said: "Move free, 25 squares" is free for one step only; a tip covers the boss. Each square now shows its price in breath: look whether that settles the first.
-16. "How to play" (`HELP` in front.js, What will hit you) still tells of claws and broken ground with Move open. The board now shows washes and figures instead.

@@ -845,7 +845,8 @@ const U_KW = {
   craft: ['Craft', /\bCraft\b/, 'How much Burn, Poison and Bleed you leave.'],
   behind: ['From behind', /\bfrom behind\b/i, 'A hit from behind does double. Whoever is asleep counts as turned away.'],
   power: ['Strength', /\bStrength\b/, 'How strong they are, on the same scale as the tier of a map. Each one more gives them more life and harder blows.'],
-  tide: ['The tide', /\b[Tt]he tide\b/, 'From the ninth turn of a fight every monster gains Might each turn.'],
+  din: [DIN.n, /\b[Tt]he Din\b/, `What you do is heard below. Louder: ${DIN.up} Quieter: ${DIN.down} When it is full, the Listener comes up where you stand.`],
+  foot: ['Footing', /\b[Ff]ooting\b/, `While a captain, rival or boss has footing, one turn takes only a share of his life. Shake him in different ways and he goes down.`],
   wave: ['More of them', /\bcome behind\b/, 'More of them than the company has by itself, shown a turn before they come.'],
   rig: ['Rig', /\brigs?\b/i, 'Changes how one card lands. It goes back in your box when you take it out.']
 };
