@@ -116,8 +116,10 @@
     // where the figure of a square lies: in its middle, or at its side if somebody stands before it
     figAt(q) {
       const p = this.at(q.y, q.c),
-        hid = [...this.V.values()].some(v => !v.dead && !v.leave && v.in > 0.4 && ((v.y > q.y && v.y - q.y <= (v.boss ? 2 : 1) && v.c <= q.c && v.c + v.w > q.c) || (v.y <= q.y && v.y + v.h > q.y && v.c <= q.c && v.c + v.w > q.c)));
-      return { x: p.x + (hid ? p.s * 0.31 : 0), y: p.y - p.s * (hid ? 0.02 : 0.07), s: p.s, hid };
+        L = [...this.V.values()].filter(v => !v.dead && !v.leave && v.in > 0.4 && v.c <= q.c && v.c + v.w > q.c),
+        front = L.some(v => v.y > q.y && v.y - q.y <= (v.boss ? 2 : 1)),
+        hid = front || L.some(v => v.y <= q.y && v.y + v.h > q.y);
+      return { x: p.x + (hid ? p.s * 0.31 : 0), y: p.y - (front ? (this.geo.yr(q.y + 1 + this.off) - this.geo.yr(q.y + this.off)) * 0.24 : p.s * (hid ? 0.02 : 0.07)), s: p.s, hid };
     },
     figures(x) {
       const I = this.I,

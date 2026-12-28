@@ -1884,7 +1884,7 @@ Object.assign(Field.prototype, {
       }
     if (this.so) hard.push(...this.soulBox(z)); // no sign over somebody in danger (6_soul.js)
     if (m && I.mine) {
-      const q = this.mineBox(x, this.at(m.Y, m.X), z, hard, [...soft, ...L.map(v => this.place(v)).map(o => ({ x0: o.p.x - o.S * 0.2, x1: o.p.x + o.S * 0.2, y0: o.y - o.S * 0.8, y1: o.y, k: o === this.hero?.o ? 4 : 1 }))], lap);
+      const q = this.mineBox(x, this.at(m.Y, m.X), z, hard, [...soft, ...(I.ground?.ok ? I.ground.L.filter(q => q.k === 'safe' && !q.own).map(q => ((p => ({ x0: p.x - p.s * 0.48, x1: p.x + p.s * 0.48, y0: p.y - p.s * 0.35, y1: p.y + p.s * 0.25, k: I.mine.lose ? 2.2 : 0 }))(this.at(q.y, q.c)))) : []), /* a loss is not written on safe ground if there is another place */ ...L.map(v => this.place(v)).map(o => ({ x0: o.p.x - o.S * 0.2, x1: o.p.x + o.S * 0.2, y0: o.y - o.S * 0.8, y1: o.y, k: o === this.hero?.o ? 4 : 1 }))], lap);
       out.push(q);
       hard.push(q);
     }
@@ -2368,9 +2368,27 @@ Object.assign(Field.prototype, {
     const w = Math.max(...L.map((s, i) => x.measureText(s).width * (o.end && !i ? 1.22 : 1))) + 14 * z,
       lh = 16 * z,
       h = L.length * lh + 6 * z,
-      X = clamp(p.x, this.R.x + w / 2 + 3, this.R.x + this.R.w - w / 2 - 3),
-      low = p.y - p.s * (o.end ? 1.26 : 0.5) - h < this.R.y - 30,
-      Y = low ? p.y + p.s * 0.42 : p.y - p.s * (o.end ? 1.26 : 0.42) - h; /* over your ghost, not over its face */
+      low = p.y - p.s * 0.5 - h < this.R.y + 4;
+    let X = clamp(p.x, this.R.x + w / 2 + 3, this.R.x + this.R.w - w / 2 - 3),
+      Y = low ? p.y + p.s * 0.42 : p.y - p.s * 0.42 - h;
+    if (o.end) {
+      // what it comes to is said by your ghost, where it covers least of whoever has a sign, of you and of the ghost
+      const m = this.hero && this.at(this.hero.Y, this.hero.X),
+        B = [{ x0: p.x - p.s * 0.45, x1: p.x + p.s * 0.45, y0: p.y - p.s * 1.15, y1: p.y + p.s * 0.2 }, ...(m ? [{ x0: m.x - m.s * 0.4, x1: m.x + m.s * 0.4, y0: m.y - m.s * 1.1, y1: m.y + m.s * 0.3 }] : []), ...(this.sl?.hard || [])],
+        N = [...this.V.values()].filter(v => !v.dead && !v.leave && !v.me && v.o?.p).map(v => ({ x0: v.o.p.x - v.o.S * 0.24, x1: v.o.p.x + v.o.S * 0.24, y0: v.o.y - v.o.S * 0.8, y1: v.o.y })),
+        U = this.fgL || [];
+      let least = 1e9;
+      for (const [dx, y] of [[0, p.y + p.s * 0.34], [0, p.y - p.s * 1.2 - h], [1, p.y - p.s * 0.4 - h / 2], [-1, p.y - p.s * 0.4 - h / 2], [0.8, p.y + p.s * 0.34], [-0.8, p.y + p.s * 0.34], [0.8, p.y - p.s * 1.2 - h], [-0.8, p.y - p.s * 1.2 - h], [0, p.y + p.s * 1.1]]) {
+        const a = clamp(p.x + dx * (w / 2 + p.s * 0.5), this.R.x + w / 2 + 3, this.R.x + this.R.w - w / 2 - 3),
+          b = clamp(y, this.R.y - 2, this.R.y + this.R.h - h),
+          lap = q => Math.max(0, Math.min(a + w / 2, q.x1) - Math.max(a - w / 2, q.x0)) * Math.max(0, Math.min(b + h, q.y1) - Math.max(b, q.y0));
+        let c = Math.hypot(a - p.x, b + h / 2 - p.y + p.s * 0.4) * 2;
+        for (const q of B) c += lap(q);
+        for (const q of U) c += lap(q) * 0.25;
+        for (const q of N) c += lap(q) * 0.7;
+        if (c < least) [least, X, Y] = [c, a, b];
+      }
+    }
     x.fillStyle = 'rgba(6,12,13,.93)';
     x.strokeStyle = o.bad ? '#e2674e' : 'rgba(143,211,203,.65)';
     x.lineWidth = 1.2;
