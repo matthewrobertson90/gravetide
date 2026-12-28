@@ -1,6 +1,6 @@
 // ================= 12.0: reading the board. What each square would cost you, how far one of them reaches, who finds you where you point =================
 // The grammar and the reasons: studio/twelve/READING.md. In I: ground { L: [{ y, c, cost, own, k: safe | hurt | fall, n }], ok, done, after } (the same object is filled while it is shown; ground_() says that there is more of it),
-// figs (the figures too), reach { cells, now }, tracks [[[y, c], ...]] how they walk, ghost { y, c } you where you would stand.
+// figs (the figures too), drops (the breath too), faint (somebody is touched: his field lies over it), reach { cells, now }, tracks [[[y, c], ...]] how they walk, ghost { y, c } you where you would stand.
 {
   const P = Field.prototype,
     was = {},
@@ -31,7 +31,8 @@
         for (const p of L) {
           const X = (p.c - A0) * SM,
             Y = (p.y - T) * SM,
-            a = (p.k === 'safe' ? 0.24 : p.k === 'hurt' ? (red.has(p.y * 100 + p.c) ? 0.1 : 0.34) : 0.58) * (p.cost ? 0.72 : 1) * (g.after ? 0.85 : 1),
+            /* the more it costs, the darker */ sh = p.n ? 0.16 + 0.3 * Math.min(1, p.n / Math.max(1, g.B.me.hp * 0.7)) : 0.3,
+            a = (p.k === 'safe' ? 0.25 : p.k === 'hurt' ? sh * (red.has(p.y * 100 + p.c) ? 0.4 : 1) : 0.6) * (g.after ? 0.85 : I.faint ? 0.55 : 1),
             G = s.createRadialGradient(X + SM / 2, Y + SM / 2, 1, X + SM / 2, Y + SM / 2, SM * 0.8);
           G.addColorStop(0, `rgba(${WASH[p.k]},${a})`);
           G.addColorStop(1, `rgba(${WASH[p.k]},${a * 0.62})`);
@@ -65,22 +66,6 @@
         edge(20, 'rgba(170,232,220,.13)', 9);
         edge(8, 'rgba(4,14,15,.6)', 1);
         edge(4, '#cdeee4', 1);
-        // breath it costs, in drops at the foot of the square
-        for (const p of L) {
-          const n = Math.min(4, p.cost || 0);
-          for (let i = 0; i < n; i++) {
-            const X = (p.c - A0 + 0.5) * Q + (i - (n - 1) / 2) * 17,
-              Y = (p.y - T + 1) * Q - 15;
-            x.fillStyle = 'rgba(3,12,13,.75)';
-            x.beginPath();
-            x.arc(X, Y, 8.5, 0, 7);
-            x.fill();
-            x.fillStyle = p.k === 'safe' ? '#8fd3cb' : '#a89a8f';
-            x.beginPath();
-            x.arc(X, Y, 5, 0, 7);
-            x.fill();
-          }
-        }
         x.restore();
       }
       const r = I.reach;
@@ -119,13 +104,13 @@
         L = [...this.V.values()].filter(v => !v.dead && !v.leave && v.in > 0.4 && v.c <= q.c && v.c + v.w > q.c),
         front = L.some(v => v.y > q.y && v.y - q.y <= (v.boss ? 2 : 1)),
         hid = front || L.some(v => v.y <= q.y && v.y + v.h > q.y);
-      return { x: p.x + (hid ? p.s * 0.31 : 0), y: p.y - (front ? (this.geo.yr(q.y + 1 + this.off) - this.geo.yr(q.y + this.off)) * 0.24 : p.s * (hid ? 0.02 : 0.07)), s: p.s, hid };
+      return { x: p.x + (hid ? p.s * 0.31 : 0), y: p.y - p.s * (hid ? 0.02 : 0.07), s: p.s, hid, front };
     },
     figures(x) {
       const I = this.I,
         g = I.ground;
       this.fgL = null;
-      if (!g?.ok || !I.figs) return;
+      if (!g?.ok || !(I.figs || I.drops)) return;
       const z = this.big_(),
         G = I.ghost,
         h = Math.round(clamp(this.geo.cw * 0.29, 12.5, 21)),
@@ -133,10 +118,33 @@
       x.textBaseline = 'middle';
       x.lineJoin = 'round';
       for (const q of g.L) {
-        if (q.own || q.k === 'safe' || !q.k || q.y < this.top || q.y >= this.top + ROWS || (G && G.y === q.y && G.c === q.c)) continue;
-        if (q.k === 'hurt' && !q.n) continue;
+        if (q.own || !q.k || q.y < this.top || q.y >= this.top + ROWS || (G && G.y === q.y && G.c === q.c)) continue;
         const p = this.figAt(q),
-          M = this.sl?.I === I && this.sl.L.find(b => b.mine);
+          row = this.geo.yr(q.y + 1 + this.off) - this.geo.yr(q.y + this.off);
+        /* somebody stands before it and hides its ground: what is written there would be read as his. A touch still tells */ if (p.front) continue;
+        if (q.cost && I.drops) {
+          // breath, as a drop with its number in the corner of the square
+          const b = clamp(p.s * 0.135, 6.4, 9.5),
+            X = p.x + p.s * 0.33,
+            Y = this.geo.yr(q.y + 1 + this.off) - Math.max(b * 1.15, row * 0.24);
+          x.globalAlpha = G ? 0.55 : 0.95;
+          x.beginPath();
+          x.moveTo(X, Y - b * 1.75);
+          x.bezierCurveTo(X + b * 0.5, Y - b * 1.05, X + b, Y - b * 0.55, X + b, Y);
+          x.arc(X, Y, b, 0, Math.PI);
+          x.bezierCurveTo(X - b, Y - b * 0.55, X - b * 0.5, Y - b * 1.05, X, Y - b * 1.75);
+          x.closePath();
+          x.fillStyle = '#12494c';
+          x.fill();
+          x.lineWidth = 1.1;
+          x.strokeStyle = '#8fd3cb';
+          x.stroke();
+          x.font = `700 ${Math.round(b * 1.62)}px ${FN}`;
+          x.fillStyle = '#eafffa';
+          x.fillText(q.cost, X, Y + 0.4);
+        }
+        if (q.k === 'safe' || !I.figs || (q.k === 'hurt' && !q.n)) continue;
+        const M = this.sl?.I === I && this.sl.L.find(b => b.mine);
         /* under the plate at your own feet it goes lower */ if (M && p.x > M.x0 - h * 0.6 && p.x < M.x1 + h * 0.6 && p.y > M.y0 - h * 0.4 && p.y < M.y1 + h * 0.45) {
           p.y = M.y1 + h * 0.5;
           p.hid = 1;

@@ -138,9 +138,9 @@ GROUND="""async()=>{
  if(R()<.5){const us=C.S.hand.map((k,i)=>[k.u,FT.aims(C.S,i)]).filter(x=>x[1].length);if(us.length){const [u,L]=any(us);FIGHT.playCard(u,any(L));await wait();if(C.S.over||C.S.quiet)return out();}}
  const S=C.S,g=FIGHT.A.I.ground;for(let i=0;i<400&&!g.done;i++)await nap(5);if(!g.done||g.B!==S)bad.push('the ground is not worked out');
  const want=1+Object.values(FT.steps(S)).filter(p=>!FT.at(S,p.y,p.c)?.thing).length;if(g.L.length!==want)bad.push('squares '+g.L.length+' of '+want);
- const real=(y,c)=>{const N=FT.copy(S);N.ev=[];if(y!==S.me.y||c!==S.me.c)FT.step(N,y,c);if(!N.over&&!N.quiet)FT.end(N);return[S.me.hp-Math.max(0,N.me.hp),N.over==='lost'];};
+ const real=(y,c)=>{const N=FT.copy(S);N.ev=[];if(y!==S.me.y||c!==S.me.c)FT.step(N,y,c);if(!N.over&&!N.quiet)FT.end(N);return[Math.max(0,S.me.hp-Math.max(0,N.me.hp)),N.over==='lost'];};
  for(const q of g.L){const[n,d]=real(q.y,q.c),k=d?'fall':n>0?'hurt':'safe';if(q.k!==k||(!d&&q.n!==n))bad.push([q.y-S.top,q.c,q.k,q.n,'really',k,n].join(' '));}
  F.text(0);const B=(F.sl?.L||[]).filter(q=>q.b);for(let i=0;i<B.length;i++)for(let j=0;j<i;j++){const a=B[i],b=B[j],w=Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0),h=Math.min(a.y1,b.y1)-Math.max(a.y0,b.y0);if(w>4&&h>4)bad.push('two plates over each other '+[a.u.v.id,b.u.v.id,Math.round(w),Math.round(h)]);}
  const q=any(g.L.filter(q=>q.own||!FT.at(S,q.y,q.c)).filter(q=>q.k!=='fall'))||g.L[0],hp=S.me.hp,n=q.n;if(!q.own){FIGHT.walkTo(q.y,q.c);await wait();}
- if(!C.S.over&&!C.S.quiet){FIGHT.A.free=0;FIGHT.endTurn();await wait();}const lost=hp-Math.max(0,C.S.me.hp);if(q.k!=='fall'&&lost!==n)bad.push('walked to '+[q.y-S.top,q.c]+': said '+n+', lost '+lost);return out({st:1,sq:g.L.length});}"""
+ if(!C.S.over&&!C.S.quiet){FIGHT.A.free=0;FIGHT.endTurn();await wait();}const lost=Math.max(0,hp-Math.max(0,C.S.me.hp));if(q.k!=='fall'&&lost!==n)bad.push('walked to '+[q.y-S.top,q.c]+': said '+n+', lost '+lost);return out({st:1,sq:g.L.length});}"""
 if __name__=='__main__': main()

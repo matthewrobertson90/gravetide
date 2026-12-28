@@ -32,7 +32,7 @@ const SG = {
     blade: 'M56 3l5 5-33 33 6 6-5 5-8-8-11 12-6-6 12-11-8-8 5-5 6 6z',
     bow: 'M12 4c26 4 44 22 48 48l-6-2C48 30 34 16 14 10zM12 4l46 46-4 4L10 10zM6 50l36-36 8 8-36 36z',
     slam: 'M32 60L10 34h13V4h18v30h13z',
-    help: 'M28 2h8v6c10 4 14 12 14 24v18H14V32c0-12 4-20 14-24zM12 54h40v8H12z',
+help: 'M32 4l25 26H42v12H22V30H7zM22 48h20v10H22z', // he makes the others stronger
     call: 'M8 24h12L44 8v48L20 40H8zM50 20c8 6 8 18 0 24z',
     shell: 'M32 3l25 8v18c0 16-10 26-25 32C17 55 7 45 7 29V11z',
     ice: 'M32 2l9 26-3 34h-12l-3-34zM14 26l6 12-2 24H8L6 40zM50 26l8 14-2 22H46l-2-24z',
@@ -2374,20 +2374,34 @@ Object.assign(Field.prototype, {
     if (o.end) {
       // what it comes to is said by your ghost, where it covers least of whoever has a sign, of you and of the ghost
       const m = this.hero && this.at(this.hero.Y, this.hero.X),
+        rh = this.geo.yr(o.y + 1 + this.off) - this.geo.yr(o.y + this.off),
+        near = { x0: p.x - p.s * 1.5, x1: p.x + p.s * 1.5, y0: p.y - rh * 1.6, y1: p.y + rh * 1.4 },
         B = [{ x0: p.x - p.s * 0.45, x1: p.x + p.s * 0.45, y0: p.y - p.s * 1.15, y1: p.y + p.s * 0.2 }, ...(m ? [{ x0: m.x - m.s * 0.4, x1: m.x + m.s * 0.4, y0: m.y - m.s * 1.1, y1: m.y + m.s * 0.3 }] : []), ...(this.sl?.hard || [])],
         N = [...this.V.values()].filter(v => !v.dead && !v.leave && !v.me && v.o?.p).map(v => ({ x0: v.o.p.x - v.o.S * 0.24, x1: v.o.p.x + v.o.S * 0.24, y0: v.o.y - v.o.S * 0.8, y1: v.o.y })),
         U = this.fgL || [];
       let least = 1e9;
-      for (const [dx, y] of [[0, p.y + p.s * 0.34], [0, p.y - p.s * 1.2 - h], [1, p.y - p.s * 0.4 - h / 2], [-1, p.y - p.s * 0.4 - h / 2], [0.8, p.y + p.s * 0.34], [-0.8, p.y + p.s * 0.34], [0.8, p.y - p.s * 1.2 - h], [-0.8, p.y - p.s * 1.2 - h], [0, p.y + p.s * 1.1]]) {
-        const a = clamp(p.x + dx * (w / 2 + p.s * 0.5), this.R.x + w / 2 + 3, this.R.x + this.R.w - w / 2 - 3),
+      const up = near.y0 - h - 3,
+        dn = near.y1 + 3,
+        sd = 1.5 * p.s + w / 2 + 4;
+      for (const [dx, y] of [[0, up], [0, dn], [sd, p.y - h / 2], [-sd, p.y - h / 2], [sd * 0.6, up], [-sd * 0.6, up], [sd * 0.6, dn], [-sd * 0.6, dn], [sd, up], [-sd, up], [sd, dn], [-sd, dn], [0, up - rh * 1.2], [0, dn + rh * 1.2], [0, p.y - p.s * 1.2 - h], [0, p.y + p.s * 0.34]]) {
+        const a = clamp(p.x + dx, this.R.x + w / 2 + 3, this.R.x + this.R.w - w / 2 - 3),
           b = clamp(y, this.R.y - 2, this.R.y + this.R.h - h),
           lap = q => Math.max(0, Math.min(a + w / 2, q.x1) - Math.max(a - w / 2, q.x0)) * Math.max(0, Math.min(b + h, q.y1) - Math.max(b, q.y0));
-        let c = Math.hypot(a - p.x, b + h / 2 - p.y + p.s * 0.4) * 2;
+        let c = Math.hypot(a - p.x, b + h / 2 - p.y) * 1.6 + lap(near) * 0.8;
         for (const q of B) c += lap(q);
-        for (const q of U) c += lap(q) * 0.25;
+        for (const q of U) c += lap(q) * 0.35;
         for (const q of N) c += lap(q) * 0.7;
         if (c < least) [least, X, Y] = [c, a, b];
       }
+    }
+    if (o.end) {
+      /* a hair of light to the square it speaks of */ const q = [clamp(p.x, X - w / 2, X + w / 2), clamp(p.y, Y, Y + h)];
+      x.strokeStyle = 'rgba(169,240,228,.8)';
+      x.lineWidth = 1.5;
+      x.beginPath();
+      x.moveTo(...q);
+      x.lineTo(p.x, p.y);
+      x.stroke();
     }
     x.fillStyle = 'rgba(6,12,13,.93)';
     x.strokeStyle = o.bad ? '#e2674e' : 'rgba(143,211,203,.65)';

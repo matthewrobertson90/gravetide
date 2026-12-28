@@ -22,10 +22,10 @@ The owner: "It is not obvious what would be the resulting resolution of actions 
 | Mark | Means | Never |
 |---|---|---|
 | Pale sea light on a square | You can step there and it costs no life | |
-| Dull red wash, small figure | You can step there; the figure is the life you lose if you then end the turn, Guard counted | without the figure being true |
+| Dull red wash, small figure | You can step there; the figure is the life you lose if you then end the turn, Guard counted. The more, the darker | without the figure being true. Left out where a body in front hides the ground |
 | Dark red, a skull | You would fall there | |
 | **The one bright line** | Where safe ground meets ground they reach | round anything else |
-| Drops at the foot of a square | Breath it costs to step there. None: free | |
+| A drop with a number | Breath it costs to step there. None: free | |
 | Red with a hard border | A slam that lands when you end the turn | for a strike |
 | Hatched, a 2 beside the figure | A slam that lands later | |
 | Amber field, one outline | Everywhere the monster you touched can strike. Dashed: not this turn | at rest |
@@ -34,11 +34,12 @@ The owner: "It is not obvious what would be the resulting resolution of actions 
 | Outlined plate, a glass and a number | He winds up, so many turns | |
 | Struck-out figure | He hits you now, and no longer would | at rest |
 | Small grey sign, no plate | He would strike and reaches nobody | |
-| Round sign | He helps the others | |
+| Round sign | He helps the others: arrow stronger, cross heals, horn calls | |
 | Thin thread | From whoever strikes you, over a distance, to where you are looked at | from all of them at rest |
 | Dotted red way | How he walks before he strikes | at rest |
 
 ## Calm
 At rest there are no words on the board and no ways of theirs. Colours are light on wet stone: the washes are weak, the line is thin and sharp, figures are bone. Gone: the claws and broken ground of Move, the dots on every square, the slam's figure on squares that already say what you would lose, the Guard sum on your own plate (it stands under the board).
-"Figures on the ground" in the fight's menu turns the figures off. Washes and the line stay. Move shows the figures even then.
+**Detailed and simple.** The owner: "It would be good to have a button that toggles between detailed and simple." The eye at the top, or V, remembered in `DB.fig`. Simple: washes, the line, plates of those who hit you, your own tag, slams that land now. Detailed: all of the table. A touch is answered in full in both, and Move shows the figures in both. Until somebody has chosen: simple on the first six maps, detailed after.
+A loss is never below nothing. What a beaten company gives back is said as gain on End turn.
 Every figure is `FT.stand`: the step and the end of the turn played on a copy. `studio/ten/tools/field.py ground` holds it against what really happens.
