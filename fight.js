@@ -235,6 +235,19 @@ const FT = (() => {
     const c = cellsOf(e).find(p => Math.max(Math.abs(p[0] - t.y), Math.abs(p[1] - t.c)) === 1 && ((x => x && x !== e && x.side === 'foe' && !x.slp && !x.prop)(at(S, 2 * t.y - p[0], 2 * t.c - p[1]))));
     return c ? at(S, 2 * t.y - c[0], 2 * t.c - c[1]) : null;
   });
+  // Pile On (12.0): half as hard again with one of yours next to him, twice as hard with one straight across him from you
+  X.piled = (S, me, t) => {
+    const L = S.pals.filter(p => p.hp > 0 && !p.thing && gap(p, t) <= 1);
+    if (!L.length) return 1;
+    const across = ([y, c], p) => {
+      const a = p.y - y,
+        b = p.c - c,
+        q = y - me.y,
+        r = c - me.c;
+      return Math.max(Math.abs(a), Math.abs(b)) === 1 && Math.sign(q) === a && Math.sign(r) === b && (!q || !r || Math.abs(q) === Math.abs(r));
+    };
+    return cellsOf(t).some(k => L.some(p => across(k, p))) ? 2 : 1.5;
+  };
   const broken = (S, u) => {
     for (const o of (S.cmds || []).filter(o => o.id === u.id)) {
       S.cmds = S.cmds.filter(q => q !== o);
@@ -376,6 +389,8 @@ const FT = (() => {
     emit(S, { t: 'hide', id: k.id, u: k.u });
     return true;
   };
+  // where the dead can get up once the first has: where somebody fell, or out of a hatch (12.0)
+  X.openTo = (S, y, c) => S.graves.includes(key(S, y, c)) || !!S.w.hatch?.some(q => q[0] === y && q[1] === c);
   // who lies on a square and what he would keep, with its figure. null: a plain Husk
   X.takesAt = (S, y, c) => {
     const kind = S.K.cls === 'binder' && S.graves.includes(key(S, y, c)) && S.graveOf?.[key(S, y, c)];
@@ -541,7 +556,7 @@ const FT = (() => {
     }
     if (mine && foe) {
       if (froze(t) && has(S, 'shatter')) v *= 2;
-      if (o.card && !src.pal && has(S, 'hpile') && S.pals.some(p => p.hp > 0 && !p.thing && gap(p, t) <= 1)) v *= 1.5;
+      if (o.card && !src.pal && has(S, 'hpile')) v *= X.piled(S, src, t);
       if (o.cid && D(t).learn && t.knows && t.knows.includes(o.cid)) v *= 0.3;
       if (D(t).choir) v = v;
     }
@@ -1225,7 +1240,7 @@ const FT = (() => {
       for (const [y, x] of box(S, m.y, m.c, c.rng)) {
         if (wall(S, y, x) || (y === m.y && x === m.c)) continue;
         if (c.empty && (at(S, y, x) || wet(S, y, x))) continue;
-        if (c.raise && S.raised && !S.graves.includes(key(S, y, x))) continue;
+        if (c.raise && S.raised && !X.openTo(S, y, x)) continue;
         add(y, x, 0, cells(S, c, y, x));
       }
       return o;
@@ -1488,14 +1503,15 @@ const FT = (() => {
         if (has(S, 'loud')) v += m.st.might || 0;
         give(S, m, 'guard', v);
       }
-      if (c.palGuard) for (const p of pals(S)) give(S, p, 'guard', sc(S, 'guard', c.palGuard));
+      if (c.palGuard) for (const p of pals(S)) if (!c.palNear || gap(p, m) <= c.palNear) give(S, p, 'guard', sc(S, 'guard', c.palGuard));
       if (c.palHeal && (T.length || c.always)) for (const p of pals(S)) heal(S, p, Math.round((c.palHeal * S.K.ps.life) / 10));
       if (c.palMight) for (const p of pals(S)) give(S, p, 'might', Math.round((c.palMight * S.K.ps.strike) / 10));
       if (c.call) {
         const e = S.foes.find(e => e.hp > 0 && is(e, a.y, a.c)) || T.find(e => e.hp > 0);
-        if (e) for (const p of pals(S)) palGo(S, p, e);
+        if (e) for (const p of pals(S)) palGo(S, p, e, c.call);
       }
       if (c.raise) raise(S, c.raise, a.y, a.c);
+      if (c.pit && !wet(S, a.y, a.c) && !wall(S, a.y, a.c) && !S.graves.includes(key(S, a.y, a.c))) S.graves.push(key(S, a.y, a.c));
       if (c.rod) thing(S, 'rod', a.y, a.c, 2);
       if (c.decoy) {
         thing(S, 'decoy', a.y, a.c, 1, Math.round((c.decoy * S.K.s.life) / R.life));
@@ -2592,7 +2608,9 @@ const FT = (() => {
       return u && u.side === 'foe' && !u.slp && !u.prop ? u : null;
     }).filter(Boolean);
   };
-  const plan = (X.palPlan = (S, p) => {
+  // one of the dead on a hatch somebody is about to come up through stays on it and strikes from there, unless told to go further (12.0)
+  X.keeps = (S, p) => !!p.dead && S.waves.some(w => w.t <= S.turn + 1 && w.L?.some(x => x.p[0] === p.y && x.p[1] === p.c && lidded(S, x)));
+  const plan = (X.palPlan = (S, p, far = 0) => {
     if (p.hp <= 0 || p.thing || S.over || S.quiet) return null;
     const F = awake(S);
     if (!F.length) return null;
@@ -2603,9 +2621,10 @@ const FT = (() => {
       want = O?.id && F.find(e => e.id === O.id),
       y0 = p.y,
       c0 = p.c;
-    let W = Object.values(walks(S, p, Math.max(0, pst(S, p, 'mv') - (p.st.chill || 0)))),
+    let W = Object.values(walks(S, p, Math.max(0, pst(S, p, 'mv') + far - (p.st.chill || 0)))),
       best = null;
     if (O && !O.id) W = W.filter(q => q.y === O.y && q.c === O.c);
+    if ((!O || reachOf(S, p).some(e => e.id === O.id)) && X.keeps(S, p)) W = [];
     if (!W.length) W = [{ y: y0, c: c0, n: 0, path: [] }];
     const dz = X.danger(S),
       T =
@@ -2667,10 +2686,11 @@ const FT = (() => {
       .sort((a, b) => a.hp - b.hp);
     if (L[0]) palBlow(S, p, L[0]);
   };
-  const palGo = (S, p, e) => {
+  // far: how many squares further than usual he goes for it
+  const palGo = (S, p, e, far = 0) => {
     const o = S.order;
     S.order = { pal: p.id, id: e.id };
-    const q = plan(S, p);
+    const q = plan(S, p, far);
     S.order = o;
     if (!q || q.id !== e.id) return;
     for (const s of q.path) {
@@ -2850,7 +2870,7 @@ const FT = (() => {
           emit(S, { t: 'lid', y: x.p[0], c: x.p[1], n, of: R.lid, k: x.k, dead: n >= R.lid ? 1 : 0 });
           /* he beats against it from below: whoever stands there feels it, and a rod or a decoy breaks */
           const u = at(S, ...x.p),
-            d = u.thing ? u.hp : amount(S, { side: 'foe', st: {} }, u, Math.max(1, Math.round(R.lidHit * S.B)))[0];
+            d = u.thing ? u.hp : u.dead ? Math.ceil(u.max / 2) : /* one of the dead can hold it for two turns if nothing else hits him */ amount(S, { side: 'foe', st: {} }, u, Math.max(1, Math.round(R.lidHit * S.B)))[0];
           emit(S, { t: 'hit', id: u.id, by: 'lid', d, g: Math.min(u.g, d), ty: 'phys' });
           if (u === S.me) S.by = 'Whoever is under the hatch';
           lose(S, u, d, 'hit');
