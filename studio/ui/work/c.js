@@ -893,7 +893,7 @@ const FIGHT = (() => {
   const packT = L => {
     const B = L.find(e => e.boss),
       co = coOf(L);
-    if (B) return nm(B);
+    if (B) return nm(B) + (L.length > 1 ? `, ${L.length - 1} with ${pro(B).him}` : '');
     if (co) return co;
     const o = {},
       N = L.filter(named).map(nm); /* a name takes no article and is not counted */
@@ -924,6 +924,8 @@ const FIGHT = (() => {
       broad: '{his} two columns, to the end',
       roll: '{his} whole line'
     };
+  // a wider slam is a diamond (int.r: how far it goes from its middle)
+  const whereT = b => (b.k === 'slam' && b.r > 1 ? `the red diamond, ${b.r} squares out from its middle` : WHERE[b.k]);
   const nextT = e => ((p, t) => t && t.replace(/\{(he|him|his|He|s)\}/g, (_, k) => p[k]))(pro(e), nextT_(e));
   function nextT_(e) {
     const b = e.int;
@@ -955,8 +957,8 @@ const FIGHT = (() => {
       return h
         ? `Strikes ${h.id === 'me' ? 'you' : first(nm(byId(h.id) || { n: 'your hand', side: 'us' }))} for ${h.d}.${fx}`
         : `Strikes for ${amt(e, b.d)}, ${reach[b.k] || 'in reach'}. Out of reach now.${fx}`;
-    if (b.n > 1 && placed(b)) return `In ${b.n} turns, ${amt(e, b.d)} to ${WHERE[b.k]}. {He} follow{s} you until the last turn, then the squares are fixed.`;
-    return `${when}, ${amt(e, b.d)} to ${WHERE[b.k] || 'the red squares'}.${b.cage ? ` You draw ${b.cage} less.` : ''}${fx}`;
+    if (b.n > 1 && placed(b)) return `In ${b.n} turns, ${amt(e, b.d)} to ${whereT(b)}. {He} follow{s} you until the last turn, then the squares are fixed.`;
+    return `${when}, ${amt(e, b.d)} to ${whereT(b) || 'the red squares'}.${b.cage ? ` You draw ${b.cage} less.` : ''}${fx}`;
   }
   // what he does because of the others: the order he is under, or has given, how few of them are left, and who stands across from him
   const coT = e => {
@@ -1332,19 +1334,16 @@ const FIGHT = (() => {
       .join(', ')}${L.length > 6 ? ' and more' : ''}.${g ? `<span class="gd"> Guard takes ${g}${g > S.me.g ? ` (${S.me.g} now, ${g - S.me.g} more at End turn)` : ''}.</span>` : ''}</p>`;
   };
   const swapAt = p => !S.quiet && !p.thing && p.hp > 0 && FT.steps(S)[FT.key(S, p.y, p.c)];
+  // who is on his way, as the rules count them (FT.due): who comes now, who is held down, who has to wait for room, and who comes after
   const I_waves = () => {
-    const W = S.waves,
+    const D = FT.due(S),
       none = !FT.awake(S).length,
-      of = w => (w.L || w.ks || []).length,
-      now = W.filter((w, i) => due(w, i, none)).reduce((a, w) => a + of(w), 0),
-      rest = W.filter((w, i) => !due(w, i, none)),
-      t = rest.length ? Math.min(...rest.map(w => w.t)) : 0,
-      m = rest.filter(w => w.t === t).reduce((a, w) => a + of(w), 0);
-    return now
-      ? `${none ? 'The rest come now: ' : ''}${now} more ${none ? '' : now > 1 ? 'arrive ' : 'arrives '}when you end the turn.`
-      : m
-        ? `${m} more ${m > 1 ? 'arrive' : 'arrives'} in ${t - S.turn} turns.`
-        : '';
+      o = [];
+    if (D.now) o.push(`${none ? 'The rest come now: ' : ''}${D.now} more ${none ? '' : D.now > 1 ? 'arrive ' : 'arrives '}when you end the turn.`);
+    if (D.held) o.push(`${D.held} held down.`);
+    if (D.wait > 0 && !D.now) o.push(`${D.wait} more ${D.wait > 1 ? 'wait' : 'waits'} until there is room.`);
+    if (!D.now && D.next) o.push(`${D.next.n} more ${D.next.n > 1 ? 'arrive' : 'arrives'} in ${D.next.in} turns.`);
+    return o.join(' ');
   };
   // ---------- life, breath and the buttons ----------
   function endText() {

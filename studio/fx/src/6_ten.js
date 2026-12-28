@@ -113,6 +113,8 @@ Object.assign(Field.prototype, {
     this.gp = [];
     this.gk.fill(0);
     this.shOn = null;
+    for (const q of this.sh) (q.want.fill(0), q.cur.fill(0)); /* nothing of the last place lies about in this one */
+    this.shT = 0;
     this.fire0 = '';
     this.L0 = [];
     this.laid(v.things);
