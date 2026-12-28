@@ -301,6 +301,11 @@ const FIGHT = (() => {
       scene();
       slots = [];
     }
+    {
+      /* the life a beaten company gives back: the last there is before it is quiet */ const q = S.w.mend ? L.findIndex(e => e.t === 'quiet') : -1,
+        m = q < 0 ? null : L.slice(0, q).findLast(e => e.t === 'heal' && e.id === 'me');
+      if (m && (m.n === Math.round(S.me.max * S.w.mend) || S.me.hp >= S.me.max)) m.mend = 1;
+    }
     for (const e of L) {
       folk_('ev', e, C);
       if (e.t === 'spawn') {
@@ -475,7 +480,7 @@ const FIGHT = (() => {
     for (const e of S.foes)
       if (e.prop && e.hp > 0 && P.fell.includes(e.id)) {
         const n = P.hits.filter(h => h.by === e.id && h.id === 'me').reduce((a, h) => a + h.d, 0);
-        o.set(e.id, { k: 'burn', v: 'Goes off', m: 1, ...(n ? { n, to: 'me' } : { off: 1 }) });
+        o.set(e.id, { k: 'burn', v: 'Goes off', m: 1, ...(n ? { n, to: 'me', w: 'burn' } : { off: 1 }) });
         if (n) I.links.push({ a: e.id, b: 'me', c: 'me' });
       }
     I.mine = mineOf(P);
@@ -2391,7 +2396,7 @@ const FIGHT = (() => {
       hap('rare');
     } else if (e.t === 'hunt') uHunt.ev(e);
     else if (e.t === 'quiet') A.lull = 1;
-    else if (e.t === 'wake' && e.order) {
+    else if (e.t === 'wake' && e.order && !e.boss) {
       A.cmds = [...(A.cmds || []).filter(o => o.pk !== e.pk), { k: e.order, id: e.cap, pk: e.pk }];
       hud();
       E.cmd.lastElementChild?.classList.add('new');

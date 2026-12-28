@@ -455,8 +455,8 @@ TALL.keg = 1.45;
           return this.on(e);
         }
         case 'heal':
-          // a company beaten gives you your breath back: told once, larger than a flask's drop
-          if (v?.me && this.q.slice(0, 6).some(q => q.t === 'quiet')) {
+          // a company beaten gives some of your life back (c.js says which heal that is)
+          if (v?.me && e.mend) {
             v.hp = Math.min(v.max, v.hp + e.n);
             this.tell(v, '+' + e.n, '#86efb0', 34, 'life, for a company beaten').d = 1.7;
             sfx('mend');

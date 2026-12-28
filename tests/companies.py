@@ -72,6 +72,12 @@ def main():
                 g.wait_for_function("()=>window._b&&F.B",timeout=90000)
                 if OUT: js("()=>{F.skip=0;F.B.d=9;window._f=F.fr}"); g.wait_for_function("()=>F.fr>_f+4",timeout=60000); g.screenshot(path=f'{OUT}/{z}_broke.png'); js("()=>{F.B&&(F.B.d=1)}")
                 f.idle(g); ok(js("()=>!C.S.cmds.length&&FT.awake(C.S).every(e=>e.st.weak>0)"),f'{z}: Weakened'); g.wait_for_timeout(1100); ok(js("()=>!document.querySelector('.g-ord')"),f'{z}: the plate is gone'); check('broke')
+            if go('lit'):
+                # a burning keg says that it goes off when the turn ends, and for how much if you stand by it; then a company is beaten and gives some life back
+                put('lit',OPEN[:5]+['.........','....K....']+OPEN[:3],[['husk',5,5,{'hp':1}]],me=[7,4]); js("()=>{C.S.foes.find(e=>e.prop).lit=1;C._a=null;C.n++;F.rest({units:[C.S.me,...C.S.foes].map(FIGHT.unitOf),top:C.S.top,left:C.S.col,fire:{}});FIGHT.paint()}"); t=js("()=>{const S=C.S,k=S.foes.find(e=>e.prop),s=FIGHT.A.I.sign.get(k.id);return[s?.v,s?.n||0,C.ahead().hits.filter(h=>h.by===k.id&&h.id==='me').reduce((a,h)=>a+h.d,0)]}"); ok(t[0]=='Goes off' and t[1]==t[2]>0,f'{z}: a lit keg {t}'); check('lit'); pic('lit')
+                js("()=>{window.HL=[];const r=F.run;F.run=function(q){if(q.mend){for(const n of F.N)n.d=0;HL.push(q.n)};return r.call(this,q)};C.S.w.mend=T10.mend;F.speed=1;FIGHT.A.free=0;FIGHT.endTurn()}"); g.wait_for_function("()=>HL.length",timeout=90000)
+                if OUT: js("()=>{F.skip=0;window._f=F.fr;for(const n of F.N)n.d=9}"); g.wait_for_function("()=>F.fr>_f+3",timeout=60000); g.screenshot(path=f'{OUT}/{z}_mend.png'); js("()=>{for(const n of F.N)n.d=1;F.skip=1}")
+                ok(js("()=>HL[0]===Math.round(C.S.me.max*T10.mend)"),f'{z}: what it gives back'); f.idle(g); ok(js("()=>C.S.quiet"),f'{z}: and it is quiet'); check('mend')
             if go('boom'):
                 # a keg that is hit is gone, and the picture agrees with the rules
                 put('boom',YARD,SHIELD,me=[5,5],order='pile',hand=['shoulder']); js("()=>{const S=C.S,e=S.foes.find(e=>e.prop),a=FT.aims(S,0).find(a=>a.id===e.id||a.cells.some(p=>p[0]===e.y&&p[1]===e.c));window.HAS=!!a;if(a)FIGHT.playCard(S.hand[0].u,a)}"); ok(js("()=>HAS"),f'{z}: a card may be aimed at a keg'); f.idle(g); ok(js("()=>!C.S.foes.some(e=>e.prop&&e.hp>0)&&![...F.V.values()].some(v=>v.ty==='keg')"),f'{z}: it has gone off'); check('boom')

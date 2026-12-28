@@ -1,4 +1,4 @@
-"""How to get behind a boss is shown on the board, one thing at a time, until it has been done once. python3 tests/back.py [pictures folder]   Port 8216, or GP."""
+"""How to get behind a boss is shown on the board, one thing at a time, until it has been done once. python3 tests/back.py [pictures folder] [classes]   Port 8216, or GP."""
 import sys,os
 G=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0,G+'/studio/ten/tools')
 import town; town.PORT=int(os.environ.get('GP','8216')); from town import Town
@@ -16,6 +16,7 @@ def ok(c,m):
     if not c: bad+=1; print('BAD ',m)
 def idle(g): g.evaluate("()=>F.hurry()"); g.wait_for_function("()=>!FIGHT.A.busy",timeout=40000); g.wait_for_timeout(200)
 for cls,ids,line,size in [('reaver',['shoulder','sweep','stand'],'bossshove',(690,735)),('pyre',['false_','runfire','shutter'],'bosslamp',(690,600)),('storm',['clap','leash','belt'],'bossshove',(390,844)),('stalker',['decoy','gut','coat'],'bossdecoy',(1280,720)),('binder',['toll','kiss','shroud'],'boss',(690,735))]:
+    if len(sys.argv)>2 and cls not in sys.argv[2].split(','): continue
     with Town(*size,bot=False) as t:
         g=t.g; t.new(cls,HERO); g.evaluate(MAP); g.wait_for_function("()=>C&&!$('fight').hidden&&F&&F.g&&!F.open&&!FIGHT.A.busy&&F.pre.length<1",timeout=90000)
         def pic(n):
