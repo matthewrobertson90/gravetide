@@ -1905,7 +1905,9 @@ Object.assign(Field.prototype, {
     for (const u of U) {
       const S = u.t.S * (u.v.boss ? 0.7 : 1);
       let best = null;
-      for (const f of [1, 0.86, 0.74]) {
+      /* at the far edge there is no room above the heads: three or more there and the figures are smaller, and whoever does nothing to you is not marked until he is touched */ const far = !u.hot && !u.s.warn && !u.v.boss && u.t.y < R.y + 1.1 * G.cw && U.filter(o => o !== u && o.t.y < R.y + 1.1 * G.cw && Math.abs(o.t.x - u.t.x) < 2.4 * G.cw).length > 1;
+      if (far && u.s.idle) continue;
+      for (const f of far ? [0.82, 0.74] : [1, 0.86, 0.74]) {
         const b = this.signBox(x, u.s, z * f, u.hot);
         for (const [dx, dy] of D) {
           const cx = clamp(u.t.x + dx * S + Math.sign(dx) * (Math.abs(dy) < 0.3 && dy > -0.1 ? b.w * 0.5 : 0), R.x + b.w / 2 + 3, R.x + R.w - b.w / 2 - 3),

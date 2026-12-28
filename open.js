@@ -1485,6 +1485,22 @@ const OPEN = (() => {
     }
     return { path, left: v(b) };
   };
+  // who wakes first on the way to a square, if it is not whoever sleeps there: the pack, or null. Whoever would only wade off stops nobody
+  X.across = (R, y, c) => {
+    const w = R.w,
+      s = X.way(R, y, c),
+      hot = X.hot(R),
+      T = X.dist(w, [y, c]),
+      aim = w.packs.find(p => p.y === y && p.c === c && p.mem.length);
+    if (!s.left || s.left > 900) return null;
+    let q = s.path[s.path.length - 1] || [R.S.me.y, R.S.me.c];
+    for (let n = T.get(key(w, ...q)); n > 0; n--) {
+      q = D4.map(d => [q[0] + d[0], q[1] + d[1]]).find(p => p[0] >= 0 && p[1] >= 0 && p[0] < w.h && p[1] < w.w && T.get(key(w, ...p)) === n - 1);
+      const p = w.packs[hot.get(key(w, ...q))];
+      if (p && !p.wade) return p === aim ? null : p;
+    }
+    return null;
+  };
   // goes there in one go, as far as that wakes nobody. wake: then takes the last steps as well
   X.walk = (R, y, c, wake) => {
     const s = X.way(R, y, c);

@@ -329,7 +329,7 @@ const FIGHT = (() => {
       else if (e.t === 'things') e.L = thingsOf();
       else if (e.t === 'note') notes.push(e);
       else if (e.t === 'first') notes.push({ n: `${uCap(e.n)}, the first time`, s: `${uCap(e.prize)}. ${e.line.replace(/\.$/, '')}` });
-      else if (e.t === 'wake' && ORDERS[e.order]) Object.assign(e, { on: ORDERS[e.order].n, os: orderText(e.order, S), ic: ORDERS[e.order].ic });
+      else if (e.t === 'wake' && (ORDERS[e.order] || e.way)) Object.assign(e, ORDERS[e.order] ? { on: ORDERS[e.order].n, os: orderText(e.order, S), ic: ORDERS[e.order].ic } : {});
       else if (e.t === 'broke') e.on = ORDERS[e.k].n;
       else if (e.t === 'turnto') e.f = byId(e.id)?.f;
       else if (e.t === 'loot') Object.assign(e, lootT(e.what));
@@ -1289,7 +1289,7 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
       const wk = wokenBy(P0.N.ev, 1);
       const act_ =
           (cl
-            ? `<button class="bare g-b g-do" data-g="call">Call ${esc_(cl.p.n.replace(/^The /, 'the '))}<small>${cl.n} more${cl.pay ? ', and they pay 50% more' : ''}</small></button>`
+            ? `<button class="bare g-b g-do" data-g="call"><b>Call ${esc_(cl.p.n.replace(/^The /, 'the '))}</b><small>${cl.n} more${cl.pay ? ', and pay +50%' : ''}</small></button>`
             : ''),
         top = `${handT(P0)}${three}${pn ? `<b class="red">Caught between ${pn.ids.map(i => nm(byId(i))).join(' and ')}.</b> ` : ''}${notes.length && S.w.open ? uShr.note(notes) + ' ' : ''}${A.dry?.n === C.n ? `<b class="wrn">${A.dry.s}.</b> ` : ''}${wk.length ? `<b class="wrn">Ending the turn wakes ${sleepT(wk)}.</b> ` : ''}${a ? `<b class="${a.ok ? 'ok' : 'wrn'}">${{ strip: 'Crates', run: 'He is away in', hold: 'Winch' }[S.aim.k]} ${AIMS.canLeave(S) ? S.aim.n : a.n}${S.aim.k === 'run' ? '' : `. ${a.s}`}.</b> ` : ''}${w ? `<b class="wrn">${w}</b> ` : ''}${goes ? `<b class="wrn">${deep ? 'The undertow carries you' : 'You are moved'} to the marked square${S.me.g ? ', and half of your Guard is lost' : ''}.</b> ` : ''}`;
       s = `${optRow()}${act_}${top ? `<p class="do">${top}</p>` : ''}${dueT() || (top ? '' : `<p class="do">Nothing hits you if you end the turn now.</p>`)}`;
@@ -1299,11 +1299,11 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
     const yes = A.mode === 'wide' ? null : /<button class="bare g-b g-do" data-g="(?:play|drink2|swap)">.*?<\/button>/.exec(s);
     uHtml(E.dob, yes ? yes[0] : '');
     uHtml(E.info, yes ? s.replace(yes[0], '') : s);
-    E.info.classList.remove('over', 'hi', 't1', 't2', 't3');
+    E.info.classList.remove('over', 'hi', 't1', 't2', 't3', 't4');
     const yw = yes ? E.dob.firstElementChild.offsetWidth : 0;
     E.info.classList.toggle('dbr', yw > 0 && yw < 150);
     E.info.classList.toggle('dbb', yw >= 150);
-    /* never cut in the middle of a sentence: smaller first, then without what your square and End turn say as well */ if (!sl && (A.mode !== 'wide' || E.f.classList.contains('g-short'))) for (const k of ['t1', 't2', 't3']) if (E.info.scrollHeight > E.info.clientHeight + 1) E.info.classList.add(k);
+    /* never cut in the middle of a sentence: smaller first, then without what your square and End turn say as well */ if (!sl && (A.mode !== 'wide' || E.f.classList.contains('g-short'))) for (const k of ['t1', 't2', 't3', 't4']) if (E.info.scrollHeight > E.info.clientHeight + 1) E.info.classList.add(k);
     if (sl && E.info.scrollHeight > E.info.clientHeight + 6)
       E.info.classList.add('over'); /* what does not fit rises over the near edge of the board while it is asked for */
     if (sl && F?.geo && E.info.classList.contains('over') && A.mode !== 'wide') {
@@ -1551,10 +1551,23 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
       if (!S.w.open) return (w => (w?.wake ? { t: 'Wake them', s: w.wake } : null))(nextWalk()); // whom you can see by name, whoever lies further up not yet
       if (A.on?.n === C.n && A.on.C === C) return A.on.v;
       const t = OPEN.targets(C, 9)[0],
-        [, a, b] = uShr.end(C);
+        [, a, b] = uShr.end(C, 1);
       return (A.on = { n: C.n, C, v: t && farOn(t) ? null : { t: !t ? a : t.k === 'pack' ? 'Wake them' : 'Go on', s: b } }).v;
     },
     onBtn = () => (w => (w ? `<button class="bare g-b g-do g-on" data-g="on">${w.t}</button><p class="do"><b>${esc_(w.s)}.</b></p>` : ''))(onNext());
+  // what you would lose stands in the line along the top: in few words if there is no room for all of them, then instead of the name of the shore, and at the narrowest the count on the pack alone says it
+  function fitTop() {
+    const u = E.way.querySelector('.g-uns'),
+      f = E.f.classList;
+    f.remove('g-un1', 'g-un2', 'g-un3');
+    if (!u) return;
+    for (const k of ['g-un1', 'g-un2', 'g-un3']) {
+      const b = E.name.firstElementChild,
+        o = E.cmd.querySelector('.g-ord b');
+      if (u.offsetWidth <= E.way.clientWidth && !(o?.scrollWidth > o?.clientWidth + 1) && b.scrollWidth <= b.clientWidth + 1 && E.name.scrollWidth <= E.name.clientWidth + 1) return;
+      f.add(k);
+    }
+  }
   function hud() {
     if (!E || !S) return;
     const v = A.busy && F?.hero ? { hp: F.hero.hp, g: F.hero.g } : S.me,
@@ -1614,6 +1627,7 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
     E.eye.setAttribute('aria-label', figs() ? 'The board is detailed. Show less' : 'The board is simple. Show all');
     uHtml(E.spd, `${DBS().spd || 1}x`);
     if (typeof uPack !== 'undefined') uPack.badge(C, E.pack);
+    fitTop();
     uSig.hud(C, A);
   }
   function orbs(now) {

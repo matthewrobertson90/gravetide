@@ -172,11 +172,12 @@
         }
         x.restore();
       }
-      if (q.got) {
-        q.pu = Math.max(0, (q.pu || 0) - (this.ddt || 0) * 7);
+      const sum = Math.round(((q.e.n || 0) * q.got) / n);
+      if (sum) {
+        /* a small find is under one until enough of it has landed: nothing is counted before there is something */ q.pu = Math.max(0, (q.pu || 0) - (this.ddt || 0) * 7);
         const a = clamp((q.d + LAST - q.t) * 3.5, 0, 1),
           f = Math.round(27 * this.big_() * (1 + 0.22 * q.pu));
-        this.word(x, `+${Math.round(((q.e.n || 0) * q.got) / n)} salt`, clamp(p.x, this.R.x + 70, this.R.x + this.R.w - 70), Math.max(this.R.y + f, p.y - p.S * 1.08), f, '#ffe3a6', a);
+        this.word(x, `+${sum} salt`, clamp(p.x, this.R.x + 70, this.R.x + this.R.w - 70), Math.max(this.R.y + f, p.y - p.S * 1.08), f, '#ffe3a6', a);
       }
     },
     // you stand on it, so the chest is thrown open above you for a moment

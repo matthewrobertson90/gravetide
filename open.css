@@ -29,3 +29,10 @@
 #sheet.urise .foot .go{flex:1;white-space:nowrap;padding-inline:8px}
 @media(max-width:899px),(max-height:819px){.osm .pmk:not(.on)>span{display:none}}
 #fight .g-rows .g-row{height:auto;min-height:40px}#fight .g-rows .g-row small{white-space:normal;line-height:1.2}#fight .g-end small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* 12.1: the line along the top and the call never lie on anything; whoever sleeps on the way is named */
+.g-un1 .g-uns i{display:none}.g-un1 .g-uns em{display:inline}#fight.g-un2:not(.g-les) .g-name b{display:none}.g-uns{white-space:nowrap;flex:none}
+.g-past{font-style:normal;color:#ffb27a}.g-un3 .g-uns{display:none}
+#fight .g-info .g-do[data-g=call]{display:inline-grid;justify-items:center;gap:2px;white-space:normal;max-width:46%;padding:4px 14px 5px;line-height:1.1}#fight .g-info .g-do[data-g=call] small{line-height:1.1}
+#fight .g-info:is(.t1,.t2,.t3) .g-nt{display:none}#fight .g-info.t4 .g-do[data-g=call] small{display:none}
+@media(max-width:480px){#fight.g-ords .g-name span:has(button){font-size:0}#fight.g-ords .g-name span button{font-size:13px}}
+@media(max-width:480px){#fight .g-info.t4{padding-block:2px 0}#fight .g-info.t4:has(.g-do[data-g=call]) p{font-size:12px;line-height:1.14}#fight .g-info.t4 .g-do[data-g=call]{max-width:112px;font-size:14px;padding:2px 9px 3px;margin:0 0 0 6px}}
