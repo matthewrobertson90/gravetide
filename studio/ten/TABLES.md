@@ -40,15 +40,15 @@ Made by `node studio/ten/tools/tables.js`. Do not edit. Figures are for level 1:
 | Smuggler | Round the Back | 1 | move | Come up behind one within 4. 14 Guard. Draw a card. | 9 |
 | Smuggler | Call It In | 1 | hit | One within 4 takes 3 times its Poison at once. Then it is gone. | 12 |
 | Smuggler | Lamp Out | 1 | guard | Everyone within 2 turns their back on you. 14 Guard. | 16 |
-| Wakekeeper | Raise Husk | 1 | set | One of the dead gets up within 3, where somebody fell. The first in a fight may get up anywhere: 9 life, hits for 4. If three stand, the weakest is healed. | 1 |
-| Wakekeeper | Toll the Bell | 1 | hit | Hit one within 5 for 3. Your dead go and strike it now. | 1 |
-| Wakekeeper | Shroud | 1 | guard | 17 Guard for you, 14 for each of your dead. | 1 |
-| Wakekeeper | Drowned Kiss | 1 | hit | Hit everyone in a line of 4 for 6. Your dead heal 5. | 1 |
-| Wakekeeper | Pyrehound | 1 | set | A burning hound gets up within 3, where somebody fell or, the first in a fight, anywhere: 6 life, bites for 3 and leaves Burn. | 3 |
+| Wakekeeper | Raise Husk | 1 | set | One of the dead gets up within 3, where somebody fell or out of a hatch. The first in a fight may get up anywhere: 9 life, hits for 4. If three stand, the weakest is healed. | 1 |
+| Wakekeeper | Toll the Bell | 1 | hit | Hit one within 5 for 3. Your dead go and strike it now, and walk a square further for it. | 1 |
+| Wakekeeper | Shroud | 1 | guard | 17 Guard for you, 14 for each of your dead within 2 squares of you. | 1 |
+| Wakekeeper | Drowned Kiss | 1 | hit | Hit everyone in a line of 4 for 8. Your dead heal 5. | 1 |
+| Wakekeeper | Pyrehound | 1 | set | A burning hound gets up within 3, where somebody fell, out of a hatch or, the first in a fight, anywhere: 6 life, bites for 3 and leaves Burn. | 3 |
 | Wakekeeper | Burial at Sea | 1 | hit | One of your dead goes off: 16 to everyone next to them, shoved 1. Not in the turn they get up. | 6 |
 | Wakekeeper | Change Places | 0 | move | Change places with one of your dead. Draw a card. | 9 |
 | Wakekeeper | Bone Choir | 2 | set | Your dead gain 4 Might. | 12 |
-| Wakekeeper | Open Grave | 1 | move | Everyone round a square: 3, 1 Chill, Weakened. | 16 |
+| Wakekeeper | Open Grave | 1 | move | Everyone round a square: 3, 1 Chill, Weakened. One of your dead can get up in the middle. | 16 |
 | Anybody | Long Stride | 0 | move | Walk up to 2. Draw a card if you end next to a monster. | 4 |
 | Anybody | Rime Harpoon | 1 | hit | Hit one within 4 for 5. 1 Chill. | 5 |
 | Anybody | Evil Eye | 1 | set | One within 5 and everyone next to it are Exposed for 2 turns. | 5 |
@@ -161,7 +161,7 @@ Made by `node studio/ten/tools/tables.js`. Do not edit. Figures are for level 1:
 | The Parish | Point Him Out | When whoever fights beside you hits: 1 Exposed on them. Twice a turn. |
 | The Parish | Hot Soup | Each kill on your turn: they heal 5. 3 times a turn. |
 | The Parish | Last Orders | When you play a Guard card: they strike at once if anybody is in reach. Once a turn. |
-| The Parish | Pile On | You hit half as hard again when somebody of yours stands next to your target. |
+| The Parish | Pile On | You hit half as hard again when somebody of yours stands next to your target, and twice as hard when they stand straight across it from you. |
 | The Parish | Good Company | When whoever fights beside you kills: 1 breath next turn. Once a turn. |
 | The Ice House | **Great:** Brittle | Frozen monsters take double from every hit, and stay frozen a turn longer. |
 | The Ice House | Rime on the Sleeve | When you leave Chill on somebody: 2 Guard. 4 times a turn. |
@@ -230,7 +230,7 @@ Made by `node studio/ten/tools/tables.js`. Do not edit. Figures are for level 1:
 | Magistrate Quill | 5 | 36 | 1 | a cross on you, 5, slam, 3 Exposed / Might 2 for all / shoots in a line, 18, STRIKE. Reads the charge, then passes sentence on you. The second is much worse if you are still Exposed. | Do you interrupt him? |
 | Wilf | 5 | 26 | 4 | your square, 8, slam / your square, 13, slam. Throws what he finds, and runs. Tidy him into a corner. | Is he worth chasing? |
 
-Life is multiplied by 0.7 at tier 1, 1.4 at tier 4, 3.3 at tier 8, 7.5 at tier 12, 16.8 at tier 16; blows by 1.2, 2.4, 5.2, 10.9, 23.2.
+Life is multiplied by 0.7 at tier 1, 1.4 at tier 4, 3.3 at tier 8, 7.5 at tier 12, 16.8 at tier 16; blows by 1.2, 2.1, 4.7, 10.4, 23.1.
 
 ## Bosses
 | Who | Life | Walks | His round | The question |
@@ -311,7 +311,7 @@ When he falls: the rest Weakened for 2 turns, his purse yours, times 2 if at lea
 | Order | While he stands | What it asks | At tier 3, 8, 16 | Companies |
 |---|---|---|---|---|
 | Close Ranks | Whoever stands next to another of them takes a third less from your hits. | Shove them apart, or take the captain. |  | 5 |
-| One for One | Each of them who falls gives all the others some Might. | Take them all at once, or the captain first. | 4, 10, 46 Might | 4 |
+| One for One | Each of them who falls gives all the others some Might. | Take them all at once, or the captain first. | 4, 9, 46 Might | 4 |
 | Shields Up | Each of them gains some Guard after their turn. It is gone once they walk or are moved. | Move them, or be quick. | 4, 13, 67 Guard | 5 |
 | On the Double | Each of them walks a square further. | Stand where only one can reach you. |  | 5 |
 | More to Come | Every third turn he calls two more. | Take the captain, or stand on the hatches. |  | 5 |
@@ -327,7 +327,7 @@ The board is 9 wide and 10 deep. 1 free squares before the first card. Caught be
 | Hatch | Those who come later come up here. Stand on it, or have somebody of yours do it, and he stays down for a turn but beats against it, which hurts. Two turns running, and he drowns. A rod or a decoy holds him once, then breaks. |
 | Powder keg | Goes off when anything hits it, and hurts everyone next to it, you too. It can be shoved and dragged. |
 
-A keg hurts monsters for 14, 56, 285 and you for 26, 88, 394 at tiers 2, 8, 16. A hatch held down for 2 turns drowns whoever waits under it.
+A keg hurts monsters for 14, 56, 285 and you for 25, 79, 393 at tiers 2, 8, 16. A hatch held down for 2 turns drowns whoever waits under it.
 
 ## Kinds of ground
 A chart has one of these, by its number, and always the same. How many of its scenes have what:
@@ -712,7 +712,7 @@ One or two amounts, sometimes a word, and always exactly one line that changes a
 | Bill of Lading | Coral Amulet | 9 | With your third card in a turn: 1 breath. Once a turn. Your decoys have three times the life. | Smuggler |
 | The Back Stairs | Treads | 10 | You have 2 free squares a turn, not 1, and playing a card does not end them. Walking does not make you bleed. When you walk past somebody’s back: 2 Poison on them. 3 times a turn. | Smuggler |
 | Moth's Coat | Leathers | 11 | From behind, you hit for two and a half times, not twice. Whoever has his back to you within 3 squares when you end your turn is Weakened. From the side, you hit half as hard again. Lamp Out costs nothing. | Smuggler |
-| Sexton's Spade | Bone Sceptre | 9 | You hit half as hard again when somebody of yours stands next to your target. Burial at Sea reaches a square further and hits half as hard again. | Wakekeeper |
+| Sexton's Spade | Bone Sceptre | 9 | You hit half as hard again when somebody of yours stands next to your target, and twice as hard when they stand straight across it from you. Burial at Sea reaches a square further and hits half as hard again. | Wakekeeper |
 | Sunday Best | Robe | 7 | Your Might is theirs too, whoever fights beside you. When a fight begins: 2 Might. | Wakekeeper |
 | Ferryman's Coin | Tooth Amulet | 8 | When one of yours falls: 2 Might and draw a card. Once a turn. Change Places also gives {12guard} Guard. | Wakekeeper |
 | The Parish Register | Grave Idol | 13 | Four of the dead can stand with you, not three. When whoever fights beside you hits: 3 Guard. 3 times a turn. | Wakekeeper |

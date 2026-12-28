@@ -784,7 +784,7 @@ const GEAR = (() => {
       'Toll the Bell also leaves it Exposed.',
       c => {
         c.fx = { exposed: 1 };
-        c.tx = 'Hit one within {rng} for {v}, Exposed. Your dead go and strike it now.';
+        c.tx = 'Hit one within {rng} for {v}, Exposed. Your dead go and strike it now, and walk a square further for it.';
       },
       'Clear'
     ),
@@ -813,7 +813,7 @@ const GEAR = (() => {
       c => {
         c.guard = 27;
         c.palGuard = 24;
-        c.tx = '{g} Guard for you, {pg} for each of your dead.';
+        c.tx = '{g} Guard for you, {pg} for each of your dead within 2 squares of you.';
       },
       'Heavy'
     ),

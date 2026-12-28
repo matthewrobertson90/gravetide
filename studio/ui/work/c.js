@@ -1377,7 +1377,11 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
     if (FT.whyNot(S, i)) return ['Next turn', FT.whyNot(S, i)];
     if (c.aim === 'pal') return S.K.cls === 'binder' ? ['Raise one first', 'None of your dead is standing. Raise one first.'] : ['None of yours', 'Nobody of yours is standing.'];
     if (c.aim === 'step') return ['No way there', 'There is no free square to come to.'];
-    if (c.raise && S.raised && !S.graves.some(g => FT.gap(S.me, { y: Math.floor(g / S.w.w), c: g % S.w.w, s: 1 }) <= c.rng)) return S.graves.length ? ['Too far', 'Nobody has fallen within reach.'] : ['No one fell', 'Nobody has fallen here yet.'];
+    if (c.raise && S.raised) {
+      const L = [...S.graves.map(g => [Math.floor(g / S.w.w), g % S.w.w]), ...(S.w.hatch || [])];
+      if (!L.length) return ['No one fell', 'Nobody has fallen here yet.'];
+      return L.some(q => FT.gap(S.me, { y: q[0], c: q[1], s: 1 }) <= c.rng) ? ['Stood on', 'Somebody stands where the dead would get up. Move them off it.'] : ['Too far', S.w.hatch?.length ? 'Nobody has fallen within reach, and no hatch is.' : 'Nobody has fallen within reach.'];
+    }
     if (c.empty) return ['No room', 'There is no free square for it.'];
     if (!up) return ['No one awake', 'Nobody is awake.'];
     const near = FT.awake(S).filter(e => FT.gap(e, S.me) <= (c.aim === 'near' ? 1 : c.rng || 0));
