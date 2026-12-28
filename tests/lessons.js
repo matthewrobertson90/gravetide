@@ -1,5 +1,5 @@
 // The lessons of the first six maps: in the order they were asked for, each line under 14 words, and each of them done by every class on its own map with the deck it has by then. node tests/lessons.js [careers for each class=12]
-const fs = require('fs'), vm = require('vm'), G = __dirname + '/../', N = +process.argv[2] || 12, T = require('./ten.js'), { acts, walkOn, seed, r, any, think } = require('../studio/ten/tools/bot.js');
+const fs = require('fs'), vm = require('vm'), G = __dirname + '/../', N = +process.argv[2] || 24, T = require('./ten.js'), { acts, walkOn, seed, r, any, think } = require('../studio/ten/tools/bot.js');
 // first.js wants a page. It gets one on which nothing is ever there (as in studio/ten/tools/opens.js)
 const none = new Proxy(function () { }, { get: (t, k) => k === Symbol.toPrimitive ? () => '' : k === 'classList' ? { add() { }, remove() { }, toggle() { } } : none, set: () => true, apply: () => none });
 Object.assign(globalThis, { document: { querySelector: () => null, querySelectorAll: () => [], createElement: () => none, body: none }, $: () => none, acts: {}, save() { }, sfx() { }, calm: () => true, C: null, HB: { S: {} }, setInterval: () => 0 }); globalThis.h = null;

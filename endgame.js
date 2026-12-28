@@ -341,7 +341,7 @@ const EG = (() => {
       sets: [['husk', 'husk']],
       L: 0.9,
       B: 0.8,
-      bx: 0.75,
+      bx: 1,
       boss: 0,
       see: 'strike',
       les: ['Hit', 'Tap a card, then tap a monster twice'],
@@ -356,7 +356,7 @@ const EG = (() => {
       sets: [['husk', 'husk', 'husk']],
       L: 1.1,
       B: 1.15,
-      bx: 0.85,
+      bx: 1.2,
       boss: 11,
       see: 'guard',
       les: ['Guard', 'Let it take a whole blow'],
@@ -533,7 +533,7 @@ const EG = (() => {
     if (les)
       Object.assign(m, {
         /* from the third map on one body in the second pack is somebody the class would rather not meet */
-        sets: les.sets.map((k, i) => ({ n: 'lesson' + i, t: 1, k: les.odd && i ? [...k.slice(0, -1), NEW[h.cls] || k[k.length - 1]] : k })),
+        sets: les.sets.map((k, i) => ({ n: '', t: 1, k: les.odd && i ? [...k.slice(0, -1), NEW[h.cls] || k[k.length - 1]] : k })),
         L: SHORE.life(t) * les.L,
         B: SHORE.blow(t) * les.B,
         bossx: les.bx,

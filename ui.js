@@ -4378,17 +4378,26 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
         break;
       }
     }
-    if (!p)
+    // where they wake is where the fight begins: of the nearest squares that wake them, the one where they can do him least
+    if (!p) {
+      let n = 0,
+        seen = 0;
       for (const q of T.filter(q => wk(q) || q.y < S.me.y)
         .sort((a, b) => a.n - b.n || a.y - b.y)
         .slice(0, 60)) {
+        if (p && (q.n > n + 2 || seen > 7)) break;
         const r = trial(q.y, q.c);
-        if (r.up.length) {
-          const L = r.up.filter(e => (u => u && FT.on(S, u.y, u.c))(byId(e.id)));
-          p = { ...q, wake: L.length ? uCap(packT(L)) + (coOf(L) ? `, ${L.length} of them` : '') : 'Somebody lies further up, out of sight' };
-          break;
-        }
+        if (!r.up.length) continue;
+        if (r.N.me.y !== q.y || r.N.me.c !== q.c) if (p) continue; // they wake before he gets there
+        const lose = r.N.over ? 1e9 : FT.ahead(r.N).me;
+        seen++;
+        if (p && lose >= p.lose) continue;
+        const L = r.up.filter(e => (u => u && FT.on(S, u.y, u.c))(byId(e.id)));
+        if (!p) n = q.n;
+        p = { ...q, lose, wake: L.length ? uCap(packT(L)) + (coOf(L) ? `, ${L.length} of them` : '') : 'Somebody lies further up, out of sight' };
+        if (!lose) break;
       }
+    }
     A.nw = { n: C.n, C, p };
     return p;
   }
