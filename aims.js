@@ -16,10 +16,11 @@ const AIMS = (() => {
       hold: { need: 5, w0: () => 3.5, w: t => 2.05 + t * 0.065, x: 1 }
     });
   const NUMS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'];
+  const cap_ = s => s[0].toUpperCase() + s.slice(1);
   X.INFO = {
-    strip: { n: 'Strip the wreck', d: `No boss. Stand on the wreck for ${NUMS[K.strip.need]} turns while they come. Stay longer and it pays more.`, art: 'wreck' },
-    run: { n: 'The runner', d: 'No boss. Somebody is making for his boat, one square a turn. Kill him before he gets there.', art: 'jetty' },
-    hold: { n: 'Hold the winch', d: `No boss. The winch turns while one of you stands next to it and none of them does. It has to turn ${NUMS[K.hold.need]} times.`, art: 'winch' }
+    strip: { n: 'Strip the wreck', d: `No boss. Stand on the wreck for ${NUMS[K.strip.need]} turns while they come. Stay longer and it pays more.`, art: 'wreck', how: `${cap_(NUMS[K.strip.need])} crates`, do: 'End your turns standing on the wreck. Each one brings a crate up.' },
+    run: { n: 'The runner', d: 'No boss. Somebody is making for his boat, one square a turn. Kill him before he gets there.', art: 'jetty', how: 'Stop him', do: 'Kill him before he reaches his boat. Stand in his way and he has to stop.' },
+    hold: { n: 'Hold the winch', d: `No boss. The winch turns while one of you stands next to it and none of them does. It has to turn ${NUMS[K.hold.need]} times.`, art: 'winch', how: `${cap_(NUMS[K.hold.need])} turns of it`, do: 'End your turns next to the winch, with none of them next to it.' }
   };
   X.IDS = Object.keys(X.INFO);
   X.ok = k => X.IDS.includes(k);
@@ -127,8 +128,9 @@ const AIMS = (() => {
   };
   // who stands next to the winch now
   X.held = S => {
-    const w = { y: S.aim.y, c: S.aim.c, s: 1 };
-    return { ours: [S.me, ...FT.pals(S)].filter(u => FT.gap(u, w) <= 1).length, theirs: FT.awake(S).filter(e => FT.gap(e, w) <= 1 && !FT.froze(e)).length };
+    const w = { y: S.aim.y, c: S.aim.c, s: 1 },
+      who = FT.awake(S).filter(e => FT.gap(e, w) <= 1 && !FT.froze(e)).map(e => e.id);
+    return { ours: [S.me, ...FT.pals(S)].filter(u => FT.gap(u, w) <= 1).length, theirs: who.length, who };
   };
   M.run = {
     // once, on the first turn: those of his who were below come up through the hatches the turn after next
@@ -206,49 +208,52 @@ const AIMS = (() => {
                 .filter(p => !FT.wall(S, ...p))
                 .map(p => sq(...p)));
   };
-  X.say = (S, P) => {
-    const a = S.aim,
-      N = P?.N?.aim,
-      go = N ? N.n - a.n : 0;
+  // How it stands, for everything that shows it: the plate at the top, the marks on the board, the words under it, End turn. P: FT.ahead of what is looked at. S.aim.n is what is done already.
+  //   st  on: it counts when this turn ends. jam: one of them stops it (ids: who). off: nobody of yours is where he must be. done: enough, leave or stay. go: the runner is on his way, last: he is gone when this turn ends
+  X.look = (S, P) => {
+    const a = S.aim;
     if (!a || !X.ok(a.k)) return null;
-    if (a.k === 'strip') {
-      const d = a.n >= a.need;
-      return {
-        n: `${a.n} of ${a.need}`,
-        s: S.quiet
-          ? 'Stand on the wreck, and hold it'
-          : go
-            ? d
-              ? 'One more crate this turn'
-              : 'A crate comes up this turn'
-            : d
-              ? 'Leave with it. Each one more adds salt, every second an ember'
-              : 'Stand on the wreck',
-        ok: go > 0
-      };
+    if (a.k === 'run') {
+      const w = X.way(S);
+      return { k: 'run', st: w ? (w.n <= 1 ? 'last' : 'go') : 'done', left: w ? w.n : 0, path: w ? w.path : [], id: w?.e.id, ids: [] };
     }
-    if (a.k === 'hold') {
-      const h = X.held(S),
-        t = P ? X.held(P.N) : h;
-      return {
-        n: `${a.n} of ${a.need}`,
-        s: S.quiet
-          ? 'Stand next to the winch, and keep them off it'
-          : go
-            ? 'The winch turns this turn'
-            : !h.ours
-              ? 'Nobody of yours is at the winch'
-              : t.theirs || h.theirs
-                ? 'They will be at the winch'
-                : 'It will not turn',
-        ok: go > 0
-      };
-    }
-    const w = X.way(S);
+    const N = P?.N,
+      goes = !!N?.aim && N.aim.n > a.n,
+      done = X.canLeave(S),
+      o = { k: a.k, n: a.n, of: a.k === 'strip' && a.n >= a.need ? a.most : a.need, ids: [], more: done ? 1 : 0 };
+    if (goes) return { ...o, st: 'on' };
+    if (a.k === 'strip') return { ...o, st: done ? 'done' : 'off', near: stands(S) ? 1 : 0 };
+    const h = X.held(S),
+      T = N && !N.over ? N : S,
+      ids = X.held(T).who;
+    return { ...o, st: S.quiet ? 'off' : h.ours && ids.length ? 'jam' : 'off', near: h.ours ? 1 : 0, ids: S.quiet ? [] : ids };
+  };
+  // the same in words. names: who is meant by ids
+  X.say = (S, P, names = '') => {
+    const q = X.look(S, P);
+    if (!q) return null;
+    if (q.k === 'run') return { n: q.left ? `${q.left} turn${q.left === 1 ? '' : 's'}` : '', s: !q.left ? 'Kill him before he gets to his boat' : q.st === 'last' ? 'He is gone when you end the turn' : 'until he is away', ok: q.left > 2 };
+    const strip = q.k === 'strip';
     return {
-      n: w ? `${w.n} turn${w.n === 1 ? '' : 's'}` : '',
-      s: w ? (w.n === 1 ? 'He is gone when you end the turn' : 'until he is away') : 'Kill him before he gets to his boat',
-      ok: w && w.n > 2
+      n: `${q.n} of ${q.of}`,
+      ok: q.st === 'on',
+      s: S.quiet
+        ? strip
+          ? 'Stand on the wreck, and hold it'
+          : 'Stand next to the winch, and keep them off it'
+        : q.st === 'on'
+          ? strip
+            ? `${q.more ? 'One more crate' : 'A crate'} comes up when you end the turn`
+            : 'It turns when you end the turn'
+          : q.st === 'done'
+            ? 'Enough. Leave with it, or stay: each one more adds salt, every second an ember'
+            : q.st === 'jam'
+              ? `It will not turn: ${names || 'one of them'} will be next to it`
+              : q.near
+                ? `You will not be ${strip ? 'on the wreck' : 'next to it'} when the turn ends`
+                : strip
+                  ? 'Stand on the wreck'
+                  : 'Stand next to the winch'
     };
   };
   // the find a boss would carry lies in the wreck, or is wound up. The runner has his on him

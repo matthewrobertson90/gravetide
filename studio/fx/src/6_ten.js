@@ -306,7 +306,7 @@ Object.assign(Field.prototype, {
     if (v.boss) {
       p.S = this.geo.cw * 2.75;
       p.y += p.s * 0.22 + (BOSSY[v.ty] || 0) * 1.5 * p.S;
-    } else p.S = p.s * BIG(v) * SMALL * (v.r ? 1.1 : 1) * (1 - 0.13 * (v.cr || 0));
+    } else p.S = p.s * BIG(v) * SMALL * (v.r ? 1.1 : v.cap != null ? 1.14 : 1) * (1 - 0.13 * (v.cr || 0));
     return p;
   },
   meAt() {
@@ -493,6 +493,7 @@ Object.assign(Field.prototype, {
       for (const p of I.aim || []) a(p);
       if (I.path?.length) a(I.path[I.path.length - 1]);
       if (I.go) a(I.go[1]);
+      if (I.aimT && this.obj?.k === 'hold') a([this.obj.y, this.obj.c]); /* nobody hides the winch */
     }
     const over = (o, y, c, w, h, tall, less) => L.some(t => t !== o && t.y + t.h - 1 < y && t.y + t.h - 1 >= y - tall && t.c < c + w && t.c + t.w > c && !(less && (t.boss || t.thing || t.slp || (less === 1 && !LOW[t.ty])))),
       hides = (v, tall) => {
@@ -1242,12 +1243,10 @@ Object.assign(Field.prototype, {
         can: o(I.can),
         price: o(I.price),
         walk: o(I.walk),
-        goal: o(I.goal),
         wake: s(I.wake),
         aim: s(I.aim),
         two: s(I.two),
         path: s(I.path),
-        way: s(I.way),
         me: I.me && [I.me[0], I.me[1] - a]
       };
     }
@@ -1344,33 +1343,7 @@ Object.assign(Field.prototype, {
       fill(I.wake, 'rgba(243,181,97,.10)');
       edge(I.wake, 'rgba(243,181,97,.75)', 4, [12, 12]);
     }
-    // what the place asks for: squares to stand on or to keep, in bronze. way: where somebody means to go
-    if (I.goal?.length) {
-      const L = P(I.goal);
-      fill(L, 'rgba(224,169,90,.20)', 6);
-      for (const [y, c] of L)
-        if (on(y)) {
-          x.strokeStyle = '#e0a95a';
-          x.lineWidth = 6;
-          x.strokeRect(c * Q + 9, (y - T) * Q + 9, Q - 18, Q - 18);
-        }
-    }
-    if (I.way?.length > 1) {
-      x.fillStyle = 'rgba(255,214,140,.9)';
-      for (let i = 1; i < I.way.length; i++) {
-        const [a, b] = I.way[i - 1],
-          [y, c] = I.way[i],
-          X = ((b + c) / 2 + 0.5) * Q,
-          Y = ((a + y) / 2 - T + 0.5) * Q,
-          dy = y - a,
-          dc = c - b;
-        x.beginPath();
-        x.moveTo(X + dc * 13, Y + dy * 13);
-        x.lineTo(X - dc * 8 + dy * 12, Y - dy * 8 + dc * 12);
-        x.lineTo(X - dc * 8 - dy * 12, Y - dy * 8 - dc * 12);
-        x.fill();
-      }
-    }
+    this.aimPaint(x, I); // what a map without a boss asks for (6_aim.js)
     const M = I.me;
     if (M && on(M[0])) edge([M], 'rgba(255,214,140,.85)', 5);
     const R = (I.red || []).filter(p => on(p.y)),
@@ -1890,6 +1863,7 @@ Object.assign(Field.prototype, {
       }
     for (const h of I.hats || [])
       if (h.us) hard.push((p => ({ x0: p.x - p.s * 0.6, x1: p.x - p.s * 0.2, y0: p.y - p.s * 0.18, y1: p.y + p.s * 0.22 }))(this.at(h.y, h.c))); // the count at a hatch held down (6_mob.js)
+    hard.push(...this.aimBox(x, z)); // nor over what the winch, the wreck or the boat says (6_aim.js)
     if (this.so) hard.push(...this.soulBox(z)); // no sign over somebody in danger (6_soul.js)
     if (m && I.mine) {
       const q = this.mineBox(x, this.at(m.Y, m.X), z, hard, [...soft, ...(I.ground?.ok ? I.ground.L.filter(q => q.k === 'safe' && !q.own).map(q => ((p => ({ x0: p.x - p.s * 0.48, x1: p.x + p.s * 0.48, y0: p.y - p.s * 0.35, y1: p.y + p.s * 0.25, k: I.mine.lose ? 2.2 : 0 }))(this.at(q.y, q.c)))) : []), /* a loss is not written on safe ground if there is another place */ ...L.map(v => this.place(v)).map(o => ({ x0: o.p.x - o.S * 0.2, x1: o.p.x + o.S * 0.2, y0: o.y - o.S * 0.8, y1: o.y, k: o === this.hero?.o ? 4 : 1 }))], lap);

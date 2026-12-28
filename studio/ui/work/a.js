@@ -771,7 +771,7 @@ const uOutArt = M => {
       ...(M.open
         ? ['land_gear', 'land_skills', 'land_tree', 'chest', 'coffin'].map(k => 'prop/' + k)
         : M.aim
-          ? ['prop/' + { strip: 'crate', run: 'jetty', hold: 'winch' }[M.aim]]
+          ? { strip: ['deck', 'crate'], run: ['jetty'], hold: ['winch_0', 'bell'] }[M.aim].map(k => 'prop/' + k)
           : []),
       boss,
       boss + '_a',

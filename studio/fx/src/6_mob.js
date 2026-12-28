@@ -85,7 +85,7 @@ TALL.keg = 1.45;
     pennon(G, v, B) {
       const o = this.place(v),
         s = o.p.s,
-        S = v.boss ? this.geo.cw * 2.2 : Math.max(s * 1.72, 80), /* on a phone too its sign can be read */
+        S = v.boss ? this.geo.cw * 2.2 : Math.max(s * 1.95, 88), /* on a phone too its sign can be read */
         right = v.wear ? o.p.x > this.R.x + this.R.w * 0.72 : o.p.x < this.R.x + this.R.w * 0.8,
         d = right ? 1 : -1,
         x = o.p.x + d * (s * 0.2 + S * 0.17),
