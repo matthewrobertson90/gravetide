@@ -716,7 +716,7 @@ const GEAR = (() => {
       'Murkbloom also leaves 1 Chill.',
       c => {
         c.fx.chill = 1;
-        c.tx = 'Everyone round a square: {poison} Poison, 1 Chill.';
+        c.tx = 'Hit everyone round a square for {v}. {poison} Poison, 1 Chill.';
       },
       'Cold'
     ),
@@ -725,7 +725,7 @@ const GEAR = (() => {
       'Murkbloom reaches a square further round.',
       c => {
         c.rad = 2;
-        c.tx = 'Everyone within 2 of a square: {poison} Poison.';
+        c.tx = 'Hit everyone within 2 of a square for {v}. {poison} Poison.';
       },
       'Creeping'
     ),
