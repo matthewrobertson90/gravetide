@@ -21,3 +21,10 @@ Running list. What was chosen, what else was considered, why.
 | 16 | Boss fights | From tier 5 a boss has a few of his own people, and four different rooms | Boss alone; a full company with him | Companies had made bosses the emptiest fights |
 | 17 | The first six maps | No captains, side rooms or odd ground, whatever chart is picked | Everything at once | A new player met twelve new things on map 3 |
 | 18 | Existing characters | Kept, half-played maps too | A full wipe, which you offered | It was not hard after all |
+| 19 | Simple or detailed | An eye at the top right (key V). Simple on the first six maps, then detailed until you say otherwise; the choice is kept | Only one picture; three steps; detail on touching a monster | You asked for the button; its first setting was open. New players need less, you liked the full picture |
+| 20 | What a step costs you | The exact life you would lose is written on every square you can reach | Only on the square you touch (the rule of 11.0); colours without figures | With eight attackers you must compare squares, not try them one after another |
+| 21 | Edge of danger | One bright line round all squares where something hits you; three washes: safe, hurts, you fall | A line for each monster; hatching; arrows only | Several lines cross into a net |
+| 22 | The order | One plate at the top: who commands and what it does | Bubbles over each head; a list at the side | It has to be read once a turn, without looking for it |
+| 23 | The same company twice | Never within five maps | Chance; a fixed order for each chart | You called it repetitive |
+| 24 | Gentle beginning | Blows at low tiers fell again after everything was in (28 Dec, evening) | Fewer monsters; more life for new characters; leave it | Many monsters is the new feeling; it should be there early, only softer |
+| 25 | How hard an even match is | Close to nine won in ten, and two tiers over it about four in ten | Harder everywhere; a switch for difficulty | You choose the tier, so the tier is the switch |

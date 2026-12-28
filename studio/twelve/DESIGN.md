@@ -38,7 +38,7 @@ Why: (1) everybody stands within three squares of everybody, so one chain or one
 
 **Caught between.** Two of them on opposite sides of you hit half as hard again. They try for it. A wall, a rock or a friend at your back is the answer.
 
-**Hatches.** Those who come later come up through hatches, and you see which a turn before. If one of yours stands on it, he stays down. Two turns held down, and he drowns.
+**Hatches.** Those who come later come up through hatches, and you see which a turn before. If you or one of yours stands on it, he stays down, but he beats against it: it hurts whoever holds it, and a rod or decoy breaks after one turn (`T10.lidHit`). Two turns held down, and he drowns.
 
 **The ground.** Kegs go off when anything hits them, and can be shoved or dragged. Fire runs through a whole oil slick at once. A step out of shallows costs two. All of it works on them and on you.
 
