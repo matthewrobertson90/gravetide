@@ -678,9 +678,15 @@ acts.ctake = k => {
   uPrize.card(k, () => uCardFull(k));
 };
 // the deck is full: which card makes room
+const uIsGuard = k => CARDS[k]?.ty === 'guard',
+  // one line if a choice would leave no Guard card at all
+  uLastGuard = k => {
+    const L = h.deck.filter(uIsGuard);
+    return uIsGuard(k) || L.length > 1 ? '' : `<p class="cwn">${L.length ? `${esc(CARDS[L[0]].n)} is your only Guard card. Replace it and your deck has none.` : 'Your deck has no Guard card.'}</p>`;
+  };
 const uCardFull = k =>
   sheet(
-    `<div class="cpk two2"><header><h2>${esc(CARDS[k].n)} is yours</h2><p class="dim">Your deck is full. Tap the card it should replace. ${uShutT('skills') ? 'It waits for you if you leave it out.' : 'You can change this in Skills whenever you like.'}</p></header><div class="cpr r4">${h.deck.map(d => uCpFace(d, 'cput', 1).replace('data-v=', `data-k="${k}" data-v=`)).join('')}</div></div><div class="foot"><button class="sp" data-a="cput">Leave my deck as it is</button></div>`,
+    `<div class="cpk two2"><header><h2>${esc(CARDS[k].n)} is yours</h2><p class="dim">Your deck is full. Tap the card it should replace. ${uShutT('skills') ? 'It waits for you if you leave it out.' : 'You can change this in Skills whenever you like.'}</p>${uLastGuard(k)}</header><div class="cpr r4">${h.deck.map(d => uCpFace(d, 'cput', 1).replace('data-v=', `data-k="${k}" data-v=`)).join('')}</div></div><div class="foot"><button class="sp" data-a="cput">Leave my deck as it is</button></div>`,
     'full cpks',
     1
   );

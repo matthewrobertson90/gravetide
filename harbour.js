@@ -154,8 +154,8 @@ const HB = (() => {
     const n = D.packs,
       B = D.bossN;
     if (brief)
-      return `${n === 1 ? 'One company' : n + ' companies'}${D.fork ? ', a fork' : ''}, then ${D.aim ? `<b class="aimn">${AIMS.INFO[D.aim].n.toLowerCase()}</b>` : esc(B)}`;
-    return `${cap(['', 'one company lies', 'two companies lie', 'three companies lie'][n])} between you and ${D.aim ? `<b>${{ strip: 'the wreck', run: 'the runner', hold: 'the winch' }[D.aim]}</b>` : `<b>${esc(B)}</b>`}.${D.fork ? ' The way forks once: the harder side has something better, and a chest.' : ''} ${D.aim ? AIMS.INFO[D.aim].d : BOSS[D.map.boss]?.d || ''}`;
+      return `${n === 1 ? 'One company' : n + ' companies'}${D.fork ? ', a side room with a chest' : ''}, then ${D.aim ? `<b class="aimn">${AIMS.INFO[D.aim].n.toLowerCase()}</b>` : esc(B)}`;
+    return `${cap(['', 'one company lies', 'two companies lie', 'three companies lie'][n])} between you and ${D.aim ? `<b>${{ strip: 'the wreck', run: 'the runner', hold: 'the winch' }[D.aim]}</b>` : `<b>${esc(B)}</b>`}.${D.fork ? ' There is a side room with a chest: harder company, better finds.' : ''} ${D.aim ? AIMS.INFO[D.aim].d : BOSS[D.map.boss]?.d || ''}`;
   };
   // what this boss is known for: Named things that could be his
   const shelf = D => {

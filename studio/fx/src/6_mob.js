@@ -287,8 +287,23 @@ TALL.keg = 1.45;
         for (const h of this.I.hats || [])
           if (h.us && h.now) {
             const p = this.at(h.y, h.c),
-              left = h.of - h.n - 1;
-            this.speech(x, left > 0 ? `One held down here. ${left + 1} turns and he drowns` : 'One held down here. He drowns when you end the turn', p.x, p.y - p.s * 1.25, z, 1);
+              r = clamp(p.s * 0.17, 9, 13) * Math.min(z, 1.15),
+              X = p.x - p.s * 0.4,
+              Y = p.y + p.s * 0.02,
+              left = h.of - h.n;
+            // held down: how many turns more until he drowns. Never a skull: at your own feet it would be read as yours. Who it is, on a touch
+            x.beginPath();
+            x.arc(X, Y, r, 0, 7);
+            x.fillStyle = 'rgba(14,8,4,.93)';
+            x.fill();
+            x.lineWidth = 1.8;
+            x.strokeStyle = '#ffb27a';
+            x.stroke();
+            x.font = `700 ${Math.round(r * 1.4)}px ${FG}`;
+            x.textBaseline = 'middle';
+            x.fillStyle = '#ffe2c4';
+            x.fillText(left, X, Y + 1);
+            x.textBaseline = 'alphabetic';
           }
       this.company(x);
     },
