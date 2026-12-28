@@ -30,33 +30,41 @@ const orderText = (k, S) => ORDERS[k].d.replace('{m}', S ? Math.max(1, Math.roun
 // what the ground does, to you and to them. g: its number in w.g
 const GROUND = {
   oil: { n: 'Oil', g: 3, d: 'Fire on one square of it runs through all of it, and burns whoever stands there. Fire from your own cards burns you only if you walk into it.' },
-  shallow: { n: 'Shallows', g: 4, d: 'A step out of it counts as two. No fire takes on it.' },
+  shallow: { n: 'Shallows', g: 4, d: 'A step out of it counts as two. No fire takes on it, and it puts out Burn on you.' },
   hatch: { n: 'Hatch', d: 'Those who come later come up here. End your turn on it, or have one of yours do it, and he stays down, but his blows hurt whoever stands there. Two turns in a row, and he drowns. A rod or a decoy holds him once, then breaks.' },
   keg: { n: 'Powder keg', d: 'Goes off when anything hits it, and hurts everyone next to it, you too. It can be shoved and dragged.' },
 };
 // what stands about and belongs to nobody. In S.foes with prop: 1, never awake, never counted
-// 13.0. A leader keeps his footing until he has been troubled in so many different ways: then he goes over. Until then nobody takes more than a share of his life from him in one turn. The rules: FOOT_ in fight.js
+// how a figure of T10 is said: SAYS.part(1 / 4) 'a quarter', SAYS.more(1.5) 'half as hard again', SAYS.nth(3) 'third', SAYS.num(3) 'three'. Texts about the rules of 13.0 are made with it, so that a new figure needs no new text
+const SAYS = {
+  num: n => ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][n] ?? String(n),
+  nth: n => ['', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth'][n] || n + 'th',
+  part: v => ({ .2: 'a fifth', .25: 'a quarter', .33: 'a third', .5: 'half', .67: 'two thirds', .75: 'three quarters' })[Math.round(v * 100) / 100] || Math.round(v * 100) + '%',
+  more: x => ({ 1.25: 'a quarter harder', 1.5: 'half as hard again', 2: 'twice as hard' })[x] || Math.round((x - 1) * 100) + '% harder',
+};
+// 13.0. A leader has footing until he has been shaken in so many different ways: then he goes down. Until then nobody takes more than a share of his life from him in one turn. The rules: footing in fight.js
+// The words for it, everywhere: he has FOOTING, a way SHAKES him, he GOES DOWN, he is DOWN, a boss finds his footing again
 const FOOT = {
   back: { n: 'From behind', d: 'Hit him from behind.' },
-  move: { n: 'Moved', d: 'Shove, drag or lure him. A boss only has to turn.' },
-  word: { n: 'Marked', d: 'Leave Burn, Poison, Bleed, Chill, Shock, Exposed or Weakened on him.' },
+  move: { n: 'Moved', d: 'Shove, drag or lure him. A boss does not move: turn him.' },
+  word: { n: 'Ailing', d: 'Leave Burn, Poison, Bleed, Chill, Shock, Exposed or Weakened on him.' },
   third: { n: 'Third card', d: 'Hit him with your third card of a turn, or a later one.' },
-  hand: { n: 'By a friend', d: 'Let somebody of yours hit him.' },
+  hand: { n: 'By one of yours', d: 'Let your hired hand or one of your dead hit him.' },
   block: { n: 'Blocked', d: 'Stop a blow of his whole with your Guard.' },
-  ground: { n: 'By the ground', d: 'Hurt him with a keg, a burst, a wall or one of his own.' },
+  ground: { n: 'Mishap', d: 'Have him hurt by a keg, a burst, the Listener or one of his own, or shove him into something. A boss does not mind the shove.' },
 };
 // what is on you, and what takes it off you (13.0). Each asks for something else: to walk, to stand, to keep a breath
 const SORE = {
-  burn: { n: 'Burn', way: 'Walk', d: 'Takes this much life when you end your turn, and does not go out by itself. Each square you walk halves it, and shallows put it out.' },
-  bleed: { n: 'Bleed', way: 'Stand still', d: 'Takes this much life for each square you move. End a turn on the square where you began it, and it closes.' },
-  poison: { n: 'Poison', way: 'Keep a breath', d: 'Takes this much life when you end your turn, through Guard, and falls by a quarter. Each breath you have not spent by then halves it first.' },
+  burn: { n: 'Burn', way: 'Walk', d: 'Takes this much life at the end of each turn, through Guard, and stays. Each square you walk halves it, and shallows put it out.' },
+  bleed: { n: 'Bleed', way: 'Hold your square', d: 'Takes this much life for each square you move. Hold your square for a turn and it closes.' },
+  poison: { n: 'Poison', way: 'Keep breath', d: 'Takes this much life at the end of each turn, through Guard, then falls by a quarter. Each breath you keep halves it first.' },
 };
 // 13.0. The Din: what you do is heard below. What fills it, what quiets it, and what comes up. The rules: hear, rise and breaks in fight.js. Words here, figures in T10.din
 const DIN = {
   n: 'The Din', who: 'the Listener',
-  up: `Each kill in your turn, and each card after your third.`,
-  down: `Each breath you keep, and a turn on the square where you began it.`,
-  d: `When it is full, the Listener comes up under the square where you stand. You see where, and have a turn to get away or to put others in your place. It takes ${Math.round(T10.din.me * 100)}% of your life, straight through Guard, and ${Math.round(T10.din.foe * 100)}% from everybody else there. Then it is quiet again.`,
+  up: `${T10.din.kill} for each kill in your turn, ${T10.din.card} for each card after your ${SAYS.nth(T10.din.from)}. From turn ${T10.din.late} of a fight, ${T10.din.lateBy} a turn by itself.`,
+  down: `${T10.din.breath} for each breath you keep, ${T10.din.held} for a turn in which you hold your square. ${SAYS.part(T10.din.rest).replace(/^./, c => c.toUpperCase())} of it goes when a company is beaten.`,
+  d: `When it is full, the Listener hears where you stand, and the ground there is marked. It comes up when you end that turn, and takes ${SAYS.part(T10.din.me)} of your full life, through Guard, and ${SAYS.part(T10.din.foe)} of theirs from anybody else awake there. Then the Din is empty.`,
 };
 const PROPS = { keg: { n: 'Powder keg', hp: 1, mv: 0, pop: 17, blow: { k: 'shell' }, d: 'Goes off when anything hits it.' } };
 // what the raised keep of the monster they were
@@ -75,11 +83,11 @@ const TAKES = {
 };
 
 const WORDS = {
-  guard: { n: 'Guard', good: 1, d: 'Takes damage before life does. Half of it stays each turn. All of it goes when you leave the square, half of it when somebody drags or shoves you off it. Whoever fights for you takes theirs along.' },
+  guard: { n: 'Guard', good: 1, d: 'Takes damage before life does. A blow it stops whole leaves nothing on you. Half of it stays each turn. All of it goes when you leave the square, half of it when somebody drags or shoves you off it. Whoever fights for you takes theirs along.' },
   might: { n: 'Might', good: 1, d: 'Every hit does this much more, until the fight is over.' },
-  burn: { n: 'Burn', d: 'Burns after they have struck: takes this much, then grows by a quarter, 1 at least. Chill puts it out.' },
-  poison: { n: 'Poison', d: 'Works after they have struck, and goes through Guard: takes this much, then falls by a quarter, 1 at least. It adds up.' },
-  bleed: { n: 'Bleed', d: 'Takes this much for every square moved, by choice or not. A boss takes it once for every blow he strikes as well. Falls by a quarter each turn, 1 at least.' },
+  burn: { n: 'Burn', d: `On monsters: works after they have struck, takes this much, then grows by a quarter, 1 at least. Chill puts it out. On you: ${SORE.burn.d.replace('Takes', 'takes')}` },
+  poison: { n: 'Poison', d: `On monsters: works after they have struck, through Guard, takes this much, then falls by a quarter, 1 at least. It adds up. On you: ${SORE.poison.d.replace('Takes', 'takes')}` },
+  bleed: { n: 'Bleed', d: `On monsters: takes this much for every square moved, by choice or not. A boss takes it once for every blow he strikes as well. Falls by a quarter each turn, 1 at least. On you: ${SORE.bleed.d.replace('Takes', 'takes')}` },
   chill: { n: 'Chill', d: 'Moves this many squares less. At 3 it freezes and misses its turn. Falls by 1 each turn.' },
   shock: { n: 'Shock', d: 'The next card to hit it jumps to this many others within 2 squares, for the same damage. A card jumps to nobody twice, and from its third jump on it does half, except to a boss or captain, or to whoever stands in shallows or next to a rod. With nobody near, it strikes the same one again for half.' },
   exposed: { n: 'Exposed', d: 'Takes half as much again from every hit. Falls by 1 each turn.' },
@@ -192,12 +200,12 @@ for (const k in RIGS) RIGS[k].id = k;
 // n: turns until it lands. q: the one question it asks you. w: what it counts for when a pack is made up. t: the first tier it is met. small: 0.5 of a body
 const FOES = {
   husk: { n: 'Husk', hp: 11, mv: 2, w: 1, blow: { k: 'jab', d: 12, go: 1 }, q: 'Take it, block it, or be somewhere else?', d: 'Walks up to 2 squares and strikes whoever is nearest.' },
-  hound: { n: 'Tidehound', hp: 8, mv: 3, w: 1, blow: { k: 'lunge', d: 9, go: 1, fx: { bleed: 2 } }, q: 'Do you still run when running costs you?', d: 'Springs two squares in a line and leaves you bleeding.' },
+  hound: { n: 'Tidehound', hp: 8, mv: 3, w: 1, blow: { k: 'lunge', d: 9, go: 1, fx: { bleed: 2 } }, q: 'Do you still run when running costs you?', d: 'Springs two squares in a line and leaves Bleed.' },
   skitter: { n: 'Skitter', hp: 4, mv: 3, w: .4, small: 1, blow: { k: 'jab', d: 5, go: 1 }, q: 'Which way do they all have to come?', d: 'Weak alone. They come in numbers.' },
   archer: { n: 'Drowned Archer', hp: 9, mv: 1, w: 1, blow: { k: 'shot', d: 12, go: 1 }, q: 'Whom can you put in the way?', d: 'Shoots in a straight line at any distance. A rock or a body in the way stops it. After 3 turns without a shot he comes looking, through deep water if need be.' },
   crab: { n: 'Shellback', hp: 12, mv: 2, w: 1.2, shell: 1, blow: { k: 'jab', d: 13, go: 1 }, q: 'How do you get behind it?', d: 'Its shell takes 70% off everything from the front.' },
   acolyte: { n: 'Drowned Deacon', hp: 9, mv: 1, w: 1, blow: { k: 'cross', d: 10, fx: { exposed: 2 } }, q: 'Can his friends stand where you did?', d: 'Curses a cross of squares from anywhere. It leaves you Exposed.' },
-  lamplighter: { n: 'Lamplighter', hp: 8, mv: 1, w: 1, t: 2, blow: { k: 'light', might: 3 }, alt: { k: 'drop', d: 6, fx: { burn: 2 } }, q: 'Cut the source, or the strongest?', d: 'Gives another monster Might every second turn. On the others he drops burning oil.' },
+  lamplighter: { n: 'Lamplighter', hp: 8, mv: 1, w: 1, t: 2, blow: { k: 'light', might: 3 }, alt: { k: 'drop', d: 6, fx: { burn: 2 } }, q: 'Cut the source, or the strongest?', d: 'Gives another monster Might every second turn. On the others he drops burning oil on your square.' },
   whaler: { n: 'Harpooner', hp: 12, mv: 1, w: 1.3, t: 3, blow: { k: 'shot', d: 9, go: 1, pull: 2 }, q: 'Where do you want to be dragged from?', d: 'His harpoon drags you 2 squares to him, and half of your Guard is lost. After 3 turns without a shot he comes looking, through deep water if need be.' },
   brute: { n: 'Barnacle Brute', hp: 26, mv: 2, w: 2.2, t: 3, big: 1, blow: { k: 'arc', d: 31, n: 2 }, q: 'Whose head will it land on in two turns?', d: 'Takes two turns to swing. He turns to follow you until the last one.' },
   netter: { n: 'Net Maker', hp: 10, mv: 1, w: 1, t: 3, blow: { k: 'net', d: 8, fx: { chill: 2 } }, q: 'What if your free square is gone next turn?', d: 'Throws a net over three squares by three. It leaves you Chilled.' },
@@ -239,7 +247,9 @@ const BOSS = {
   b_wheel: { n: 'The Mill Wheel', hp: 86, mv: 0, house: { by: ['husk', 'husk'], up: ['husk', 'husk'] }, q: 'Can you walk in step with it?', d: 'It cannot walk. It turns, and the gap between its blades moves a column each turn, to the edge and back. Shove it and the gap moves one more.', loop: [{ k: 'comb', d: 13 }, { k: 'comb', d: 13 }, { k: 'comb', d: 13 }, { k: 'pull', d: 8, pull: 5 }, { k: 'ring', d: 24 }] },
 };
 // true of every boss, for the page about him: the first of a rival as well
-const BOSSWAYS = ['More than three squares away from you he walks a square further, and comes closer while he winds up.', 'Hit from behind, he turns to face you once all of that card has landed. Once a turn.', `Burn, Poison or Bleed takes ${Math.round(T10.bite * 100)}% of his full life at most at one time.`, 'The first time he is under half of his life, he shakes off half of his Burn, Poison and Bleed.'];
+const BOSSWAYS = ['More than three squares away from you he walks a square further, and comes closer while he winds up.', 'Hit from behind, he turns to face you once all of that card has landed. Once a turn.', `Burn, Poison or Bleed takes ${Math.round(T10.bite * 100)}% of his full life at most at one time.`, 'The first time he is under half of his life, he shakes off half of his Burn, Poison and Bleed.',
+  `He has footing: until ${SAYS.num(T10.foot.boss)} different ways have shaken him, no turn takes more than ${SAYS.part(T10.footBoss)} of his full life. Then he goes down, misses a turn and is Exposed. You have ${SAYS.num(T10.footBack)} more ${T10.footBack === 1 ? 'turn' : 'turns'} before he finds his footing again.`,
+  'From tier 5 he no longer waits once he is under half of his life: what takes two turns lands in one.'];
 // what a rare or fine one carries: one trait each, and what they wear drops
 const TRAITS = {
   swift: { n: 'Swift', d: 'Walks a square further.' }, stone: { n: 'Stoneclad', d: 'Gains Guard every turn.' }, savage: { n: 'Savage', d: 'Gains Might every turn.' },
@@ -377,7 +387,7 @@ const RULES = {
   lastrope: { f: 1, d: 'Below half your life you draw a card more and have 1 more breath.' },
   vkill: { on: 'packdown', do: [['heal', 3]], lim: 1 },
   vflask: { f: 1, d: 'A flask also gives you 15 Guard and draws a card.' },
-  vclean: { f: 1, d: 'Words on you fall twice as fast.' },
+  vclean: { f: 1, d: 'Chill, Exposed and Weakened on you fall twice as fast. Burn on you goes out once it has burned you.' },
   vone: { f: 1, d: 'Once a map, a blow that would drop you leaves you on 1.' },
   vextra: { f: 1, d: 'You carry one more flask.' },
   vhurt: { on: 'hurt', do: [['guard', 5]], lim: 1 },
@@ -445,4 +455,4 @@ const ruleText = (k, x = (s, n) => n) => {
   const L = R.do.map(([a, n, t]) => { const q = x({ guard: 'guard', mguard: 'guard', hit: 'strike', might: 'strike', tmight: 'strike', heal: 'life', mheal: 'life', burn: 'craft', poison: 'craft', bleed: 'craft' }[a] || '', n); return { breath: `${q} breath`, nbreath: `${q} breath next turn`, draw: q > 1 ? `draw ${q} cards` : 'draw a card', guard: `${q} Guard`, might: `${q} Might`, tmight: `${q} Might until your next turn`, heal: `heal ${q}`, flask: 'a flask fills again', mheal: `they heal ${q}`, step: `${q} free ${q > 1 ? 'squares' : 'square'} to walk`, hit: `${q} damage to ${who[t]}`, mstrike: 'they strike at once if anybody is in reach' }[a] || (W[a] ? `${q} ${W[a].n} on ${who[t]}` : a); });
   if (R.if === 'third') return 'If a Guard card is your third card in a turn, ' + L.join(' and ') + '.' + (R.also ? ' ' + R.also : ''); return `${on_}: ${L.join(' and ')}.` + (R.lim ? ` ${R.lim === 1 ? 'Once' : R.lim === 2 ? 'Twice' : R.lim + ' times'} a turn.` : '');
 };
-if (typeof module !== 'undefined') module.exports = { T10, ORDERS, orderText, GROUND, PROPS, FOOT, DIN, SORE, SIGS, sigText, TAKES, LIFE, WORDS, CARDS, RIGS, FOES, BOSS, BOSSWAYS, TRAITS, HIRES, OATHS, RULES, WARDS, ruleText };
+if (typeof module !== 'undefined') module.exports = { T10, ORDERS, orderText, GROUND, PROPS, SAYS, FOOT, DIN, SORE, SIGS, sigText, TAKES, LIFE, WORDS, CARDS, RIGS, FOES, BOSS, BOSSWAYS, TRAITS, HIRES, OATHS, RULES, WARDS, ruleText };
