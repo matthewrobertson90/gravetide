@@ -12,6 +12,7 @@ const FT = (() => {
       [0, -1]
     ],
     R = T10,
+    DROWN = 1e9, // more than anybody has
     X = { DIR };
   const cu = u => ({ ...u, st: { ...u.st }, int: u.int ? { ...u.int } : null });
   const copy = (X.copy = S => ({
@@ -620,7 +621,7 @@ const FT = (() => {
     const g = why === 'hit' || why === 'bump' ? Math.min(u.g, v) : 0;
     u.g -= g;
     let l = v - g;
-    if (u.foot > 0 && why !== 'burst' && !(why === 'deep' && v >= 9999)) {
+    if (u.foot > 0 && why !== 'burst' && !(why === 'deep' && v >= DROWN)) {
       /* whoever drowns, drowns. Water that only hurts him is like any other blow */
       const most = Math.max(0, footCap(u) - (u.lost || 0));
       if (l > most) {
@@ -1126,7 +1127,7 @@ const FT = (() => {
           emit(S, { t: 'drown', id: u.id, y, c });
           u.y = y;
           u.c = c;
-          lose(S, u, Math.max(9999, u.hp), 'deep');
+          lose(S, u, DROWN, 'deep');
           if (mine && !S.over) fire_(S, 'bump', u);
           return;
         }
