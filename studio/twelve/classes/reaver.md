@@ -1,5 +1,5 @@
 # Tallyman (`reaver`) in 12.0
-**Bad news first.** No whole map was played on the screen: with six browsers open the machine killed mine three times. I played seven turns on the screen (tiers 10 and 11: Wall before and after, Yard) and about a dozen in text with the same rules. Marks for "one more map" are therefore a guess. The Wall reaches 75, not 78, with the usual shallow bot.
+**Bad news first.** No whole map was played on the screen: with six browsers open my page crashed twice for want of memory. I played four full turns on the screen (tiers 10 and 11: Wall before and after, Yard) and about six in text with the same rules, far short of the three maps asked for. Marks for "one more map" are therefore a guess. The Wall reaches 75, not 78, with the usual shallow bot.
 
 ## Research used
 - [How Slay the Spire is balanced](https://gamedeveloper.com/design/how-i-slay-the-spire-i-s-devs-use-data-to-balance-their-roguelike-deck-builder): figures say what is weak, players say what feels bad, and decks in a game for one need not be equal. So I lifted only the Wall and cut nothing.
@@ -10,7 +10,7 @@
 
 **The Wall is hard to play more than weak.** On the same 32 maps before any change, the bot won 22 with 16 tries a turn and 30 with 60. The strong turns are long: Boathook, Last Call, two Guard cards, then Keep the Count.
 
-**Shoves** feel good against kegs and bodies. The preview shows who drowns. But drowning somebody did not count for Note the Sound and Splinters, so the best shove paid the least. Now it counts. Captains do not drown (they are rare): the preview says so in time.
+**Shoves** feel good into water. I played none into a keg, and into a grate they do nothing. The preview shows who drowns. But drowning somebody did not count for Note the Sound and Splinters, so the best shove paid the least. Now it counts. Captains do not drown (they are rare): the preview says so in time.
 
 ## Before and after
 Even match unless it says otherwise; same characters and maps; difference with its standard error.
@@ -57,5 +57,5 @@ Yard and Ledger figures, Sweep, Boathook, Sea Wall, Keep the Count, Hooks Outwar
 | Crosses in half as many companies (`T10.spoil`) | Wall +2 (5) | Not needed now. Deacons still strike the last blow in 11 of the Wall's 16 defeats |
 | Grates | none | Shoving one of theirs onto a grate does nothing. It could hold the lid down |
 
-## Marks (from few turns)
+## Marks (from four turns on the screen)
 Clarity 9, tension 8, choice 8, power 9, combinations 9, one more map 8.
