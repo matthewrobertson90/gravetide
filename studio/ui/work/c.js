@@ -603,7 +603,7 @@ const FIGHT = (() => {
     for (const k in D) {
       const y = Math.floor(k / S.w.w),
         c = k % S.w.w;
-      if (y >= S.top && y < S.top + S.w.rows) o.push({ y, c, d: D[k].d, soon: D[k].soon });
+      if (y >= S.top && y < S.top + S.w.rows) o.push({ y, c, d: D[k].d, soon: D[k].soon, tn: Math.max(2, Math.min(...D[k].by.map(i => byId(i)?.int?.n || 0).filter(n => n > 1), 9) % 9) /* in how many turns: a Stoker takes three */ });
     }
     /* your own square says what was played */ const mine = o.find(p => p.y === S.me.y && p.c === S.me.c && p.d),
       sl = (now_()?.hits || []).filter(h => h.id === 'me' && (e => e?.int?.d && !e.int.go)(byId(h.by))).reduce((a, h) => a + h.d, 0);

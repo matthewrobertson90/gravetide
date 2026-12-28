@@ -13,6 +13,7 @@
     ground_() {
       this.paint(this.I);
       this.mkKeep = 1;
+      this.sl = null; /* the signs make room for the figures that have come */
     },
     // under every other mark: light on wet stone where you may go, a dull red where it costs life, one line between the two
     under(x, I) {
@@ -100,10 +101,14 @@
     },
     // where the figure of a square lies: in its middle, or at its side if somebody stands before it
     figAt(q) {
-      const p = this.at(q.y, q.c),
-        L = [...this.V.values()].filter(v => !v.dead && !v.leave && v.in > 0.4 && v.c <= q.c && v.c + v.w > q.c),
-        front = L.some(v => v.y > q.y && v.y - q.y <= (v.boss ? 2 : 1)),
-        hid = front || L.some(v => v.y <= q.y && v.y + v.h > q.y);
+      const p = this.at(q.y, q.c);
+      let front = false,
+        hid = false;
+      /* for every square in every picture: nothing is made here */ for (const v of this.V.values()) {
+        if (v.dead || v.leave || !(v.in > 0.4) || v.c > q.c || v.c + v.w <= q.c) continue;
+        if (v.y > q.y && v.y - q.y <= (v.boss ? 2 : 1)) front = hid = true;
+        else if (v.y <= q.y && v.y + v.h > q.y) hid = true;
+      }
       return { x: p.x + (hid ? p.s * 0.31 : 0), y: p.y - p.s * (hid ? 0.02 : 0.07), s: p.s, hid, front };
     },
     figures(x) {

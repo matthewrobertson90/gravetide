@@ -1514,7 +1514,7 @@ Object.assign(Field.prototype, {
         x.fill();
         x.font = `700 22px ${FG}`;
         x.fillStyle = '#241003';
-        x.fillText('2', X, Y + 1.5);
+        x.fillText(p.tn || 2, X, Y + 1.5);
       }
     // each red place says its figure once
     for (const p of R)
@@ -1532,7 +1532,7 @@ Object.assign(Field.prototype, {
           x.fill();
           x.font = `700 21px ${FG}`;
           x.fillStyle = '#241003';
-          x.fillText('2', bx, by + 1.5);
+          x.fillText(p.tn || 2, bx, by + 1.5);
         }
       }
   },

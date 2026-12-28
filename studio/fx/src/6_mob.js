@@ -10,7 +10,7 @@ TALL.keg = 1.45;
     KEG = v => v.ty === 'keg',
     HOT = [1, 0.5, 0.18],
     FLAME = new Path2D(IC.flame);
-  for (const k of ['start', 'unit', 'rest', 'look', 'foes', 'standing', 'still', 'shoreFx', 'planFx', 'run', 'paint', 'text', 'show', 'lines', 'bar', 'barBox', 'sign']) was[k] = P[k];
+  for (const k of ['start', 'unit', 'unseen', 'rest', 'look', 'foes', 'standing', 'still', 'shoreFx', 'planFx', 'run', 'paint', 'text', 'show', 'lines', 'bar', 'barBox', 'sign']) was[k] = P[k];
   Object.assign(P, {
     signOf: k => SG[k] || SG.blade, // for the plate over the board (c.js)
     start(v) {
@@ -25,6 +25,10 @@ TALL.keg = 1.45;
       const n = was.unit.call(this, u, still);
       if (u.cap != null) this.first(['prop/pennon']);
       return n;
+    },
+    // its picture is no monster's: waited for under that name it would stand unseen for four seconds
+    unseen(v) {
+      return !KEG(v) && was.unseen.call(this, v);
     },
     rest(w) {
       was.rest.call(this, w);
