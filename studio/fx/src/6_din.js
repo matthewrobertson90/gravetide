@@ -2,7 +2,7 @@
 // The picture: studio/art/listener. Six openings of its jaws seen from the camera of the board (assets/fx/listener), and for every point how high and how near it is (listener_d: height on the left, nearness on the right).
 // So it is not a flat picture: `lift` raises it through the water line and the shader cuts it there, puts foam round it, and draws the near jaw over whoever stands in it and the far jaw behind them.
 // this.ls: { y, c, L, m: lie | bite, t, k how far the ground is open 0-1, lift in squares, th which opening 0-5 }. I.din { n, of } and I.rise come from c.js. Events din, rising, risen.
-const LIS = { el: 0.5736, pics: ['fx/listener', 'fx/listener_d'], hush: 0.34, bite: 0.86, light: 1.24, shut: 1.5, end: 2.1 };
+const LIS = { el: 0.5736, pics: ['fx/listener', 'fx/listener_d'], hush: 0.34, bite: 0.95, light: 1.32, shut: 1.56, end: 2.15 };
 const VS_LIS = `#version 300 es
 precision highp float;
 uniform vec4 uV,uW,uB; out vec2 vP; out vec2 vS; void main(){ vec2 k=vec2(gl_VertexID==1||gl_VertexID==2||gl_VertexID==4?1.:0.,gl_VertexID==2||gl_VertexID==4||gl_VertexID==5?1.:0.); vP=mix(uB.xy,uB.zw,k); vec2 p=(vP-uW.xy)*uV.z+uW.xy+uW.zw; gl_Position=vec4(p.x*uV.x*2.-1.,1.-p.y*uV.y*2.,0,1); vS=gl_Position.xy*.5+.5; }`;
@@ -19,7 +19,7 @@ vec2 dat(vec2 u){ vec2 a=cell(u,uA.x)*vec2(.5,1.),b=cell(u,uA.y)*vec2(.5,1.),h=v
 float sd(vec2 g){ return texture(tS,g/8.).r*4.-2.; }
 void main(){ float s=uP.z+(1.-uP.z)*(vP.y-uP.x)/(uP.y-uP.x); float row=NR*(1.-uP.z/s)/(1.-uP.z); vec2 g=vec2((vP.x-uO.x)/(uP.w*s)+NC*.5+uO.z,row+uO.y); // where on the patch, eight squares wide, its middle at 4,4
  vec3 L=lit(texture(tL,vS).rgb); float wl=min(1.2,texture(tW,vS).r); vec2 q=(vP-uC.xy)/uC.z; q.y=-q.y/uC.w; vec4 n=texture(tN,g*.17+vec2(uT*.011,-uT*.008)),m=texture(tN,g*.43+vec2(-uT*.021,uT*.016)); float mv=1.-uH.z;
- if(uZ.z>2.5){ vec2 u=vec2(q.x/SP+.5,.5-(q.y-uZ.y-CY)/SP)+(n.rb-.5)*.05; float ok=step(0.,u.x)*step(u.x,1.)*step(0.,u.y)*step(u.y,1.),e=smoothstep(3.7,1.5,length(g-4.)); float a=pic(u,4.2).a*ok*e; vec4 c=pic(u,2.4)*ok; float gl=smoothstep(.06,.4,c.r-c.b)*c.a; o=vec4(vec3(.95,.55,.22)*gl*.42*e*uH.x,a)*uZ.w; return; }
+ if(uZ.z>2.5){ vec2 u=vec2(q.x/SP+.5,.5-(q.y-uZ.y-CY)/SP)+(n.rb-.5)*.05; float ok=step(0.,u.x)*step(u.x,1.)*step(0.,u.y)*step(u.y,1.),e=smoothstep(3.7,1.5,length(g-4.)); float a=pic(u,4.2).a*ok*e; vec4 c=pic(u,3.4)*ok; float gl=smoothstep(.05,.30,c.r-c.b)*c.a; o=vec4(vec3(.95,.55,.22)*gl*.34*e*uH.x,a)*uZ.w; return; }
  vec2 rp=uZ.z<.5?(texture(tN,g*.06+vec2(uT*.013,-uT*.017)).rb-.5)*.03*(.25+.75*mv):vec2(0.); vec2 u=vec2(q.x/SP+.5,.5-(q.y-uZ.y-CY)/SP)+rp*.35; float ok=step(.003,u.x)*step(u.x,.997)*step(.003,u.y)*step(u.y,.997); vec4 c=pic(u,uZ.z<.5?1.:-.3)*ok; vec2 d=dat(u); float h=d.x+uZ.x;
  vec3 li=vec3(.50,.60,.66)*mix(1.,.72,uNt)+vec3(1.35,.92,.55)*wl*.85+L*.9;
  if(uZ.z<.5){ if(abs(g.x-4.)>3.98||abs(g.y-4.)>3.98) discard; float D=sd(g),wb=(m.r-.5)*.09+(n.b-.5)*.06,th=(1.-uA.w)*1.75,ed=D+wb-th; float w=smoothstep(.015,.05,ed);
@@ -27,7 +27,7 @@ void main(){ float s=uP.z+(1.-uP.z)*(vP.y-uP.x)/(uP.y-uP.x); float row=NR*(1.-uP
   // the broken edge: the ground has a thickness, seen where it falls away from you, then black water
   float D2=sd(g-vec2(0.,.22))+(texture(tN,g*.43-vec2(0.,.095)).r-.5)*.10-th; float wall=1.-smoothstep(-.02,.05,D2);
   vec3 st=vec3(.105,.122,.128)*(.35+1.1*texture(tN,g*vec2(.9,.35)).r)*(li*.9)*(.55+.45*smoothstep(-.2,.05,D2));
-  float at=exp(min(0.,h)*.36),un=step(h,.03); vec3 cq=c.rgb*(.28+1.25*smoothstep(.10,.66,dot(c.rgb,vec3(.35,.5,.15)))); vec3 cr=cq*mix(vec3(.72,.88,.84),vec3(1.),at)*(vec3(.95,1.05,1.08)+min(li,vec3(1.3))*.75)*at*1.25*un; float ca=c.a*un;
+  float at=exp(min(0.,h)*.36),un=step(h,.03); vec3 cq=c.rgb*uZ.w*mix(.5,.28+1.25*smoothstep(.10,.66,dot(c.rgb,vec3(.35,.5,.15))),smoothstep(0.,-1.6,h)); vec3 cr=cq*mix(vec3(.72,.88,.84),vec3(1.),at)*(vec3(.95,1.05,1.08)+min(li,vec3(1.3))*.75)*at*1.25*un; float ca=c.a*un;
   vec3 wt=vec3(.004,.013,.018)+vec3(.010,.030,.034)*n.r; vec3 k=wt*(1.-ca*.9*at)+cr;
   // the skin of the water: slow rings from the middle, the lantern in it. Before it comes there is not a ripple
   float R=length((g-4.)*vec2(1.,1.05)); float rg=pow(max(0.,sin(R*5.2-uT*1.7+(n.r-.5)*3.)),14.)*smoothstep(2.6,.4,R)*mv; float net=pow(max(0.,1.-abs(n.g+m.g-1.)*3.2),5.)*(.3+.7*mv); k+=vec3(.42,.60,.62)*(rg*.10+net*.018)*(.4+m.r)+vec3(1.,.62,.28)*wl*(net*.10+rg*.14+.012)+L*.05;
@@ -37,7 +37,7 @@ void main(){ float s=uP.z+(1.-uP.z)*(vP.y-uP.x)/(uP.y-uP.x); float row=NR*(1.-uP
  li=min(li,vec3(1.25)); vec3 k=c.rgb*(vec3(.60,.68,.74)+li*.72); k+=vec3(.80,.86,.82)*exp(-sq((h+fo-.05)/.10))*c.a*.75*(.4+m.g)*li; k*=mix(.55,1.,smoothstep(0.,.7,h)); o=vec4(k*(a/max(c.a,.01)),a)*uZ.w; }`;
 {
   const P = Field.prototype,
-    { run, rest, start, drawGrid, planFx, paint, place, lamp } = P,
+    { run, rest, start, drawGrid, planFx, paint, place, lamp, bar, flat } = P,
     layer = Gfx.prototype.layer,
     io = t => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2),
     BONE = [0.72, 0.7, 0.6];
@@ -147,7 +147,7 @@ void main(){ float s=uP.z+(1.-uP.z)*(vP.y-uP.x)/(uP.y-uP.x); float row=NR*(1.-uP
       if (h?.a > 0.01) this.lisDraw(h, 3, h.a);
       if (s) {
         /* it is wider than what it takes: a darker ground all round */ this.lisDraw(s, 3, 0.62 * s.k);
-        this.lisDraw(s, 0);
+        this.lisDraw(s, 0, s.dim ?? 1);
       }
       drawGrid.call(this, G, gl, B);
       const up = s && s.m === 'bite' && s.lift > -2.8,
@@ -158,6 +158,11 @@ void main(){ float s=uP.z+(1.-uP.z)*(vP.y-uP.x)/(uP.y-uP.x); float row=NR*(1.-uP
     planFx(dt) {
       planFx.call(this, dt);
       this.lisRun(dt);
+    },
+    // without the graphics engine nothing leaps: the ground is simply whole again
+    flat(dt) {
+      if (this.ls?.m === 'bite') this.lisGone();
+      flat.call(this, dt);
     },
     // every picture: how it lies, and how it comes
     lisRun(dt) {
@@ -200,10 +205,11 @@ void main(){ float s=uP.z+(1.-uP.z)*(vP.y-uP.x)/(uP.y-uP.x); float row=NR*(1.-uP
         U = p.s;
       s.hush = on(0, 0.2) * (1 - on(H, H + 0.15));
       s.k = Math.max(s.k, on(0, 0.15)) * (t > shut ? 1 - io(on(shut, end)) : 1);
-      s.lift = t < H ? lerp(s.from, -3.9, eo(on(0, H))) : t < B ? lerp(-3.9, 0.55, Math.pow(on(H, B - 0.1), 1.5)) : 0.55 + 0.12 * Math.sin(on(B, B + 0.12) * Math.PI) - 5.6 * Math.pow(on(B + 0.2, shut + 0.3), 1.6);
+      s.lift = t < H ? lerp(s.from, -3.9, eo(on(0, H))) : t < B ? lerp(-3.9, 0.55, Math.pow(on(H, B - 0.2), 1.25)) : 0.55 + 0.12 * Math.sin(on(B, B + 0.12) * Math.PI) - 5.6 * Math.pow(on(B + 0.2, shut + 0.3), 1.6);
       s.th = t < H ? lerp(s.th0, 2, eo(on(0, H))) : t < B - 0.13 ? lerp(2, 5, eo(on(H, H + 0.24))) : 5 * (1 - Math.pow(on(B - 0.13, B), 1.5));
       this.dk = 0.55 * on(0, H) * (1 - on(H, B - 0.2)) + 1.2 * on(B, B + 0.05) * (1 - io(on(light - 0.1, light + 0.35)));
       s.out = t > B && t < light;
+      s.dim = 1 - 0.85 * on(B + 0.2, shut);
       if (this.g) {
         const n = this.foc;
         n.tx = p.x;
@@ -215,7 +221,7 @@ void main(){ float s=uP.z+(1.-uP.z)*(vP.y-uP.x)/(uP.y-uP.x); float row=NR*(1.-uP
         s.s = 1;
         sfx('din_bite');
       }
-      if (!s.a && t > B - 0.27) {
+      if (!s.a && t > B - 0.36) {
         s.a = 1;
         this.kick(10);
         this.lisSpray(s, 1);
@@ -262,6 +268,10 @@ void main(){ float s=uP.z+(1.-uP.z)*(vP.y-uP.x)/(uP.y-uP.x); float row=NR*(1.-uP
         o.y -= (v.lsY || 0) * this.geo.cw;
       }
       return o;
+    },
+    // nothing is told of whoever is under
+    bar(x, v) {
+      if (!(v.lsS > 0.5)) bar.call(this, x, v);
     },
     // while it has you, your lantern is out
     lamp(dt) {

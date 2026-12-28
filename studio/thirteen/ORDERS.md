@@ -16,7 +16,7 @@ The owner, in his words: "overall it feels a bit too easy still, like we just ab
 
 ## The screen
 - The board in detail is a sea chart now (`chartOf bands figures` in `studio/fx/src/6_sight.js`): bands, one bright line, soundings (one range for each band), dotted lines where the next breath begins, strokes in the colour of a sore. To the point only when touched or while Move is open.
-- Sores: seals on the plates of whoever would leave one, on soundings, on your own tag; a line under the board says what takes them off (`soreT` in c.js). Footing: lozenges at his life bar (`foot foot0`). The Din: strokes along the top of End turn (`dinT`, `.g-din`, press 'din'). The maw: `maw()` in 6_sight.js.
+- Sores: seals on the plates of whoever would leave one, on soundings, on your own tag; a line under the board says what takes them off (`soreT` in c.js). Footing: lozenges at his life bar (`foot foot0`). The Din: ship's bells on a rail along the top of End turn (`dinT`, `.g-din`, press 'din'; `studio/art/listener/bells.py`), one for each notch of `FT.dinFull`. The Listener: `6_din.js`, `I.rise` and `I.din { n, of }` from c.js; sounds `din_up din_find din_hush din_bite` and the low tone `AU.din(0-1)` (`studio/art/audio/din.py`).
 
 ## House rules for everybody
 - Read `studio/HANDBOOK.md`, and `studio/creative/BRAND.md` before touching a picture or a word. Plain, short words. No em dashes in game text. A figure on the screen is always true. Never reset characters or renumber ids. No timers.

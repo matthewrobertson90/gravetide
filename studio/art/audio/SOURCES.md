@@ -41,6 +41,7 @@ The score: `assets/mus/*.mp3` and `loops.json` (`in`, `out`, `xf`, `gain`, `src`
 | File | From | Licence |
 | --- | --- | --- |
 | `assets/snd/bv_*.mp3` (`boss.py`) | VSCO 2 CE and VCSL below, plus the game's own chain, creak, drip and fire | CC0 1.0 |
+| `assets/snd/din.mp3` (`din.py`), the Din and the Listener (13.0) | VSCO 2 CE (contrabass, tuba, bass drum), VCSL (gong, anvil), the game's own water, whale and chain, a bell calculated as the Bellringer's is | CC0 1.0 |
 | `assets/mus/*_pulse.mp3`, `*_tension.mp3` (`studio/art/key/layers.py`) | VSCO 2 CE | CC0 1.0 |
 | `assets/voice/dot/*.mp3` (`dot.py`) | spoken by the Kokoro-82M model, English voice `bf_emma`, https://huggingface.co/hexgrad/Kokoro-82M, run on our own processor with https://github.com/thewh1teagle/kokoro-onnx ; the wind behind her is our harbour ambience | model Apache 2.0, kokoro-onnx MIT |
 

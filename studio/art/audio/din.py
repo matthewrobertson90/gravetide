@@ -6,7 +6,7 @@ import sys,os
 _d=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,_d); __file__=_d+'/boss.py'
 exec(compile(open(__file__).read().split("@vx('brute')")[0],__file__,'exec'),globals())
 tick=lambda: (lambda y:np.stack([y,y],1))((.6*np.sin(2*np.pi*4000*np.arange(n_(.0012))/SR)*np.hanning(n_(.0012))).astype('f4'))
-BITE=.54; DR=VS.replace('Strings/','Percussion/'); drum=lambda: ld(sorted(p for p in glob.glob(B+'VSCO-2-CE/Percussion/**/*.wav',recursive=True) if 'bdrum' in p.lower() or 'bass' in p.lower())[-1])
+BITE=.64; DR=VS.replace('Strings/','Percussion/'); drum=lambda: ld(sorted(p for p in glob.glob(B+'VSCO-2-CE/Percussion/**/*.wav',recursive=True) if 'bdrum' in p.lower() or 'bass' in p.lower())[-1])
 gong=lambda: nrm(ld(sorted(glob.glob(B+'VCSL/Idiophones/Struck Idiophones/Gong 1/*.wav'))[0]),-20)
 under=lambda x,f=420: lp(lp(x,f,2),f*1.8,1)
 def up(k):
