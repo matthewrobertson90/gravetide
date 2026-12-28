@@ -1771,7 +1771,7 @@ const GEAR = (() => {
   const lift = (c, x) => {
     const by = c.by && c.by !== 'guard';
     for (const k of ['v', 'guard', 'guardHit', 'palGuard', 'palHeal', 'palMight', 'decoy', 'mightPer']) if (c[k]) c[k] *= x;
-    if (by) c.mul = Math.round((c.mul || 1) * x * 2) / 2;
+    if (by) c.mul = Math.max(1, Math.floor((c.mul || 1) * x)); /* what they leave is more already */
     if (c.third?.guard) c.third = { ...c.third, guard: c.third.guard * x };
     if (c.guardPer) c.guardPer = { ...c.guardPer, n: c.guardPer.n * x };
     for (const f of ['fx', 'backFx']) if (c[f]) { c[f] = { ...c[f] }; for (const k of ['burn', 'poison', 'bleed']) if (c[f][k]) c[f][k] *= x; }

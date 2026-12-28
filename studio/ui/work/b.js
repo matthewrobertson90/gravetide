@@ -1010,6 +1010,15 @@ const uItemHead = it => {
     GEAR.uOf(it)
       .map(u => `<p class="ep1">${esc(GEAR.NAMED[u].say)}</p>`)
       .join('');
+// a rule with the name of a stone is as good as the stone, and a thing that is part of a build he keeps says so before it is sold
+const uIsStone = it => {
+  const W = it.h ? [] : [...new Set(Object.keys(GEAR.rulesOf(it)).map(k => RULES[k].w).filter(Boolean))],
+    B = inBuild(h, it);
+  return (
+    (W.length ? `<p class="ist">${W.map(w => uSign(w, uTworn(it) && P0.K.wk.some(q => q.w === w && q.at))).join('')}<span>Counts as ${Object.keys(GEAR.rulesOf(it)).filter(k => RULES[k].w).length > 1 ? 'stones' : 'a stone'} of ${uJoinN(W.map(w => uLow(uWard(w).n)))}.</span></p>` : '') +
+    (B.length && !uTworn(it) ? `<p class="ist"><span>Part of a build you keep: <b>${esc(B[0].n)}</b>.</span></p>` : '')
+  );
+};
 function uItem() {
   const it = uFindIt(iS.id);
   if (!it) return shut();
@@ -1028,7 +1037,7 @@ function uItem() {
       .filter(x => x !== it && uTslots(x).some(s => S.includes(s)))
       .slice(0, 12);
   sheet(
-    `${uItemHead(it)}${c ? `<div class="vs">${S.length > 1 ? `<div class="k-tabs">${S.map((s, i) => `<button data-a="islot" data-v="${s}" aria-pressed="${c.slot === s}">${i ? 'Right hand' : 'Left hand'}</button>`).join('')}</div>` : ''}${old ? `<button class="bare vsb" data-a="item" data-v="${old.id}"><span class="it r${old.r}">${itArt(old)}</span><span>Against what you wear: <b>${esc(GEAR.itemName(old))}</b> ${uTierTag(old, 1)}</span></button>` : `<p>You wear nothing here now.</p>`}</div>${uChangeHtml(it, c)}` : ''}${w && more.length ? `<h3>Others that fit here</h3><div class="bag alt1">${more.map(uCell).join('')}</div>` : ''}${uEpi(it)}
+    `${uItemHead(it)}${c ? `<div class="vs">${S.length > 1 ? `<div class="k-tabs">${S.map((s, i) => `<button data-a="islot" data-v="${s}" aria-pressed="${c.slot === s}">${i ? 'Right hand' : 'Left hand'}</button>`).join('')}</div>` : ''}${old ? `<button class="bare vsb" data-a="item" data-v="${old.id}"><span class="it r${old.r}">${itArt(old)}</span><span>Against what you wear: <b>${esc(GEAR.itemName(old))}</b> ${uTierTag(old, 1)}</span></button>` : `<p>You wear nothing here now.</p>`}</div>${uChangeHtml(it, c)}` : ''}${w && more.length ? `<h3>Others that fit here</h3><div class="bag alt1">${more.map(uCell).join('')}</div>` : ''}${uIsStone(it)}${uEpi(it)}
   <div class="foot ift">${w ? '<button data-a="takeoff">Take off</button>' : `<button data-a="sell1">${iS.sure ? 'Sell it for good?' : 'Sell'}<small>${num(GEAR.sell(it))} salt</small></button>`}${it.h || !Object.values(h.cur).some(n => n > 0) ? '' : `<button data-a="ibench" class="${can ? '' : 'dimb'}">Embers</button>`}${uMayBlend(it) ? `<button data-a="blend" class="${uBells() && DOWN.blendWith(h, it).length ? '' : 'dimb'}">Blend</button>` : ''}${w ? '' : `<button class="go" data-a="wear1">${it.h ? 'Give it to them' : 'Wear it'}</button>`}</div>`,
     'itx r' + it.r
   );
