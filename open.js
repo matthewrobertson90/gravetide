@@ -16,19 +16,20 @@ const OPEN = (() => {
       call: 18,
       far: 7,
       wade: 6,
-      salt: [0, 0.105, 0.17, 1],
+      salt: [0, 0.105, 0.12, 1],
+      purse: 0.035, // what the captain of the guards has on him, as a share of a chart: twice that if half of his still stand (fight.js)
       xp: [0, 0.1, 0.15, 0.8],
       gear: [0, 0.07, 0.22, 1],
       ember: [0, 0.03, 0.07, 1],
       chart: [0, 0.03, 0.08, 1],
       more: 1.5,
       mend: 0.08, // a beaten company gives back that share of your life
-      crowd: { x: 0.42, bx: 0.42, n: t => (t < 5 ? 6 : t < 10 ? 8 : 9) },
+      crowd: { x: 0.42, bx: 0.45, n: t => (t < 5 ? 6 : t < 10 ? 8 : 9) },
       band: { x: 0.6, bx: 0.6, w: 1.6 }, // who is with somebody: so much more of them, and so much slighter
       guard: t => 3 + t * 0.09,
       weak: 1,
       // the hunt. need: what has to be beaten before he comes out (OPEN.worth). big: every so manieth all three have something with a name, and it takes longer. x, w: his own life, and who is with him. far: he comes out no nearer than that
-      hunt: { need: 5, big: 6, bigNeed: 8, x: 1.6, w: t => 1.7 + t * 0.05, far: 6, salt: 0.3, xp: 0.3 }
+      hunt: { need: 5, big: 6, bigNeed: 8, x: 1.6, w: t => 1.55 + t * 0.045, far: 6, salt: 0.3, xp: 0.3 }
     });
   const P0 = {
     marsh: {
@@ -736,6 +737,7 @@ const OPEN = (() => {
       ks[0].r = 1;
       ks[0].tr = ra(Object.keys(TRAITS));
       ks[0].x = 0.9;
+      ks[0].purse = Math.ceil(GEAR.salt(t) * K.purse * X.pay(h, t));
       Object.assign(p, { name: q.n, d: q.d, order: q.order, later: q.waves });
     } else {
       const B = P0[o.p].boss;

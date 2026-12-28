@@ -11,9 +11,9 @@ const AIMS = (() => {
       from: 4,
       one: 3,
       mob: { x: 0.6, bx: 0.55 }, // w0, w: how many are there, and how many come at a time. late: how many come up behind the runner. mob: who is there, and who keeps coming: more of them than up to 11.3, and slighter
-      strip: { need: 4, most: 8, w0: () => 3.8, w: t => 2.1 + t * 0.06, x: 1, pay: 0.3 },
+      strip: { need: 4, most: 8, w0: () => 3.8, w: t => 1.8 + t * 0.05, x: 1, pay: 0.3 },
       run: { x: 1, w: t => 2.8 + t * 0.1, late: 1.6 },
-      hold: { need: 5, w0: () => 3.5, w: t => 2.2 + t * 0.07, x: 1 }
+      hold: { need: 5, w0: () => 3.5, w: t => 2.05 + t * 0.065, x: 1 }
     });
   const NUMS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'];
   X.INFO = {
