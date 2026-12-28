@@ -2441,7 +2441,7 @@ const FT = (() => {
     breaks = S => {
       if (!S.rise) return;
       const L = riseCells(S),
-        T = bodies(S, L);
+        T = bodies(S, L).sort((a, b) => (a === S.me) - (b === S.me)); /* you last: whoever stands where does not settle who falls first */
       emit(S, { t: 'risen', y: S.rise.y, c: S.rise.c, L });
       S.rise = null;
       S.din = 0;
