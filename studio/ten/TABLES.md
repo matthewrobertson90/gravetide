@@ -43,7 +43,7 @@ Made by `node studio/ten/tools/tables.js`. Do not edit. Figures are for level 1:
 | Wakekeeper | Raise Husk | 1 | set | One of the dead gets up within 3, where somebody fell or out of a hatch. The first in a fight may get up anywhere: 9 life, hits for 4. If three stand, the weakest is healed. | 1 |
 | Wakekeeper | Toll the Bell | 1 | hit | Hit one within 5 for 3. Your dead go and strike it now, and walk a square further for it. | 1 |
 | Wakekeeper | Shroud | 1 | guard | 17 Guard for you, 14 for each of your dead within 2 squares of you. | 1 |
-| Wakekeeper | Drowned Kiss | 1 | hit | Hit everyone in a line of 4 for 8. Your dead heal 5. | 1 |
+| Wakekeeper | Drowned Kiss | 1 | hit | Hit everyone in a line of 4 for 7. Your dead heal 5. | 1 |
 | Wakekeeper | Pyrehound | 1 | set | A burning hound gets up within 3, where somebody fell, out of a hatch or, the first in a fight, anywhere: 6 life, bites for 3 and leaves Burn. | 3 |
 | Wakekeeper | Burial at Sea | 1 | hit | One of your dead goes off: 16 to everyone next to them, shoved 1. Not in the turn they get up. | 6 |
 | Wakekeeper | Change Places | 0 | move | Change places with one of your dead. Draw a card. | 9 |
