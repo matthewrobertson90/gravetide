@@ -45,6 +45,7 @@ class Run {
             weak: M.weak ?? GEAR.might(h, this.K) - M.tier >= 2.5,
             danger: M.danger,
             land: M.land,
+            early: M.early,
             not: Array.isArray(h.co) ? h.co.filter(n => typeof n === 'string').slice(0, 5) : [], // whom you met on the last maps
             fork: M.fork,
             rival: M.rival,

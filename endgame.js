@@ -475,7 +475,8 @@ const EG = (() => {
       b = les ? les.boss : c.cid === 'harbour' ? 9 : n.boss,
       B = BOSSES[b],
       g = n?.g || (c.cid === 'harbour' ? 2 : 0),
-      fork = !les && t > 2 && (fx.forksure || k % 100 < T.fork + (fx.fork || 0)) ? 1 : 0;
+      early = !les && h.st.maps < FIRST.length ? 1 : 0, // a harder chart on one of the first maps: no captains, no side room, plain ground
+      fork = !les && !early && t > 2 && (fx.forksure || k % 100 < T.fork + (fx.fork || 0)) ? 1 : 0;
     const m = {
       id: c.cid,
       n: E.chartName(c),
@@ -490,6 +491,7 @@ const EG = (() => {
       s,
       weak: weak && !les ? 1 : 0,
       rival: !les && !weak && t >= 5 && (k >> 4) % 100 < (T.rival ?? 10) ? ['r_ferryman', 'r_widow', 'r_diver', 'r_twins', 'r_magistrate', 'r_boy'][(k >> 9) % 6] : null,
+      early,
       packs: les ? les.packs : weak ? 1 + ((k >>> 8) % 2) : 2 + ((k >>> 8) % 100 < T.three ? 1 : 0),
       fork,
       land: landOf(t, k, les),

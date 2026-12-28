@@ -239,13 +239,14 @@ const SHORE = (() => {
       P0 = pick(F.length ? F : can.length ? can : COMPANY.filter(P => P.t <= t)),
       Z = o.spoil && SPOIL[o.spoil] && rnd() < T10.spoil[t > T10.spoilTo ? 1 : 0] ? SPOIL[o.spoil].filter(s => s.t <= t) : [],
       P = Z.length ? spoiled(P0, pick(Z)) : P0,
-      out = { n: P.n, d: P.d, order: t >= 3 ? (rnd() < 0.4 ? P.o2 : P.o) : null, watch: P.watch };
+      out = { n: P.n, d: P.d, order: t >= 3 && !o.early ? (rnd() < 0.4 ? P.o2 : P.o) : null, watch: P.watch };
     for (const r of 'BFSL') out[r] = (P[r] || []).map(k => ({ k, ...part(k) }));
     if (t < 2) out.F = out.F.slice(0, 2);
     if (t >= 3 && t <= 5) (out.F.length > 2 ? out.F : out.L.length > 1 ? out.L : out.S.length > 1 ? out.S : []).pop(); /* one fewer while he is still learning: studio/twelve/BALANCE.md */
     const more = (o.big || 0) + (t >= 7 ? 1 : 0) + (t >= 13 ? 1 : 0) + (o.full ? 1 : 0);
     for (let i = 0; i < more; i++) out.F.push({ k: i % 2 ? 'hound' : 'husk', ...PAR.file });
-    out.C = { k: P.C, cap: t >= 3 ? 1 : 0, ...(t >= 3 ? PAR.cap : part(P.C)) };
+    const cap = t >= 3 && !o.early;
+    out.C = { k: P.C, cap: cap ? 1 : 0, ...(cap ? PAR.cap : part(P.C)) };
     out.waves = (P.W || []).map(([n, ks]) => ({ t: n, ks: ks.map(k => ({ k, ...part(k) })) }));
     if (t >= 10) out.waves[0].ks.push({ k: pick(['husk', 'hound']), ...PAR.file });
     if (o.second) out.waves.push({ t: 4, ks: ['husk', 'hound', 'husk'].map(k => ({ k, ...PAR.file })) });
@@ -397,7 +398,7 @@ const SHORE = (() => {
         down = dry(T[0]);
       if (up && !(up.every((v, c) => !v || down[c]) || up.filter((v, c) => v && down[c]).length > 1)) rows.push(Array(w).fill(0)); /* a row of open ground where two scenes would not meet */
       const y0 = rows.length,
-        Q = X.plain(X.scene(T, y0), o.sets ? 1 : t);
+        Q = X.plain(X.scene(T, y0), o.sets || o.early ? 1 : t);
       if (o.sets) Q.hatch = [];
       put(Q);
       let P;
@@ -410,7 +411,7 @@ const SHORE = (() => {
         const one = q => ({ k: q });
         P = { n: s.n, C: one(k[0]), B: [], F: k.slice(1).filter(q => ROLE(q) !== 'S').map(one), S: k.slice(1).filter(q => ROLE(q) === 'S').map(one), L: [], waves: [] };
         if (Q.at.F && Q.at.C) Q.at.C = [Q.at.F.shift()]; /* nobody far at the back on a first map */
-      } else P = X.company(rnd, t, { spoil: i === fk ? null : o.spoil, full: o.danger?.full || o.more, second: o.danger?.second, not: names });
+      } else P = X.company(rnd, t, { spoil: i === fk ? null : o.spoil, early: o.early, full: o.danger?.full || o.more, second: o.danger?.second, not: names });
       names.push(P.n);
       const mem = X.seat(Q, P, rnd, y0),
         r = !o.sets && t >= 2 && rnd() < 0.35 + t * 0.02 ? 1 : 0;
