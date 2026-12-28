@@ -179,20 +179,28 @@ const FT = (() => {
     return seen;
   });
   const flood = (X.flood = (S, t, thru) => {
+    /* asked thousands of times a turn: plain loops on purpose */
     const o = {},
-      q = cellsOf(t).map(p => {
-        o[key(S, ...p)] = 0;
-        return p;
-      });
-    for (let i = 0; i < q.length; i++) {
-      const [y, c] = q[i];
-      for (const [a, b] of DIR) {
-        const p = y + a,
-          r = c + b,
-          k = key(S, p, r);
-        if (wall(S, p, r) || (S.w.g[p][r] === 2 && !thru) || k in o) continue;
-        o[k] = o[key(S, y, c)] + 1;
-        q.push([p, r]);
+      q = [],
+      g = S.w.g,
+      w = S.w.w,
+      y1 = Math.min(S.top + S.w.rows, S.w.h),
+      c1 = S.col + CN(S);
+    for (const p of cellsOf(t)) {
+      o[p[0] * w + p[1]] = 0;
+      q.push(p[0], p[1]);
+    }
+    for (let i = 0; i < q.length; i += 2) {
+      const n = o[q[i] * w + q[i + 1]] + 1;
+      for (let j = 0; j < 4; j++) {
+        const y = q[i] + DIR[j][0],
+          c = q[i + 1] + DIR[j][1];
+        if (y < S.top || c < S.col || y >= y1 || c >= c1) continue;
+        const v = g[y][c],
+          k = y * w + c;
+        if (v === 1 || (v === 2 && !thru) || o[k] !== undefined) continue;
+        o[k] = n;
+        q.push(y, c);
       }
     }
     return o;
@@ -2064,6 +2072,7 @@ const FT = (() => {
       }
   });
   X.wakesAt = (S, y, c) => {
+    if (!S.foes.some(e => e.slp && e.hp > 0)) return {};
     const o = {},
       F = flood(S, { y, c, s: 1 }, 1),
       w = R.wake + (dng(S, 'light') ? 6 : 0) - (has(S, 'ghush') ? 1 : 0);
