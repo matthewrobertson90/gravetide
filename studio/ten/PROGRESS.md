@@ -1,3 +1,10 @@
+# 12.0: where it stands (28 Dec 2026)
+The fight has changed since the tables below: board 9 by 10, companies, captains, new ground (`studio/twelve/DESIGN.md`). SAVE_GEN is still 10, there was no reset, and fights in progress from 11.3 are carried over. The figures below are of 10.0 and were not measured again.
+- Before the last changes, on part of the plans (`studio/twelve/BALANCE.md`): 75% of maps won at an even match, aim 85 to 92. No run with all fifteen plans and every change.
+- After the last changes and the five class experts: TODO(balance).
+- Players: TODO(players).
+- Not checked on a real phone.
+
 # 10.0: progress
 Orders for tonight: TONIGHT.md (they replace the order in HANDOVER.md). Then BRIEF.md, CLEAR.md, ENDGAME.md, DESIGN.md, TABLES.md, CONTRACT.md. Kept: `release-9.0`, `release-9.5`, `release-9.6`. SAVE_GEN is still 10: characters of 9.5 carry on, and there was no reset.
 
