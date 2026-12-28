@@ -791,7 +791,7 @@ const FIGHT = (() => {
           t = [];
         if (!S.quiet) t.push(p.cost ? `${p.cost} breath` : 'Free');
         if (!S.quiet && p.cost && p.n > p.path?.length) t.push(`the shallows count ${p.n - p.path.length} of it`);
-        if (S.me.g && !S.quiet && !FT.has(S, 'carry') && !S.carry) t.push(`leaves ${S.me.g} Guard behind`);
+        if (S.me.g && !S.quiet && !FT.has(S, 'carry') && !S.carry && !(FT.has(S, 'keep') && !S.paces && p.path?.length === 1)) t.push(`leaves ${S.me.g} Guard behind`);
         if (w.length) t.push(`wakes ${packT(w)}`);
         if (!S.quiet) {
           const N = FT.copy(S);

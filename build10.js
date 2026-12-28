@@ -139,7 +139,7 @@ const GEAR = (() => {
         c.area = 'ring';
         c.rad = 1;
         c.push = 1;
-        c.tx = '{g} Guard. Shove everyone next to you {push}.';
+        c.tx = c.tx.replace('{g} Guard.', '{g} Guard. Shove everyone next to you {push}.');
       },
       'Broad'
     ),

@@ -71,12 +71,12 @@ const WORDS = {
 const CARDS = {
   // the Tallyman: Guard, Bleed, shoves, holding ground
   sweep: { n: 'Flensing Sweep', cls: 'reaver', cost: 1, ty: 'hit', art: 'reapersarc', aim: 'dir', area: 'front', v: 10, guard: 6, fx: { bleed: 3 }, tx: 'Hit the 3 squares in front for {v}. {bleed} Bleed. {g} Guard.' },
-  stand: { n: 'Stand Fast', cls: 'reaver', cost: 1, ty: 'guard', art: 'ironskin', look: 'bastion', aim: 'self', guard: 30, tx: '{g} Guard.' },
+  stand: { n: 'Stand Fast', cls: 'reaver', cost: 1, ty: 'guard', art: 'ironskin', look: 'bastion', aim: 'self', guard: 30, fast: 1, tx: '{g} Guard. Until your next turn nobody catches you between two.' },
   hook: { n: 'Boathook', cls: 'reaver', cost: 1, ty: 'move', art: 'boathook', aim: 'dir', area: 'line', len: 5, stop: 1, v: 8, pull: 5, tx: 'First in a line of {len}: {v}, and drag it to you.' },
   count: { n: 'Keep the Count', cls: 'reaver', cost: 1, ty: 'hit', art: 'bloodletting', look: 'reapersarc', aim: 'near', area: 'one', by: 'guard', tx: 'Hit one next to you for as much as your Guard ({v}). {kg}' },
   shoulder: { n: 'Shoulder', cls: 'reaver', cost: 1, ty: 'move', art: 'undertow', look: 'undertow', aim: 'near', area: 'one', v: 7, push: 2, tx: 'Hit one next to you for {v} and shove it {push}.' },
   lastcall: { n: 'Last Call', cls: 'reaver', cost: 0, ty: 'set', art: 'warhorn', look: 'warhorn', aim: 'self', area: 'ring', rad: 2, fx: { weak: 1 }, mightPer: 1, mightMax: 3, rung: 6, tx: 'Everyone within {rad} is Weakened. {mp} Might for each, 3 of them at most.' },
-  open: { n: 'Open the Book', cls: 'reaver', cost: 1, ty: 'set', art: 'bonecyclone', look: 'reapersarc', aim: 'foe', rng: 2, area: 'one', v: 4, dbl: 'bleed', cash: 1, rung: 9, tx: 'Hit one within {rng} for {v} and double its Bleed, once a turn for each. A boss also takes its Bleed at once.' },
+  open: { n: 'Open the Book', cls: 'reaver', cost: 1, ty: 'set', art: 'bonecyclone', look: 'reapersarc', aim: 'foe', rng: 2, area: 'one', v: 4, dbl: 'bleed', cash: 1, rung: 9, tx: 'Hit one within {rng} for {v} and double its Bleed, once a turn for each. A boss or a captain also takes its Bleed at once.' },
   quake: { n: 'Gravequake', cls: 'reaver', cost: 2, ty: 'hit', art: 'gravequake', aim: 'self', area: 'ring', rad: 1, v: 12, push: 1, guard: 8, rung: 12, tx: 'Hit everyone next to you for {v} and shove them {push}.' },
   seawall: { n: 'Sea Wall', cls: 'reaver', cost: 2, ty: 'guard', art: 'bastion', look: 'bastion', aim: 'self', guard: 55, rung: 16, tx: '{g} Guard.' },
   // the Wrecklight: fire on the ground, lures, Burn
@@ -246,13 +246,13 @@ const OATHS = {
 // do: [what, how much, to whom]. Whom: it (the one it happened to), near (all next to you), by (all awake within T10.spread of it, 12.0: they stand further apart than they did), all, far (a random... never: the furthest), me
 const RULES = {
   // the Wall: Guard
-  keep: { f: 1, d: 'Walk no more than one square in a turn and Guard up to your full life does not halve. Keep the Count spends none of it, and hits everyone next to you.' },
+  keep: { f: 1, d: 'The first square you walk in a turn costs you no Guard. Walk no further and Guard up to your full life does not halve. Keep the Count spends none of it, and hits everyone next to you.' },
   spike: { f: 1, d: 'Whoever a card of yours hit this turn takes half of what your Guard blocks of their blow. With Rooted, all of it.' },
   gsharp: { on: 'guard', do: [['hit', 2, 'near']], lim: 3 },
   gfirst: { on: 'fight', do: [['guard', 8]] },
   gblock: { on: 'block', do: [['might', 1], ['guard', 3]], lim: 2 },
   gheld: { on: 'held', do: [['guard', 8]] },
-  gdraw: { on: 'guard', if: 'third', do: [['draw', 1]], lim: 1 },
+  gdraw: { on: 'guard', if: 'third', do: [['draw', 1]], lim: 1, also: 'A blow your Guard stops whole leaves nothing on you.' },
   // the Ledger: Bleed
   blood: { f: 1, d: 'Bleed on monsters no longer falls.' },
   bdraw: { on: 'wordkill:bleed', do: [['draw', 1], ['breath', 1]], lim: 2 },
@@ -417,9 +417,9 @@ Object.assign(RULES, {
 const ruleText = (k, x = (s, n) => n) => {
   const R = RULES[k]; if (!R) return ''; if (R.f) return R.d.replace(/\b(3|4|5|10|15)\b(?= Guard| more\.|, not)|(?<=takes )10|(?<=nearest for )3/g, m => x(/Guard/.test(R.d) ? 'guard' : 'strike', +m)); const [on, w] = R.on.split(':'), W = WORDS;
   const C = R.if && W[R.if] ? { hit: `When you hit ${{ burn: 'a burning', bleed: 'a bleeding' }[R.if] || 'a ' + W[R.if].n + 'ed'} monster`, kill: `When you kill ${{ burn: 'a burning', bleed: 'a bleeding', poison: 'a poisoned', shock: 'a Shocked', chill: 'a Chilled' }[R.if]} monster` }[on] : 0;
-  const on_ = C || { kill: 'Each kill on your turn', hit: 'When your card hits', back: 'When you hit from behind', guard: 'When you play a Guard card', walk: 'For each square you walk', held: 'At the start of a turn, if you held your square', start: R.per ? `At the start of your turn, for each monster with ${W[R.per].n}` : R.if === 'alone' ? 'At the start of your turn, if nobody is next to you' : 'At the start of your turn', fight: 'When a fight begins', shove: 'When you shove or drag somebody', bump: 'When you shove somebody into something', word: `When you leave ${W[w]?.n} on somebody`, third: 'With your third card in a turn', empty: 'When your hand is empty', hurt: 'When a monster hurts you', block: 'When your Guard stops a whole blow', short: 'When a strike falls short of you', mstrike: 'When whoever fights beside you hits', mkill: 'When whoever fights beside you kills', wordkill: `When ${W[w]?.n} kills`, own: 'When a monster hits one of its own', jump: 'When Shock jumps', mfall: 'When one of yours falls', behindwalk: 'When you walk past somebody’s back', wakes: 'When a pack wakes', packdown: 'When a pack is beaten' }[on];
+  const on_ = C || { kill: 'Each kill on your turn', hit: 'When your card hits', back: 'When you hit from behind', guard: 'When you play a Guard card', walk: 'For each square you walk', held: 'At the start of a turn, if you held your square', start: R.per ? `At the start of your turn, for each monster with ${W[R.per].n}` : R.if === 'alone' ? 'At the start of your turn, if nobody is next to you' : 'At the start of your turn', fight: 'When a fight begins', shove: 'When you shove or drag somebody', bump: 'When you shove somebody into something or into deep water', word: `When you leave ${W[w]?.n} on somebody`, third: 'With your third card in a turn', empty: 'When your hand is empty', hurt: 'When a monster hurts you', block: 'When your Guard stops a whole blow', short: 'When a strike falls short of you', mstrike: 'When whoever fights beside you hits', mkill: 'When whoever fights beside you kills', wordkill: `When ${W[w]?.n} kills`, own: 'When a monster hits one of its own', jump: 'When Shock jumps', mfall: 'When one of yours falls', behindwalk: 'When you walk past somebody’s back', wakes: 'When a pack wakes', packdown: 'When a pack is beaten' }[on];
   const who = { it: 'them', by: `everyone within ${T10.spread} of them`, near: 'everyone next to you', all: 'everyone awake' };
   const L = R.do.map(([a, n, t]) => { const q = x({ guard: 'guard', mguard: 'guard', hit: 'strike', might: 'strike', tmight: 'strike', heal: 'life', mheal: 'life', burn: 'craft', poison: 'craft', bleed: 'craft' }[a] || '', n); return { breath: `${q} breath`, nbreath: `${q} breath next turn`, draw: q > 1 ? `draw ${q} cards` : 'draw a card', guard: `${q} Guard`, might: `${q} Might`, tmight: `${q} Might until your next turn`, heal: `heal ${q}`, flask: 'a flask fills again', mheal: `they heal ${q}`, step: `${q} free ${q > 1 ? 'squares' : 'square'} to walk`, hit: `${q} damage to ${who[t]}`, mstrike: 'they strike at once if anybody is in reach' }[a] || (W[a] ? `${q} ${W[a].n} on ${who[t]}` : a); });
-  if (R.if === 'third') return 'If a Guard card is your third card in a turn, ' + L.join(' and ') + '.'; return `${on_}: ${L.join(' and ')}.` + (R.lim ? ` ${R.lim === 1 ? 'Once' : R.lim === 2 ? 'Twice' : R.lim + ' times'} a turn.` : '');
+  if (R.if === 'third') return 'If a Guard card is your third card in a turn, ' + L.join(' and ') + '.' + (R.also ? ' ' + R.also : ''); return `${on_}: ${L.join(' and ')}.` + (R.lim ? ` ${R.lim === 1 ? 'Once' : R.lim === 2 ? 'Twice' : R.lim + ' times'} a turn.` : '');
 };
 if (typeof module !== 'undefined') module.exports = { T10, ORDERS, orderText, GROUND, PROPS, SIGS, sigText, TAKES, LIFE, WORDS, CARDS, RIGS, FOES, BOSS, BOSSWAYS, TRAITS, HIRES, OATHS, RULES, WARDS, ruleText };

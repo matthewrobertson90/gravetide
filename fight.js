@@ -231,7 +231,7 @@ const FT = (() => {
   const lane = (S, n) => ((w, p) => (p < w ? p : 2 * w - 2 - p))(CN(S), n % (2 * CN(S) - 2));
   // the other one of two who have somebody between them: straight across from e, as seen from t
   const pinch = (X.pinch = (S, e, t) => {
-    if (!e.id || e.prop || t.thing || gap(e, t) !== 1) return null;
+    if (!e.id || e.prop || t.thing || gap(e, t) !== 1 || (t === S.me && S.fast)) return null; /* Stand Fast: nobody catches you between two */
     const c = cellsOf(e).find(p => Math.max(Math.abs(p[0] - t.y), Math.abs(p[1] - t.c)) === 1 && ((x => x && x !== e && x.side === 'foe' && !x.slp && !x.prop)(at(S, 2 * t.y - p[0], 2 * t.c - p[1]))));
     return c ? at(S, 2 * t.y - c[0], 2 * t.c - c[1]) : null;
   });
@@ -788,7 +788,8 @@ const FT = (() => {
         emit(S, { t: 'spawn', id: n.id, how: 'split' });
       }
     }
-    if (t.hp > 0) for (const k in o.fx || {}) give(S, t, k, o.fx[k], src.side === 'us');
+    /* Third Coat: what your Guard stops whole leaves nothing on you */
+    if (t.hp > 0 && !(t === S.me && src.side === 'foe' && !l && v && has(S, 'gdraw'))) for (const k in o.fx || {}) give(S, t, k, o.fx[k], src.side === 'us');
     if (sd < 0 && src === S.me && foe && !S.over) {
       if (o.card && (t.boss || D(t).rival) && t.hp > 0) t.felt = 1; /* he turns round once the card has landed: rounds */
       if (o.backFx && t.hp > 0) for (const k in o.backFx) give(S, t, k, sc(S, 'craft', o.backFx[k]), 1);
@@ -896,6 +897,7 @@ const FT = (() => {
       c0 = u.c;
     if (u === S.me) {
       S.moved = 1;
+      if (how !== 'push' && how !== 'drag') S.paces = (S.paces || 0) + 1;
       const m = S.pals.find(p => p.hp > 0 && !p.thing && p.y === y && p.c === c);
       if (m) {
         m.y = y0;
@@ -913,7 +915,7 @@ const FT = (() => {
           u.pal || (u.side === 'us' && u !== S.me && !u.thing)
             ? u.g
             : own
-              ? S.carry
+              ? S.carry || (how === 'walk' && S.paces === 1 && has(S, 'keep')) /* Rooted: the first square of a turn */
                 ? u.g
                 : has(S, 'carry')
                   ? Math.ceil(u.g / 2)
@@ -1029,11 +1031,14 @@ const FT = (() => {
           emit(S, { t: 'drown', id: u.id, y, c });
           u.y = y;
           u.c = c;
-          return lose(S, u, 9999, 'deep');
+          lose(S, u, 9999, 'deep');
+          if (mine && !S.over) fire_(S, 'bump', u);
+          return;
         }
         const v = Math.round(R.deep * (u.side === 'foe' ? S.K.s.strike / 10 : S.B));
         emit(S, { t: 'tick', id: u.id, k: 'deep', d: v });
         lose(S, u, v, 'deep');
+        if (mine && !S.over && u.side === 'foe' && !u.prop) fire_(S, 'bump', u);
         return give(S, u, 'chill', 1, mine);
       }
       if (wall(S, y, c) || w) {
@@ -1357,7 +1362,7 @@ const FT = (() => {
       }
       if (e.hp > 0 && !S.over) {
         /* doubled once a turn, each monster */ if (c.dbl && e.st[c.dbl] && count(S, '_dbl' + e.id, 1)) give(S, e, c.dbl, e.st[c.dbl], 1);
-        if (c.cash && e.boss && e.st[c.dbl]) {
+        if (c.cash && (e.boss || e.cap) && e.st[c.dbl]) {
           const q = bite(e, e.st[c.dbl]);
           emit(S, { t: 'tick', id: e.id, k: c.dbl, d: q });
           lose(S, e, q, c.dbl);
@@ -1441,6 +1446,7 @@ const FT = (() => {
       m.hp = Math.max(1, m.hp - sc(S, 'life', c.pay));
     }
     if (c.carry) S.carry = 1;
+    if (c.fast) S.fast = 1;
     let rep = (c.rep || 1) + (free1 ? 1 : 0) + (c.swell && S.nc >= 3 ? 1 : 0) + (S.nc === 1 && has(S, 'p_pair') ? 1 : 0),
       T = [];
     if (c.aim === 'step') {
@@ -2014,6 +2020,7 @@ const FT = (() => {
       S.psaved = 0;
       S.held = 0;
       S.walked1 = 0;
+      S.paces = S.fast = 0;
       S.tug = 0;
       S.pw = {};
       S.dead1 = null;
@@ -2740,6 +2747,7 @@ const FT = (() => {
     S.moved = 0;
     S.tug = 0;
     S.walked = 0;
+    S.paces = S.fast = 0;
     S.nc = 0;
     feet(S, S.nfree);
     S.used = [];
@@ -2927,7 +2935,7 @@ const FT = (() => {
     if (S.clear) return rest(S);
     for (const p of S.pals) p.risen = 0;
     S.held = !S.moved;
-    S.walked1 = S.walked === 1 ? 1 : 0;
+    S.walked1 = S.paces === 1 ? 1 : 0;
     if (S.held) S.holds++;
     S.struck = 0;
     emit(S, { t: 'theirs' });
