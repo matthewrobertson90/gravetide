@@ -856,7 +856,7 @@ const FT = (() => {
     }
     return o;
   });
-  const light = (X.light = (S, L, n = 2, foe) => {
+  const light = (X.light = (S, L, n = 2, foe, own) => {
     const done = [];
     L = slick(S, L);
     for (const p of L)
@@ -868,7 +868,7 @@ const FT = (() => {
           done.push(u);
           catches(S, u);
         }
-        if (u && u.side === 'us' && !u.thing && oil(S, ...p) && !done.includes(u)) {
+        if (u && u.side === 'us' && !u.thing && !own && oil(S, ...p) && !done.includes(u)) {
           done.push(u);
           give(S, u, 'burn', Math.max(1, Math.round(2 * S.B)));
         }
@@ -916,7 +916,7 @@ const FT = (() => {
     }
     if (u === S.me && !S.quiet) {
       if (how === 'walk') {
-        if (has(S, 'torch') || S.trail) light(S, [[y0, c0]]);
+        if (has(S, 'torch') || S.trail) light(S, [[y0, c0]], 2, 0, 1);
         fire_(S, 'walk', u);
         for (const e of near(S, u)) if (!e.slp && side(e, y, c) < 0) fire_(S, 'behindwalk', e);
       }
@@ -1394,7 +1394,7 @@ const FT = (() => {
           e.f = b;
           shift(S, e, e.y + b[0], e.c + b[1], 'lured');
         }
-    if (c.fire && !S.over) light(S, L);
+    if (c.fire && !S.over) light(S, L, 2, 0, 1); /* own: what your cards light spares you and yours where you stand */
     if (c.mightPer) give(S, m, 'might', Math.max(n ? 1 : 0, sc(S, 'strike', c.mightPer * Math.min(c.mightMax, n))));
     return [n, T];
   };

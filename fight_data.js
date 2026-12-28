@@ -29,7 +29,7 @@ const ORDERS = {
 const orderText = (k, S) => ORDERS[k].d.replace('{m}', S ? Math.max(1, Math.round(T10.grudge * S.B)) : 'some').replace('{g}', S ? Math.max(1, Math.round(T10.shields * S.L)) : 'some');
 // what the ground does, to you and to them. g: its number in w.g
 const GROUND = {
-  oil: { n: 'Oil', g: 3, d: 'Fire on one square of it runs through all of it, and burns whoever stands there.' },
+  oil: { n: 'Oil', g: 3, d: 'Fire on one square of it runs through all of it, and burns whoever stands there. Fire from your own cards burns you only if you walk into it.' },
   shallow: { n: 'Shallows', g: 4, d: 'A step out of it counts as two. No fire takes on it.' },
   hatch: { n: 'Hatch', d: 'Those who come later come up here. While you or anything of yours stands on it, he stays down. Two turns, and he drowns.' },
   keg: { n: 'Powder keg', d: 'Goes off when anything hits it, and hurts everyone next to it, you too. It can be shoved and dragged.' },
