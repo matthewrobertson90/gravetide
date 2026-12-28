@@ -1668,7 +1668,10 @@ Object.assign(Field.prototype, {
     if (calm_) this.onBodies(x);
     if (calm_) this.signs(x);
     this.pvB = [];
-    for (const v of L) this.sign(x, v, calm_);
+    this.pvW = [];
+    const near_ = v => (this.I.look === v.id ? -1 : this.hero ? Math.hypot(v.X - this.hero.X, v.Y - this.hero.Y) : 0);
+    for (const v of this.I.pv?.size ? [...L].sort((a, b) => near_(a) - near_(b)) : L) this.sign(x, v, calm_);
+    this.why(x);
     if (calm_) for (const o of this.I.names || []) this.pill(x, o);
     if (calm_ && this.I.say) this.pill(x, this.I.say);
     this.nums(x, dt);
@@ -1695,12 +1698,15 @@ Object.assign(Field.prototype, {
       x.fillStyle = p.d ? '#fff1e6' : '#f7bd94';
       x.fillText(v, X - (p.d ? 0 : 5 * z), Y + 0.8);
       if (!p.d) {
-        const g = 10 * z;
-        x.save();
-        x.translate(X + w / 2 - g - 2 * z, Y - g / 2);
-        x.scale(g / 64, g / 64);
-        x.fill(sgp('wind'), 'evenodd');
-        x.restore();
+        /* in how many turns */ const g = 5.6 * z,
+          bx = X + w / 2 - g - 1.5 * z;
+        x.fillStyle = '#f0a05a';
+        x.beginPath();
+        x.arc(bx, Y, g, 0, 7);
+        x.fill();
+        x.font = `700 ${Math.round(10 * z)}px ${FG}`;
+        x.fillStyle = '#241003';
+        x.fillText(p.tn || 2, bx, Y + 0.8);
       }
     }
     x.textBaseline = 'alphabetic';
@@ -1817,9 +1823,9 @@ Object.assign(Field.prototype, {
       f2 = `700 ${Math.round((me ? 19 : 16) * z)}px ${FG}`,
       f3 = `600 ${Math.round(11.5 * z)}px ${FN}`,
       n = s.n == null ? '' : String(s.n),
-      v = full ? s.v || '' : '',
+      v = full || s.warn ? s.v || '' : '', /* warn: the one you hired falls, in words */
       sub = full ? s.x || '' : '',
-      ic = !full && !n ? (s.idle ? 10 : 15) * z : 0,
+      ic = (!full || s.warn) && !n ? (s.idle ? 10 : 15) * z : 0,
       tn = !full && s.tn ? String(s.tn) : '',
       wi = !full && n && s.w ? 13 * z : 0,
       sk = n && s.sk ? 16 * z : 0;
@@ -1891,7 +1897,7 @@ Object.assign(Field.prototype, {
       hard.push(q);
     }
     for (const p of this.fgL || []) soft.push(p);
-    const rank = u => (u.hot ? 0 : u.s.to === 'me' ? 1 : u.s.to || u.s.miss ? 2 : u.s.idle ? 4 : 3);
+    const rank = u => (u.hot || u.s.warn ? 0 : u.s.to === 'me' ? 1 : u.s.to || u.s.miss ? 2 : u.s.idle ? 4 : 3);
     U.sort((a, b) => rank(a) - rank(b) || b.v.Y - a.v.Y);
     // near his head first, then in widening rings: beside it, over it, down his side
     const D = [[0, 0]];
@@ -1917,7 +1923,7 @@ Object.assign(Field.prototype, {
         }
         if (best.c < 3000) break;
       }
-      if (best.c > 3900 && !u.hot && u.s.to !== 'me') continue; /* no room: a sign is left out before two lie on each other */
+      if (best.c > 3900 && !u.hot && !u.s.warn && u.s.to !== 'me') continue; /* no room: a sign is left out before two lie on each other */
       out.push(best);
       hard.push(best);
     }
@@ -1933,19 +1939,11 @@ Object.assign(Field.prototype, {
       Y = Math.max(this.R.y + 12 * z, o.y - o.S * (LOW[v.ty] ? 0.74 : v.boss ? 0.86 : 0.93) - 6 * z),
       X = clamp(o.p.x, this.R.x + 22, this.R.x + this.R.w - 22);
     if (pv.d || pv.dead || pv.g) {
-      if (pv.x) {
-        const s = `from behind \u00d7${pv.x}`,
-          y = Y + (pv.dead ? 25 : 23) * z;
-        x.font = `700 ${Math.round(12.5 * z)}px ${FN}`;
-        x.lineWidth = 4;
-        x.strokeStyle = 'rgba(6,8,10,.95)';
-        const cx = clamp(X, this.R.x + x.measureText(s).width / 2 + 3, this.R.x + this.R.w - x.measureText(s).width / 2 - 3);
-        x.strokeText(s, cx, y);
-        x.fillStyle = '#ffd27a';
-        x.fillText(s, cx, y);
-      }
+      if (pv.x) this.pvW.push({ X, y: Y + (pv.dead ? 25 : 23) * z, n: pv.x, w: pv.xw, z });
+      if (pv.dead) this.pvB.push([X, Y, 15 * z, 19 * z]);
       if (pv.dead) return this.ico(x, 'skull', X, Y, (28 + Math.sin(this.t * 6)) * z, '#ffe2a0');
       if (pv.g > 0) {
+        this.pvB.push([X, Y, 26 * z, 15 * z]);
         this.ico(x, 'shell', X - 13 * z, Y, 17 * z, KC.guard);
         x.font = `700 ${Math.round(19 * z)}px ${FG}`;
         x.lineWidth = 4;
@@ -1973,6 +1971,30 @@ Object.assign(Field.prototype, {
       x.fillText(t, X_, Y_ + 8 * z);
     }
   },
+  // why a figure counts more, under it: the nearest of each kind in words, the rest only how much, and nothing where there is no room. None lies on another or on a figure
+  why(x) {
+    const T = { asleep: 'asleep', jump: 'jump', behind: 'from behind', unhurt: 'unhurt', round: 'from behind', turned: 'from behind' },
+      put = [],
+      told = new Set();
+    x.textBaseline = 'alphabetic';
+    for (const { X, y, n, w, z } of this.pvW) {
+      x.font = `700 ${Math.round(12.5 * z)}px ${FN}`;
+      x.lineWidth = 4;
+      for (const s of [told.has(T[w]) ? '' : `${T[w] || 'from behind'} \u00d7${n}`, `\u00d7${n}`].filter(Boolean)) {
+        const h = x.measureText(s).width / 2 + 2,
+          cx = clamp(X, this.R.x + h + 1, this.R.x + this.R.w - h - 1),
+          my = y - 4 * z;
+        if (this.pvB.some(q => Math.abs(q[0] - cx) < q[2] + h && Math.abs(q[1] - my) < (q[3] || 15 * z)) || put.some(q => Math.abs(q[0] - cx) < q[2] + h + 3 && Math.abs(q[1] - my) < 13 * z)) continue;
+        put.push([cx, my, h]);
+        if (s[0] !== '\u00d7') told.add(T[w]);
+        x.strokeStyle = 'rgba(6,8,10,.95)';
+        x.strokeText(s, cx, y);
+        x.fillStyle = '#ffd27a';
+        x.fillText(s, cx, y);
+        break;
+      }
+    }
+  },
   signs(x) {
     if (!this.I.sign?.size && !this.I.mine) return;
     let at = 0;
@@ -1998,7 +2020,7 @@ Object.assign(Field.prototype, {
         const { b, cx, cy, u } = q,
           s = u.s,
           z = b.z,
-          [bg, ed, c1, c2] = C[s.miss ? 'miss' : s.to || (s.good ? 'good' : s.late ? 'late' : s.idle ? 'idle' : s.off ? 'off' : 'help')],
+          [bg, ed, c1, c2] = C[s.miss ? 'miss' : s.warn ? 'me' : s.to || (s.good ? 'good' : s.late ? 'late' : s.idle ? 'idle' : s.off ? 'off' : 'help')],
           X = cx - b.w / 2,
           Y = cy - b.h / 2,
           far = Math.hypot(cx - u.t.x, cy + b.h / 2 - u.t.y) > 16 * z;
@@ -2293,10 +2315,11 @@ Object.assign(Field.prototype, {
         an = Math.atan2(b.y - a.y, b.x - a.x);
       head(b.x, b.y, an, 9, '#ff9a72');
     }
+    // yours: green as his life, and a whole line. What is theirs is red or amber, and broken
     for (const P of I.pals || []) {
       if (P.path.length > 1) {
-        way(P.path, '#f3b561');
-        spot(P.path[P.path.length - 1], '#f3b561');
+        way(P.path, '#8fe0a8');
+        spot(P.path[P.path.length - 1], '#8fe0a8');
       }
       if (P.at) {
         const a = this.at(...P.path[P.path.length - 1]),
@@ -2315,18 +2338,16 @@ Object.assign(Field.prototype, {
           my = (ay + ey) / 2 - Math.min(26, L * 0.2);
         for (const [w, c] of [
           [6, 'rgba(12,6,0,.7)'],
-          [2.6, '#f3b561']
+          [2.6, '#8fe0a8']
         ]) {
           x.lineWidth = w;
           x.strokeStyle = c;
-          x.setLineDash([7, 6]);
           x.beginPath();
           x.moveTo(ax, ay);
           x.quadraticCurveTo(mx, my, ex, ey);
           x.stroke();
         }
-        x.setLineDash([]);
-        head(ex, ey, Math.atan2(ey - my, ex - mx), 8, '#f3b561');
+        head(ex, ey, Math.atan2(ey - my, ex - mx), 8, '#8fe0a8');
       }
     }
     for (const [id, p] of I.pv || []) {
