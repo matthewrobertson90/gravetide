@@ -2,7 +2,7 @@
 // GRAVETIDE 10: everything a fight is made of, as plain data. The rules that read it are in fight.js. No screen, no save.
 // Numbers are written for somebody with Strike 10, Guard 10 and Craft 10 (level 1, bare hands). What is shown and dealt is n * stat / 10, rounded.
 // Strike: what your cards hit for, Might, and what a shove into something does. Guard: how much Guard you gain. Craft: Burn, Poison and Bleed.
-const T10 = { grow: 1.125, growL: 1.225, growB: 1.24, hump: { 3: 1.08 }, lifeAt1: .66, lifeAt5: 1.8, blowAt1: 1.2, blowAt5: 2.55, breath: 3, draw: 4, free: 1, rest: 2, back: 2, exposed: 1.5, weak: .7, shell: .3, bump: 4, deep: 14, freeze: 3, keepGuard: .5, wake: 3, most: 8, close: 3, mend: .12, rows: 10, cols: 9, pinch: 1.5, ranks: .67, grudge: 2, shields: 4, more: 3, moreMax: 4, pile: .25, pileMax: 3, sore: .03, soreMax: .15, foot: { cap: 2, capTo: 7, more: 3, rival: 3, boss: 3 }, footCap: 1 / 3, footBoss: 1 / 4, footBack: 2, corner: 1.5, chase: 2, din: { full: 8, soon: 6, kill: 1, card: 1, from: 3, breath: 1, held: 1, rest: .5, me: .25, foe: .5, r: 2, tier: 4, late: 9, lateBy: 2 }, bossBx: 1.2, lid: 2, lidHit: 6, purse: 2, rush: 3, spread: 2, pass: 3, flask: .3, flasks: 2, life: 60, thunder: 4, store: 2, debt: .12, paid: .04, dry: 3, late: 12, last: 25, draws: 3, lone: .5, jumps: 2, later: .5, bite: .5, embers: .25, slams: 3, watch: 2, bossLow: .65, bossFlat: 5, bossTo: 9, spoil: [1 / 2, 1 / 3], spoilTo: 5 };
+const T10 = { grow: 1.125, growL: 1.225, growB: 1.24, hump: { 3: 1.08 }, lifeAt1: .66, lifeAt5: 1.8, blowAt1: 1.2, blowAt5: 2.55, breath: 3, draw: 4, free: 1, rest: 2, back: 2, exposed: 1.5, weak: .7, shell: .3, bump: 4, deep: 14, freeze: 3, keepGuard: .5, wake: 3, most: 8, close: 3, mend: .12, rows: 10, cols: 9, pinch: 1.5, ranks: .67, grudge: 2, shields: 4, more: 3, moreMax: 4, pile: .25, pileMax: 3, sore: .03, soreMax: .15, foot: { cap: 2, capTo: 7, more: 3, rival: 3, boss: 3 }, footCap: 1 / 3, footBoss: 1 / 4, footBack: 1, corner: 1.5, chase: 2, din: { full: 5, soon: 4, kill: 1, card: 1, from: 3, breath: 1, held: 1, rest: .5, blow: .02, me: .3, foe: 1, lead: .4, r: 2, cut: 3, tier: 4, late: 9, lateBy: 2 }, bossBx: 1.2, bossL: 1.2, lid: 2, lidHit: 6, purse: 2, rush: 3, spread: 2, pass: 3, flask: .3, flasks: 2, life: 60, thunder: 4, store: 2, debt: .12, paid: .04, dry: 3, late: 12, last: 25, draws: 3, lone: .5, jumps: 2, later: .5, bite: .5, embers: .25, slams: 3, watch: 2, bossLow: .65, bossFlat: 5, bossTo: 9, spoil: [1 / 2, 1 / 3], spoilTo: 5 };
 // what each begins with: those who stand in front have more of it
 const LIFE = { reaver: 98, pyre: 64, storm: 53, stalker: 56, binder: 40 };
 
@@ -35,7 +35,7 @@ const GROUND = {
   keg: { n: 'Powder keg', d: 'Goes off when anything hits it, and hurts everyone next to it, you too. It can be shoved and dragged.' },
 };
 // what stands about and belongs to nobody. In S.foes with prop: 1, never awake, never counted
-// 13.0. A leader keeps his footing until he has been troubled in so many different ways: then he goes over. Until then nobody takes more than a share of his life from him in one turn. The rules: FOOT_ in fight.js
+// 13.0. A leader keeps his footing until he has been troubled in so many different ways: then he goes over. Until then nobody takes more than a share of his life from him in one turn; what is held back all lands when he goes over. The rules: FOOT_ in fight.js
 const FOOT = {
   back: { n: 'From behind', d: 'Hit him from behind.' },
   move: { n: 'Moved', d: 'Shove, drag or lure him. A boss only has to turn.' },
@@ -56,7 +56,7 @@ const DIN = {
   n: 'The Din', who: 'the Listener',
   up: `Each kill in your turn, and each card after your third.`,
   down: `Each breath you keep, and a turn on the square where you began it.`,
-  d: `When it is full, the Listener comes up under the square where you stand. You see where, and have a turn to get away or to put others in your place. It takes ${Math.round(T10.din.me * 100)}% of your life, straight through Guard, and ${Math.round(T10.din.foe * 100)}% from everybody else there. Then it is quiet again.`,
+  d: `The louder it is, the harder they all hit you: each blow takes ${Math.round(T10.din.blow * 100)}% of your life more for each mark. When it is full, the Listener opens under your feet. Once they have had their turn it swallows whoever is still there. You and yours lose ${Math.round(T10.din.me * 100)}% of your life, straight through Guard, a captain or a boss ${Math.round(T10.din.lead * 100)}%. Then it is quiet again.`,
 };
 const PROPS = { keg: { n: 'Powder keg', hp: 1, mv: 0, pop: 17, blow: { k: 'shell' }, d: 'Goes off when anything hits it.' } };
 // what the raised keep of the monster they were
