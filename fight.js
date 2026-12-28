@@ -692,6 +692,7 @@ const FT = (() => {
       }
     }
     if (S.mine) {
+      if (why !== 'din') hear(S, R.din.kill, 'kill');
       fire_(S, 'kill', u);
     }
     if (why === 'burn' || why === 'poison' || why === 'bleed') fire_(S, 'wordkill', u, why);
@@ -1525,6 +1526,7 @@ const FT = (() => {
     S.nc++;
     S.jumped = [];
     footless(S);
+    if (S.nc > R.din.from && !S.quiet) hear(S, R.din.card, 'card');
     if (free1) S.firstDone = 1;
     emit(S, { t: 'card', id: c.id, u: k.u, n: S.nc, ...(h.hid ? { hid: 1 } : {}) });
     if (S.keep === k.u) S.keep = 0;
@@ -2219,7 +2221,8 @@ const FT = (() => {
     S.waves = [];
     S.cmds = [];
     calmed(S);
-    S.sea = null;
+    S.rise = null;
+    if (S.din) hear(S, -Math.ceil(S.din * R.din.rest), 'rest');
     S.store = 0;
     fresh(S);
     emit(S, { t: 'quiet' });
@@ -2392,61 +2395,53 @@ const FT = (() => {
       m.c = c0;
     }
     S.struck = n0;
-    if (S.sea)
-      for (const p of seaCells(S)) {
+    if (S.rise)
+      for (const p of riseCells(S)) {
         const q = (o[key(S, ...p)] ??= { d: 0, soon: 0, by: [] });
-        q.d += seaD(S);
-        q.by.push('swell');
+        q.d += riseD(S);
+        q.by.push('din');
       }
     return o;
   };
-  // the Swell (13.0): danger nobody can kill. Shown when the turn begins, breaks when it ends, over them as well as you.
-  // Two rows, or two columns, yours and one beside it: the side changes, so that one step does not always do. S.sea: { a: 'y' | 'c', at: [n, n] }
-  const seaCells = (X.seaCells = S => {
-      const o = [],
-        q = S.sea;
-      if (!q) return o;
-      for (let y = S.top; y < S.top + S.w.rows; y++) for (let c = S.col; c < S.col + CN(S); c++) if (q.at.includes(q.a === 'y' ? y : c) && !wall(S, y, c) && !wet(S, y, c)) o.push([y, c]);
-      return o;
+  // ---------- the Din (13.0): the price of a loud turn ----------
+  // S.din: how loud it is, for the whole map, not only this fight. S.rise: { y, c } where the Listener comes up when this turn ends. Nothing is heard while it is on its way
+  const loud = (X.loud = S => (S.w.tier >= R.din.tier || !!dng(S, 'early')) && !S.w.early),
+    dinFull = (X.dinFull = S => (dng(S, 'early') ? R.din.soon : R.din.full)),
+    hear = (S, n, why) => {
+      if (!n || !loud(S) || S.over || S.rise) return;
+      const was = S.din || 0;
+      S.din = Math.max(0, Math.min(dinFull(S), was + n));
+      if (S.din !== was) emit(S, { t: 'din', n: S.din, d: S.din - was, why });
+    },
+    riseCells = (X.riseCells = S => {
+      const q = S.rise;
+      return q ? box(S, q.y, q.c, R.din.r).filter(p => Math.abs(p[0] - q.y) + Math.abs(p[1] - q.c) <= R.din.r && !wall(S, ...p)) : [];
     }),
-    seaD = (X.seaD = S => Math.max(1, Math.round(S.me.max * R.swell.me))),
-    gather = S => {
-      S.sea = null;
-      const q = R.swell;
-      if (!S.w.sea || S.w.open || S.quiet || S.over || S.turn < q.from || (S.turn - q.from) % q.every || awake(S).some(e => e.boss)) return;
-      const a = S.w.sea,
-        m = S.me[a],
-        lo = a === 'y' ? S.top : S.col,
-        hi = lo + (a === 'y' ? S.w.rows : CN(S)) - 1,
-        d = ((S.turn - q.from) / q.every) % 2 ? 1 : -1,
-        n = m + d < lo || m + d > hi ? m - d : m + d;
-      S.sea = { a, at: [Math.min(m, n), Math.max(m, n)] };
-      emit(S, { t: 'gather', L: seaCells(S) });
+    riseD = (X.riseD = S => Math.max(1, Math.round(S.me.max * R.din.me))),
+    // when a turn begins and it is full: it has found you
+    rise = S => {
+      if (S.quiet || S.over || S.rise || !loud(S) || (S.din || 0) < dinFull(S)) return;
+      S.rise = { y: S.me.y, c: S.me.c };
+      emit(S, { t: 'rising', y: S.rise.y, c: S.rise.c, L: riseCells(S) });
     },
     breaks = S => {
-      if (!S.sea) return;
-      const L = seaCells(S),
+      if (!S.rise) return;
+      const L = riseCells(S),
         T = bodies(S, L);
-      S.sea = null;
-      emit(S, { t: 'swell', L });
-      for (const p of L) delete S.fire[key(S, ...p)];
+      emit(S, { t: 'risen', y: S.rise.y, c: S.rise.c, L });
+      S.rise = null;
+      S.din = 0;
       for (const u of T) {
         if (S.over) return;
         if (u.hp <= 0 || u.slp) continue;
-        if (u.prop) {
-          lose(S, u, 1, 'deep'); /* wet powder: it only sinks */
+        if (u.prop || u.thing) {
+          lose(S, u, u.hp, 'deep');
           continue;
         }
-        if (u.side === 'us') ease(S, u, 'burn', 0);
-        else if (u.st.burn) {
-          delete u.st.burn;
-          emit(S, { t: 'out', id: u.id });
-        }
-        if (u.thing) continue;
-        const v = Math.max(1, Math.round(u.max * (u.side === 'us' ? R.swell.me : R.swell.foe)));
-        emit(S, { t: 'hit', id: u.id, by: 'swell', d: v, g: Math.min(u.g, v), ty: 'cold' });
-        if (u === S.me) S.by = 'The Swell';
-        lose(S, u, v, 'hit');
+        const v = Math.max(1, Math.round(u.max * (u === S.me ? R.din.me : R.din.foe)));
+        emit(S, { t: 'hit', id: u.id, by: 'din', d: v, g: 0, ty: 'void' });
+        if (u === S.me) S.by = 'The Listener';
+        lose(S, u, v, 'din');
         if (u.foot > 0 && u.hp > 0) trouble(S, u, 'ground');
       }
     };
@@ -2968,7 +2963,7 @@ const FT = (() => {
     S.nbreath = S.ndraw = S.nfree = 0;
     pay_(S);
     S.mine = 0;
-    gather(S);
+    rise(S);
     emit(S, { t: 'turn', n: S.turn });
     rest(S);
   };
@@ -3115,6 +3110,7 @@ const FT = (() => {
     S.held = !S.moved;
     S.walked1 = S.paces === 1 ? 1 : 0;
     if (S.held) S.holds++;
+    hear(S, -(R.din.breath * S.left_ + (S.held ? R.din.held : 0)), 'calm');
     if (S.held) ease(S, S.me, 'bleed', 0);
     if (S.me.st.poison && S.left_ > 0) ease(S, S.me, 'poison', Math.floor(S.me.st.poison / 2 ** S.left_));
     S.struck = 0;
@@ -3232,10 +3228,8 @@ const FT = (() => {
     arrive(S);
     waveSpots(S);
     S.turn--;
-    if (S.turn >= (dng(S, 'early') ? 4 : 9) && !S.w.open && !awake(S).some(e => e.boss)) {
-      emit(S, { t: 'tide' });
-      for (const e of awake(S)) give(S, e, 'might', Math.max(1, Math.round(S.B)));
-    }
+    /* they have been at it too long: it is heard whatever you do (in place of the tide of 10.0) */
+    if (S.turn >= R.din.late - 1 && !S.w.open) hear(S, R.din.lateBy, 'late');
     /* nothing lasts for ever: from the twentieth turn the water is with all of them, bosses too, and more each turn */ if (S.turn >= 20) {
       emit(S, { t: 'tide' });
       for (const e of awake(S)) give(S, e, 'might', Math.max(1, Math.round(S.B * (S.turn - 18))));
@@ -3702,9 +3696,11 @@ const FT = (() => {
       graves: [],
       graveOf: {},
       debt: [],
+      rise: null,
       fire: {},
       foefire: 0,
-      sea: null,
+      din: 0,
+      rise: null,
       clear: 0,
       store: 0,
       many: 0,

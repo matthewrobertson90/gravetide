@@ -13,7 +13,7 @@ const SHORE = (() => {
   // C the captain, S who shoots or curses, F the front, B somebody big, L who comes round the side. A place nobody takes is open ground. Ten rows; they come from the top and you from below, and the last three rows are yours
   const LANDS = (X.LANDS = {
     streets: {
-      n: 'Streets', sea: 'c', d: 'The swell runs up them. House fronts and alleys. Few of them can reach you at a time, but shots carry far.',
+      n: 'Streets', d: 'House fronts and alleys. Few of them can reach you at a time, but shots carry far.',
       T: T_(`
         ..S.C.S..  .##...##.  .##F.F##.  L..F.F..L  .##...##.  .##.K.##.  .........  ....H....  .#.....#.  .........
 
@@ -26,7 +26,7 @@ const SHORE = (() => {
         #..SCS..#  #.......#  ...F.F...  .##.B.##.  .##...##.  L.......L  ..K.H.K..  .........  ##.....##  .........`)
     },
     causeway: {
-      n: 'The causeway', sea: 'y', d: 'A swell breaks across it. A road with deep water on both sides. Anyone small shoved off it drowns.',
+      n: 'The causeway', d: 'A road with deep water on both sides. Anyone small shoved off it drowns.',
       T: T_(`
         ~~.SCS.~~  ~~..B..~~  ~..F.F..~  ~..F.F..~  ~~..w..~~  ~~.www.~~  L..w.w..L  ~.......~  ~~..H..~~  ~~~...~~~
 
@@ -52,7 +52,7 @@ const SHORE = (() => {
         .C.....S.  ..F...F..  ...F.F...  ..S.B....  .#.....#.  ...K.....  L.......L  .....H...  .H.....#.  .........`)
     },
     islands: {
-      n: 'Islands', sea: 'y', d: 'A swell breaks over them. Ground in pieces, with water between. Every crossing is narrow.',
+      n: 'Islands', d: 'Ground in pieces, with water between. Every crossing is narrow.',
       T: T_(`
         .S.~C~.S.  ...~.~...  .F.....F.  ~~.F.F.~~  ~~..w..~~  ....w....  .L..w..L.  .H.~~~.H.  ...~~~...  .........
 
@@ -65,7 +65,7 @@ const SHORE = (() => {
         ~~.S.S.~~  ~...C...~  ..F.~.F..  .F.~~~.F.  L..~~~..L  ...~~~...  ~...K...~  ~~.....~~  ...H.H...  .........`)
     },
     wharf: {
-      n: 'The wharf', sea: 'c', d: 'A swell runs up it. Powder kegs and spilt oil. Fire and blasts hurt you as well as them.',
+      n: 'The wharf', d: 'Powder kegs and spilt oil. Fire and blasts hurt you as well as them.',
       T: T_(`
         .S..C..S.  .K.....K.  ..F.F.F..  ...ooo...  L..ooo..L  ...o.o...  .K.....K.  ....H....  ~~.....~~  ~~~...~~~
 
@@ -459,7 +459,6 @@ const SHORE = (() => {
       hatch,
       kegs,
       land,
-      ...(t >= 4 && !o.early && !o.room && LANDS[land].sea ? { sea: LANDS[land].sea } : {}),
       mend: T10.mend,
       top: Math.max(0, h - ROWS),
       me: [h - 2, 4],
@@ -470,6 +469,7 @@ const SHORE = (() => {
       L: o.L ?? X.life(t),
       B: o.B ?? X.blow(t),
       names: o.names,
+      ...(o.early || o.sets ? { early: 1 } : {}),
       ...(o.room ? { aim: o.room.aim } : {})
     };
   };

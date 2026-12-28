@@ -761,7 +761,7 @@ const FIGHT = (() => {
   function paint() {
     if (A.busy || !C || !F) return;
     const P = now_(),
-      I = { red: S.quiet ? [] : reds(), waves: [], hats: [], can: [], walk: [], pals: [], lit: new Set(), me: [S.me.y, S.me.c], two: [], sea: !S.quiet && S.sea ? { a: S.sea.a, L: FT.seaCells(S) } : null },
+      I = { red: S.quiet ? [] : reds(), waves: [], hats: [], can: [], walk: [], pals: [], lit: new Set(), me: [S.me.y, S.me.c], two: [], rise: !S.quiet && S.rise ? { ...S.rise, L: FT.riseCells(S) } : null },
       sl = A.sel,
       i = selI();
     const PV = i >= 0 ? null : sl?.t === 'sq' ? thenWalk(sl) : null;
@@ -967,7 +967,7 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
     // simple: only those who hit you or yours, whoever no longer would, and all that will hurt later: every slam with its hatching and its count, whoever winds one up, a keg that goes off. What is touched is told in full either way
     if (!figs()) {
       for (const [id, q] of I.sign) if (!q.to && !q.miss && !q.late && !q.off && id !== I.look) I.sign.delete(id);
-    }
+    } else if (!sl) /* detailed, at rest: whoever only cannot reach you has no sign either (13.0). His field shows when he is touched */ for (const [id, q] of I.sign) if (q.idle && id !== I.look) I.sign.delete(id);
     // the ground: as it is, or as it would be after the card you hold over somebody
     if (!S.quiet && !S.over && !C.ask) {
       if (i >= 0) {
@@ -1303,6 +1303,7 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
       i = selI();
     let s = '';
     if (sl?.t === 'sig') s = uSig.info(C);
+    else if (sl?.t === 'din') s = `<h3>${DIN.n}<small>${S.din || 0} of ${FT.dinFull(S)}</small></h3><p class="do"><b>${S.rise ? 'The Listener comes up when you end the turn. Get off the marked ground.' : 'What you do is heard below.'}</b></p><p class="tx"><b class="wrn">Louder:</b> ${DIN.up} <b class="ok">Quieter:</b> ${DIN.down} ${DIN.d}</p>`;
     else if (sl?.t === 'cmd') {
       const e = byId(sl.id);
       s = `<h3>${ORDERS[sl.k].n}${e ? `<small>${esc_(nm(e))}, captain</small>` : ''}</h3><p class="do"><b>${orderText(sl.k, S)}</b> <u>${ORDERS[sl.k].ask}</u></p><p class="tx">It holds while the captain stands. When he falls, all of them are Weakened. ${e ? purseT(e) : ''}</p>`;
@@ -1368,7 +1369,7 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
           (cl
             ? `<button class="bare g-b g-do" data-g="call"><b>Call ${esc_(cl.p.n.replace(/^The /, 'the '))}</b><small>${cl.n} more${cl.pay ? ', and pay +50%' : ''}</small></button>`
             : ''),
-        top = `${soreT()}${handT(P0)}${three}${pn ? `<b class="red">Caught between ${pn.ids.map(i => nm(byId(i))).join(' and ')}.</b> ` : ''}${notes.length && S.w.open ? uShr.note(notes) + ' ' : ''}${A.dry?.n === C.n ? `<b class="wrn">${A.dry.s}.</b> ` : ''}${wk.length ? `<b class="wrn">Ending the turn wakes ${sleepT(wk)}.</b> ` : ''}${a ? `<b class="${a.ok ? 'ok' : 'wrn'}">${{ strip: 'Crates', run: 'He is away in', hold: 'Winch' }[S.aim.k]} ${AIMS.canLeave(S) ? S.aim.n : a.n}${S.aim.k === 'run' ? '' : `. ${a.s}`}.</b> ` : ''}${w ? `<b class="wrn">${w}</b> ` : ''}${goes ? `<b class="wrn">${deep ? 'The undertow carries you' : 'You are moved'} to the marked square${S.me.g ? ', and half of your Guard is lost' : ''}.</b> ` : ''}`;
+        top = `${S.rise ? '<b class="red">The Listener comes up here when you end the turn.</b> ' : FT.loud(S) && now_()?.N.rise ? '<b class="wrn">The Din is full: the Listener finds you next turn.</b> ' : ''}${soreT()}${handT(P0)}${three}${pn ? `<b class="red">Caught between ${pn.ids.map(i => nm(byId(i))).join(' and ')}.</b> ` : ''}${notes.length && S.w.open ? uShr.note(notes) + ' ' : ''}${A.dry?.n === C.n ? `<b class="wrn">${A.dry.s}.</b> ` : ''}${wk.length ? `<b class="wrn">Ending the turn wakes ${sleepT(wk)}.</b> ` : ''}${a ? `<b class="${a.ok ? 'ok' : 'wrn'}">${{ strip: 'Crates', run: 'He is away in', hold: 'Winch' }[S.aim.k]} ${AIMS.canLeave(S) ? S.aim.n : a.n}${S.aim.k === 'run' ? '' : `. ${a.s}`}.</b> ` : ''}${w ? `<b class="wrn">${w}</b> ` : ''}${goes ? `<b class="wrn">${deep ? 'The undertow carries you' : 'You are moved'} to the marked square${S.me.g ? ', and half of your Guard is lost' : ''}.</b> ` : ''}`;
       s = `${optRow()}${act_}${top ? `<p class="do">${top}</p>` : ''}${dueT() || (top ? '' : `<p class="do">Nothing hits you if you end the turn now.</p>`)}`;
     }
     s = folk_('info', s, C) ?? s;
@@ -1552,7 +1553,7 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
     const g = L.reduce((a, h) => a + h.g, 0),
       nm_ = h => {
         const e = byId(h.by);
-        return e?.prop ? GROUND[e.k].n : WORDS[h.by] ? WORDS[h.by].n : h.by === 'debt' ? 'The slate' : h.by === 'lid' ? 'Under the hatch' : h.by === 'swell' ? 'The swell' : e ? (h.burst ? `${nm(e)} bursting` : nm(e)) : 'A blow';
+        return e?.prop ? GROUND[e.k].n : WORDS[h.by] ? WORDS[h.by].n : h.by === 'debt' ? 'The slate' : h.by === 'lid' ? 'Under the hatch' : h.by === 'din' ? DIN.who.replace(/^t/, 'T') : e ? (h.burst ? `${nm(e)} bursting` : nm(e)) : 'A blow';
       };
     return `<p class="due">${L.slice(0, 6)
       .map(h => `${nm_(h)} <b>${h.d}</b>`)
@@ -1571,6 +1572,16 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
     return o.join(' ');
   };
   // ---------- life, breath and the buttons ----------
+  // the Din, on the button that ends the turn: how loud it is, and how loud it would be after what you hold (hollow, it would be added; struck out, it would fade)
+  const dinT = () => {
+    if (!S || !FT.loud(S) || S.over) return '';
+    const f = FT.dinFull(S),
+      n = A.busy && F?.dinN != null ? F.dinN : S.din || 0,
+      q = A.busy || S.quiet ? null : selI() >= 0 ? A.pre?.N : null,
+      to = S.rise ? 0 : q ? q.din || 0 : n,
+      end = A.busy || S.quiet || q || S.rise ? null : now_()?.N.din;
+    return `<i class="g-din${S.rise ? ' up' : n >= f - 2 ? ' hot' : ''}" data-g="din" role="img" aria-label="The Din, ${n} of ${f}"><b>${S.rise ? 'It is coming up' : 'Din'}</b>${Array.from({ length: f }, (_, i) => `<u class="${S.rise ? 'x' : i < n ? (end != null && i >= end ? 'x off' : 'x') : i < to ? 'add' : ''}" style="--i:${i}"></u>`).join('')}</i>`;
+  };
   function endText() {
     if (A.busy) return ['', 'Wait', ''];
     if (S.over || C.ask) return ['', '', ''];
@@ -1665,7 +1676,7 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
     E.breath.setAttribute('aria-label', `Breath ${S.breath}`);
     E.end.className = 'bare g-b g-end ' + cl;
     E.end.disabled = !a || A.busy || a === 'Nowhere to go' || a === 'All quiet';
-    uHtml(E.end, `<span>${a}</span>${b ? `<small class="${bc || ''}">${b}</small>` : ''}`);
+    uHtml(E.end, `${dinT()}<span>${a}</span>${b ? `<small class="${bc || ''}">${b}</small>` : ''}`);
     E.end.classList.toggle('long', b.length > 22);
     E.undo.disabled = A.busy || !C.canUndo;
     E.fl.disabled = A.busy || S.fl < 1 || !!S.drank || S.me.hp >= m || !!S.over;
@@ -1688,7 +1699,7 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
       E.name,
       les
         ? `<b>${les.n}</b><span>${les.t}</span>`
-        : `<b>${esc_(C.map.n || 'The shore')}</b><span>${S.w.fixed || S.w.open ? uShr.floor(C) : S.quiet ? `Tier ${C.map.tier}${S.aim && AIMS.ok(S.aim.k) && !aimOn() ? `, ${AIMS.INFO[S.aim.k].n.replace(/^./, c => c.toLowerCase())}` : ''}` : `Turn ${S.turn}${S.turn >= (S.w.d?.early ? 4 : 9) && !S.w.open ? ', the tide is in' : ''}`}</span>`
+        : `<b>${esc_(C.map.n || 'The shore')}</b><span>${S.w.fixed || S.w.open ? uShr.floor(C) : S.quiet ? `Tier ${C.map.tier}${S.aim && AIMS.ok(S.aim.k) && !aimOn() ? `, ${AIMS.INFO[S.aim.k].n.replace(/^./, c => c.toLowerCase())}` : ''}` : `Turn ${S.turn}`}</span>`
     );
     if (!A.busy) A.cmds = S.quiet || S.over ? [] : (S.cmds || []).map(o => ({ ...o }));
     if (!E.cmd.querySelector('.broken') || !A.busy)
@@ -2127,6 +2138,14 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
         hud();
       } else hud();
       word(figs() ? 'Detailed' : 'Simple', midOf(E.eye), 1);
+      return;
+    }
+    if (k === 'din') {
+      if (A.busy) return;
+      A.sel = A.sel?.t === 'din' ? null : { t: 'din' };
+      A.hov = null;
+      paint();
+      hud();
       return;
     }
     if (k === 'menu') return menu();

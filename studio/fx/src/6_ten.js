@@ -838,29 +838,36 @@ Object.assign(Field.prototype, {
           w = 10;
         }
         break;
-      case 'gather':
-        /* a wave is on its way: the board shows where */
-        if (!this.seaSaid) {
-          this.seaSaid = 1;
-          this.big('The swell', '#bfeee6', 'Breaks when you end the turn. It cannot be fought', 0);
-          w = 420;
-        } else w = 60;
-        sfx('tide_up', { v: 0.7 });
+      case 'din':
+        /* the gauge on End turn says how much: here only the sound of it */
+        if (e.d > 0 && e.n >= 4) sfx('a_creak', { v: 0.25 + e.n * 0.06, rate: 0.6 });
         break;
-      case 'swell':
-        /* it breaks: square after square along the way it runs, spray and foam */
-        sfx('tide_up', { v: 1.3, rate: 0.8 });
-        this.kick(8);
-        if (g)
-          e.L.forEach(([y, c], i) => {
-            const a = new Set(e.L.map(p => p[0])).size < 3 ? c - (this.left || 0) : this.top + ROWS - y;
-            X.after(a * 0.035, () => {
-              const p = this.at(y, c);
-              for (let j = 0; j < 3; j++) X.spray(p.x + rnd(-0.4, 0.4) * p.s, p.y, 'wet', 0.9);
-              X.ev(0.5, q => X.ring(LG, p.x, p.y, p.s * (0.2 + eo(q) * 0.6), [0.72, 0.94, 0.92], 1 - q, 0.88, 0.07, 0.3, 0.4));
-            });
-          });
-        w = 330;
+      case 'rising':
+        this.big('Something heard you', '#bfeee6', 'It comes up here when you end the turn', 0);
+        sfx('tide_up', { v: 1.1, rate: 0.6 });
+        this.kick(7);
+        if (g) {
+          const p = this.at(e.y, e.c);
+          for (let i = 0; i < 4; i++) X.ev(1.1, q => X.ring(LG, p.x, p.y, p.s * (2.6 - eo(q) * 2.2), [0.5, 0.86, 0.82], q * (1 - q) * 3, 0.9, 0.05, 0.3, 0.4), i * 0.18);
+        }
+        w = 520;
+        break;
+      case 'risen':
+        sfx('tide_up', { v: 1.6, rate: 0.5 });
+        sfx('hit_phys', { v: 1.4, rate: 0.5 });
+        this.kick(16);
+        if (g) {
+          const p = this.at(e.y, e.c);
+          X.boom(p.x, p.y, p.s * 2.6, 'cold', 1);
+          e.L.forEach(([y, c], i) =>
+            X.after((Math.abs(y - e.y) + Math.abs(c - e.c)) * 0.05, () => {
+              const q = this.at(y, c);
+              for (let j = 0; j < 4; j++) X.spray(q.x + rnd(-0.4, 0.4) * q.s, q.y, 'wet', 1.3);
+              X.puffs(q.x, q.y - q.s * 0.3, 2, 150, q.s * 0.6, [0.2, 0.36, 0.38], 0.7);
+            })
+          );
+        }
+        w = 420;
         break;
       case 'ease':
         if (v) {

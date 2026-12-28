@@ -2,7 +2,7 @@
 // GRAVETIDE 10: everything a fight is made of, as plain data. The rules that read it are in fight.js. No screen, no save.
 // Numbers are written for somebody with Strike 10, Guard 10 and Craft 10 (level 1, bare hands). What is shown and dealt is n * stat / 10, rounded.
 // Strike: what your cards hit for, Might, and what a shove into something does. Guard: how much Guard you gain. Craft: Burn, Poison and Bleed.
-const T10 = { grow: 1.125, growL: 1.225, growB: 1.24, hump: { 3: 1.08 }, lifeAt1: .66, lifeAt5: 1.8, blowAt1: 1.2, blowAt5: 2.55, breath: 3, draw: 4, free: 1, rest: 2, back: 2, exposed: 1.5, weak: .7, shell: .3, bump: 4, deep: 14, freeze: 3, keepGuard: .5, wake: 3, most: 8, close: 3, mend: .12, rows: 10, cols: 9, pinch: 1.5, ranks: .67, grudge: 2, shields: 4, more: 3, moreMax: 4, pile: .25, pileMax: 3, sore: .03, soreMax: .15, foot: { cap: 2, capTo: 7, more: 3, rival: 3, boss: 3 }, footCap: 1 / 3, footBoss: 1 / 4, footBack: 2, corner: 1.5, chase: 2, swell: { from: 2, every: 2, me: .16, foe: .3 }, bossBx: 1.2, lid: 2, lidHit: 6, purse: 2, rush: 3, spread: 2, pass: 3, flask: .3, flasks: 2, life: 60, thunder: 4, store: 2, debt: .12, paid: .04, dry: 3, late: 12, last: 25, draws: 3, lone: .5, jumps: 2, later: .5, bite: .5, embers: .25, slams: 3, watch: 2, bossLow: .65, bossFlat: 5, bossTo: 9, spoil: [1 / 2, 1 / 3], spoilTo: 5 };
+const T10 = { grow: 1.125, growL: 1.225, growB: 1.24, hump: { 3: 1.08 }, lifeAt1: .66, lifeAt5: 1.8, blowAt1: 1.2, blowAt5: 2.55, breath: 3, draw: 4, free: 1, rest: 2, back: 2, exposed: 1.5, weak: .7, shell: .3, bump: 4, deep: 14, freeze: 3, keepGuard: .5, wake: 3, most: 8, close: 3, mend: .12, rows: 10, cols: 9, pinch: 1.5, ranks: .67, grudge: 2, shields: 4, more: 3, moreMax: 4, pile: .25, pileMax: 3, sore: .03, soreMax: .15, foot: { cap: 2, capTo: 7, more: 3, rival: 3, boss: 3 }, footCap: 1 / 3, footBoss: 1 / 4, footBack: 2, corner: 1.5, chase: 2, din: { full: 8, soon: 6, kill: 1, card: 1, from: 3, breath: 1, held: 1, rest: .5, me: .25, foe: .5, r: 2, tier: 4, late: 9, lateBy: 2 }, bossBx: 1.2, lid: 2, lidHit: 6, purse: 2, rush: 3, spread: 2, pass: 3, flask: .3, flasks: 2, life: 60, thunder: 4, store: 2, debt: .12, paid: .04, dry: 3, late: 12, last: 25, draws: 3, lone: .5, jumps: 2, later: .5, bite: .5, embers: .25, slams: 3, watch: 2, bossLow: .65, bossFlat: 5, bossTo: 9, spoil: [1 / 2, 1 / 3], spoilTo: 5 };
 // what each begins with: those who stand in front have more of it
 const LIFE = { reaver: 98, pyre: 64, storm: 53, stalker: 56, binder: 40 };
 
@@ -32,10 +32,8 @@ const GROUND = {
   oil: { n: 'Oil', g: 3, d: 'Fire on one square of it runs through all of it, and burns whoever stands there. Fire from your own cards burns you only if you walk into it.' },
   shallow: { n: 'Shallows', g: 4, d: 'A step out of it counts as two. No fire takes on it.' },
   hatch: { n: 'Hatch', d: 'Those who come later come up here. End your turn on it, or have one of yours do it, and he stays down, but his blows hurt whoever stands there. Two turns in a row, and he drowns. A rod or a decoy holds him once, then breaks.' },
-  swell: { n: 'Swell', d: 'Every second turn a wave breaks over two rows or two columns of the board, yours among them. It takes {m} life from you, Guard first, and {f} from every monster it finds, and puts out all fire there.' },
   keg: { n: 'Powder keg', d: 'Goes off when anything hits it, and hurts everyone next to it, you too. It can be shoved and dragged.' },
 };
-GROUND.swell.d = GROUND.swell.d.replace('{m}', Math.round(T10.swell.me * 100) + '% of your').replace(' life from you', ' life').replace('{f}', Math.round(T10.swell.foe * 100) + '%');
 // what stands about and belongs to nobody. In S.foes with prop: 1, never awake, never counted
 // 13.0. A leader keeps his footing until he has been troubled in so many different ways: then he goes over. Until then nobody takes more than a share of his life from him in one turn. The rules: FOOT_ in fight.js
 const FOOT = {
@@ -52,6 +50,13 @@ const SORE = {
   burn: { n: 'Burn', way: 'Walk', d: 'Takes this much life when you end your turn, and does not go out by itself. Each square you walk halves it, and shallows put it out.' },
   bleed: { n: 'Bleed', way: 'Stand still', d: 'Takes this much life for each square you move. End a turn on the square where you began it, and it closes.' },
   poison: { n: 'Poison', way: 'Keep a breath', d: 'Takes this much life when you end your turn, through Guard, and falls by a quarter. Each breath you have not spent by then halves it first.' },
+};
+// 13.0. The Din: what you do is heard below. What fills it, what quiets it, and what comes up. The rules: hear, rise and breaks in fight.js. Words here, figures in T10.din
+const DIN = {
+  n: 'The Din', who: 'the Listener',
+  up: `Each kill in your turn, and each card after your third.`,
+  down: `Each breath you keep, and a turn on the square where you began it.`,
+  d: `When it is full, the Listener comes up under the square where you stand. You see where, and have a turn to get away or to put others in your place. It takes ${Math.round(T10.din.me * 100)}% of your life, straight through Guard, and ${Math.round(T10.din.foe * 100)}% from everybody else there. Then it is quiet again.`,
 };
 const PROPS = { keg: { n: 'Powder keg', hp: 1, mv: 0, pop: 17, blow: { k: 'shell' }, d: 'Goes off when anything hits it.' } };
 // what the raised keep of the monster they were
@@ -440,4 +445,4 @@ const ruleText = (k, x = (s, n) => n) => {
   const L = R.do.map(([a, n, t]) => { const q = x({ guard: 'guard', mguard: 'guard', hit: 'strike', might: 'strike', tmight: 'strike', heal: 'life', mheal: 'life', burn: 'craft', poison: 'craft', bleed: 'craft' }[a] || '', n); return { breath: `${q} breath`, nbreath: `${q} breath next turn`, draw: q > 1 ? `draw ${q} cards` : 'draw a card', guard: `${q} Guard`, might: `${q} Might`, tmight: `${q} Might until your next turn`, heal: `heal ${q}`, flask: 'a flask fills again', mheal: `they heal ${q}`, step: `${q} free ${q > 1 ? 'squares' : 'square'} to walk`, hit: `${q} damage to ${who[t]}`, mstrike: 'they strike at once if anybody is in reach' }[a] || (W[a] ? `${q} ${W[a].n} on ${who[t]}` : a); });
   if (R.if === 'third') return 'If a Guard card is your third card in a turn, ' + L.join(' and ') + '.' + (R.also ? ' ' + R.also : ''); return `${on_}: ${L.join(' and ')}.` + (R.lim ? ` ${R.lim === 1 ? 'Once' : R.lim === 2 ? 'Twice' : R.lim + ' times'} a turn.` : '');
 };
-if (typeof module !== 'undefined') module.exports = { T10, ORDERS, orderText, GROUND, PROPS, FOOT, SORE, SIGS, sigText, TAKES, LIFE, WORDS, CARDS, RIGS, FOES, BOSS, BOSSWAYS, TRAITS, HIRES, OATHS, RULES, WARDS, ruleText };
+if (typeof module !== 'undefined') module.exports = { T10, ORDERS, orderText, GROUND, PROPS, FOOT, DIN, SORE, SIGS, sigText, TAKES, LIFE, WORDS, CARDS, RIGS, FOES, BOSS, BOSSWAYS, TRAITS, HIRES, OATHS, RULES, WARDS, ruleText };

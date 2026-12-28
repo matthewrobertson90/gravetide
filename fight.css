@@ -200,3 +200,12 @@
 
 /* 13.0: what is on you and what takes it off; his footing */
 #fight .g-sore{display:inline-block;margin:0 6px 2px 0;padding:1px 7px 1px 3px;border-left:3px solid var(--k,#ff8b3d);background:#05090b99;border-radius:3px}#fight .g-ways2{display:flex;flex-wrap:wrap;gap:4px;margin:3px 0}#fight .g-ways2 i{font:600 11.5px/1 "Gravetide Text",sans-serif;padding:4px 7px;border-radius:4px;color:#e8c98a;background:#05090bd9;border:1px solid #6b532b}#fight .g-ways2 i.on{color:#8d887c;border-color:#33302a;text-decoration:line-through}
+
+/* 13.0: the Din, eight strokes of a sounding along the top of End turn */
+#fight .g-end{position:relative}#fight .g-din{position:absolute;left:14px;right:14px;top:-11px;height:19px;display:flex;align-items:flex-end;justify-content:center;gap:3px;padding:0 6px 2px;cursor:pointer;font-style:normal;pointer-events:auto}
+#fight .g-din::before{content:"";position:absolute;inset:3px 0 0;z-index:-1;border-radius:4px;background:linear-gradient(#0a1516f2,#060c0dcc);box-shadow:0 0 0 1px #6b532b}
+#fight .g-din b{font:700 11.5px/1 "Gravetide Text",sans-serif;color:#d8c9a4;margin:0 5px 2px 0;text-shadow:none;white-space:nowrap}
+#fight .g-din u{flex:0 1 11px;height:calc(5px + var(--i)*1.05px);border-radius:1.5px;background:#25393a;text-decoration:none}
+#fight .g-din u.x{background:linear-gradient(#a9f0e4,#3d9c93)}#fight .g-din.hot u.x{background:linear-gradient(#ffcf8a,#c9702a)}#fight .g-din.up u.x{background:linear-gradient(#ffb09a,#b3271a)}
+#fight .g-din u.add{background:none;box-shadow:inset 0 0 0 1.5px #ffcf8a;animation:gdin .9s infinite alternate}#fight .g-din u.off{opacity:.45}@keyframes gdin{to{opacity:.4}}
+@media(prefers-reduced-motion:reduce){#fight .g-din u.add{animation:none}}

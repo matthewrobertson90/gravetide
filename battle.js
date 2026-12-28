@@ -2062,29 +2062,36 @@ Object.assign(Field.prototype, {
           w = 10;
         }
         break;
-      case 'gather':
-        /* a wave is on its way: the board shows where */
-        if (!this.seaSaid) {
-          this.seaSaid = 1;
-          this.big('The swell', '#bfeee6', 'Breaks when you end the turn. It cannot be fought', 0);
-          w = 420;
-        } else w = 60;
-        sfx('tide_up', { v: 0.7 });
+      case 'din':
+        /* the gauge on End turn says how much: here only the sound of it */
+        if (e.d > 0 && e.n >= 4) sfx('a_creak', { v: 0.25 + e.n * 0.06, rate: 0.6 });
         break;
-      case 'swell':
-        /* it breaks: square after square along the way it runs, spray and foam */
-        sfx('tide_up', { v: 1.3, rate: 0.8 });
-        this.kick(8);
-        if (g)
-          e.L.forEach(([y, c], i) => {
-            const a = new Set(e.L.map(p => p[0])).size < 3 ? c - (this.left || 0) : this.top + ROWS - y;
-            X.after(a * 0.035, () => {
-              const p = this.at(y, c);
-              for (let j = 0; j < 3; j++) X.spray(p.x + rnd(-0.4, 0.4) * p.s, p.y, 'wet', 0.9);
-              X.ev(0.5, q => X.ring(LG, p.x, p.y, p.s * (0.2 + eo(q) * 0.6), [0.72, 0.94, 0.92], 1 - q, 0.88, 0.07, 0.3, 0.4));
-            });
-          });
-        w = 330;
+      case 'rising':
+        this.big('Something heard you', '#bfeee6', 'It comes up here when you end the turn', 0);
+        sfx('tide_up', { v: 1.1, rate: 0.6 });
+        this.kick(7);
+        if (g) {
+          const p = this.at(e.y, e.c);
+          for (let i = 0; i < 4; i++) X.ev(1.1, q => X.ring(LG, p.x, p.y, p.s * (2.6 - eo(q) * 2.2), [0.5, 0.86, 0.82], q * (1 - q) * 3, 0.9, 0.05, 0.3, 0.4), i * 0.18);
+        }
+        w = 520;
+        break;
+      case 'risen':
+        sfx('tide_up', { v: 1.6, rate: 0.5 });
+        sfx('hit_phys', { v: 1.4, rate: 0.5 });
+        this.kick(16);
+        if (g) {
+          const p = this.at(e.y, e.c);
+          X.boom(p.x, p.y, p.s * 2.6, 'cold', 1);
+          e.L.forEach(([y, c], i) =>
+            X.after((Math.abs(y - e.y) + Math.abs(c - e.c)) * 0.05, () => {
+              const q = this.at(y, c);
+              for (let j = 0; j < 4; j++) X.spray(q.x + rnd(-0.4, 0.4) * q.s, q.y, 'wet', 1.3);
+              X.puffs(q.x, q.y - q.s * 0.3, 2, 150, q.s * 0.6, [0.2, 0.36, 0.38], 0.7);
+            })
+          );
+        }
+        w = 420;
         break;
       case 'ease':
         if (v) {
@@ -6070,9 +6077,7 @@ TALL.keg = 1.45;
 {
   const P = Field.prototype,
     was = {},
-    SM = 14, // points to a square in the soft picture of the washes
-    SKULL_ = new Path2D(IC.skull),
-    WASH = { safe: '124,190,180', hurt: '176,44,26', fall: '96,8,10' };
+    SKULL_ = new Path2D(IC.skull);
   for (const k of ['lines', 'onBodies']) was[k] = P[k];
   Object.assign(P, {
     // more of the ground is known: painted over what is there, without beginning to glow again
@@ -6088,78 +6093,8 @@ TALL.keg = 1.45;
         A0 = this.left || 0,
         Q = PQ,
         on = p => p.y >= T && p.y < T + ROWS && p.c >= A0 && p.c < A0 + COLS;
-      if (g?.ok) {
-        const L = g.L.filter(p => p.k && on(p)),
-          cv = this.scv || (this.scv = Object.assign(document.createElement('canvas'), { width: COLS * SM, height: ROWS * SM })),
-          s = cv.getContext('2d'),
-          K = new Map(L.map(p => [p.y * 100 + p.c, p.k === 'safe' ? 1 : 2])),
-          red = new Set((I.red || []).filter(r => r.d).map(r => r.y * 100 + r.c + A0));
-        s.clearRect(0, 0, cv.width, cv.height);
-        for (const p of L) {
-          const X = (p.c - A0) * SM,
-            Y = (p.y - T) * SM,
-            /* the more it costs, the darker */ sh = p.n ? 0.16 + 0.3 * Math.min(1, p.n / Math.max(1, g.B.me.hp * 0.7)) : 0.3,
-            a = (p.k === 'safe' ? 0.25 : p.k === 'hurt' ? sh * (red.has(p.y * 100 + p.c) ? 0.4 : 1) : 0.6) * (g.after ? 0.85 : I.faint ? 0.55 : 1),
-            G = s.createRadialGradient(X + SM / 2, Y + SM / 2, 1, X + SM / 2, Y + SM / 2, SM * 0.8);
-          G.addColorStop(0, `rgba(${WASH[p.k]},${a})`);
-          G.addColorStop(1, `rgba(${WASH[p.k]},${a * 0.62})`);
-          s.fillStyle = G;
-          s.fillRect(X, Y, SM, SM);
-        }
-        x.save();
-        x.imageSmoothingEnabled = true;
-        x.imageSmoothingQuality = 'high';
-        x.drawImage(cv, 0, 0, COLS * Q, ROWS * Q);
-        x.restore();
-        // the line
-        x.save();
-        x.lineCap = x.lineJoin = 'round';
-        const edge = (w, col, d) => {
-          x.lineWidth = w;
-          x.strokeStyle = col;
-          x.beginPath();
-          for (const p of L) {
-            if (p.k !== 'safe') continue;
-            const X = (p.c - A0) * Q,
-              Y = (p.y - T) * Q;
-            for (const [a, b, x0, y0, x1, y1] of [[-1, 0, 0, d, Q, d], [1, 0, 0, Q - d, Q, Q - d], [0, -1, d, 0, d, Q], [0, 1, Q - d, 0, Q - d, Q]])
-              if (K.get((p.y + a) * 100 + p.c + b) === 2) {
-                x.moveTo(X + x0, Y + y0);
-                x.lineTo(X + x1, Y + y1);
-              }
-          }
-          x.stroke();
-        };
-        edge(20, 'rgba(170,232,220,.13)', 9);
-        edge(8, 'rgba(4,14,15,.6)', 1);
-        edge(4, '#cdeee4', 1);
-        x.restore();
-      }
-      if (I.sea) {
-        /* the swell, before it breaks: rows of foam across the squares it takes, thickest where it comes from */
-        x.save();
-        x.lineCap = 'round';
-        for (const [y, c] of I.sea.L) {
-          if (!on({ y, c })) continue;
-          const X = (c - A0) * Q,
-            Y = (y - T) * Q;
-          for (const k of [0.22, 0.52, 0.82]) {
-            for (const [w, col] of [[9, 'rgba(4,20,24,.5)'], [4.5, `rgba(206,240,234,${0.75 - k * 0.45})`]]) {
-              x.lineWidth = w;
-              x.strokeStyle = col;
-              x.beginPath();
-              for (let i = 0; i <= 8; i++) {
-                const u = (i / 8) * Q,
-                  h = Math.sin((i / 8) * Math.PI * 2 + (y + c) * 0) * Q * 0.045 + k * Q;
-                /* rows are crossed by crests that lie along the way it runs */ if (I.sea.a === 'y') i ? x.lineTo(X + h, Y + u) : x.moveTo(X + h, Y + u);
-                else i ? x.lineTo(X + u, Y + h) : x.moveTo(X + u, Y + h);
-              }
-              x.stroke();
-            }
-          }
-        }
-        x.restore();
-      }
+      if (g?.ok) this.chartOf(x, g, I, on);
+      if (I.rise) this.maw(x, I.rise, T, A0);
       const r = I.reach;
       if (r) {
         const L = r.cells.map(([y, c]) => ({ y, c })).filter(on),
@@ -6202,6 +6137,160 @@ TALL.keg = 1.45;
       }
       return { x: p.x + (hid ? p.s * 0.31 : 0), y: p.y - p.s * (hid ? 0.02 : 0.07), s: p.s, hid, front };
     },
+    // ---------- 13.0: the ground as a sea chart. Bands of depth in place of a colour for each square, a bright line where safe ground ends, thin dotted lines where the next breath begins, and soundings: one figure for each band, not one for each square. What a single square costs to the point is said when it is touched, or while Move is open ----------
+    band(g, q) {
+      const m = Math.max(1, g.B.me.max);
+      return q.k === 'safe' ? 0 : q.k === 'fall' ? 4 : !q.n ? 2 : q.n < m * 0.12 ? 1 : q.n < m * 0.28 ? 2 : 3;
+    },
+    // squares of one band that touch each other
+    bands(g, on) {
+      if (g.bd && g.bdT === this.top + ',' + this.left + g.done) return g.bd;
+      const M = new Map(g.L.filter(p => p.k && on(p)).map(p => [p.y * 100 + p.c, p])),
+        done = new Set(),
+        out = [];
+      for (const [k, p] of M) {
+        if (done.has(k)) continue;
+        const b = this.band(g, p),
+          R = [p];
+        done.add(k);
+        for (let i = 0; i < R.length; i++)
+          for (const [a, c] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+            const j = (R[i].y + a) * 100 + R[i].c + c,
+              q = M.get(j);
+            if (q && !done.has(j) && this.band(g, q) === b) {
+              done.add(j);
+              R.push(q);
+            }
+          }
+        out.push({ b, L: R });
+      }
+      g.bd = { M, R: out };
+      g.bdT = this.top + ',' + this.left + g.done;
+      return g.bd;
+    },
+    chartOf(x, g, I, on) {
+      const Q = PQ,
+        T = this.top,
+        A0 = this.left || 0,
+        { M, R } = this.bands(g, on),
+        dim = g.after ? 0.85 : I.faint ? 0.5 : 1,
+        red = new Set((I.red || []).filter(r => r.d).map(r => r.y * 100 + r.c)),
+        TINT = ['116,190,178', '190,104,58', '178,58,32', '142,24,16', '66,4,8'],
+        AL = [0.13, 0.17, 0.26, 0.36, 0.62],
+        lv = (y, c) => {
+          const q = M.get(y * 100 + c);
+          return q ? this.band(g, q) : -1;
+        },
+        P = (p, r = 0) => [(p.c - A0) * Q + r, (p.y - T) * Q + r];
+      x.save();
+      for (const { b, L } of R) {
+        x.fillStyle = `rgba(${TINT[b]},${AL[b] * dim})`;
+        for (const p of L) {
+          const [X, Y] = P(p);
+          x.globalAlpha = red.has(p.y * 100 + p.c) ? 0.45 : 1;
+          x.fillRect(X, Y, Q + 0.5, Q + 0.5);
+        }
+      }
+      x.globalAlpha = 1;
+      x.lineCap = x.lineJoin = 'round';
+      const SIDES = [[-1, 0, 0, 0, 1, 0], [1, 0, 0, 1, 1, 1], [0, -1, 0, 0, 0, 1], [0, 1, 1, 0, 1, 1]],
+        // the edges between two squares for which f holds, drawn once, a little inside the first
+        edge = (w, col, dash, f, d = 0) => {
+          x.lineWidth = w;
+          x.strokeStyle = col;
+          x.setLineDash(dash);
+          x.beginPath();
+          for (const p of M.values())
+            for (const [a, c, x0, y0, x1, y1] of SIDES) {
+              const q = M.get((p.y + a) * 100 + p.c + c);
+              if (!q || !f(p, q)) continue;
+              const [X, Y] = P(p),
+                ox = -c * d,
+                oy = -a * d;
+              x.moveTo(X + x0 * Q + ox, Y + y0 * Q + oy);
+              x.lineTo(X + x1 * Q + ox, Y + y1 * Q + oy);
+            }
+          x.stroke();
+          x.setLineDash([]);
+        },
+        b_ = p => this.band(g, p);
+      // contours: deeper on one side than on the other
+      if (I.figs) {
+        edge(3, `rgba(255,196,160,${0.2 * dim})`, [], (p, q) => b_(p) > 0 && b_(q) > b_(p));
+        // where the next breath begins
+        edge(4.5, `rgba(150,226,214,${0.5 * dim})`, [1, 15], (p, q) => p.cost < q.cost);
+        // what would leave something on you: strokes in its colour, as reeds are drawn on a chart
+        for (const p of M.values())
+          (p.sore || []).slice(0, 2).forEach((k, i) => {
+            const [X, Y] = P(p);
+            x.strokeStyle = KC[k];
+            x.globalAlpha = 0.34 * dim;
+            x.lineWidth = 3;
+            x.beginPath();
+            for (let j = 0; j < 3; j++) {
+              const u = X + Q * (0.2 + j * 0.3 + i * 0.12);
+              x.moveTo(u, Y + Q * 0.9);
+              x.lineTo(u + Q * 0.1, Y + Q * 0.74);
+            }
+            x.stroke();
+            x.globalAlpha = 1;
+          });
+      }
+      // the one bright line
+      const safe = (p, q) => p.k === 'safe' && q.k !== 'safe';
+      edge(22, `rgba(170,232,220,${0.1 * dim})`, [], safe, 9);
+      edge(8, `rgba(4,14,15,${0.55 * dim})`, [], safe, 1);
+      edge(4, `rgba(205,238,228,${dim})`, [], safe, 1);
+      x.restore();
+    },
+    // the Listener, under the squares it is about to take
+    maw(x, q, T, A0) {
+      const Q = PQ,
+        X = (q.c - A0 + 0.5) * Q,
+        Y = (q.y - T + 0.5) * Q,
+        R = Q * 2.35;
+      x.save();
+      x.beginPath();
+      for (const [y, c] of q.L) x.rect((c - A0) * Q, (y - T) * Q, Q, Q);
+      x.clip();
+      let G = x.createRadialGradient(X, Y, 0, X, Y, R);
+      G.addColorStop(0, 'rgba(0,3,5,.96)');
+      G.addColorStop(0.62, 'rgba(2,10,13,.86)');
+      G.addColorStop(1, 'rgba(6,26,30,.3)');
+      x.fillStyle = G;
+      x.fillRect(X - R * 1.1, Y - R * 1.1, R * 2.2, R * 2.2);
+      // rings of water, and teeth like the ribs of a boat, all pointing in
+      x.lineCap = 'round';
+      for (let k = 0; k < 3; k++) {
+        x.lineWidth = 5 - k;
+        x.strokeStyle = `rgba(140,214,206,${0.3 - k * 0.08})`;
+        x.beginPath();
+        x.arc(X, Y, R * (0.98 - k * 0.09), 0, 7);
+        x.stroke();
+      }
+      for (const [n, r0, r1, w, a] of [[34, 0.86, 0.5, 13, 0.62], [21, 0.52, 0.3, 9, 0.4]])
+        for (let i = 0; i < n; i++) {
+          const t = (i / n) * Math.PI * 2 + (r0 < 0.6 ? 0.1 : 0),
+            l = r1 + 0.07 * Math.sin(i * 2.7),
+            bend = 0.16,
+            g2 = x.createLinearGradient(X + Math.cos(t) * R * r0, Y + Math.sin(t) * R * r0, X + Math.cos(t + bend) * R * l, Y + Math.sin(t + bend) * R * l);
+          g2.addColorStop(0, `rgba(120,132,120,${a * 0.25})`);
+          g2.addColorStop(1, `rgba(232,224,196,${a})`);
+          x.fillStyle = g2;
+          x.beginPath();
+          x.moveTo(X + Math.cos(t - w / R / 1.4) * R * r0, Y + Math.sin(t - w / R / 1.4) * R * r0);
+          x.quadraticCurveTo(X + Math.cos(t + bend * 0.3) * R * (r0 + l) * 0.5, Y + Math.sin(t + bend * 0.3) * R * (r0 + l) * 0.5, X + Math.cos(t + bend) * R * l, Y + Math.sin(t + bend) * R * l);
+          x.quadraticCurveTo(X + Math.cos(t + bend * 0.7 + w / R) * R * (r0 + l) * 0.5, Y + Math.sin(t + bend * 0.7 + w / R) * R * (r0 + l) * 0.5, X + Math.cos(t + w / R / 1.4) * R * r0, Y + Math.sin(t + w / R / 1.4) * R * r0);
+          x.fill();
+        }
+      G = x.createRadialGradient(X, Y, 0, X, Y, R * 0.3);
+      G.addColorStop(0, 'rgba(190,255,238,.55)');
+      G.addColorStop(0.25, 'rgba(80,190,176,.3)');
+      G.addColorStop(1, 'rgba(10,40,44,0)');
+      x.fillStyle = G;
+      x.fillRect(X - R, Y - R, R * 2, R * 2);
+      x.restore();
+    },
     figures(x) {
       const I = this.I,
         g = I.ground;
@@ -6209,21 +6298,116 @@ TALL.keg = 1.45;
       if (!g?.ok || !(I.figs || I.drops)) return;
       const z = this.big_(),
         G = I.ghost,
-        h = Math.round(clamp(this.geo.cw * 0.29, 12.5, 21)),
-        out = (this.fgL = []);
+        A0 = this.left || 0,
+        on = p => p.y >= this.top && p.y < this.top + ROWS && p.c >= A0 && p.c < A0 + COLS,
+        h = Math.round(clamp(this.geo.cw * (I.free ? 0.25 : 0.3), 12, 21)),
+        out = (this.fgL = []),
+        { M, R } = this.bands(g, on);
+      x.save();
       x.textBaseline = 'middle';
+      x.textAlign = 'center';
       x.lineJoin = 'round';
-      for (const q of g.L) {
-        if (q.own || !q.k || q.y < this.top || q.y >= this.top + ROWS || (G && G.y === q.y && G.c === q.c)) continue;
-        const p = this.figAt(q),
-          row = this.geo.yr(q.y + 1 + this.off) - this.geo.yr(q.y + this.off);
-        /* somebody stands before it and hides its ground: what is written there would be read as his. A touch still tells */ if (p.front) continue;
-        if (q.cost && I.drops) {
-          // breath, as a drop with its number in the corner of the square
-          const b = clamp(p.s * 0.135, 6.4, 9.5),
-            X = p.x + p.s * 0.33,
-            Y = this.geo.yr(q.y + 1 + this.off) - Math.max(b * 1.15, row * 0.24);
-          x.globalAlpha = G ? 0.55 : 0.95;
+      const clear = p => {
+          const f = this.figAt(p);
+          return { f, v: (f.front ? 60 : 0) + (f.hid ? 14 : 0) };
+        },
+        seal = (k, X, Y, r) => {
+          x.fillStyle = KC[k];
+          x.beginPath();
+          x.arc(X, Y, r, 0, 7);
+          x.fill();
+          x.lineWidth = 1.2;
+          x.strokeStyle = 'rgba(16,4,3,.85)';
+          x.stroke();
+          x.save();
+          x.translate(X - r * 0.72, Y - r * 0.72);
+          x.scale((r * 1.44) / 64, (r * 1.44) / 64);
+          x.fillStyle = '#1c0a04';
+          x.fill(sgp(k), 'evenodd');
+          x.restore();
+        },
+        // one sounding: a figure or a skull, and the seals of what it leaves
+        put = (q, s, sore, f) => {
+          const p = this.figAt(q),
+            m = this.sl?.I === I && this.sl.L.find(b => b.mine);
+          let { x: X, y: Y } = p;
+          if (m && X > m.x0 - f && X < m.x1 + f && Y > m.y0 - f * 0.5 && Y < m.y1 + f * 0.5) Y = m.y1 + f * 0.6; /* under the plate at your own feet it goes lower */
+          x.font = `700 ${f}px ${FG}`;
+          const w = s === 'fall' ? f : x.measureText(s).width,
+            r = f * 0.4,
+            all = w + sore.length * r * 2.2;
+          let l = clamp(X - all / 2, this.R.x + 3, this.R.x + this.R.w - all - 3);
+          x.globalAlpha = G ? 0.5 : 1;
+          if (s === 'fall') {
+            const e = f * 1.1;
+            x.save();
+            x.translate(l, Y - e / 2);
+            x.scale(e / 64, e / 64);
+            x.lineWidth = 12;
+            x.strokeStyle = 'rgba(12,2,2,.85)';
+            x.stroke(SKULL_);
+            x.fillStyle = '#e88a74';
+            x.fill(SKULL_, 'evenodd');
+            x.restore();
+          } else {
+            x.lineWidth = f * 0.26;
+            x.strokeStyle = 'rgba(16,4,3,.82)';
+            x.strokeText(s, l + w / 2, Y);
+            x.fillStyle = '#f4d6c2';
+            x.fillText(s, l + w / 2, Y);
+          }
+          sore.forEach((k, i) => seal(k, l + w + r * 1.35 + i * r * 2.2, Y, r));
+          x.globalAlpha = 1;
+          out.push({ x0: l - 2, x1: l + all + 2, y0: Y - f * 0.6, y1: Y + f * 0.6, k: 5 });
+        };
+      if (I.free) {
+        /* Move is open: every square to the point */
+        for (const q of M.values()) {
+          if (q.own || q.k === 'safe' || (q.k === 'hurt' && !q.n) || (G && G.y === q.y && G.c === q.c)) continue;
+          if (this.figAt(q).front) continue;
+          put(q, q.k === 'fall' ? 'fall' : String(q.n), (q.sore || []).slice(0, 2), h);
+        }
+      } else if (I.figs)
+        for (const { b, L } of R) {
+          if (!b) continue;
+          const K = L.filter(q => !q.own && !(G && G.y === q.y && G.c === q.c) && (q.k === 'fall' || q.n));
+          if (!K.length) continue;
+          const cy = K.reduce((a, q) => a + q.y, 0) / K.length,
+            cc = K.reduce((a, q) => a + q.c, 0) / K.length,
+            at_ = K.map(q => [clear(q).v + Math.hypot(q.y - cy, q.c - cc) * 4 + out.reduce((a, o) => (f => a + Math.max(0, 70 - Math.hypot(f.x - (o.x0 + o.x1) / 2, f.y - o.y0)))(this.figAt(q)), 0) * 0.4, q]).sort((a, c) => a[0] - c[0])[0];
+          if (at_[0] >= 60 && K.length < 3) continue; /* behind bodies: a touch tells */
+          const lo = Math.min(...K.map(q => q.n)),
+            hi = Math.max(...K.map(q => q.n)),
+            sore = [...new Set(K.flatMap(q => q.sore || []))].slice(0, 3);
+          put(at_[1], b === 4 ? 'fall' : lo === hi ? String(lo) : `${lo}\u2013${hi}`, sore, h);
+        }
+      if (I.drops) {
+        // how many breaths, once for each line: a drop on the first square beyond it that is nearest to you
+        const m = g.B.me,
+          far = Math.max(...[...M.values()].map(q => q.cost));
+        for (let n = I.free ? 0 : 1; n <= far; n++) {
+          const L = [...M.values()].filter(q => q.cost === n && !q.own && !(G && G.y === q.y && G.c === q.c));
+          if (!L.length) continue;
+          const q = L.map(q => {
+              const f = this.figAt(q),
+                hit = out.some(o => f.x + f.s * 0.33 > o.x0 - 6 && f.x + f.s * 0.33 < o.x1 + 6 && Math.abs(f.y + f.s * 0.2 - (o.y0 + o.y1) / 2) < h);
+              return [(f.front ? 40 : 0) + (f.hid ? 8 : 0) + (hit ? 30 : 0) + Math.abs(q.y - m.y) * 0.9 + Math.abs(q.c - m.c) + (q.y > m.y ? 1 : 0), q];
+            }).sort((a, b) => a[0] - b[0])[0][1],
+            p = this.figAt(q),
+            b = clamp(p.s * 0.14, 6.8, 10),
+            X = p.x + p.s * 0.31,
+            Y = p.y + p.s * 0.24;
+          x.globalAlpha = G ? 0.55 : 1;
+          if (!n) {
+            x.font = `700 ${Math.round(clamp(p.s * 0.2, 10, 13.5))}px ${FN}`;
+            x.lineWidth = 3.5;
+            x.strokeStyle = 'rgba(4,16,16,.9)';
+            const s = q.w > 0 ? `free \u2212${q.w}` : 'free';
+            x.strokeText(s, p.x, Y);
+            x.fillStyle = q.w > 0 ? '#ff9c80' : '#a9f0e4';
+            x.fillText(s, p.x, Y);
+            continue;
+          }
           x.beginPath();
           x.moveTo(X, Y - b * 1.75);
           x.bezierCurveTo(X + b * 0.5, Y - b * 1.05, X + b, Y - b * 0.55, X + b, Y);
@@ -6237,80 +6421,13 @@ TALL.keg = 1.45;
           x.stroke();
           x.font = `700 ${Math.round(b * 1.62)}px ${FN}`;
           x.fillStyle = '#eafffa';
-          x.fillText(q.cost, X, Y + 0.4);
+          x.fillText(n, X, Y + 0.4);
         }
-        const low = q.k !== 'safe' && I.figs && !(q.k === 'hurt' && !q.n),
-          M = this.sl?.I === I && this.sl.L.find(b => b.mine);
-        /* under the plate at your own feet it goes lower */ if (M && p.x > M.x0 - h * 0.6 && p.x < M.x1 + h * 0.6 && p.y > M.y0 - h * 0.4 && p.y < M.y1 + h * 0.45) {
-          p.y = M.y1 + h * 0.5;
-          p.hid = p.under = 1;
-        }
-        if (!q.cost && I.free) {
-          // costs no breath: said on the square itself, while Move is open
-          const f = clamp(p.s * 0.2, 10, 13.5);
-          x.globalAlpha = G ? 0.55 : 1;
-          x.font = `700 ${Math.round(f)}px ${FN}`;
-          x.lineWidth = 3.5;
-          x.strokeStyle = 'rgba(4,16,16,.9)';
-          const Y = p.under ? p.y : this.geo.yr(q.y + 1 + this.off) - Math.max(f * 0.6, row * 0.17);
-          const X_ = p.x + (p.under && low ? h * 1.5 : 0); /* beside the figure if that had to go under your plate */
-          if (q.w > 0) {
-            // no breath, but life: in red, and in full where there is room for it
-            const s = [`free, lose ${q.w}`, `free \u2212${q.w}`].find(s => x.measureText(s).width < p.s * (p.under && low ? 0.5 : 0.95)) || `\u2212${q.w}`;
-            x.strokeText(s, X_, Y);
-            x.fillStyle = '#ff9c80';
-            x.fillText(s, X_, Y);
-          } else {
-            x.strokeText('free', X_, Y);
-            x.fillStyle = '#a9f0e4';
-            x.fillText('free', X_, Y);
-          }
-        }
-        if (!low) continue;
-        const f = p.hid ? h * 0.86 : h;
-        x.globalAlpha = G ? 0.5 : 1;
-        if (q.k === 'fall') {
-          const s = f * 1.12;
-          x.save();
-          x.translate(p.x - s / 2, p.y - s / 2);
-          x.scale(s / 64, s / 64);
-          x.lineWidth = 12;
-          x.strokeStyle = 'rgba(12,2,2,.85)';
-          x.stroke(SKULL_);
-          x.fillStyle = '#e88a74';
-          x.fill(SKULL_, 'evenodd');
-          x.restore();
-        } else {
-          x.font = `700 ${f}px ${FG}`;
-          x.lineWidth = f * 0.24;
-          x.strokeStyle = 'rgba(16,4,3,.8)';
-          x.strokeText(q.n, p.x, p.y);
-          x.fillStyle = '#f0c9b4';
-          x.fillText(q.n, p.x, p.y);
-          /* and what it would leave on you: Burn, Poison or Bleed in its own colour beside the figure */
-          (q.sore || []).slice(0, 2).forEach((k, i) => {
-            const r = f * 0.42,
-              X = p.x + x.measureText(q.n).width / 2 + r * 1.25,
-              Y = p.y + (q.sore.length > 1 ? (i ? 1 : -1) * r * 1.05 : 0);
-            x.fillStyle = KC[k];
-            x.beginPath();
-            x.arc(X, Y, r, 0, 7);
-            x.fill();
-            x.lineWidth = 1.2;
-            x.strokeStyle = 'rgba(16,4,3,.85)';
-            x.stroke();
-            x.save();
-            x.translate(X - r * 0.72, Y - r * 0.72);
-            x.scale((r * 1.44) / 64, (r * 1.44) / 64);
-            x.fillStyle = '#1c0a04';
-            x.fill(sgp(k), 'evenodd');
-            x.restore();
-          });
-        }
-        out.push({ x0: p.x - f * 0.8, x1: p.x + f * 0.8, y0: p.y - f * 0.55, y1: p.y + f * 0.55, k: 5 });
       }
+      x.restore();
       x.globalAlpha = 1;
       x.textBaseline = 'alphabetic';
+      x.textAlign = 'center';
     },
     onBodies(x) {
       this.figures(x);

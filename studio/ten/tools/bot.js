@@ -1,6 +1,7 @@
 // The bots for 10.0. They look at a copy of the fight and play. Balance only: a bot cannot tell you whether it is fun.
 // think: tries many whole turns on a copy and plays the best, one turn ahead. bash: attacks only. wall: Guard only, then what is left. dodge: steps off the red and attacks.
 Object.assign(globalThis, require('../../../shore10.js'));
+const DINW = +(process.env.DINW ?? 6);
 let q = 7;
 const r = () => (q = (q * 16807) % 2147483647) / 2147483647,
   any = a => a[Math.floor(r() * a.length)],
@@ -28,6 +29,7 @@ const worth = S => {
     (S.over === 'won' ? 90 : S.quiet ? 40 : 0) +
     (S.pw.dig || 0) * 6;
   v += (S.store || 0) * 1.5;
+  /* the Din: what it will cost to be found, more the nearer it is */ if (X.loud(S)) v -= DINW * ((S.din || 0) / X.dinFull(S)) ** 2;
   for (const p of S.pals) if (p.hp > 0 && !p.thing) v += (p.hp / B) * 0.25 + 3;
   for (const e of S.foes) {
     if (e.hp <= 0 || e.slp || e.prop) continue;
