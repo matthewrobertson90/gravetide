@@ -567,14 +567,26 @@ const DOWN = (() => {
     R.way.quit = 1;
     R.S.over = 'lost';
   };
-  X.names = q => {
+  X.names = (q, L = q.L) => {
     const c = {};
-    for (const m of q.L) c[m.k] = (c[m.k] || 0) + 1;
+    for (const m of L) c[m.k] = (c[m.k] || 0) + 1;
     return Object.entries(c).map(([k, n]) => ({
       k,
       n,
       s: n > 1 ? `${n} ${FOES[k].n.replace(/ch$/, 'che').replace(/man$/, 'men').replace(/x$/, 'xe')}${/man$/.test(FOES[k].n) ? '' : 's'}` : FOES[k].n
     }));
+  };
+  // a company as a door tells it: who leads it, who is there, who comes later, and the order with its figures. A door from before 12.0 has no captain and nobody late
+  X.company = q => {
+    const cap = q.L.find(m => m.cap) || null,
+      n = q.n;
+    return {
+      cap: cap && { k: cap.k, n: FOES[cap.k].n },
+      tr: q.L[0].tr ? { ...TRAITS[q.L[0].tr], k: q.L[0].k, who: FOES[q.L[0].k].n } : null,
+      now: X.names(q, q.L.filter(m => !m.late && m !== cap)),
+      late: X.names(q, q.L.filter(m => m.late)),
+      order: Object.hasOwn(ORDERS, q.order || '') ? { k: q.order, n: ORDERS[q.order].n, d: orderText(q.order, { L: X.life(n), B: X.blow(n) }) } : null
+    };
   };
   // how a fall stood: who was left, and how near it was
   X.left = R => {
