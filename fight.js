@@ -839,7 +839,7 @@ const FT = (() => {
     emit(S, { t: 'st', id: u.id, k, n });
     if (mine && u.side === 'foe') fire_(S, 'word', u, k);
   });
-  const catches = (S, u) => give(S, u, 'burn', Math.max(1, Math.round((S.foefire && !S.mineFire ? S.B * 2 : sc(S, 'craft', 2)) * (u.st.burn ? 0.5 : 1))), 1);
+  const catches = (S, u) => give(S, u, 'burn', Math.max(1, Math.round((S.foefire && !S.mineFire ? S.B * 2 : sc(S, 'craft', 3)) * (u.st.burn ? 0.5 : 1))), 1);
   // fire on one square of oil is fire on all of it that hangs together
   const slick = (X.slick = (S, L) => {
     const o = L.slice(),
@@ -3453,7 +3453,7 @@ const FT = (() => {
       pg: c.palGuard && s('guard', c.palGuard),
       gp: c.guardPer && s('guard', c.guardPer.n),
       mp: c.mightPer && Math.max(1, s('strike', c.mightPer)),
-      fire: s('craft', 2),
+      fire: s('craft', 3),
       rad: c.rad,
       rng: c.rng,
       len: c.len,

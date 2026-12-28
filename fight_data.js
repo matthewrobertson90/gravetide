@@ -4,7 +4,7 @@
 // Strike: what your cards hit for, Might, and what a shove into something does. Guard: how much Guard you gain. Craft: Burn, Poison and Bleed.
 const T10 = { grow: 1.125, growL: 1.225, growB: 1.206, hump: { 3: 1.25, 4: 1.12 }, lifeAt1: .66, lifeAt5: 1.8, blowAt1: 1.2, blowAt5: 3.2, breath: 3, draw: 4, free: 2, rest: 2, back: 2, exposed: 1.5, weak: .7, shell: .3, bump: 4, deep: 14, freeze: 3, keepGuard: .5, wake: 3, most: 8, close: 3, mend: .12, rows: 10, cols: 9, pinch: 1.5, ranks: .67, grudge: 2, shields: 4, more: 3, moreMax: 4, pile: .25, pileMax: 3, lid: 2, purse: 2, rush: 3, spread: 2, flask: .3, flasks: 2, life: 60, thunder: 4, store: 2, debt: .12, paid: .04, dry: 3, late: 12, last: 25, lone: .5, bite: .5, embers: .25, slams: 3, watch: 2, bossLow: .65, bossFlat: 5, bossTo: 9, spoil: [1 / 2, 1 / 3], spoilTo: 5 };
 // what each begins with: those who stand in front have more of it
-const LIFE = { reaver: 98, pyre: 56, storm: 53, stalker: 56, binder: 40 };
+const LIFE = { reaver: 98, pyre: 64, storm: 53, stalker: 56, binder: 40 };
 
 // one signature a class: k what it is, n its name, d what it does. The rules are SIGX in fight.js
 const SIGS = {
