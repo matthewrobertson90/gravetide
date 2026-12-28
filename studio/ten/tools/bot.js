@@ -30,9 +30,9 @@ const worth = S => {
   v += (S.store || 0) * 1.5;
   for (const p of S.pals) if (p.hp > 0 && !p.thing) v += (p.hp / B) * 0.25 + 3;
   for (const e of S.foes) {
-    if (e.hp <= 0 || e.slp) continue;
+    if (e.hp <= 0 || e.slp || e.prop) continue;
     const h = e.hp / L;
-    v -= h * (e.boss ? 0.8 : 1) + (e.boss ? 0 : 5) + (e.g / L) * 0.4 + (e.st.might || 0) / B;
+    v -= h * (e.boss ? 0.8 : 1) + (e.boss ? 0 : 5) + (e.cap ? 4 : 0) + (e.g / L) * 0.4 + (e.st.might || 0) / B;
     const s = e.st;
     v +=
       Math.min(h, ((s.burn || 0) * (S.K.r.fuse ? 2 : 1.8) + (s.poison || 0) * 2.2 + (s.bleed || 0) * (S.K.r.blood ? 1.2 : 0.7)) / L) +
@@ -59,7 +59,7 @@ const acts = (S, o) => {
     if (o.only && !o.only.includes(c.ty)) continue;
     const seen = new Set();
     for (const a of X.aims(S, i)) {
-      const id = a.dir ? 'd' + a.dir : a.id || a.y * 9 + a.c;
+      const id = a.dir ? 'd' + a.dir : a.id || a.y * 99 + a.c;
       if (seen.has(id)) continue;
       seen.add(id);
       if (
@@ -186,8 +186,8 @@ const BOT = {
 const walkOn = S => {
   if (S.me.hp < S.me.max * 0.55 && S.fl > 0) X.drink(S);
   const L = Object.values(X.steps(S)).filter(p => !Object.keys(X.wakesAt(S, p.y, p.c)).length),
-    up = Object.values(X.steps(S)).sort((a, b) => a.y - b.y || Math.abs(a.c - 3) - Math.abs(b.c - 3));
-  const safe = L.sort((a, b) => a.y - b.y || Math.abs(a.c - 3) - Math.abs(b.c - 3))[0];
+    up = Object.values(X.steps(S)).sort((a, b) => a.y - b.y || Math.abs(a.c - 4) - Math.abs(b.c - 4));
+  const safe = L.sort((a, b) => a.y - b.y || Math.abs(a.c - 4) - Math.abs(b.c - 4))[0];
   if (safe && safe.y < S.me.y) return X.step(S, safe.y, safe.c);
   const F = X.asleep(S);
   /* open with a card if one reaches */ for (let i = 0; i < S.hand.length; i++) {

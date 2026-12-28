@@ -12,8 +12,6 @@ const FT = (() => {
       [0, -1]
     ],
     R = T10,
-    ROWS_ = 8,
-    COLS_ = 7,
     X = { DIR };
   const cu = u => ({ ...u, st: { ...u.st }, int: u.int ? { ...u.int } : null });
   const copy = (X.copy = S => ({
@@ -37,6 +35,7 @@ const FT = (() => {
     debt: (S.debt || []).slice(),
     spent: { ...S.spent },
     got: S.got.slice(),
+    cmds: (S.cmds || []).slice(),
     order: S.order ? { ...S.order } : null,
     aim: S.aim ? { ...S.aim } : null,
     soul: S.soul ? { ...S.soul } : null
@@ -58,7 +57,7 @@ const FT = (() => {
     if (S.ev) S.ev.push(e);
   };
   X.tell = emit;
-  const D = (X.D = e => FOES[e.k] || BOSS[e.k]),
+  const D = (X.D = e => FOES[e.k] || BOSS[e.k] || PROPS[e.k]),
     has = (X.has = (S, k) => S.K.r[k] || 0),
     dng = (S, k) => S.w.d && S.w.d[k];
   // what a place asks besides the fight: S.aim = { k, ... } is plain data, MODE[k] its rules (aims.js, open.js, down.js): end, die, boss, act, more, squares
@@ -92,11 +91,13 @@ const FT = (() => {
     for (const u of S.foes) if (u.hp > 0 && is(u, y, c)) return u;
     return null;
   });
-  const awake = (X.awake = S => S.foes.filter(e => e.hp > 0 && !e.slp)),
+  const awake = (X.awake = S => S.foes.filter(e => e.hp > 0 && !e.slp && !e.prop)),
     asleep = (X.asleep = S => S.foes.filter(e => e.hp > 0 && e.slp)),
     pals = (X.pals = S => S.pals.filter(p => p.hp > 0 && !p.thing));
   const wall = (X.wall = (S, y, c) => !on(S, y, c) || S.w.g[y][c] === 1),
-    wet = (X.wet = (S, y, c) => on(S, y, c) && S.w.g[y][c] === 2);
+    wet = (X.wet = (S, y, c) => on(S, y, c) && S.w.g[y][c] === 2),
+    oil = (X.oil = (S, y, c) => on(S, y, c) && S.w.g[y][c] === GROUND.oil.g),
+    shallow = (X.shallow = (S, y, c) => on(S, y, c) && S.w.g[y][c] === GROUND.shallow.g);
   const gap = (X.gap = (a, b) => {
       const as = (a.s || 1) - 1,
         bs = (b.s || 1) - 1,
@@ -122,22 +123,24 @@ const FT = (() => {
     }
     return true;
   };
+  // n: what the way costs. A step out of shallows counts as two, but whoever can walk at all always gets one step far
   const walks = (X.walks = (S, u, n) => {
     const k0 = key(S, u.y, u.c),
-      seen = { [k0]: { y: u.y, c: u.c, n: 0, path: [] } };
-    let q = [seen[k0]];
-    for (let s = 1; s <= n && q.length; s++) {
-      const nx = [];
-      for (const p of q)
+      seen = { [k0]: { y: u.y, c: u.c, n: 0, path: [] } },
+      q = [[seen[k0]]];
+    for (let s = 0; s < n; s++)
+      for (const p of q[s] || []) {
+        if (seen[key(S, p.y, p.c)] !== p) continue;
+        const v = s + (u.s !== 2 && shallow(S, p.y, p.c) ? (s ? 2 : Math.min(2, n)) : 1);
+        if (v > n) continue;
         for (const [a, b] of DIR) {
           const y = p.y + a,
             c = p.c + b,
             k = key(S, y, c);
-          if (!on(S, y, c) || seen[k] || !fits(S, u, y, c)) continue;
-          nx.push((seen[k] = { y, c, n: s, path: [...p.path, [y, c]] }));
+          if (!on(S, y, c) || (seen[k] && seen[k].n <= v) || !fits(S, u, y, c)) continue;
+          (q[v] ??= []).push((seen[k] = { y, c, n: v, path: [...p.path, [y, c]] }));
         }
-      q = nx;
-    }
+      }
     return seen;
   });
   const flood = (X.flood = (S, t, thru) => {
@@ -202,8 +205,50 @@ const FT = (() => {
       dc = c - r;
     return Math.abs(dy) >= Math.abs(dc) ? [Math.sign(dy) || 1, 0] : [0, Math.sign(dc)];
   });
-  const near = (S, u) => S.foes.filter(e => e.hp > 0 && e !== u && gap(e, u) <= 1),
+  const near = (S, u) => S.foes.filter(e => e.hp > 0 && e !== u && !e.prop && gap(e, u) <= 1),
     froze = (X.froze = e => (e.st.chill || 0) >= R.freeze || e.ice > 0);
+
+  // ---------- companies (12.0) ----------
+  // S.cmds: [{ k, id, pk }] the orders that hold now, k in ORDERS, id the captain. Objects in it are never changed, only taken out
+  const under = (X.under = (S, e, k) => (S.cmds || []).some(o => o.k === k && o.pk === e.pk)),
+    /* three or fewer left and nobody on his way: they do not run and do not hang back, they close in */
+    closing = (X.closing = S => !S.quiet && !S.waves.length && ((L => L.length > 0 && L.length <= R.close && !L.some(e => e.boss))(awake(S)))),
+    pace = (X.pace = (S, e) => (e.mv ? e.mv + (under(S, e, 'quick') || (!e.run && closing(S)) ? 1 : 0) : 0));
+  // the other one of two who have somebody between them: straight across from e, as seen from t
+  const pinch = (X.pinch = (S, e, t) => {
+    if (!e.id || e.prop || t.thing || gap(e, t) !== 1) return null;
+    const c = cellsOf(e).find(p => Math.max(Math.abs(p[0] - t.y), Math.abs(p[1] - t.c)) === 1 && ((x => x && x !== e && x.side === 'foe' && !x.slp && !x.prop)(at(S, 2 * t.y - p[0], 2 * t.c - p[1]))));
+    return c ? at(S, 2 * t.y - c[0], 2 * t.c - c[1]) : null;
+  });
+  const broken = (S, u) => {
+    for (const o of (S.cmds || []).filter(o => o.id === u.id)) {
+      S.cmds = S.cmds.filter(q => q !== o);
+      const L = awake(S).filter(e => e !== u && e.pk === o.pk);
+      emit(S, { t: 'broke', id: u.id, k: o.k, ids: L.map(e => e.id) });
+      for (const e of L) give(S, e, 'weak', 2, 1);
+    }
+  };
+  const grudge = (S, u) => {
+    if (u.cap || !under(S, u, 'grudge')) return;
+    for (const e of awake(S)) if (e !== u && e.pk === u.pk) give(S, e, 'might', Math.max(1, Math.round(R.grudge * S.B)));
+  };
+  // a keg goes off. What it does to them grows with their life, what it does to you with their blows
+  const blast = (S, u) => {
+    const d = D(u).pop;
+    emit(S, { t: 'boom', y: u.y, c: u.c, r: 1, ty: 'fire' });
+    const L = box(S, u.y, u.c, 1);
+    for (const t of bodies(S, L, u)) {
+      if (t.hp <= 0) continue;
+      if (t.slp) wake(S, t.pk, 'hit');
+      const [w] = t.prop ? [1] : amount(S, { side: 'foe', st: {} }, t, Math.round(d * (t.side === 'foe' ? S.L * (t.boss ? 0.7 : 1) : S.B)));
+      emit(S, { t: 'hit', id: t.id, by: u.id, d: w, g: Math.min(t.g, w), ty: 'fire', burst: 1 });
+      if (t === S.me) S.by = D(u).n;
+      lose(S, t, w, 'hit', u);
+      if (S.over) return;
+    }
+    const O = L.filter(p => oil(S, ...p));
+    if (O.length) light(S, O, 2);
+  };
 
   // ---------- one signature a class: SIGX[class][when](S, ...) is called by sigs(S, when, ...). Words in SIGS (fight_data.js) ----------
   // signatures
@@ -460,6 +505,11 @@ const FT = (() => {
     }
     if (src.st.weak || (!mine && has(S, 'dread') && gap(src, S.me) <= 1 && src.id) || (src.side === 'foe' && src.st.burn && has(S, 'fuse'))) v *= R.weak;
     if (t.st.exposed) v *= R.exposed;
+    if (!mine && t.side === 'us' && src.id) {
+      if (pinch(S, src, t)) v *= R.pinch;
+      if (t === S.me && S.struck && under(S, src, 'pile')) v *= 1 + R.pile * Math.min(R.pileMax, S.struck);
+    }
+    if (mine && foe && under(S, t, 'ranks') && near(S, t).some(e => !e.slp && e.pk === t.pk)) v *= R.ranks;
     if (o.from && foe) {
       sd = side(t, ...o.from);
       if (t.slp) sd = dng(S, 'light') ? 0 : -1;
@@ -538,6 +588,7 @@ const FT = (() => {
       S.over = 'lost';
       return;
     }
+    if (u.prop) return void (why === 'deep' || blast(S, u)); /* under water it only sinks */
     sigs(S, 'dies', u, why, src);
     if (u.side === 'us') {
       if (!u.thing) fire_(S, 'mfall', src || u);
@@ -558,8 +609,10 @@ const FT = (() => {
         .sort((a, b) => gap(a, u) - gap(b, u))[0];
       if (t) give(S, t, 'bleed', u.st.bleed);
     }
+    grudge(S, u);
     const first = !S.dead1 && !u.up;
     if (first) S.dead1 = u.id;
+    if (u.cap) broken(S, u);
     drops(S, u);
     if (first && awake(S).some(e => D(e).raise && e !== u) && !u.boss && !D(u).raise) {
       const e = { ...cu(u), hp: Math.max(1, Math.round(u.max * 0.4)), up: 1, carry: null, wears: null, st: {}, g: 0, id: 'e' + ++S.eid, isnew: 1 };
@@ -582,7 +635,11 @@ const FT = (() => {
       const v = Math.round((D(u).pop || (u.tr === 'burst' ? 9 : 11)) * S.B),
         gas = !D(u).pop && u.tr !== 'burst';
       emit(S, { t: 'boom', y: u.y, c: u.c, r: 1, ty: 'fire' });
+      const O = box(S, u.y, u.c, 1).filter(p => oil(S, ...p));
+      if (O.length) light(S, O, 2);
       for (const t of bodies(S, box(S, u.y, u.c, 1), u)) {
+        if (t.hp <= 0) continue;
+        if (t.slp) wake(S, t.pk, 'hit');
         const [w] = amount(S, { side: 'foe', st: {} }, t, gas && t.side === 'foe' ? Math.round(v / 3) : v);
         emit(S, { t: 'hit', id: t.id, by: u.id, d: w, g: Math.min(t.g, w), ty: 'fire', burst: 1 });
         lose(S, t, w, 'hit');
@@ -599,24 +656,16 @@ const FT = (() => {
   };
   // what somebody had on him: what he wears (an item) and what he carries
   const drops = (S, u) => {
-    for (const g of [u.wears && { k: 'item', it: u.wears }, u.carry])
+    /* a captain's purse: double if at least half of his company still stand */
+    const half = u.cap && awake(S).filter(e => e !== u && e.pk === u.pk).length + S.waves.reduce((a, w) => a + (w.pk === u.pk ? w.ks.length : 0), 0) >= ((u.of || 1) - 1) / 2;
+    for (const g of [u.wears && { k: 'item', it: u.wears }, u.carry, u.purse && { k: 'salt', n: Math.round(u.purse * (half ? R.purse : 1)), purse: half ? 2 : 1 }])
       if (g) {
         S.got.push(g);
         emit(S, { t: 'loot', id: u.id, what: g, y: u.y, c: u.c });
       }
   };
-  // a pack breaks. Weaker than you: when half of it is down the rest run. Anybody: one hurt body left alone runs. What they carried they drop
-  // whether the rest run once half of them are down, and why not. left: with how many still up
-  X.runsAt = S => {
-    const no = why => ({ will: false, why, left: 0 });
-    if (S.over || S.quiet) return no('Nobody is awake.');
-    if (awake(S).some(e => e.boss)) return no('With a boss nobody runs.');
-    if (awake(S).some(e => e.hunt)) return no('Nobody runs while the one you hunt still stands.');
-    if (S.waves.length || mode(S, 'more')) return no('More are on their way.');
-    if (awake(S).some(e => e.run)) return no('One of them is running already.');
-    if (!(S.wk ?? S.w.weak)) return no('They are not weaker than you.');
-    return S.n0 < 2 ? no('There is only one.') : { will: true, why: '', left: Math.floor(S.n0 / 2) };
-  };
+  // since 12.0 nobody runs because others are down: a company stands until it is beaten
+  X.runsAt = () => ({ will: false, why: 'They stand until the last of them is down.', left: 0 });
   const settle_ = S => {
     if (S.over || S.quiet) return;
     const L = awake(S);
@@ -639,22 +688,24 @@ const FT = (() => {
         emit(S, { t: 'flee', id: e.id, why: 'harmless' });
       } /* nobody left who could hurt anybody */
     else if (L.length && (!more || (full && S.turn >= R.last))) {
-      const lone = !more && L.length === 1 && !D(L[0]).big && !D(L[0]).shell && !L[0].r && D(L[0]).w <= 1 && L[0].hp <= L[0].max * 0.5 && S.n0 > 1,
-        late = (!more && L.length === 1 && S.turn >= R.late) || S.turn >= R.last /* no fight without a boss goes on for ever */,
-        half = X.runsAt(S).will && L.length <= S.n0 / 2;
-      if (lone || half || late)
+      const late = (!more && L.length === 1 && S.turn >= R.late) || S.turn >= R.last /* no fight without a boss goes on for ever */;
+      if (late)
         for (const e of L) {
           e.hp = 0;
           S.kills++;
           S.fled++;
           drops(S, e);
-          emit(S, { t: 'flee', id: e.id, why: half ? 'half' : lone ? 'lone' : 'late' });
+          emit(S, { t: 'flee', id: e.id, why: 'late' });
         }
     }
     if (!awake(S).length && !more) S.clear = 1;
   };
   const hit = (X.hit = (S, src, t, d, o = {}) => {
     if (!t || t.hp <= 0 || S.over) return 0;
+    if (t.prop) {
+      emit(S, { t: 'hit', id: t.id, by: src.id, d: 1, g: 0, ty: o.ty || 'phys' });
+      return lose(S, t, 1, 'hit', src);
+    }
     let [v, sd] = amount(S, src, t, d, o);
     if (t.slp) wake(S, t.pk, 'hit');
     if (t.tr === 'warded' && !t.wd && src.side === 'us') t.wd = 1;
@@ -683,6 +734,7 @@ const FT = (() => {
     const g = Math.min(t.g, v),
       h0 = t.hp;
     emit(S, { t: 'hit', id: t.id, by: src.id, d: v, g, back: sd < 0, shell: sd > 0, ty: o.ty || 'phys' });
+    if (t === S.me && src.side === 'foe') S.struck = (S.struck || 0) + 1;
     const l = lose(S, t, v, 'hit', src);
     if (o.cid && foe && D(t).learn) t.knows = [...(t.knows || []), o.cid];
     if (l > 0 && src.trait && TAKES[src.trait].latch) heal(S, src, l);
@@ -733,7 +785,7 @@ const FT = (() => {
         if (!t.st.shock) delete t.st.shock;
         const far = has(S, 'arc');
         const J = S.foes
-          .filter(e => e.hp > 0 && !e.slp && e !== t && (far || gap(e, t) <= 2))
+          .filter(e => e.hp > 0 && !e.slp && !e.prop && e !== t && (far || gap(e, t) <= 2))
           .sort((a, b) => gap(a, t) - gap(b, t))
           .slice(0, n);
         /* nobody to jump to: it strikes the same one again */
@@ -757,6 +809,13 @@ const FT = (() => {
   });
   const give = (X.give = (S, u, k, n, mine) => {
     if (u.hp <= 0 || !n) return;
+    if (u.prop) {
+      if (k === 'burn' && !u.lit) {
+        u.lit = 1;
+        emit(S, { t: 'st', id: u.id, k, n: 1 });
+      }
+      return; /* a lit keg goes off after their turn */
+    }
     if (k === 'guard') {
       if (n <= 0) return;
       u.g += n;
@@ -779,16 +838,37 @@ const FT = (() => {
     if (mine && u.side === 'foe') fire_(S, 'word', u, k);
   });
   const catches = (S, u) => give(S, u, 'burn', Math.max(1, Math.round((S.foefire && !S.mineFire ? S.B * 2 : sc(S, 'craft', 2)) * (u.st.burn ? 0.5 : 1))), 1);
+  // fire on one square of oil is fire on all of it that hangs together
+  const slick = (X.slick = (S, L) => {
+    const o = L.slice(),
+      seen = new Set(L.map(p => key(S, ...p)));
+    for (let i = 0; i < o.length; i++) {
+      if (!oil(S, ...o[i])) continue;
+      for (const [a, b] of DIR) {
+        const p = [o[i][0] + a, o[i][1] + b],
+          k = key(S, ...p);
+        if (seen.has(k) || !oil(S, ...p)) continue;
+        seen.add(k);
+        o.push(p);
+      }
+    }
+    return o;
+  });
   const light = (X.light = (S, L, n = 2, foe) => {
     const done = [];
+    L = slick(S, L);
     for (const p of L)
-      if (on(S, ...p) && !wall(S, ...p) && !wet(S, ...p)) {
+      if (on(S, ...p) && !wall(S, ...p) && !wet(S, ...p) && !shallow(S, ...p)) {
         const k = key(S, ...p);
         S.fire[k] = Math.max(S.fire[k] || 0, n);
         const u = at(S, ...p);
         if (u && !foe && u.side === 'foe' && !u.slp && !done.includes(u)) {
           done.push(u);
           catches(S, u);
+        }
+        if (u && u.side === 'us' && !u.thing && oil(S, ...p) && !done.includes(u)) {
+          done.push(u);
+          give(S, u, 'burn', Math.max(1, Math.round(2 * S.B)));
         }
       }
     emit(S, { t: 'fire', L, on: 1 });
@@ -846,7 +926,7 @@ const FT = (() => {
     }
     if (u.hp > 0 && S.fire[key(S, y, c)] && !u.pal) {
       if (u.side === 'foe') catches(S, u);
-      else if (S.foefire) give(S, u, 'burn', Math.round(2 * S.B));
+      else if (S.foefire || oil(S, y, c)) give(S, u, 'burn', Math.max(1, Math.round(2 * S.B)));
     }
   });
   const bumpV = S => sc(S, 'strike', has(S, 'slam') ? 10 : R.bump) + (has(S, 'yballast') ? S.me.g : 0);
@@ -912,7 +992,7 @@ const FT = (() => {
     if (u.hp <= 0 || S.over || (u === S.me && has(S, 'moor'))) return;
     if (mine && has(S, 'yfar')) n++;
     if (dng(S, 'boots') && u.side === 'foe') n = Math.min(n, 1);
-    if (mine && u.side === 'foe' && u.s !== 2) fire_(S, 'shove', u);
+    if (mine && u.side === 'foe' && u.s !== 2 && !u.prop) fire_(S, 'shove', u);
     if (u.s === 2 && mine && count(S, '_boss', has(S, 'slam') ? R.slams : 1)) {
       const v = bumpV(S);
       fire_(S, 'shove', u);
@@ -947,7 +1027,7 @@ const FT = (() => {
           emit(S, { t: 'tick', id: w.id, k: 'bump', d: v });
           lose(S, w, v, 'bump');
         }
-        if (mine && !S.over) fire_(S, 'bump', u);
+        if (mine && !S.over && !u.prop) fire_(S, 'bump', u);
         break;
       }
       shift(S, u, y, c, 'push');
@@ -958,7 +1038,7 @@ const FT = (() => {
     if (u.hp <= 0 || u.thing || (u === S.me && has(S, 'moor'))) return;
     if (u.s === 2) return void (mine && swing(S, u, way(u, to), to, 1));
     if (dng(S, 'boots') && u.side === 'foe') n = Math.min(n, 1);
-    if (mine && u.side === 'foe' && u.s !== 2) fire_(S, 'shove', u);
+    if (mine && u.side === 'foe' && u.s !== 2 && !u.prop) fire_(S, 'shove', u);
     for (let i = 0; i < n && u.hp > 0 && gap(u, to) > 1; i++) {
       if (u.s === 2) return;
       const [ty, tc] = mid(to),
@@ -979,7 +1059,7 @@ const FT = (() => {
   const C = (X.card = (S, k) => S.K.cards[k.id || k]);
   // the squares you may walk for nothing at the start of a turn. S.foot: how many of S.free your first card ends. What an effect gives you stays
   const feet = (S, more = 0) => {
-    const n = Math.max(0, R.free - (has(S, 'nofree') || has(S, 'd_still') ? 1 : 0) + (has(S, 'stairs') ? 1 : 0) - (S.me.st.chill || 0));
+    const n = Math.max(0, (has(S, 'nofree') || has(S, 'd_still') ? 0 : R.free) + (has(S, 'stairs') ? 1 : 0) - (S.me.st.chill || 0));
     S.foot = has(S, 'stairs') ? 0 : n;
     S.free = n + more;
     S.shut = n || !(S.me.st.chill > 0) ? 0 : 2;
@@ -1073,7 +1153,7 @@ const FT = (() => {
       if (L.length && c.also)
         L.push(
           ...S.foes
-            .filter(q => q.hp > 0 && !q.slp && q !== e && gap(q, S.me) <= (c.rng || 1) + 0)
+            .filter(q => q.hp > 0 && !q.slp && !q.prop && q !== e && gap(q, S.me) <= (c.rng || 1) + 0)
             .sort((a, b) => gap(a, e) - gap(b, e))
             .slice(0, c.also)
         );
@@ -1132,6 +1212,7 @@ const FT = (() => {
         e.hp > 0 &&
         on(S, e.y, e.c) &&
         gap(e, m) <= (c.aim === 'near' ? 1 : c.rng) &&
+        (!e.prop || ((c.v || c.push || c.pull) && !c.blink && !c.by)) &&
         (!c.need || e.st[c.need]) &&
         !(c.blink && !backOf(S, e)) &&
         !(quiet && !(c.v || c.by || c.fx))
@@ -1286,7 +1367,7 @@ const FT = (() => {
         swing(S, e, way(e, a), a, 1);
       }
     if (c.lure)
-      for (const e of T.filter(e => e.s !== 2).sort((p, q) => gapTo(p, a.y, a.c) - gapTo(q, a.y, a.c)))
+      for (const e of T.filter(e => e.s !== 2 && !e.prop).sort((p, q) => gapTo(p, a.y, a.c) - gapTo(q, a.y, a.c)))
         for (let i = 0; i < c.lure && e.hp > 0 && !S.over; i++) {
           if (e.slp) wake(S, e.pk, 'hit');
           let b = null,
@@ -1669,7 +1750,7 @@ const FT = (() => {
   // early bosses have less life than their tier would give them: T10.bossLow of it up to tier T10.bossFlat, all of it from T10.bossTo on
   const bossLife = (X.bossLife = t => (t >= 1 && t < R.bossTo ? R.bossLow + (1 - R.bossLow) * Math.max(0, (t - R.bossFlat) / (R.bossTo - R.bossFlat)) : 1));
   const mk = (X.foe = (S, k, y, c, o = {}) => {
-    const d = FOES[k] || BOSS[k],
+    const d = FOES[k] || BOSS[k] || PROPS[k],
       rare = o.r || 0,
       hp = Math.max(1, Math.round(d.hp * (o.L || S.L) * [1, 1.5, 2.2][rare] * (o.x || 1) * (BOSS[k] ? bossLife(S.w.tier) : 1)));
     return {
@@ -1696,6 +1777,9 @@ const FT = (() => {
       slp: o.slp ? 1 : 0,
       turn: 0,
       int: null,
+      ...(PROPS[k] ? { prop: 1, hp: 1, max: 1 } : {}),
+      ...(o.cap ? { cap: 1 } : {}),
+      ...(o.purse ? { purse: o.purse } : {}),
       ...(o.bx ? { bx: o.bx } : {}),
       ...(o.run ? { run: 1, mv: 1 } : {}),
       ...(o.goer ? { goer: 1 } : {}),
@@ -1889,10 +1973,19 @@ const FT = (() => {
     }
     S.n0 += L.filter(e => !D(e).small).length || L.length;
     for (const w of S.w.packs[pk].waves || []) {
-      S.waves.push({ ...w, t: S.turn + w.t, L: null });
+      S.waves.push({ ...w, pk, t: S.turn + w.t, L: null });
       S.n0 += w.ks.length;
     }
-    emit(S, { t: 'wake', ids: L.map(e => e.id), pk, how, boss: L.some(e => e.boss) });
+    const cap = PK.order && L.find(e => e.cap);
+    if (was) {
+      S.cmds = [];
+      S.struck = S.mores = 0;
+    }
+    if (cap) {
+      S.cmds = [...(S.cmds || []), { k: PK.order, id: cap.id, pk }];
+      cap.of = L.length + (PK.waves || []).reduce((a, w) => a + w.ks.length, 0);
+    }
+    emit(S, { t: 'wake', ids: L.map(e => e.id), pk, how, boss: L.some(e => e.boss), ...(cap ? { order: PK.order, cap: cap.id } : {}), ...(PK.name ? { n: PK.name } : {}) });
     for (const e of L) {
       next(S, e);
       const t = prey(S, e);
@@ -1912,6 +2005,8 @@ const FT = (() => {
     if (S.mine || how === 'hit') S.call = [...(S.call || []), pk]; /* once the card or step that woke them has been played out: nobody is shoved onto them */
     else folk(S, 'wake', pk);
     fire_(S, 'wakes', S.me);
+    /* you walked up to them: those who strike come to meet you, as far as they can walk. Hit them while they sleep and they are only getting up */
+    if (was && how === 'near' && PK.meet !== 0 && !L.some(e => e.boss) && !S.w.fixed) for (const e of L) if (e.hp > 0 && !e.cap && e.int?.go && e.int.k !== 'shot' && !S.over) approach(S, e);
     if (!S.mine && how !== 'hit') crowd(S);
   });
   // never more than R.most awake at once: once the card or step that woke them has been played out, the rest go and wait, as they are, until there is room.
@@ -1921,7 +2016,7 @@ const FT = (() => {
     S.many = 0;
     const A = awake(S).filter(e => !e.half),
       n = A.length - R.most,
-      v = e => (e.nw ? 0 : 4) + (e.hp < e.max || e.st.burn || e.st.poison || e.st.bleed ? 2 : 0) + (e.lead || e.carry ? 1 : 0);
+      v = e => (e.nw ? 0 : 4) + (e.hp < e.max || e.st.burn || e.st.poison || e.st.bleed ? 2 : 0) + (e.lead || e.carry ? 1 : 0) + (e.cap ? 8 : 0);
     if (n > 0) {
       const L = A.filter(e => !e.boss && !e.run)
           .sort((a, b) => v(a) - v(b) || gap(b, S.me) - gap(a, S.me))
@@ -1963,6 +2058,8 @@ const FT = (() => {
     sigs(S, 'rest');
     folk(S, 'rest');
     fire_(S, 'packdown', m);
+    /* a company beaten: a breather. w.mend is the share of your life it gives back */
+    if (S.w.mend) heal(S, m, Math.round(m.max * S.w.mend));
     S.quiet = 1;
     S.turns += S.turn;
     S.turn = 0;
@@ -1971,6 +2068,8 @@ const FT = (() => {
     S.fire = {};
     S.late = [];
     S.waves = [];
+    S.cmds = [];
+    S.struck = 0;
     S.nbreath = S.ndraw = S.nfree = 0;
     for (const p of S.pals) {
       p.g = 0;
@@ -2221,26 +2320,32 @@ const FT = (() => {
   const choose = (S, e) => {
     const b = e.int,
       t = prey(S, e),
-      mv = Math.max(0, e.mv + (b.seek ? 1 : 0) - (e.st.chill || 0)),
+      mv = Math.max(0, pace(S, e) + (b.seek ? 1 : 0) - (e.st.chill || 0)),
       W = Object.values(walks(S, e, mv)),
       F = (e.goer && mode(S, 'goal', e)) || flood(S, t, b.seek),
       y0 = e.y,
       c0 = e.c,
       f0 = e.f,
-      abs = FREE.includes(b.k);
+      abs = FREE.includes(b.k),
+      near3 = !e.boss && closing(S);
     let best = null;
     for (const p of W) {
       e.y = p.y;
       e.c = p.c;
       let base = p.n * 0.3 + (e.st.bleed ? p.n * 0.1 : 0);
       for (const q of p.path) if (S.fire[key(S, ...q)]) base += 1.5;
+      if (!e.boss) {
+        for (const u of S.foes)
+          if (u !== e && u.hp > 0 && !u.slp && gapTo(u, p.y, p.c) <= 1) base += u.prop ? 0.8 : under(S, e, 'ranks') ? -0.35 : 0.35; /* room between them, unless they are told to close up */
+        if (shallow(S, p.y, p.c)) base += 0.4;
+      }
       const g = gap(e, t),
         fl = (F[key(S, p.y, p.c)] ?? 30) * 1.1;
       if (e.goer) base += (F[key(S, p.y, p.c)] ?? 30) * 0.5;
       for (const f of abs ? [way(e, t)] : DIR) {
         e.f = f;
         let v = base;
-        if (abs) v += e.boss ? (b.k === 'ring' ? g * 2 : 0) : b.k === 'burst' ? g * 2 : Math.abs(g - 3) * 1.2;
+        if (abs) v += e.boss ? (b.k === 'ring' ? g * 2 : 0) : b.k === 'burst' ? g * 2 : Math.abs(g - (near3 ? 2 : e.cap ? 5 : 4)) * 1.2;
         else {
           const L = blowCells(S, e);
           let h = 0;
@@ -2248,8 +2353,9 @@ const FT = (() => {
           v += h ? -20 : fl + (side(e, t.y, t.c) > 0 ? -0.5 : 0);
           if (h) {
             for (const u of bodies(S, L, e)) if (u.side === 'foe' && u !== t) v += 3;
+            if (!t.thing && !e.boss && g === 1 && pinch(S, e, t)) v -= 2.5; /* across from a friend: caught between */
           }
-          if (b.k === 'shot') v += g < 2 ? 2 : 0;
+          if (b.k === 'shot') v += g < 2 ? 2 : e.boss || near3 ? 0 : -0.3 * Math.min(g, 5);
         }
         if (!best || v < best.v - 1e-9) best = { v, p, f };
       }
@@ -2586,6 +2692,7 @@ const FT = (() => {
     S.drank = 0;
     S.carry = 0;
     S.lent = 0;
+    S.struck = 0;
     if (S.tmight) {
       S.me.st.might = Math.max(0, (S.me.st.might || 0) - S.tmight);
       if (!S.me.st.might) delete S.me.st.might;
@@ -2629,7 +2736,8 @@ const FT = (() => {
     for (const w of S.waves)
       if (!w.L && w.t <= S.turn + 1) {
         const E = [],
-          f = w.from || 'n';
+          f = w.from || 'n',
+          H = w.from ? [] : mix_(S, (S.w.hatch || []).filter(([y, c]) => on(S, y, c)));
         for (let y = S.top; y < S.top + S.w.rows; y++)
           for (let c = S.col; c < S.col + CN(S); c++)
             if (
@@ -2642,6 +2750,8 @@ const FT = (() => {
             )
               E.push([y, c]);
         mix_(S, E);
+        /* up through the hatches first, whatever stands on them now; more than there are come one after the other round the same ones, or over the edge */
+        if (H.length) E.splice(0, 99, ...(w.ks.length > H.length * 2 ? [...H, ...E] : H));
         w.L = w.ks.map((k, i) => ({ ...(k.k ? { k: k.k, o: k } : { k }), p: E[i % Math.max(1, E.length)] || [S.top, S.col + (i % CN(S))] }));
         emit(S, { t: 'coming', L: w.L, n: w.t - S.turn });
       }
@@ -2662,20 +2772,34 @@ const FT = (() => {
         left.push(w);
         continue;
       }
-      const L = [];
+      const L = [],
+        held = [];
       for (const x of w.L) {
+        /* the lid is held down by you or yours: he stays below, and drowns if it goes on */
+        const lid = S.w.hatch?.some(q => q[0] === x.p[0] && q[1] === x.p[1]) && at(S, ...x.p);
+        if (lid && lid.side === 'us') {
+          const n = (x.held || 0) + 1;
+          emit(S, { t: 'lid', y: x.p[0], c: x.p[1], n, of: R.lid, k: x.k, dead: n >= R.lid ? 1 : 0 });
+          if (n < R.lid) held.push({ ...x, held: n });
+          else {
+            S.kills++;
+            if (x.o?.u) drops(S, { ...x.o.u, y: x.p[0], c: x.p[1], cap: 0 });
+          }
+          continue;
+        }
         const p = awake(S).length < R.most && (free(x.p) ? x.p : box(S, ...x.p, 2).find(free) || box(S, ...x.p, 9).find(free));
         if (!p) {
           L.push(x);
           continue;
         }
-        const e = x.o?.u ? { ...cu(x.o.u), y: p[0], c: p[1] } : mk(S, x.k, ...p, x.o || (w.x ? { x: w.x, bx: w.bx } : {}));
+        const e = x.o?.u ? { ...cu(x.o.u), y: p[0], c: p[1] } : mk(S, x.k, ...p, { ...(w.x ? { x: w.x, bx: w.bx } : {}), ...x.o, pk: w.pk ?? null });
         S.foes.push(e);
         next(S, e);
         e.f = way(e, prey(S, e));
         aimed(S, e);
         emit(S, { t: 'spawn', id: e.id, how: 'wave' });
       }
+      if (held.length) left.push({ ...w, t: S.turn + 1, L: held, ks: held.map(x => x.o || x.k) });
       if (L.length) left.push({ ...w, t: S.turn + 1, full: 1, L, ks: L.map(x => x.o || x.k) }); /* no room yet: they stay where they are shown */
     }
     S.waves = left;
@@ -2731,10 +2855,11 @@ const FT = (() => {
     S.held = !S.moved;
     S.walked1 = S.walked === 1 ? 1 : 0;
     if (S.held) S.holds++;
+    S.struck = 0;
     emit(S, { t: 'theirs' });
     /* a slam turned on a friend comes down before the friend walks off */ const slow = e => (e.fool && e.int && !e.int.go ? 0 : 1);
     for (const e of [...S.foes].sort((a, b) => slow(a) - slow(b))) {
-      if (e.hp <= 0 || e.slp || S.over) continue;
+      if (e.hp <= 0 || e.slp || e.prop || S.over) continue;
       if (e.isnew) {
         e.isnew = 0;
         continue;
@@ -2792,6 +2917,7 @@ const FT = (() => {
           if (e.hp >= (e.hp0 ?? e.hp)) heal(S, e, Math.round(e.max / 4));
         }
         if (e.tr === 'stone') give(S, e, 'guard', Math.round(5 * S.L));
+        if (!e.cap && under(S, e, 'shields')) give(S, e, 'guard', Math.max(1, Math.round(R.shields * S.L)));
         if (e.tr === 'savage') give(S, e, 'might', Math.round(2 * S.B));
         if (e.tr === 'mend') heal(S, e, Math.round(e.max * 0.08));
         tick(S, e);
@@ -2808,6 +2934,10 @@ const FT = (() => {
     }
     S.yet = S.acts = 0;
     if (S.over) return;
+    /* lit kegs, and those that stand in fire */
+    for (const e of S.foes)
+      if (e.prop && e.hp > 0 && (e.lit || S.fire[key(S, e.y, e.c)]) && !S.over && on(S, e.y, e.c)) lose(S, e, 1, 'burn');
+    if (S.over) return;
     for (const u of [S.me, ...S.pals])
       if (u.hp > 0) {
         tick(S, u);
@@ -2823,6 +2953,12 @@ const FT = (() => {
     if (S.over) return;
     mode(S, 'end');
     if (S.over) return;
+    for (const o of S.cmds || [])
+      if (o.k === 'more' && S.turn % R.more === 0 && (S.mores || 0) < R.moreMax && S.foes.some(e => e.id === o.id && e.hp > 0 && !froze(e))) {
+        S.mores = (S.mores || 0) + 1;
+        S.waves.push({ t: S.turn + 1, L: null, pk: o.pk, x: 0.6, bx: 0.7, ks: S.mores % 2 ? ['husk', 'hound'] : ['husk', 'husk'] });
+        emit(S, { t: 'called', id: o.id });
+      }
     S.turn++;
     arrive(S);
     waveSpots(S);
@@ -2944,7 +3080,7 @@ const FT = (() => {
       e.f = f0;
       return L;
     };
-    const ways = e => Object.values(walks(S, e, Math.max(0, e.mv + (e.int.seek ? 1 : 0) - (e.st.chill || 0)))),
+    const ways = e => Object.values(walks(S, e, Math.max(0, pace(S, e) + (e.int.seek ? 1 : 0) - (e.st.chill || 0)))),
       upon = (e, w, y, c) => is({ ...e, y: w.y, c: w.c }, y, c) || w.path.some(q => is({ ...e, y: q[0], c: q[1] }, y, c));
     for (const e of goes) {
       if (e.run) {
@@ -3147,6 +3283,8 @@ const FT = (() => {
       hidden: 0,
       store: 0,
       got: [],
+      cmds: [],
+      struck: 0,
       foes: [],
       pals: [],
       ps: w.packs.map(() => 0),
@@ -3210,11 +3348,16 @@ const FT = (() => {
     }
     let u = 0;
     S.draw = K.deck.map(id => ({ id, u: ++u }));
+    kegs(S);
     bring(S);
     follow(S);
     if (S.pals[0] && wall(S, S.pals[0].y, S.pals[0].c)) follow(S);
     fresh(S);
     return S;
+  };
+  // what stands about on the ground: w.kegs [[y, c]]
+  const kegs = S => {
+    for (const [y, c] of S.w.kegs || []) if (!S.foes.some(e => e.hp > 0 && is(e, y, c))) S.foes.push(mk(S, 'keg', y, c));
   };
   // another room, the same person: life, flasks and who is with you stay, all else begins again. Everybody in it is awake
   X.enter = (S, w) => {
@@ -3236,10 +3379,13 @@ const FT = (() => {
       clear: 0,
       store: 0,
       many: 0,
+      cmds: [],
+      struck: 0,
       quiet: 1,
       turn: 0,
       wk: undefined
     });
+    kegs(S);
     [S.me.y, S.me.c] = w.me;
     S.me.g = 0;
     S.me.st = {};
