@@ -288,7 +288,12 @@ const uSig = (() => {
         t = e && FT.passTo(S, e);
       o.pass = t ? [{ a: e.id, b: t.id }] : (i >= 0 && a.pre?.N.ev ? a.pre.N.ev : []).filter(e => e.t === 'pass').map(e => ({ a: e.a, b: e.b }));
     }
-    if (cls === 'storm' && !S.quiet && S.store > 0 && S.nc === (FT.has(S, 'thunder2') ? 1 : 2)) o.arc = FT.arcCells(S);
+    if (cls === 'storm' && !S.quiet) {
+      // with a rod in hand the line it would make, never the one that stands now
+      const N = i >= 0 && a.pre?.N && !a.pre.N.quiet && !a.pre.N.over ? a.pre.N : null;
+      if (k && FT.card(S, k).rod) o.arc = N ? FT.arcCells(N) : [];
+      else if (S.store > 0 && S.nc === (FT.has(S, 'thunder2') ? 1 : 2)) o.arc = FT.arcCells(N || S);
+    }
     const z = S.hand.find(k => k.hid);
     if (z) {
       const n = q(`#fight .g-card[data-u="${z.u}"]:not(.gone) .co`),
@@ -337,6 +342,7 @@ const uSig = (() => {
       if (t) o.push(`<b class="w-burn g-kw">${e.n} Burn</b> goes to ${t.nm || 'the ' + nm(t).replace(/^the /, '')}`);
     }
     if (N.rushed && !S.rushed && S.mine !== 1) o.push(`<b class="ok">${K > 1 && S.tk < 2 ? 'Three' : 'The third'} this turn: 1 breath and a card</b>`);
+    if (c?.rod && !N.over && !N.quiet && N.pals.filter(p => p.hp > 0 && p.k === 'rod').length > 1) o.push('Stored Thunder would strike the marked squares');
     const no = c?.draw && !N.over && !N.quiet && N.seen === S.seen ? X.noDraw(N, c, S) : '';
     if (no) o.push(`<b class="wrn">${no}</b>`);
     return o.length ? o.join('. ') + '. ' : '';
@@ -377,6 +383,7 @@ const uSig = (() => {
     if (!w || S.over || S.quiet || S.ev.some(e => e.t === 'draw' && !e.back)) return;
     const t = X.noDraw(S, w.c, w.S0);
     if (t) X.note(t, w.x, w.y);
+    return t;
   };
   // a line where the eye is: in the gap a card has left, at the pin just pressed
   X.note = (t, x, y) => {
