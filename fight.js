@@ -1925,6 +1925,7 @@ const FT = (() => {
     const seat = S.w.seatTop ?? 0;
     let t = Math.max(0, Math.min(S.top, Math.max(S.me.y, to) - (S.w.rows - 2)));
     /* a side room goes out of sight only once you have gone by its door */ for (const e of asleep(S)) if (e.y > S.me.y && on(S, e.y, e.c)) t = Math.max(t, Math.min(S.top, e.y + e.s - S.w.rows, S.me.y - 4));
+    /* but never so long that you walk in among the next company before it is there */ S.w.packs.forEach((P, i) => !S.ps[i] && P.y0 < S.top && P.y0 >= Math.max(S.me.y, to) - (S.w.rows - 2) && (t = Math.min(t, P.y0)));
     if (S.me.y <= S.w.gate) t = Math.min(t, seat);
     if (t !== S.top) {
       const d = t - S.top;
