@@ -718,7 +718,7 @@ const FIGHT = (() => {
       if (S.aim.k === 'run') I.way = AIMS.way(S)?.path;
     }
     for (const w of S.waves) if (w.L && w.t <= S.turn + 1) for (const p of w.L) {
-          const hat = (S.w.hatch || []).some(q => q[0] === p.p[0] && q[1] === p.p[1]);
+          const hat = !p.side && (S.w.hatch || []).some(q => q[0] === p.p[0] && q[1] === p.p[1]);
           I.waves.push({ y: p.p[0], c: p.p[1], now: 1, hat });
           if (hat && !I.hats.some(q => q.y === p.p[0] && q.c === p.p[1])) I.hats.push({ y: p.p[0], c: p.p[1], now: 1, n: p.held || 0, of: T10.lid, us: FT.at(S, ...p.p)?.side === 'us' });
         }
