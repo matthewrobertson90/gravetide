@@ -1794,14 +1794,14 @@ const GEAR = (() => {
   });
   // the Long Count is about how many cards you play, so there it is every card that gains
   const count = (c, at) => {
-    if (at > 1) lift(c, 1.4);
+    if (at > 1) lift(c, 1.5);
     if ((c.v || c.by || c.guard) && !c.swell) { c.swell = 1; c.tx += ' As your third card or later in a turn, it lands twice.'; }
   };
   // what it does at the first step and the second, in words. more: only what the second adds
   X.worksText = (id, at, more) => {
     const W = WORKS[id], i = at - 1;
-    if (W.all) return more ? 'they do two fifths more as well' : `Every card that hits or gives Guard lands twice as your third or later in a turn${i ? ', and does two fifths more' : ''}.`;
-    const x = ['half as much again', 'two and a half times as much'][i], and = W.life ? `, and you have ${Math.round((W.life[i] - 1) * 100)}% more life` : W.side ? ', and so does whoever fights beside you' : '';
+    if (W.all) return more ? 'they do half as much again as well' : `Every card that hits or gives Guard lands twice as your third or later in a turn${i ? ', and does half as much again' : ''}.`;
+    const x = ['twice as much', 'three times as much'][i], and = W.life ? `, and you have ${Math.round((W.life[i] - 1) * 100)}% more life` : W.side ? ', and so does whoever fights beside you' : '';
     return more ? `they do ${x}${and}` : `Cards that ${W.c} do ${x}${and}.`;
   };
   const NM = { reaver: 'Tallyman', pyre: 'Wrecklight', storm: 'Steeplejack', stalker: 'Smuggler', binder: 'Wakekeeper' };
