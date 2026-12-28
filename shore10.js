@@ -242,6 +242,7 @@ const SHORE = (() => {
       out = { n: P.n, d: P.d, order: t >= 3 ? (rnd() < 0.4 ? P.o2 : P.o) : null, watch: P.watch };
     for (const r of 'BFSL') out[r] = (P[r] || []).map(k => ({ k, ...part(k) }));
     if (t < 2) out.F = out.F.slice(0, 2);
+    if (t >= 3 && t <= 5) (out.F.length > 2 ? out.F : out.L.length > 1 ? out.L : out.S.length > 1 ? out.S : []).pop(); /* one fewer while he is still learning: studio/twelve/BALANCE.md */
     const more = (o.big || 0) + (t >= 7 ? 1 : 0) + (t >= 13 ? 1 : 0) + (o.full ? 1 : 0);
     for (let i = 0; i < more; i++) out.F.push({ k: i % 2 ? 'hound' : 'husk', ...PAR.file });
     out.C = { k: P.C, cap: t >= 3 ? 1 : 0, ...(t >= 3 ? PAR.cap : part(P.C)) };
