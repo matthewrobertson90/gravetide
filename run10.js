@@ -45,6 +45,7 @@ class Run {
             weak: M.weak ?? GEAR.might(h, this.K) - M.tier >= 2.5,
             danger: M.danger,
             land: M.land,
+            not: Array.isArray(h.co) ? h.co.filter(n => typeof n === 'string').slice(0, 5) : [], // whom you met on the last maps
             fork: M.fork,
             rival: M.rival,
             first: M.first,
@@ -55,6 +56,7 @@ class Run {
           },
           R
         );
+        h.co = [...this.w.packs.filter(P => P.order || P.d).map(P => P.name), ...(Array.isArray(h.co) ? h.co : [])].slice(0, 5);
         GEAR.stock(h, this.w, { up: M.up, odd: M.odd, danger: this.dn, from: M.kin, ...M.stock });
         if (aim) AIMS.stow(this.w);
         if (typeof PEOPLE !== 'undefined') PEOPLE.lay(this);

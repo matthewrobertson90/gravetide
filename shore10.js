@@ -98,39 +98,39 @@ const SHORE = (() => {
 
     .S..#..$.  ..C.#..M.  .F..#.Z..  ..F.#..Q.  L...#.Z..  ....#....  ..K.#....  .........  .........  ..#...#..`));
   const mirror = T => T.map(r => [...r].reverse().join(''));
-  // who comes together, and how. t: from which tier. C the captain. W: who comes later, [turns after they wake, who]. o: his order, from the third tier on. d: what they are up to, one line
+  // who comes together, and how. t: from which tier. C the captain. W: who comes later, [turns after they wake, who]. o, o2: his order, one of the two, from the third tier on. d: what they are up to, one line
   // The names are those of a harbour town. What they do is in their kinds, their places and the order
   const COMPANY = (X.COMPANY = [
-    { n: 'The Slipway', t: 1, o: 'quick', C: 'husk', F: ['husk', 'husk'], L: ['hound'], W: [[2, ['husk']]], d: 'Plain folk, coming straight up the ramp.' },
-    { n: 'The Rowing Club', t: 1, o: 'pile', C: 'archer', F: ['husk', 'husk'], L: ['hound'], W: [[2, ['skitter', 'skitter']]], d: 'One shoots while the others row in.' },
-    { n: 'Low Tide', t: 1, o: 'more', C: 'husk', F: ['skitter', 'skitter', 'skitter'], L: ['skitter'], W: [[2, ['skitter', 'skitter']]], d: 'Small ones, and never the last of them.' },
-    { n: 'The Kennels', t: 1, o: 'quick', C: 'husk', F: ['husk'], L: ['hound', 'hound'], W: [[2, ['hound']]], d: 'Hounds round both sides at once.' },
-    { n: 'The Rock Pool', t: 2, o: 'ranks', C: 'lamplighter', F: ['crab', 'crab'], S: ['archer'], L: ['skitter', 'skitter'], W: [[3, ['skitter', 'skitter']]], d: 'Two shells, and somebody shooting over them.' },
-    { n: 'Evensong', t: 2, o: 'more', C: 'acolyte', F: ['husk', 'husk', 'husk'], S: ['acolyte'], W: [[2, ['hound', 'hound']]], d: 'They curse the ground and send the rest across it.' },
-    { n: 'The Night Round', t: 2, o: 'shields', C: 'lamplighter', F: ['husk', 'husk', 'husk'], S: ['wisp'], L: ['hound'], W: [[3, ['husk', 'husk']]], d: 'Every turn you wait they are stronger.' },
-    { n: 'The Gasworks', t: 2, o: 'quick', C: 'lamplighter', F: ['husk', 'bloater', 'husk'], L: ['skitter', 'skitter'], W: [[2, ['bloater', 'husk']]], d: 'Two of them go off. Decide beside whom.' },
-    { n: 'The Shield Wall', t: 3, o: 'ranks', C: 'whaler', F: ['crab', 'crab', 'crab'], S: ['archer', 'archer'], W: [[3, ['husk', 'husk']]], d: 'Three shells in a row, bows behind.' },
-    { n: 'The Whale Hunt', t: 3, o: 'pile', C: 'acolyte', F: ['husk', 'husk'], S: ['whaler', 'whaler'], L: ['hound', 'hound'], W: [[2, ['hound', 'husk']]], d: 'They harpoon you, and drag you in among the rest.' },
-    { n: 'The Big Man', t: 3, o: 'shields', C: 'netter', B: ['brute'], F: ['husk', 'husk'], S: ['archer'], L: ['hound'], W: [[3, ['husk', 'husk']]], d: 'They hold you still for him.' },
-    { n: 'The Net Loft', t: 3, o: 'quick', C: 'netter', F: ['husk', 'husk', 'husk'], S: ['netter', 'archer'], W: [[2, ['skitter', 'skitter', 'skitter']]], d: 'First your feet, then you.' },
-    { n: 'Market Day', t: 3, o: 'more', C: 'potter', F: ['husk', 'husk', 'husk'], S: ['potter'], L: ['hound', 'hound'], W: [[3, ['husk', 'husk']]], d: 'Pots from the back, elbows from the front.' },
-    { n: 'Low Water', t: 3, o: 'pile', C: 'archer', F: ['eels', 'eels'], S: ['archer'], L: ['skitter', 'skitter'], W: [[3, ['eels']]], d: 'Cut one, and there are two.' },
-    { n: 'The Powder Store', t: 4, o: 'grudge', C: 'archer', F: ['husk', 'stoker', 'husk'], S: ['acolyte'], L: ['skitter', 'skitter'], W: [[2, ['stoker', 'husk']]], d: 'Three turns, and he goes off.' },
-    { n: 'Choir Practice', t: 4, o: 'shields', C: 'acolyte', F: ['chorister', 'chorister', 'chorister', 'chorister'], S: ['acolyte'], W: [[2, ['chorister', 'chorister']]], d: 'What one takes they all take, a little.' },
-    { n: 'The Firing Line', t: 4, o: 'pile', C: 'whaler', F: ['crab', 'crab'], S: ['archer', 'archer', 'archer'], W: [[2, ['husk', 'husk']]], d: 'Stay out of the lines, or behind something.' },
-    { n: 'The Runaway', t: 4, o: 'quick', C: 'lamplighter', F: ['husk', 'husk'], S: ['cart', 'cart'], L: ['hound'], W: [[2, ['hound', 'hound']]], d: 'Two carts at the top of the hill. Mind the road.' },
-    { n: 'The Funeral', t: 5, o: 'grudge', C: 'acolyte', F: ['bearer', 'husk', 'husk', 'husk'], L: ['hound'], W: [[3, ['husk', 'husk']]], d: 'The first to die gets up again.' },
-    { n: 'The Sick Ward', t: 5, o: 'shields', C: 'lamplighter', F: ['leech', 'husk', 'husk'], S: ['wisp', 'wisp'], W: [[3, ['leech']]], d: 'They heal faster than they fall, if you let them.' },
-    { n: 'The Glass House', t: 5, o: 'ranks', C: 'netter', F: ['ray', 'ray', 'husk'], S: ['archer'], L: ['hound'], W: [[3, ['ray']]], d: 'They learn your cards.' },
-    { n: 'The Reef', t: 5, o: 'ranks', C: 'whaler', F: ['husk', 'buoy', 'husk'], S: ['archer'], L: ['skitter', 'skitter', 'skitter'], W: [[3, ['skitter', 'skitter']]], d: 'She takes half of what is meant for them.' },
-    { n: 'The Procession', t: 5, o: 'grudge', C: 'acolyte', B: ['brute'], F: ['husk', 'husk', 'husk'], S: ['acolyte'], W: [[3, ['husk', 'hound']]], d: 'Two crosses, and a club for whoever stands still.' },
-    { n: 'The Boarding Party', t: 6, o: 'more', C: 'lamplighter', F: ['crab', 'husk', 'husk'], S: ['whaler'], L: ['hound', 'hound'], W: [[2, ['husk', 'hound']]], d: 'From the front, from the sides, and from below.' },
-    { n: 'The Wake', t: 7, o: 'grudge', C: 'acolyte', F: ['bearer', 'leech', 'husk'], S: ['potter'], L: ['hound', 'hound'], W: [[3, ['bearer']]], d: 'Nobody here stays down the first time.' },
-    { n: 'The Works Outing', t: 7, o: 'more', C: 'potter', F: ['stoker', 'crab', 'stoker', 'husk'], S: ['cart'], W: [[2, ['stoker', 'husk']]], d: 'Powder in front, a cart behind.' },
-    { n: 'Two Bells', t: 8, o: 'shields', C: 'lamplighter', B: ['brute'], F: ['brute', 'husk'], S: ['whaler'], L: ['hound', 'hound'], W: [[3, ['brute']]], d: 'Two clubs, and somebody to drag you under them.' },
-    { n: 'The Black Mass', t: 8, o: 'pile', C: 'acolyte', F: ['crab', 'crab', 'husk'], S: ['acolyte', 'acolyte'], W: [[2, ['hound', 'hound']]], d: 'Three crosses a turn. Keep moving.' },
-    { n: 'The Pack', t: 8, o: 'pile', C: 'whaler', F: ['hound', 'hound'], L: ['hound', 'hound', 'hound'], W: [[2, ['hound', 'hound']]], d: 'All of them at once, from everywhere.' },
-    { n: 'The Drowned Regiment', t: 10, o: 'ranks', C: 'brute', F: ['husk', 'crab', 'crab', 'husk'], S: ['archer', 'archer', 'acolyte'], W: [[2, ['husk', 'husk']], [4, ['husk', 'archer']]], d: 'The only ones who still keep in step.' }
+    { n: 'The Slipway', t: 1, o: 'quick', o2: 'pile', C: 'husk', F: ['husk', 'husk'], L: ['hound'], W: [[2, ['husk']]], d: 'Plain folk, coming straight up the ramp.' },
+    { n: 'The Rowing Club', t: 1, o: 'pile', o2: 'more', C: 'archer', F: ['husk', 'husk'], L: ['hound'], W: [[2, ['skitter', 'skitter']]], d: 'One shoots while the others row in.' },
+    { n: 'Low Tide', t: 1, o: 'more', o2: 'pile', C: 'husk', F: ['skitter', 'skitter', 'skitter'], L: ['skitter'], W: [[2, ['skitter', 'skitter']]], d: 'Small ones, and never the last of them.' },
+    { n: 'The Kennels', t: 1, o: 'quick', o2: 'grudge', C: 'husk', F: ['husk'], L: ['hound', 'hound'], W: [[2, ['hound']]], d: 'Hounds round both sides at once.' },
+    { n: 'The Rock Pool', t: 2, o: 'ranks', o2: 'shields', C: 'lamplighter', F: ['crab', 'crab'], S: ['archer'], L: ['skitter', 'skitter'], W: [[3, ['skitter', 'skitter']]], d: 'Two shells, and somebody shooting over them.' },
+    { n: 'Evensong', t: 2, o: 'more', o2: 'grudge', C: 'acolyte', F: ['husk', 'husk', 'husk'], S: ['acolyte'], W: [[2, ['hound', 'hound']]], d: 'They curse the ground and send the rest across it.' },
+    { n: 'The Night Round', t: 2, o: 'shields', o2: 'ranks', C: 'lamplighter', F: ['husk', 'husk', 'husk'], S: ['wisp'], L: ['hound'], W: [[3, ['husk', 'husk']]], d: 'Every turn you wait they are stronger.' },
+    { n: 'The Gasworks', t: 2, o: 'quick', o2: 'more', C: 'lamplighter', F: ['husk', 'bloater', 'husk'], L: ['skitter', 'skitter'], W: [[2, ['bloater', 'husk']]], d: 'Two of them go off. Decide beside whom.' },
+    { n: 'The Shield Wall', t: 3, o: 'ranks', o2: 'shields', C: 'whaler', F: ['crab', 'crab', 'crab'], S: ['archer', 'archer'], W: [[3, ['husk', 'husk']]], d: 'Three shells in a row, bows behind.' },
+    { n: 'The Whale Hunt', t: 3, o: 'pile', o2: 'quick', C: 'acolyte', F: ['husk', 'husk'], S: ['whaler', 'whaler'], L: ['hound', 'hound'], W: [[2, ['hound', 'husk']]], d: 'They harpoon you, and drag you in among the rest.' },
+    { n: 'The Big Man', t: 3, o: 'shields', o2: 'grudge', C: 'netter', B: ['brute'], F: ['husk', 'husk'], S: ['archer'], L: ['hound'], W: [[3, ['husk', 'husk']]], d: 'They hold you still for him.' },
+    { n: 'The Net Loft', t: 3, o: 'quick', o2: 'pile', C: 'netter', F: ['husk', 'husk', 'husk'], S: ['netter', 'archer'], W: [[2, ['skitter', 'skitter', 'skitter']]], d: 'First your feet, then you.' },
+    { n: 'Market Day', t: 3, o: 'more', o2: 'quick', C: 'potter', F: ['husk', 'husk', 'husk'], S: ['potter'], L: ['hound', 'hound'], W: [[3, ['husk', 'husk']]], d: 'Pots from the back, elbows from the front.' },
+    { n: 'Low Water', t: 3, o: 'pile', o2: 'grudge', C: 'archer', F: ['eels', 'eels'], S: ['archer'], L: ['skitter', 'skitter'], W: [[3, ['eels']]], d: 'Cut one, and there are two.' },
+    { n: 'The Powder Store', t: 4, o: 'grudge', o2: 'quick', C: 'archer', F: ['husk', 'stoker', 'husk'], S: ['acolyte'], L: ['skitter', 'skitter'], W: [[2, ['stoker', 'husk']]], d: 'Three turns, and he goes off.' },
+    { n: 'Choir Practice', t: 4, o: 'shields', o2: 'grudge', C: 'acolyte', F: ['chorister', 'chorister', 'chorister', 'chorister'], S: ['acolyte'], W: [[2, ['chorister', 'chorister']]], d: 'What one takes they all take, a little.' },
+    { n: 'The Firing Line', t: 4, o: 'pile', o2: 'more', C: 'whaler', F: ['crab', 'crab'], S: ['archer', 'archer', 'archer'], W: [[2, ['husk', 'husk']]], d: 'Stay out of the lines, or behind something.' },
+    { n: 'The Runaway', t: 4, o: 'quick', o2: 'more', C: 'lamplighter', F: ['husk', 'husk'], S: ['cart', 'cart'], L: ['hound'], W: [[2, ['hound', 'hound']]], d: 'Two carts at the top of the hill. Mind the road.' },
+    { n: 'The Funeral', t: 5, o: 'grudge', o2: 'quick', C: 'acolyte', F: ['bearer', 'husk', 'husk', 'husk'], L: ['hound'], W: [[3, ['husk', 'husk']]], d: 'The first to die gets up again.' },
+    { n: 'The Sick Ward', t: 5, o: 'shields', o2: 'ranks', C: 'lamplighter', F: ['leech', 'husk', 'husk'], S: ['wisp', 'wisp'], W: [[3, ['leech']]], d: 'They heal faster than they fall, if you let them.' },
+    { n: 'The Glass House', t: 5, o: 'ranks', o2: 'shields', C: 'netter', F: ['ray', 'ray', 'husk'], S: ['archer'], L: ['hound'], W: [[3, ['ray']]], d: 'They learn your cards.' },
+    { n: 'The Reef', t: 5, o: 'ranks', o2: 'pile', C: 'whaler', F: ['husk', 'buoy', 'husk'], S: ['archer'], L: ['skitter', 'skitter', 'skitter'], W: [[3, ['skitter', 'skitter']]], d: 'She takes half of what is meant for them.' },
+    { n: 'The Procession', t: 5, o: 'grudge', o2: 'ranks', C: 'acolyte', B: ['brute'], F: ['husk', 'husk', 'husk'], S: ['acolyte'], W: [[3, ['husk', 'hound']]], d: 'Two crosses, and a club for whoever stands still.' },
+    { n: 'The Boarding Party', t: 6, o: 'more', o2: 'pile', C: 'lamplighter', F: ['crab', 'husk', 'husk'], S: ['whaler'], L: ['hound', 'hound'], W: [[2, ['husk', 'hound']]], d: 'From the front, from the sides, and from below.' },
+    { n: 'The Wake', t: 7, o: 'grudge', o2: 'ranks', C: 'acolyte', F: ['bearer', 'leech', 'husk'], S: ['potter'], L: ['hound', 'hound'], W: [[3, ['bearer']]], d: 'Nobody here stays down the first time.' },
+    { n: 'The Works Outing', t: 7, o: 'more', o2: 'grudge', C: 'potter', F: ['stoker', 'crab', 'stoker', 'husk'], S: ['cart'], W: [[2, ['stoker', 'husk']]], d: 'Powder in front, a cart behind.' },
+    { n: 'Two Bells', t: 8, o: 'shields', o2: 'quick', C: 'lamplighter', B: ['brute'], F: ['brute', 'husk'], S: ['whaler'], L: ['hound', 'hound'], W: [[3, ['brute']]], d: 'Two clubs, and somebody to drag you under them.' },
+    { n: 'The Black Mass', t: 8, o: 'pile', o2: 'ranks', C: 'acolyte', F: ['crab', 'crab', 'husk'], S: ['acolyte', 'acolyte'], W: [[2, ['hound', 'hound']]], d: 'Three crosses a turn. Keep moving.' },
+    { n: 'The Pack', t: 8, o: 'pile', o2: 'quick', C: 'whaler', F: ['hound', 'hound'], L: ['hound', 'hound', 'hound'], W: [[2, ['hound', 'hound']]], d: 'All of them at once, from everywhere.' },
+    { n: 'The Drowned Regiment', t: 10, o: 'ranks', o2: 'grudge', C: 'brute', F: ['husk', 'crab', 'crab', 'husk'], S: ['archer', 'archer', 'acolyte'], W: [[2, ['husk', 'husk']], [4, ['husk', 'archer']]], d: 'The only ones who still keep in step.' }
   ]);
   const all_ = P => [P.C, ...(P.B || []), ...(P.F || []), ...(P.S || []), ...(P.L || []), ...(P.W || []).flatMap(w => w[1])];
   // the same as a plain list, for whoever only wants to know who may be met
@@ -214,7 +214,7 @@ const SHORE = (() => {
       P0 = pick(F.length ? F : can.length ? can : COMPANY.filter(P => P.t <= t)),
       Z = o.spoil && SPOIL[o.spoil] && rnd() < T10.spoil[t > T10.spoilTo ? 1 : 0] ? SPOIL[o.spoil].filter(s => s.t <= t) : [],
       P = Z.length ? spoiled(P0, pick(Z)) : P0,
-      out = { n: P.n, d: P.d, order: t >= 3 ? P.o : null, watch: P.watch };
+      out = { n: P.n, d: P.d, order: t >= 3 ? (rnd() < 0.4 ? P.o2 : P.o) : null, watch: P.watch };
     for (const r of 'BFSL') out[r] = (P[r] || []).map(k => ({ k, ...part(k) }));
     if (t < 2) out.F = out.F.slice(0, 2);
     const more = (o.big || 0) + (t >= 7 ? 1 : 0) + (t >= 13 ? 1 : 0) + (o.full ? 1 : 0);
@@ -305,7 +305,7 @@ const SHORE = (() => {
     Q.g = Q.g.map(r => r.map(v => ((v === GROUND.oil.g && t < 3) || (v === GROUND.shallow.g && t < 2) ? 0 : v)));
     return Q;
   };
-  // o: { tier, packs, boss, weak, danger: {id: 1}, fork, L, B, sets, land, spoil, rival, room, first, wave, bossx }
+  // o: { tier, packs, boss, weak, danger: {id: 1}, fork, L, B, sets, land, spoil, rival, room, first, wave, bossx, not: companies met lately }
   X.lay = (o, S) => {
     const rnd = () => FT.rnd(S),
       pick = a => a[Math.floor(rnd() * a.length)],
@@ -317,7 +317,7 @@ const SHORE = (() => {
       kegs = [],
       w = COLS,
       used = new Set(),
-      names = [],
+      names = (o.not || []).slice(),
       land = LANDS[o.land] ? o.land : pick(t < 2 ? ['streets', 'yards', 'wrecks'] : X.LANDK);
     const rv = o.rival ? Math.floor(rnd() * o.packs) : -1;
     const put = Q => {
