@@ -5,7 +5,7 @@
 //   h.down  { v, deep, had {prize: 1}, prz [{ id, n, pw }], deal [powers], runs, falls, seen {floor: 1}, keeps {floor: 1} }   what a character keeps
 if (typeof module !== 'undefined') Object.assign(globalThis, require('./endgame.js'), require('./might.js'), require('./open.js'), require('./engine.js'));
 const DOWN = (() => {
-  // toll: the share of your life the cold takes at every door. rest, mend: what a landing and a Rest door give back. tier(n): how strong floor n is. mob: weight of a company, hard: how much more behind the harder door. key: a keeper's life
+  // toll: the share of your life the cold takes at every door. rest, mend: what a landing and a Rest door give back. tier(n): how strong floor n is.
   // most: powers at once; one more takes the place of the first
   const X = {},
     K = (X.K = {
@@ -22,7 +22,11 @@ const DOWN = (() => {
       big: n => Math.max(0, Math.floor((n - 6) / 7)), // so many more in a company
       even: 13, // up to this strength a blow is what it is on a chart. After it blows grow by soft a tier, no faster than your own life does: an ordinary one takes about two thirds of a full life at the strength shown, and no more
       soft: 1.1,
-      key: 0.8,
+      foot: 0.85, // the life and the blows of a company behind a door, as a share of what it has on a chart: down here nothing is mended after a fight
+      fist: 0.72,
+      key: 0.68, // a keeper's life and blows, set so that he costs what he did on the smaller board
+      keyb: 0.77,
+      ease: n => Math.min(1, 0.76 + n * 0.024), // up to floor 10 all of them hit a little softer, and a keeper has a little less life: those floors are for whoever has just seen the street open
       xp: 0.35
     });
   X.isKeeper = n => n > 0 && n % K.step === 0;
@@ -362,6 +366,18 @@ const DOWN = (() => {
       aim: { k: 'down' }
     };
   };
+  // the ground of a floor: the street itself every other time, and between that the kinds of ground of the charts. None comes again until nearly all of its kind have been. W.sc: those he has seen, [kind, number]
+  const place = W => {
+    const all = W.sc || [],
+      was = all[all.length - 1]?.[0],
+      land = was !== 'street' && (was || rn() < 0.5) ? 'street' : ra(SHORE.LANDK.filter(k => !all.slice(-4).some(q => q[0] === k))),
+      A = SHORE.LANDS[land].T,
+      not = new Set(all.filter(q => q[0] === land).slice(2 - A.length).map(q => A[q[1]]));
+    const old = new Set(not),
+      T = SHORE.pickScene(rn, land, not);
+    W.sc = [...all, [land, A.findIndex(q => not.has(q) && !old.has(q))]].slice(-40);
+    return T;
+  };
   const HALL = Array(T10.rows).fill('.'.repeat(T10.cols));
   X.build = R => {
     const M = R.map;
@@ -423,12 +439,13 @@ const DOWN = (() => {
   const company = (n, hard) => {
     const t = X.tier(n),
       P = SHORE.company(rn, t, { big: K.big(n) + (hard ? 2 : 0), second: n > 20 }),
-      L = ['C', 'B', 'F', 'S', 'L'].flatMap(o => [P[o]].flat().map(m => ({ ...m, o })));
+      own = m => ({ ...m, x: +((m.x || 1) * K.foot).toFixed(3), bx: +((m.bx || 1) * K.fist * K.ease(n)).toFixed(3) }),
+      L = ['C', 'B', 'F', 'S', 'L'].flatMap(o => [P[o]].flat().map(m => ({ ...own(m), o })));
     if (hard) {
       L[0].r = 1;
       L[0].tr = ra(Object.keys(TRAITS));
     }
-    return { L: [...L, ...P.waves.flatMap(w => w.ks.map(m => ({ ...m, late: w.t })))], name: P.n, d: P.d, order: P.order };
+    return { L: [...L, ...P.waves.flatMap(w => w.ks.map(m => ({ ...own(m), late: w.t })))], name: P.n, d: P.d, order: P.order };
   };
   const doors = (R, start) => {
     const h = R.h,
@@ -482,9 +499,9 @@ const DOWN = (() => {
     R.map.tier = R.map.s = X.tier(n);
     R.map.n = `Floor ${n}`;
     let w;
-    if (q.boss) w = room(h, n, KROOM, [{ k: q.boss, y: 0, c: 3 + Math.floor(rn() * 2), r: 0, x: K.key }], { boss: 1 });
+    if (q.boss) w = room(h, n, KROOM, [{ k: q.boss, y: 0, c: 3 + Math.floor(rn() * 2), r: 0, x: K.key * K.ease(n), bx: K.keyb * K.ease(n) }], { boss: 1 });
     else {
-      const T = SHORE.pickScene(rn, ra(SHORE.LANDK)),
+      const T = place(R.way),
         Q = SHORE.scene(T),
         now = q.L.filter(m => !m.late),
         P = { C: null, B: [], F: [], S: [], L: [] };
@@ -576,14 +593,26 @@ const DOWN = (() => {
     R.way.quit = 1;
     R.S.over = 'lost';
   };
-  X.names = q => {
+  X.names = (q, L = q.L) => {
     const c = {};
-    for (const m of q.L) c[m.k] = (c[m.k] || 0) + 1;
+    for (const m of L) c[m.k] = (c[m.k] || 0) + 1;
     return Object.entries(c).map(([k, n]) => ({
       k,
       n,
       s: n > 1 ? `${n} ${FOES[k].n.replace(/ch$/, 'che').replace(/man$/, 'men').replace(/x$/, 'xe')}${/man$/.test(FOES[k].n) ? '' : 's'}` : FOES[k].n
     }));
+  };
+  // a company as a door tells it: who leads it, who is there, who comes later, and the order with its figures. A door from before 12.0 has no captain and nobody late
+  X.company = q => {
+    const cap = q.L.find(m => m.cap) || null,
+      n = q.n;
+    return {
+      cap: cap && { k: cap.k, n: FOES[cap.k].n },
+      tr: q.L[0].tr ? { ...TRAITS[q.L[0].tr], k: q.L[0].k, who: FOES[q.L[0].k].n } : null,
+      now: X.names(q, q.L.filter(m => !m.late && m !== cap)),
+      late: X.names(q, q.L.filter(m => m.late)),
+      order: Object.hasOwn(ORDERS, q.order || '') ? { k: q.order, n: ORDERS[q.order].n, d: orderText(q.order, { L: X.life(n), B: X.blow(n) }) } : null
+    };
   };
   // how a fall stood: who was left, and how near it was
   X.left = R => {

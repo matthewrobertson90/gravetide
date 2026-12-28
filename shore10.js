@@ -89,9 +89,25 @@ const SHORE = (() => {
         C..#..S..  .F.#.F...  .F...F.S.  .K.#.....  ##.##.ww.  L.....wwL  ......ww.  ..H......  .......#.  .#.......
 
         ..S.C.S..  .#.....#.  .F.www.F.  .F.www.F.  .....B...  L..#.#..L  .........  .H..K..H.  .........  ..#...#..`)
+    },
+    // only on the way down (down.js): the row of doors, the bakery, the stairs, the lamp at the crossing, the cellars, the back gardens
+    street: {
+      n: 'The drowned street', d: 'Doors on both sides, and somebody behind most of them.',
+      T: T_(`
+        ##.SCS.##  #.......#  ..F.F.F..  #.......#  #L.....L#  ..H.K.H..  #.......#  #.......#  .........  ##.....##
+
+        #S..C..S#  #.#####.#  ..F.F.F..  L.......L  ##.#K#.##  ....B....  .H.....H.  ...ooo...  .........  ..#...#..
+
+        ...SCS...  ##.....##  ##F.F.F##  ##..B..##  L.......L  ..#...#..  ..#.H.#..  .........  .........  .#.....#.
+
+        S.##.##.S  ..##C##..  ...F.F...  .F.....F.  ##..#..##  ##.....##  L..H.H..L  .........  ##.....##  ##.....##
+
+        .S..C..S.  .~~...~~.  .~~F.F~~.  ...F.F...  .~~...~~.  L~~...~~L  ....H....  ..ww.ww..  ..ww.ww..  .........
+
+        C..#.S.#.  ...#...#.  .F...F..H  .F.#...#.  ##.##.###  L..K....L  ...ww....  .H.ww....  .........  #...#...#`)
     }
   });
-  X.LANDK = Object.keys(LANDS);
+  X.LANDK = Object.keys(LANDS).filter(k => k !== 'street'); // the kinds of ground a chart may have
   // two rooms side by side, the one on the right with more in it and a chest: ZM and Q for those who sleep there
   const FORK = (X.FORK = T_(`
     ..S.#....  .C..#.M$.  .F.F#.ZZ.  .F..#.Q..  ....#....  .L..#.Z..  ....#....  .........  ...#.....  .........
