@@ -67,7 +67,7 @@ const cap = (o = {}) => board([['husk', 7, 4, { cap: 1 }], ...far], o), boss = (
 eq([cap({ tier: T.foot.capTo - 1 }), cap({ tier: T.foot.capTo }), boss(), board([['r_widow', 7, 4], ...far])].map(S => S.foes.find(e => e.foot)?.foot), [T.foot.cap, T.foot.more, T.foot.boss, T.foot.rival], 'who has how much'); ok(!board(far).foes.some(e => e.foot), 'nobody else');
 // the cap: over a turn, theirs counted in; Burn and shoves too; not drowning; gone when he is down; and then he falls to anything
 for (const [mk, sh] of [[cap, T.footCap], [boss, T.footBoss]]) { const S = mute(mk()), e = S.foes[0], c = Math.ceil(e.max * sh); eq(FT.footCap(e), c, 'footCap()'); FT.hit(S, S.me, e, 1e5); eq([e.max - e.hp, ev(S, 'firm').length, ev(S, 'hit')[0].d], [c, 1, c], 'one blow, and the figure over him'); FT.hit(S, S.me, e, 1e5); eq(e.max - e.hp, c, 'no more this turn'); put(S, 'burn', 900, e); FT.end(S); eq(e.max - e.hp, c, 'nor from Burn when it ends'); FT.hit(S, S.me, e, 1e5); eq(e.max - e.hp, 2 * c, 'a new turn'); e.foot = 0; FT.hit(S, S.me, e, 1e5); ok(e.hp <= 0, 'without it nothing holds'); }
-{ const T_ = FLAT.split(' ').map((q, y) => (y === 6 ? '....~....' : q)).join(' '), S = cap({ T: T_ }), e = S.foes[0]; FT.push(S, e, [-1, 0], 1, 1); ok(e.hp <= 0 && ev(S, 'drown').length, 'he drowns all the same'); }
+{ const T_ = FLAT.split(' ').map((q, y) => (y === 6 ? '....~....' : q)).join(' '), S = cap({ T: T_ }), e = S.foes[0]; FT.push(S, e, [-1, 0], 1, 1); ok(e.hp <= 0 && ev(S, 'drown').length, 'he drowns all the same'); const Q = cap({ T: T_ }), b = Q.foes[0]; b.r = 1; Q.K.s.strike = 1e4; FT.push(Q, b, [-1, 0], 1, 1); eq(b.max - b.hp, Math.ceil(b.max * T.footCap), 'water that only hurts him is held like a blow'); const M = board(far, { T: T_ }), h = M.foes[0]; h.y = 7; h.c = 4; h.hp = h.max = 5e4; FT.push(M, h, [-1, 0], 1, 1); eq(h.hp, 0, 'however much life he has'); }
 // the seven ways
 const ways = (S, e = S.foes[0]) => (e.ways || []).join();
 { const S = cap(), e = S.foes[0]; e.f = [-1, 0]; FT.hit(S, S.me, e, 5, { card: 1, from: [8, 4] }); eq(ways(S), 'back', 'from behind'); FT.hit(S, S.me, e, 5, { card: 1, from: [8, 4] }); eq([ways(S), e.foot], ['back', T.foot.more - 1], 'the same again is nothing new'); }
@@ -156,7 +156,7 @@ const order = (S, nm) => {
 // somebody who looks a turn ahead: the best of a few acts, or null if ending the turn is as good
 const wise = (S, L, many) => { const v = a => { const N = FT.copy(S); if (a) doit(N, a); if (!N.over && !N.quiet) FT.end(N); return worth(N); }; let b = null, bv = v(); for (let i = 0; i < many; i++) { const a = any(L), q = v(a); if (q > bv) [b, bv] = [a, q]; } return b; };
 // nobody who keeps his feet loses more than his share between two of your turns
-const share = (S, nm) => { for (const e of S.foes) if (e.foot > 0 && !e.sp && (e.lost || 0) > FT.footCap(e)) if (!S.ev.some(x => x.k === 'deep' && x.id === e.id)) ok(0, `${nm} ${e.k} lost ${e.lost} of ${e.max} on his feet`); };
+const share = (S, nm) => { for (const e of S.foes) if (e.foot > 0 && !e.sp && (e.lost || 0) > FT.footCap(e)) ok(0, `${nm} ${e.k} lost ${e.lost} of ${e.max} on his feet`); };
 for (let i = 0; i < MAPS && bad < 40; i++) {
   const pn = PL[i % PL.length], tier = [5, 9, 13, 16, 3][i % 5 ^ ((i / 15) | 0) % 4 && (i + ((i / 15) | 0)) % 5], nm = `map ${i} ${pn} tier ${tier} (SEED=${SEED})`;
   try {

@@ -620,7 +620,8 @@ const FT = (() => {
     const g = why === 'hit' || why === 'bump' ? Math.min(u.g, v) : 0;
     u.g -= g;
     let l = v - g;
-    if (u.foot > 0 && why !== 'deep' && why !== 'burst') {
+    if (u.foot > 0 && why !== 'burst' && !(why === 'deep' && v >= 9999)) {
+      /* whoever drowns, drowns. Water that only hurts him is like any other blow */
       const most = Math.max(0, footCap(u) - (u.lost || 0));
       if (l > most) {
         l = most;
@@ -1125,7 +1126,7 @@ const FT = (() => {
           emit(S, { t: 'drown', id: u.id, y, c });
           u.y = y;
           u.c = c;
-          lose(S, u, 9999, 'deep');
+          lose(S, u, Math.max(9999, u.hp), 'deep');
           if (mine && !S.over) fire_(S, 'bump', u);
           return;
         }

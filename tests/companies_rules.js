@@ -112,7 +112,7 @@ for (let i = 0; i < MAPS; i++) {
       if (S.quiet) { if (!walkOn(S)) { ok(0, nm + ' stuck'); break; } R.touch(); }
       else {
         const was = flat(S), L = acts(S, {});
-        if (S.turn > 30) { ok(0, `${nm} still going in turn ${S.turn}: ${FT.awake(S).map(e => e.k)} ${J(S.waves)}`); seen.long++; break; }
+        if (S.turn > 45) { /* a boss takes longer since 13.0: footing */ ok(0, `${nm} still going in turn ${S.turn}: ${FT.awake(S).map(e => e.k)} ${J(S.waves)}`); seen.long++; break; }
         if (L.length && r() < .72) {
           const a = any(L), N = FT.copy(S);
           if (a[0] === 1) FT.look(S, a[1], a[2]); else if (!a[0] && r() < .3) { const Q = FT.stand(S, a[1], a[2]), M = FT.copy(S); FT.step(M, a[1], a[2]); if (!M.over && !M.quiet) FT.end(M); eq(Q.me, S.me.hp - Math.max(0, M.me.hp), nm + ' stand()'); }
