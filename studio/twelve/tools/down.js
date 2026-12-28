@@ -1,9 +1,9 @@
 // The way down: how deep bots get and what a floor costs. node studio/twelve/tools/down.js [runs a build=2] [tries=16]
-// TS=6,9,12,16 strength of the build ; FROM=0 the landing (-1: the one he is offered) ; ROOT=/tmp/old measures another tree with the same characters ; E="DOWN.K.toll=.05" tries a change ; TO=30 stop there ; B=plans ; SECS=220
+// TS=6,9,12,16 strength of the build ; FROM=0 the landing (-1: the one he is offered) ; ROOT=/tmp/old measures another tree with the same characters ; D="DOWN.K.toll=.05" tries a change ; TO=30 stop there ; B=plans ; SECS=220
 const Z = process.env, ROOT = (Z.ROOT || require('path').resolve(__dirname, '../../..')) + '/', fs = require('fs'), [, , n = 2, tries = 16] = process.argv.map((x, i) => (i > 1 ? +x : x));
 const { hero, C } = require(ROOT + 'studio/ten/tools/par.js'), { think, seed } = require(ROOT + 'studio/ten/tools/bot.js');
 Object.assign(globalThis, require(ROOT + 'endgame.js'), require(ROOT + 'aims.js'), require(ROOT + 'open.js'), require(ROOT + 'might.js'), require(ROOT + 'down.js')); const E0 = require(ROOT + 'engine.js');
-if (Z.E) (0, eval)(Z.E);
+if (Z.D) (0, eval)(Z.D);
 const DIR = '/tmp/down-heroes/', T0 = Date.now(), SECS = +(Z.SECS || 220), TO = +(Z.TO || 40), names = Z.B ? Z.B.split(',') : Object.keys(C.PLANS); fs.mkdirSync(DIR, { recursive: true });
 const mk = (nm, t, s) => { const f = DIR + nm + t + '_' + s + '.json'; if (!fs.existsSync(f)) fs.writeFileSync(f, JSON.stringify(Object.assign(E0.newHero(C.PLANS[nm].cls), hero(C.PLANS[nm], t, s), { st: { kills: 0, maps: 40, deaths: 0, turns: 0 } }))); return JSON.parse(fs.readFileSync(f)); };
 const pc = v => String(Math.round(v * 100)).padStart(3) + '%', mid = L => L.slice().sort((a, b) => a - b)[L.length >> 1];

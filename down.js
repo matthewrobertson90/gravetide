@@ -5,7 +5,7 @@
 //   h.down  { v, deep, had {prize: 1}, prz [{ id, n, pw }], deal [powers], runs, falls, seen {floor: 1}, keeps {floor: 1} }   what a character keeps
 if (typeof module !== 'undefined') Object.assign(globalThis, require('./endgame.js'), require('./might.js'), require('./open.js'), require('./engine.js'));
 const DOWN = (() => {
-  // toll: the share of your life the cold takes at every door. rest, mend: what a landing and a Rest door give back. tier(n): how strong floor n is. mob: weight of a company, hard: how much more behind the harder door. key: a keeper's life
+  // toll: the share of your life the cold takes at every door. rest, mend: what a landing and a Rest door give back. tier(n): how strong floor n is.
   // most: powers at once; one more takes the place of the first
   const X = {},
     K = (X.K = {
@@ -22,7 +22,11 @@ const DOWN = (() => {
       big: n => Math.max(0, Math.floor((n - 6) / 7)), // so many more in a company
       even: 13, // up to this strength a blow is what it is on a chart. After it blows grow by soft a tier, no faster than your own life does: an ordinary one takes about two thirds of a full life at the strength shown, and no more
       soft: 1.1,
-      key: 0.8,
+      foot: 0.85, // the life and the blows of a company behind a door, as a share of what it has on a chart: down here nothing is mended after a fight
+      fist: 0.72,
+      key: 0.68, // a keeper's life and blows, set so that he costs what he did on the smaller board
+      keyb: 0.77,
+      ease: n => Math.min(1, 0.76 + n * 0.024), // up to floor 10 all of them hit a little softer, and a keeper has a little less life: those floors are for whoever has just seen the street open
       xp: 0.35
     });
   X.isKeeper = n => n > 0 && n % K.step === 0;
@@ -329,6 +333,15 @@ const DOWN = (() => {
   };
   X.is = R => !!R?.map?.down;
   const KROOM = '.........,.........,#.......#,.........,..#...#..,.........,.K.....K.,.........,.........,.........'.split(',');
+  // where you come in: the middle of the last row but one, or the nearest free square to it if something is there
+  const stand = Q => {
+    const y0 = T10.rows - 2,
+      c0 = T10.cols >> 1,
+      L = [];
+    Q.g.forEach((r, y) => r.forEach((v, c) => y >= y0 - 1 && !v && !Q.kegs.some(k => k[0] === y && k[1] === c) && L.push([y, c])));
+    const d = p => Math.abs(p[0] - y0) + Math.abs(p[1] - c0);
+    return L.sort((a, b) => d(a) - d(b))[0] || [y0, c0];
+  };
   // T: rows of a scene (shore10.js), Q: the same read already
   const room = (h, n, T, mem, more = {}, Q = SHORE.scene(T)) => {
     const t = X.tier(n);
@@ -343,7 +356,7 @@ const DOWN = (() => {
       packs: [{ i: 0, mem, waves: [], y0: 0, y1: 2, ...more }],
       things: [],
       top: 0,
-      me: [T10.rows - 2, T10.cols >> 1],
+      me: stand(Q),
       gate: -1,
       tier: t,
       weak: 0,
@@ -352,6 +365,18 @@ const DOWN = (() => {
       B: X.blow(n),
       aim: { k: 'down' }
     };
+  };
+  // the ground of a floor: the street itself every other time, and between that the kinds of ground of the charts. None comes again until nearly all of its kind have been. W.sc: those he has seen, [kind, number]
+  const place = W => {
+    const all = W.sc || [],
+      was = all[all.length - 1]?.[0],
+      land = was !== 'street' && (was || rn() < 0.5) ? 'street' : ra(SHORE.LANDK.filter(k => !all.slice(-4).some(q => q[0] === k))),
+      A = SHORE.LANDS[land].T,
+      not = new Set(all.filter(q => q[0] === land).slice(2 - A.length).map(q => A[q[1]]));
+    const old = new Set(not),
+      T = SHORE.pickScene(rn, land, not);
+    W.sc = [...all, [land, A.findIndex(q => not.has(q) && !old.has(q))]].slice(-40);
+    return T;
   };
   const HALL = Array(T10.rows).fill('.'.repeat(T10.cols));
   X.build = R => {
@@ -414,12 +439,13 @@ const DOWN = (() => {
   const company = (n, hard) => {
     const t = X.tier(n),
       P = SHORE.company(rn, t, { big: K.big(n) + (hard ? 2 : 0), second: n > 20 }),
-      L = ['C', 'B', 'F', 'S', 'L'].flatMap(o => [P[o]].flat().map(m => ({ ...m, o })));
+      own = m => ({ ...m, x: +((m.x || 1) * K.foot).toFixed(3), bx: +((m.bx || 1) * K.fist * K.ease(n)).toFixed(3) }),
+      L = ['C', 'B', 'F', 'S', 'L'].flatMap(o => [P[o]].flat().map(m => ({ ...own(m), o })));
     if (hard) {
       L[0].r = 1;
       L[0].tr = ra(Object.keys(TRAITS));
     }
-    return { L: [...L, ...P.waves.flatMap(w => w.ks.map(m => ({ ...m, late: w.t })))], name: P.n, d: P.d, order: P.order };
+    return { L: [...L, ...P.waves.flatMap(w => w.ks.map(m => ({ ...own(m), late: w.t })))], name: P.n, d: P.d, order: P.order };
   };
   const doors = (R, start) => {
     const h = R.h,
@@ -473,9 +499,9 @@ const DOWN = (() => {
     R.map.tier = R.map.s = X.tier(n);
     R.map.n = `Floor ${n}`;
     let w;
-    if (q.boss) w = room(h, n, KROOM, [{ k: q.boss, y: 0, c: 3 + Math.floor(rn() * 2), r: 0, x: K.key }], { boss: 1 });
+    if (q.boss) w = room(h, n, KROOM, [{ k: q.boss, y: 0, c: 3 + Math.floor(rn() * 2), r: 0, x: K.key * K.ease(n), bx: K.keyb * K.ease(n) }], { boss: 1 });
     else {
-      const T = SHORE.pickScene(rn, ra(SHORE.LANDK)),
+      const T = place(R.way),
         Q = SHORE.scene(T),
         now = q.L.filter(m => !m.late),
         P = { C: null, B: [], F: [], S: [], L: [] };
