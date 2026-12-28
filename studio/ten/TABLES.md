@@ -57,7 +57,7 @@ Made by `node studio/ten/tools/tables.js`. Do not edit. Figures are for level 1:
 | Anybody | Split Volley | 1 | hit | Hit the 3 nearest within 4 for 4. | 8 |
 | Anybody | Bloodletting | 0 | set | Lose 8 life. 2 breath. Once a fight. | 10 |
 | Anybody | Put Your Back In | 1 | guard | Shove the 3 squares in front 1. 16 Guard. | 10 |
-| Anybody | Dig In | 1 | set | For this fight: 8 Guard at the start of each turn if you held your square. | 11 |
+| Anybody | Dig In | 1 | set | For this fight: 4 Guard at the start of each turn if you held your square. | 11 |
 | Anybody | Whistle | 1 | set | Your hired hand strikes now, if anybody is in reach. Draw a card. | 7 |
 | Anybody | Rimewave | 2 | move | A wave 3 wide and 3 deep: 4, 1 Chill, shoved 1. | 13 |
 | Anybody | Wrong Stars | 2 | hit | Hit the 6 nearest, anywhere, for 4. 2 Burn. | 15 |
