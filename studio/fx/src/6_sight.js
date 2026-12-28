@@ -163,9 +163,17 @@
           x.strokeStyle = 'rgba(4,16,16,.9)';
           const Y = p.under ? p.y : this.geo.yr(q.y + 1 + this.off) - Math.max(f * 0.6, row * 0.17);
           const X_ = p.x + (p.under && low ? h * 1.5 : 0); /* beside the figure if that had to go under your plate */
-          x.strokeText('free', X_, Y);
-          x.fillStyle = '#a9f0e4';
-          x.fillText('free', X_, Y);
+          if (q.w > 0) {
+            // no breath, but life: in red, and in full where there is room for it
+            const s = [`free, lose ${q.w}`, `free \u2212${q.w}`].find(s => x.measureText(s).width < p.s * (p.under && low ? 0.5 : 0.95)) || `\u2212${q.w}`;
+            x.strokeText(s, X_, Y);
+            x.fillStyle = '#ff9c80';
+            x.fillText(s, X_, Y);
+          } else {
+            x.strokeText('free', X_, Y);
+            x.fillStyle = '#a9f0e4';
+            x.fillText('free', X_, Y);
+          }
         }
         if (!low) continue;
         const f = p.hid ? h * 0.86 : h;
