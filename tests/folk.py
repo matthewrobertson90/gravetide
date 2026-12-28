@@ -66,7 +66,11 @@ def go(z,w,hh):
         g.wait_for_timeout(700); ok(t.js("()=>F.I.tag?.n")=='Tobias Wray',f'{z}: his name is over him'); shot('ghost'); t.js("()=>{const e=C.S.foes.find(e=>e.carry?.folk);FIGHT.A.shut=0;FIGHT.tap(e.y,e.c)}"); g.wait_for_timeout(200); ok('iron hoops' in t.js("()=>$('fight').querySelector('.g-info').innerText"),f'{z}: and what became of him')
         t.js("()=>{if(C){C.map.left=1;C.S.over='lost';FIGHT.over(0)}}"); g.wait_for_function("()=>!$('ov').hidden",timeout=30000); t.js("()=>{uSkip();if($('hnx'))acts.mnext();uSkip();acts.done();if(!$('ov').hidden)shut()}")
         # ----- what the leader wears -----
-        g.evaluate(MAP,[None,33,None]); fight(g); t.js("()=>{C.S.foes.forEach(e=>e.wears=null);const L=C.S.foes.filter(e=>e.hp>0&&!e.boss),e=L.find(e=>e.lead)||L[0],it=GEAR.drop(h,4,1,true);it.id??=99;e.wears=it;const c=L.find(x=>x!==e);if(c)c.wears=GEAR.found(h.cls,3,{kind:'boots'});F.start({...{units:[C.S.me,...C.S.pals,...C.S.foes].filter(u=>u.hp>0).map(FIGHT.unitOf),top:C.S.top,left:C.S.col,fire:{}},bio:C.map.bio,look:C.map.look,cls:C.S.K.cls,boss:C.map.bossN,h:C.w.h,g:C.w.g,w:C.w.w,things:[],pre:[]});window.W=e.id}"); fight(g); g.wait_for_timeout(1500); shot('worn1')
+        g.evaluate(MAP,[None,33,None]); fight(g)
+        for _ in range(8):
+            if t.js("()=>C.S.foes.filter(e=>e.hp>0&&!e.boss&&!e.prop&&FT.on(C.S,e.y,e.c)).length>1"): break
+            t.js("()=>FIGHT.press(FIGHT.onNext()?'on':'end')"); idle(g)
+        t.js("()=>{C.S.foes.forEach(e=>e.wears=null);const L=C.S.foes.filter(e=>e.hp>0&&!e.boss&&!e.prop&&FT.on(C.S,e.y,e.c)),e=L.find(e=>e.lead)||L[0],it=GEAR.drop(h,4,1,true);it.id??=99;e.wears=it;const c=L.find(x=>x!==e);if(c)c.wears=GEAR.found(h.cls,3,{kind:'boots'});F.start({...{units:[C.S.me,...C.S.pals,...C.S.foes].filter(u=>u.hp>0).map(FIGHT.unitOf),top:C.S.top,left:C.S.col,fire:{}},bio:C.map.bio,look:C.map.look,cls:C.S.K.cls,boss:C.map.bossN,h:C.w.h,g:C.w.g,w:C.w.w,things:[],pre:[]});window.W=e.id}"); fight(g); g.wait_for_timeout(1500); shot('worn1')
         for _ in range(6):
             if not t.js("()=>C.S.quiet"): break
             t.js("()=>FIGHT.press('on')"); idle(g)

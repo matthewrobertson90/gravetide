@@ -2,7 +2,7 @@
 // GRAVETIDE - battlefield renderer. Plays back the engine's event list as animation.
 // WebGL2 path: Gfx (shaders, batches, post) driven by Field. If WebGL2 or the fx art is missing, Field.flat() draws the old way on the overlay canvas.
 const { num, calm, Field } = (() => {
-const ROWS = 8, COLS = 7, ROCK = 1, DEEP = 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), BTY = ['cold', 'fire', 'light', 'void', 'phys', 'cold'];
+const ROWS = T10.rows, COLS = T10.cols, ROCK = 1, DEEP = 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), BTY = ['cold', 'fire', 'light', 'void', 'phys', 'cold'];
 const num = v => v < 1000 ? String(Math.round(v)) : v < 1e6 ? (v / 1e3).toFixed(v < 1e4 ? 1 : 0) + 'k' : (v / 1e6).toFixed(v < 1e7 ? 1 : 0) + 'm';
 const CALM = matchMedia('(prefers-reduced-motion:reduce)'), calm = () => CALM.matches;
 const FXN = ['atlas', 'decal', 'noise', 'flame', 'smoke', 'boom', 'props'], FXP = FXN.map(n => 'fx/' + n);
@@ -133,18 +133,21 @@ void main(){ if(vU4.w<0.||uX.w>.5&&abs(vL4.a-floor(vL4.a+.5))>.03) discard; vec2
 const VS_FULL = `#version 300 es
 precision highp float;
 out vec2 vS; void main(){ vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.); vS=p*.5+.5; gl_Position=vec4(p,0,1); }`;
-const FS_BG = HEAD + `in vec2 vS; uniform sampler2D tX,tN,tL,tG,tW; uniform float uNt; uniform vec4 uV,uW; uniform vec2 uR; uniform vec4 uI; uniform vec4 uCam; uniform float uT,uWet,uHz,uFl,uFk; uniform vec3 uFog; uniform vec3 uGr;
+const NCR = `#define NC ${COLS}.
+#define NR ${ROWS}.
+`; // the board, for the shaders
+const FS_BG = HEAD + NCR + `in vec2 vS; uniform sampler2D tX,tN,tL,tG,tW; uniform float uNt; uniform vec4 uV,uW; uniform vec2 uR; uniform vec4 uI; uniform vec4 uCam; uniform float uT,uWet,uHz,uFl,uFk; uniform vec3 uFog; uniform vec3 uGr;
 // the shore under everybody's feet. uP: far edge, near edge, how much narrower the far edge is, where the board's plane meets the sky. uS: the row of the place that lies at the far edge, width of a square, half the screen, drop a row at the far edge
 // uK: squares in one piece of the ground picture, 1 when a square is one flagstone, how much of the painting's own ground stays, how far the skyline has come nearer
 uniform vec4 uP,uS,uK; uniform vec2 uX; uniform float uHi; // uX: the column of the place at the window's left edge, how many columns the place has
  uniform vec3 uG; // uG: how much the sky is pressed, how far the near ground is drawn out, over what height
 void main(){ vec2 s=vec2(vS.x*uR.x,(1.-vS.y)*uR.y); vec2 p=(s-uW.xy-uW.zw)/uV.z+uW.xy; float v=(p.y-uHz)/(uR.y-uHz); float dp=v>0.?.22+.78*v:.22+.12*v; float ey=p.y-uHz; ey=ey<0.?ey*uG.x:ey-uG.y*pow(min(1.,ey/uG.z),1.5); vec2 uv=(vec2(p.x,uHz+ey)+uCam.xy*mix(dp,.22,uHi))*uI.zw+uI.xy; float uh=(uHz+uCam.y*.22)*uI.w+uI.y; uv=vec2(.5,uh)+(uv-vec2(.5,uh))*(1.-uK.w);
- float a=1.-uP.z,q=1.,sc,row; if(p.y>uP.x){ sc=uP.z+a*(p.y-uP.x)/(uP.y-uP.x); row=8.*(1.-uP.z/sc)/a; } else { float g=uP.x-uP.w; q=clamp((p.y-uP.w)/g,.004,1.); sc=uP.z*(1.-.5*(1.-q)*(1.-q)); row=g/uS.w*log(q); }
- vec2 w=vec2((p.x-uS.z)/(uS.y*sc)+3.5+uX.x,row+uS.x); vec4 n=texture(tN,w*vec2(.052,.047)+vec2(uT*.004,uT*.006)); vec4 n2=texture(tN,w*vec2(.13,.115)+vec2(-uT*.013,uT*.010)); float gd=smoothstep(0.,.05,v);
+ float a=1.-uP.z,q=1.,sc,row; if(p.y>uP.x){ sc=uP.z+a*(p.y-uP.x)/(uP.y-uP.x); row=NR*(1.-uP.z/sc)/a; } else { float g=uP.x-uP.w; q=clamp((p.y-uP.w)/g,.004,1.); sc=uP.z*(1.-.5*(1.-q)*(1.-q)); row=g/uS.w*log(q); }
+ vec2 w=vec2((p.x-uS.z)/(uS.y*sc)+NC*.5+uX.x,row+uS.x); vec4 n=texture(tN,w*vec2(.052,.047)+vec2(uT*.004,uT*.006)); vec4 n2=texture(tN,w*vec2(.13,.115)+vec2(-uT*.013,uT*.010)); float gd=smoothstep(0.,.05,v);
  vec3 c=texture(tX,uv,-.6).rgb; float lum=dot(c,vec3(.3,.55,.15)); float mxc=max(c.r,max(c.g,c.b)),hot=smoothstep(.5,.85,mxc)*smoothstep(.25,.6,mxc-min(c.r,min(c.g,c.b))); c=mix(vec3(lum),c,mix(uGr.z,1.,hot));
  float side=smoothstep(-1.9,-.35,w.x)*smoothstep(uX.y+1.9,uX.y+.35,w.x),m=smoothstep(.02,.85,q)*side*uHi*step(uP.w,p.y); float sh=lum,wp=uWet*.35;
  if(m>.002){ // the painting keeps its light, the ground moves under it
-  vec3 lp=texture(tX,uv,5.).rgb*.7+texture(tX,uv,6.2).rgb*.3; float ll=dot(lp,vec3(.3,.55,.15)); lp=mix(vec3(ll),lp,mix(uGr.y,1.,.35)); float mid=1.-smoothstep(2.3,4.3,abs(w.x-uX.x-3.5)),bs=mid*.8; vec2 t=w/uK.x; vec3 d=texture(tG,t,bs).rgb; vec2 nk=uK.y>.5?(floor(w)+.5)*.137:w*.047; float k=smoothstep(.44,.56,texture(tN,nk+.31).r); vec3 d2=texture(tG,(vec2(-w.x,w.y)+vec2(1.,2.))/uK.x,bs).rgb; d=mix(d,d2,k)*2.5; float dl=dot(d,vec3(.3,.55,.15)); d=mix(vec3(1.),d,smoothstep(.05,.95,q)*uK.z*(1.-.42*mid));
+  vec3 lp=texture(tX,uv,5.).rgb*.7+texture(tX,uv,6.2).rgb*.3; float ll=dot(lp,vec3(.3,.55,.15)); lp=mix(vec3(ll),lp,mix(uGr.y,1.,.35)); float mid=1.-smoothstep(NC*.5-1.2,NC*.5+.8,abs(w.x-uX.x-NC*.5)),bs=mid*.8; vec2 t=w/uK.x; vec3 d=texture(tG,t,bs).rgb; vec2 nk=uK.y>.5?(floor(w)+.5)*.137:w*.047; float k=smoothstep(.44,.56,texture(tN,nk+.31).r); vec3 d2=texture(tG,(vec2(-w.x,w.y)+vec2(1.,2.))/uK.x,bs).rgb; d=mix(d,d2,k)*2.5; float dl=dot(d,vec3(.3,.55,.15)); d=mix(vec3(1.),d,smoothstep(.05,.95,q)*uK.z*(1.-.42*mid));
   vec3 g=(lp*.80+uFog*.026)*d*(1.-.14*mid)*(.86+.30*texture(tN,w*.021+.6).r); float pud=smoothstep(.50,.72,texture(tN,w*vec2(.085,.10)+.17).r+(1.-dl)*.16)*uWet; // standing wet: it is darker, and the sky lies in it
   vec2 ru=vec2(uv.x+(n2.r-.5)*.02,uh-(uv.y-uh)*.40-(n2.b-.5)*.03); vec3 rf=texture(tX,ru,2.6).rgb; g=mix(g,g*.42+rf*(.30+.34*exp(-max(v,0.)*2.2)),pud*.82); wp=pud*.85+.15*uWet; g+=rf*pow(clamp(dl-.95,0.,1.),1.4)*.5*uWet*(1.-.6*mid); c=mix(c,g,m); sh=mix(lum,dot(g,vec3(.3,.55,.15)),m); }
  c*=mix(1.,.62,(1.-side)*uHi*smoothstep(-.02,.22,v)); float pl=smoothstep(-.04,.10,v)*smoothstep(uGr.x*1.18,uGr.x*.72,abs(p.x/uR.x-.5)); c=mix(c,c*.9,pl);
@@ -157,11 +160,11 @@ void main(){ vec2 s=vec2(vS.x*uR.x,(1.-vS.y)*uR.y); vec2 p=(s-uW.xy-uW.zw)/uV.z+
 const VS_GRID = `#version 300 es
 precision highp float;
 layout(location=0) in vec4 aG; uniform vec4 uV,uW; out vec2 vG; out vec2 vS; void main(){ vec2 p=(aG.xy-uW.xy)*uV.z+uW.xy+uW.zw; gl_Position=vec4(p.x*uV.x*2.-1.,1.-p.y*uV.y*2.,0,1); vS=gl_Position.xy*.5+.5; vG=aG.zw; }`;
-const FS_GRID = HEAD + `in vec2 vG; in vec2 vS; uniform sampler2D tN,tL,tC,tE,tM,tW; uniform float uT,uPx,uOf,uOy,uSea,uMk,uNt; uniform vec3 uX; uniform vec3 uInk;
+const FS_GRID = HEAD + NCR + `in vec2 vG; in vec2 vS; uniform sampler2D tN,tL,tC,tE,tM,tW; uniform float uT,uPx,uOf,uOy,uSea,uMk,uNt; uniform vec3 uX; uniform vec3 uInk;
 // tC, tE: what lies on the ground, six points to a square, smooth. tM: the marks of the fight, painted flat by Field.paint (6_ten.js)
 vec2 cu(vec2 w){ return vec2((w.x+1.)/WCF,w.y/WRF); }
 float rim(float v,float a,float b,float c,float d){ return smoothstep(a,b,v)*(1.-smoothstep(c,d,v)); }
-void main(){ vec2 g=vec2(vG.x-uX.x,vG.y-uOf),w=vec2(g.x+uX.y,g.y+uOy),i=floor(g),f=g-i; bool in_=g.x>0.&&g.x<7.&&g.y>0.&&g.y<8.; vec4 n=texture(tN,w*.19),n2=texture(tN,w*.61+.3); vec2 e=min(f,1.-f); float wd=.022+uPx*.5; float fx=smoothstep(-.30,.25,w.x)*smoothstep(uX.z+.30,uX.z-.25,w.x)*(uX.z>7.5?mix(.55,1.,smoothstep(-.12,.02,g.x)*smoothstep(7.12,6.98,g.x)):1.),fade=fx*smoothstep(-.6,.5,vG.y)*smoothstep(8.3,7.7,vG.y); float wear=smoothstep(.34,.66,n.r+(n2.r-.5)*.5);
+void main(){ vec2 g=vec2(vG.x-uX.x,vG.y-uOf),w=vec2(g.x+uX.y,g.y+uOy),i=floor(g),f=g-i; bool in_=g.x>0.&&g.x<NC&&g.y>0.&&g.y<NR; vec4 n=texture(tN,w*.19),n2=texture(tN,w*.61+.3); vec2 e=min(f,1.-f); float wd=.022+uPx*.5; float fx=smoothstep(-.30,.25,w.x)*smoothstep(uX.z+.30,uX.z-.25,w.x)*(uX.z>NC+.5?mix(.55,1.,smoothstep(-.12,.02,g.x)*smoothstep(NC+.12,NC-.02,g.x)):1.),fade=fx*smoothstep(-.6,.5,vG.y)*smoothstep(NR+.3,NR-.3,vG.y); float wear=smoothstep(.34,.66,n.r+(n2.r-.5)*.5);
  vec3 L=lit(texture(tL,vS).rgb); vec3 c=vec3(0.); float al=0.;
 #define OVER(col,a) { float A_=a; c=c*(1.-A_)+(col)*A_; al=al*(1.-A_)+A_; }
  vec2 dz=w+(n2.rb-.5)*.20+(n.rb-.5)*.16; vec4 K=texture(tC,cu(dz)); vec2 ds=w+(n2.rb-.5)*.07+(n.rb-.5)*.12; float oil=texture(tC,cu(ds)).b,hot=texture(tE,cu(ds)).r; float wet=0.;
@@ -171,7 +174,7 @@ void main(){ vec2 g=vec2(vG.x-uX.x,vG.y-uOf),w=vec2(g.x+uX.y,g.y+uOy),i=floor(g)
   // deep water: a hole in the ground with foam at its lip, darker ring by ring like the soundings on a chart
   if(K.g>.06){ float a=smoothstep(.34,.47,K.g),z=smoothstep(.42,1.,K.g); vec3 q=mix(vec3(.045,.150,.200),vec3(.004,.022,.045),z); float ct=abs(fract(K.g*3.1+(n.b-.5)*.25-uT*.035)-.5); q+=vec3(.10,.30,.36)*smoothstep(.10,.02,ct)*(1.-z)*.75; float sw=pow(max(0.,sin(w.y*5.2+fl.r*7.-uT*.8+w.x*.7)),9.); q+=vec3(.14,.36,.44)*sw*fk.r*.9+L*.30; OVER(q,a*.965); float lip=rim(K.g+(fk.r-.5)*.12,.32,.44,.50,.64)*smoothstep(.30,.62,fl.b+.22*sin(uT*1.1+w.x*3.)); c+=vec3(.72,.90,.90)*lip*.72; al=max(al,lip*.6); float ed=rim(K.g,.18,.32,.33,.42); OVER(vec3(.006,.018,.022),ed*.55); }
   // oil: black glass with a skin of colours and one hard highlight along its edge
-  float ob=max(oil,hot); if(ob>.06){ float a=smoothstep(.40,.48,ob),bv=(ob-max(texture(tC,cu(ds+lo)).b,texture(tE,cu(ds+lo)).r))*3.2; float fi=textureLod(tN,w*vec2(.075,.10)+vec2(uT*.006,uT*.004),2.).r*2.6+ob*.9+w.x*.10; vec3 ir=.5+.5*cos(6.2832*(fi+vec3(.0,.33,.62))); vec3 q=vec3(.012,.011,.014)+ir*vec3(.17,.15,.22)*pow(max(0.,sin(fi*9.+fl.b*3.)),4.)*smoothstep(.46,.70,ob)*(.5+.6*fk.r)+uInk*pow(max(0.,1.-abs(fl.b-.55)*7.),3.)*.12; q+=vec3(.95,.90,.80)*clamp(bv,0.,1.)*rim(ob,.44,.50,.56,.70)*.80+vec3(.42,.40,.38)*rim(ob,.43,.47,.48,.54)*.55+L*L*.8; OVER(q,a*.93);
+  float ob=max(oil,hot); if(ob>.06){ float a=smoothstep(.40,.48,ob),bv=(ob-max(texture(tC,cu(ds+lo)).b,texture(tE,cu(ds+lo)).r))*3.2; float fi=textureLod(tN,w*vec2(.075,.10)+vec2(uT*.006,uT*.004),2.).r*2.6+ob*.9+w.x*.10; vec3 ir=.5+.5*cos(6.2832*(fi+vec3(.0,.33,.62))); vec3 q=vec3(.020,.016,.015)+ir*vec3(.40,.31,.46)*pow(max(0.,sin(fi*11.+fl.b*3.)),2.6)*smoothstep(.46,.70,ob)*(.5+.6*fk.r)+uInk*pow(max(0.,1.-abs(fl.b-.55)*7.),3.)*.12; q+=vec3(.95,.90,.80)*clamp(bv,0.,1.)*rim(ob,.44,.50,.56,.70)*.80+vec3(.42,.40,.38)*rim(ob,.43,.47,.48,.54)*.55+L*L*.8; OVER(q,a*.93);
    if(hot>.05){ float t0=texture(tN,w*vec2(.45,.50)+vec2(uT*.02,uT*.16)).r,t1=texture(tN,w*vec2(.95,1.1)+vec2(-uT*.05,uT*.27)).r; float h=clamp((t0*.75+t1*.55-.38)*1.9,0.,1.15)*smoothstep(.36,.66,hot); c=mix(c,c*.35,hot)+ramp(h*.78,vec3(1.,.40,.10))*.62*hot; c+=vec3(1.,.50,.14)*rim(hot+(t1-.5)*.2,.34,.44,.50,.62)*.9; al=max(al,h*.5); } }
   // ice: pale and hard, cracks through it, a lit edge
   if(K.a>.06){ float ka=texture(tC,cu(w+(floor(n2.rb*5.)/5.-.4)*.16)).a,a=smoothstep(.40,.46,ka),bv=(K.a-K2.a)*3.; float cr=pow(texture(tN,w*.23+.4).g,3.),c2=pow(texture(tN,w*.52+.1).g,5.); vec3 q=mix(vec3(.30,.52,.60),vec3(.62,.82,.88),n.r*.6+n2.r*.5)*.72; q=q*(1.-cr*.5)+vec3(.9,1.,1.)*(c2*.6+clamp(bv,0.,1.)*.45)-vec3(.2,.16,.12)*clamp(-bv,0.,1.); q+=vec3(1.)*pow(max(0.,sin((w.x+w.y*1.3)*2.2-uT*.7)),50.)*.22+L*.5; OVER(q,a*.90); c+=vec3(.9,1.,1.)*rim(ka,.36,.44,.47,.56)*.5; } }
@@ -181,7 +184,7 @@ void main(){ vec2 g=vec2(vG.x-uX.x,vG.y-uOf),w=vec2(g.x+uX.y,g.y+uOy),i=floor(g)
  float jx=(n2.r-.5)*.035; float ln=max(smoothstep(wd,wd*.25,abs(e.x+jx)),smoothstep(wd,wd*.25,abs(e.y+jx))); float hl=max(smoothstep(wd,0.,abs(e.x+jx-.035)),smoothstep(wd,0.,abs(e.y+jx-.035)));
  float dk=ln*.42*mix(wear,1.,.35)*fade; OVER(vec3(.012,.030,.036),dk); c+=(uInk*.55+L*.5)*hl*.085*wear*fade;
  { float wl=min(1.,texture(tW,vS).r); c*=mix(vec3(1.),vec3(.42,.55,.66),uNt*(1.-wl)*.85)+vec3(1.5,.85,.35)*wl*.8; }
- if(in_){ vec4 m=texture(tM,vec2(g.x/7.,g.y/8.))*uMk; c=c*(1.-m.a)+m.rgb*1.12; al=max(al,m.a); }
+ if(in_){ vec4 m=texture(tM,vec2(g.x/NC,g.y/NR))*uMk; c=c*(1.-m.a)+m.rgb*1.12; al=max(al,m.a); }
  o=vec4(c,al)*smoothstep(-1.1,-.1,vG.y); }`.replace('WRF', WR + '.').replace('WCF', (WC + 2) + '.');
 // your lamp on the ground, small and soft: a pool at your feet, one round each it reaches, drawn out away from you, and the way there. uH: where you stand, a square, how bright. uF: the same of each
 const FS_LAMP = HEAD + `in vec2 vS; uniform vec4 uV,uW,uH; uniform vec4 uF[8]; uniform int uN; uniform vec2 uR;

@@ -7,7 +7,7 @@ HERO="h.lvl=12;h.st.maps=9;h.maxTier=2;h.sea=2;h.done={m0:1,m1:1,m3:2,m4:2};h.cp
 MAP="()=>{uSkip();if(!$('ov').hidden)shut();const M=EG.build(h,{chart:{id:7,cid:'m4',t:1,r:0,m:[],aim:null}});M.aim=null;M.seed=5;M.soul=null;M.chestember=1;mapGo(M);DB.spd=1}"
 # one frame of the game at a time: the clock is stepped by hand, so a slow machine draws the same pictures as a fast one
 FREEZE="()=>{cancelAnimationFrame(F.raf);window.RAF=requestAnimationFrame;F.step0=F.step.bind(F);window.SN=[];const s0=sfx;sfx=(n,o)=>{SN.push(n);s0(n,o)};window.go=ms=>{for(let i=0;i<ms/20;i++)F.step0(.02)}}"
-CHEST="()=>{const w=C.w.things.find(t=>t.k==='chest');const S=C.S;window.G0=S.got.length;w.pk=null;w.used=0;S.me.y=w.y;S.me.c=w.c;S.top=Math.max(0,Math.min(w.y-4,C.w.h-8));S.foes=[];C.opened.length=0;C.P=null;FIGHT.start&&F.start({units:[FIGHT.unitOf(S.me)],top:S.top,left:S.col,fire:{},bio:C.map.bio??0,look:C.map.look,cls:S.K.cls,boss:C.map.bossN,h:C.w.h,g:C.w.g,w:C.w.w,things:[{k:'chest',y:w.y,c:w.c}],pre:[]})}"
+CHEST="()=>{const w=C.w.things.find(t=>t.k==='chest');const S=C.S;window.G0=S.got.length;w.pk=null;w.used=0;S.me.y=w.y;S.me.c=w.c;S.top=Math.max(0,Math.min(w.y-4,C.w.h-C.w.rows));S.foes=[];C.opened.length=0;C.P=null;FIGHT.start&&F.start({units:[FIGHT.unitOf(S.me)],top:S.top,left:S.col,fire:{},bio:C.map.bio??0,look:C.map.look,cls:S.K.cls,boss:C.map.bossN,h:C.w.h,g:C.w.g,w:C.w.w,things:[{k:'chest',y:w.y,c:w.c}],pre:[]})}"
 bad=0
 def ok(c,m):
     global bad

@@ -15,7 +15,7 @@ H=json.loads(subprocess.run(['node','-e',"const {hero,C}=require('%s/studio/ten/
 bad=0; n=0
 # a fight set out by hand on open ground: you in the middle, whoever is asked for round you. what: extra lines of js
 SET="""([foes,hand,what])=>{const S=C.S,w=S.w;FIGHT.A.late=FIGHT.A.sel=FIGHT.A.sure=FIGHT.A.kind=null;FIGHT.A.free=FIGHT.A.shut=0;
- for(let y=S.top;y<S.top+8;y++)for(let c=0;c<7;c++)w.g[y][c]=0;w.g[S.top+7][0]=1;w.g[S.top+7][6]=2;w.things=[];
+ for(let y=S.top;y<S.top+w.rows;y++)for(let c=0;c<w.w;c++)w.g[y][c]=0;w.hatch=[];w.kegs=[];S.cmds=[];w.g[S.top+7][0]=1;w.g[S.top+7][6]=2;w.things=[];
  S.me.y=S.top+4;S.me.c=3;S.me.hp=S.me.max;S.me.g=0;S.me.st={};S.pals=[];S.waves=[];S.fire={};S.clear=0;S.quiet=0;S.turn=2;S.breath=3;S.free=1;S.nc=0;S.order=null;S.moved=0;S.aim=null;S.over=null;S.graves=[(S.top+6)*w.w+1];
  S.foes=S.foes.filter(e=>e.slp);foes.forEach(([k,y,c,hp])=>{const e=FT.foe(S,k,S.top+y,c,{pk:0});if(hp)e.hp=hp;S.foes.push(e);e.f=FT.way(e,S.me);FT.next(S,e);});S.n0=9;
  S.hand=[];hand.forEach((id,i)=>S.hand.push({id,u:900+i+(C.n%50)*20}));for(const id of hand)S.K.cards[id]??=FT.make(id);

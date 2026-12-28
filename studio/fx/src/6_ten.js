@@ -113,6 +113,8 @@ Object.assign(Field.prototype, {
     this.gp = [];
     this.gk.fill(0);
     this.shOn = null;
+    for (const q of this.sh) (q.want.fill(0), q.cur.fill(0)); /* nothing of the last place lies about in this one */
+    this.shT = 0;
     this.fire0 = '';
     this.L0 = [];
     this.laid(v.things);
@@ -120,7 +122,7 @@ Object.assign(Field.prototype, {
     for (const t of v.things) if (t.open) for (const p of this.gp) if (p.wy === t.y && p.c === t.c) p.open = 1;
     for (const u of v.units) this.unit(u, 1);
     this.lights(v.fire);
-    const two = k => ['mon/' + k, 'mon/' + k + '_a'],
+    const two = k => (k === 'keg' ? ['prop/keg'] : ['mon/' + k, 'mon/' + k + '_a']),
       gk = this.floorKey(),
       first = [`bio/${this.scene}`, gk, ...v.units.flatMap(u => two(u.ty)), ...[1, 2, 3].map(n => `prop/${v.bio}_rock${n}`), 'prop/chest', 'prop/chest_open', 'prop/lantern'],
       keep = new Set([...first, ...v.pre.flatMap(two)]);
@@ -161,7 +163,7 @@ Object.assign(Field.prototype, {
       at = t => (THING[t.k] ? t.k : 'shrine');
     this.L0 = [];
     for (let y = 0; y < v.h; y++)
-      for (let c = 0; c < this.wd; c++) if (v.g[y][c] === DEEP || (v.g[y][c] && !S.has(y * this.wd + c))) this.L0.push([y, c, v.g[y][c] === ROCK ? 'rock' : 'deep']);
+      for (let c = 0; c < this.wd; c++) if (v.g[y][c] === DEEP || (v.g[y][c] && !S.has(y * this.wd + c))) this.L0.push([y, c, ['', 'rock', 'deep', 'oil', 'pool'][v.g[y][c]] || 'deep']);
     for (const t of things) this.L0.push([t.y, t.c, at(t)]);
   },
   things(L) {
@@ -206,7 +208,7 @@ Object.assign(Field.prototype, {
     this.V.set(n.id, n);
     if (n.me) this.hero = n;
     const k = 'mon/' + n.ty;
-    if (this.g && !this.g.T.has(k)) this.pre = [k, k + '_a', ...this.pre.filter(q => q !== k && q !== k + '_a')];
+    if (this.g && n.ty !== 'keg' && !this.g.T.has(k)) this.pre = [k, k + '_a', ...this.pre.filter(q => q !== k && q !== k + '_a')];
     return n;
   },
   // ---------- where the board lies ----------
@@ -245,17 +247,19 @@ Object.assign(Field.prototype, {
     const R = this.R,
       s0 = 0.86,
       a = 1 - s0;
+    const HEAD_ = R.y > 8 ? 0.5 : 0.95, // (nothing lies over it on a phone on its side) room over the far row for whoever stands in it, in squares
+      FLAT = 0.6; // no square is lower than this, to its width
     let cw = Math.min((R.w - 8) / COLS, 150),
-      hd = cw * 0.74,
-      hh = R.h - hd - 8;
+      hd = cw * HEAD_,
+      hh = R.h - hd - 6;
     const most = cw * ROWS * 0.9;
     if (hh > most) hh = most;
-    else if (hh < cw * ROWS * 0.62) {
-      cw = (R.h - 8) / (ROWS * 0.62 + 0.74);
-      hd = cw * 0.74;
-      hh = cw * ROWS * 0.62;
+    else if (hh < cw * ROWS * FLAT) {
+      cw = (R.h - 6) / (ROWS * FLAT + HEAD_);
+      hd = cw * HEAD_;
+      hh = cw * ROWS * FLAT;
     }
-    const spare = R.h - hd - 8 - hh,
+    const spare = R.h - hd - 6 - hh,
       top = R.y + hd + spare * 0.62,
       bot = top + hh,
       hz = top - Math.max(16, cw * 0.42),
@@ -787,7 +791,7 @@ Object.assign(Field.prototype, {
           v.f = [-1, 0];
           v.pose = null;
           if (!this.nf++) {
-            this.big('They run', '#ffe2a0', e.why === 'half' ? 'Half are down. The rest are no match' : e.why === 'lone' ? 'Alone and hurt' : 'What they carry they drop', 1);
+            this.big('They leave', '#ffe2a0', e.why === 'harmless' ? 'Nobody is left who could hurt you' : 'What they carry they drop', 1);
             sfx('tide_down', { v: 0.7 });
             sfx('a_cry', { v: 0.7 });
             w = 260;
@@ -877,6 +881,10 @@ Object.assign(Field.prototype, {
           v.y = e.y;
           v.c = e.c;
           const far = Math.abs(v.y - v.y0) + Math.abs(v.c - v.c0) > 1;
+          if (e.wk) {
+            /* all his steps come at once: he goes square by square, never across a corner */ (v.wp ??= []).push([v.y + v.h - 1, v.c + (v.w - 1) / 2]);
+            v.wsp = 8;
+          } else v.wp = null;
           if (e.how === 'drag' || e.how === 'push') {
             v.drag = 1;
             if (g && e.how === 'drag') this.heels(v);
@@ -967,7 +975,7 @@ Object.assign(Field.prototype, {
           sfx('burn', { v: 1.1 });
           const o = {};
           for (const k of this.fire0.split(',')) if (k) o[k] = 1;
-          for (const [y, c] of e.L) if (this.C.g[y]?.[c] === 0) o[y * this.wd + c] = 1;
+          for (const [y, c] of e.L) if ((v => v === 0 || v === GROUND.oil.g)(this.C.g[y]?.[c])) o[y * this.wd + c] = 1;
           this.lights(o);
           if (g)
             for (const [y, c] of e.L) {
@@ -1028,7 +1036,7 @@ Object.assign(Field.prototype, {
         break;
       case 'theirs':
         this.act = null;
-        this.pc = clamp((TURN_MS + Math.max(0, this.foes().length - 5) * 260) / Math.max(1, e.ms || 1), 0.42, 1);
+        this.pc = clamp((TURN_MS + Math.max(0, this.foes().length - 5) * 150) / Math.max(1, e.ms || 1), 0.42, 1);
         w = 50;
         break; // the more of them there are, the quicker each has his say
       case 'blow':
@@ -1171,6 +1179,8 @@ Object.assign(Field.prototype, {
         w = 500;
         break;
     }
+    if (e.wk) w = 0;
+    if (e.t === 'turn' && e.wks && [...this.V.values()].some(v => v.wp && !v.dead)) w += Math.min(300, 60 + e.wks * 70);
     this.wait += (this.cm ? w * 0.6 : w) * this.pc;
     this.on(e);
   },
@@ -1415,9 +1425,10 @@ Object.assign(Field.prototype, {
         x.fillStyle = '#ffb27a';
         for (const o of [0, 20]) {
           x.beginPath();
-          x.moveTo(X + Q / 2 - 17, Y + 26 + o);
-          x.lineTo(X + Q / 2, Y + 40 + o);
-          x.lineTo(X + Q / 2 + 17, Y + 26 + o);
+          const u = w.hat ? 14 : 0; /* over the edge they come down the shore, through a hatch they come up */
+          x.moveTo(X + Q / 2 - 17, Y + 26 + o + u);
+          x.lineTo(X + Q / 2, Y + 40 + o - u);
+          x.lineTo(X + Q / 2 + 17, Y + 26 + o + u);
           x.lineWidth = 6;
           x.stroke();
         }
@@ -1838,6 +1849,7 @@ Object.assign(Field.prototype, {
         hot = I.look === v.id;
       soft.push({ id: v.id, x0: t.x - hw, x1: t.x + hw, y0: t.y, y1: t.y + t.S * 0.34, k: v.me ? 3 : 1.6 });
       if (!(v.thing && v.ty === 'c_rod') && (v.slk < 0.5 || hot || pv)) hard.push(this.barBox(v, z));
+      if (v.cap != null && v.px != null) hard.push({ x0: v.px - v.pS * 0.17, x1: v.px + v.pS * 0.17, y0: v.py - v.pS * 0.17, y1: v.py + v.pS * 0.17 }); // the plate of a captain's pennant (6_mob.js)
       if (v.wear && v.wx != null) hard.push({ x0: v.wx - v.wS * 0.36, x1: v.wx + v.wS * 0.36, y0: v.wy_ - v.wS * 0.38, y1: v.wy_ + v.wS * 0.36 });
       if (pv && (pv.d || pv.dead || pv.g)) hard.push({ x0: t.x - (pv.x ? 52 : 24) * z, x1: t.x + (pv.x ? 52 : 24) * z, y0: Math.max(R.y, t.y - 26 * z), y1: Math.max(R.y, t.y - 26 * z) + (pv.x ? 46 : 27) * z });
       else if (s && (s.to || s.m || hot)) U.push({ v, s, t, hot });
@@ -1872,7 +1884,7 @@ Object.assign(Field.prototype, {
         const b = this.signBox(x, u.s, z * f, u.hot);
         for (const [dx, dy] of D) {
           const cx = clamp(u.t.x + dx * S + Math.sign(dx) * (Math.abs(dy) < 0.3 && dy > -0.1 ? b.w * 0.5 : 0), R.x + b.w / 2 + 3, R.x + R.w - b.w / 2 - 3),
-            cy = Math.max(R.y - 4 + b.h / 2, u.t.y - 3 * z - b.h / 2 + dy * S),
+            cy = Math.max(R.y + (R.y > 8 ? -4 : 3) + b.h / 2, u.t.y - 3 * z - b.h / 2 + dy * S),
             q = { x0: cx - b.w / 2 - 2, x1: cx + b.w / 2 + 2, y0: cy - b.h / 2 - 2, y1: cy + b.h / 2 + 2 };
           let c = (1 - f) * 900 + Math.hypot(cx - u.t.x, (cy + b.h / 2 - u.t.y) * 1.2) * 3;
           for (const h of hard) {
@@ -2381,6 +2393,11 @@ Object.assign(Field.prototype, {
       x.lineTo(G.xr(COLS, r), G.yr(r));
     }
     x.stroke();
+    for (const p of this.hx || []) {
+      const q = this.at(p.wy, p.c),
+        im = ART.get('prop/hatch');
+      if (im && p.wy >= this.top && p.wy < this.top + ROWS) x.drawImage(im, q.x - q.s / 2, q.y - q.s * 0.56, q.s, q.s * 0.94);
+    }
     this.lamp(dt);
     for (const v of this.V.values())
       if (v.lit) {
@@ -2403,7 +2420,7 @@ Object.assign(Field.prototype, {
         continue;
       }
       const o = this.place(v),
-        im = ART.get('mon/' + v.ty + (v.B.m > 0.5 ? '_a' : '')) || ART.get('mon/' + v.ty);
+        im = v.ty === 'keg' ? ART.get('prop/keg') : ART.get('mon/' + v.ty + (v.B.m > 0.5 ? '_a' : '')) || ART.get('mon/' + v.ty);
       if (!im) continue;
       x.save();
       if (!v.ally && !v.lit) x.filter = 'brightness(.62) saturate(.6)';
