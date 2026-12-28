@@ -3203,6 +3203,56 @@ const FT = (() => {
     return o;
   };
 
+  // everywhere one of them could strike this turn, whoever stood there: { cells: [[y, c]], now: 1 it lands when this turn ends, 0 later, path: the way he will walk if you end the turn here, to: [y, c] where he ends, hit: 1 he finds you }.
+  // Whoever stands in his way now counts as in his way. For slams it is what is red. null: he does nothing to anybody
+  X.reach = (S, e) => {
+    const b = e.int;
+    if (!b || e.hp <= 0 || e.slp || e.prop || S.over || S.quiet) return null;
+    const o = { cells: [], now: b.n > 1 || e.isnew || froze(e) || calm(S) ? 0 : 1, path: [], to: [e.y, e.c], hit: 0 },
+      seen = {},
+      add = L => {
+        for (const p of L) {
+          const k = key(S, ...p);
+          if (!seen[k] && on(S, ...p) && !wall(S, ...p)) {
+            seen[k] = 1;
+            o.cells.push(p);
+          }
+        }
+      };
+    if (b.go && !e.run) {
+      const { y, c, f } = e,
+        m = S.me,
+        y0 = m.y;
+      m.y = -99; /* as if you were nowhere: you do not hide what is behind you */
+      const W = Object.values(walks(S, e, Math.max(0, pace(S, e) + (b.seek ? 1 : 0) - (e.st.chill || 0))));
+      for (const w of W)
+        for (const d of DIR) {
+          e.y = w.y;
+          e.c = w.c;
+          e.f = d;
+          add(blowCells(S, e));
+        }
+      m.y = y0;
+      Object.assign(e, { y, c, f });
+    } else if (b.d) add(blowCells(S, e));
+    const N = copy(S);
+    N.ev = [];
+    end(N);
+    let at_ = [e.y, e.c],
+      theirs = 0;
+    for (const x of N.ev) {
+      if (x.t === 'turn') break;
+      if (x.t === 'theirs') theirs = 1;
+      if (theirs && x.t === 'move' && x.id === e.id) {
+        if (!o.path.length) o.path.push(at_);
+        o.path.push((at_ = [x.y, x.c]));
+      }
+      if (x.t === 'hit' && x.by === e.id && x.id === 'me') o.hit = 1;
+    }
+    o.to = at_;
+    return o;
+  };
+
   // which way a monster turns when he next acts, if you end the turn where you are, or at y, c. All of it is played on a copy.
   // { f, y, c, cells }: how he strikes and where. now: 0 if he only winds up or cannot act. then: { f, y, c, cells }: how he stands when it is your turn again, and what is red then (his back is what you walk behind). null: he will not be there
   X.turnsTo = (S, e, y, c) => {
