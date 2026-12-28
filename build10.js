@@ -1766,6 +1766,44 @@ const GEAR = (() => {
     maxTier: 1,
     dry: 0
   });
+  // ---------- places that work again (WORKS in fight_data.js) ----------
+  // one card, x times what it did: what it hits for, the Guard it gives, the Burn, Poison and Bleed it leaves, and what it gives those beside you
+  const lift = (c, x) => {
+    const by = c.by && c.by !== 'guard';
+    for (const k of ['v', 'guard', 'guardHit', 'palGuard', 'palHeal', 'palMight', 'decoy', 'mightPer']) if (c[k]) c[k] *= x;
+    if (by) c.mul = Math.round((c.mul || 1) * x * 2) / 2;
+    if (c.third?.guard) c.third = { ...c.third, guard: c.third.guard * x };
+    if (c.guardPer) c.guardPer = { ...c.guardPer, n: c.guardPer.n * x };
+    for (const f of ['fx', 'backFx']) if (c[f]) { c[f] = { ...c[f] }; for (const k of ['burn', 'poison', 'bleed']) if (c[f][k]) c[f][k] *= x; }
+    if (c.fire && !c.fx?.burn) { c.fx = { ...c.fx, burn: 3 * (x - 1) }; c.tx += ' {burn} Burn more on whoever it hits.'; }
+  };
+  // how far each place is: g has he its great stone, st how many of its others, cd which of his cards go with it, at: 0 not yet, 1 works again, 2 works in full. x: how much its cards do now
+  const works = (X.works = (r, cards, s) => {
+    const L = [], ids = Object.keys(cards), had = Object.fromEntries(ids.map(k => [k, { ...cards[k] }]));
+    for (const w of WARDS) {
+      const W = WORKS[w.id], st = w.r.filter((k, i) => i && r[k]).length, g = !!r[w.r[0]];
+      if (!g && !st) continue;
+      const cd = ids.filter(k => W.ok(had[k])), n = W.n || WORKS.n, at = !g ? 0 : st >= WORKS.st[1] && cd.length >= n[1] ? 2 : st >= WORKS.st[0] && cd.length >= n[0] ? 1 : 0, x = at ? WORKS.x[at - 1] : 1;
+      if (at) {
+        if (W.life) s.life *= W.life[at - 1];
+        for (const k of W.all ? ids : cd) W.all ? count(cards[k], at) : lift(cards[k], x);
+      }
+      L.push({ w: w.id, g, st, cd, at, x, need: [WORKS.st, n] });
+    }
+    return L;
+  });
+  // the Long Count is about how many cards you play, so there it is every card that gains
+  const count = (c, at) => {
+    if (at > 1) lift(c, 1.4);
+    if ((c.v || c.by || c.guard) && !c.swell) { c.swell = 1; c.tx += ' As your third card or later in a turn, it lands twice.'; }
+  };
+  // what it does at the first step and the second, in words. more: only what the second adds
+  X.worksText = (id, at, more) => {
+    const W = WORKS[id], i = at - 1;
+    if (W.all) return more ? 'they do two fifths more as well' : `Every card that hits or gives Guard lands twice as your third or later in a turn${i ? ', and does two fifths more' : ''}.`;
+    const x = ['half as much again', 'more than twice as much'][i], and = W.life ? `, and you have ${Math.round((W.life[i] - 1) * 100)}% more life` : W.side ? ', and so does whoever fights beside you' : '';
+    return more ? `they do ${x}${and}` : `Cards that ${W.c} do ${x}${and}.`;
+  };
   const NM = { reaver: 'Tallyman', pyre: 'Wrecklight', storm: 'Steeplejack', stalker: 'Smuggler', binder: 'Wakekeeper' };
   // h -> K: everything a fight needs to know about you, added up once
   X.kit = (h, o = {}) => {
@@ -1806,6 +1844,7 @@ const GEAR = (() => {
       cards = {};
     for (const k of [...START_[h.cls], ...X.cardsOf(h.cls, h.lvl, h)]) if (deck.length < n && !deck.includes(k)) deck.push(k);
     for (const id of deck) cards[id] = FT.make(id, (h.rigs[id] || []).slice(0, X.rigPlaces(h.lvl)), pt[id] || []);
+    const wk = works(r, cards, s);
     if (r.d_wet)
       for (const id in cards) {
         const c = cards[id];
@@ -1834,6 +1873,7 @@ const GEAR = (() => {
         H.push += L.push || 0;
       }
     }
+    for (const w of wk) if (WORKS[w.w].side && w.x > 1) for (const k in ps) ps[k] *= w.x;
     if (ex.length)
       for (const [k, q] of ex) {
         const id = 'w_' + k;
@@ -1846,6 +1886,7 @@ const GEAR = (() => {
       s,
       ps,
       r,
+      wk,
       hooks: FT.hooks(r),
       cards,
       deck: list,

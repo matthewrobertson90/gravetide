@@ -57,10 +57,10 @@ class Run {
           },
           R
         );
-        h.co = [...this.w.packs.filter(P => P.order || P.d).map(P => P.name), ...(Array.isArray(h.co) ? h.co : [])].slice(0, 5);
-        GEAR.stock(h, this.w, { up: M.up, odd: M.odd, danger: this.dn, from: M.kin, ...M.stock });
+        if (!M.practice) h.co = [...this.w.packs.filter(P => P.order || P.d).map(P => P.name), ...(Array.isArray(h.co) ? h.co : [])].slice(0, 5);
+        if (!M.practice) GEAR.stock(h, this.w, { up: M.up, odd: M.odd, danger: this.dn, from: M.kin, ...M.stock });
         if (aim) AIMS.stow(this.w);
-        if (typeof PEOPLE !== 'undefined') PEOPLE.lay(this);
+        if (typeof PEOPLE !== 'undefined' && !M.practice) PEOPLE.lay(this);
       }
       this.S = FT.begin(this.K, this.w, R.seed, { hp: M.hp, fl: M.fl });
     }
@@ -163,6 +163,11 @@ class Run {
   touch() {
     const S = this.S;
     if (this.P) return;
+    /* one company to try a build on: when they are down it is over (practice in engine.js) */
+    if (this.map.practice && S.quiet && !S.over && S.kills && !S.foes.some(e => e.hp > 0 && !e.prop)) {
+      S.over = 'won';
+      S.ev.push({ t: 'over', how: 'won' });
+    }
     for (const t of this.w.things)
       if (
         t.k === 'chest' &&

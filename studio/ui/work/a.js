@@ -583,6 +583,7 @@ const changed = () => {
   cache.clear();
   const K = GEAR.kit(h);
   P0 = { K, might: Math.max(1, Math.round(GEAR.might(h, K) * 10) / 10) };
+  uWorksTell();
 };
 
 // ---------- what an item would change: shown in full and never as a score ----------

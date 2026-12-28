@@ -56,6 +56,9 @@ const newHero = cls => {
     pending: null,
     open: null,
     down: null,
+    // builds he keeps to go back to, and the places of the tree that have won him a map (keepBuild, firstWith)
+    builds: [],
+    wins: {},
     sea: 0,
     rose: null,
     owe: 0,
@@ -189,6 +192,19 @@ function mendHero(h) {
     for (const k in o) if (own(HIRES, k) || k === 'null') h.oaths[k] = [...new Set(A(o[k]).filter(q => own(OATHS, q) && OATHS[q].at <= h.lvl))].slice(0, 2);
   }
   for (const p of [typeof OPEN !== 'undefined' && OPEN, typeof DOWN !== 'undefined' && DOWN]) if (p) p.mend(h); // before the fight that waits: it may be on one of them
+  h.builds = A(h.builds)
+    .filter(b => b && typeof b === 'object')
+    .slice(0, KEEPS)
+    .map((b, i) => ({
+      n: typeof b.n === 'string' && b.n ? b.n.slice(0, 24) : 'Build ' + (i + 1),
+      tree: A(b.tree).filter(i => Number.isInteger(i) && GEAR.TREE[i]),
+      deck: A(b.deck).filter(k => own(CARDS, k)).slice(0, 6),
+      rigs: Object.fromEntries(Object.entries(O(b.rigs)).filter(([c]) => own(CARDS, c)).map(([c, L]) => [c, A(L).filter(k => own(RIGS, k)).slice(0, 3)])),
+      gear: Object.fromEntries(Object.entries(O(b.gear)).filter(([k, v]) => own(GEAR.SLOT, k) && ['string', 'number'].includes(typeof v))),
+      hand: own(HIRES, b.hand ?? '') ? b.hand : null,
+      oaths: A(b.oaths).filter(k => own(OATHS, k)).slice(0, 2)
+    }));
+  h.wins = Object.fromEntries(Object.entries(O(h.wins)).filter(([k, v]) => WARDS.some(w => w.id === k) && v >= 1));
   h.pick = A(h.pick).filter(k => own(RIGS, k));
   if (!h.pick.length) h.pick = null;
   if (h.news && !(typeof h.news === 'object' && Array.isArray(h.news.opens))) delete h.news;
@@ -266,6 +282,80 @@ function takeCard(h, id) {
   dealCards(h);
   return { id, in: room };
 }
+// ---------- builds: kept as they are worn, and put on again. Things are kept by their number, so nothing is ever copied ----------
+const KEEPS = 6;
+// i: over the one that is there
+function keepBuild(h, n, i) {
+  if (i == null && h.builds.length >= KEEPS) return { ok: false, why: `You keep ${KEEPS} builds. Forget one first.` };
+  const b = { n: String(n || '').trim().slice(0, 24) || h.builds[i]?.n || 'Build ' + (h.builds.length + 1), tree: h.tree.slice(), deck: h.deck.filter(Boolean), rigs: JSON.parse(JSON.stringify(h.rigs)), gear: Object.fromEntries(Object.entries(h.gear).filter(([, x]) => x).map(([s, x]) => [s, x.id])), hand: h.hand, oaths: (h.oaths[h.hand] || []).slice() };
+  if (i == null) h.builds.push(b);
+  else h.builds[i] = b;
+  return { ok: true, i: i ?? h.builds.length - 1 };
+}
+// everything of it that he still has goes on. Gives { ok, gone: how many things are sold or changed hands, spare: points to spend since then }
+function wearBuild(h, i) {
+  const b = h.builds[i];
+  if (!b) return { ok: false, why: 'That build has gone.' };
+  const all = [...h.bag, ...Object.values(h.gear).filter(Boolean)],
+    find = id => all.find(x => String(x.id) === String(id)),
+    on = {};
+  let gone = 0;
+  for (const s in b.gear) {
+    const x = find(b.gear[s]);
+    if (x && !x.h && GEAR.kind(x) === GEAR.KIND(s) && !Object.values(on).includes(x)) on[s] = x;
+    else gone++;
+  }
+  /* what he found since stays on where the build has nothing to wear */ for (const s in h.gear) if (h.gear[s] && !on[s] && !Object.values(on).includes(h.gear[s])) on[s] = h.gear[s];
+  h.gear = on;
+  h.bag = all.filter(x => !Object.values(on).includes(x));
+  const can = GEAR.cardsOf(h.cls, h.lvl, h),
+    D = b.deck.filter(k => can.includes(k));
+  for (const k of h.deck) if (k && D.length < GEAR.places(h.lvl) && !D.includes(k)) D.push(k);
+  h.deck = D.slice(0, GEAR.places(h.lvl));
+  const used = {};
+  h.rigs = {};
+  for (const c in b.rigs) {
+    const L = b.rigs[c].filter(k => (used[k] || 0) < (h.rigbag[k] || 0) && ((used[k] = (used[k] || 0) + 1), 1));
+    if (L.length) h.rigs[c] = L;
+  }
+  const was = h.tree;
+  h.tree = [GEAR.START[h.cls]];
+  for (let n = 1, L = b.tree.slice(1); n; ) {
+    n = 0;
+    for (const id of L) if (GEAR.canTake(h, id)) h.tree.push(id), n++;
+  }
+  if (h.tree.length < 2 && b.tree.length > 1) h.tree = was;
+  if (h.cls === 'binder' || (b.hand && h.hired?.[b.hand])) {
+    h.hand = h.cls === 'binder' ? null : b.hand;
+    h.oaths[h.hand] = b.oaths.filter(k => OATHS[k].at <= h.lvl);
+  }
+  return { ok: true, gone, spare: Math.max(0, GEAR.points(h)) };
+}
+const dropBuild = (h, i) => h.builds.splice(i, 1);
+// is this thing part of a build he keeps
+const inBuild = (h, x) => (h.builds || []).filter(b => Object.values(b.gear).some(id => String(id) === String(x.id)));
+// a company to try a build on. Nobody carries anything, nothing is won and nothing is lost: finish (d.js) never settles it
+const practice = (h, t) => {
+  t = clamp(Math.round(t), 1, Math.min(16, Math.max(1, h.maxTier)));
+  return { id: 'practice', practice: 1, n: 'Practice', tier: t, bio: 0, packs: 1, fork: 0, danger: {}, rules: {}, seed: Math.floor(rng() * 2147483647) };
+};
+// the first map won with a place that works: once for each of the fifteen
+const FIRSTWITH = { graft: 2, rig: 1 };
+function firstWith(h, K) {
+  const L = K.wk.filter(w => w.at && !h.wins[w.w]).map(w => w.w);
+  for (const w of L) {
+    h.wins[w] = Math.max(1, h.maxTier);
+    h.cur.graft += FIRSTWITH.graft;
+    if (!GEAR.rigPlaces(h.lvl)) continue;
+    if (h.pick) h.owe = (h.owe || 0) + 1;
+    else {
+      const R = GEAR.rigChoice(h);
+      if (R.length) h.pick = R;
+    }
+  }
+  return L;
+}
+
 // one card of the deck makes room for another he has
 function putCard(h, id, out) {
   const i = h.deck.indexOf(out);
@@ -427,7 +517,7 @@ function settle(h, C) {
     if (it.kp != null) h.ledger.k[it.kp] = (h.ledger.k[it.kp] || 0) + 1;
   }
   while (h.bag.length > BAG) {
-    const L = h.bag.filter(x => x.r < 3 && !x.lock && !o.items.includes(x));
+    const L = h.bag.filter(x => x.r < 3 && !x.lock && !inBuild(h, x).length && !o.items.includes(x));
     if (!L.length) break;
     const x = L.reduce((a, b) => (b.t < a.t ? b : a));
     h.bag.splice(h.bag.indexOf(x), 1);
@@ -454,6 +544,12 @@ function settle(h, C) {
     if (GEAR.rigPlaces(h.lvl) && (h.st.maps % GEAR.PAY.rig === 0 || M.rig || (!h.picks && !h.pick))) {
       const L = GEAR.rigChoice(h);
       if (L.length) h.pick = L;
+    }
+    // a build he has not won with before
+    res.firsts = place ? firstWith(h, C.K) : [];
+    if (res.firsts.length) {
+      res.cur.graft = (res.cur.graft || 0) + FIRSTWITH.graft * res.firsts.length;
+      for (const w of res.firsts) res.notes.push(`Your first map won with ${WARDS.find(q => q.id === w).n.replace(/^The /, 'the ')} working. ${FIRSTWITH.graft} Graft Embers${h.pick ? ' and a rig' : ''}.`);
     }
     res.choice = h.pick;
     if (h.st.maps < 3) dealCards(h);
@@ -503,6 +599,14 @@ if (typeof module !== 'undefined') {
     dealCards,
     takeCard,
     putCard,
+    KEEPS,
+    keepBuild,
+    wearBuild,
+    dropBuild,
+    inBuild,
+    practice,
+    FIRSTWITH,
+    firstWith,
     opensAt,
     gainXp,
     lastLine,

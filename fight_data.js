@@ -422,6 +422,28 @@ const DOOR = {
 };
 for (const w of WARDS) { w.o = Object.keys(DOOR[w.id] || {}); for (const k of w.o) { const [n, on, ...a] = DOOR[w.id][k]; RULES[k] = { on, do: [a], lim: 1, n, w: w.id, small: 1 }; } }
 
+// ---------- a place that works again. Its great stone, some of its other stones and some cards that go with it: then those cards do more, twice over ----------
+// A rule on a Named or Kept thing is as good as the stone it is named after. c: which cards go with it, ok: the same asked of a card as he has it, with its rigs and lines on (so a rig can make a card belong).
+// n: how many such cards, for the first step and the second (else WORKS.n). m, k and d: what it does where it is not simply more of the same. The kit does all of it (build10.js, works), so every figure on a card has it in
+const WORKS = {
+  st: [3, 5], n: [3, 4], x: [1.5, 2.25],
+  wall: { c: 'give Guard', ok: c => c.guard || c.guardHit || c.by === 'guard' },
+  ledger: { c: 'leave or use Bleed', n: [2, 3], ok: c => c.fx?.bleed || c.backFx?.bleed || c.dbl === 'bleed' || c.by === 'bleed' },
+  yard: { c: 'shove or drag', ok: c => c.push || c.pull },
+  kiln: { c: 'leave or use Burn', ok: c => c.fire || c.trail || c.fx?.burn || [c.dbl, c.by, c.need].includes('burn') },
+  lamp: { c: 'lure, turn, Weaken or Expose', ok: c => c.lure || c.fool || c.decoy || c.face || c.fx?.exposed || c.fx?.weak },
+  spire: { c: 'leave or use Shock', ok: c => c.fx?.shock || c.rod || c.guardPer?.k === 'shock' },
+  count: { c: 'cost nothing or draw a card', ok: c => !c.cost || c.draw, all: 1 },
+  marsh: { c: 'leave or use Poison', n: [2, 3], ok: c => c.fx?.poison || c.by === 'poison' || c.need === 'poison' },
+  stairs: { c: 'walk, or hit harder from behind', ok: c => c.aim === 'step' || c.blink || c.swap || c.carry || c.steps || c.walk || c.face || c.backX || c.backFx },
+  parish: { c: 'call on whoever fights beside you', ok: c => c.raise || c.call || c.palGuard || c.palHeal || c.palMight || c.bury || c.swap || c.order || c.follow, side: 1 },
+  ice: { c: 'leave Chill', n: [2, 3], ok: c => c.fx?.chill },
+  bell: { c: 'hit', n: [4, 5], ok: c => c.v || c.by },
+  gate: { c: 'reach 4 squares or more', ok: c => c.aim !== 'step' && c.aim !== 'pal' && (c.rng >= 4 || c.len >= 4 || c.rad >= 4) },
+  infirm: { c: 'are Guard cards', n: [2, 3], ok: c => c.ty === 'guard', life: [1.2, 1.45] },
+  winch: { c: 'cost 2 or more', n: [2, 3], ok: c => c.cost > 1 },
+};
+
 // dangers on a chart that are rules on you (CHARTMODS, endgame_data.js). The others are read by name where they work: dng(S, id)
 Object.assign(RULES, { d_thin: { f: 1, d: 'You begin every fight Exposed for 2 turns.' }, d_still: { on: 'fight', do: [['breath', 1]] }, d_once: { f: 1, d: 'You cannot play the same card twice in a turn.' }, d_numb: { on: 'fight', do: [['guard', 5]] }, d_wet: { f: 1, d: 'No Guard stays overnight.' } });
 // the nine powers of the way down (down.js), and the Keepsake that brings one to a chart. art: a picture of a card
@@ -445,4 +467,4 @@ const ruleText = (k, x = (s, n) => n) => {
   const L = R.do.map(([a, n, t]) => { const q = x({ guard: 'guard', mguard: 'guard', hit: 'strike', might: 'strike', tmight: 'strike', heal: 'life', mheal: 'life', burn: 'craft', poison: 'craft', bleed: 'craft' }[a] || '', n); return { breath: `${q} breath`, nbreath: `${q} breath next turn`, draw: q > 1 ? `draw ${q} cards` : 'draw a card', guard: `${q} Guard`, might: `${q} Might`, tmight: `${q} Might until your next turn`, heal: `heal ${q}`, flask: 'a flask fills again', mheal: `they heal ${q}`, step: `${q} free ${q > 1 ? 'squares' : 'square'} to walk`, hit: `${q} damage to ${who[t]}`, mstrike: 'they strike at once if anybody is in reach' }[a] || (W[a] ? `${q} ${W[a].n} on ${who[t]}` : a); });
   if (R.if === 'third') return 'If a Guard card is your third card in a turn, ' + L.join(' and ') + '.' + (R.also ? ' ' + R.also : ''); return `${on_}: ${L.join(' and ')}.` + (R.lim ? ` ${R.lim === 1 ? 'Once' : R.lim === 2 ? 'Twice' : R.lim + ' times'} a turn.` : '');
 };
-if (typeof module !== 'undefined') module.exports = { T10, ORDERS, orderText, GROUND, PROPS, FOOT, DIN, SORE, SIGS, sigText, TAKES, LIFE, WORDS, CARDS, RIGS, FOES, BOSS, BOSSWAYS, TRAITS, HIRES, OATHS, RULES, WARDS, ruleText };
+if (typeof module !== 'undefined') module.exports = { T10, WORKS, ORDERS, orderText, GROUND, PROPS, FOOT, DIN, SORE, SIGS, sigText, TAKES, LIFE, WORDS, CARDS, RIGS, FOES, BOSS, BOSSWAYS, TRAITS, HIRES, OATHS, RULES, WARDS, ruleText };

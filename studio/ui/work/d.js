@@ -88,7 +88,7 @@ acts.leave = () => {
 };
 // ---------- a fight that is still on, written down after every turn ----------
 function pend() {
-  if (h && C && !C.over && typeof C.snap === 'function') {
+  if (h && C && !C.over && !C.map.practice && typeof C.snap === 'function') {
     h.pending = C.snap();
     save(1);
   }
@@ -418,6 +418,11 @@ function finish(run = C) {
     HB.S.under = 1;
     uDownEnd(run);
     HB.S.under = 0;
+    return;
+  }
+  if (run.map.practice) {
+    uEnded = run;
+    uPracticeEnd(run);
     return;
   }
   const M = run.map,
