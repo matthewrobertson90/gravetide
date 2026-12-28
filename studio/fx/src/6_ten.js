@@ -879,6 +879,10 @@ Object.assign(Field.prototype, {
           v.y = e.y;
           v.c = e.c;
           const far = Math.abs(v.y - v.y0) + Math.abs(v.c - v.c0) > 1;
+          if (e.wk) {
+            /* all his steps come at once: he goes square by square, never across a corner */ (v.wp ??= []).push([v.y + v.h - 1, v.c + (v.w - 1) / 2]);
+            v.wsp = 8;
+          } else v.wp = null;
           if (e.how === 'drag' || e.how === 'push') {
             v.drag = 1;
             if (g && e.how === 'drag') this.heels(v);
@@ -1030,7 +1034,7 @@ Object.assign(Field.prototype, {
         break;
       case 'theirs':
         this.act = null;
-        this.pc = clamp((TURN_MS + Math.max(0, this.foes().length - 5) * 260) / Math.max(1, e.ms || 1), 0.42, 1);
+        this.pc = clamp((TURN_MS + Math.max(0, this.foes().length - 5) * 150) / Math.max(1, e.ms || 1), 0.42, 1);
         w = 50;
         break; // the more of them there are, the quicker each has his say
       case 'blow':
@@ -1173,6 +1177,8 @@ Object.assign(Field.prototype, {
         w = 500;
         break;
     }
+    if (e.wk) w = 0;
+    if (e.t === 'turn' && e.wks && [...this.V.values()].some(v => v.wp && !v.dead)) w += Math.min(300, 60 + e.wks * 70);
     this.wait += (this.cm ? w * 0.6 : w) * this.pc;
     this.on(e);
   },

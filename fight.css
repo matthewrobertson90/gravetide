@@ -178,4 +178,4 @@
 @media(max-width:780px){#fight.g-ords:not(.g-les) .g-name b{display:none}#fight.g-ords .g-cmd:has(>:nth-child(2)) .g-ord b{max-width:78px}}
 @media(max-width:480px){#fight .g-ord{max-width:150px;padding:0 10px 1px 8px;gap:5px}#fight .g-ord b{font-size:13.5px}#fight.g-ords .g-cmd:has(>:nth-child(2)) .g-ord b{display:none}}
 @media(prefers-reduced-motion:reduce){.g-ord{animation:none!important}}
-#fight.g-short.g-ords:not(.g-les) .g-name{display:none}.g-short .g-cmd{flex:1 1 auto}#fight.g-short .g-ord{min-height:36px;height:36px;max-width:none;padding:0 7px 1px;gap:3px}#fight.g-short .g-ord b{font-size:12.5px}#fight.g-short .g-ord svg{width:14px;height:14px}
+#fight.g-short.g-ords:not(.g-les) .g-name{display:none}.g-short .g-cmd{flex:1 1 auto}#fight.g-short .g-ord{min-height:36px;height:36px;max-width:none;padding:0 7px 1px;gap:3px}#fight.g-short .g-ord b{font-size:12px;letter-spacing:-.01em}#fight.g-short .g-ord svg{width:13px;height:13px}#fight.g-short.g-ords .g-spd{min-width:30px;width:30px}

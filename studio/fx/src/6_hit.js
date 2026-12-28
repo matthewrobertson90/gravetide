@@ -2,7 +2,7 @@
 // Sizes are read off the events themselves (weigh): 1 a graze, 2 a solid blow (a kill, or a big share of a life), 3 a boss falling, a rush, or a third of a boss gone in one act. 3 is rare: slow for less than half a second, the eye leans in, the lantern flares, the shore answers.
 // Time: this.wait is only as long as the next thing has to wait for this one. Bodies, sparks and figures go on by themselves; 'rest' (and with it the finger) does not wait for them.
 const TURN_MS = 1750, // what a whole turn of theirs may cost at speed 1, holds not counted; each beyond five adds to it
-  COST = { move: 70, blow: 150, hit: 110, tick: 50, st: 10, die: 45, guard: 35, drop: 40, miss: 55, short: 25, frozen: 60, wind: 45, beam: 110, spawn: 50, heal: 50, boom: 60, bump: 110, tide: 200, loot: 40 };
+  COST = { move: 70, blow: 150, hit: 110, tick: 50, st: 10, die: 45, guard: 35, drop: 40, miss: 55, short: 25, frozen: 60, wind: 45, beam: 110, spawn: 50, heal: 50, boom: 60, bump: 110, tide: 200, loot: 40, called: 260, lid: 260, broke: 520 };
 const HITL = [0, 0.24, 0.46, 0.6],
   HITB = [0, 0.1, 0.2, 0.34]; // how far a body lights up when it is struck, by the size of the blow
 Object.assign(Field.prototype, {
@@ -18,13 +18,14 @@ Object.assign(Field.prototype, {
       need = 0,
       mine = 0,
       ms = 0;
+    this.strollers(L);
     for (const e of L) {
       if (e.t === 'theirs') foe = e;
       else if (e.t === 'turn' && foe) {
         foe.ms = ms;
         foe = 0;
       }
-      if (foe) ms += COST[e.t] || 0;
+      if (foe && !e.wk) ms += COST[e.t] || 0;
       if (e.t === 'cast' || e.t === 'blow' || e.t === 'mswing' || e.t === 'mshot') {
         cast = e;
         e.z = 0;
@@ -72,6 +73,24 @@ Object.assign(Field.prototype, {
       this.qk = clamp(1 + 0.4 * this.swp + (this.did.length > 2 ? 0.5 : 0), 1, 2.5);
       if (great) this.qk = 1; /* the great ones keep their time */
     } else if (L.some(e => e.t === 'theirs')) this.qk = 1;
+  },
+  // in their turn, whoever only walks has no moment of his own: he sets out with the others and the next one begins. wk on his events
+  strollers(L) {
+    const a = L.findIndex(e => e.t === 'theirs'),
+      b = L.findIndex((e, i) => i > a && e.t === 'turn');
+    if (a < 0) return;
+    const T = L.slice(a, b < 0 ? undefined : b),
+      busy = new Set();
+    for (const e of T) {
+      if (!/^(move|turnto|plan|short|st|guard|wind)$/.test(e.t) || (e.t === 'move' && e.how !== 'walk')) for (const k of [e.id, e.by, e.a, e.b]) if (k != null) busy.add(k);
+    }
+    const n = {};
+    for (const e of T)
+      if (e.id && !busy.has(e.id) && /^(move|short|wind)$/.test(e.t) && !this.V.get(e.id)?.boss) {
+        e.wk = 1;
+        if (e.t === 'move') n[e.id] = (n[e.id] || 0) + 1;
+      }
+    if (b >= 0) L[b].wks = Math.max(0, ...Object.values(n)); /* they are there before it is your turn */
   },
   // how fast the clock of the fight goes: never quick through a great moment
   pace() {

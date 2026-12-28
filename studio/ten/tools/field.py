@@ -106,8 +106,8 @@ def main():
             for sd in range(7,17):
                 g.evaluate(START,[H['wall14'],dict(tier=14,bio=0,packs=3,boss='b_crab',seed=sd),0]); ready(g); g.evaluate("()=>{F.skip=1}"); wake(g)
                 for _ in range(3):
-                    r=g.evaluate("async()=>{const clk="+CLK+""";const S=C.S;if(S.quiet||S.over||C.ahead().dead)return null;const n=FT.awake(S).length;return[n,await clk(()=>{FIGHT.A.free=0;FIGHT.endTurn()})]}""")
-                    if r and r[0]>3 and r[1]: TT.append(r[1]); print(r[0],'awake,',r[1],'ms at speed 1',flush=True)
+                    r=g.evaluate("async()=>{const clk="+CLK+""";const S=C.S;if(S.quiet||S.over||C.ahead().dead)return null;const n=FT.awake(S).length;const c={},r0=F.run;F.run=function(e){c[e.t]=(c[e.t]||0)+1;return r0.call(this,e)};const ms=await clk(()=>{FIGHT.A.free=0;FIGHT.endTurn()});F.run=r0;return[n,ms,Object.entries(c).join(' ')]}""")
+                    if r and r[0]>3 and r[1]: TT.append(r[1]); print(r[0],'awake,',r[1],'ms at speed 1',r[2] if r[1]>2900 else '',flush=True)
                     r=g.evaluate("async()=>{const clk="+CLK+""";let S=C.S,b=null;if(S.quiet||S.over)return null;S.hand.forEach((k,i)=>{for(const a of FT.aims(S,i)){const v=FT.look(S,i,a).filter(x=>x.side==='foe').reduce((s,x)=>s+x.d,0);if(v>0&&(!b||v>b[0]))b=[v,k,a]}});if(!b)return null;const id=b[1].id;return[id,await clk(()=>FIGHT.playCard(b[1].u,b[2])),FT.awake(C.S).length]}""")
                     if r and r[1]: K.append(r[1]); print('   card',*r,flush=True)
             for n,L in (('turns',TT),('cards',K)): L.sort(); L and print(n,len(L),'middle',L[len(L)//2],'worst',L[-1],'ms')

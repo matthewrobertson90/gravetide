@@ -1,10 +1,10 @@
-"""Companies on the fight's screen (12.0): who they are and what their captain has ordered, kegs, oil, shallows, hatches, one held down, a captain falling, somebody caught between. GP=8210 python3 tests/companies.py [folder for pictures] [sizes=bars,fold,phone]
+"""Companies on the fight's screen (12.0): who they are and what their captain has ordered, kegs, oil, shallows, hatches, one held down, a captain falling, somebody caught between. GP=8210 python3 tests/companies.py [folder for pictures] [sizes=bars,fold,phone,side]
 Checks: no error, nothing over the line along the top, no sign over the order's plate, every square of the board can be touched, and that what the screen says is what the rules say."""
 import sys,os
 G=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0,G+'/studio/ten/tools'); os.environ.setdefault('GP','8210')
 import field as f
 from playwright.sync_api import sync_playwright
-OUT=sys.argv[1] if len(sys.argv)>1 else ''; WANT=(sys.argv[2] if len(sys.argv)>2 else 'bars,fold,phone').split(','); ONLY=os.environ.get('ONLY','').split(',') if os.environ.get('ONLY') else None
+OUT=sys.argv[1] if len(sys.argv)>1 else ''; WANT=(sys.argv[2] if len(sys.argv)>2 else 'bars,fold,phone,side').split(','); ONLY=os.environ.get('ONLY','').split(',') if os.environ.get('ONLY') else None
 if OUT: os.makedirs(OUT,exist_ok=True)
 bad=0; n=0
 def ok(c,m):
@@ -52,6 +52,11 @@ def main():
                 js("()=>{const e=C.S.foes.find(e=>e.prop);FIGHT.A.sel=null;FIGHT.tap(e.y,e.c)}"); t=js(INFO); ok('Goes off when anything hits it' in t,f'{z}: a keg: {t}'); pic('keg')
                 for y,c,want in ((3,2,'Oil.'),(6,6,'Shallows.'),(8,1,'Hatch.')): js("([y,c])=>{FIGHT.A.sel=null;FIGHT.tap(C.S.top+y,c)}",[y,c]); t=js(INFO); ok(want in t,f'{z}: {want} {t}')
                 js("()=>{FIGHT.A.sel=null;const S=C.S;S.hand=[{id:'false_',u:77}];S.K.cards.false_??=FT.make('false_');FIGHT.paint()}")
+            if go('plate'):
+                # the whole name of every order fits, with the company's turn and the buttons beside it
+                put('plate',YARD,SHIELD,me=[7,4],order='more')
+                for k in js("()=>Object.keys(ORDERS)"):
+                    js("k=>{C.S.cmds=[{...C.S.cmds[0],k}];C._a=null;C.n++;FIGHT.paint()}",k); check('plate '+k); ok(js("()=>{const b=document.querySelector('.g-ord b');return b.scrollWidth<=b.clientWidth+1&&b.clientWidth>0}"),f'{z}: the plate cuts {k}')
             if go('fire'):
                 # fire aimed at oil shows all of it; a keg hit shows how far it reaches
                 put('fire',YARD,SHIELD,me=[6,3],order='ranks',hand=['runfire','shoulder']); js("()=>{const S=C.S;let b=null;S.hand.forEach((k,i)=>FT.aims(S,i).forEach(a=>{const N=FT.copy(S);N.ev=[];FT.play(N,i,a);const v=Object.keys(N.fire).length;if(!b||v>b[0])b=[v,k.u,a]}));window.B=b;FIGHT.tapCard(b[1]);b[2].self||FIGHT.tap(b[2].y,b[2].c)}"); a,c=js("()=>[B[0],(FIGHT.A.I.burn||[]).length]"); ok(a==c,f'{z}: {a} squares would burn, {c} are shown'); pic('fire')
