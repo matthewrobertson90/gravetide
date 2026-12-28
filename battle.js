@@ -2892,7 +2892,10 @@ Object.assign(Field.prototype, {
     if (calm_) this.onBodies(x);
     if (calm_) this.signs(x);
     this.pvB = [];
-    for (const v of L) this.sign(x, v, calm_);
+    this.pvW = [];
+    const near_ = v => (this.I.look === v.id ? -1 : this.hero ? Math.hypot(v.X - this.hero.X, v.Y - this.hero.Y) : 0);
+    for (const v of this.I.pv?.size ? [...L].sort((a, b) => near_(a) - near_(b)) : L) this.sign(x, v, calm_);
+    this.why(x);
     if (calm_) for (const o of this.I.names || []) this.pill(x, o);
     if (calm_ && this.I.say) this.pill(x, this.I.say);
     this.nums(x, dt);
@@ -2919,12 +2922,15 @@ Object.assign(Field.prototype, {
       x.fillStyle = p.d ? '#fff1e6' : '#f7bd94';
       x.fillText(v, X - (p.d ? 0 : 5 * z), Y + 0.8);
       if (!p.d) {
-        const g = 10 * z;
-        x.save();
-        x.translate(X + w / 2 - g - 2 * z, Y - g / 2);
-        x.scale(g / 64, g / 64);
-        x.fill(sgp('wind'), 'evenodd');
-        x.restore();
+        /* in how many turns */ const g = 5.6 * z,
+          bx = X + w / 2 - g - 1.5 * z;
+        x.fillStyle = '#f0a05a';
+        x.beginPath();
+        x.arc(bx, Y, g, 0, 7);
+        x.fill();
+        x.font = `700 ${Math.round(10 * z)}px ${FG}`;
+        x.fillStyle = '#241003';
+        x.fillText(p.tn || 2, bx, Y + 0.8);
       }
     }
     x.textBaseline = 'alphabetic';
@@ -3041,9 +3047,9 @@ Object.assign(Field.prototype, {
       f2 = `700 ${Math.round((me ? 19 : 16) * z)}px ${FG}`,
       f3 = `600 ${Math.round(11.5 * z)}px ${FN}`,
       n = s.n == null ? '' : String(s.n),
-      v = full ? s.v || '' : '',
+      v = full || s.warn ? s.v || '' : '', /* warn: the one you hired falls, in words */
       sub = full ? s.x || '' : '',
-      ic = !full && !n ? (s.idle ? 10 : 15) * z : 0,
+      ic = (!full || s.warn) && !n ? (s.idle ? 10 : 15) * z : 0,
       tn = !full && s.tn ? String(s.tn) : '',
       wi = !full && n && s.w ? 13 * z : 0,
       sk = n && s.sk ? 16 * z : 0;
@@ -3115,7 +3121,7 @@ Object.assign(Field.prototype, {
       hard.push(q);
     }
     for (const p of this.fgL || []) soft.push(p);
-    const rank = u => (u.hot ? 0 : u.s.to === 'me' ? 1 : u.s.to || u.s.miss ? 2 : u.s.idle ? 4 : 3);
+    const rank = u => (u.hot || u.s.warn ? 0 : u.s.to === 'me' ? 1 : u.s.to || u.s.miss ? 2 : u.s.idle ? 4 : 3);
     U.sort((a, b) => rank(a) - rank(b) || b.v.Y - a.v.Y);
     // near his head first, then in widening rings: beside it, over it, down his side
     const D = [[0, 0]];
@@ -3123,7 +3129,9 @@ Object.assign(Field.prototype, {
     for (const u of U) {
       const S = u.t.S * (u.v.boss ? 0.7 : 1);
       let best = null;
-      for (const f of [1, 0.86, 0.74]) {
+      /* at the far edge there is no room above the heads: three or more there and the figures are smaller, and whoever does nothing to you is not marked until he is touched */ const far = !u.hot && !u.s.warn && !u.v.boss && u.t.y < R.y + 1.1 * G.cw && U.filter(o => o !== u && o.t.y < R.y + 1.1 * G.cw && Math.abs(o.t.x - u.t.x) < 2.4 * G.cw).length > 1;
+      if (far && u.s.idle) continue;
+      for (const f of far ? [0.82, 0.74] : [1, 0.86, 0.74]) {
         const b = this.signBox(x, u.s, z * f, u.hot);
         for (const [dx, dy] of D) {
           const cx = clamp(u.t.x + dx * S + Math.sign(dx) * (Math.abs(dy) < 0.3 && dy > -0.1 ? b.w * 0.5 : 0), R.x + b.w / 2 + 3, R.x + R.w - b.w / 2 - 3),
@@ -3141,7 +3149,7 @@ Object.assign(Field.prototype, {
         }
         if (best.c < 3000) break;
       }
-      if (best.c > 3900 && !u.hot && u.s.to !== 'me') continue; /* no room: a sign is left out before two lie on each other */
+      if (best.c > 3900 && !u.hot && !u.s.warn && u.s.to !== 'me') continue; /* no room: a sign is left out before two lie on each other */
       out.push(best);
       hard.push(best);
     }
@@ -3157,19 +3165,11 @@ Object.assign(Field.prototype, {
       Y = Math.max(this.R.y + 12 * z, o.y - o.S * (LOW[v.ty] ? 0.74 : v.boss ? 0.86 : 0.93) - 6 * z),
       X = clamp(o.p.x, this.R.x + 22, this.R.x + this.R.w - 22);
     if (pv.d || pv.dead || pv.g) {
-      if (pv.x) {
-        const s = `from behind \u00d7${pv.x}`,
-          y = Y + (pv.dead ? 25 : 23) * z;
-        x.font = `700 ${Math.round(12.5 * z)}px ${FN}`;
-        x.lineWidth = 4;
-        x.strokeStyle = 'rgba(6,8,10,.95)';
-        const cx = clamp(X, this.R.x + x.measureText(s).width / 2 + 3, this.R.x + this.R.w - x.measureText(s).width / 2 - 3);
-        x.strokeText(s, cx, y);
-        x.fillStyle = '#ffd27a';
-        x.fillText(s, cx, y);
-      }
+      if (pv.x) this.pvW.push({ X, y: Y + (pv.dead ? 25 : 23) * z, n: pv.x, w: pv.xw, z });
+      if (pv.dead) this.pvB.push([X, Y, 15 * z, 19 * z]);
       if (pv.dead) return this.ico(x, 'skull', X, Y, (28 + Math.sin(this.t * 6)) * z, '#ffe2a0');
       if (pv.g > 0) {
+        this.pvB.push([X, Y, 26 * z, 15 * z]);
         this.ico(x, 'shell', X - 13 * z, Y, 17 * z, KC.guard);
         x.font = `700 ${Math.round(19 * z)}px ${FG}`;
         x.lineWidth = 4;
@@ -3197,6 +3197,30 @@ Object.assign(Field.prototype, {
       x.fillText(t, X_, Y_ + 8 * z);
     }
   },
+  // why a figure counts more, under it: the nearest of each kind in words, the rest only how much, and nothing where there is no room. None lies on another or on a figure
+  why(x) {
+    const T = { asleep: 'asleep', jump: 'jump', behind: 'from behind', unhurt: 'unhurt', round: 'from behind', turned: 'from behind' },
+      put = [],
+      told = new Set();
+    x.textBaseline = 'alphabetic';
+    for (const { X, y, n, w, z } of this.pvW) {
+      x.font = `700 ${Math.round(12.5 * z)}px ${FN}`;
+      x.lineWidth = 4;
+      for (const s of [told.has(T[w]) ? '' : `${T[w] || 'from behind'} \u00d7${n}`, `\u00d7${n}`].filter(Boolean)) {
+        const h = x.measureText(s).width / 2 + 2,
+          cx = clamp(X, this.R.x + h + 1, this.R.x + this.R.w - h - 1),
+          my = y - 4 * z;
+        if (this.pvB.some(q => Math.abs(q[0] - cx) < q[2] + h && Math.abs(q[1] - my) < (q[3] || 15 * z)) || put.some(q => Math.abs(q[0] - cx) < q[2] + h + 3 && Math.abs(q[1] - my) < 13 * z)) continue;
+        put.push([cx, my, h]);
+        if (s[0] !== '\u00d7') told.add(T[w]);
+        x.strokeStyle = 'rgba(6,8,10,.95)';
+        x.strokeText(s, cx, y);
+        x.fillStyle = '#ffd27a';
+        x.fillText(s, cx, y);
+        break;
+      }
+    }
+  },
   signs(x) {
     if (!this.I.sign?.size && !this.I.mine) return;
     let at = 0;
@@ -3222,7 +3246,7 @@ Object.assign(Field.prototype, {
         const { b, cx, cy, u } = q,
           s = u.s,
           z = b.z,
-          [bg, ed, c1, c2] = C[s.miss ? 'miss' : s.to || (s.good ? 'good' : s.late ? 'late' : s.idle ? 'idle' : s.off ? 'off' : 'help')],
+          [bg, ed, c1, c2] = C[s.miss ? 'miss' : s.warn ? 'me' : s.to || (s.good ? 'good' : s.late ? 'late' : s.idle ? 'idle' : s.off ? 'off' : 'help')],
           X = cx - b.w / 2,
           Y = cy - b.h / 2,
           far = Math.hypot(cx - u.t.x, cy + b.h / 2 - u.t.y) > 16 * z;
@@ -3517,10 +3541,11 @@ Object.assign(Field.prototype, {
         an = Math.atan2(b.y - a.y, b.x - a.x);
       head(b.x, b.y, an, 9, '#ff9a72');
     }
+    // yours: green as his life, and a whole line. What is theirs is red or amber, and broken
     for (const P of I.pals || []) {
       if (P.path.length > 1) {
-        way(P.path, '#f3b561');
-        spot(P.path[P.path.length - 1], '#f3b561');
+        way(P.path, '#8fe0a8');
+        spot(P.path[P.path.length - 1], '#8fe0a8');
       }
       if (P.at) {
         const a = this.at(...P.path[P.path.length - 1]),
@@ -3539,18 +3564,16 @@ Object.assign(Field.prototype, {
           my = (ay + ey) / 2 - Math.min(26, L * 0.2);
         for (const [w, c] of [
           [6, 'rgba(12,6,0,.7)'],
-          [2.6, '#f3b561']
+          [2.6, '#8fe0a8']
         ]) {
           x.lineWidth = w;
           x.strokeStyle = c;
-          x.setLineDash([7, 6]);
           x.beginPath();
           x.moveTo(ax, ay);
           x.quadraticCurveTo(mx, my, ex, ey);
           x.stroke();
         }
-        x.setLineDash([]);
-        head(ex, ey, Math.atan2(ey - my, ex - mx), 8, '#f3b561');
+        head(ex, ey, Math.atan2(ey - my, ex - mx), 8, '#8fe0a8');
       }
     }
     for (const [id, p] of I.pv || []) {
@@ -4999,11 +5022,12 @@ Object.assign(Field.prototype, {
         }
         x.restore();
       }
-      if (q.got) {
-        q.pu = Math.max(0, (q.pu || 0) - (this.ddt || 0) * 7);
+      const sum = Math.round(((q.e.n || 0) * q.got) / n);
+      if (sum) {
+        /* a small find is under one until enough of it has landed: nothing is counted before there is something */ q.pu = Math.max(0, (q.pu || 0) - (this.ddt || 0) * 7);
         const a = clamp((q.d + LAST - q.t) * 3.5, 0, 1),
           f = Math.round(27 * this.big_() * (1 + 0.22 * q.pu));
-        this.word(x, `+${Math.round(((q.e.n || 0) * q.got) / n)} salt`, clamp(p.x, this.R.x + 70, this.R.x + this.R.w - 70), Math.max(this.R.y + f, p.y - p.S * 1.08), f, '#ffe3a6', a);
+        this.word(x, `+${sum} salt`, clamp(p.x, this.R.x + 70, this.R.x + this.R.w - 70), Math.max(this.R.y + f, p.y - p.S * 1.08), f, '#ffe3a6', a);
       }
     },
     // you stand on it, so the chest is thrown open above you for a moment
@@ -5773,11 +5797,12 @@ TALL.keg = 1.45;
       x.font = `600 ${fs}px ${FN}`;
       if (b.s) for (const w of b.s.split(' ')) (t => (L[L.length - 1] && x.measureText(t).width > most * 0.92 ? L.push(w) : (L[L.length - 1] = t)))((L[L.length - 1] + ' ' + w).trim());
       const row = 25 * z,
-        h = f * 1.1 + (b.o ? row + L.length * fs * 1.25 : 0),
-        Y = b.Y ?? (b.Y = this.free_(X, most, h)),
+        up = b.way ? fs * 1.4 : 0,
+        h = up + f * 1.1 + (b.o ? row + L.length * fs * 1.25 : 0),
+        Y = (b.Y ?? (b.Y = this.free_(X, most, h))) + up,
         e = eo(Math.min(1, b.t * 2.4));
       x.save();
-      this.soft(x, X, Y + h * 0.48, Math.min(R.w * 0.62, most * 0.72), h * 1.05, 0.95 * a);
+      this.soft(x, X, Y - up + h * 0.48, Math.min(R.w * 0.62, most * 0.72), h * 1.05, 0.95 * a);
       x.globalAlpha = a;
       x.textBaseline = 'alphabetic';
       x.lineJoin = 'round';
@@ -5795,6 +5820,7 @@ TALL.keg = 1.45;
       x.translate(-X, -Y - f * 0.8);
       put(b.n, Y + f * 0.8, `700 ${f}px ${FG}`, '#f6ecd6', 5);
       x.restore();
+      if (up) put(b.way, Y - fs * 0.35, `600 ${fs}px ${FN}`, '#ffb27a', 3.5);
       if (b.o) {
         x.globalAlpha = a * clamp((b.t - 0.16) * 5, 0, 1);
         const y = Y + f * 1.1 + row * 0.62,
@@ -5858,7 +5884,7 @@ TALL.keg = 1.45;
       switch (e.t) {
         case 'wake':
           if (e.n && !e.boss) {
-            this.co = { n: e.n, o: e.on || '', ic: e.ic, s: e.os || '', t: -0.12, d: e.on ? 3.1 : 1.7 };
+            this.co = { n: e.n, o: e.on || '', ic: e.ic, s: e.os || '', way: e.way || '', t: -0.12, d: e.on ? 3.1 : e.way ? 2.6 : 1.7 };
             if (e.on) sfx('a_bell', { v: 0.7, rate: 0.75 });
             was.run.call(this, e);
             more(e.on ? 620 : 240);
@@ -6100,12 +6126,26 @@ TALL.keg = 1.45;
           x.fillStyle = '#eafffa';
           x.fillText(q.cost, X, Y + 0.4);
         }
-        if (q.k === 'safe' || !I.figs || (q.k === 'hurt' && !q.n)) continue;
-        const M = this.sl?.I === I && this.sl.L.find(b => b.mine);
+        const low = q.k !== 'safe' && I.figs && !(q.k === 'hurt' && !q.n),
+          M = this.sl?.I === I && this.sl.L.find(b => b.mine);
         /* under the plate at your own feet it goes lower */ if (M && p.x > M.x0 - h * 0.6 && p.x < M.x1 + h * 0.6 && p.y > M.y0 - h * 0.4 && p.y < M.y1 + h * 0.45) {
           p.y = M.y1 + h * 0.5;
-          p.hid = 1;
+          p.hid = p.under = 1;
         }
+        if (!q.cost && I.free) {
+          // costs no breath: said on the square itself, while Move is open
+          const f = clamp(p.s * 0.2, 10, 13.5);
+          x.globalAlpha = G ? 0.55 : 1;
+          x.font = `700 ${Math.round(f)}px ${FN}`;
+          x.lineWidth = 3.5;
+          x.strokeStyle = 'rgba(4,16,16,.9)';
+          const Y = p.under ? p.y : this.geo.yr(q.y + 1 + this.off) - Math.max(f * 0.6, row * 0.17);
+          const X_ = p.x + (p.under && low ? h * 1.5 : 0); /* beside the figure if that had to go under your plate */
+          x.strokeText('free', X_, Y);
+          x.fillStyle = '#a9f0e4';
+          x.fillText('free', X_, Y);
+        }
+        if (!low) continue;
         const f = p.hid ? h * 0.86 : h;
         x.globalAlpha = G ? 0.5 : 1;
         if (q.k === 'fall') {

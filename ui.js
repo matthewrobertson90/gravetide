@@ -2800,7 +2800,7 @@ const FIGHT = (() => {
       else if (e.t === 'things') e.L = thingsOf();
       else if (e.t === 'note') notes.push(e);
       else if (e.t === 'first') notes.push({ n: `${uCap(e.n)}, the first time`, s: `${uCap(e.prize)}. ${e.line.replace(/\.$/, '')}` });
-      else if (e.t === 'wake' && ORDERS[e.order]) Object.assign(e, { on: ORDERS[e.order].n, os: orderText(e.order, S), ic: ORDERS[e.order].ic });
+      else if (e.t === 'wake' && (ORDERS[e.order] || e.way)) Object.assign(e, ORDERS[e.order] ? { on: ORDERS[e.order].n, os: orderText(e.order, S), ic: ORDERS[e.order].ic } : {});
       else if (e.t === 'broke') e.on = ORDERS[e.k].n;
       else if (e.t === 'turnto') e.f = byId(e.id)?.f;
       else if (e.t === 'loot') Object.assign(e, lootT(e.what));
@@ -2964,7 +2964,7 @@ const FIGHT = (() => {
         if (n) I.links.push({ a: e.id, b: 'me', c: 'me' });
       }
     // a rod, a decoy or one of yours who will not be there after it
-    if (P.N.over !== 'won') for (const p of S.pals) if (p.hp > 0 && P.fell.includes(p.id)) o.set(p.id, { k: 'skull', v: p.thing ? 'Breaks' : 'Falls', to: 'pal', m: 1 });
+    if (P.N.over !== 'won') for (const p of S.pals) if (p.hp > 0 && P.fell.includes(p.id)) o.set(p.id, { k: 'skull', v: p.thing ? 'Breaks' : 'Falls', to: 'pal', m: 1, warn: !p.thing && !p.dead });
     I.mine = mineOf(P);
     return o;
   }
@@ -3025,6 +3025,16 @@ const FIGHT = (() => {
     }
     return o;
   };
+  // the one you hired falls when the turn ends: who, and of what. P: the turn as it was played
+  const handsIn = P => (!P || P.N.over === 'won' ? [] : S.pals.filter(p => p.hp > 0 && !p.thing && !p.dead && P.fell.includes(p.id))),
+    handT = P =>
+      handsIn(P)
+        .map(p => {
+          const L = [...new Set(P.hits.filter(x => x.id === p.id && x.d > 0).map(x => byId(x.by)).filter(Boolean))],
+            of = L.map(e => (e.prop ? 'a keg' : (named(e) ? nm(e).replace(/^The /, 'the ') : 'the ' + nm(e)) + (e.int?.d && !e.int.go && VERB[e.int.k] ? ` (${VERB[e.int.k].toLowerCase()})` : '')));
+          return `<b class="red">${esc_(nm(p))} falls if you end the turn${of.length ? `, to ${esc_(of.slice(0, 2).join(' and '))}` : ''}.</b> `;
+        })
+        .join('');
   const pinT = p => `Caught between ${p.ids.map(i => nm(byId(i) || now_()?.N.foes.find(e => e.id === i))).join(' and ')}: a blow with a friend across from it hits half as hard again.`;
   // ---------- the ground answers: every square you may step to, and what you would lose there if you then ended the turn (FT.stand, played on a copy). Worked out a few at a time between pictures, and kept for as long as nothing changes. Why it looks as it does: studio/twelve/READING.md ----------
   // { L: [{ y, c, cost, own, k: safe | hurt | fall, n }], done, ok: it may be shown }
@@ -3132,7 +3142,7 @@ const FIGHT = (() => {
     same = (a, b) => a && b && (a.dir ? b.dir && a.dir[0] === b.dir[0] && a.dir[1] === b.dir[1] : a.id ? a.id === b.id : a.y === b.y && a.c === b.c);
   const pvOf = (L, B) => {
     const o = new Map();
-    for (const x of L) o.set(x.id, { x: x.x || B?.get(x.id) || 0, d: x.d, dead: x.dead && x.id !== 'me', st: x.st, y: x.y, c: x.c, g: x.side === 'us' && x.st.guard > 0 ? x.st.guard : 0 });
+    for (const x of L) o.set(x.id, { ...(b => ({ x: b?.n || 0, xw: b?.w || '' }))(x.x || B?.get(x.id)), d: x.d, dead: x.dead && x.id !== 'me', st: x.st, y: x.y, c: x.c, g: x.side === 'us' && x.st.guard > 0 ? x.st.guard : 0 });
     return o;
   };
   // the card in your hand on a copy: who loses what, and what ending the turn would cost after it
@@ -3145,10 +3155,18 @@ const FIGHT = (() => {
   // whom a card already played on N has hit from behind, and how many times over that counts
   const backsOf = (N, i) => {
     const n = backX(i),
+      c = S.hand[i] && FT.card(S, S.hand[i]),
       o = new Map();
-    for (const x of N.ev) if (x.t === 'hit' && x.by === 'me' && x.back) o.set(x.id, n);
+    for (const x of N.ev) {
+      if (x.t !== 'hit' || x.by !== 'me' || !x.back || o.has(x.id)) continue;
+      const e = byId(x.id);
+      if (!e) continue;
+      /* it may count as from behind though he faces you now: then the reason is said */ const w = e.slp ? 'asleep' : x.ty === 'light' && FT.has(S, 'arc') && !c?.fresh && N.ev.some(q => q.t === 'jump' && q.b === x.id) ? 'jump' : FT.side(e, S.me.y, S.me.c) < 0 ? 'behind' : c?.fresh && e.hp === e.max ? 'unhurt' : N.me.y !== S.me.y || N.me.c !== S.me.c ? 'round' : 'turned';
+      o.set(x.id, { w, n: w === 'jump' ? 2 : w === 'asleep' && FT.has(S, 'ghush') ? 3 : n });
+    }
     return o;
   };
+  const BACKT = { asleep: 'asleep, so it counts as from behind', jump: 'the jump hits twice as hard', behind: 'from behind', unhurt: 'unhurt, so this card counts as from behind', round: 'you come up behind', turned: 'turned away first, so from behind' };
   // how much a blow from behind counts with this card (fight.js: amount)
   const backX = i => {
     const c = S.hand[i] && FT.card(S, S.hand[i]);
@@ -3191,7 +3209,7 @@ const FIGHT = (() => {
       if (S.aim.k === 'run') I.way = AIMS.way(S)?.path;
     }
     for (const w of S.waves) if (w.L && w.t <= S.turn + 1) for (const p of w.L) {
-          const hat = (S.w.hatch || []).some(q => q[0] === p.p[0] && q[1] === p.p[1]);
+          const hat = !p.side && (S.w.hatch || []).some(q => q[0] === p.p[0] && q[1] === p.p[1]);
           I.waves.push({ y: p.p[0], c: p.p[1], now: 1, hat });
           if (hat && !I.hats.some(q => q.y === p.p[0] && q.c === p.p[1])) I.hats.push({ y: p.p[0], c: p.p[1], now: 1, n: p.held || 0, of: T10.lid, us: FT.at(S, ...p.p)?.side === 'us' });
         }
@@ -3252,7 +3270,7 @@ const FIGHT = (() => {
       }
       if (c.v || c.by) I.twoN = backX(i);
       if ((c.v || c.by) && !A.pre) for (const e of S.foes) if (e.hp > 0 && !e.slp && !e.prop) I.two.push(...backs(e).filter(p => !FT.at(S, ...p) || FT.at(S, ...p) === S.me).map(p => [...p, e.boss && !FT.at(S, ...p) && !I.lit.has(key(...p)) ? 1 : 0]));
-      if (i >= 0 && !L[0]?.self) I.red = I.red.map(r => ({ ...r, n: 0 }));
+      if (i >= 0 && !L[0]?.self) I.red = I.red.map(r => ({ ...r, n: r.d || !r.n ? 0 : r.n === 2 ? 2 : 3 })); /* one that lands later still says when */
     } else if (sl?.t === 'sq') {
       const p = FT.steps(S)[FT.key(S, sl.y, sl.c)],
         ch = chestAt(sl.y, sl.c, 1);
@@ -3265,7 +3283,7 @@ const FIGHT = (() => {
           t = [];
         if (!S.quiet) t.push(p.cost ? `${p.cost} breath` : 'Free');
         if (!S.quiet && p.cost && p.n > p.path?.length) t.push(`the shallows count ${p.n - p.path.length} of it`);
-        if (S.me.g && !S.quiet && !FT.has(S, 'carry') && !S.carry) t.push(`leaves ${S.me.g} Guard behind`);
+        if (S.me.g && !S.quiet && !FT.has(S, 'carry') && !S.carry && !(FT.has(S, 'keep') && !S.paces && p.path?.length === 1)) t.push(`leaves ${S.me.g} Guard behind`);
         A.short = T && w.length && (T.N.me.y !== sl.y || T.N.me.c !== sl.c) ? 'They wake before you get there' : '';
         if (w.length) t.push(`wakes ${packT(w)}${A.short ? ' before you get there' : ''}`);
         if (!S.quiet) {
@@ -3363,10 +3381,9 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
       I.pals = [];
       if (!sl) I.links = [];
     } else if (!sl) I.links = I.links.filter(l => !l.w); /* at rest a thread is worth something only to whoever strikes from where he stands: it can be broken */
-    // simple: only those who hit you or yours, whoever no longer would, and slams that land now. What is touched is told in full either way
+    // simple: only those who hit you or yours, whoever no longer would, and all that will hurt later: every slam with its hatching and its count, whoever winds one up, a keg that goes off. What is touched is told in full either way
     if (!figs()) {
-      for (const [id, q] of I.sign) if (!q.to && !q.miss && id !== I.look) I.sign.delete(id);
-      I.red = I.red.filter(p => p.d);
+      for (const [id, q] of I.sign) if (!q.to && !q.miss && !q.late && !q.off && id !== I.look) I.sign.delete(id);
     }
     // the ground: as it is, or as it would be after the card you hold over somebody
     if (!S.quiet && !S.over && !C.ask) {
@@ -3378,9 +3395,10 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
         I.faint = sl?.t === 'foe' || sl?.t === 'pal';
         I.figs = !I.faint && (figs() || movesOn());
         I.drops = I.figs;
+        I.free = movesOn(); /* Move: the squares that cost no breath say so */
         const on = new Set(I.ground.L.map(q => key(q.y, q.c))),
           said = new Set(I.red.filter(r => on.has(key(r.y, r.c))).map(r => r.of));
-        /* the squares say what they cost already: a slam then has no figure of its own, one that comes later only says when */ if (I.figs) for (const r of I.red) if (said.has(r)) r.n = r.d ? 0 : 3;
+        /* the squares say what they cost already: a slam then has no figure of its own, one that comes later only says when */ if (I.figs) for (const r of I.red) if (said.has(r)) r.n = r.d ? 0 : r.up ? 2 : 3;
       }
     }
     if (I.mine?.then && !I.mine.hit && !I.mine.lose && !I.mine.dead && !P?.me && !P?.dead) I.mine = null; /* that nothing comes is said of how things stand, never of something only looked at */
@@ -3607,7 +3625,7 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
     if (L.length === 1) {
       const u = byId(L[0].id);
       const n = r.back.get(u.id);
-      o.push(`${nm(u)} ${L[0].dead ? '<b class="ok">dies</b>' : `lose${pro(u).s} <b>${L[0].d}</b>`}${n ? `, <b class="ok">from behind, \u00d7${n}</b>` : ''}`);
+      o.push(`${nm(u)} ${L[0].dead ? '<b class="ok">dies</b>' : `lose${pro(u).s} <b>${L[0].d}</b>`}${n ? `, <b class="ok">\u00d7${n.n}: ${BACKT[n.w]}</b>` : ''}`);
     } else if (!L.length) {
       const T = r.L.filter(x => x.side === 'foe' && Object.keys(x.st).length),
         W = {};
@@ -3643,6 +3661,11 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
     }
     if (c.blink && r.a?.id) o.unshift(`You stand behind ${named(byId(r.a.id)) ? '' : 'the '}${nm(byId(r.a.id))}`);
     if (r.then && now && (r.then.dead || r.then.me !== now.me || went)) o.push(costsT(now, r.then));
+    if (r.then) {
+      const f = handsIn(r.then);
+      for (const p of f) o.push(`<b class="red">${esc_(nm(p))} falls if you then end the turn</b>`);
+      for (const p of handsIn(now)) if (!f.includes(p)) o.push(`<b class="ok">${esc_(nm(p))} no longer falls</b>`);
+    }
     if (r.N.quiet && !S.quiet && r.N.over !== 'won') o.push('<b class="ok">that wins the fight</b>');
     const
       born = r.N.pals.find(p => p.hp > 0 && !S.pals.some(q => q.id === p.id));
@@ -3686,7 +3709,7 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
     }
     else if (!sl && kindOn()) {
       const k = kindOn();
-      s = `${optRow()}<p class="do"><u>${{ move: `A figure is what you lose if you step there and end the turn. Pale squares are safe${FT.whyStep?.(S) ? `.</u> <u class="ys">${FT.whyStep(S)}` : ''}`, hit: 'Each card says what you would then lose. Tap one', hold: 'Each card says what you would then lose. Tap one', shove: 'Each card says what you would then lose. Tap one', hand: '' }[k]}</u></p>`;
+      s = `${optRow()}<p class="do"><u>${{ move: `Figures are life lost if you end the turn there. Drops are breath${optNow()?.o.move?.free ? '. Squares marked free cost none' : ''}${FT.whyStep?.(S) ? `.</u> <u class="ys">${FT.whyStep(S)}` : ''}`, hit: 'Each card says what you would then lose. Tap one', hold: 'Each card says what you would then lose. Tap one', shove: 'Each card says what you would then lose. Tap one', hand: '' }[k]}</u></p>`;
     } else if (i >= 0) {
       const c = FT.card(S, S.hand[i]),
         L = A.aims,
@@ -3704,7 +3727,7 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
         r = !S.quiet && planOf(p, A.hov && orderAt(p, ...A.hov)),
         t = r?.id && byId(r.id),
         H = HIRES[p.k];
-      s = `<h3>${esc_(nm(p))}<small>${p.hp} of ${p.max}</small></h3>${chips(p) ? `<p class="ch">${chips(p)}</p>` : ''}<p class="do">${S.quiet ? (H ? H.job : 'Fights beside you.') : p.thing ? hitsOn(p) : `${r ? `${r.path.length > 1 ? `Walks ${r.path.length - 1}` : 'Stays'}${t ? ` and hits ${nm(t)}` : ''} when you end the turn.${(o => (o?.id && r.id !== o.id ? ` ${nm(byId(o.id))} is too far to hit this turn.` : ''))(A.hov && orderAt(p, ...A.hov))} ` : ''}<u>${S.order ? 'Your order for this turn is given' : A.hov && orderAt(p, ...A.hov) ? 'Tap again to give the order' : 'Tap a square or a monster to order it'}</u>`}</p>${underT(p.y, p.c)}${uSig.of(p)}${swapAt(p) ? `<button class="bare g-b g-do" data-g="swap">Change places<small>${swapAt(p).cost ? swapAt(p).cost + ' breath' : 'your free square'}</small></button>` : ''}`;
+      s = `<h3>${esc_(nm(p))}<small>${p.hp} of ${p.max}</small></h3>${chips(p) ? `<p class="ch">${chips(p)}</p>` : ''}<p class="do">${S.quiet ? (H ? H.job : 'Fights beside you.') : p.thing ? hitsOn(p) : `${A.hov ? '' : handT(now_())}${r ? `${r.path.length > 1 ? `Walks ${r.path.length - 1}` : 'Stays'}${t ? ` and hits ${nm(t)}` : ''} when you end the turn.${(o => (o?.id && r.id !== o.id ? ` ${nm(byId(o.id))} is too far to hit this turn.` : ''))(A.hov && orderAt(p, ...A.hov))} ` : ''}<u>${S.order ? 'Your order for this turn is given' : A.hov && orderAt(p, ...A.hov) ? 'Tap again to give the order' : 'Tap a square or a monster to order it'}</u>`}</p>${underT(p.y, p.c)}${uSig.of(p)}${swapAt(p) ? `<button class="bare g-b g-do" data-g="swap">Change places<small>${swapAt(p).cost ? swapAt(p).cost + ' breath' : 'your free square'}</small></button>` : ''}`;
     } else if (sl?.t === 'me')
       s = `<h3>You<small>${S.me.hp} of ${S.me.max}</small></h3>${chips(S.me) ? `<p class="ch">${chips(S.me)}</p>` : ''}<p class="tx">${
         S.me.g
@@ -3716,7 +3739,7 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
     else if (sl?.t === 'sq') {
       const p = FT.steps(S)[FT.key(S, sl.y, sl.c)];
       const ch = chestAt(sl.y, sl.c);
-      s = `${ch ? `<h3>A chest</h3><p class="tx">${ch}</p>` : ''}<p class="do">${p ? `${!S.quiet && A.walk ? capt(costsT(now_(), A.walk)) + '. ' : ''}${A.short ? `<b class="wrn">${A.short}.</b> ` : ''}<u>Tap again to walk there</u>${!S.quiet && p.cost && FT.whyStep?.(S) ? `. ${FT.whyStep(S)}` : ''}` : FT.wall(S, sl.y, sl.c) ? 'This is in the way. Nobody walks or shoots through it.' : FT.wet(S, sl.y, sl.c) ? (S.w.open && uShr.wet(C, sl.y, sl.c)) || 'Deep water. Anyone small shoved in drowns.' : 'Too far for the breath you have.'}</p>${groundT(sl.y, sl.c)}`;
+      s = `${ch ? `<h3>A chest</h3><p class="tx">${ch}</p>` : ''}<p class="do">${p ? `${!S.quiet && A.walk ? capt(costsT(now_(), A.walk)) + '. ' + handT(A.walk) : ''}${A.short ? `<b class="wrn">${A.short}.</b> ` : ''}<u>Tap again to walk there</u>${!S.quiet && p.cost && FT.whyStep?.(S) ? `. ${FT.whyStep(S)}` : ''}` : FT.wall(S, sl.y, sl.c) ? 'This is in the way. Nobody walks or shoots through it.' : FT.wet(S, sl.y, sl.c) ? (S.w.open && uShr.wet(C, sl.y, sl.c)) || 'Deep water. Anyone small shoved in drowns.' : 'Too far for the breath you have.'}</p>${groundT(sl.y, sl.c)}`;
     } else if (S.quiet && S.w.open) s = onBtn() + uShr.say(C, notes, !!onNext());
     else if (C.ask) s = '';
     else if (S.quiet && S.aim && AIMS.ok(S.aim.k) && S.top === 0) s = `${onBtn()}<p class="do">${AIMS.say(S).s}.</p>`;
@@ -3737,9 +3760,9 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
       const wk = wokenBy(P0.N.ev, 1);
       const act_ =
           (cl
-            ? `<button class="bare g-b g-do" data-g="call">Call ${esc_(cl.p.n.replace(/^The /, 'the '))}<small>${cl.n} more${cl.pay ? ', and they pay 50% more' : ''}</small></button>`
+            ? `<button class="bare g-b g-do" data-g="call"><b>Call ${esc_(cl.p.n.replace(/^The /, 'the '))}</b><small>${cl.n} more${cl.pay ? ', and pay +50%' : ''}</small></button>`
             : ''),
-        top = `${three}${pn ? `<b class="red">Caught between ${pn.ids.map(i => nm(byId(i))).join(' and ')}.</b> ` : ''}${notes.length && S.w.open ? uShr.note(notes) + ' ' : ''}${A.dry?.n === C.n ? `<b class="wrn">${A.dry.s}.</b> ` : ''}${wk.length ? `<b class="wrn">Ending the turn wakes ${sleepT(wk)}.</b> ` : ''}${a ? `<b class="${a.ok ? 'ok' : 'wrn'}">${{ strip: 'Crates', run: 'He is away in', hold: 'Winch' }[S.aim.k]} ${AIMS.canLeave(S) ? S.aim.n : a.n}${S.aim.k === 'run' ? '' : `. ${a.s}`}.</b> ` : ''}${w ? `<b class="wrn">${w}</b> ` : ''}${goes ? `<b class="wrn">${deep ? 'The undertow carries you' : 'You are moved'} to the marked square${S.me.g ? ', and half of your Guard is lost' : ''}.</b> ` : ''}`;
+        top = `${handT(P0)}${three}${pn ? `<b class="red">Caught between ${pn.ids.map(i => nm(byId(i))).join(' and ')}.</b> ` : ''}${notes.length && S.w.open ? uShr.note(notes) + ' ' : ''}${A.dry?.n === C.n ? `<b class="wrn">${A.dry.s}.</b> ` : ''}${wk.length ? `<b class="wrn">Ending the turn wakes ${sleepT(wk)}.</b> ` : ''}${a ? `<b class="${a.ok ? 'ok' : 'wrn'}">${{ strip: 'Crates', run: 'He is away in', hold: 'Winch' }[S.aim.k]} ${AIMS.canLeave(S) ? S.aim.n : a.n}${S.aim.k === 'run' ? '' : `. ${a.s}`}.</b> ` : ''}${w ? `<b class="wrn">${w}</b> ` : ''}${goes ? `<b class="wrn">${deep ? 'The undertow carries you' : 'You are moved'} to the marked square${S.me.g ? ', and half of your Guard is lost' : ''}.</b> ` : ''}`;
       s = `${optRow()}${act_}${top ? `<p class="do">${top}</p>` : ''}${dueT() || (top ? '' : `<p class="do">Nothing hits you if you end the turn now.</p>`)}`;
     }
     s = folk_('info', s, C) ?? s;
@@ -3747,11 +3770,11 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
     const yes = A.mode === 'wide' ? null : /<button class="bare g-b g-do" data-g="(?:play|drink2|swap)">.*?<\/button>/.exec(s);
     uHtml(E.dob, yes ? yes[0] : '');
     uHtml(E.info, yes ? s.replace(yes[0], '') : s);
-    E.info.classList.remove('over', 'hi', 't1', 't2', 't3');
+    E.info.classList.remove('over', 'hi', 't1', 't2', 't3', 't4');
     const yw = yes ? E.dob.firstElementChild.offsetWidth : 0;
     E.info.classList.toggle('dbr', yw > 0 && yw < 150);
     E.info.classList.toggle('dbb', yw >= 150);
-    /* never cut in the middle of a sentence: smaller first, then without what your square and End turn say as well */ if (!sl && (A.mode !== 'wide' || E.f.classList.contains('g-short'))) for (const k of ['t1', 't2', 't3']) if (E.info.scrollHeight > E.info.clientHeight + 1) E.info.classList.add(k);
+    /* never cut in the middle of a sentence: smaller first, then without what your square and End turn say as well */ if (!sl && (A.mode !== 'wide' || E.f.classList.contains('g-short'))) for (const k of ['t1', 't2', 't3', 't4']) if (E.info.scrollHeight > E.info.clientHeight + 1) E.info.classList.add(k);
     if (sl && E.info.scrollHeight > E.info.clientHeight + 6)
       E.info.classList.add('over'); /* what does not fit rises over the near edge of the board while it is asked for */
     if (sl && F?.geo && E.info.classList.contains('over') && A.mode !== 'wide') {
@@ -3800,7 +3823,7 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
       for (const k of K) L.length ? put(k, FT.cost(S, h_)) : (no[k] ??= why(i)?.[0]);
     });
     const T = Object.values(FT.steps(S));
-    /* your own feet: the cost is what the rules ask for the nearest square, whatever a card that moves you would cost */ if (T.length) o.move = { n: T.length, cost: Math.min(...T.map(p => p.cost)), sq: 1 };
+    /* your own feet: the cost is what the rules ask for the nearest square, whatever a card that moves you would cost */ if (T.length) o.move = { n: T.length, cost: Math.min(...T.map(p => p.cost)), sq: 1, free: T.filter(p => !p.cost).length, more: T.some(p => p.cost > T[0].cost || p.cost < T[0].cost) };
     const P = S.pals.filter(p => p.hp > 0 && !p.thing);
     if (P.length) {
       if (P.some(p => FT.orderOk(S, p))) o.hand = { n: P.length, cost: 0 };
@@ -3851,7 +3874,7 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
     return Q.length || lv
       ? `<div class="g-opts">${Q.map(k => {
           const x = O.o[k];
-          return `<button class="bare g-b g-op${on === k ? ' on' : ''}" data-g="opt" data-v="${k}" aria-pressed="${on === k}"${x ? '' : ' disabled'}><b>${KIND[k]}${x ? `<i>${x.cost || 'free'}</i>` : ''}</b><small>${x ? (x.sq ? `${x.n} ${pl(x.n, 'square')}` : k === 'hand' ? 'once a turn' : `${x.n} ${pl(x.n, 'card')}`) : O.no[k] || (k === 'move' ? 'No step left' : 'No card')}</small></button>`;
+          return `<button class="bare g-b g-op${on === k ? ' on' : ''}" data-g="opt" data-v="${k}" aria-pressed="${on === k}"${x ? '' : ' disabled'}><b>${KIND[k]}${x && !(x.sq && !x.cost) ? `<i>${x.cost ? x.cost + (x.more ? '+' : '') : 'free'}</i>` : ''}</b><small>${x ? (x.sq ? (x.free ? (x.free < x.n ? `${x.free} of ${x.n} free` : `${x.n} free`) : `${x.n} ${pl(x.n, 'square')}`) : k === 'hand' ? 'once a turn' : `${x.n} ${pl(x.n, 'card')}`) : O.no[k] || (k === 'move' ? 'No step left' : 'No card')}</small></button>`;
         }).join('')}${lv}</div>`
       : '';
   }
@@ -3887,7 +3910,11 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
     if (FT.whyNot(S, i)) return ['Next turn', FT.whyNot(S, i)];
     if (c.aim === 'pal') return S.K.cls === 'binder' ? ['Raise one first', 'None of your dead is standing. Raise one first.'] : ['None of yours', 'Nobody of yours is standing.'];
     if (c.aim === 'step') return ['No way there', 'There is no free square to come to.'];
-    if (c.raise && S.raised && !S.graves.some(g => FT.gap(S.me, { y: Math.floor(g / S.w.w), c: g % S.w.w, s: 1 }) <= c.rng)) return S.graves.length ? ['Too far', 'Nobody has fallen within reach.'] : ['No one fell', 'Nobody has fallen here yet.'];
+    if (c.raise && S.raised) {
+      const L = [...S.graves.map(g => [Math.floor(g / S.w.w), g % S.w.w]), ...(S.w.hatch || [])];
+      if (!L.length) return ['No one fell', 'Nobody has fallen here yet.'];
+      return L.some(q => FT.gap(S.me, { y: q[0], c: q[1], s: 1 }) <= c.rng) ? ['Stood on', 'Somebody stands where the dead would get up. Move them off it.'] : ['Too far', S.w.hatch?.length ? 'Nobody has fallen within reach, and no hatch is.' : 'Nobody has fallen within reach.'];
+    }
     if (c.empty) return ['No room', 'There is no free square for it.'];
     if (!up) return ['No one awake', 'Nobody is awake.'];
     const near = FT.awake(S).filter(e => FT.gap(e, S.me) <= (c.aim === 'near' ? 1 : c.rng || 0));
@@ -3995,10 +4022,23 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
       if (!S.w.open) return (w => (w?.wake ? { t: 'Wake them', s: w.wake } : null))(nextWalk()); // whom you can see by name, whoever lies further up not yet
       if (A.on?.n === C.n && A.on.C === C) return A.on.v;
       const t = OPEN.targets(C, 9)[0],
-        [, a, b] = uShr.end(C);
+        [, a, b] = uShr.end(C, 1);
       return (A.on = { n: C.n, C, v: t && farOn(t) ? null : { t: !t ? a : t.k === 'pack' ? 'Wake them' : 'Go on', s: b } }).v;
     },
     onBtn = () => (w => (w ? `<button class="bare g-b g-do g-on" data-g="on">${w.t}</button><p class="do"><b>${esc_(w.s)}.</b></p>` : ''))(onNext());
+  // what you would lose stands in the line along the top: in few words if there is no room for all of them, then instead of the name of the shore, and at the narrowest the count on the pack alone says it
+  function fitTop() {
+    const u = E.way.querySelector('.g-uns'),
+      f = E.f.classList;
+    f.remove('g-un1', 'g-un2', 'g-un3');
+    if (!u) return;
+    for (const k of ['g-un1', 'g-un2', 'g-un3']) {
+      const b = E.name.firstElementChild,
+        o = E.cmd.querySelector('.g-ord b');
+      if (u.offsetWidth <= E.way.clientWidth && !(o?.scrollWidth > o?.clientWidth + 1) && b.scrollWidth <= b.clientWidth + 1 && E.name.scrollWidth <= E.name.clientWidth + 1) return;
+      f.add(k);
+    }
+  }
   function hud() {
     if (!E || !S) return;
     const v = A.busy && F?.hero ? { hp: F.hero.hp, g: F.hero.g } : S.me,
@@ -4058,6 +4098,7 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
     E.eye.setAttribute('aria-label', figs() ? 'The board is detailed. Show less' : 'The board is simple. Show all');
     uHtml(E.spd, `${DBS().spd || 1}x`);
     if (typeof uPack !== 'undefined') uPack.badge(C, E.pack);
+    fitTop();
     uSig.hud(C, A);
   }
   function orbs(now) {
@@ -7323,12 +7364,17 @@ const uShr = (() => {
   const O = R => R.w.o, open = R => !!R.map.open, unsafe = R => R.S.got.slice(O(R).bank).filter(g => g.k !== 'salt').length;
   const COL = { amber: '#f3b561' }, seaOf = R => O(R).sea, sunkSay = (p, k) => `Under water. Win a tier ${OPEN.need(p, k)} chart.`;
   // ---------- what c.js asks for ----------
-  X.note = L => L.slice(-2).map(e => `<b class="ok">${nt(e)}</b>`).join(' '); X.callable = R => open(R) && !R.quiet ? OPEN.canCall(R) : null;
+  X.note = L => L.slice(-2).map(e => `<b class="${e.way ? 'wrn g-nt' : 'ok'}">${nt(e)}</b>`).join(' '); X.callable = R => open(R) && !R.quiet ? OPEN.canCall(R) : null;
   X.say = (R, L, bare) => { const strip = bare ? '' : uHunt.strip(R); if (L.length) return `${strip}<p class="do">${L.slice(-2).map(nt).join(' ')}</p>`; const g = OPEN.stepText(R.h), m = R.h.open.ms, here = m && OPEN.MISSIONS[m.id].p === O(R).p, n = unsafe(R), q = here && OPEN.goal(R); return `${strip}<p class="do">${g && here ? `<b class="wrn">${esc(g)}.</b> ${q?.wait ? `Nobody is there now. They are back after ${q.wait} more fight${q.wait > 1 ? 's' : ''}, or on your next trip. ` : ''}` : ''}${n ? `${n} ${n === 1 ? 'thing' : 'things'} you carry ${n === 1 ? 'is' : 'are'} only safe at a landing.` : 'Tap a square to walk. A fight won gives back a little life, a landing all of it.'}</p>`; };
   const pw = n => `<button class="bare g-kwb" data-a="kw" data-v="power">Strength ${n}</button>`;
   const target = R => OPEN.targets(R, 9)[0];
-  X.end = R => { const t = target(R); return t ? ['go', t.k === 'land' ? 'To the landing' : 'Walk on', `${uCap1(uThe(t.n))}${t.k === 'pack' ? ` ${parseInt(t.s)}` : ''}`] : ['go', 'Go home', 'Nobody is left here for you now']; };
-  X.go = R => { const L = OPEN.targets(R, 9); if (!L.length) FIGHT.act(R => OPEN.home(R)); else FIGHT.act(R => L.some(t => OPEN.walk(R, t.y, t.c, 1)) || OPEN.call(R)); };
+  // who sleeps between you and there, worked out once for each state
+  let AC = {}; const across = (R, y, c) => { if (AC.R !== R || AC.n !== R.n || AC.S !== R.S) AC = { R, n: R.n, S: R.S }; const k = y + ',' + c; return k in AC ? AC[k] : (AC[k] = R.quiet ? OPEN.across(R, y, c) : null); }, past = (R, y, c) => { const p = across(R, y, c); return p ? low(p.n) : ''; };
+  // he set out for a place and somebody else woke: the picture says so under their name, and the words under the board on the first turn
+  const walk = (R, y, c, n) => { const was = R.S.ev.length, aim = R.w.packs.find(p => p.y === y && p.c === c && p.mem.length)?.i, did = OPEN.walk(R, y, c, 1), e = R.S.ev.slice(was).find(e => e.t === 'wake'); if (did && e && n && !R.S.ev.slice(was).some(e => e.t === 'wake' && e.pk === aim)) { const p = R.w.packs[e.pk]; e.n ||= up(p.n); e.way = `In your way to ${low(n)}`; R.S.ev.push({ t: 'note', way: 1, n: up(p.n), s: `They stood in your way to ${low(n)}` }); } return did; };
+  const named = (R, y, c) => spots(R).find(s => s.y === y && s.c === c)?.n || OPEN.targets(R, 9).find(t => t.y === y && t.c === c)?.n;
+  X.end = (R, all) => { /* a narrow button has no room for who sleeps on the way: the rows and the plan say it */ all ||= innerWidth > 480 && !$('fight').classList.contains('g-short'); const t = target(R); return t ? ['go', t.k === 'land' ? 'To the landing' : 'Walk on', `${uCap1(uThe(t.n))}${t.k === 'pack' ? ` ${parseInt(t.s)}` : ''}${all && past(R, t.y, t.c) ? `, past ${past(R, t.y, t.c)}` : ''}`] : ['go', 'Go home', 'Nobody is left here for you now']; };
+  X.go = R => { const L = OPEN.targets(R, 9); if (!L.length) FIGHT.act(R => OPEN.home(R)); else FIGHT.act(R => L.some(t => walk(R, t.y, t.c, t.n)) || OPEN.call(R)); };
   X.marks = R => open(R) ? unsafe(R) ? `<span class="g-uns">${unsafe(R)}<i> thing${unsafe(R) > 1 ? 's' : ''} lost if you fall</i><em> at risk</em></span>` : '' : R.way.pw.map(k => `<button class="bare g-pw" data-g="p:pow" data-v="${k}" aria-label="${esc(RULES[k].n)}">${uPic('skill/' + RULES[k].art, '')}</button>`).join('');
   X.floor = R => { if (open(R)) { const T = R.S.quiet ? 0 : Math.max(0, ...FT.awake(R.S).map(e => R.w.packs[e.pk]?.S || 0)); return R.S.quiet ? '' : `${T ? `${pw(T)}, t` : 'T'}urn ${R.S.turn}`; } return `${pw(R.map.tier)}${R.S.quiet ? '' : `, turn ${R.S.turn}`}`; };
   // names over what lies in view: the strength and the word over whoever sleeps, and what opens what is under water
@@ -7341,7 +7387,7 @@ const uShr = (() => {
     const S = R.S, T = OPEN.targets(R, 9).slice(0, 3), c = OPEN.canCall(R), b = OPEN.bell(R), row = (k, n, s, cl = '') => `<button class="bare g-b g-row ${cl}" data-g="p:${k}"><b>${n}</b><small>${s}</small></button>`, L = [];
     if (b?.near) { if (b.take) L.push(row('take', 'Take what it holds', ['', 'some salt', 'salt and gear for your hired hand', 'its best'][b.n], 'on')); if (b.ring) L.push(row('ring', b.n ? 'Ring it again' : 'Ring the bell', `${b.come} or more come from every side`, b.take ? '' : 'on')); }
     { const a = OPEN.PLACES[O(R).p].at.stair; if (a && OPEN.dry(R.h, O(R).p, 'stair') && Math.abs(S.me.y - a[0]) <= 1 && Math.abs(S.me.c - a[1]) <= 2) L.push(row('down', 'Go down the street', 'You go home first, and keep everything', 'on')); }
-    if (c) L.push(row('call', `Call ${esc(low(c.p.n))}`, `${c.n} come to you`)); for (const t of T.slice(b?.near ? 0 : 1)) if (L.length < 3) L.push(row(`t:${t.y},${t.c}`, esc(up(t.n)), esc(t.s), t.goal ? 'goal' : ''));
+    if (c) L.push(row('call', `Call ${esc(low(c.p.n))}`, `${c.n} come to you`)); for (const t of T.slice(b?.near ? 0 : 1)) if (L.length < 3) L.push(row(`t:${t.y},${t.c}`, esc(up(t.n)), past(R, t.y, t.c) ? `${esc(t.s.replace(/ First: .*/, ''))} <i class="g-past">Past ${esc(past(R, t.y, t.c))}</i>` : esc(t.s), t.goal ? 'goal' : ''));
     uHtml(el, `<button class="bare g-plan" data-g="p:plan" aria-label="Plan of ${esc(R.map.n)}"><canvas></canvas></button><div class="g-rows">${L.join('')}</div>`); paint(q('canvas', el), R, el.clientWidth > el.clientHeight * 1.2 ? (el.clientHeight - 8) / R.w.h : Math.min((el.clientWidth - 12) / R.w.w, el.clientHeight * .52 / R.w.h));
   };
   // the whole place from above: who sleeps where, lanterns, chests, you, and the window
@@ -7362,12 +7408,13 @@ const uShr = (() => {
     if (v?.chest) { t = `<h2>A chest</h2><p>${v.used ? `Empty. The sea fills it again after ${n(o.back['c' + v.id] || 0, o.fights)}.` : 'Nobody has opened it yet.'}</p>`; b = v.used ? '' : `<button class="bare g-b g-big go" data-g="p:t:${v.y},${v.c}">Walk there</button>`; }
     if (v?.bell) { const q = o.bell; t = `<h2>The bell</h2><p>${q.n ? 'What it holds is still there.' : q.back > o.fights ? `It can be rung again after ${n(q.back, o.fights)}.` : 'Ring it and they come from every side. Up to three times, and each time it holds more.'}</p>`; b = `<button class="bare g-b g-big go" data-g="p:t:${v.y},${v.c}">Walk there</button>`; }
     { const k = v?.p ? v.p.key : v?.id; if (v && (v.p && v.p.kind < 4 || v.bell || v.stair) && !OPEN.dry(R.h, o.p, k)) { const z = OPEN.prize(o.p, k, R.h); t = `<h2>${esc(v.n)}${v.stair ? '' : ` ${OPEN.S(o.p, k)}`}</h2><p class="lso"><i></i>${sunkSay(o.p, k)}</p>${z ? `<p>The first time, it gives ${esc(z.n)}.</p>` : ''}`; b = ''; } else if (v?.stair) { t = '<h2>The way down</h2><p>A street goes down under the mud, with its lamps lit.</p>'; b = `<button class="bare g-b g-big go" data-g="p:t:${v.y},${v.c}">Walk there</button>`; } }
+    if (v && /p:t:/.test(b) && past(R, v.y, v.c)) t += `<p class="g-past">You meet ${esc(past(R, v.y, v.c))} on the way there.</p>`;
     if (!R.quiet) b = '<p>You can travel when the fight is over.</p>'; ask.innerHTML = `<div class="g-sheet g-plans"><div class="g-map"><canvas></canvas>${uSpots(o.p, { tap: 1, on: v?.id })}</div><div class="g-maptx">${t}<div class="g-mapb">${b}<button class="bare g-b g-big" data-g="close">Close</button></div></div></div>`; ask.hidden = false; const cv = q('canvas', ask), wide = innerWidth > 560; paint(cv, R, Math.min((wide ? Math.min(innerWidth, 900) * .5 : innerWidth - 70) / R.w.w, (innerHeight - (wide ? 90 : 330)) / R.w.h), v && !v.p && !v.bell && [v.y, v.c], 1); cv.onclick = e => { const r = cv.getBoundingClientRect(), y = (e.clientY - r.top) / cv._s - .5, c = (e.clientX - r.left) / cv._s - .5, k = spots(R).map(s => [Math.hypot(s.y - y, s.c - c), s]).sort((a, b) => a[0] - b[0])[0]; sel = k && k[0] < 4 ? k[1].id : null; sfx('ui'); big(R, ask); };
   }
   // ---------- buttons ----------
   X.press = (R, k, b) => {
     const ask = q('#fight .g-ask'), v = k.split(':'); if (v[0] === 'pow') return toast(`${RULES[b.dataset.v].n}. ${DOWN.say(b.dataset.v)}`, 3600); if (v[0] === 'hunt') { sfx('open'); return uHunt.sheet(R, ask); } if (v[0] === 'hq') return uHunt.pick(R, +v[1], ask); if (v[0] === 'at') { sel = v[1]; sfx('ui'); return big(R, ask); } if (v[0] === 'down') { X.town('atlas'); return acts.down(); } if (v[0] === 'plan') { sel = null; sfx('open'); return big(R, ask); } ask.hidden = true;
-    if (v[0] === 't') { const [y, c] = v[1].split(',').map(Number); return FIGHT.act(R => OPEN.walk(R, y, c, 1)); } if (v[0] === 'jump') return FIGHT.act(R => OPEN.jump(R, v[1])); if (v[0] === 'call') return FIGHT.act(R => OPEN.call(R)); if (v[0] === 'ring') { sfx('a_bell'); return FIGHT.act(R => OPEN.ring(R)); } if (v[0] === 'take') return FIGHT.act(R => OPEN.takeBell(R));
+    if (v[0] === 't') { const [y, c] = v[1].split(',').map(Number); return FIGHT.act(R => walk(R, y, c, named(R, y, c))); } if (v[0] === 'jump') return FIGHT.act(R => OPEN.jump(R, v[1])); if (v[0] === 'call') return FIGHT.act(R => OPEN.call(R)); if (v[0] === 'ring') { sfx('a_bell'); return FIGHT.act(R => OPEN.ring(R)); } if (v[0] === 'take') return FIGHT.act(R => OPEN.takeBell(R));
     if (v[0] === 'home') return FIGHT.act(R => OPEN.home(R)); if (v[0] === 'town') return X.town(v[1]); if (v[0] === 'quit') { DOWN.giveUp(R); return FIGHT.over(0); }
   };
   // the menu button: where you may go from here, and what leaving costs
