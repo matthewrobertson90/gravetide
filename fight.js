@@ -206,6 +206,8 @@ const FT = (() => {
     return Math.abs(dy) >= Math.abs(dc) ? [Math.sign(dy) || 1, 0] : [0, Math.sign(dc)];
   });
   const near = (S, u) => S.foes.filter(e => e.hp > 0 && e !== u && !e.prop && gap(e, u) <= 1),
+    /* how far what you leave on them goes over to others: those awake within R.spread, and whoever is right beside */
+    round = (S, u) => S.foes.filter(e => e.hp > 0 && e !== u && !e.prop && gap(e, u) <= (e.slp ? 1 : R.spread)),
     froze = (X.froze = e => (e.st.chill || 0) >= R.freeze || e.ice > 0);
 
   // ---------- companies (12.0) ----------
@@ -309,7 +311,7 @@ const FT = (() => {
       },
       sig: S => ({ val: S.graves.filter(k => TAKES[S.graveOf?.[k]]).length })
     },
-    // fire that is passed on: to one next to the dead, straight beside before slantwise, then the one with most life left. No word rules, so nothing doubles it
+    // fire that is passed on: to the nearest within R.spread of the dead, straight beside before slantwise, then the one with most life left. No word rules, so nothing doubles it
     pyre: {
       dies: (S, u) => {
         const t = passTo(S, u);
@@ -375,9 +377,9 @@ const FT = (() => {
       return Math.abs(y - q) + Math.abs(c - r);
     };
     return (
-      near(S, u)
+      round(S, u)
         .filter(e => !e.slp)
-        .sort((a, b) => far(a) - far(b) || b.hp - a.hp)[0] || null
+        .sort((a, b) => gap(a, u) - gap(b, u) || far(a) - far(b) || b.hp - a.hp)[0] || null
     );
   });
   const rodsOf = S => S.pals.filter(p => p.hp > 0 && p.k === 'rod');
@@ -478,7 +480,7 @@ const FT = (() => {
       for (const p of pals(S)) palHit(S, p);
       return;
     }
-    const L = who === 'it' ? [e] : who === 'by' ? near(S, e) : who === 'near' ? near(S, S.me).filter(x => !x.slp) : awake(S);
+    const L = who === 'it' ? [e] : who === 'by' ? round(S, e) : who === 'near' ? near(S, S.me).filter(x => !x.slp) : awake(S);
     for (const t of L)
       if (t && t.hp > 0 && t.side === 'foe')
         k === 'hit'
@@ -532,7 +534,7 @@ const FT = (() => {
     }
     if (!mine && has(S, 'p_swell') && src.id) v *= 2;
     if (!mine && foe && has(S, 'triple')) v *= 3;
-    if (mine && foe && t.lead && dng(S, 'guards') && S.foes.some(e => e !== t && e.hp > 0 && gap(e, t) <= 1)) v *= 0.5;
+    if (mine && foe && t.lead && dng(S, 'guards') && S.foes.some(e => e !== t && !e.prop && e.hp > 0 && gap(e, t) <= 1)) v *= 0.5;
     if (t.trait && TAKES[t.trait].shell && !mine && src.id && side(t, ...mid(src)) > 0) {
       v *= R.shell;
       sd = 1;
@@ -1249,24 +1251,33 @@ const FT = (() => {
     return c.by && c.v ? v + sc(S, 'strike', c.v) : v;
   });
   const wordN = (S, k, n) => (CR[k] ? Math.max(1, sc(S, 'craft', n)) : n);
-  // Turncoat. Whom he strikes: a friend beside him his blow can reach, whether he strikes or winds up. onto: turns him, or where it lands, that way
+  // Turncoat. Whom he strikes: the nearest friend within R.spread that his blow can reach, whether he strikes or winds up. onto: turns him, or where it lands, that way
   const onto = (S, e, t) => {
       e.f = way(e, t);
       if (PLACED.includes(e.int.k)) e.int.at = [t.y, t.c];
     },
     beside = (S, e) => {
-      const L = near(S, e).filter(x => !x.slp && x !== e);
-      if (e.int.go) return L[0];
+      const F = round(S, e)
+        .filter(x => !x.slp)
+        .sort((a, b) => gap(a, e) - gap(b, e));
+      if (e.int.go) {
+        /* a strike walks: the nearest it can hit this turn */
+        const [y, c, f] = [e.y, e.c, e.f],
+          W = F.length ? Object.values(walks(S, e, Math.max(0, pace(S, e) + (e.int.seek ? 1 : 0) - (e.st.chill || 0)))) : [];
+        const t = F.find(x => W.some(p => DIR.some(d => (([e.y, e.c, e.f] = [p.y, p.c, d]), blowCells(S, e).some(q => is(x, ...q))))));
+        [e.y, e.c, e.f] = [y, c, f];
+        return t;
+      }
       const f = e.f,
         at_ = e.int.at,
-        t = L.find(x => (onto(S, e, x), bodies(S, blowCells(S, e), e).includes(x)));
+        t = F.find(x => (onto(S, e, x), bodies(S, blowCells(S, e), e).includes(x)));
       e.f = f;
       e.int.at = at_;
       return t;
     };
   // why he cannot be made to strike a friend. '' if he can
   X.whyFool = (S, e) =>
-    e.boss ? 'A boss has no friends.' : e.run ? 'He only runs.' : froze(e) ? 'Frozen.' : !near(S, e).some(x => !x.slp && x !== e) ? 'No friend beside him.' : !e.int?.d || !beside(S, e) ? 'His blow reaches no friend.' : '';
+    e.boss ? 'A boss has no friends.' : e.run ? 'He only runs.' : froze(e) ? 'Frozen.' : !round(S, e).some(x => !x.slp) ? 'No friend near him.' : !e.int?.d || !beside(S, e) ? 'His blow reaches no friend.' : '';
   const once = (S, c, a, half) => {
     const m = S.me;
     let T = targets(S, c, a.y, a.c, a.dir);
@@ -2240,6 +2251,8 @@ const FT = (() => {
   // ---------- monsters ----------
   const prey = (X.prey = (S, e) => {
     if (e.fool) {
+      const b = e.int?.go && beside(S, e);
+      if (b) return b;
       const L = awake(S)
         .filter(x => x !== e)
         .sort((a, b) => gap(e, a) - gap(e, b));
@@ -2523,7 +2536,7 @@ const FT = (() => {
       const L = line(S, p.y, p.c, d, 9, 1),
         q = L[L.length - 1],
         u = q && at(S, ...q);
-      return u && u.side === 'foe' && !u.slp ? u : null;
+      return u && u.side === 'foe' && !u.slp && !u.prop ? u : null;
     }).filter(Boolean);
   };
   const plan = (X.palPlan = (S, p) => {
@@ -2857,7 +2870,7 @@ const FT = (() => {
     if (S.held) S.holds++;
     S.struck = 0;
     emit(S, { t: 'theirs' });
-    /* a slam turned on a friend comes down before the friend walks off */ const slow = e => (e.fool && e.int && !e.int.go ? 0 : 1);
+    /* whoever is turned on a friend is quicker than the friend */ const slow = e => (e.fool && e.int ? 0 : 1);
     for (const e of [...S.foes].sort((a, b) => slow(a) - slow(b))) {
       if (e.hp <= 0 || e.slp || e.prop || S.over) continue;
       if (e.isnew) {
@@ -2948,7 +2961,7 @@ const FT = (() => {
       for (const [e, n] of awake(S)
         .filter(e => e.st.burn)
         .map(e => [e, e.st.burn]))
-        for (const x of near(S, e)) if (!x.slp && (x.st.burn || 0) < n) give(S, x, 'burn', n - (x.st.burn || 0), 1);
+        for (const x of round(S, e)) if (!x.slp && (x.st.burn || 0) < n) give(S, x, 'burn', n - (x.st.burn || 0), 1);
     sigs(S, 'due');
     if (S.over) return;
     mode(S, 'end');
@@ -3476,7 +3489,7 @@ const FT = (() => {
     if (c.also && c.area === 'one')
       t = t
         .replace(/ takes (.+?) its Poison/, ' each take $1 their Poison')
-        .replace(' strikes a friend beside it', ' each strike a friend beside them')
+        .replace(' strikes a friend within 2 squares of it', ' each strike a friend within 2 squares of them')
         .replace('double its Bleed', 'double their Bleed')
         .replace('Your dead go and strike it now', 'Your dead go and strike the first of them now')
         .replace('It turns its back', 'They turn their backs')

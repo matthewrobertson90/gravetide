@@ -2,15 +2,15 @@
 // GRAVETIDE 10: everything a fight is made of, as plain data. The rules that read it are in fight.js. No screen, no save.
 // Numbers are written for somebody with Strike 10, Guard 10 and Craft 10 (level 1, bare hands). What is shown and dealt is n * stat / 10, rounded.
 // Strike: what your cards hit for, Might, and what a shove into something does. Guard: how much Guard you gain. Craft: Burn, Poison and Bleed.
-const T10 = { grow: 1.125, growL: 1.225, growB: 1.206, hump: { 3: 1.25, 4: 1.12 }, lifeAt1: .66, lifeAt5: 1.8, blowAt1: 1.2, blowAt5: 3.2, breath: 3, draw: 4, free: 2, rest: 2, back: 2, exposed: 1.5, weak: .7, shell: .3, bump: 4, deep: 14, freeze: 3, keepGuard: .5, wake: 3, most: 8, close: 3, mend: .12, rows: 10, cols: 9, pinch: 1.5, ranks: .67, grudge: 2, shields: 4, more: 3, moreMax: 4, pile: .25, pileMax: 3, lid: 2, purse: 2, rush: 3, flask: .3, flasks: 2, life: 60, thunder: 4, store: 2, debt: .12, paid: .04, dry: 3, late: 12, last: 25, lone: .5, bite: .5, embers: .25, slams: 3, watch: 2, bossLow: .65, bossFlat: 5, bossTo: 9, spoil: [1 / 2, 1 / 3], spoilTo: 5 };
+const T10 = { grow: 1.125, growL: 1.225, growB: 1.206, hump: { 3: 1.25, 4: 1.12 }, lifeAt1: .66, lifeAt5: 1.8, blowAt1: 1.2, blowAt5: 3.2, breath: 3, draw: 4, free: 2, rest: 2, back: 2, exposed: 1.5, weak: .7, shell: .3, bump: 4, deep: 14, freeze: 3, keepGuard: .5, wake: 3, most: 8, close: 3, mend: .12, rows: 10, cols: 9, pinch: 1.5, ranks: .67, grudge: 2, shields: 4, more: 3, moreMax: 4, pile: .25, pileMax: 3, lid: 2, purse: 2, rush: 3, spread: 2, flask: .3, flasks: 2, life: 60, thunder: 4, store: 2, debt: .12, paid: .04, dry: 3, late: 12, last: 25, lone: .5, bite: .5, embers: .25, slams: 3, watch: 2, bossLow: .65, bossFlat: 5, bossTo: 9, spoil: [1 / 2, 1 / 3], spoilTo: 5 };
 // what each begins with: those who stand in front have more of it
-const LIFE = { reaver: 98, pyre: 51, storm: 53, stalker: 56, binder: 40 };
+const LIFE = { reaver: 98, pyre: 56, storm: 53, stalker: 56, binder: 40 };
 
 // one signature a class: k what it is, n its name, d what it does. The rules are SIGX in fight.js
 const SIGS = {
   reaver: { k: 'borrow', n: 'On the Slate', d: 'Take 1 breath now, once a turn, and leave a mark. Your next kill wipes it and heals you {h}. A mark still open at the end of the third turn costs you {x} life, through Guard, but never your last.' },
   stalker: { k: 'hide', n: 'Up Your Sleeve', d: 'Once a fight, hide a card. It stays in your hand until you play it, and costs nothing if everyone it hits has their back to you.' },
-  pyre: { k: 'pass', n: 'Pass It On', d: 'When a burning monster dies, its Burn goes to one next to it, unless Burn the Boats has used it up.' },
+  pyre: { k: 'pass', n: 'Pass It On', d: 'When a burning monster dies, its Burn goes to the nearest one within 2 squares, unless Burn the Boats has used it up.' },
   storm: { k: 'store', n: 'Charged Rods', d: 'Cards played since your last Thunder stay in your rods when the turn ends, 2 at most, and the next Thunder strikes the squares between the rods once for each.' },
   binder: { k: 'take', n: 'As They Were', d: 'Whoever you raise where a monster fell keeps what that monster was good at.' },
 };
@@ -31,7 +31,7 @@ const orderText = (k, S) => ORDERS[k].d.replace('{m}', S ? Math.max(1, Math.roun
 const GROUND = {
   oil: { n: 'Oil', g: 3, d: 'Fire on one square of it runs through all of it, and burns whoever stands there.' },
   shallow: { n: 'Shallows', g: 4, d: 'A step out of it counts as two. No fire takes on it.' },
-  hatch: { n: 'Hatch', d: 'Those who come later come up here. While you or somebody of yours stands on it, he stays down. Two turns, and he drowns.' },
+  hatch: { n: 'Hatch', d: 'Those who come later come up here. While you or anything of yours stands on it, he stays down. Two turns, and he drowns.' },
   keg: { n: 'Powder keg', d: 'Goes off when anything hits it, and hurts everyone next to it, you too. It can be shoved and dragged.' },
 };
 // what stands about and belongs to nobody. In S.foes with prop: 1, never awake, never counted
@@ -81,12 +81,12 @@ const CARDS = {
   seawall: { n: 'Sea Wall', cls: 'reaver', cost: 2, ty: 'guard', art: 'bastion', look: 'bastion', aim: 'self', guard: 55, rung: 16, tx: '{g} Guard.' },
   // the Wrecklight: fire on the ground, lures, Burn
   lob: { n: 'Emberlob', cls: 'pyre', cost: 1, ty: 'hit', el: 'fire', art: 'emberlob', aim: 'far', rng: 3, area: 'spot', rad: 0, v: 4, fire: 1, tx: 'Hit a square within {rng} for {v} and set it on fire: {fire} Burn.' },
-  shutter: { n: 'Shutter the Lamp', cls: 'pyre', cost: 1, ty: 'guard', art: 'cinderherald', look: 'bastion', aim: 'self', guard: 26, tx: '{g} Guard.' },
+  shutter: { n: 'Shutter the Lamp', cls: 'pyre', cost: 1, ty: 'guard', art: 'cinderherald', look: 'bastion', aim: 'self', guard: 29, tx: '{g} Guard.' },
   false_: { n: 'False Light', cls: 'pyre', cost: 1, ty: 'move', art: 'packcall', look: 'hex', aim: 'far', rng: 4, area: 'spot', rad: 3, lure: 2, tx: 'Everyone within 3 of the light walks {lure} squares to it. A boss turns to it.' },
   runfire: { n: 'Running Fire', cls: 'pyre', cost: 1, ty: 'hit', el: 'fire', art: 'fuse', look: 'fuse', aim: 'dir', area: 'line', len: 4, v: 3, fire: 1, tx: 'Hit {len} squares in a line for {v} and set them on fire: {fire} Burn.' },
   boats: { n: 'Burn the Boats', cls: 'pyre', cost: 2, ty: 'hit', el: 'fire', art: 'cindernova', aim: 'self', area: 'burning', by: 'burn', mul: 2, clear: 'burn', rung: 3, tx: 'Everyone burning takes {mul} times their Burn at once. Then it goes out.' },
   slip: { n: 'Leave It Lit', cls: 'pyre', cost: 0, ty: 'move', art: 'slipstream', aim: 'step', rng: 2, trail: 1, draw: 1, rung: 6, tx: 'Walk up to {rng} and leave fire behind you. Draw a card.' },
-  smoke: { n: 'Wet Smoke', cls: 'pyre', cost: 1, ty: 'guard', art: 'thunderhead', look: 'plaguebloom', aim: 'far', rng: 3, area: 'spot', rad: 1, fx: { weak: 2 }, guard: 10, rung: 9, tx: 'Weaken everyone round a square for 2 turns. {g} Guard.' },
+  smoke: { n: 'Wet Smoke', cls: 'pyre', cost: 1, ty: 'guard', art: 'thunderhead', look: 'plaguebloom', aim: 'far', rng: 3, area: 'spot', rad: 1, fx: { weak: 2 }, guard: 14, rung: 9, tx: 'Weaken everyone round a square for 2 turns. {g} Guard.' },
   stoke: { n: 'Stoke', cls: 'pyre', cost: 1, ty: 'set', el: 'fire', art: 'detonate', look: 'detonate', aim: 'foe', rng: 4, area: 'one', need: 'burn', dbl: 'burn', draw: 1, rung: 12, tx: 'Double the Burn on one within {rng}, once a turn for each monster. Draw a card.' },
   barrel: { n: 'Tar Barrel', cls: 'pyre', cost: 1, ty: 'move', art: 'tar', look: 'tar', aim: 'dir', area: 'line', len: 5, stop: 1, v: 4, fx: { exposed: 2 }, push: 2, rung: 16, tx: 'First in a line of {len}: {v}, 2 Exposed, shoved {push}.' },
   // the Steeplejack: Shock, lines, rods. The third card in a turn brings Thunder
@@ -124,7 +124,7 @@ const CARDS = {
   rime: { n: 'Rime Harpoon', cost: 1, ty: 'hit', el: 'cold', art: 'glacierspike', aim: 'foe', rng: 4, area: 'one', v: 5, fx: { chill: 1 }, rung: 5, tx: 'Hit one within {rng} for {v}. {chill} Chill.' },
   eye: { n: 'Evil Eye', cost: 1, ty: 'set', art: 'hex', look: 'hex', aim: 'foe', rng: 5, area: 'spot', rad: 1, fx: { exposed: 2 }, rung: 5, tx: 'One within {rng} and everyone next to it are Exposed for 2 turns.' },
   bottle: { n: 'Bottled Storm', cost: 0, ty: 'set', el: 'light', art: 'stormherald', look: 'stormleash', aim: 'foe', rng: 4, area: 'one', fx: { shock: 2 }, rung: 7, tx: 'One within {rng}: {shock} Shock.' },
-  turn: { n: 'Turncoat', cost: 1, ty: 'move', art: 'malice', look: 'hex', aim: 'foe', rng: 4, area: 'one', fool: 1, rung: 8, tx: 'One within {rng} strikes a friend beside it this turn. A boss, or one whose blow reaches no friend, is Weakened and Exposed instead.' },
+  turn: { n: 'Turncoat', cost: 1, ty: 'move', art: 'malice', look: 'hex', aim: 'foe', rng: 4, area: 'one', fool: 1, rung: 8, tx: 'One within {rng} strikes a friend within 2 squares of it this turn. A boss, or one whose blow reaches no friend, is Weakened and Exposed instead.' },
   volley: { n: 'Split Volley', cost: 1, ty: 'hit', art: 'splitvolley', aim: 'self', area: 'nearest', most: 3, rad: 4, v: 4, rung: 8, tx: 'Hit the {most} nearest within {rad} for {v}.' },
   let: { n: 'Bloodletting', cost: 0, ty: 'set', art: 'bloodletting', look: 'bloodletting', aim: 'self', pay: 5, breath: 2, exh: 1, rung: 10, tx: 'Lose {pay} life. 2 breath. Once a fight.' },
   brace: { n: 'Put Your Back In', cost: 1, ty: 'guard', art: 'tidewall', look: 'undertow', aim: 'dir', area: 'front', push: 1, guard: 16, rung: 10, tx: 'Shove the 3 squares in front {push}. {g} Guard.' },
@@ -243,7 +243,7 @@ const OATHS = {
 // ---------- rules. One table for stones, item lines, named items, dangers and powers below: S.r[id] = how many times over ----------
 // Two forms. f: read by name in fight.js, d says it. Or on: what sets it off, do: what happens, lim: times a turn, if: only when.
 // on: kill hit back guard walk held start fight shove bump word:x third empty hurt block short mstrike mfall wordkill behindwalk
-// do: [what, how much, to whom]. Whom: it (the one it happened to), near (all next to you), by (all next to it), all, far (a random... never: the furthest), me
+// do: [what, how much, to whom]. Whom: it (the one it happened to), near (all next to you), by (all awake within T10.spread of it, 12.0: they stand further apart than they did), all, far (a random... never: the furthest), me
 const RULES = {
   // the Wall: Guard
   keep: { f: 1, d: 'Walk no more than one square in a turn and Guard up to your full life does not halve. Keep the Count spends none of it, and hits everyone next to you.' },
@@ -272,7 +272,7 @@ const RULES = {
   yface: { f: 1, d: 'What you shove or drag ends with its back to you. Whoever stands so within 3 squares when you end your turn is Weakened.' },
   // the Kiln: Burn
   fuse: { f: 1, d: 'Burn on monsters does no harm but doubles each turn, and burners hit 30% softer. When it reaches their life, they go up. A boss goes up when it reaches half of his full life. He loses that much, and a quarter of the fire is left.' },
-  catch: { f: 1, d: 'At the end of their turn, Burn spreads to every monster standing next to it.' },
+  catch: { f: 1, d: 'At the end of their turn, Burn spreads to every monster within 2 squares of it.' },
   torch: { f: 1, d: 'You leave fire on every square you walk out of.' },
   kdraw: { on: 'wordkill:burn', do: [['draw', 1], ['breath', 1]], lim: 2 },
   kguard: { on: 'start', per: 'burn', do: [['guard', 3]] },
@@ -418,7 +418,7 @@ const ruleText = (k, x = (s, n) => n) => {
   const R = RULES[k]; if (!R) return ''; if (R.f) return R.d.replace(/\b(3|4|5|10|15)\b(?= Guard| more\.|, not)|(?<=takes )10|(?<=nearest for )3/g, m => x(/Guard/.test(R.d) ? 'guard' : 'strike', +m)); const [on, w] = R.on.split(':'), W = WORDS;
   const C = R.if && W[R.if] ? { hit: `When you hit ${{ burn: 'a burning', bleed: 'a bleeding' }[R.if] || 'a ' + W[R.if].n + 'ed'} monster`, kill: `When you kill ${{ burn: 'a burning', bleed: 'a bleeding', poison: 'a poisoned', shock: 'a Shocked', chill: 'a Chilled' }[R.if]} monster` }[on] : 0;
   const on_ = C || { kill: 'Each kill on your turn', hit: 'When your card hits', back: 'When you hit from behind', guard: 'When you play a Guard card', walk: 'For each square you walk', held: 'At the start of a turn, if you held your square', start: R.per ? `At the start of your turn, for each monster with ${W[R.per].n}` : R.if === 'alone' ? 'At the start of your turn, if nobody is next to you' : 'At the start of your turn', fight: 'When a fight begins', shove: 'When you shove or drag somebody', bump: 'When you shove somebody into something', word: `When you leave ${W[w]?.n} on somebody`, third: 'With your third card in a turn', empty: 'When your hand is empty', hurt: 'When a monster hurts you', block: 'When your Guard stops a whole blow', short: 'When a strike falls short of you', mstrike: 'When whoever fights beside you hits', mkill: 'When whoever fights beside you kills', wordkill: `When ${W[w]?.n} kills`, own: 'When a monster hits one of its own', jump: 'When Shock jumps', mfall: 'When one of yours falls', behindwalk: 'When you walk past somebody’s back', wakes: 'When a pack wakes', packdown: 'When a pack is beaten' }[on];
-  const who = { it: 'them', by: 'everyone next to them', near: 'everyone next to you', all: 'everyone awake' };
+  const who = { it: 'them', by: `everyone within ${T10.spread} of them`, near: 'everyone next to you', all: 'everyone awake' };
   const L = R.do.map(([a, n, t]) => { const q = x({ guard: 'guard', mguard: 'guard', hit: 'strike', might: 'strike', tmight: 'strike', heal: 'life', mheal: 'life', burn: 'craft', poison: 'craft', bleed: 'craft' }[a] || '', n); return { breath: `${q} breath`, nbreath: `${q} breath next turn`, draw: q > 1 ? `draw ${q} cards` : 'draw a card', guard: `${q} Guard`, might: `${q} Might`, tmight: `${q} Might until your next turn`, heal: `heal ${q}`, flask: 'a flask fills again', mheal: `they heal ${q}`, step: `${q} free ${q > 1 ? 'squares' : 'square'} to walk`, hit: `${q} damage to ${who[t]}`, mstrike: 'they strike at once if anybody is in reach' }[a] || (W[a] ? `${q} ${W[a].n} on ${who[t]}` : a); });
   if (R.if === 'third') return 'If a Guard card is your third card in a turn, ' + L.join(' and ') + '.'; return `${on_}: ${L.join(' and ')}.` + (R.lim ? ` ${R.lim === 1 ? 'Once' : R.lim === 2 ? 'Twice' : R.lim + ' times'} a turn.` : '');
 };

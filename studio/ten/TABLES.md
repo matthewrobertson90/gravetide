@@ -103,19 +103,19 @@ Made by `node studio/ten/tools/tables.js`. Do not edit. Figures are for level 1:
 | The Counting House | **Great:** Long Ledger | Bleed on monsters no longer falls. |
 | The Counting House | Paid in Full | When Bleed kills: draw a card and 1 breath. Twice a turn. |
 | The Counting House | Red Between the Shoulders | When you hit from behind: 3 Bleed on them. 3 times a turn. |
-| The Counting House | Runs in the Family | When you kill a bleeding monster: 4 Bleed on everyone next to them. 3 times a turn. |
+| The Counting House | Runs in the Family | When you kill a bleeding monster: 4 Bleed on everyone within 2 of them. 3 times a turn. |
 | The Counting House | Wet Ink | When you leave Bleed on somebody: 2 Guard. 4 times a turn. |
 | The Counting House | Rough Handling | When you shove or drag somebody: 2 Bleed on them. 4 times a turn. |
 | The Counting House | Last Entry | When a bleeding monster dies, its Bleed goes to the nearest one left. |
 | The Breaker’s Yard | **Great:** Wrecking Yard | Anything shoved into something takes 10, not 4. A boss takes it up to 3 times a turn, not once. |
 | The Breaker’s Yard | Note the Sound | When you shove somebody into something: draw a card. Once a turn. |
-| The Breaker’s Yard | Splinters | When you shove somebody into something: 6 damage to everyone next to them. 3 times a turn. |
+| The Breaker’s Yard | Splinters | When you shove somebody into something: 6 damage to everyone within 2 of them. 3 times a turn. |
 | The Breaker’s Yard | Lean In | When you shove or drag somebody: 5 Guard. 3 times a turn. |
 | The Breaker’s Yard | Ballast | What you shove into something also takes your Guard. |
 | The Breaker’s Yard | Good Shoulders | Everything you shove goes a square further. |
 | The Breaker’s Yard | Spun Round | What you shove or drag ends with its back to you. Whoever stands so within 3 squares when you end your turn is Weakened. |
 | The Kiln | **Great:** Slow Fuse | Burn on monsters does no harm but doubles each turn, and burners hit 30% softer. When it reaches their life, they go up. A boss goes up when it reaches half of his full life. He loses that much, and a quarter of the fire is left. |
-| The Kiln | Dry Coats | At the end of their turn, Burn spreads to every monster standing next to it. |
+| The Kiln | Dry Coats | At the end of their turn, Burn spreads to every monster within 2 squares of it. |
 | The Kiln | Walking Torch | You leave fire on every square you walk out of. |
 | The Kiln | Read by Firelight | When Burn kills: draw a card and 1 breath. Twice a turn. |
 | The Kiln | Warm Hands | At the start of your turn, for each monster with Burn: 3 Guard. |
@@ -131,7 +131,7 @@ Made by `node studio/ten/tools/tables.js`. Do not edit. Figures are for level 1:
 | The Spire | **Great:** Any Tall Thing | Shock jumps to anybody, however far, and lands from behind. |
 | The Spire | Weather Turning | With your third card in a turn: 1 Shock on everyone awake. Once a turn. |
 | The Spire | Earthed | When Shock jumps: 3 Guard. 4 times a turn. |
-| The Spire | Down the Line | When you kill a Shocked monster: 1 Shock on everyone next to them. 3 times a turn. |
+| The Spire | Down the Line | When you kill a Shocked monster: 1 Shock on everyone within 2 of them. 3 times a turn. |
 | The Spire | Second Flash | When Shock jumps: 1 breath. Once a turn. |
 | The Spire | Static | When you leave Shock on somebody: 2 damage to them. 4 times a turn. |
 | The Spire | Heavy Air | When a fight begins: 1 Shock on everyone awake. |
@@ -143,13 +143,13 @@ Made by `node studio/ten/tools/tables.js`. Do not edit. Figures are for level 1:
 | The Long Count | Come Prepared | When a fight begins: draw 2 cards. |
 | The Long Count | Small Change | Cards that cost nothing also give 3 Guard. |
 | The Marsh | **Great:** Strong Stock | Poison on monsters no longer falls. |
-| The Marsh | Goes Round the Village | When you kill a poisoned monster: 4 Poison on everyone next to them. 3 times a turn. |
+| The Marsh | Goes Round the Village | When you kill a poisoned monster: 4 Poison on everyone within 2 of them. 3 times a turn. |
 | The Marsh | Queasy | When you leave Poison on somebody: 1 Weakened on them. Once a turn. |
 | The Marsh | Funeral Cakes | When Poison kills: draw a card and 1 breath. Twice a turn. |
 | The Marsh | Under the Ribs | When you hit from behind: 3 Poison on them. 3 times a turn. |
 | The Marsh | Bad Air | At the start of your turn, for each monster with Poison: 2 Guard. |
 | The Marsh | In Passing | When you walk past somebody’s back: 2 Poison on them. 3 times a turn. |
-| The Back Stairs | **Great:** Knows the House | You have 2 free squares a turn, not 1, and playing a card does not end them. Walking does not make you bleed. |
+| The Back Stairs | **Great:** Knows the House | You have 3 free squares a turn, not 2, and playing a card does not end them. Walking does not make you bleed. |
 | The Back Stairs | Take It With You | Half your Guard comes with you when you walk. |
 | The Back Stairs | Nobody Looks Up | When you hit from behind: 1 breath and 6 Guard. Once a turn. |
 | The Back Stairs | Light Feet | For each square you walk: 4 Guard. 3 times a turn. |
@@ -166,7 +166,7 @@ Made by `node studio/ten/tools/tables.js`. Do not edit. Figures are for level 1:
 | The Ice House | **Great:** Brittle | Frozen monsters take double from every hit, and stay frozen a turn longer. |
 | The Ice House | Rime on the Sleeve | When you leave Chill on somebody: 2 Guard. 4 times a turn. |
 | The Ice House | Cold Snap | When you leave Chill on somebody: 2 damage to them. 4 times a turn. |
-| The Ice House | Catching Cold | When you kill a Chilled monster: 1 Chill on everyone next to them. 3 times a turn. |
+| The Ice House | Catching Cold | When you kill a Chilled monster: 1 Chill on everyone within 2 of them. 3 times a turn. |
 | The Ice House | Hard Frost | When a fight begins: 1 Chill on everyone awake. |
 | The Ice House | Slippery | When you shove or drag somebody: 1 Chill on them. Twice a turn. |
 | The Ice House | Cold Iron | When your Guard stops a whole blow: 1 Chill on them. Twice a turn. |
@@ -206,11 +206,11 @@ Made by `node studio/ten/tools/tables.js`. Do not edit. Figures are for level 1:
 | Tidehound | 1 | 8 | 3 | springs 2 in a line, 9, STRIKE, 2 Bleed. Springs two squares in a line and leaves you bleeding. | Do you still run when running costs you? |
 | Skitter | 1 | 4 | 3 | strikes next to it, 5, STRIKE. Weak alone. They come in numbers. | Which way do they all have to come? |
 | Drowned Archer | 1 | 9 | 1 | shoots in a line, 12, STRIKE. Shoots in a straight line at any distance. A rock or a body in the way stops it. After 3 turns without a shot he comes looking, through deep water if need be. | Whom can you put in the way? |
-| Shellback | 1 | 12 | 1 | strikes next to it, 13, STRIKE. Its shell takes 70% off everything from the front. | How do you get behind it? |
+| Shellback | 1 | 12 | 2 | strikes next to it, 13, STRIKE. Its shell takes 70% off everything from the front. | How do you get behind it? |
 | Drowned Deacon | 1 | 9 | 1 | a cross on you, 10, slam, 2 Exposed. Curses a cross of squares from anywhere. It leaves you Exposed. | Can his friends stand where you did? |
 | Lamplighter | 2 | 8 | 1 | gives Might 3 / your square, 6, slam. Gives another monster Might every second turn. | Cut the source, or the strongest? |
 | Harpooner | 3 | 12 | 1 | shoots in a line, 9, STRIKE. His harpoon drags you 2 squares to him, and half of your Guard is lost. After 3 turns without a shot he comes looking, through deep water if need be. | Where do you want to be dragged from? |
-| Barnacle Brute | 3 | 26 | 1 | swings 3 wide, 31, slam, in 2 turns. Takes two turns to swing. He turns to follow you until the last one. | Whose head will it land on in two turns? |
+| Barnacle Brute | 3 | 26 | 2 | swings 3 wide, 31, slam, in 2 turns. Takes two turns to swing. He turns to follow you until the last one. | Whose head will it land on in two turns? |
 | Net Maker | 3 | 10 | 1 | 3 by 3 on you, 8, slam, 2 Chill. Throws a net over three squares by three. It leaves you Chilled. | What if your free step is gone tomorrow? |
 | Bloater | 2 | 9 | 2 | goes off, all next to it, 12, slam, in 2 turns. Goes off when it dies or is ready, and hits everyone next to it. | Where should it be when it goes? |
 | Lost Keeper | 2 | 7 | 2 | heals 5 / shoots in a line, 8, STRIKE. Every second turn he heals whoever is nearest to him. | Who should be standing next to him? |
@@ -218,7 +218,7 @@ Made by `node studio/ten/tools/tables.js`. Do not edit. Figures are for level 1:
 | Eel Knot | 3 | 11 | 2 | strikes next to it, 10, STRIKE. A hit that does not kill it splits it in two. | One big hit, or two small problems? |
 | Stoker | 4 | 14 | 1 | goes off, all next to it, 23, slam, in 3 turns. Goes off in three turns, or when he dies. | Kill him now, or shove him into them? |
 | Chorister | 4 | 8 | 2 | strikes next to it, 9, STRIKE. What one takes is shared between all of them. | Can you hit them all at once? |
-| Pallbearer | 5 | 21 | 1 | strikes next to it, 16, STRIKE. While it stands, the first to die gets up again. | Who has to die first? |
+| Pallbearer | 5 | 21 | 2 | strikes next to it, 16, STRIKE. While it stands, the first to die gets up again. | Who has to die first? |
 | Sick Nurse | 5 | 14 | 2 | strikes next to it, 9, STRIKE. Each time she hurts you she heals, and hits harder. | How long will you let her? |
 | Bone Cart | 4 | 16 | 0 | rolls down the line, 29, slam, in 2 turns. Waits a turn, then rolls to the far end and crushes whoever is in the way. | Who is standing in its road? |
 | Glass Ray | 5 | 15 | 2 | springs 2 in a line, 12, STRIKE. A card that has hit it before does 70% less to it. | What else can you do? |
@@ -252,38 +252,36 @@ Life is multiplied by 0.7 at tier 1, 1.4 at tier 4, 3.3 at tier 8, 7.5 at tier 1
 ## Who comes together
 | Pack | From tier | Who |
 |---|---|---|
-| Slipway | 1 | Husk, Husk, Tidehound |
-| Two and a bow | 1 | Husk, Drowned Archer, Husk |
-| Swarm | 1 | Skitter, Skitter, Skitter, Skitter, Skitter, Husk |
-| The Pack | 1 | Tidehound, Tidehound, Husk |
-| Rock Pool | 2 | Shellback, Husk, Skitter, Skitter |
-| Hook and curse | 3 | Harpooner, Drowned Deacon, Husk |
-| Curse and carry | 2 | Drowned Deacon, Husk, Husk, Tidehound |
-| Two curses | 2 | Drowned Deacon, Drowned Deacon, Tidehound |
-| Night Round | 2 | Lamplighter, Husk, Husk, Tidehound |
-| Shield Wall | 3 | Shellback, Shellback, Drowned Archer, Husk |
-| Big Man | 3 | Barnacle Brute, Tidehound, Drowned Archer |
-| Whale Hunt | 3 | Harpooner, Tidehound, Tidehound, Husk |
-| Firing Line | 4 | Drowned Archer, Drowned Archer, Shellback, Husk |
-| Swarm and shepherd | 3 | Skitter, Skitter, Skitter, Skitter, Skitter, Drowned Deacon |
-| Procession | 5 | Barnacle Brute, Drowned Deacon, Husk, Husk |
-| Boarding | 6 | Harpooner, Shellback, Lamplighter, Tidehound, Husk |
-| Two bells | 8 | Barnacle Brute, Harpooner, Lamplighter, Tidehound |
-| Black Mass | 8 | Drowned Deacon, Drowned Deacon, Shellback, Tidehound, Husk |
-| Net Loft | 3 | Net Maker, Husk, Husk, Drowned Archer |
-| Gas | 2 | Bloater, Husk, Husk, Skitter, Skitter |
-| Night Watch | 2 | Lost Keeper, Husk, Tidehound, Husk |
-| Market Day | 3 | Potman, Husk, Husk, Tidehound |
-| Low Water | 3 | Eel Knot, Eel Knot, Drowned Archer |
-| Powder Store | 4 | Stoker, Husk, Husk, Skitter, Skitter |
-| Choir Practice | 4 | Chorister, Chorister, Chorister, Drowned Deacon |
-| Funeral | 5 | Pallbearer, Husk, Husk, Tidehound |
-| Sick Ward | 5 | Sick Nurse, Lost Keeper, Husk, Husk |
-| Runaway | 4 | Bone Cart, Husk, Tidehound, Husk |
-| Glass House | 5 | Glass Ray, Drowned Archer, Husk |
-| Reef | 5 | Buoy Maid, Skitter, Skitter, Husk, Drowned Archer |
-| Wake | 7 | Pallbearer, Sick Nurse, Potman, Tidehound |
-| Works outing | 7 | Stoker, Bone Cart, Shellback, Husk |
+| The Slipway | 1 | Husk, Husk, Husk, Tidehound, Husk |
+| The Rowing Club | 1 | Drowned Archer, Husk, Husk, Tidehound, Skitter, Skitter |
+| Low Tide | 1 | Husk, Skitter, Skitter, Skitter, Skitter, Skitter, Skitter |
+| The Kennels | 1 | Husk, Husk, Tidehound, Tidehound, Tidehound |
+| The Rock Pool | 2 | Lamplighter, Shellback, Shellback, Drowned Archer, Skitter, Skitter, Skitter, Skitter |
+| Evensong | 2 | Drowned Deacon, Husk, Husk, Husk, Drowned Deacon, Tidehound, Tidehound |
+| The Night Round | 2 | Lamplighter, Husk, Husk, Husk, Lost Keeper, Tidehound, Husk, Husk |
+| The Gasworks | 2 | Lamplighter, Husk, Bloater, Husk, Skitter, Skitter, Bloater, Husk |
+| The Shield Wall | 3 | Harpooner, Shellback, Shellback, Shellback, Drowned Archer, Drowned Archer, Husk, Husk |
+| The Whale Hunt | 3 | Drowned Deacon, Husk, Husk, Harpooner, Harpooner, Tidehound, Tidehound, Tidehound, Husk |
+| The Big Man | 3 | Net Maker, Barnacle Brute, Husk, Husk, Drowned Archer, Tidehound, Husk, Husk |
+| The Net Loft | 3 | Net Maker, Husk, Husk, Husk, Net Maker, Drowned Archer, Skitter, Skitter, Skitter |
+| Market Day | 3 | Potman, Husk, Husk, Husk, Potman, Tidehound, Tidehound, Husk, Husk |
+| Low Water | 3 | Drowned Archer, Eel Knot, Eel Knot, Drowned Archer, Skitter, Skitter, Eel Knot |
+| The Powder Store | 4 | Drowned Archer, Husk, Stoker, Husk, Drowned Deacon, Skitter, Skitter, Stoker, Husk |
+| Choir Practice | 4 | Drowned Deacon, Chorister, Chorister, Chorister, Chorister, Drowned Deacon, Chorister, Chorister |
+| The Firing Line | 4 | Harpooner, Shellback, Shellback, Drowned Archer, Drowned Archer, Drowned Archer, Husk, Husk |
+| The Runaway | 4 | Lamplighter, Husk, Husk, Bone Cart, Bone Cart, Tidehound, Tidehound, Tidehound |
+| The Funeral | 5 | Drowned Deacon, Pallbearer, Husk, Husk, Husk, Tidehound, Husk, Husk |
+| The Sick Ward | 5 | Lamplighter, Sick Nurse, Husk, Husk, Lost Keeper, Lost Keeper, Sick Nurse |
+| The Glass House | 5 | Net Maker, Glass Ray, Glass Ray, Husk, Drowned Archer, Tidehound, Glass Ray |
+| The Reef | 5 | Harpooner, Husk, Buoy Maid, Husk, Drowned Archer, Skitter, Skitter, Skitter, Skitter, Skitter |
+| The Procession | 5 | Drowned Deacon, Barnacle Brute, Husk, Husk, Husk, Drowned Deacon, Husk, Tidehound |
+| The Boarding Party | 6 | Lamplighter, Shellback, Husk, Husk, Harpooner, Tidehound, Tidehound, Husk, Tidehound |
+| The Wake | 7 | Drowned Deacon, Pallbearer, Sick Nurse, Husk, Potman, Tidehound, Tidehound, Pallbearer |
+| The Works Outing | 7 | Potman, Stoker, Shellback, Stoker, Husk, Bone Cart, Stoker, Husk |
+| Two Bells | 8 | Lamplighter, Barnacle Brute, Barnacle Brute, Husk, Harpooner, Tidehound, Tidehound, Barnacle Brute |
+| The Black Mass | 8 | Drowned Deacon, Shellback, Shellback, Husk, Drowned Deacon, Drowned Deacon, Tidehound, Tidehound |
+| The Pack | 8 | Harpooner, Tidehound, Tidehound, Tidehound, Tidehound, Tidehound, Tidehound, Tidehound |
+| The Drowned Regiment | 10 | Barnacle Brute, Husk, Shellback, Shellback, Husk, Drowned Archer, Drowned Archer, Drowned Deacon, Husk, Husk, Husk, Drowned Archer |
 
 ## The hired hand
 | Who | Job | Life | Walks | What | Level |
@@ -589,9 +587,9 @@ One or two amounts, sometimes a word, and always exactly one line that changes a
 | Flensing Hook | Grave Axe | 1 | When you shove or drag somebody: 2 Bleed on them. 4 times a turn. (x2) | Tallyman |
 | Hushblade | Tidecutter | 5 | Sleepers take three times from a hit, not twice, and packs wake a square later. When you hit from behind: 1 breath and 6 Guard. Once a turn. | Smuggler |
 | Choirmaster's Baton | Bone Sceptre | 5 | When whoever fights beside you hits: 1 Exposed on them. Twice a turn. Toll the Bell costs nothing. | Wakekeeper |
-| Only a Scratch | Rot Knife | 4 | When you kill a poisoned monster: 4 Poison on everyone next to them. 3 times a turn. When you leave Poison on somebody: 1 Weakened on them. Once a turn. | Smuggler |
+| Only a Scratch | Rot Knife | 4 | When you kill a poisoned monster: 4 Poison on everyone within 2 of them. 3 times a turn. When you leave Poison on somebody: 1 Weakened on them. Once a turn. | Smuggler |
 | Two Shores | Grave Axe | 9 | Everything you shove goes a square further. From behind, you hit for two and a half times, not twice. Whoever has his back to you within 3 squares when you end your turn is Weakened. Flensing Sweep also hits the squares either side of you. | Tallyman |
-| Drowned Sun | Drowned Staff | 13 | At the end of their turn, Burn spreads to every monster standing next to it. At the start of your turn, for each monster with Burn: 3 Guard. Wrong Stars costs 1. | Wrecklight |
+| Drowned Sun | Drowned Staff | 13 | At the end of their turn, Burn spreads to every monster within 2 squares of it. At the start of your turn, for each monster with Burn: 3 Guard. Wrong Stars costs 1. | Wrecklight |
 | The Shut Door | Kite Shield | 1 | At the start of a turn, if you held your square: 8 Guard. When your Guard stops a whole blow: 1 Chill on them. Twice a turn. |  |
 | The Looking Pool | Tide Focus | 6 | When a fight begins: draw 2 cards. Cards that cost nothing also give 3 Guard. |  |
 | Uncounted Quiver | Quiver | 9 | You hit monsters who are unhurt for 3 more. Split Volley lands twice. |  |
@@ -606,7 +604,7 @@ One or two amounts, sometimes a word, and always exactly one line that changes a
 | Handshake from Below | Wraps | 4 | When your Guard stops a whole blow: 1 Chill on them. Twice a turn. When you leave Chill on somebody: 2 damage to them. 4 times a turn. |  |
 | Red Ledger | Gauntlets | 3 | When you leave Bleed on somebody: 2 Guard. 4 times a turn. When Bleed kills: draw a card and 1 breath. Twice a turn. | Tallyman |
 | Second Hand | Grips | 8 | Your first card in a fight costs nothing and lands twice. |  |
-| Wake Runners | Treads | 1 | You have 2 free squares a turn, not 1, and playing a card does not end them. Walking does not make you bleed. |  |
+| Wake Runners | Treads | 1 | You have 3 free squares a turn, not 2, and playing a card does not end them. Walking does not make you bleed. |  |
 | Stillstep | Slippers | 10 | Hold your square for two turns running and have 1 more breath. At the start of a turn, if you held your square: 1 Might. |  |
 | Room for More | Vial Sash | 1 | You carry one more flask. (x2) |  |
 | Threefold Knot | Chain Belt | 11 | When a fight begins: 3 Burn on everyone awake. When a fight begins: 1 Chill on everyone awake. When a fight begins: 1 Shock on everyone awake. |  |
@@ -620,11 +618,11 @@ One or two amounts, sometimes a word, and always exactly one line that changes a
 | A Held Breath | Pearl Amulet | 8 | Breath you do not spend is kept for next turn, 1 at most. Hold your square for two turns running and have 1 more breath. |  |
 | Hold Still | Drowned Staff | 9 | You have no free square. You draw a card more. At the start of a turn, if you held your square: 1 Might. At the start of a turn, if you held your square: 8 Guard. |  |
 | The Third Bell | Grave Axe | 10 | With your third card in a turn: 1 breath. Once a turn. With your third card in a turn: 3 Might until your next turn. Once a turn. Last Call costs nothing. | Tallyman |
-| Lone Oar | Grave Axe | 6 | Anything shoved into something takes 10, not 4. A boss takes it up to 3 times a turn, not once. When you shove somebody into something: 6 damage to everyone next to them. 3 times a turn. |  |
+| Lone Oar | Grave Axe | 6 | Anything shoved into something takes 10, not 4. A boss takes it up to 3 times a turn, not once. When you shove somebody into something: 6 damage to everyone within 2 of them. 3 times a turn. |  |
 | The Splintered King | Bone Sceptre | 13 | Monsters who hit each other do three times the damage. When a monster hits one of its own: 1 breath next turn. Once a turn. |  |
 | Murkwater Knife | Rot Knife | 10 | Poison on monsters no longer falls. | Smuggler |
 | Pallbearer | Kite Shield | 8 | What you shove into something also takes your Guard. What you shove or drag ends with its back to you. Whoever stands so within 3 squares when you end your turn is Weakened. |  |
-| Compound Interest | Kite Shield | 6 | Bleed on monsters no longer falls. When you kill a bleeding monster: 4 Bleed on everyone next to them. 3 times a turn. Flensing Sweep costs nothing. | Tallyman |
+| Compound Interest | Kite Shield | 6 | Bleed on monsters no longer falls. When you kill a bleeding monster: 4 Bleed on everyone within 2 of them. 3 times a turn. Flensing Sweep costs nothing. | Tallyman |
 | Kindling Saint | Grave Idol | 7 | When a monster hurts you: 4 Burn on them. 3 times a turn. When Burn kills: draw a card and 1 breath. Twice a turn. Running Fire goes 3 squares further. |  |
 | The Weeping Eel | Quiver | 9 | When your Guard stops a whole blow: 1 Shock on them. 3 times a turn. When Shock jumps: 1 breath. Once a turn. Live Wire leaves 2 Shock. | Steeplejack |
 | Coin for the Eyes | Circlet | 9 | When a red square goes off and misses you, you have a quarter of its damage as Guard next turn. When a strike falls short of you: 1 Exposed on them. 3 times a turn. |  |
@@ -634,7 +632,7 @@ One or two amounts, sometimes a word, and always exactly one line that changes a
 | Bloodglass Plate | Plate | 8 | Whoever a card of yours hit this turn takes half of what your Guard blocks of their blow. With Rooted, all of it. When a monster hurts you: 2 Might. Twice a turn. |  |
 | Hands of the Kelpmother | Wraps | 12 | Four of the dead can stand with you, not three. Whoever fights beside you strikes twice. | Wakekeeper |
 | Final Argument | Gauntlets | 9 | When you play a Guard card: 2 damage to everyone next to you. 3 times a turn. Your Might also adds to every Guard card. |  |
-| Warm Feet | Slippers | 5 | You leave fire on every square you walk out of. For each square you walk: 4 Guard. 3 times a turn. You have 2 free squares a turn, not 1, and playing a card does not end them. Walking does not make you bleed. | Wrecklight |
+| Warm Feet | Slippers | 5 | You leave fire on every square you walk out of. For each square you walk: 4 Guard. 3 times a turn. You have 3 free squares a turn, not 2, and playing a card does not end them. Walking does not make you bleed. | Wrecklight |
 | Mourning Tide | Pearl Amulet | 12 | Burn on monsters does no harm but doubles each turn, and burners hit 30% softer. When it reaches their life, they go up. A boss goes up when it reaches half of his full life. He loses that much, and a quarter of the fire is left. When you hit a burning monster: 1 Burn on them. 4 times a turn. | Wrecklight |
 | Needle and Thread | Tooth Amulet | 6 | When you hit from behind: 3 Poison on them. 3 times a turn. When you hit from behind: 3 Bleed on them. 3 times a turn. |  |
 | Undertow Loop | Rime Ring | 6 | When you shove or drag somebody: 5 Guard. 3 times a turn. When you shove or drag somebody: 1 Chill on them. Twice a turn. |  |
@@ -654,7 +652,7 @@ One or two amounts, sometimes a word, and always exactly one line that changes a
 | One Eel | Quiver | 7 | You hit monsters who are unhurt for 3 more. Eel Knives costs 2, hits twice as hard and leaves {9poison} Poison. | Smuggler |
 | The Long Cellar | Vial Sash | 7 | When a pack is beaten: a flask fills again. Once a turn. |  |
 | Bill of Lading | Coral Amulet | 9 | With your third card in a turn: 1 breath. Once a turn. Your decoys have three times the life. | Smuggler |
-| The Back Stairs | Treads | 10 | You have 2 free squares a turn, not 1, and playing a card does not end them. Walking does not make you bleed. When you walk past somebody’s back: 2 Poison on them. 3 times a turn. | Smuggler |
+| The Back Stairs | Treads | 10 | You have 3 free squares a turn, not 2, and playing a card does not end them. Walking does not make you bleed. When you walk past somebody’s back: 2 Poison on them. 3 times a turn. | Smuggler |
 | Moth's Coat | Leathers | 11 | From behind, you hit for two and a half times, not twice. Whoever has his back to you within 3 squares when you end your turn is Weakened. From the side, you hit half as hard again. Lamp Out costs nothing. | Smuggler |
 | Sexton's Spade | Bone Sceptre | 9 | You hit half as hard again when somebody of yours stands next to your target. Burial at Sea reaches a square further and hits half as hard again. | Wakekeeper |
 | Sunday Best | Robe | 7 | Your Might is theirs too, whoever fights beside you. When a fight begins: 2 Might. | Wakekeeper |
@@ -669,7 +667,7 @@ One or two amounts, sometimes a word, and always exactly one line that changes a
 | What the Rope Was Holding | You have 4 breath. You draw 3 cards, not 4. Breath you do not spend is kept for next turn, 1 at most. |
 | The Unposted Letter | You keep 3 cards at the end of a turn, not 1. Each kill on your turn: draw a card. 3 times a turn. When a fight begins: draw 2 cards. |
 | Hands That Let Go | Anything shoved into something takes 10, not 4. A boss takes it up to 3 times a turn, not once. Everything you shove goes a square further. When you shove somebody into something: draw a card. Once a turn. |
-| Shoes by the Door | You have 2 free squares a turn, not 1, and playing a card does not end them. Walking does not make you bleed. Half your Guard comes with you when you walk. When you hit from behind: 1 breath and 6 Guard. Once a turn. |
+| Shoes by the Door | You have 3 free squares a turn, not 2, and playing a card does not end them. Walking does not make you bleed. Half your Guard comes with you when you walk. When you hit from behind: 1 breath and 6 Guard. Once a turn. |
 | Two of a Kind | Your first card in a fight costs nothing and lands twice. Every fourth turn of a fight, your first card costs nothing. |
 | The Harbour Bell | Your Might also adds to every Guard card. Each kill on your turn: 1 Might. 3 times a turn. When a fight begins: 2 Might. |
 | Somebody's Heart | Once a map, a blow that would drop you leaves you on 1. When a pack is beaten: heal 3. Once a turn. Below half your life you draw a card more and have 1 more breath. |

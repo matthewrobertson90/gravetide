@@ -404,7 +404,7 @@ if (!process.env.NOBLEND) {
       [2, 5, 0, 400]
     ])
   );
-  eq('chain', [burn(S).slice(0, 3), n(S, 'pass')], [['x', 'x', 'x'], 2]);
+  eq('chain', [burn(S).slice(0, 3), n(S, 'pass')], [['x', 'x', 'x'], 3]); /* the last of the three is two squares from the fourth */
   S = ends(
     'fuse',
     at(
