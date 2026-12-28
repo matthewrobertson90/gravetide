@@ -315,7 +315,7 @@ const uPack = (() => {
       L.length
         ? `<div class="pkl">${L.map((x, i) => `<button class="bare pki r${x.q.r}" data-a="pkat" data-v="${i}" aria-pressed="${i === at}"><span class="it r${x.q.r}">${x.q.pic}${x.g.n > 1 ? `<b class="n k-num">${x.g.n}</b>` : ''}</span><em>${esc(x.q.s)}</em></button>`).join('')}</div>
       <section class="pkd find"><header><span class="sp"><b class="nmx r${c.q.r}">${esc(c.q.s)}</b>${it ? `<small>${uKindSay(it)}</small>${on ? '<small>You are wearing it</small>' : uTchange(it).old ? `<small>In place of ${esc(GEAR.itemName(uTchange(it).old))}</small>` : ''}` : ''}</span>${up ? `<p class="pzs">Strength <i>${MIGHT.fmt(up[0])}</i> to <b>${MIGHT.fmt(up[1])}</b></p>` : ''}</header>${on ? GEAR.lines(it, P0.K.s).map(l => `<p>${esc(l)}</p>`).join('') : it ? uChgHtml(uTchange(it), it) : `<p>${esc(c.q.sub || '')}</p>`}</section>`
-        : `<div class="pk0">${uSvg('M5 9.500h14l1 10.500H4zM8.500 9.500V7.500a3.500 3.500 0 0 1 7 0v2')}<p>${s ? 'Only salt so far.' : 'Nothing yet.'} Chests, leaders and the boss have the rest.</p></div>`
+        : `<div class="pk0">${uSvg('M5 9.500h14l1 10.500H4zM8.500 9.500V7.500a3.500 3.500 0 0 1 7 0v2')}<p>${s ? 'Only salt so far.' : 'Nothing yet.'} Chests, captains and the boss have the rest.</p></div>`
     }</div>`;
   };
   // the buttons of the town's own pages, made to tell and not to change

@@ -25,7 +25,7 @@ const CHARTMODS = [
   { id: 'quick', n: 'In a Hurry', t: 'They walk a square further', s: .75, w: 10, lvl: 1 },
   { id: 'gas', n: 'Bad Gas', t: 'Everyone but the boss bursts when they fall, and hurts you most', s: .5, w: 7, lvl: 3 },
   { id: 'hide', n: 'Thick Hide', t: 'From the front you hit a third softer. From behind, three times as hard, not twice', s: .25, w: 8, lvl: 3 },
-  { id: 'guards', n: 'Bodyguards', t: 'Whoever leads a company takes half while somebody stands next to him', s: .25, w: 8, lvl: 3 },
+  { id: 'guards', n: 'Bodyguards', t: 'The captain of a company takes half while somebody stands next to him', s: .25, w: 8, lvl: 3 },
   { id: 'mend', n: 'Quick Healers', t: 'Whoever you leave alone for a turn heals a quarter of his life', s: .25, w: 8, lvl: 4 },
   { id: 'crust', n: 'Barnacled', t: 'They begin a fight with Guard. It is gone when they walk or are moved', s: .25, w: 8, lvl: 2 },
   { id: 'cuts', n: 'Open Wounds', t: 'Whatever gets through your Guard also leaves Bleed', s: .75, w: 8, lvl: 4 },
