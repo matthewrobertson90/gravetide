@@ -982,7 +982,7 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
         I.free = movesOn(); /* Move: every square to the point, and glass beads for the breath it costs to step there */
         const on = new Set(I.ground.L.map(q => key(q.y, q.c))),
           said = new Set(I.red.filter(r => on.has(key(r.y, r.c))).map(r => r.of));
-        /* the squares say what they cost already: a slam then has no figure of its own, one that comes later only says when */ if (I.figs) for (const r of I.red) if (said.has(r)) r.n = r.d ? 0 : r.up ? 2 : 3;
+        /* the squares say what they cost already: a slam then has no figure of its own, one that comes later only says when */ for (const r of I.red) if (said.has(r) && (I.figs || r.d)) r.n = r.d ? 0 : r.up ? 2 : 3;
       }
     }
     if (I.mine && !I.mine.then && !I.mine.lose && !I.mine.dead) I.mine = null; /* nothing gets through: End turn says it, and the bright line round your square */

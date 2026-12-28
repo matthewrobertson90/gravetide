@@ -502,7 +502,7 @@
           if (f.front) return 0;
           const b = lv.get(q.y * 100 + q.c),
             n = b === 4 ? 0 : q.cost,
-            Y = Y0 + (n ? -7 : 0) + (f.hid ? 8 : 0),
+            Y = Y0 + (n ? -7 : 0) + (f.hid ? 8 : 0) + (q.c === me.c && q.y === me.y + 1 ? 9 : 0), /* clear of what hangs at your feet */
             S = (q.sore || []).filter(k => hz[k]).slice(0, 2);
           if (!I.free) S.forEach((k, i) => thing_(x, l, hz[k], X + (i ? -28 : 28), Y - 22, 64));
           if (b === 4) thing_(x, l, 'skull', X, Y, 50);
