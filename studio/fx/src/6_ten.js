@@ -1834,7 +1834,7 @@ Object.assign(Field.prototype, {
         const ws = W.map(k => x.measureText(v.st[k]).width + 15 * z),
           tot = ws.reduce((a, b) => a + b + 3, -3);
         let X = clamp(p.x - tot / 2, this.R.x + 2, this.R.x + this.R.w - tot - 2);
-        const Y = y + h + 10 * z;
+        const Y = this.lowMe(v, y, z) ? y - 10 * z : y + h + 10 * z;
         W.forEach((k, i) => {
           x.fillStyle = v.me && !IC10_[k] ? 'rgba(5,9,11,.55)' : 'rgba(5,9,11,.9)';
           x.beginPath();
@@ -1900,14 +1900,19 @@ Object.assign(Field.prototype, {
       h = (s.idle && ic ? 12 : ic ? 25 : me ? 28 : 24) * z + (sub ? 13 * z : 0);
     return { f1, f2, f3, n: n || tn, v, sub, ic, wi, sk, wv, wn, row, w, h, g, z };
   },
+  // you stand at the lower edge: what is on you goes above the bar, so that what you would lose keeps its place under it
+  lowMe(v, y, z) {
+    return v.me && y + 53 * z > this.R.y + this.R.h;
+  },
   // the rows of a life bar and what hangs under it
   barBox(v, z) {
     const p = this.at(v.Y, v.X),
       w = p.s * (v.boss ? 1.6 : 0.7 - 0.1 * (v.cr || 0)),
       y = p.y + p.s * (v.boss ? 0.36 : 0.23),
       hot = this.I.look === v.id || this.I.pv?.get(v.id)?.d,
-      st = Object.keys(v.st).some(k => v.st[k] > 0 && k !== 'guard');
-    return { x0: p.x - w / 2 - (v.g && !v.me ? 11 * z : 2), x1: p.x + w / 2 + (v.g && v.me ? 14 * z : 2), y0: y - (v.g ? 6 * z : 2), y1: y + (hot ? 12 : v.boss ? 9 : 6.5) * z + (st ? (hot || v.me ? 19 : 11) * z : 0), bar: v.id };
+      st = Object.keys(v.st).some(k => v.st[k] > 0 && k !== 'guard'),
+      low = st && this.lowMe(v, y, z);
+    return { x0: p.x - w / 2 - (v.g && !v.me ? 11 * z : 2), x1: p.x + w / 2 + (v.g && v.me ? 14 * z : 2), y0: y - (low ? 19 * z : v.g ? 6 * z : 2), y1: y + (hot ? 12 : v.boss ? 9 : 6.5) * z + (st && !low ? (hot || v.me ? 19 : 11) * z : 0), bar: v.id };
   },
   signLay(x) {
     const I = this.I,
@@ -2188,10 +2193,10 @@ Object.assign(Field.prototype, {
     x.font = `700 ${Math.round(12.5 * z)}px ${FN}`;
     let w = a + 20 * z;
     for (const s of T[1]) w += s[2] = x.measureText(s[1]).width + 22 * z; /* what it leaves on you stands beside the figure, with its seal */
-    const h = (M.lose ? 27 : 24) * z,
+    const h = (M.lose ? 25 : 23) * z,
       G = this.R,
       own = hard.find(b => b.bar === 'me' || b.bar === this.hero?.id),
-      y0 = (own ? own.y1 : p.y + p.s * 0.3) + 4 * z;
+      y0 = (own ? own.y1 : p.y + p.s * 0.3) + 1.5 * z;
     let best = null;
     for (const [dx, y, up] of [
       [0, y0],
@@ -2213,7 +2218,7 @@ Object.assign(Field.prototype, {
       [-0.6, p.y - p.s * 1.75 - h, 1]
     ]) {
       const cx = clamp(p.x + dx * (w / 2 + p.s * 0.36), G.x + w / 2 + 2, G.x + G.w - w / 2 - 2),
-        Y = clamp(y, G.y - (G.y > 8 ? 4 : -3), G.y + G.h - h + 3),
+        Y = clamp(y, G.y - (G.y > 8 ? 4 : -3), G.y + G.h - h + 2),
         q = { x0: cx - w / 2, x1: cx + w / 2, y0: Y, y1: Y + h };
       let c = Math.hypot(cx - p.x, Y - y0) * (up ? 2.4 : 3);
       if (lap) {

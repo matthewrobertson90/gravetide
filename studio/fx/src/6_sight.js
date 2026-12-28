@@ -491,6 +491,18 @@
         me = g.B.me,
         L = this.tlL,
         P_ = q => [(q.c - A0 + 0.5) * Q, (q.y - this.top + 0.5) * Q],
+        // on a low screen the rows are flatter than the columns: things are drawn out as much again, or their figures could not be read
+        R0 = this.top + 7 + (this.off || 0),
+        flat = (this.geo.yr(R0 + 1) - this.geo.yr(R0)) / (this.geo.cw * this.geo.sr(R0 + 0.5)),
+        ky = clamp(0.92 / flat, 1, 1.4),
+        up = (X, Y, f) => {
+          x.save();
+          x.translate(X, Y);
+          x.scale(1, ky);
+          x.translate(-X, -Y);
+          f();
+          x.restore();
+        },
         beads = (n, X, Y) => {
           const s = Math.min(15, (Q * 0.86) / n);
           for (let i = 0; i < n; i++) thing_(x, l, 'bead', X + (i - (n - 1) / 2) * s, Y, 19);
@@ -504,10 +516,11 @@
             n = b === 4 ? 0 : q.cost,
             Y = Y0 + (n ? -7 : 0) + (f.hid ? 8 : 0) + (q.c === me.c && q.y === me.y + 1 ? 9 : 0), /* clear of what hangs at your feet */
             S = (q.sore || []).filter(k => hz[k]).slice(0, 2);
+          up(X, Y0, () => {
           if (!I.free) S.forEach((k, i) => thing_(x, l, hz[k], X + (i ? -28 : 28), Y - 22, 64));
           if (b === 4) thing_(x, l, 'skull', X, Y, 50);
           else if (b) {
-            const h = [0, 38, 42, 47][b],
+            const h = [0, 38, 42, 47][b] / Math.sqrt(ky),
               s = String(q.n);
             let z = Math.round(h * 0.8);
             x.font = `700 ${z}px ${FG}`;
@@ -520,7 +533,8 @@
             x.fillText(s, X, Y + 1.5);
             if (I.free) S.forEach((k, i) => this.seal(x, k, X + w / 2 - i * 24, Y - h * 0.5, 13)); /* one square, one tally: what it leaves is set into its corner */
           }
-          if (n) beads(n, X, Y + 31);
+          if (n) beads(n, X, Y + 31 / Math.sqrt(ky));
+          });
           L.push({ y: q.y, c: q.c });
           return 1;
         };
@@ -540,7 +554,8 @@
           const K = [...M.values()].filter(q => q.sore?.includes(k) && !here(q));
           if (K.length && !K.some(q => L.some(p => p.y === q.y && p.c === q.c)))
             one(K, q => {
-              thing_(x, l, hz[k], ...P_(q), 66);
+              const [X, Y] = P_(q);
+              up(X, Y, () => thing_(x, l, hz[k], X, Y, 66));
               L.push({ y: q.y, c: q.c });
               return 1;
             });
@@ -549,8 +564,10 @@
           for (const K of D.pools.map(p => p.map(k => M.get(k))).slice(0, 3))
             one(K, q => {
               const [X, Y] = P_(q);
-              thing_(x, l, 'anchor', X, Y - (q.cost ? 6 : 0), 58);
-              if (q.cost) beads(q.cost, X, Y + 31);
+              up(X, Y, () => {
+                thing_(x, l, 'anchor', X, Y - (q.cost ? 6 : 0), 58 / Math.sqrt(ky));
+                if (q.cost) beads(q.cost, X, Y + 31 / Math.sqrt(ky));
+              });
               L.push({ y: q.y, c: q.c });
               return 1;
             });
