@@ -1184,11 +1184,12 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
     }).join('')}</ol>`;
   };
   // what is on you, and what takes it off: said for as long as it is on you, because there is always an answer (13.0)
-  const soreT = () =>
-    Object.keys(SORE)
-      .filter(k => S.me.st[k] > 0)
-      .map(k => `<span class="g-sore w-${k}">${kwB(k, `${SORE[k].n} ${S.me.st[k]}`)} ${{ burn: 'Each square you walk halves it.', bleed: S.moved ? 'It takes that for each square you move.' : 'Hold your square this turn and it closes.', poison: 'Each breath you keep halves it.' }[k]}</span> `)
+  const soreT = () => {
+    const L = Object.keys(SORE).filter(k => S.me.st[k] > 0);
+    /* two or three at once: each in two words, or they do not fit */ if (L.length > 1) return L.map(k => `${kwB(k, `${SORE[k].n} ${S.me.st[k]}`)}: ${SORE[k].way.toLowerCase()}. `).join('');
+    return L.map(k => `<span class="g-sore w-${k}">${kwB(k, `${SORE[k].n} ${S.me.st[k]}`)} ${{ burn: 'Each square you walk halves it.', bleed: S.moved ? 'It takes that for each square you move.' : 'Hold your square this turn and it closes.', poison: 'Each breath you keep halves it.' }[k]}</span> `)
       .join('');
+  };
   // his footing: how much of it is left, what has shaken it already and what still would
   const footT = e => {
     if (e.boss && e.fell && !(e.foot > 0)) return `<p class="tx g-ft"><b class="ok">Down.</b> One turn may take all of {his} life. {He} find{s} {his} footing again in ${Math.max(1, T10.footBack + 1 - (S.turn - e.fell))} ${pl(Math.max(1, T10.footBack + 1 - (S.turn - e.fell)), 'turn')}.</p>`;
@@ -1303,7 +1304,7 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
       i = selI();
     let s = '';
     if (sl?.t === 'sig') s = uSig.info(C);
-    else if (sl?.t === 'din') s = `<h3>${DIN.n}<small>${S.din || 0} of ${FT.dinFull(S)}</small></h3><p class="do"><b>${S.rise ? 'The Listener comes up when you end the turn. Leave the marked ground.' : 'What you do is heard below. When it is full, the Listener comes.'}</b></p><p class="tx"><b class="wrn">Louder:</b> ${DIN.up} <b class="ok">Quieter:</b> ${DIN.down} ${DIN.d}</p>`;
+    else if (sl?.t === 'din') s = `<h3>${DIN.n}<small>${S.din || 0} of ${FT.dinFull(S)}</small></h3><p class="do"><b>${S.rise ? 'The Listener comes up when you end the turn. Leave the marked ground.' : 'What you do is heard below.'}</b></p><p class="tx"><b class="wrn">Louder:</b> ${DIN.up} <b class="ok">Quieter:</b> ${DIN.down} ${DIN.d}</p>`;
     else if (sl?.t === 'cmd') {
       const e = byId(sl.id);
       s = `<h3>${ORDERS[sl.k].n}${e ? `<small>${esc_(nm(e))}, captain</small>` : ''}</h3><p class="do"><b>${orderText(sl.k, S)}</b> <u>${ORDERS[sl.k].ask}</u></p><p class="tx">It holds while the captain stands. When he falls, all of them are Weakened. ${e ? purseT(e) : ''}</p>`;
@@ -1322,7 +1323,7 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
         no = why(i)?.[1] || '';
       s = `${book('card', c.id || S.hand[i].id, c.n)}<h3>${c.n}</h3>${A.pre && !L[0]?.self ? '' : `<p class="tx">${told(FT.text(S, c))}</p>`}<p class="do">${no ? `<b class="red">${no}</b>` : A.pre ? `${seen()}${L[0]?.self ? '' : '<u>Tap there again to do it</u>, or the card to put it back'}` : `${c.draw && !(c.cost > 0) && S.used.includes('+' + c.id) ? `<b class="wrn">${uSig.noDraw(S, c, S)}.</b> ` : ''}${reachT(i) ? `<b class="red">${reachT(i)}</b> You can still play it: tap a lit square` : '<u>Tap a lit square</u>'}${A.I?.two?.length ? `. \u00d7${A.I.twoN} is behind somebody: hits from there do ${A.I.twoN === 2 ? 'twice' : A.I.twoN + ' times'} as much` : ''}`}</p>${!no && L[0]?.self ? '<button class="bare g-b g-do" data-g="play">Play it</button>' : ''}`;
     } else if (sl?.t === 'flask')
-      s = `<h3>Flask</h3><p class="do">Heals <b class="ok">${Math.min(S.me.max - S.me.hp, Math.round(S.me.max * (S.K.flask || T10.flask)))}</b> life${(L => (L.length ? ` and takes off ${L.join(' and ')}` : ''))(Object.keys(SORE).filter(k => S.me.st[k] > 0).map(k => SORE[k].n))}. You carry ${S.fl}, for the whole map.</p><button class="bare g-b g-do" data-g="drink2">Drink</button>`;
+      s = `<h3>Flask</h3><p class="do">${((n, L) => [n && `Heals <b class="ok">${n}</b> life`, L && `${n ? 'takes' : 'Takes'} off ${L}`].filter(Boolean).join(' and ') || 'Heals nothing now')(Math.min(S.me.max - S.me.hp, Math.round(S.me.max * (S.K.flask || T10.flask))), Object.keys(SORE).filter(k => S.me.st[k] > 0).map(k => SORE[k].n).join(', ').replace(/, ([^,]*)$/, ' and $1'))}. You carry ${S.fl}, for the whole map.</p><button class="bare g-b g-do" data-g="drink2">Drink</button>`;
     else if (sl?.t === 'foe') {
       const e = byId(sl.id),
         d = FT.D(e);
@@ -1580,7 +1581,7 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
       q = A.busy || S.quiet ? null : selI() >= 0 ? A.pre?.N : null,
       to = S.rise ? 0 : q ? q.din || 0 : n,
       end = A.busy || S.quiet || q || S.rise ? null : now_()?.N.din;
-    return `<i class="g-din${S.rise ? ' up' : n >= f - 2 ? ' hot' : ''}" data-g="din" role="img" aria-label="The Din, ${n} of ${f}"><b>${S.rise ? 'Listener' : 'Din'}</b>${Array.from({ length: f }, (_, i) => `<u class="${S.rise ? 'x' : i < n ? (end != null && i >= end ? 'x off' : 'x') : i < to ? 'add' : ''}" style="--i:${i}"></u>`).join('')}</i>`;
+    return `<i class="g-din${S.rise ? ' up' : n >= f - 2 ? ' hot' : ''}" data-g="din" role="img" aria-label="The Din, ${n} of ${f}"><b>Din</b>${Array.from({ length: f }, (_, i) => `<u class="${S.rise ? 'x' : i < n ? (end != null && i >= end ? 'x off' : 'x') : i < to ? 'add' : ''}" style="--i:${i}"></u>`).join('')}</i>`;
   };
   function endText() {
     if (A.busy) return ['', 'Wait', ''];
