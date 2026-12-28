@@ -764,7 +764,7 @@ function uVeil(list, say, cap = 12000, ep = '') {
 const uOutArt = M => {
   const K = P0.K,
     boss = M.boss && !M.aim ? 'mon/' + M.boss : 'mon/husk',
-    who = new Set(M.sets ? M.sets.flatMap(q => q.k) : SHORE.SETS.filter(q => q.t <= M.tier && (M.tier < 6 || q.t >= M.tier - 9)).flatMap(q => q.k));
+    who = new Set(M.sets ? M.sets.flatMap(q => q.k) : SHORE.SETS.filter(q => q.t <= M.tier && (M.tier < 7 || q.t >= Math.min(3, M.tier - 9))).flatMap(q => q.k));
   return [
     ...new Set([
       `bio/${M.look ?? M.bio}`,

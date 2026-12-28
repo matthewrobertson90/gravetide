@@ -6,7 +6,7 @@ Object.assign(globalThis, { document: { querySelector: () => null, querySelector
 vm.runInThisContext(fs.readFileSync(G + 'first.js', 'utf8').replace('var GUIDE', 'globalThis.GUIDE').replace("'use strict';", ''));
 let bad = 0, n = 0; const ok = (c, m) => { n++; if (!c && ++bad < 30) console.log('BAD', m); return c; }, words = t => t.replace(/<[^>]+>/g, '').replace(/\{guard\}/, 'Shutter the Lamp').trim().split(/\s+/).length, K = Object.keys(CLASSES), F = EG.FIRST;
 const line = (t, w) => ok(words(t) < 14 && !/[\u2014]|undefined|\{(?!guard|breath)/.test(t), `${w}, ${words(t)} words: ${t}`);
-ok(F.map(f => f.see).join() === 'strike,guard,walk,lit,sig,turn', 'the order'); ok(T10.free === 1, 'the lesson says one square is free');
+ok(F.map(f => f.see).join() === 'strike,guard,walk,lit,sig,turn', 'the order'); ok(T10.free === 2, 'the lesson says two squares are free');
 for (const f of F) for (const q of [f, f.or].filter(Boolean)) { for (const [w, t] of q.dot) line(t, `map ${q.see}, ${w}`); if (Array.isArray(q.les)) line(q.les[1], q.see); else for (const c of K) line(q.les[c] || 'undefined', q.see + ' ' + c); }
 for (const c of K) { globalThis.h = newHero(c); for (const [id, , , t] of GUIDE.MET) line(t(), id); }
 // a turn in which the lesson is done, looked for on copies. Every card, step and signature is tried, then the turn is ended
@@ -22,5 +22,7 @@ const res = {}; for (const cls of K) for (let i = 0; i < N; i++) {
     R.S.over = 'won'; T.live(h, settle(h, R)); if (h.st.maps !== m + 1) { h.st.maps = m + 1; }
   }
 }
+// what came with 12.0 is met by whoever is long past the lessons: each line has its moment somewhere in a few charts, and never while nobody is awake (that is tick's own rule)
+{ const NEW = ['cap', 'hatch', 'pinch', 'keg', 'oil', 'shallow'], met = {}, h = globalThis.h = newHero('reaver'); h.lvl = 20; h.st.maps = 60; for (let i = 0; i < 16; i++) { const M = EG.build(h, { chart: { id: 'q' + i, cid: ATLAS[9 + i].id, t: 5, r: 0, m: [] }, lures: [] }), w = SHORE.lay({ tier: 5, packs: 2, boss: M.boss, land: M.land }, { seed: i * 77 + 5 }), S = FT.begin(GEAR.kit(h), w, i + 3); seed(i + 9); let g = 0; while (!S.over && g++ < 160) { if (S.quiet) { if (!walkOn(S)) break; } else { for (const [id, n, f, t, late] of GUIDE.MET) if (NEW.includes(id)) { ok(late && n <= 6, id + ' is for everybody'); if (f(S)) met[id] = (met[id] || 0) + 1; } think(S, { tries: 4 }); } } } console.log('met', JSON.stringify(met)); for (const id of NEW) ok(met[id], 'never the moment for ' + id); }
 for (const cls of K) { console.log(cls.padEnd(8), res[cls].map(z => `${Object.keys(z.k).join('/')} ${z.can}/${z.n}`).join('  ')); res[cls].forEach((z, m) => ok(z.can / z.n > .85, `${cls}, map ${m + 1}: done on ${z.can} of ${z.n}. ${z.no}`)); }
 console.log(n, 'checks', bad ? bad + ' failed' : 'all well'); process.exitCode = bad ? 1 : 0;

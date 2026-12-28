@@ -21,7 +21,7 @@ const EG = (() => {
     ROUGH_T = (E.ROUGH_T = 6),
     SEALS = ['g0', 'g1', 'g2'];
   // chances in percent on a map that is won. own: a letter is one of the place's own. up, same: the tier of the chart a boss leaves. two: a second chart. gate: a chart from tier 15 on is for a gate. seal: a gate walked without a chart still leaves its Seal
-  const T = (E.T = { letter: 50, own: 45, up: 60, same: 25, two: 22, lure: 20, gate: 8, seal: 34, fork: 50, three: 40, slots: [1, 6, 11] });
+  const T = (E.T = { letter: 50, own: 45, up: 60, same: 25, two: 22, lure: 20, gate: 8, seal: 34, fork: 50, three: 18, slots: [1, 6, 11] });
 
   // ================= the character's half of this file =================
   const S0 = () => ({
@@ -374,8 +374,8 @@ const EG = (() => {
       boss: 4,
       see: 'walk',
       odd: 1,
-      les: ['Step first', 'Take your free step, then play a card'],
-      dot: [['wake', '<b>Step first: one square is free.</b> After a card, steps cost breath.']]
+      les: ['Step first', 'Take a free step, then play a card'],
+      dot: [['wake', '<b>Step first: two squares are free.</b> After a card, steps cost breath.']]
     },
     {
       packs: 2,
@@ -446,6 +446,13 @@ const EG = (() => {
   };
   E.strength = c => c.t + c.m.reduce((a, k) => a + (CHARTMOD[k]?.s || 0), 0);
   const worth_ = (E.worth = c => c.m.reduce((a, k) => a + (CHARTMOD[k]?.s || 0) * 2, 0)); // what its dangers pay, in half tiers
+  // the kind of ground a chart lies on (SHORE.LANDS), by its number k, so that a chart always has the same. What a kind says of itself has to be true: there are no kegs and shallows on tier 1 and no oil before tier 3 (SHORE.plain). les: a first map, where the ground is plain
+  const lands = t => SHORE.LANDK.filter(q => (t < 2 ? ['streets', 'yards'].includes(q) : t < 3 ? q !== 'wharf' : 1)),
+    landOf = (t, k, les) => (les ? (FIRST.indexOf(les) % 2 ? 'streets' : 'yards') : (L => L[(k >>> 13) % L.length])(lands(t))),
+    numOf = (h, c) => hash(c.free ? c.cid + h.st.maps : c.cid + c.id),
+    lesOf = (h, c) => (!c.r && c.t < 3 && h.st.maps < FIRST.length && ATL[c.cid] && !ATL[c.cid].g ? FIRST[h.st.maps] : null);
+  // the same for whoever only wants to name it: '' on a first map
+  E.landName = (h, c) => (lesOf(h, c) ? '' : SHORE.LANDS[landOf(c.t, numOf(h, c))].n);
   // set: { chart, lures, course }. The map is what `new Run(h, map)` takes, and what settle() reads afterwards
   E.build = (h, set) => {
     const c = set.chart,
@@ -463,8 +470,8 @@ const EG = (() => {
       mine = Math.round(GEAR.might(h) * 10) / 10,
       weak = mine - s >= 2.5,
       dn = worth_(c) * (1 + (fx.modpay || 0) / 100);
-    const k = hash(c.free ? c.cid + h.st.maps : c.cid + c.id),
-      les = !c.r && t < 3 && h.st.maps < FIRST.length && n && !n.g ? FIRST[h.st.maps] : null,
+    const k = numOf(h, c),
+      les = lesOf(h, c),
       b = les ? les.boss : c.cid === 'harbour' ? 9 : n.boss,
       B = BOSSES[b],
       g = n?.g || (c.cid === 'harbour' ? 2 : 0),
@@ -485,6 +492,7 @@ const EG = (() => {
       rival: !les && !weak && t >= 5 && (k >> 4) % 100 < (T.rival ?? 10) ? ['r_ferryman', 'r_widow', 'r_diver', 'r_twins', 'r_magistrate', 'r_boy'][(k >> 9) % 6] : null,
       packs: les ? les.packs : weak ? 1 + ((k >>> 8) % 2) : 2 + ((k >>> 8) % 100 < T.three ? 1 : 0),
       fork,
+      land: landOf(t, k, les),
       danger: Object.fromEntries(live.map(m => [m.id, 1])),
       rules: { ...Object.fromEntries(live.filter(m => m.rule).map(m => [m.rule, 1])), ...(c.kp && RULES[c.kp]?.pw ? { [c.kp]: 1 } : {}) },
       aim: les || typeof AIMS === 'undefined' ? null : AIMS.of(c, k),
@@ -558,6 +566,10 @@ const EG = (() => {
       mods: c.m.filter(i => has(CHARTMOD, i)).map(i => ({ ...CHARTMOD[i], i, text: CHARTMOD[i].t, off: !map.danger[i], avoid: h.avoid.includes(i) })),
       packs: map.packs,
       fork: map.fork,
+      /* on a first map nothing is said about the ground yet */
+      land: map.land,
+      landName: map.les ? '' : SHORE.LANDS[map.land].n,
+      landText: map.les ? '' : SHORE.LANDS[map.land].d,
       boss: map.bossN,
       bossN: map.bossName,
       bio: map.bio,

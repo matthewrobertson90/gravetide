@@ -147,13 +147,15 @@ const HB = (() => {
   const top = () => EG.topTier(h),
     slots = () => (EG.slots ? EG.slots(h) : 1);
 
-  // the shape of the shore in words: how many packs, whether the way forks, who waits at the end. brief: one line for the first screen
+  // the kind of ground, by name, and its one line. Nothing on a first map
+  const landSay = D => (D.landText ? `<b>${esc(D.landName)}.</b> ${esc(D.landText)}` : '');
+  // the shape of the shore in words: how many companies, whether the way forks, who waits at the end. brief: one line for the first screen
   const shoreSay = (c, D, brief) => {
     const n = D.packs,
       B = D.bossN;
     if (brief)
-      return `${n === 1 ? 'One pack' : n + ' packs'}${D.fork ? ', a fork' : ''}, then ${D.aim ? `<b class="aimn">${AIMS.INFO[D.aim].n.toLowerCase()}</b>` : esc(B)}`;
-    return `${cap(['', 'one pack lies', 'two packs lie', 'three packs lie'][n])} between you and ${D.aim ? `<b>${{ strip: 'the wreck', run: 'the runner', hold: 'the winch' }[D.aim]}</b>` : `<b>${esc(B)}</b>`}.${D.fork ? ' The way forks once: the harder side has something better, and a chest.' : ''} ${D.aim ? AIMS.INFO[D.aim].d : BOSS[D.map.boss]?.d || ''}`;
+      return `${n === 1 ? 'One company' : n + ' companies'}${D.fork ? ', a fork' : ''}, then ${D.aim ? `<b class="aimn">${AIMS.INFO[D.aim].n.toLowerCase()}</b>` : esc(B)}`;
+    return `${cap(['', 'one company lies', 'two companies lie', 'three companies lie'][n])} between you and ${D.aim ? `<b>${{ strip: 'the wreck', run: 'the runner', hold: 'the winch' }[D.aim]}</b>` : `<b>${esc(B)}</b>`}.${D.fork ? ' The way forks once: the harder side has something better, and a chest.' : ''} ${D.aim ? AIMS.INFO[D.aim].d : BOSS[D.map.boss]?.d || ''}`;
   };
   // what this boss is known for: Named things that could be his
   const shelf = D => {
@@ -444,7 +446,7 @@ const HB = (() => {
       w = D.warn[0],
       li = (m, i) => `<li style="--i:${i}" class="${av(m) ? 'av' : ''} ${m.off ? 'off' : ''}">${esc(m.text)}</li>`,
       say = c.key ? runSay(c) : c.free ? 'No chart: no lures, its lowest tier, half the pay.' : D.map.ep || '';
-    el.innerHTML = `<button class="n ht ${fx}" data-a="hbchart" aria-label="${esc(n)}, tier ${D.tier}${D.mods.length ? `, ${pl(D.mods.length, 'danger')}` : ''}. Open for detail"><h1 style="--n:${Math.max(9, n.length)}">${esc(n)}</h1><span class="su">${subOf(c, D)}</span>${wordOf(c, D) ? `<span class="mwl">${wordOf(c, D)}</span>` : ''}${S.prep ? '' : `<span class="shp">${shoreSay(c, D, 1)}</span>`}${w ? `<span class="wn">${esc(w)}</span>` : ''}${c.key || (c.free && c.t <= OPEN.sea(h)) ? '' : (s => (s ? `<span class="wbk">${esc(s)}</span>` : ''))(GOAL.moveSay(h, c) || GOAL.winSay(h, D.tier))}${M.length ? `<ul class="dl">${M.map(li).join('')}</ul>` : say ? `<span class="ep">${esc(say)}</span>` : ''}</button>${S.prep || h.st.maps < 3 ? '' : uThree()}`;
+    el.innerHTML = `<button class="n ht ${fx}" data-a="hbchart" aria-label="${esc(n)}, tier ${D.tier}${D.mods.length ? `, ${pl(D.mods.length, 'danger')}` : ''}. Open for detail"><h1 style="--n:${Math.max(9, n.length)}">${esc(n)}</h1><span class="su">${subOf(c, D)}</span>${wordOf(c, D) ? `<span class="mwl">${wordOf(c, D)}</span>` : ''}${S.prep ? '' : `<span class="shp">${shoreSay(c, D, 1)}</span>${landSay(D) ? `<span class="lnd">${landSay(D)}</span>` : ''}`}${w ? `<span class="wn">${esc(w)}</span>` : ''}${c.key || (c.free && c.t <= OPEN.sea(h)) ? '' : (s => (s ? `<span class="wbk">${esc(s)}</span>` : ''))(GOAL.moveSay(h, c) || GOAL.winSay(h, D.tier))}${M.length ? `<ul class="dl">${M.map(li).join('')}</ul>` : say ? `<span class="ep">${esc(say)}</span>` : ''}</button>${S.prep || h.st.maps < 3 ? '' : uThree()}`;
   }
   // what it pays, in one line
   function slate() {
@@ -829,14 +831,14 @@ const HB = (() => {
   };
 
   // ---------- your charts ----------
-  const sk = c => [c.cid, c.t, c.r ? c.id : ''].join(),
+  const sk = c => [c.cid, c.t, c.r ? c.id : EG.landName(h, c)].join(), // two of the same place on different ground are not the same chart
     stacks = L => {
       const m = new Map();
       for (const c of L) {
         const k = sk(c);
         (m.get(k) || m.set(k, []).get(k)).push(c);
       }
-      return [...m.values()].sort((a, b) => b[0].t - a[0].t || b[0].r - a[0].r || place(a[0]).localeCompare(place(b[0])));
+      return [...m.values()].sort((a, b) => b[0].t - a[0].t || b[0].r - a[0].r || place(a[0]).localeCompare(place(b[0])) || sk(a[0]).localeCompare(sk(b[0])));
     };
   const CF = {
     all: ['All', () => 1],
@@ -849,7 +851,7 @@ const HB = (() => {
   const stBtn = (G, a, v, sel = '') => {
     const c = G[0],
       nw = !h.done[c.cid];
-    return `<button class="n st r${c.r} ${sel} ${GOAL.moves(h, c) ? 'mv' : ''}" data-a="${a}" data-v="${v}" data-c="${c.id}" aria-label="${esc(place(c))}, tier ${c.t}${G.length > 1 ? ', ' + G.length + ' of them' : ''}"><span class="im">${chPic(c)}</span><span class="tw ${rk(c)}">${c.t}</span>${G.length > 1 ? `<span class="ct">x${G.length}</span>` : ''}<b>${h.fav.includes(c.cid) ? I('pin') : ''}${esc(place(c))}</b><small>${uMw(EG.strength(c)) || (nw ? '' : 'Plain')}</small><small>${[c.r ? pl(c.m.length, 'danger') : '', nw ? '<em>New</em>' : ''].filter(Boolean).join(' ')}</small>${GOAL.moves(h, c) ? '<small class="mvs">Moves you on</small>' : ''}</button>`;
+    return `<button class="n st r${c.r} ${sel} ${GOAL.moves(h, c) ? 'mv' : ''}" data-a="${a}" data-v="${v}" data-c="${c.id}" aria-label="${esc(place(c))}, tier ${c.t}${G.length > 1 ? ', ' + G.length + ' of them' : ''}"><span class="im">${chPic(c)}</span><span class="tw ${rk(c)}">${c.t}</span>${G.length > 1 ? `<span class="ct">x${G.length}</span>` : ''}<b>${h.fav.includes(c.cid) ? I('pin') : ''}${esc(place(c))}</b><small>${uMw(EG.strength(c)) || (nw ? '' : 'Plain')}</small><small>${[c.r ? pl(c.m.length, 'danger') : '', nw ? '<em>New</em>' : ''].filter(Boolean).join(' ')}</small>${EG.landName(h, c) ? `<small class="lnd">${EG.landName(h, c)}</small>` : ''}${GOAL.moves(h, c) ? '<small class="mvs">Moves you on</small>' : ''}</button>`;
   };
   DR.case = () => {
     const L = h.charts.filter(CF[S.cf][1]),
@@ -965,7 +967,7 @@ const HB = (() => {
     const D = S.D || info(c),
       L = D.mods;
     sheet(
-      `<h2>${esc(c.key ? runName(c) : place(c))}</h2><p class="dim">${subOf(c, D)}${uMightOn() ? `. Strength ${D.s % 1 ? D.s.toFixed(2).replace(/0$/, '') : D.s}: ${wordOf(c, D)}` : ''}</p>${c.key ? `<p style="margin-top:8px">${esc(runSay(c))}</p><div class="hkh" style="margin-top:10px">${needs(c)}</div>` : ''}<p class="shr1">${shoreSay(c, D)}</p><div class="wkl2">${c.cid === 'harbour' ? '' : uWikiT('place', c.cid, `About ${esc(the0(place(c)))}`)}${D.aim ? uWikiT('aim', D.aim, `About ${AIMS.INFO[D.aim].n.toLowerCase()}`) : uWikiT('boss', D.boss, `About ${esc(the0(D.bossN))}`)}${D.mods.length ? uWikiT('danger', '', 'About dangers') : ''}</div>${shelf(D)}${c.key ? '' : `<h3 class="sec">Dangers</h3>${L.length ? L.map(m => avRow(m.i, m.text, m)).join('') : `<p class="dim">None on this chart.${noEmb() ? '' : ' Roll some on under Prepare: it gets harder, and pays more.'}</p>`}${noEmb() ? '' : `<h3 class="sec">Avoid list</h3><p class="dim h2">${AV}</p><button style="margin-top:10px;width:100%" data-a="hbavoid">Choose what to avoid (${h.avoid.length})</button>`}`}`
+      `<h2>${esc(c.key ? runName(c) : place(c))}</h2><p class="dim">${subOf(c, D)}${uMightOn() ? `. Strength ${D.s % 1 ? D.s.toFixed(2).replace(/0$/, '') : D.s}: ${wordOf(c, D)}` : ''}</p>${c.key ? `<p style="margin-top:8px">${esc(runSay(c))}</p><div class="hkh" style="margin-top:10px">${needs(c)}</div>` : ''}<p class="shr1">${shoreSay(c, D)}</p>${landSay(D) ? `<p class="shr1">${landSay(D)}</p>` : ''}<div class="wkl2">${c.cid === 'harbour' ? '' : uWikiT('place', c.cid, `About ${esc(the0(place(c)))}`)}${D.aim ? uWikiT('aim', D.aim, `About ${AIMS.INFO[D.aim].n.toLowerCase()}`) : uWikiT('boss', D.boss, `About ${esc(the0(D.bossN))}`)}${D.mods.length ? uWikiT('danger', '', 'About dangers') : ''}</div>${shelf(D)}${c.key ? '' : `<h3 class="sec">Dangers</h3>${L.length ? L.map(m => avRow(m.i, m.text, m)).join('') : `<p class="dim">None on this chart.${noEmb() ? '' : ' Roll some on under Prepare: it gets harder, and pays more.'}</p>`}${noEmb() ? '' : `<h3 class="sec">Avoid list</h3><p class="dim h2">${AV}</p><button style="margin-top:10px;width:100%" data-a="hbavoid">Choose what to avoid (${h.avoid.length})</button>`}`}`
     );
   };
   const payT = i =>
@@ -1797,7 +1799,7 @@ const HB = (() => {
         : n.g
           ? `<button class="go" data-a="hbuse" data-v="${id}">Choose this place</button>`
           : `<button class="go" data-a="hbwalk" data-v="${id}">Go without a chart</button><p class="dim h2" style="text-align:center;margin-top:8px">You have no chart for it, so it pays half.</p>`;
-    el.innerHTML = `<div class="dr locd" id="locd"><div class="dh"><span class="md">${pic([medOf(n)])}</span><div class="sp"><h2>${n.n}</h2><p>${[n.g === 2 ? '' : `Tier ${n.tier}`, BIOMES[n.bio].n, o ? '' : BOSSES[n.boss]?.n].filter(Boolean).join(DOT)} ${n.g ? uMw(n.tier) : o ? wordOf(c0, D) : uMw(n.tier)}</p></div>${uWikiB('place', id, n.n)}${xb}</div><div class="in">${o ? `${EPI[n.i] ? `<p class="ep">${EPI[n.i]}</p>` : ''}<p class="shr1">${shoreSay(c0, D, 1)}</p>${lt}` : `<p style="margin:2px 0 8px">${id === 'tide' ? 'Opens when you have cleared all three gates.' : 'Clear a place next to it first.'}</p>`}${gateRow(id)}${o ? `<button class="n mor" data-a="hbmore" aria-expanded="${open}">More about this place<span aria-hidden="true">&rsaquo;</span></button>${open ? `<div class="mob">${more}</div>` : ''}` : ''}</div>${act ? `<div class="act">${act}</div>` : ''}</div>`;
+    el.innerHTML = `<div class="dr locd" id="locd"><div class="dh"><span class="md">${pic([medOf(n)])}</span><div class="sp"><h2>${n.n}</h2><p>${[n.g === 2 ? '' : `Tier ${n.tier}`, BIOMES[n.bio].n, o ? '' : BOSSES[n.boss]?.n].filter(Boolean).join(DOT)} ${n.g ? uMw(n.tier) : o ? wordOf(c0, D) : uMw(n.tier)}</p></div>${uWikiB('place', id, n.n)}${xb}</div><div class="in">${o ? `${EPI[n.i] ? `<p class="ep">${EPI[n.i]}</p>` : ''}<p class="shr1">${shoreSay(c0, D, 1)}</p>${landSay(D) ? `<p class="shr1 lnd">${landSay(D)}</p>` : ''}${lt}` : `<p style="margin:2px 0 8px">${id === 'tide' ? 'Opens when you have cleared all three gates.' : 'Clear a place next to it first.'}</p>`}${gateRow(id)}${o ? `<button class="n mor" data-a="hbmore" aria-expanded="${open}">More about this place<span aria-hidden="true">&rsaquo;</span></button>${open ? `<div class="mob">${more}</div>` : ''}` : ''}</div>${act ? `<div class="act">${act}</div>` : ''}</div>`;
     const dh = q('#locd').offsetHeight;
     if (Wd) {
       Wd.o.pad = Math.max(0, dh - 40);
