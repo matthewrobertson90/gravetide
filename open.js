@@ -23,13 +23,13 @@ const OPEN = (() => {
       ember: [0, 0.03, 0.07, 1],
       chart: [0, 0.03, 0.08, 1],
       more: 1.5,
-      mend: 0.08, // a beaten company gives back that share of your life
-      crowd: { x: 0.42, bx: 0.45, n: t => (t < 5 ? 6 : t < 10 ? 8 : 9) },
+      mend: 0.1, // a beaten company gives back that share of your life
+      crowd: { x: 0.42, bx: 0.36, n: t => (t < 5 ? 6 : t < 10 ? 8 : 9) },
       band: { x: 0.6, bx: 0.6, w: 1.6 }, // who is with somebody: so much more of them, and so much slighter
-      guard: t => 3 + t * 0.09,
+      guard: 0.7, // a company on a shore against the same one on a chart: life does not come back out here, so its blows are lighter
       weak: 1,
       // the hunt. need: what has to be beaten before he comes out (OPEN.worth). big: every so manieth all three have something with a name, and it takes longer. x, w: his own life, and who is with him. far: he comes out no nearer than that
-      hunt: { need: 5, big: 6, bigNeed: 8, x: 1.6, w: t => 1.55 + t * 0.045, far: 6, salt: 0.3, xp: 0.3 }
+      hunt: { need: 5, big: 6, bigNeed: 8, x: 1.45, bx: 0.75, w: t => 1.3 + t * 0.04, far: 6, salt: 0.3, xp: 0.3 }
     });
   const P0 = {
     marsh: {
@@ -734,6 +734,7 @@ const OPEN = (() => {
     } else if (p.kind === 2) {
       const q = SHORE.company(rnd, t);
       ks = [q.C, ...q.S, ...q.B, ...q.F.slice(0, 5), ...q.L]; /* you may come from any side: the captain in the middle, bows next to him, the rest round them */
+      for (const m of [...ks, ...q.waves.flatMap(v => v.ks)]) m.bx = (m.bx || 1) * K.guard;
       ks[0].r = 1;
       ks[0].tr = ra(Object.keys(TRAITS));
       ks[0].x = 0.9;
@@ -1402,7 +1403,7 @@ const OPEN = (() => {
     [p.y, p.c] = P.at[k];
     p.at = k;
     p.n = FOES[q.who].n;
-    seat(R, p, [{ k: q.who, x: K.hunt.x, hunt: 1 }, ...SHORE.band(rn, q.S, K.hunt.w(q.S) * K.band.w, { not: ['cart', 'buoy'] }).map(k => ({ k, x: K.band.x + 0.1, bx: K.band.bx }))], q.S);
+    seat(R, p, [{ k: q.who, x: K.hunt.x, bx: K.hunt.bx, hunt: 1 }, ...SHORE.band(rn, q.S, K.hunt.w(q.S) * K.band.w, { not: ['cart', 'buoy'] }).map(k => ({ k, x: K.band.x + 0.1, bx: K.band.bx }))], q.S);
     p.weak = 0;
     const m = p.mem[0];
     if (q.k === 'item') m.wears = JSON.parse(JSON.stringify(q.it));
