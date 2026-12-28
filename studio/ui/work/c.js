@@ -979,7 +979,7 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
         I.ground = OR ? groundOf(OR.N, OR.key, 1) : groundOf(S, C.n + '');
         I.faint = sl?.t === 'foe' || sl?.t === 'pal';
         I.figs = !I.faint && (figs() || movesOn());
-        I.free = movesOn(); /* Move: every square to the point, and dots for the breath it costs to step there */
+        I.free = movesOn(); /* Move: every square to the point, and glass beads for the breath it costs to step there */
         const on = new Set(I.ground.L.map(q => key(q.y, q.c))),
           said = new Set(I.red.filter(r => on.has(key(r.y, r.c))).map(r => r.of));
         /* the squares say what they cost already: a slam then has no figure of its own, one that comes later only says when */ if (I.figs) for (const r of I.red) if (said.has(r)) r.n = r.d ? 0 : r.up ? 2 : 3;
@@ -1317,7 +1317,7 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
     }
     else if (!sl && kindOn()) {
       const k = kindOn();
-      s = `${optRow()}<p class="do"><u>${{ move: `Figures are life lost if you end the turn there. Dots are breath${optNow()?.o.move?.free ? '. No dots: no breath' : ''}${FT.whyStep?.(S) ? `.</u> <u class="ys">${FT.whyStep(S)}` : ''}`, hit: 'Each card says what you would then lose. Tap one', hold: 'Each card says what you would then lose. Tap one', shove: 'Each card says what you would then lose. Tap one', hand: '' }[k]}</u></p>`;
+      s = `${optRow()}<p class="do"><u>${{ move: `Figures are life lost if you end the turn there. Beads are breath${optNow()?.o.move?.free ? '. No bead: free' : ''}${FT.whyStep?.(S) ? `.</u> <u class="ys">${FT.whyStep(S)}` : ''}`, hit: 'Each card says what you would then lose. Tap one', hold: 'Each card says what you would then lose. Tap one', shove: 'Each card says what you would then lose. Tap one', hand: '' }[k]}</u></p>`;
     } else if (i >= 0) {
       const c = FT.card(S, S.hand[i]),
         L = A.aims,

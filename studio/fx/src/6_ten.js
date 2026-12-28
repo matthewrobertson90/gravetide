@@ -1952,7 +1952,7 @@ Object.assign(Field.prototype, {
     hard.push(...this.aimBox(x, z)); // nor over what the winch, the wreck or the boat says (6_aim.js)
     if (this.so) hard.push(...this.soulBox(z)); // no sign over somebody in danger (6_soul.js)
     if (m && I.mine) {
-      const q = this.mineBox(x, this.at(m.Y, m.X), z, hard, [...soft, ...(I.ground?.ok ? I.ground.L.filter(q => q.k === 'safe' && !q.own).map(q => ((p => ({ x0: p.x - p.s * 0.48, x1: p.x + p.s * 0.48, y0: p.y - p.s * 0.35, y1: p.y + p.s * 0.25, k: I.mine.lose ? 2.2 : 0 }))(this.at(q.y, q.c)))) : []), /* a loss is not written on safe ground if there is another place */ ...L.map(v => this.place(v)).map(o => ({ x0: o.p.x - o.S * 0.2, x1: o.p.x + o.S * 0.2, y0: o.y - o.S * 0.8, y1: o.y, k: o === this.hero?.o ? 4 : 1 }))], lap);
+      const q = this.mineBox(x, this.at(m.Y, m.X), z, hard, [...soft, ...(I.free && this.fgL ? this.fgL.map(q => ({ ...q, k: 0.6 })) : []), ...(I.ground?.ok ? I.ground.L.filter(q => q.k === 'safe' && !q.own).map(q => ((p => ({ x0: p.x - p.s * 0.48, x1: p.x + p.s * 0.48, y0: p.y - p.s * 0.35, y1: p.y + p.s * 0.25, k: I.mine.lose ? 2.2 : 0 }))(this.at(q.y, q.c)))) : []), /* a loss is not written on safe ground if there is another place */ ...L.map(v => this.place(v)).map(o => ({ x0: o.p.x - o.S * 0.2, x1: o.p.x + o.S * 0.2, y0: o.y - o.S * 0.8, y1: o.y, k: o === this.hero?.o ? 4 : 1 }))], lap);
       out.push(q);
       hard.push(q);
     }
@@ -2229,7 +2229,16 @@ Object.assign(Field.prototype, {
   },
   mineTag(x, q) {
     const { mine: M, T, z } = q,
-      bad = M.lose > 0;
+      bad = M.lose > 0,
+      m = this.hero && this.at(this.hero.Y, this.hero.X);
+    if (m && (m.x < q.x0 || m.x > q.x1)) {
+      /* it had to hang to one side: a hair of light says whose it is */ x.strokeStyle = bad || M.dead ? 'rgba(255,170,130,.8)' : 'rgba(143,211,203,.7)';
+      x.lineWidth = 1.4;
+      x.beginPath();
+      x.moveTo(m.x < q.x0 ? q.x0 + 4 : q.x1 - 4, (q.y0 + q.y1) / 2);
+      x.lineTo(m.x + (m.x < q.x0 ? 1 : -1) * m.s * 0.2, m.y + m.s * 0.05);
+      x.stroke();
+    }
     x.fillStyle = M.dead ? 'rgba(150,18,11,.96)' : bad ? 'rgba(112,24,15,.95)' : 'rgba(8,30,31,.9)';
     x.strokeStyle = bad ? 'rgba(255,150,116,.85)' : 'rgba(143,211,203,.5)';
     x.lineWidth = 1.2;
