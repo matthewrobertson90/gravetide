@@ -323,7 +323,16 @@ var GUIDE = (() => {
       return false;
     };
   const real = S => S.pals.some(p => p.hp > 0 && !p.thing),
+    // of what comes off you with an answer: said when it is on you, once for each of the three
+    sore = (k, t, f) => ['sore_' + k, 0, S => S.me.st[k] > 0 && (!f || f(S)), () => t, 1],
+    // the first in the list that is there is said, so what cannot wait stands first
     MET = [
+      // 13.0. The Listener gives you this one turn, and what is on you counts at the end of it
+      ['listen', 0, S => !!S.rise, () => '<b>The Listener has heard you.</b> Leave the marked ground before the turn ends.', 1],
+      sore('burn', '<b>You are burning.</b> Each square you walk halves it. Shallows put it out.'),
+      sore('bleed', '<b>You are bleeding.</b> Hold your square this turn and it closes.', S => !S.moved),
+      sore('poison', '<b>You are poisoned.</b> Each breath you keep this turn halves it.'),
+      ['din', 0, S => FT.loud(S) && S.din * 2 >= FT.dinFull(S), () => '<b>The Din is rising.</b> Kills and cards fill it. Kept breath quiets it.', 1],
       // your signature, the first time it can be used once that lesson has come. Also for whoever began before there were any
       [
         'sig',
@@ -343,6 +352,7 @@ var GUIDE = (() => {
       ['hand', 4, real, () => (h.cls === 'binder' ? '<b>Your dead act after you.</b>' : '<b>Your hired hand acts after you.</b>') + ' Tap them to give an order.'],
       // 12.0: companies and the ground they stand on. Nobody was told of these on the first maps, so everybody hears them, however far along
       ['cap', 6, S => (S.cmds || []).some(o => S.foes.some(e => e.id === o.id && e.hp > 0 && seen(S, e.y, e.c))), () => '<b>The one marked Captain leads them.</b> His order ends when he falls.', 1],
+      ['foot', 2, S => FT.awake(S).some(e => e.foot > 0 && seen(S, e.y, e.c)), () => '<b>Captains and bosses have footing.</b> Tap one to see what shakes it.', 1],
       ['hatch', 6, S => S.waves.some(w => w.L?.some(x => (S.w.hatch || []).some(q => q[0] === x.p[0] && q[1] === x.p[1]))), () => '<b>Somebody is coming up there.</b> Standing on the hatch stops him, but hurts.', 1],
       ['pinch', 6, S => FT.awake(S).some(e => FT.pinch(S, e, S.me)), () => '<b>You are caught between two.</b> Both hit half as hard again. Step out.', 1],
       ['keg', 6, S => S.foes.some(k => k.prop && k.k === 'keg' && k.hp > 0 && seen(S, k.y, k.c) && FT.awake(S).some(e => FT.gap(e, k) <= 1)), () => '<b>A powder keg.</b> Hit it, and everyone next to it is hurt.', 1],
@@ -371,7 +381,7 @@ var GUIDE = (() => {
       turn = S.fights + '.' + S.turn,
       T = task(C),
       now = k => (k === 'start' ? S.quiet && S.turns + S.turn === 0 : k === 'boss' ? S.foes.some(e => e.boss && !e.slp && e.hp > 0) : k === 'wake' ? !S.quiet : false);
-    if (!box.hidden || S.over || spoke === turn) return;
+    if (!box.hidden || S.over || spoke === turn || (typeof FIGHT !== 'undefined' && FIGHT.A?.busy)) return; /* never before the picture has shown it */
     const say = (id, t) => {
       g.d[id] = 1;
       spoke = turn;

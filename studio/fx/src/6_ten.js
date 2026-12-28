@@ -843,7 +843,7 @@ Object.assign(Field.prototype, {
         if (e.d > 0 && e.n >= 4) sfx('a_creak', { v: 0.25 + e.n * 0.06, rate: 0.6 });
         break;
       case 'rising':
-        this.big('Something heard you', '#bfeee6', 'It comes up here when you end the turn', 0);
+        this.big('The Listener hears you', '#bfeee6', 'It comes up here when you end the turn', 0);
         sfx('tide_up', { v: 1.1, rate: 0.6 });
         this.kick(7);
         if (g) {
@@ -874,7 +874,7 @@ Object.assign(Field.prototype, {
           /* walked off, closed or breathed out: said in what is left of it */
           if (e.n) v.st[e.k] = e.n;
           else delete v.st[e.k];
-          if (v.me) this.tell(v, e.n ? `${WN[e.k]} ${e.n}` : { burn: 'fire out', bleed: 'wound closes', poison: 'poison gone' }[e.k], e.n ? KC[e.k] : '#a9f0e4', 15, '', -22);
+          if (v.me) this.tell(v, e.n ? `${WN[e.k]} ${e.n}` : { burn: 'Burn gone', bleed: 'Bleed closes', poison: 'Poison gone' }[e.k], e.n ? KC[e.k] : '#a9f0e4', 15, '', -22);
           if (g && e.k === 'burn') X.puffs(this.foot(v).x, this.foot(v).y - U * 0.3, 2, 40, U * 0.45, [0.6, 0.7, 0.72], 0.4);
           w = v.me && !e.n ? 60 : 10;
         }
@@ -882,7 +882,7 @@ Object.assign(Field.prototype, {
       case 'foot':
         if (v) {
           v.foot = e.n;
-          if (e.up) this.tell(v, 'finds his feet', '#e9dcc0', 15);
+          if (e.up) this.tell(v, 'footing back', '#e9dcc0', 15);
           else if (e.n) {
             this.tell(v, FOOT[e.w].n, '#ffd98a', 16, `footing ${e.n}`, 12);
             sfx('a_creak', { v: 0.9, ...pan });
@@ -908,13 +908,13 @@ Object.assign(Field.prototype, {
       case 'firm':
         if (v && this.t - (v.fmT ?? -9) > 1.2) {
           v.fmT = this.t;
-          this.tell(v, 'keeps his feet', '#c9c0aa', 14, '', 10);
+          this.tell(v, 'footing holds', '#c9c0aa', 14, '', 10);
           w = 30;
         }
         break;
       case 'over_':
         if (v) {
-          this.tell(v, 'getting up', '#c9c0aa', 15);
+          this.tell(v, 'misses a turn', '#c9c0aa', 15);
           w = 60;
         }
         break;
@@ -1226,7 +1226,7 @@ Object.assign(Field.prototype, {
         this.things(e.L);
         break;
       case 'tide':
-        this.big('The tide turns', '#8fe6d2', 'They hit harder every turn now', 0);
+        this.big('This has gone on too long', '#8fe6d2', 'They hit harder every turn now', 0);
         sfx('tide_up');
         w = 350;
         break;
