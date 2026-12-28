@@ -98,7 +98,9 @@ class Run {
     const L = S.ev.slice(n);
     if (keep && !q && !S.quiet && S.seen === seen && !S.over && !L.some(e => e.t === 'wake' || e.t === 'turn')) this.past.push(was);
     else this.past = [];
+    const o = this.opened.length;
     this.touch();
+    if (this.opened.length > o) this.past = []; /* a chest stays open: Undo would take back what was in it */
     this.P?.after(this);
     return true;
   }

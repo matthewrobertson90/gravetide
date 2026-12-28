@@ -532,7 +532,7 @@ const FT = (() => {
     }
     if (!mine && has(S, 'p_swell') && src.id) v *= 2;
     if (!mine && foe && has(S, 'triple')) v *= 3;
-    if (mine && foe && t.lead && dng(S, 'guards') && S.foes.some(e => e !== t && e.hp > 0 && gap(e, t) <= 1)) v *= 0.5;
+    if (mine && foe && t.lead && dng(S, 'guards') && S.foes.some(e => e !== t && !e.prop && e.hp > 0 && gap(e, t) <= 1)) v *= 0.5;
     if (t.trait && TAKES[t.trait].shell && !mine && src.id && side(t, ...mid(src)) > 0) {
       v *= R.shell;
       sd = 1;
@@ -615,7 +615,7 @@ const FT = (() => {
     if (u.cap) broken(S, u);
     drops(S, u);
     if (first && awake(S).some(e => D(e).raise && e !== u) && !u.boss && !D(u).raise) {
-      const e = { ...cu(u), hp: Math.max(1, Math.round(u.max * 0.4)), up: 1, carry: null, wears: null, st: {}, g: 0, id: 'e' + ++S.eid, isnew: 1 };
+      const e = { ...cu(u), hp: Math.max(1, Math.round(u.max * 0.4)), up: 1, cap: 0, purse: 0, carry: null, wears: null, st: {}, g: 0, id: 'e' + ++S.eid, isnew: 1 };
       const spot = box(S, u.y, u.c, 1).find(p => !at(S, ...p) && !wall(S, ...p) && !wet(S, ...p));
       if (spot) {
         [e.y, e.c] = spot;
@@ -657,7 +657,7 @@ const FT = (() => {
   // what somebody had on him: what he wears (an item) and what he carries
   const drops = (S, u) => {
     /* a captain's purse: double if at least half of his company still stand */
-    const half = u.cap && awake(S).filter(e => e !== u && e.pk === u.pk).length + S.waves.reduce((a, w) => a + (w.pk === u.pk ? w.ks.length : 0), 0) >= ((u.of || 1) - 1) / 2;
+    const half = u.cap && u.of && awake(S).filter(e => e !== u && e.pk === u.pk).length + S.waves.flatMap(w => w.ks.filter(k => (k.u ? k.u.pk : w.pk) === u.pk)).length >= (u.of - 1) / 2;
     for (const g of [u.wears && { k: 'item', it: u.wears }, u.carry, u.purse && { k: 'salt', n: Math.round(u.purse * (half ? R.purse : 1)), purse: half ? 2 : 1 }])
       if (g) {
         S.got.push(g);
@@ -686,6 +686,7 @@ const FT = (() => {
         S.fled++;
         drops(S, e);
         emit(S, { t: 'flee', id: e.id, why: 'harmless' });
+        S.cmds = [];
       } /* nobody left who could hurt anybody */
     else if (L.length && (!more || (full && S.turn >= R.last))) {
       const late = (!more && L.length === 1 && S.turn >= R.late) || S.turn >= R.last /* no fight without a boss goes on for ever */;
@@ -762,6 +763,7 @@ const FT = (() => {
         n.id = 'e' + ++S.eid;
         n.carry = null;
         n.wears = null;
+        n.cap = n.purse = 0; /* one captain, one purse */
         n.sp = t.sp = (t.sp || 0) + 1;
         n.hp = Math.ceil(t.hp / 2);
         t.hp = Math.max(1, Math.floor(t.hp / 2));
@@ -1289,9 +1291,11 @@ const FT = (() => {
       swing: c.aim === 'near' || c.area === 'front' || c.area === 'horse'
     });
     const slept = T.some(e => e.slp);
-    let n = 0;
+    let n = 0,
+      kegs_ = 0;
     for (const e of T) {
       if (S.over || e.hp <= 0) continue;
+      if (e.prop) kegs_++;
       let v = base(S, c, e);
       if (half) v = Math.round(v * half.f);
       n++;
@@ -1384,7 +1388,7 @@ const FT = (() => {
           shift(S, e, e.y + b[0], e.c + b[1], 'lured');
         }
     if (c.fire && !S.over) light(S, L);
-    if (c.mightPer) give(S, m, 'might', Math.max(n ? 1 : 0, sc(S, 'strike', c.mightPer * Math.min(c.mightMax, n))));
+    if (c.mightPer) give(S, m, 'might', Math.max(n > kegs_ ? 1 : 0, sc(S, 'strike', c.mightPer * Math.min(c.mightMax, n - kegs_))));
     return [n, T];
   };
   const play = (X.play = (S, i, a) => {
@@ -1528,10 +1532,31 @@ const FT = (() => {
     else S.disc.push(k);
     if (!S.over && !S.hand.length && !S.owe) fire_(S, 'empty', m);
     pay_(S);
+    /* nobody is awake and it was only a keg: no turn will end, so a lit one goes off now, and you have your hand and your breath back */
+    if (S.quiet) for (const e of S.foes) if (e.prop && e.lit && e.hp > 0 && !S.over) lose(S, e, 1, 'burn');
     S.mine = 0;
     rest(S);
+    if (S.quiet && S.nc && !S.over) {
+      calmed(S);
+      fresh(S);
+    }
     return true;
   });
+  // what a fight leaves on you and on the ground is gone
+  const calmed = S => {
+    S.me.g = 0;
+    S.me.st = {};
+    S.fire = {};
+    S.late = [];
+    S.struck = S.nbreath = S.ndraw = S.nfree = 0;
+    for (const p of S.pals) {
+      p.g = 0;
+      p.st = {};
+      if (p.thing) p.hp = 0;
+    }
+    S.pals = S.pals.filter(p => p.hp > 0);
+    for (const e of S.foes) if (e.lit) e.lit = 0;
+  };
   const pay_ = S => {
     folk(S, 'near');
     while (S.owe > 0 && !S.over) {
@@ -1698,8 +1723,8 @@ const FT = (() => {
     for (const [k, p] of Object.entries(walks(S, S.me, S.quiet ? 40 : S.free + S.breath))) if (p.n) o[k] = { ...p, cost: S.quiet ? 0 : Math.max(0, p.n - S.free) };
     return o;
   });
-  // breath the next square costs: 0 or 1
-  X.stepCost = S => (S.quiet || S.over || S.free > 0 ? 0 : 1);
+  // breath the next square costs: 0 or 1, out of shallows up to 2
+  X.stepCost = S => (S.quiet || S.over ? 0 : Math.max(0, (shallow(S, S.me.y, S.me.c) ? Math.max(1, Math.min(2, S.free + S.breath)) : 1) - S.free));
   X.step = (S, y, c) => {
     const p = steps(S)[key(S, y, c)];
     if (!p) return false;
@@ -1709,7 +1734,7 @@ const FT = (() => {
       S.foot = Math.max(0, (S.foot || 0) - p.n);
       S.breath -= p.cost;
       S.spent.move = (S.spent.move || 0) + p.cost;
-      S.walked += p.n;
+      S.walked += p.path.length;
     }
     const q = S.quiet;
     stroll(S, S.me, y, c, p.n);
@@ -2063,20 +2088,9 @@ const FT = (() => {
     S.quiet = 1;
     S.turns += S.turn;
     S.turn = 0;
-    m.g = 0;
-    m.st = {};
-    S.fire = {};
-    S.late = [];
     S.waves = [];
     S.cmds = [];
-    S.struck = 0;
-    S.nbreath = S.ndraw = S.nfree = 0;
-    for (const p of S.pals) {
-      p.g = 0;
-      p.st = {};
-      if (p.thing) p.hp = 0;
-    }
-    S.pals = S.pals.filter(p => p.hp > 0);
+    calmed(S);
     S.store = 0;
     fresh(S);
     emit(S, { t: 'quiet' });
@@ -2220,19 +2234,34 @@ const FT = (() => {
   });
   // every red square: what lands there on you, and when
   X.danger = S => {
-    const o = {};
+    const o = {},
+      n0 = S.struck,
+      m = S.me,
+      y0 = m.y,
+      c0 = m.c,
+      nth = {}; /* blows that land there before this one: Pile In */
     for (const e of awake(S)) {
       if (!e.int || !e.int.d || e.int.go || froze(e) || (e.int.n > 1 && PLACED.includes(e.int.k) && !e.int.turned)) continue;
       /* one that is still following you has no squares yet */ const Q_ = blowCells(S, e),
-        v = amount(S, e, S.me, e.int.share ? Math.round(e.int.d / Math.max(1, bodies(S, Q_, e).filter(u => u !== S.me).length + 1)) : e.int.d)[0];
+        d = e.int.share ? Math.round(e.int.d / Math.max(1, bodies(S, Q_, e).filter(u => u !== m).length + 1)) : e.int.d;
       for (const p of Q_) {
-        const k = key(S, ...p),
+        const k = key(S, ...p);
+        /* as if you stood there: caught between counts there, not where you are */
+        S.struck = nth[k] || 0;
+        [m.y, m.c] = p;
+        const v = amount(S, e, m, d)[0],
           q = (o[k] = o[k] || { d: 0, soon: 0, by: [] });
         if (e.int.n > 1 || calm(S)) q.soon += v;
-        else q.d += v;
+        else {
+          q.d += v;
+          nth[k] = (nth[k] || 0) + 1;
+        }
         q.by.push(e.id);
       }
+      m.y = y0;
+      m.c = c0;
     }
+    S.struck = n0;
     return o;
   };
   // Long Swell: on every other turn of a fight they only stand there
@@ -2466,7 +2495,7 @@ const FT = (() => {
         continue;
       }
       hit(S, e, u, b.k === 'roll' && own ? Math.round(b.d * 1.5) : dv, { fx: own ? null : b.fx, ty: b.fx?.burn ? 'fire' : 'phys' });
-      if (own) {
+      if (own && !u.prop) {
         S.own++;
         fire_(S, 'own', u);
       }
@@ -2523,7 +2552,7 @@ const FT = (() => {
       const L = line(S, p.y, p.c, d, 9, 1),
         q = L[L.length - 1],
         u = q && at(S, ...q);
-      return u && u.side === 'foe' && !u.slp ? u : null;
+      return u && u.side === 'foe' && !u.slp && !u.prop ? u : null;
     }).filter(Boolean);
   };
   const plan = (X.palPlan = (S, p) => {
@@ -2756,6 +2785,8 @@ const FT = (() => {
         emit(S, { t: 'coming', L: w.L, n: w.t - S.turn });
       }
   });
+  // a lid held down by you or yours: x is one of a wave's L
+  const lidded = (X.lidded = (S, x) => !!S.w.hatch?.some(q => q[0] === x.p[0] && q[1] === x.p[1]) && at(S, ...x.p)?.side === 'us');
   const arrive = S => {
     if (!S.waves.length) return;
     if (!awake(S).length) {
@@ -2776,8 +2807,7 @@ const FT = (() => {
         held = [];
       for (const x of w.L) {
         /* the lid is held down by you or yours: he stays below, and drowns if it goes on */
-        const lid = S.w.hatch?.some(q => q[0] === x.p[0] && q[1] === x.p[1]) && at(S, ...x.p);
-        if (lid && lid.side === 'us') {
+        if (lidded(S, x)) {
           const n = (x.held || 0) + 1;
           emit(S, { t: 'lid', y: x.p[0], c: x.p[1], n, of: R.lid, k: x.k, dead: n >= R.lid ? 1 : 0 });
           if (n < R.lid) held.push({ ...x, held: n });
@@ -2804,16 +2834,17 @@ const FT = (() => {
     }
     S.waves = left;
   };
-  // who is on the way. now: come when you end the turn, as many as there is room for. wait: would, but for want of room. next: how many come after that, and in how many turns
+  // who is on the way. now: come when you end the turn, as many as there is room for. wait: would, but for want of room. next: how many come after that, and in how many turns. held: who stays below because his lid is held down
   X.due = S => {
     const none = !awake(S).length,
       on_ = w => (w.L && w.t <= S.turn + 1) || (none && w === S.waves[0]),
       sum = L => L.reduce((a, w) => a + w.ks.length, 0),
-      n = sum(S.waves.filter(on_)),
+      held = S.waves.filter(on_).flatMap(w => (w.L || []).filter(x => lidded(S, x))).length,
+      n = sum(S.waves.filter(on_)) - held,
       now = Math.max(0, Math.min(n, R.most - awake(S).length)),
       Q = S.waves.filter(w => !on_(w)),
       t = Math.min(...Q.map(w => w.t));
-    return { now, wait: n - now, next: Q.length ? { n: sum(Q.filter(w => w.t === t)), in: Math.max(2, t - S.turn) } : null };
+    return { now, wait: n - now, held, next: Q.length ? { n: sum(Q.filter(w => w.t === t)), in: Math.max(2, t - S.turn) } : null };
   };
   const end = (X.end = S => {
     if (S.over || S.quiet) return;
@@ -2956,7 +2987,7 @@ const FT = (() => {
     for (const o of S.cmds || [])
       if (o.k === 'more' && S.turn % R.more === 0 && (S.mores || 0) < R.moreMax && S.foes.some(e => e.id === o.id && e.hp > 0 && !froze(e))) {
         S.mores = (S.mores || 0) + 1;
-        S.waves.push({ t: S.turn + 1, L: null, pk: o.pk, x: 0.6, bx: 0.7, ks: S.mores % 2 ? ['husk', 'hound'] : ['husk', 'husk'] });
+        S.waves.push({ t: S.turn + 2, L: null, pk: o.pk, x: 0.6, bx: 0.7, ks: S.mores % 2 ? ['husk', 'hound'] : ['husk', 'husk'] });
         emit(S, { t: 'called', id: o.id });
       }
     S.turn++;
@@ -2974,7 +3005,7 @@ const FT = (() => {
     for (const k in S.fire) if (--S.fire[k] <= 0) delete S.fire[k];
     emit(S, { t: 'fire' });
     if (S.over) return;
-    if (S.turn >= R.late) settle_(S);
+    if (S.turn >= R.late || !awake(S).length) settle_(S); /* the last of them may have drowned under a lid */
     if (S.clear) {
       if (!awake(S).length && !S.waves.length) return rest(S);
       S.clear = 0;
