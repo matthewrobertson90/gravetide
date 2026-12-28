@@ -17,3 +17,6 @@ Read `DESIGN.md` beside this first, then `studio/creative/BRAND.md`. How agents 
 - Walking out of shallows costs 2: `FT.steps(S)[k].cost` and `.n` are what the way costs, `.path.length` how many squares it has.
 ### Events that are new
 `wake` has `n` (name of the company), `order`, `cap` (id). `broke {id, k, ids}` the captain is down, his order is over, ids are Weakened. `lid {y, c, n, of, k, dead}` one of yours holds a hatch down (dead: he has drowned under it). `called {id}` the captain has sent for two more. `loot.what` may have `purse: 1|2` (a captain's salt, 2: doubled). `hit` on a keg: d 1. `boom` as before, for kegs too.
+
+## For everybody who measures
+Two processor cores for all: run with `nice -n 10`, no run over 4 minutes, one at a time. The game as it was (11.3) lies in /tmp/old for comparing; never change it. `studio/twelve/tools/mobs.js` measures ordinary packs. Targets: a thinking bot at an even match wins 85 to 92% of charts and loses 20 to 30% of its life a company; two tiers over it 98% and 8 to 14%; a company lasts 4 to 6 turns; a bot that only attacks loses far more than one that thinks. Combos are never nerfed: change who comes, where they stand, how many, then their figures, and a player's piece last.

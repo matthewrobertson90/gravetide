@@ -5,7 +5,7 @@
 //   h.down  { v, deep, had {prize: 1}, prz [{ id, n, pw }], deal [powers], runs, falls, seen {floor: 1}, keeps {floor: 1} }   what a character keeps
 if (typeof module !== 'undefined') Object.assign(globalThis, require('./endgame.js'), require('./might.js'), require('./open.js'), require('./engine.js'));
 const DOWN = (() => {
-  // toll: the share of your life the cold takes at every door. rest, mend: what a landing and a Rest door give back. tier(n): how strong floor n is. mob: weight of a company, hard: how much more behind the harder door. key: a keeper's life
+  // toll: the share of your life the cold takes at every door. rest, mend: what a landing and a Rest door give back. tier(n): how strong floor n is.
   // most: powers at once; one more takes the place of the first
   const X = {},
     K = (X.K = {
@@ -19,11 +19,14 @@ const DOWN = (() => {
       fair: 16,
       top: 6, // floor 16 is an even match for a finished build. Below it strength nearly stands still and dangers pile up, one more every landing, until there are six; only then do they grow again
       tier: n => (n <= 16 ? 4 + (n - 1) * 1.1 : 20.5 + (n - 16) * 0.25 + Math.max(0, n - 33) * 0.5),
-      mob: n => 5 + n * 0.22,
-      hard: 1.3,
+      big: n => Math.max(0, Math.floor((n - 6) / 7)), // so many more in a company
       even: 13, // up to this strength a blow is what it is on a chart. After it blows grow by soft a tier, no faster than your own life does: an ordinary one takes about two thirds of a full life at the strength shown, and no more
       soft: 1.1,
-      key: 0.8,
+      foot: 0.85, // the life and the blows of a company behind a door, as a share of what it has on a chart: down here nothing is mended after a fight
+      fist: 0.72,
+      key: 0.68, // a keeper's life and blows, set so that he costs what he did on the smaller board
+      keyb: 0.77,
+      ease: n => Math.min(1, 0.76 + n * 0.024), // up to floor 10 all of them hit a little softer, and a keeper has a little less life: those floors are for whoever has just seen the street open
       xp: 0.35
     });
   X.isKeeper = n => n > 0 && n % K.step === 0;
@@ -329,24 +332,31 @@ const DOWN = (() => {
     };
   };
   X.is = R => !!R?.map?.down;
-  const ROOMS =
-      `.......,.#...#.,.......,.......,...#...,.......,.......,....... ..~.~..,.......,#.....#,.......,.......,#.....#,.......,....... .......,~~...~~,.......,...#...,.......,.......,.......,....... #.....#,.......,.......,...~...,...~...,.......,#.....#,....... .......,.......,.#...#.,.......,.......,.#...#.,.......,....... ....~~.,.......,.......,.#.....,.....#.,.......,.......,.~~.... .......,.~...~.,.......,..#.#..,.......,.......,.......,....... ...#...,.......,~.....~,.......,.......,~.....~,.......,.......`
-        .split(' ')
-        .map(r => r.split(',')),
-    KROOM = '.......,.......,#.....#,.......,.......,.......,.#...#.,.......'.split(',');
-  const room = (h, n, T, mem, more = {}) => {
-    const t = X.tier(n),
-      flip = rn() < 0.5;
+  const KROOM = '.........,.........,#.......#,.........,..#...#..,.........,.K.....K.,.........,.........,.........'.split(',');
+  // where you come in: the middle of the last row but one, or the nearest free square to it if something is there
+  const stand = Q => {
+    const y0 = T10.rows - 2,
+      c0 = T10.cols >> 1,
+      L = [];
+    Q.g.forEach((r, y) => r.forEach((v, c) => y >= y0 - 1 && !v && !Q.kegs.some(k => k[0] === y && k[1] === c) && L.push([y, c])));
+    const d = p => Math.abs(p[0] - y0) + Math.abs(p[1] - c0);
+    return L.sort((a, b) => d(a) - d(b))[0] || [y0, c0];
+  };
+  // T: rows of a scene (shore10.js), Q: the same read already
+  const room = (h, n, T, mem, more = {}, Q = SHORE.scene(T)) => {
+    const t = X.tier(n);
     return {
-      h: 8,
-      w: 7,
-      rows: 8,
+      h: T10.rows,
+      w: T10.cols,
+      rows: T10.rows,
       fixed: 1,
-      g: T.map(r => (flip ? [...r].reverse() : [...r]).map(ch => (ch === '#' ? 1 : ch === '~' ? 2 : 0))),
+      g: Q.g,
+      hatch: Q.hatch,
+      kegs: Q.kegs,
       packs: [{ i: 0, mem, waves: [], y0: 0, y1: 2, ...more }],
       things: [],
       top: 0,
-      me: [6, 3],
+      me: stand(Q),
       gate: -1,
       tier: t,
       weak: 0,
@@ -356,7 +366,19 @@ const DOWN = (() => {
       aim: { k: 'down' }
     };
   };
-  const HALL = Array(8).fill('.......');
+  // the ground of a floor: the street itself every other time, and between that the kinds of ground of the charts. None comes again until nearly all of its kind have been. W.sc: those he has seen, [kind, number]
+  const place = W => {
+    const all = W.sc || [],
+      was = all[all.length - 1]?.[0],
+      land = was !== 'street' && (was || rn() < 0.5) ? 'street' : ra(SHORE.LANDK.filter(k => !all.slice(-4).some(q => q[0] === k))),
+      A = SHORE.LANDS[land].T,
+      not = new Set(all.filter(q => q[0] === land).slice(2 - A.length).map(q => A[q[1]]));
+    const old = new Set(not),
+      T = SHORE.pickScene(rn, land, not);
+    W.sc = [...all, [land, A.findIndex(q => not.has(q) && !old.has(q))]].slice(-40);
+    return T;
+  };
+  const HALL = Array(T10.rows).fill('.'.repeat(T10.cols));
   X.build = R => {
     const M = R.map;
     R.way = { n: M.from, from: M.from, pw: M.take.slice(), bag: [], ropes: 0, won: 0, more: 0, best: X.mark(R.h), door: null, ask: null };
@@ -413,14 +435,17 @@ const DOWN = (() => {
     }
   };
   // two doors, never the same gift. What waits behind each is on it: the better the gift, the worse the company
+  // o: which place in a scene he takes, late: he comes up later, in so many turns
   const company = (n, hard) => {
     const t = X.tier(n),
-      L = SHORE.band(rn, t, K.mob(n) * (hard ? K.hard : 1), { not: ['buoy'] }).map(k => ({ k }));
+      P = SHORE.company(rn, t, { big: K.big(n) + (hard ? 2 : 0), second: n > 20 }),
+      own = m => ({ ...m, x: +((m.x || 1) * K.foot).toFixed(3), bx: +((m.bx || 1) * K.fist * K.ease(n)).toFixed(3) }),
+      L = ['C', 'B', 'F', 'S', 'L'].flatMap(o => [P[o]].flat().map(m => ({ ...own(m), o })));
     if (hard) {
       L[0].r = 1;
       L[0].tr = ra(Object.keys(TRAITS));
     }
-    return L;
+    return { L: [...L, ...P.waves.flatMap(w => w.ks.map(m => ({ ...own(m), late: w.t })))], name: P.n, d: P.d, order: P.order };
   };
   const doors = (R, start) => {
     const h = R.h,
@@ -449,7 +474,7 @@ const DOWN = (() => {
       i = rn() < 0.5 ? 1 : 0,
       L = [a, b].map((g, j) => {
         const hard = same ? j === 0 : g.k !== 'life';
-        return { n, gift: g, hard: hard ? 1 : 0, L: company(n, hard) };
+        return { n, gift: g, hard: hard ? 1 : 0, ...company(n, hard) };
       });
     return i ? L.reverse() : L;
   };
@@ -461,19 +486,7 @@ const DOWN = (() => {
     if (!q) return false;
     const S = R.S,
       h = R.h,
-      n = q.n,
-      rnd = [
-        [0, 3],
-        [1, 2],
-        [1, 4],
-        [0, 1],
-        [0, 5],
-        [2, 3],
-        [2, 1],
-        [2, 5],
-        [1, 0],
-        [1, 6]
-      ];
+      n = q.n;
     for (const x of W.ask.L) if (x !== q && x.gift?.k === 'power') (W.no ??= []).push(x.gift.id);
     W.ask = null;
     W.door = q;
@@ -486,30 +499,17 @@ const DOWN = (() => {
     R.map.tier = R.map.s = X.tier(n);
     R.map.n = `Floor ${n}`;
     let w;
-    if (q.boss) w = room(h, n, KROOM, [{ k: q.boss, y: 0, c: 2 + Math.floor(rn() * 2), r: 0, x: K.key }], { boss: 1 });
+    if (q.boss) w = room(h, n, KROOM, [{ k: q.boss, y: 0, c: 3 + Math.floor(rn() * 2), r: 0, x: K.key * K.ease(n), bx: K.keyb * K.ease(n) }], { boss: 1 });
     else {
-      w = room(h, n, ra(ROOMS), []);
-      const wide = n > 4 && rn() < 0.6,
-        at = (
-          wide
-            ? [
-                [0, 1],
-                [0, 5],
-                [2, 3],
-                [1, 0],
-                [1, 6],
-                [2, 1],
-                [2, 5],
-                [0, 3],
-                [1, 2],
-                [1, 4]
-              ]
-            : rnd
-        ).filter(([y, c]) => !w.g[y][c]),
-        late = n > 4 && q.L.length > 3 ? Math.ceil(q.L.length / 3) : 0;
-      /* further down they do not all stand where one card finds them: some come later, from a side that is shown */ if (late)
-        w.packs[0].waves = [{ t: 1 + Math.floor(rn() * 2), from: ra(['n', 'w', 'e']), ks: q.L.slice(-late).map(m => ({ ...m })) }];
-      w.packs[0].mem = q.L.slice(0, Math.min(at.length, q.L.length - late)).map((m, j) => ({ r: 0, ...m, y: at[j][0], c: at[j][1] }));
+      const T = place(R.way),
+        Q = SHORE.scene(T),
+        now = q.L.filter(m => !m.late),
+        P = { C: null, B: [], F: [], S: [], L: [] };
+      /* a door from before 12.0 only says who is behind it */
+      for (const { o, late, ...m } of now) o === 'C' || (!o && !P.C) ? (P.C = m) : P[o || SHORE.ROLE(m.k)].push(m);
+      const W = {};
+      for (const { late, o, ...m } of q.L.filter(m => m.late)) (W[late] ??= { t: +late, ks: [] }).ks.push(m);
+      w = room(h, n, T, SHORE.seat(Q, P, rn), { waves: Object.values(W), name: q.name || '', d: q.d, order: q.order || null }, Q);
     }
     w.d = Object.fromEntries(deep.map(k => [k, 1]));
     w.aim.deep = deep;
@@ -593,14 +593,26 @@ const DOWN = (() => {
     R.way.quit = 1;
     R.S.over = 'lost';
   };
-  X.names = q => {
+  X.names = (q, L = q.L) => {
     const c = {};
-    for (const m of q.L) c[m.k] = (c[m.k] || 0) + 1;
+    for (const m of L) c[m.k] = (c[m.k] || 0) + 1;
     return Object.entries(c).map(([k, n]) => ({
       k,
       n,
       s: n > 1 ? `${n} ${FOES[k].n.replace(/ch$/, 'che').replace(/man$/, 'men').replace(/x$/, 'xe')}${/man$/.test(FOES[k].n) ? '' : 's'}` : FOES[k].n
     }));
+  };
+  // a company as a door tells it: who leads it, who is there, who comes later, and the order with its figures. A door from before 12.0 has no captain and nobody late
+  X.company = q => {
+    const cap = q.L.find(m => m.cap) || null,
+      n = q.n;
+    return {
+      cap: cap && { k: cap.k, n: FOES[cap.k].n },
+      tr: q.L[0].tr ? { ...TRAITS[q.L[0].tr], k: q.L[0].k, who: FOES[q.L[0].k].n } : null,
+      now: X.names(q, q.L.filter(m => !m.late && m !== cap)),
+      late: X.names(q, q.L.filter(m => m.late)),
+      order: Object.hasOwn(ORDERS, q.order || '') ? { k: q.order, n: ORDERS[q.order].n, d: orderText(q.order, { L: X.life(n), B: X.blow(n) }) } : null
+    };
   };
   // how a fall stood: who was left, and how near it was
   X.left = R => {

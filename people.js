@@ -215,7 +215,7 @@ const PEOPLE = (() => {
     const s = S?.soul;
     if (!s) {
       const w = S?.w?.soul;
-      return w && own(BY, w.id) && S.quiet && !S.over && (w.any ? S.ps.includes(1) : S.ps[w.pk] === 1) ? { st: 'far', t: 'Somebody is calling', sub: 'They are close to the next pack.' } : null;
+      return w && own(BY, w.id) && S.quiet && !S.over && (w.any ? S.ps.includes(1) : S.ps[w.pk] === 1) ? { st: 'far', t: 'Somebody is calling', sub: 'They are close to the next company.' } : null;
     }
     const p = BY[s.id];
     if (!p) return null;
@@ -228,7 +228,7 @@ const PEOPLE = (() => {
       left: s.t,
       now: N === 'lost',
       t: `${p.n}, ${p.where}`,
-      sub: N === 'safe' ? `Safe when you end this turn.` : s.t === 1 ? `This is the last turn. Stand next to ${p.g}.` : `${n}. Stand next to ${p.g}, or beat the pack first.`,
+      sub: N === 'safe' ? `Safe when you end this turn.` : s.t === 1 ? `This is the last turn. Stand next to ${p.g}.` : `${n}. Stand next to ${p.g}, or beat the company first.`,
       call: p.call
     };
   };

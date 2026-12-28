@@ -97,7 +97,7 @@ const GEAR = (() => {
     wexp: word('exposed', 1, 'Bright'),
     wopen: { kind: 'word', d: 'You begin a fight with {6guard} Guard.', r: 'i_open', nm: 'Ready' },
     wrage: { kind: 'word', d: 'You begin a fight with {1strike} Might.', r: 'i_rage', nm: 'Loud' },
-    wtea: { kind: 'word', d: 'You heal {2life} when a pack is beaten.', r: 'i_tea', nm: 'Kind' },
+    wtea: { kind: 'word', d: 'You heal {2life} when a company is beaten.', r: 'i_tea', nm: 'Kind' },
     wflask: { kind: 'word', d: 'Your flasks heal half as much again.', flask: 0.15, nm: 'Deep' }
   });
   Object.assign(RULES, { i_open: { on: 'fight', do: [['guard', 6]] }, i_rage: { on: 'fight', do: [['might', 1]] }, i_tea: { on: 'packdown', do: [['heal', 2]] } });
@@ -1867,7 +1867,7 @@ const GEAR = (() => {
   };
 
   // ---------- what a map pays. Set when you set out, by how dangerous it is, not by how many you kill ----------
-  const PAY = (X.PAY = { boss: 0.45, early: 1, second: 0.2, rare: 0.035, dry: 18, kept: 0.004, keptT: 13, rig: 3, salt: 12, ember: 0.45, hand: 0.3 });
+  const PAY = (X.PAY = { purse: 0.1, boss: 0.45, early: 1, second: 0.2, rare: 0.035, dry: 18, kept: 0.004, keptT: 13, rig: 3, salt: 12, ember: 0.45, hand: 0.3 });
   X.need = l => Math.round(170 * (1 + Math.pow(l / 20, 2.4))); // a place far beneath you teaches you little: from two levels a tier on, a quarter less for each level over
   X.xpOf = (t, d = 0, lvl = 1) => Math.round(100 * (1 + 0.1 * d) * Math.pow(0.75, Math.max(0, lvl - 2 * (t + d * 0.7) - 1)));
   X.CAP = 50;
@@ -1927,6 +1927,8 @@ const GEAR = (() => {
       e.wears = boss.mem[0].wears;
       delete boss.mem[0].wears;
     }
+    // a captain's purse. It doubles if he falls while at least half of his company stand (fight.js, drops)
+    for (const P of w.packs) for (const m of P.mem) if (m.cap) m.purse = Math.max(1, Math.round(X.salt(w.tier, d) * PAY.purse * k));
     const Q = ra(rest.length ? rest : w.packs),
       e = Q.mem[Q.mem.length - 1];
     if (!e.wears && rn() < (PAY.ember + d * 0.15) * (o.ember || 1) * k) {
