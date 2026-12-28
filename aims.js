@@ -187,7 +187,7 @@ const AIMS = (() => {
       o.push(q);
       d--;
     }
-    return { e, path: o, n: Math.ceil((o.length - 1) / Math.max(1, e.mv)) + 1 };
+    return { e, path: o, n: Math.ceil((o.length - 1) / Math.max(1, e.mv)) + 1 + (e.trip || FT.froze(e) ? 1 : 0) }; /* down or frozen, he stays a turn where he is */
   };
   // the wreck has given what the map asked: go now with what is up
   X.canLeave = S => S.aim?.k === 'strip' && S.aim.n >= S.aim.need && !S.over;

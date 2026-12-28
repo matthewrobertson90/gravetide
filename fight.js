@@ -12,6 +12,7 @@ const FT = (() => {
       [0, -1]
     ],
     R = T10,
+    DROWN = 1e9, // more than anybody has
     X = { DIR };
   const cu = u => ({ ...u, st: { ...u.st }, int: u.int ? { ...u.int } : null });
   const copy = (X.copy = S => ({
@@ -83,7 +84,7 @@ const FT = (() => {
   // ---------- footing (13.0) ----------
   // whoever leads: e.foot how many ways are still wanted, e.ways those he has felt, e.lost what this turn has taken from him, e.trip he misses his turn, e.fell the turn in which he went over (a boss gets up again)
   const footCap = (X.footCap = e => (e.foot > 0 ? Math.max(1, Math.ceil(e.max * (e.boss ? R.footBoss : R.footCap))) : Infinity));
-  const footOf = (S, e) => (e.boss ? R.foot.boss : D(e).rival ? R.foot.rival : e.cap ? (S.w.tier >= R.foot.capTo ? R.foot.more : R.foot.cap) : 0);
+  const footOf = (X.footOf = (S, e) => (e.boss ? R.foot.boss : D(e).rival ? R.foot.rival : e.cap ? (S.w.tier >= R.foot.capTo ? R.foot.more : R.foot.cap) : 0));
   const trouble = (S, e, w) => {
     if (!e || !(e.foot > 0) || e.hp <= 0 || e.slp || S.over || (e.ways || []).includes(w)) return;
     e.ways = [...(e.ways || []), w];
@@ -299,6 +300,7 @@ const FT = (() => {
       emit(S, { t: 'hit', id: t.id, by: u.id, d: w, g: Math.min(t.g, w), ty: 'fire', burst: 1 });
       if (t === S.me) S.by = D(u).n;
       lose(S, t, w, 'hit', u);
+      if (t.foot > 0) trouble(S, t, 'ground');
       if (S.over) return;
     }
     const O = L.filter(p => oil(S, ...p));
@@ -619,10 +621,13 @@ const FT = (() => {
     const g = why === 'hit' || why === 'bump' ? Math.min(u.g, v) : 0;
     u.g -= g;
     let l = v - g;
-    if (u.foot > 0 && why !== 'deep' && why !== 'burst') {
+    if (u.foot > 0 && why !== 'burst' && !(why === 'deep' && v >= DROWN)) {
+      /* whoever drowns, drowns. Water that only hurts him is like any other blow */
       const most = Math.max(0, footCap(u) - (u.lost || 0));
       if (l > most) {
         l = most;
+        const w = S.ev?.findLast(e => e.id === u.id && ['hit', 'tick', 'bump'].includes(e.t));
+        if (w) w.d = Math.min(w.d, g + l); /* the figure over his head is what it took */
         emit(S, { t: 'firm', id: u.id });
       }
     }
@@ -681,7 +686,7 @@ const FT = (() => {
     if (u.cap) broken(S, u);
     drops(S, u);
     if (first && awake(S).some(e => D(e).raise && e !== u) && !u.boss && !D(u).raise) {
-      const e = { ...cu(u), hp: Math.max(1, Math.round(u.max * 0.4)), up: 1, cap: 0, purse: 0, carry: null, wears: null, st: {}, g: 0, id: 'e' + ++S.eid, isnew: 1 };
+      const e = { ...cu(u), hp: Math.max(1, Math.round(u.max * 0.4)), up: 1, cap: 0, purse: 0, carry: null, wears: null, st: {}, g: 0, id: 'e' + ++S.eid, isnew: 1, foot: 0, ways: [], lost: 0, trip: 0, fell: 0 }; /* nor has he any footing left */
       const spot = box(S, u.y, u.c, 1).find(p => !at(S, ...p) && !wall(S, ...p) && !wet(S, ...p));
       if (spot) {
         [e.y, e.c] = spot;
@@ -806,6 +811,7 @@ const FT = (() => {
       }
     }
     const g = Math.min(t.g, v),
+      whole = v > 0 && g === v,
       h0 = t.hp;
     emit(S, { t: 'hit', id: t.id, by: src.id, d: v, g, back: sd < 0, shell: sd > 0, ty: o.ty || 'phys' });
     if (t === S.me && src.side === 'foe') S.struck = (S.struck || 0) + 1;
@@ -826,7 +832,7 @@ const FT = (() => {
         lose(S, src, q, 'spike');
       }
       if (t === S.me && l > 0) fire_(S, 'hurt', src);
-      if (t === S.me && !l && v) {
+      if (t === S.me && whole) {
         trouble(S, src, 'block');
         fire_(S, 'block', src);
         if (has(S, 'gdraw')) for (const k in CR) ease(S, t, k, 0);
@@ -851,13 +857,14 @@ const FT = (() => {
         n.hp = Math.ceil(t.hp / 2);
         t.hp = Math.max(1, Math.floor(t.hp / 2));
         t.max = n.max = Math.max(t.hp, n.hp);
+        t.lost = n.lost = 0; /* a share of what each of them is now */
         [n.y, n.c] = spot;
         S.foes.push(n);
         emit(S, { t: 'spawn', id: n.id, how: 'split' });
       }
     }
     /* what Guard stops whole leaves nothing on you or yours */
-    if (t.hp > 0 && !(t.side === 'us' && src.side === 'foe' && !l && v)) for (const k in o.fx || {}) give(S, t, k, o.fx[k], src.side === 'us');
+    if (t.hp > 0 && !(t.side === 'us' && src.side === 'foe' && whole)) for (const k in o.fx || {}) give(S, t, k, o.fx[k], src.side === 'us');
     if (sd < 0 && src === S.me && foe && !S.over) {
       if (o.card && (t.boss || D(t).rival) && t.hp > 0) t.felt = 1; /* he turns round once the card has landed: rounds */
       if (o.backFx && t.hp > 0) for (const k in o.backFx) give(S, t, k, sc(S, 'craft', o.backFx[k]), 1);
@@ -925,13 +932,14 @@ const FT = (() => {
     if ((k === 'exposed' || k === 'weak') && mine && u.side === 'foe' && has(S, 'llong')) n++;
     if (n <= 0) return;
     /* what falls by 1 each turn, left on one who has none of it when your turn is over: this round does not count, or it would be gone before you could use it. Exposed always, the others once he has struck */
-    const q = n + (mine && u.side === 'foe' && !u.isnew && !u.st[k] && (k === 'exposed' ? S.yet : S.acts === u.id && (k === 'weak' || k === 'chill')) ? 1 : 0);
+    const old = u.st[k] || 0,
+      q = n + (mine && u.side === 'foe' && !u.isnew && !u.st[k] && (k === 'exposed' ? S.yet : S.acts === u.id && (k === 'weak' || k === 'chill')) ? 1 : 0);
     if (k === 'exposed' || k === 'weak') u.st[k] = Math.min(5, Math.max(u.st[k] || 0, q) + (u.st[k] ? 1 : 0));
     else u.st[k] = (u.st[k] || 0) + q;
     if (CR[k] && u.side === 'us') {
       /* never more than a share of your life, and it waits until the end of your next turn: there is always a turn to answer it in */
-      u.st[k] = Math.min(u.st[k], soreTop(u));
-      u.raw = { ...u.raw, [k]: Math.min(u.st[k], (u.raw?.[k] || 0) + q) };
+      u.st[k] = Math.max(old, Math.min(u.st[k], soreTop(u)));
+      u.raw = { ...u.raw, [k]: Math.min(u.st[k], (u.raw?.[k] || 0) + u.st[k] - old) }; /* what was there already bites on */
     }
     if (u.foot > 0 && mine && k !== 'might') trouble(S, u, 'word');
     emit(S, { t: 'st', id: u.id, k, n });
@@ -1021,9 +1029,11 @@ const FT = (() => {
       }
     }
     if (u.st.bleed && how !== 'swap' && !(u === S.me && how === 'walk' && has(S, 'stairs'))) {
-      const v = u.st.bleed;
-      emit(S, { t: 'tick', id: u.id, k: 'bleed', d: v });
-      lose(S, u, v, 'bleed');
+      const v = u.st.bleed - (u.raw?.bleed || 0); /* dragged along by whoever has just cut you: not yet */
+      if (v > 0) {
+        emit(S, { t: 'tick', id: u.id, k: 'bleed', d: v });
+        lose(S, u, v, 'bleed');
+      }
     }
     /* walked off: every square takes half of the fire off you, and shallows put it out */
     if (u.side === 'us' && u.st.burn && (how === 'walk' || shallow(S, y, c))) ease(S, u, 'burn', shallow(S, y, c) ? 0 : Math.floor(u.st.burn / 2));
@@ -1117,7 +1127,7 @@ const FT = (() => {
           emit(S, { t: 'drown', id: u.id, y, c });
           u.y = y;
           u.c = c;
-          lose(S, u, 9999, 'deep');
+          lose(S, u, DROWN, 'deep');
           if (mine && !S.over) fire_(S, 'bump', u);
           return;
         }
@@ -1388,7 +1398,7 @@ const FT = (() => {
     };
   // why he cannot be made to strike a friend. '' if he can
   X.whyFool = (S, e) =>
-    e.boss ? 'A boss has no friends.' : e.run ? 'He only runs.' : froze(e) ? 'Frozen.' : !round(S, e).some(x => !x.slp) ? 'No friend near him.' : !e.int?.d || !beside(S, e) ? 'His blow reaches no friend.' : '';
+    e.boss ? 'A boss has no friends.' : e.run ? 'He only runs.' : froze(e) ? 'Frozen.' : e.trip ? 'He is down.' : !round(S, e).some(x => !x.slp) ? 'No friend near him.' : !e.int?.d || !beside(S, e) ? 'His blow reaches no friend.' : '';
   const once = (S, c, a, half) => {
     const m = S.me;
     let T = targets(S, c, a.y, a.c, a.dir);
@@ -1426,6 +1436,7 @@ const FT = (() => {
         emit(S, { t: 'boom', y: mid(e)[0], c: mid(e)[1], r: 0, ty: c.el });
         emit(S, { t: 'tick', id: e.id, k: c.by, d: w });
         lose(S, e, w, c.by);
+        if (S.nc >= 3) trouble(S, e, 'third');
         if (e.hp > 0) for (const k in fx) give(S, e, k, fx[k], 1);
         if (has(S, 'fleet') && c.id === 'boats')
           for (const x of near(S, e))
@@ -1462,7 +1473,10 @@ const FT = (() => {
         if (c.face) {
           const f = e.f;
           e.f = way(m, e);
-          if (e.boss && e.int && (f[0] !== e.f[0] || f[1] !== e.f[1]) && count(S, '_turn', 1)) astray(S, e);
+          if (e.boss && e.int && (f[0] !== e.f[0] || f[1] !== e.f[1]) && count(S, '_turn', 1)) {
+            astray(S, e);
+            trouble(S, e, 'move');
+          }
           emit(S, { t: 'turnto', id: e.id });
           if (e.int?.go) e.shy = 1;
         }
@@ -1670,12 +1684,14 @@ const FT = (() => {
   const calmed = S => {
     S.me.g = 0;
     S.me.st = {};
+    S.me.raw = null;
     S.fire = {};
     S.late = [];
     S.struck = S.nbreath = S.ndraw = S.nfree = 0;
     for (const p of S.pals) {
       p.g = 0;
       p.st = {};
+      p.raw = null;
       if (p.thing) p.hp = 0;
     }
     S.pals = S.pals.filter(p => p.hp > 0);
@@ -2384,7 +2400,7 @@ const FT = (() => {
         [m.y, m.c] = p;
         const v = amount(S, e, m, d)[0],
           q = (o[k] = o[k] || { d: 0, soon: 0, by: [] });
-        if (e.int.n > 1 || calm(S)) q.soon += v;
+        if (e.int.n > 1 || e.trip || calm(S)) q.soon += v;
         else {
           q.d += v;
           nth[k] = (nth[k] || 0) + 1;
@@ -2420,14 +2436,14 @@ const FT = (() => {
     riseD = (X.riseD = S => Math.max(1, Math.round(S.me.max * R.din.me))),
     // when a turn begins and it is full: it has found you
     rise = S => {
-      if (S.quiet || S.over || S.rise || !loud(S) || (S.din || 0) < dinFull(S)) return;
+      if (S.quiet || S.over || S.clear || S.rise || !loud(S) || (S.din || 0) < dinFull(S)) return;
       S.rise = { y: S.me.y, c: S.me.c };
       emit(S, { t: 'rising', y: S.rise.y, c: S.rise.c, L: riseCells(S) });
     },
     breaks = S => {
       if (!S.rise) return;
       const L = riseCells(S),
-        T = bodies(S, L);
+        T = bodies(S, L).sort((a, b) => (a === S.me) - (b === S.me)); /* you last: whoever stands where does not settle who falls first */
       emit(S, { t: 'risen', y: S.rise.y, c: S.rise.c, L });
       S.rise = null;
       S.din = 0;
@@ -2874,7 +2890,7 @@ const FT = (() => {
           emit(S, { t: 'tick', id: u.id, k, d: v });
           lose(S, u, v, k);
           if (k === 'burn' && u === S.me && has(S, 'vclean')) ease(S, u, k, 0);
-          if (k === 'poison') ease(S, u, k, u.st[k] - q4(u.st[k]));
+          if (k === 'poison') for (let i = u === S.me && has(S, 'vclean') ? 2 : 1; i > 0 && u.st[k]; i--) ease(S, u, k, u.st[k] - q4(u.st[k]));
           continue;
         }
         if (k === 'burn' && foe && has(S, 'fuse')) {
@@ -2936,6 +2952,7 @@ const FT = (() => {
     }
     for (const u of [S.me, ...S.pals])
       if (u.hp > 0) {
+        u.raw = null;
         if (has(S, 'd_wet')) u.g = 0;
         else u.g = u === S.me && has(S, 'keep') && (S.held || S.walked1) ? Math.max(Math.min(u.g, u.max), Math.floor(u.g * R.keepGuard)) : Math.floor(u.g * R.keepGuard);
         fade(S, u, ['chill']);
@@ -3206,8 +3223,7 @@ const FT = (() => {
       if (u.hp > 0) {
         tick(S, u);
         if (S.over) return;
-        if (u.raw) u.raw = null;
-        fade(S, u, u === S.me ? ['exposed', 'weak'] : ['bleed', 'exposed', 'weak']);
+        fade(S, u, u === S.me && !has(S, 'vclean') ? ['exposed', 'weak'] : ['bleed', 'exposed', 'weak']);
       }
     if (has(S, 'catch'))
       for (const [e, n] of awake(S)
@@ -3284,7 +3300,7 @@ const FT = (() => {
     const hits = N.ev.filter(e => e.t === 'tick' && e.id === 'me').map(e => ({ by: e.k, id: 'me', d: e.d, g: 0 }));
     if (N.over) return { me: S.me.hp - Math.max(0, N.me.hp), dead: N.over === 'lost', hits };
     const A = X.ahead(N);
-    return { me: S.me.hp - Math.max(0, A.N.me.hp), dead: A.dead, sore: X.leaves(A.N, A.N.ev), hits: [...hits, ...A.hits.filter(h => h.id === 'me')] };
+    return { me: S.me.hp - Math.max(0, A.N.me.hp), dead: A.dead, sore: X.leaves(A.N, [...N.ev, ...A.N.ev]), hits: [...hits, ...A.hits.filter(h => h.id === 'me')] };
   };
   // who could reach you on each square you may step to, and on your own. No figures: the exact loss is stand().
   // strike: somebody who, moving as he would, could hit you there. slam: a square that is red now and struck when this turn ends. soon: red, but not struck yet
@@ -3305,7 +3321,7 @@ const FT = (() => {
     for (const e of A) {
       const b = e.int;
       if (!b || froze(e)) continue;
-      const wait = b.n > 1 || e.isnew || calm(S);
+      const wait = b.n > 1 || e.isnew || e.trip || calm(S);
       if (e.run || b.go) {
         if (!wait) goes.push(e);
         continue;
@@ -3413,7 +3429,7 @@ const FT = (() => {
   X.reach = (S, e) => {
     const b = e.int;
     if (!b || e.hp <= 0 || e.slp || e.prop || S.over || S.quiet) return null;
-    const o = { cells: [], now: b.n > 1 || e.isnew || froze(e) || calm(S) ? 0 : 1, path: [], to: [e.y, e.c], hit: 0 },
+    const o = { cells: [], now: b.n > 1 || e.isnew || e.trip || froze(e) || calm(S) ? 0 : 1, path: [], to: [e.y, e.c], hit: 0 },
       seen = {},
       add = L => {
         for (const p of L) {
@@ -3503,7 +3519,7 @@ const FT = (() => {
             const M = copy(N);
             M.ev = [];
             play(M, i, a);
-            const d = M.ev.filter(e => e.t === 'hit' && e.id === id && e.by === 'me' && e.back).reduce((n, e) => n + e.d, 0);
+            const d = M.ev.filter(e => e.t === 'hit' && e.id === id && e.by === 'me' && e.back).reduce((n, e) => n + e.d + 0.01, 0); /* one that his footing stops is still one from behind */
             if (d > 0 && (!b || d > b.d)) b = { d, u: N.hand[i].u };
           }
         }
@@ -3592,6 +3608,8 @@ const FT = (() => {
       keep: 0,
       fire: {},
       foefire: 0,
+      din: 0,
+      rise: null,
       waves: [],
       late: [],
       graves: [],
@@ -3696,10 +3714,9 @@ const FT = (() => {
       graves: [],
       graveOf: {},
       debt: [],
-      rise: null,
       fire: {},
       foefire: 0,
-      din: 0,
+      din: 0 /* another floor, another place: nothing down there has heard you yet */,
       rise: null,
       clear: 0,
       store: 0,
@@ -3714,11 +3731,13 @@ const FT = (() => {
     [S.me.y, S.me.c] = w.me;
     S.me.g = 0;
     S.me.st = {};
+    S.me.raw = null;
     S.pals = S.pals.filter(p => p.hp > 0 && !p.thing);
     for (const p of S.pals) {
       p.y = -9;
       p.g = 0;
       p.st = {};
+      p.raw = null;
     }
     emit(S, { t: 'room' });
     fresh(S);

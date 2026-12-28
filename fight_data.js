@@ -48,14 +48,14 @@ const FOOT = {
 // what is on you, and what takes it off you (13.0). Each asks for something else: to walk, to stand, to keep a breath
 const SORE = {
   burn: { n: 'Burn', way: 'Walk', d: 'Takes this much life when you end your turn, and does not go out by itself. Each square you walk halves it, and shallows put it out.' },
-  bleed: { n: 'Bleed', way: 'Stand still', d: 'Takes this much life for each square you move. End a turn on the square where you began it, and it closes.' },
+  bleed: { n: 'Bleed', way: 'Stand still', d: 'Takes this much life for each square you move. End a turn without having moved, and it closes.' },
   poison: { n: 'Poison', way: 'Keep a breath', d: 'Takes this much life when you end your turn, through Guard, and falls by a quarter. Each breath you have not spent by then halves it first.' },
 };
 // 13.0. The Din: what you do is heard below. What fills it, what quiets it, and what comes up. The rules: hear, rise and breaks in fight.js. Words here, figures in T10.din
 const DIN = {
   n: 'The Din', who: 'the Listener',
   up: `Each kill in your turn, and each card after your third.`,
-  down: `Each breath you keep, and a turn on the square where you began it.`,
+  down: `Each breath you keep, and a turn in which you do not move.`,
   d: `When it is full, the Listener comes up under the square where you stand. You see where, and have a turn to get away or to put others in your place. It takes ${Math.round(T10.din.me * 100)}% of your life, straight through Guard, and ${Math.round(T10.din.foe * 100)}% from everybody else there. Then it is quiet again.`,
 };
 const PROPS = { keg: { n: 'Powder keg', hp: 1, mv: 0, pop: 17, blow: { k: 'shell' }, d: 'Goes off when anything hits it.' } };
@@ -294,7 +294,7 @@ const RULES = {
   yfar: { f: 1, d: 'Everything you shove goes a square further.' },
   yface: { f: 1, d: 'What you shove or drag ends with its back to you. Whoever stands so within 3 squares when you end your turn is Weakened.' },
   // the Kiln: Burn
-  fuse: { f: 1, d: 'Burn on monsters does no harm but doubles each turn, and burners hit 30% softer. When it reaches their life, they go up and set fire to every square round them. A boss goes up when it reaches half of his full life. He loses that much, and a quarter of the fire is left.' },
+  fuse: { f: 1, d: 'Burn on monsters does no harm but doubles each turn, and burners hit 30% softer. When it reaches their life, they go up and set fire to every square round them. A boss goes up when it reaches half of his full life. He loses that much, or what his footing lets through, and a quarter of the fire is left.' },
   catch: { f: 1, d: 'At the end of their turn, Burn spreads to every monster within 2 squares of it.' },
   torch: { f: 1, d: 'You leave fire on every square you walk out of. Fire on the ground does not burn you.' },
   kdraw: { on: 'wordkill:burn', do: [['draw', 1], ['breath', 1]], lim: 2 },
