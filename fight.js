@@ -1492,7 +1492,7 @@ const FT = (() => {
       if (c.rod) thing(S, 'rod', a.y, a.c, 2);
       if (c.decoy) {
         thing(S, 'decoy', a.y, a.c, 1, Math.round((c.decoy * S.K.s.life) / R.life));
-        for (const e of awake(S)) if (e.s === 2 && gapTo(e, a.y, a.c) <= 2) swing(S, e, way(e, a), a, 1);
+        for (const e of awake(S)) if (e.s === 2 && gapTo(e, a.y, a.c) <= R.draws) swing(S, e, way(e, a), a, 1);
       }
       if (c.order) for (const p of pals(S)) palHit(S, p);
       if (c.pw) S.pw[c.pw] = (S.pw[c.pw] || 0) + 1;
@@ -2308,7 +2308,7 @@ const FT = (() => {
       if (p.hp <= 0 || p.k === 'rod') continue;
       const g = gap(e, p);
       if (p.k === 'decoy') {
-        if (g <= 2) return p;
+        if (g <= R.draws) return p;
         continue;
       }
       const H = HIRES[p.k];
@@ -2724,7 +2724,8 @@ const FT = (() => {
         if (k === 'burn') {
           if (u.st[k]) u.st[k] += q4(u.st[k]);
           if (u === S.me && has(S, 'vclean')) delete u.st[k];
-        } else if (u.st[k] && !(foe && has(S, 'brew'))) {
+        } else if (u.st[k] && foe && has(S, 'brew')) u.st[k] += q4(u.st[k]);
+        else if (u.st[k]) {
           u.st[k] -= q4(u.st[k]);
           if (u.st[k] <= 0) delete u.st[k];
         }
