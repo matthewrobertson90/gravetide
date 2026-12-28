@@ -1,7 +1,7 @@
 // The bots for 10.0. They look at a copy of the fight and play. Balance only: a bot cannot tell you whether it is fun.
 // think: tries many whole turns on a copy and plays the best, one turn ahead. bash: attacks only. wall: Guard only, then what is left. dodge: steps off the red and attacks.
 Object.assign(globalThis, require('../../../shore10.js'));
-const DINW = +(process.env.DINW ?? 6);
+const DINW = +(process.env.DINW ?? 6), RISW = +(process.env.RISW ?? 1);
 let q = 7;
 const r = () => (q = (q * 16807) % 2147483647) / 2147483647,
   any = a => a[Math.floor(r() * a.length)],
@@ -29,7 +29,14 @@ const worth = S => {
     (S.over === 'won' ? 90 : S.quiet ? 40 : 0) +
     (S.pw.dig || 0) * 6;
   v += (S.store || 0) * 1.5;
-  /* the Din: what it will cost to be found, more the nearer it is */ if (X.loud(S)) v -= DINW * ((S.din || 0) / X.dinFull(S)) ** 2;
+  /* the Din: how much harder they hit for it, the more of them there are; and once the Listener is on its way, whoever stands there */ if (X.loud(S)) {
+    if (S.rise) {
+      const K = new Set(X.riseCells(S).map(p => X.key(S, ...p)));
+      let n = 0;
+      for (const e of S.foes) if (e.hp > 0 && !e.slp && !e.prop && K.has(X.key(S, e.y, e.c))) n += e.boss || e.cap ? 2 : 1;
+      v += RISW * (n * 3 - 4);
+    } else v -= DINW * ((S.din || 0) / X.dinFull(S)) ** 2;
+  }
   for (const p of S.pals) if (p.hp > 0 && !p.thing) v += (p.hp / B) * 0.25 + 3;
   for (const e of S.foes) {
     if (e.hp <= 0 || e.slp || e.prop) continue;
@@ -42,6 +49,7 @@ const worth = S => {
       (s.weak || 0) +
       (s.chill || 0) * 1.5 +
       (s.shock || 0);
+    if (e.held && e.foot > 0) v += (Math.min(e.held, e.hp) / L) * 0.5;
     if (e.ways) v += e.ways.length * (e.boss ? 3 : 2) + (e.trip ? 6 : 0);
   }
   /* who waits for room counts as much as if he stood there */ for (const w of S.waves) for (const k of w.ks) v -= 5 + (k.u ? k.u.hp / L : FOES[k.k || k].hp * (k.x || w.x || 1));
@@ -89,6 +97,18 @@ const acts = (S, o) => {
   return L;
 };
 const doit = (S, a) => (a[0] === 1 ? X.play(S, a[1], a[2]) : a[0] === 2 ? X.drink(S) : a[0] === 3 ? X.borrow(S) : a[0] === 4 ? X.hide(S, a[1]) : X.step(S, a[1], a[2]));
+// the maw is open under him: before he ends the turn he looks for the way out, as anybody would. Four times in five, so that staying gets its try as well
+const clear = (N, seq) => {
+  if (!N.rise || N.over || N.quiet || r() < 0.2) return;
+  const K = new Set(X.riseCells(N).map(p => X.key(N, ...p)));
+  if (!K.has(X.key(N, N.me.y, N.me.c))) return;
+  const L = Object.values(X.steps(N)).filter(p => !K.has(X.key(N, p.y, p.c)));
+  if (!L.length) return;
+  const m = Math.min(...L.map(p => p.cost)),
+    p = any(L.filter(p => p.cost <= m + (r() < 0.3 ? 1 : 0))),
+    a = [0, p.y, p.c];
+  if (doit(N, a)) seq.push(a);
+};
 const think = (S, o = {}) => {
   const tries = o.tries || 24;
   let best = null,
@@ -104,6 +124,7 @@ const think = (S, o = {}) => {
       if (!doit(N, a)) break;
       seq.push(a);
     }
+    if (X.riseCells && !o.nostep) clear(N, seq);
     if (!N.over && !N.quiet) X.end(N);
     const v = worth(N) - seq.length * 0.03;
     if (v > bv) {
@@ -244,4 +265,4 @@ const run = (K, w, sd, o = {}) => {
   }
   return { won: S.over === 'won', S, turns: S.turns + S.turn, inp, kills: S.kills, low, hurt: S.hurt, plays, stuck: S.stuck };
 };
-module.exports = { BOT, run, think, worth, acts, doit, seed, r, any, walkOn, X };
+module.exports = { clear, BOT, run, think, worth, acts, doit, seed, r, any, walkOn, X };

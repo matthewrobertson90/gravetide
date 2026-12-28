@@ -94,6 +94,13 @@ const FT = (() => {
     e.fell = S.turn;
     e.st.exposed = Math.max(e.st.exposed || 0, 2) + (S.yet ? 1 : 0);
     emit(S, { t: 'trip', id: e.id });
+    /* what his footing held back was never lost: it all lands now */
+    if (e.held) {
+      const v = e.held;
+      e.held = 0;
+      emit(S, { t: 'tick', id: e.id, k: 'held', d: v });
+      lose(S, e, v, 'held', S.me);
+    }
   };
 
   // ---------- geometry. Never slantwise ----------
@@ -573,6 +580,7 @@ const FT = (() => {
     if (!mine && t.side === 'us' && src.id) {
       if (pinch(S, src, t)) v *= R.pinch;
       if (!src.boss && cornered(S)) v *= R.corner; /* the last of them have nothing to lose (13.0) */
+      if (S.din && t === S.me) v = v * (1 + (R.din.hit || 0) * S.din) + (v > 0 ? (R.din.flat || 0) * S.din * S.me.max : 0);
       if (t === S.me && S.struck && under(S, src, 'pile')) v *= 1 + R.pile * Math.min(R.pileMax, S.struck);
     }
     if (mine && foe && under(S, t, 'ranks') && near(S, t).some(e => !e.slp && e.pk === t.pk)) v *= R.ranks;
@@ -630,8 +638,9 @@ const FT = (() => {
     if (u.foot > 0 && why !== 'deep' && why !== 'burst') {
       const most = Math.max(0, footCap(u) - (u.lost || 0));
       if (l > most) {
+        if (R.foot.hold) u.held = (u.held || 0) + l - most;
         l = most;
-        emit(S, { t: 'firm', id: u.id });
+        emit(S, { t: 'firm', id: u.id, ...(u.held ? { n: u.held } : {}) });
       }
     }
     if (u.side === 'foe') u.lost = (u.lost || 0) + l;
@@ -700,7 +709,7 @@ const FT = (() => {
       }
     }
     if (S.mine) {
-      if (why !== 'din') hear(S, R.din.kill, 'kill');
+      if (why !== 'din') hear(S, R.din.fall ? S.tk : R.din.kill, 'kill');
       fire_(S, 'kill', u);
     }
     if (why === 'burn' || why === 'poison' || why === 'bleed') fire_(S, 'wordkill', u, why);
@@ -2414,17 +2423,18 @@ const FT = (() => {
   };
   // ---------- the Din (13.0): the price of a loud turn ----------
   // S.din: how loud it is, for the whole map, not only this fight. S.rise: { y, c } where the Listener comes up when this turn ends. Nothing is heard while it is on its way
-  const loud = (X.loud = S => (S.w.tier >= R.din.tier || !!dng(S, 'early')) && !S.w.early),
+  const loud = (X.loud = S => !S.nodin && (S.w.tier >= R.din.tier || !!dng(S, 'early')) && !S.w.early),
     dinFull = (X.dinFull = S => (dng(S, 'early') ? R.din.soon : R.din.full)),
     hear = (S, n, why) => {
       if (!n || !loud(S) || S.over || S.rise) return;
       const was = S.din || 0;
       S.din = Math.max(0, Math.min(dinFull(S), was + n));
       if (S.din !== was) emit(S, { t: 'din', n: S.din, d: S.din - was, why });
+      if (R.din.now && S.mine) rise(S);
     },
     riseCells = (X.riseCells = S => {
       const q = S.rise;
-      return q ? box(S, q.y, q.c, R.din.r).filter(p => Math.abs(p[0] - q.y) + Math.abs(p[1] - q.c) <= R.din.r && !wall(S, ...p)) : [];
+      return q ? box(S, q.y, q.c, R.din.r).filter(p => Math.abs(p[0] - q.y) + Math.abs(p[1] - q.c) <= (R.din.cut ?? R.din.r) && !wall(S, ...p)) : [];
     }),
     riseD = (X.riseD = S => Math.max(1, Math.round(S.me.max * R.din.me))),
     // when a turn begins and it is full: it has found you
@@ -2435,6 +2445,15 @@ const FT = (() => {
     },
     breaks = S => {
       if (!S.rise) return;
+      if (R.din.hush) {
+        /* quiet enough while it was on its way, and it loses you */
+        if (S.left_ + (S.held ? 1 : 0) >= R.din.hush) {
+          S.rise = null;
+          S.din = Math.floor(dinFull(S) / 2);
+          return;
+        }
+      }
+      if (R.din.follow) S.rise = { y: S.me.y, c: S.me.c };
       const L = riseCells(S),
         T = bodies(S, L);
       emit(S, { t: 'risen', y: S.rise.y, c: S.rise.c, L });
@@ -2447,7 +2466,7 @@ const FT = (() => {
           lose(S, u, u.hp, 'deep');
           continue;
         }
-        const v = Math.max(1, Math.round(u.max * (u === S.me ? R.din.me : R.din.foe)));
+        const v = Math.max(1, Math.round(u.max * (u === S.me ? R.din.me : (u.foot != null || u.boss || u.cap) && R.din.lead ? R.din.lead : R.din.foe)));
         emit(S, { t: 'hit', id: u.id, by: 'din', d: v, g: 0, ty: 'void' });
         if (u === S.me) S.by = 'The Listener';
         lose(S, u, v, 'din');
@@ -3122,6 +3141,10 @@ const FT = (() => {
     hear(S, -(R.din.breath * S.left_ + (S.held ? R.din.held : 0)), 'calm');
     if (S.held) ease(S, S.me, 'bleed', 0);
     if (S.me.st.poison && S.left_ > 0) ease(S, S.me, 'poison', Math.floor(S.me.st.poison / 2 ** S.left_));
+    if (R.din.first) {
+      breaks(S);
+      if (S.over) return;
+    }
     S.struck = 0;
     emit(S, { t: 'theirs' });
     /* whoever is turned on a friend is quicker than the friend */ const slow = e => (e.fool && e.int ? 0 : 1);
