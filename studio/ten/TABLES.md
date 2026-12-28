@@ -24,12 +24,12 @@ Made by `node studio/ten/tools/tables.js`. Do not edit. Figures are for level 1:
 | Wrecklight | Tar Barrel | 1 | move | First in a line of 5: 4, 2 Exposed, shoved 2. | 16 |
 | Steeplejack | Stormleash | 1 | hit | Hit one within 3 for 5. 1 Shock. | 1 |
 | Steeplejack | Safety Belt | 1 | guard | 15 Guard, 24 as your third card or later. | 1 |
-| Steeplejack | Live Wire | 1 | hit | Hit everyone in a line of 5 for 4. 1 Shock. | 1 |
+| Steeplejack | Live Wire | 1 | hit | Hit everyone in a line of 5 for 4. 1 Shock. As your third card or later, behind you too. | 1 |
 | Steeplejack | Quick Hands | 0 | set | Draw a card. It counts towards Thunder. | 1 |
 | Steeplejack | Plant a Rod | 1 | set | Stand a rod within 3. Thunder also hits all next to it. 7 Guard. Two rods at most. | 3 |
-| Steeplejack | Thunderclap | 1 | move | Hit everyone next to you for 5 and shove them 1. | 6 |
+| Steeplejack | Thunderclap | 1 | move | Hit everyone next to you for 5 and shove them 1, one more as your third card or later. | 6 |
 | Steeplejack | Up the Ladder | 0 | move | Walk up to 2. It counts towards Thunder. | 9 |
-| Steeplejack | Thunderhead | 2 | hit | Hit everyone round a square for 7. 1 Shock. | 12 |
+| Steeplejack | Thunderhead | 2 | hit | Hit everyone round a square for 7. 1 Shock. 10 Guard. | 12 |
 | Steeplejack | Earth It | 1 | guard | 12 Guard, and 6 for each Shocked monster. | 16 |
 | Smuggler | Eel Knives | 1 | hit | Hit one within 3 for 4. 3 Poison. | 1 |
 | Smuggler | Slip By | 0 | move | Walk up to 2. Draw a card if you end beside somebody who is not facing you. | 1 |
@@ -128,13 +128,13 @@ Made by `node studio/ten/tools/tables.js`. Do not edit. Figures are for level 1:
 | The Lamp Room | Open Door | When a red square goes off and misses you, you have a quarter of its damage as Guard next turn. |
 | The Lamp Room | Held to the Light | When you leave Exposed on somebody: 3 damage to them. 3 times a turn. |
 | The Lamp Room | It Lingers | Exposed and Weakened on monsters last a turn longer. |
-| The Spire | **Great:** Any Tall Thing | Shock jumps to anybody, however far, and lands from behind. |
-| The Spire | Weather Turning | With your third card in a turn: 1 Shock on everyone awake. Once a turn. |
+| The Spire | **Great:** Any Tall Thing | Shock jumps to anybody, however far. It goes first to a boss, or to whoever stands in shallows or next to a rod, and lands on them from behind, then to a captain. With nobody to jump to, it strikes the same one again in full. |
+| The Spire | Weather Turning | With your third card in a turn: 1 Shock on everyone next to you or to a rod. Once a turn. |
 | The Spire | Earthed | When Shock jumps: 3 Guard. 4 times a turn. |
 | The Spire | Down the Line | When you kill a Shocked monster: 1 Shock on everyone within 2 of them. 3 times a turn. |
 | The Spire | Second Flash | When Shock jumps: 1 breath. Once a turn. |
 | The Spire | Static | When you leave Shock on somebody: 2 damage to them. 4 times a turn. |
-| The Spire | Heavy Air | When a fight begins: 1 Shock on everyone awake. |
+| The Spire | Heavy Air | When a fight begins: 2 Shock on the boss or captain, or else on whoever has most life. |
 | The Long Count | **Great:** Full Pockets | You keep 3 cards at the end of a turn, not 1. |
 | The Long Count | Third Time | With your third card in a turn: 1 breath. Once a turn. |
 | The Long Count | Empty Hand | When your hand is empty: draw 2 cards. Once a turn. |
@@ -461,7 +461,7 @@ One or two amounts, sometimes a word, and always exactly one line that changes a
 | Tight | Stormleash drags what it hits a square to you. |
 | Split | Stormleash hits one more. |
 | Buckled | Safety Belt draws a card. |
-| Double | Safety Belt gives 28 Guard more as your third card, not 9. |
+| Double | Safety Belt gives 20 Guard more as your third card, not 9. |
 | Thin | Live Wire costs nothing and hits for half. |
 | Kicking | Live Wire also shoves a square. |
 | Careful | Quick Hands also gives 6 Guard. |
@@ -570,7 +570,7 @@ One or two amounts, sometimes a word, and always exactly one line that changes a
 | Striding | Up the Ladder goes a square further. (small) |
 | Padded | Up the Ladder gives 3 Guard. (small) |
 | Reaching | Thunderhead reaches a square further. (small) |
-| Padded | Thunderhead gives 5 Guard. (small) |
+| Padded | Thunderhead gives 5 more Guard. (small) |
 | Padded | Earth It gives 5 more Guard. (small) |
 | Reaching | Eel Knives reaches a square further. (small) |
 | Tainted | Eel Knives leaves 2 more Poison. (small) |
@@ -665,8 +665,8 @@ One or two amounts, sometimes a word, and always exactly one line that changes a
 | Wake Runners | Treads | 1 | You have 2 free squares a turn, not 1, and playing a card does not end them. Walking does not make you bleed. |  |
 | Stillstep | Slippers | 10 | Hold your square for two turns running and have 1 more breath. At the start of a turn, if you held your square: 1 Might. |  |
 | Room for More | Vial Sash | 1 | You carry one more flask. (x2) |  |
-| Threefold Knot | Chain Belt | 11 | When a fight begins: 3 Burn on everyone awake. When a fight begins: 1 Chill on everyone awake. When a fight begins: 1 Shock on everyone awake. |  |
-| Gull's Eye | Tooth Amulet | 8 | Shock jumps to anybody, however far, and lands from behind. When Shock jumps: 1 Shock on them. Once a turn. | Steeplejack |
+| Threefold Knot | Chain Belt | 11 | When a fight begins: 3 Burn on everyone awake. When a fight begins: 1 Chill on everyone awake. When a fight begins: 2 Shock on the boss or captain, or else on whoever has most life. |  |
+| Gull's Eye | Tooth Amulet | 8 | Shock jumps to anybody, however far. It goes first to a boss, or to whoever stands in shallows or next to a rod, and lands on them from behind, then to a captain. With nobody to jump to, it strikes the same one again in full. When Shock jumps: 1 Shock on them. Once a turn. | Steeplejack |
 | The Hollow Pearl | Pearl Amulet | 14 | You have 4 breath. You draw 3 cards, not 4. |  |
 | Not Out | Coral Amulet | 10 | Words on you fall twice as fast. When your Guard stops a whole blow: 1 Might and 3 Guard. Twice a turn. |  |
 | Band of the Second Tide | Storm Ring | 12 | With your third card in a turn: 1 breath. Once a turn. With your third card in a turn: 3 damage to everyone next to you. Once a turn. |  |
@@ -697,7 +697,7 @@ One or two amounts, sometimes a word, and always exactly one line that changes a
 | Sea Wall Seal | Rime Ring | 14 | If a Guard card is your third card in a turn, draw a card. A blow your Guard stops whole leaves nothing on you. When your Guard stops a whole blow: 1 Might and 3 Guard. Twice a turn. Sea Wall costs 1. | Tallyman |
 | Best Foot | Treads | 5 | When a fight begins: 2 free squares to walk. From the side, you hit half as hard again. |  |
 | Crowd of One | Coral Amulet | 11 | Nobody fights beside you. You have 1 more breath. When your Guard stops a whole blow: 1 Might and 3 Guard. Twice a turn. |  |
-| The Tuning Fork | Tide Focus | 10 | With your third card in a turn: 1 Shock on everyone awake. Once a turn. Exposed and Weakened on monsters last a turn longer. Plant a Rod costs nothing. | Steeplejack |
+| The Tuning Fork | Tide Focus | 10 | With your third card in a turn: 1 Shock on everyone next to you or to a rod. Once a turn. Exposed and Weakened on monsters last a turn longer. Plant a Rod costs nothing. | Steeplejack |
 | The Late Bell | Coral Amulet | 9 | When your hand is empty: draw 2 cards. Once a turn. When a fight begins: 2 Might. |  |
 | Struck Every Year | Drowned Staff | 13 | Thunder hits everyone awake. | Steeplejack |
 | The Wet Coat | Robe | 6 | When Shock jumps: 3 Guard. 4 times a turn. When your Guard stops a whole blow: 1 Shock on them. 3 times a turn. | Steeplejack |
