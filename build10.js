@@ -1898,7 +1898,7 @@ const GEAR = (() => {
     };
   };
   // your strength, on the same scale as the tiers. Fitted to what bots win: studio/ten/tools/fit.js
-  const FIT = (X.FIT = { a: 1, rule: 0.14, great: 0.45, rig: 0.1, line: 0.1, small: 0.05, base: 3.35, step: 1.215, works: [0, 1, 2.2] });
+  const FIT = (X.FIT = { a: 1, rule: 0.14, great: 0.45, rig: 0.1, line: 0.1, small: 0.05, base: 3.35, step: 1.215, works: [0, 1.8, 3] });
   X.might = (h, K = X.kit(h)) => {
     const g = v => Math.log(Math.max(0.3, v / 10)) / Math.log(FIT.step),
       c = K.cls,

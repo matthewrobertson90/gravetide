@@ -583,6 +583,7 @@ const changed = () => {
   cache.clear();
   const K = GEAR.kit(h);
   P0 = { K, might: Math.max(1, Math.round(GEAR.might(h, K) * 10) / 10) };
+  uWorksTell();
 };
 
 // ---------- what an item would change: shown in full and never as a score ----------
@@ -1353,6 +1354,7 @@ function uMarks(id, G = h.gear) {
       if (N?.p?.[id]) o.push({ it, d: uCut(N.d, id) });
     }
   }
+  if (G === h.gear) for (const q of P0?.K.wk || []) if (q.at && (WORKS[q.w].all || q.cd.includes(id))) o.push({ it: null, w: q.w, n: uWard(q.w).n, d: GEAR.worksText(q.w, q.at) });
   if (id === 'count' && P0?.K.r.keep) {
     const it = Object.values(G).find(i => i && GEAR.rulesOf(i).keep);
     o.push({ it, n: it ? '' : RULES.keep.n, d: 'hits everyone next to you.' });
@@ -1398,7 +1400,7 @@ function uKard(id, i, was) {
     R = uRigsOn(id).filter(Boolean),
     pl = GEAR.rigPlaces(h.lvl),
     t = uCardSay(P0.K, id);
-  return `<button class="kd bare t-${c.ty} ${own ? '' : 'auto'}" data-a="cardo" data-v="${i}" data-id="${id}" data-g="card${i}" aria-label="${esc(`${c.n}, ${uPl(c.cost, 'breath', 'breath')}. ${t}`)}"><span class="kart">${uPic(uCardArt(id), icon('cards'))}</span>${uCost(c)}<span class="kdx">${own ? '&times;' + uCopies(id) : ''}</span><span class="kdb"><b class="kdn">${esc(c.n)}</b><span class="kdt">${uTx(t, was)}</span>${M.length ? `<span class="kmk">${M.map(m => `<span>${m.it ? itArt(m.it) : icon('star')}<em>${esc(m.n || GEAR.itemName(m.it))}</em></span>`).join('')}</span>` : ''}${own ? '' : '<span class="kmk new"><em>New place. Tap to choose a card.</em></span>'}</span>${pl ? `<span class="krg n${pl}">${Array.from({ length: pl }, (_, j) => (R[j] ? uBrass(R[j]) : '<span class="brz e"></span>')).join('')}</span>` : ''}</button>`;
+  return `<button class="kd bare t-${c.ty} ${own ? '' : 'auto'}" data-a="cardo" data-v="${i}" data-id="${id}" data-g="card${i}" aria-label="${esc(`${c.n}, ${uPl(c.cost, 'breath', 'breath')}. ${t}`)}"><span class="kart">${uPic(uCardArt(id), icon('cards'))}</span>${uCost(c)}<span class="kdx">${own ? '&times;' + uCopies(id) : ''}</span><span class="kdb"><b class="kdn">${esc(c.n)}</b><span class="kdt">${uTx(t, was)}</span>${M.length ? `<span class="kmk">${M.map(m => `<span>${m.it ? itArt(m.it) : m.w ? uSign(m.w, 1) : icon('star')}<em>${esc(m.n || GEAR.itemName(m.it))}</em></span>`).join('')}</span>` : ''}${own ? '' : '<span class="kmk new"><em>New place. Tap to choose a card.</em></span>'}</span>${pl ? `<span class="krg n${pl}">${Array.from({ length: pl }, (_, j) => (R[j] ? uBrass(R[j]) : '<span class="brz e"></span>')).join('')}</span>` : ''}</button>`;
 }
 // ---------- what works together: read off the cards, stones and things you wear. Nothing is guessed ----------
 const U_WK = {
@@ -1479,6 +1481,157 @@ const uWkSay = q =>
   q.miss
     ? `<b class="dn">${q.n}</b><span>${uJoinN(q.b.map(x => esc(x.n)))} ${q.b.length > 1 ? 'want' : 'wants'} it, and nothing you have leaves it.</span>`
     : `<b>${q.n}</b><span>From ${uJoinN(q.a.map(x => esc(x.n)))}. Used by ${uJoinN(q.b.map(x => esc(x.n)))}.</span>`;
+// ---------- places that work again (WORKS in fight_data.js): the great stone, the stones beside it and the cards that go with it, as they are on the tree and in the hand ----------
+const uLow = s => String(s).replace(/^./, c => c.toLowerCase()),
+  uWard = w => WARDS.find(q => q.id === w),
+  uNode = (k, on) => `<img src="assets/ui/node_${k}${on ? '_on' : ''}.webp" alt="" draggable="false">`,
+  uSign = (w, on) => `<i class="wsg ${on ? 'on' : ''}">${uNode('key', on)}<svg viewBox="0 0 64 64" aria-hidden="true"><path fill-rule="evenodd" d="${UT.sign(uWard(w).r[0])}"/></svg></i>`;
+// those worth telling of: what works, then what is nearest to it
+const uPlaces = (K = P0.K) =>
+  K.wk
+    .filter(q => q.at || q.g || q.st > 1)
+    .sort((a, b) => b.at - a.at || !!b.g - !!a.g || b.st + b.cd.length - a.st - a.cd.length);
+const uPlaceSay = q => {
+  const [st, cd] = q.need,
+    i = Math.min(1, q.at),
+    a = Math.max(0, st[i] - q.st),
+    b = Math.max(0, cd[i] - q.cd.length),
+    L = [q.g ? '' : 'its great stone', a ? uPl(a, 'more stone') : '', b ? uPl(b, 'more card') : ''].filter(Boolean),
+    say = GEAR.worksText(q.w, Math.max(1, q.at));
+  if (q.at > 1) return say;
+  return q.at ? `${say} <span class="nx1">${uCap1(uJoinN(L))} to go, then ${GEAR.worksText(q.w, 2, 1)}.</span>` : `<span class="nx1">${uCap1(uJoinN(L))} to go.</span> ${say}`;
+};
+const uPlaceRow = q => {
+  const [st, cd] = q.need,
+    pip = (n, max, f) => Array.from({ length: Math.max(max, n) }, (_, i) => f(i, i < n)).join('');
+  return `<div class="plc at${q.at}" role="group" aria-label="${esc(`${uWard(q.w).n}. ${q.st} of ${st[1]} stones, ${q.cd.length} of ${cd[1]} cards`)}"><button class="bare plg" data-a="toplace" data-v="${q.w}" aria-label="See it on the tree">${uSign(q.w, q.g)}</button><div class="plb"><h3>${uWard(q.w).n}${q.at ? `<em>${q.at > 1 ? 'works in full' : 'works again'}</em>` : ''}</h3><div class="pip"><span class="pst">${pip(q.st, st[1], (i, on) => `<i class="${i === st[0] ? 'gap' : ''}">${uNode('notable', on)}</i>`)}</span><span class="pcd">${pip(q.cd.length, cd[1], (i, on) => `<i class="${on ? 'on' : ''} ${i === cd[0] ? 'gap' : ''}">${on ? uPic(uCardArt(q.cd[i]), icon('cards')) : ''}</i>`)}</span></div><p>${uPlaceSay(q)}</p></div></div>`;
+};
+acts.toplace = w => {
+  shut();
+  town('tree');
+  acts.node(GEAR.TREE.find(n => n.r === uWard(w).r[0]).id);
+};
+// the first time a place works, and the first time it works in full, it is held up like a great stone. After that a line is enough: trying things out should not be stopped
+let uWkWas = null;
+function uWorksTell() {
+  const now = Object.fromEntries(P0.K.wk.map(q => [q.w, q.at])),
+    was = uWkWas?.h === h ? uWkWas.at : null;
+  uWkWas = { h, at: now };
+  if (!was || C) return;
+  const up = P0.K.wk.filter(q => q.at > (was[q.w] || 0)),
+    dn = Object.keys(was).filter(w => was[w] > (now[w] || 0));
+  if (!up.length) return dn.length ? toast(`${uWard(dn[0]).n} ${now[dn[0]] ? 'no longer works in full' : 'has stopped'}`) : 0;
+  const told = ((h.ui ??= {}).wk ??= {}),
+    q = up[0],
+    first = (told[q.w] || 0) < q.at,
+    say = () => {
+      if (C || uWkWas?.h !== h) return;
+      if (uPrize.up() || UT.busy()) return setTimeout(say, 300);
+      if (!first) return toast(`${uWard(q.w).n} ${q.at > 1 ? 'works in full' : 'works again'}`);
+      uPrize.show({ r: 2, z: 4, cl: 'stn', art: uSign(q.w, 1), kind: q.at > 1 ? 'Works in full' : 'Works again', n: uWard(q.w).n, lines: [GEAR.worksText(q.w, q.at)], more: `Changes ${uJoinN((WORKS[q.w].all ? uDeckIds() : q.cd).slice(0, 4).map(k => CARDS[k].n))}` }, { go: 'Good', done: () => tab === 'skills' && !$('town').hidden && town() });
+    };
+  for (const x of up) told[x.w] = Math.max(told[x.w] || 0, x.at);
+  setTimeout(say, 350);
+}
+
+// ---------- builds: kept to go back to, and a company to try one on. Nothing here costs anything ----------
+let bdS = null; // { t: the tier to practise at, ask: which one is about to go }
+const uBuildSay = b => {
+    const K = (() => {
+      const x = JSON.parse(JSON.stringify({ ...h, pending: null, log: [], builds: [b] }));
+      const r = wearBuild(x, 0);
+      return { K: GEAR.kit(x), r, m: Math.max(1, GEAR.might(x)) };
+    })(),
+      W = K.K.wk.filter(q => q.at);
+    return { ...K, say: W.length ? uJoinN(W.map(q => uWard(q.w).n)) : 'No place works yet', sign: W.length ? W.slice(0, 2).map(q => uSign(q.w, 1)).join('') : uSign(uWard(GEAR.TREE[b.tree[0]].w).id, 0) };
+  },
+  uSameB = b => {
+    const s = L => L.slice().sort().join();
+    return s(b.tree.map(String)) === s(h.tree.map(String)) && s(b.deck) === s(h.deck.filter(Boolean)) && Object.keys(h.gear).every(k => !h.gear[k] || String(h.gear[k].id) === String(b.gear[k])) && b.hand === h.hand && JSON.stringify(b.rigs) === JSON.stringify(h.rigs);
+  };
+acts.bldk = () => {
+  bdS = { t: Math.max(1, Math.min(16, h.maxTier, Math.round(P0.might))), ask: null };
+  uBuilds();
+};
+function uBuilds() {
+  const L = h.builds,
+    on = L.findIndex(uSameB),
+    top = Math.min(16, h.maxTier),
+    n = Object.keys(h.wins).length,
+    wk = P0.K.wk.filter(q => q.at),
+    fresh = wk.filter(q => !h.wins[q.w]);
+  sheet(
+    `<h2>Builds</h2><p class="dim">Keep the one you have, change anything you like, and put it back on when you want it. It costs nothing.</p>
+  <div class="bls">${L.map((b, i) => {
+    const q = uBuildSay(b);
+    return `<div class="blr ${i === on ? 'cur' : ''}"><span class="bsg">${q.sign}</span><span class="sp"><b>${esc(b.n)}</b><small>${esc(q.say)}. Strength ${MIGHT.fmt(q.m)}${q.r.gone ? `. ${uPl(q.r.gone, 'thing')} gone` : ''}</small></span>${bdS.ask === i ? `<button data-a="bldrop" data-v="${i}">Forget it</button><button data-a="blask" data-v="">Keep it</button>` : `<button class="bare blx" data-a="blask" data-v="${i}" aria-label="Forget ${esc(b.n)}">&times;</button>${i === on ? '<em>You have this on</em>' : `<button data-a="blwear" data-v="${i}">Put it on</button>`}`}</div>`;
+  }).join('')}${on < 0 && L.length < KEEPS ? `<div class="blr new"><span class="bsg">${wk.length ? uSign(wk[0].w, 1) : uSign(uWard(GEAR.TREE[h.tree[0]].w).id, 0)}</span><span class="sp"><b>What you have on now</b><small>${wk.length ? uJoinN(wk.map(q => uWard(q.w).n)) : 'No place works yet'}</small></span><button data-a="blkeep">Keep it</button></div>` : ''}</div>
+  <section class="prc"><h3>Try it out</h3><p>One company, with you as you are now. Nothing is won and nothing is lost.</p><div class="row"><button class="bare prs" data-a="prt" data-v="-1" ${bdS.t <= 1 ? 'disabled' : ''} aria-label="A tier lower">&minus;</button><span class="prv">Tier <b class="k-num">${bdS.t}</b></span><button class="bare prs" data-a="prt" data-v="1" ${bdS.t >= top ? 'disabled' : ''} aria-label="A tier higher">+</button><button class="go sp" data-a="prgo">Practise</button></div></section>
+  <section class="fwn"><h3>Won with <b class="k-num">${n}</b> of ${WARDS.length} places</h3><p>The first map you win with a place working pays ${FIRSTWITH.graft} Graft Embers and a rig. Once for each.${fresh.length ? ` <b>${uCap1(uJoinN(fresh.map(q => uLow(uWard(q.w).n))))} ${fresh.length > 1 ? 'are' : 'is'} next.</b>` : ''}</p><div class="fws">${WARDS.map(w => `<button class="bare ${h.wins[w.id] ? 'won' : ''} ${fresh.some(q => q.w === w.id) ? 'nxt' : ''}" data-a="toplace" data-v="${w.id}" aria-label="${esc(w.n)}${h.wins[w.id] ? ', won with' : ''}" title="${esc(w.n)}">${uSign(w.id, h.wins[w.id])}</button>`).join('')}</div></section>`,
+    'wks1 blds'
+  );
+}
+acts.blkeep = () => {
+  const wk = P0.K.wk.filter(q => q.at)[0],
+    n0 = wk ? uWard(wk.w).n : 'Build',
+    has = n => h.builds.some(b => b.n === n);
+  let n = n0;
+  for (let i = 2; has(n); i++) n = `${n0} ${i}`;
+  const r = keepBuild(h, n);
+  if (!r.ok) return toast(r.why);
+  sfx('place');
+  save();
+  uSame(uBuilds);
+};
+acts.blask = i => {
+  bdS.ask = i === '' ? null : +i;
+  uSame(uBuilds);
+};
+acts.bldrop = i => {
+  dropBuild(h, +i);
+  bdS.ask = null;
+  save();
+  uSame(uBuilds);
+};
+acts.blwear = i => {
+  const n = h.builds[+i]?.n,
+    r = wearBuild(h, +i);
+  if (!r.ok) return toast(r.why);
+  sfx('equip');
+  buzz('place');
+  changed();
+  save();
+  town();
+  uSame(uBuilds);
+  toast(`${n} is on${r.gone ? `. ${uPl(r.gone, 'thing')} from it ${r.gone > 1 ? 'are' : 'is'} gone` : r.spare ? `. ${uPl(r.spare, 'point')} to spend` : ''}`);
+};
+acts.prt = d => {
+  bdS.t = clamp(bdS.t + +d, 1, Math.min(16, h.maxTier));
+  uSame(uBuilds);
+};
+acts.prgo = () => {
+  if (h.pending) return toast('Finish the map you are on first');
+  mapGo(practice(h, bdS.t));
+};
+// a practice company is over. Never settled: nothing of it reaches the character
+function uPracticeEnd(run) {
+  const won = run.over === 'won',
+    S = run.S,
+    life = Math.round((Math.max(0, S.me.hp) / S.me.max) * 100),
+    t = run.map.tier;
+  C = null;
+  h.pending = null;
+  save(1);
+  music('town');
+  if (typeof uCoachHide === 'function') uCoachHide();
+  bdS = { t, ask: null };
+  F?.stop?.();
+  town('skills');
+  sheet(
+    `<h2>${won ? 'They are down' : run.map.left ? 'You stopped' : 'They had you'}</h2><p class="dim">Practice, tier ${t}. Nothing was lost.</p><div class="prr"><span><b class="k-num">${S.turns + S.turn}</b>${S.turns + S.turn === 1 ? 'turn' : 'turns'}</span><span><b class="k-num">${S.kills}</b>beaten</span><span><b class="k-num">${life}%</b>life left</span></div><div class="row"><button data-a="bldk">Builds</button><button data-a="shut">Change something</button><button class="go sp" data-a="prgo">Again</button></div>`,
+    'wks1 blds'
+  );
+}
 // a page that goes on below the menu says so, until its end is in view
 const U_MORE1 = `<div class="more1" aria-hidden="true" hidden>More below${U_CHEV}</div>`,
   uMoreCue = e => {
@@ -1502,12 +1655,13 @@ function vSkills() {
     pr = GEAR.rigPlaces(h.lvl),
     box = Object.keys(h.rigbag).reduce((a, k) => a + Math.max(0, uRigFree(k)), 0),
     W = uWorks(),
+    PL = uPlaces(),
     each = new Set(ids.map(uCopies)),
     say =
       each.size > 1
         ? 'The first two have three copies each, the others two.'
         : `${[...each][0] > 2 ? 'Three' : 'Two'} copies of each. ${ids.length < 5 ? 'With more kinds it is two.' : ''}`;
-  scr(`<div class="skp"><header class="ph1"><div class="sp"><h2>Your deck</h2><p>${P0.K.deck.length} cards. ${spare.length && ids.length >= pl ? `You also know <b class="know1">${spare.length > 2 ? uPl(spare.length, 'other card') : uJoinN(spare.map(k => CARDS[k].n))}</b>. Tap a card to change it.` : say}</p></div>${W.length ? `<button class="wkh" data-a="works" data-v="${W[0].w}">Works together</button>` : ''}${pr ? `<button data-a="rigbox" data-g="rigbox">Rigs <b class="k-num ${uRigRoom() ? 'hot1' : ''}">${box}</b></button>` : ''}</header>
+  scr(`<div class="skp"><header class="ph1"><div class="sp"><h2>Your deck</h2><p>${P0.K.deck.length} cards. ${spare.length && ids.length >= pl ? `You also know <b class="know1">${spare.length > 2 ? uPl(spare.length, 'other card') : uJoinN(spare.map(k => CARDS[k].n))}</b>. Tap a card to change it.` : say}</p></div>${W.length || PL.length ? `<button class="wkh" data-a="works" data-v="${W[0]?.w || ''}">Works together</button>` : ''}${h.lvl >= 5 ? '<button data-a="bldk" data-g="builds">Builds</button>' : ''}${pr ? `<button data-a="rigbox" data-g="rigbox">Rigs <b class="k-num ${uRigRoom() ? 'hot1' : ''}">${box}</b></button>` : ''}</header>
   <div class="kds">${ids
     .slice(0, pl)
     .map((id, i) => uKard(id, i, was?.[id]))
@@ -1515,6 +1669,7 @@ function vSkills() {
     .filter(l => l > h.lvl)
     .map((l, i) => `<div class="kd shut2" aria-label="Closed until level ${l}"><span>${['A fifth card', 'A sixth card'][l > 4 ? 1 : 0]}</span><b>Level ${l}</b></div>`)
     .join('')}</div>
+  ${PL.length ? `<section class="plcs">${PL.slice(0, 2).map(uPlaceRow).join('')}</section>` : ''}
   ${
     W.length
       ? `<section class="wks"><h3>What works together</h3><div class="wkl">${W.map(q => `<div class="wk ${q.miss ? 'miss' : ''}">${uWkSay(q)}</div>`).join('')}</div><div class="wkc">${W.slice(
@@ -1536,7 +1691,7 @@ function vSkills() {
 }
 acts.works = w =>
   sheet(
-    `<h2>What works together</h2><p class="dim">Read off your cards, your stones and what you wear.</p><div class="wkl big">${uWorks()
+    `<h2>What works together</h2><p class="dim">Read off your cards, your stones and what you wear.</p>${uPlaces().map(uPlaceRow).join('')}<div class="wkl big">${uWorks()
       .map(q => `<div class="wk ${q.w === w ? 'cur' : ''} ${q.miss ? 'miss' : ''}">${uWkSay(q)}</div>`)
       .join('')}</div>`,
     'wks1'
@@ -1978,6 +2133,7 @@ const uPoor = B =>
         i.r < 3 &&
         !uCardy(i) &&
         !i.cor &&
+        !inBuild(h, i).length &&
         uTslots(i).every(s => {
           const o = uTin(s);
           return o && o.t > i.t;
@@ -2118,6 +2274,15 @@ const uItemHead = it => {
     GEAR.uOf(it)
       .map(u => `<p class="ep1">${esc(GEAR.NAMED[u].say)}</p>`)
       .join('');
+// a rule with the name of a stone is as good as the stone, and a thing that is part of a build he keeps says so before it is sold
+const uIsStone = it => {
+  const W = it.h ? [] : [...new Set(Object.keys(GEAR.rulesOf(it)).map(k => RULES[k].w).filter(Boolean))],
+    B = inBuild(h, it);
+  return (
+    (W.length ? `<p class="ist">${W.map(w => uSign(w, uTworn(it) && P0.K.wk.some(q => q.w === w && q.at))).join('')}<span>Counts as ${Object.keys(GEAR.rulesOf(it)).filter(k => RULES[k].w).length > 1 ? 'stones' : 'a stone'} of ${uJoinN(W.map(w => uLow(uWard(w).n)))}.</span></p>` : '') +
+    (B.length && !uTworn(it) ? `<p class="ist"><span>Part of a build you keep: <b>${esc(B[0].n)}</b>.</span></p>` : '')
+  );
+};
 function uItem() {
   const it = uFindIt(iS.id);
   if (!it) return shut();
@@ -2136,7 +2301,7 @@ function uItem() {
       .filter(x => x !== it && uTslots(x).some(s => S.includes(s)))
       .slice(0, 12);
   sheet(
-    `${uItemHead(it)}${c ? `<div class="vs">${S.length > 1 ? `<div class="k-tabs">${S.map((s, i) => `<button data-a="islot" data-v="${s}" aria-pressed="${c.slot === s}">${i ? 'Right hand' : 'Left hand'}</button>`).join('')}</div>` : ''}${old ? `<button class="bare vsb" data-a="item" data-v="${old.id}"><span class="it r${old.r}">${itArt(old)}</span><span>Against what you wear: <b>${esc(GEAR.itemName(old))}</b> ${uTierTag(old, 1)}</span></button>` : `<p>You wear nothing here now.</p>`}</div>${uChangeHtml(it, c)}` : ''}${w && more.length ? `<h3>Others that fit here</h3><div class="bag alt1">${more.map(uCell).join('')}</div>` : ''}${uEpi(it)}
+    `${uItemHead(it)}${c ? `<div class="vs">${S.length > 1 ? `<div class="k-tabs">${S.map((s, i) => `<button data-a="islot" data-v="${s}" aria-pressed="${c.slot === s}">${i ? 'Right hand' : 'Left hand'}</button>`).join('')}</div>` : ''}${old ? `<button class="bare vsb" data-a="item" data-v="${old.id}"><span class="it r${old.r}">${itArt(old)}</span><span>Against what you wear: <b>${esc(GEAR.itemName(old))}</b> ${uTierTag(old, 1)}</span></button>` : `<p>You wear nothing here now.</p>`}</div>${uChangeHtml(it, c)}` : ''}${w && more.length ? `<h3>Others that fit here</h3><div class="bag alt1">${more.map(uCell).join('')}</div>` : ''}${uIsStone(it)}${uEpi(it)}
   <div class="foot ift">${w ? '<button data-a="takeoff">Take off</button>' : `<button data-a="sell1">${iS.sure ? 'Sell it for good?' : 'Sell'}<small>${num(GEAR.sell(it))} salt</small></button>`}${it.h || !Object.values(h.cur).some(n => n > 0) ? '' : `<button data-a="ibench" class="${can ? '' : 'dimb'}">Embers</button>`}${uMayBlend(it) ? `<button data-a="blend" class="${uBells() && DOWN.blendWith(h, it).length ? '' : 'dimb'}">Blend</button>` : ''}${w ? '' : `<button class="go" data-a="wear1">${it.h ? 'Give it to them' : 'Wear it'}</button>`}</div>`,
     'itx r' + it.r
   );
@@ -5936,7 +6101,7 @@ acts.leave = () => {
 };
 // ---------- a fight that is still on, written down after every turn ----------
 function pend() {
-  if (h && C && !C.over && typeof C.snap === 'function') {
+  if (h && C && !C.over && !C.map.practice && typeof C.snap === 'function') {
     h.pending = C.snap();
     save(1);
   }
@@ -6266,6 +6431,11 @@ function finish(run = C) {
     HB.S.under = 1;
     uDownEnd(run);
     HB.S.under = 0;
+    return;
+  }
+  if (run.map.practice) {
+    uEnded = run;
+    uPracticeEnd(run);
     return;
   }
   const M = run.map,
