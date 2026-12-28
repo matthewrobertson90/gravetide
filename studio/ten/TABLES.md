@@ -5,12 +5,12 @@ Made by `node studio/ten/tools/tables.js`. Do not edit. Figures are for level 1:
 | Whose | Card | Breath | Kind | What it does | Level |
 |---|---|---|---|---|---|
 | Tallyman | Flensing Sweep | 1 | hit | Hit the 3 squares in front for 10. 3 Bleed. 6 Guard. | 1 |
-| Tallyman | Stand Fast | 1 | guard | 30 Guard. | 1 |
+| Tallyman | Stand Fast | 1 | guard | 30 Guard. Until your next turn nobody catches you between two. | 1 |
 | Tallyman | Boathook | 1 | move | First in a line of 5: 8, and drag it to you. | 1 |
 | Tallyman | Keep the Count | 1 | hit | Hit one next to you for as much as your Guard (0). Half of your Guard goes. | 1 |
 | Tallyman | Shoulder | 1 | move | Hit one next to you for 7 and shove it 2. | 1 |
 | Tallyman | Last Call | 0 | set | Everyone within 2 is Weakened. 1 Might for each, 3 of them at most. | 6 |
-| Tallyman | Open the Book | 1 | set | Hit one within 2 for 4 and double its Bleed, once a turn for each. A boss also takes its Bleed at once. | 9 |
+| Tallyman | Open the Book | 1 | set | Hit one within 2 for 4 and double its Bleed, once a turn for each. A boss or a captain also takes its Bleed at once. | 9 |
 | Tallyman | Gravequake | 2 | hit | Hit everyone next to you for 12 and shove them 1. 8 Guard. | 12 |
 | Tallyman | Sea Wall | 2 | guard | 55 Guard. | 16 |
 | Wrecklight | Emberlob | 1 | hit | Hit a square within 3 for 4 and set it on fire: 3 Burn. | 1 |
@@ -93,12 +93,12 @@ Made by `node studio/ten/tools/tables.js`. Do not edit. Figures are for level 1:
 ## Stones
 | Place | Stone | Rule |
 |---|---|---|
-| The Sea Wall | **Great:** Rooted | Walk no more than one square in a turn and Guard up to your full life does not halve. Keep the Count spends none of it, and hits everyone next to you. |
+| The Sea Wall | **Great:** Rooted | The first square you walk in a turn costs you no Guard. Walk no further and Guard up to your full life does not halve. Keep the Count spends none of it, and hits everyone next to you. |
 | The Sea Wall | Hooks Outward | Whoever a card of yours hit this turn takes half of what your Guard blocks of their blow. With Rooted, all of it. |
 | The Sea Wall | Elbows | When you play a Guard card: 2 damage to everyone next to you. 3 times a turn. |
 | The Sea Wall | Up Before Them | When a fight begins: 8 Guard. |
 | The Sea Wall | Is That All | When your Guard stops a whole blow: 1 Might and 3 Guard. Twice a turn. |
-| The Sea Wall | Third Coat | If a Guard card is your third card in a turn, draw a card. |
+| The Sea Wall | Third Coat | If a Guard card is your third card in a turn, draw a card. A blow your Guard stops whole leaves nothing on you. |
 | The Sea Wall | Settled | At the start of a turn, if you held your square: 8 Guard. |
 | The Counting House | **Great:** Long Ledger | Bleed on monsters no longer falls. |
 | The Counting House | Paid in Full | When Bleed kills: draw a card and 1 breath. Twice a turn. |
@@ -108,8 +108,8 @@ Made by `node studio/ten/tools/tables.js`. Do not edit. Figures are for level 1:
 | The Counting House | Rough Handling | When you shove or drag somebody: 2 Bleed on them. 4 times a turn. |
 | The Counting House | Last Entry | When a bleeding monster dies, its Bleed goes to the nearest one left. |
 | The Breaker’s Yard | **Great:** Wrecking Yard | Anything shoved into something takes 10, not 4. A boss takes it up to 3 times a turn, not once. |
-| The Breaker’s Yard | Note the Sound | When you shove somebody into something: draw a card. Once a turn. |
-| The Breaker’s Yard | Splinters | When you shove somebody into something: 6 damage to everyone within 2 of them. 3 times a turn. |
+| The Breaker’s Yard | Note the Sound | When you shove somebody into something or into deep water: draw a card. Once a turn. |
+| The Breaker’s Yard | Splinters | When you shove somebody into something or into deep water: 6 damage to everyone within 2 of them. 3 times a turn. |
 | The Breaker’s Yard | Lean In | When you shove or drag somebody: 5 Guard. 3 times a turn. |
 | The Breaker’s Yard | Ballast | What you shove into something also takes your Guard. |
 | The Breaker’s Yard | Good Shoulders | Everything you shove goes a square further. |
@@ -676,7 +676,7 @@ One or two amounts, sometimes a word, and always exactly one line that changes a
 | A Held Breath | Pearl Amulet | 8 | Breath you do not spend is kept for next turn, 1 at most. Hold your square for two turns running and have 1 more breath. |  |
 | Hold Still | Drowned Staff | 9 | You have no free square. You draw a card more. At the start of a turn, if you held your square: 1 Might. At the start of a turn, if you held your square: 8 Guard. |  |
 | The Third Bell | Grave Axe | 10 | With your third card in a turn: 1 breath. Once a turn. With your third card in a turn: 3 Might until your next turn. Once a turn. Last Call costs nothing. | Tallyman |
-| Lone Oar | Grave Axe | 6 | Anything shoved into something takes 10, not 4. A boss takes it up to 3 times a turn, not once. When you shove somebody into something: 6 damage to everyone within 2 of them. 3 times a turn. |  |
+| Lone Oar | Grave Axe | 6 | Anything shoved into something takes 10, not 4. A boss takes it up to 3 times a turn, not once. When you shove somebody into something or into deep water: 6 damage to everyone within 2 of them. 3 times a turn. |  |
 | The Splintered King | Bone Sceptre | 13 | Monsters who hit each other do three times the damage. When a monster hits one of its own: 1 breath next turn. Once a turn. |  |
 | Murkwater Knife | Rot Knife | 10 | Poison on monsters no longer falls. | Smuggler |
 | Pallbearer | Kite Shield | 8 | What you shove into something also takes your Guard. What you shove or drag ends with its back to you. Whoever stands so within 3 squares when you end your turn is Weakened. |  |
@@ -694,7 +694,7 @@ One or two amounts, sometimes a word, and always exactly one line that changes a
 | Mourning Tide | Pearl Amulet | 12 | Burn on monsters does no harm but doubles each turn, and burners hit 30% softer. When it reaches their life, they go up. A boss goes up when it reaches half of his full life. He loses that much, and a quarter of the fire is left. When you hit a burning monster: 1 Burn on them. 4 times a turn. | Wrecklight |
 | Needle and Thread | Tooth Amulet | 6 | When you hit from behind: 3 Poison on them. 3 times a turn. When you hit from behind: 3 Bleed on them. 3 times a turn. |  |
 | Undertow Loop | Rime Ring | 6 | When you shove or drag somebody: 5 Guard. 3 times a turn. When you shove or drag somebody: 1 Chill on them. Twice a turn. |  |
-| Sea Wall Seal | Rime Ring | 14 | If a Guard card is your third card in a turn, draw a card. When your Guard stops a whole blow: 1 Might and 3 Guard. Twice a turn. Sea Wall costs 1. | Tallyman |
+| Sea Wall Seal | Rime Ring | 14 | If a Guard card is your third card in a turn, draw a card. A blow your Guard stops whole leaves nothing on you. When your Guard stops a whole blow: 1 Might and 3 Guard. Twice a turn. Sea Wall costs 1. | Tallyman |
 | Best Foot | Treads | 5 | When a fight begins: 2 free squares to walk. From the side, you hit half as hard again. |  |
 | Crowd of One | Coral Amulet | 11 | Nobody fights beside you. You have 1 more breath. When your Guard stops a whole blow: 1 Might and 3 Guard. Twice a turn. |  |
 | The Tuning Fork | Tide Focus | 10 | With your third card in a turn: 1 Shock on everyone awake. Once a turn. Exposed and Weakened on monsters last a turn longer. Plant a Rod costs nothing. | Steeplejack |
@@ -702,7 +702,7 @@ One or two amounts, sometimes a word, and always exactly one line that changes a
 | Struck Every Year | Drowned Staff | 13 | Thunder hits everyone awake. | Steeplejack |
 | The Wet Coat | Robe | 6 | When Shock jumps: 3 Guard. 4 times a turn. When your Guard stops a whole blow: 1 Shock on them. 3 times a turn. | Steeplejack |
 | The Thirteenth Stroke | Wraps | 11 | Thunder comes with your second card as well as your third. | Steeplejack |
-| The Harbour Wall | Kite Shield | 6 | Walk no more than one square in a turn and Guard up to your full life does not halve. Keep the Count spends none of it, and hits everyone next to you. When you play a Guard card: 2 damage to everyone next to you. 3 times a turn. | Tallyman |
+| The Harbour Wall | Kite Shield | 6 | The first square you walk in a turn costs you no Guard. Walk no further and Guard up to your full life does not halve. Keep the Count spends none of it, and hits everyone next to you. When you play a Guard card: 2 damage to everyone next to you. 3 times a turn. | Tallyman |
 | Tow Rope | Chain Belt | 4 | What you shove or drag ends with its back to you. Whoever stands so within 3 squares when you end your turn is Weakened. When you shove or drag somebody: 5 Guard. 3 times a turn. Boathook takes everybody in its line. | Tallyman |
 | Receipt | Coral Amulet | 5 | When a bleeding monster dies, its Bleed goes to the nearest one left. When Bleed kills: draw a card and 1 breath. Twice a turn. | Tallyman |
 | The Second Lamp | Tide Focus | 5 | When you leave Exposed on somebody: 3 damage to them. 3 times a turn. When a monster hits one of its own: 1 breath next turn. Once a turn. False Light costs nothing. | Wrecklight |
@@ -720,11 +720,11 @@ One or two amounts, sometimes a word, and always exactly one line that changes a
 ## Kept
 | Item | What it does |
 |---|---|
-| The Harbourmaster's Chain | Nobody can drag or shove you. Whoever a card of yours hit this turn takes half of what your Guard blocks of their blow. With Rooted, all of it. Walk no more than one square in a turn and Guard up to your full life does not halve. Keep the Count spends none of it, and hits everyone next to you. |
+| The Harbourmaster's Chain | Nobody can drag or shove you. Whoever a card of yours hit this turn takes half of what your Guard blocks of their blow. With Rooted, all of it. The first square you walk in a turn costs you no Guard. Walk no further and Guard up to your full life does not halve. Keep the Count spends none of it, and hits everyone next to you. |
 | Everybody's Coat | Whoever fights beside you strikes twice. Your Might is theirs too, whoever fights beside you. When whoever fights beside you hits: 3 Guard. 3 times a turn. |
 | What the Rope Was Holding | You have 4 breath. You draw 3 cards, not 4. Breath you do not spend is kept for next turn, 1 at most. |
 | The Unposted Letter | You keep 3 cards at the end of a turn, not 1. Each kill on your turn: draw a card. 3 times a turn. When a fight begins: draw 2 cards. |
-| Hands That Let Go | Anything shoved into something takes 10, not 4. A boss takes it up to 3 times a turn, not once. Everything you shove goes a square further. When you shove somebody into something: draw a card. Once a turn. |
+| Hands That Let Go | Anything shoved into something takes 10, not 4. A boss takes it up to 3 times a turn, not once. Everything you shove goes a square further. When you shove somebody into something or into deep water: draw a card. Once a turn. |
 | Shoes by the Door | You have 2 free squares a turn, not 1, and playing a card does not end them. Walking does not make you bleed. Half your Guard comes with you when you walk. When you hit from behind: 1 breath and 6 Guard. Once a turn. |
 | Two of a Kind | Your first card in a fight costs nothing and lands twice. Every fourth turn of a fight, your first card costs nothing. |
 | The Harbour Bell | Your Might also adds to every Guard card. Each kill on your turn: 1 Might. 3 times a turn. When a fight begins: 2 Might. |
