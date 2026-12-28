@@ -130,9 +130,7 @@
 #fight .g-b:disabled{pointer-events:none}
 .g-word{position:absolute;z-index:12;transform:translateX(-50%);padding:7px 11px;border-radius:5px;background:#05090bf2;box-shadow:0 0 0 1px #f3b56188,0 4px 14px #000c;color:#ffe2b0;font:700 14.5px/1.1 "Gravetide Text",sans-serif;white-space:nowrap;pointer-events:none}.g-word[hidden]{display:none}.g-word.in{animation:gword 1.5s ease-out both}@keyframes gword{0%{opacity:0;margin-top:8px}8%{opacity:1;margin-top:0}80%{opacity:1}100%{opacity:0}}
 /* Move: what each square costs, and who could reach you there. Marks, never a figure */
-.g-scene #cvt{z-index:1}.g-marks{position:absolute;inset:0;pointer-events:none;overflow:hidden}.g-marks div{position:absolute;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:3px;padding:3px 6px 4px;border-radius:9px;background:radial-gradient(closest-side,#04090bd9 55%,#04090b00)}
-.g-marks span{display:flex;gap:2px}.g-marks span:empty{display:none}.g-marks svg{width:calc(var(--s)*.23);height:calc(var(--s)*.23)}.g-marks svg,.g-info svg.strike,.g-info svg.slam{fill:none;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}.g-marks .strike,.g-info .strike{stroke:#ff7a5c}.g-marks .slam,.g-info .slam{stroke:#f3b561}.g-info svg.strike,.g-info svg.slam{width:14px;height:14px;vertical-align:-2px}
-.g-marks em{display:flex;gap:2px;align-items:center;font:600 12px/1 "Gravetide Text",sans-serif;color:#a9f0e4;text-shadow:0 0 3px #000}.g-marks em i{width:7px;height:7px;border-radius:0 50% 50% 50%;transform:rotate(45deg);background:#8fd3cb;box-shadow:0 0 0 1.5px #05090b}
+.g-scene #cvt{z-index:1}
 /* what wakes them stands with the words, on the far side from End turn */
 #fight .g-info .g-on{float:left;margin:0 14px 2px 0;min-width:150px;min-height:58px;padding:4px 20px;font:700 18px/1 "Gravetide Display",serif;gap:3px;border-image:url(assets/ui/bronze/go.webp) 44 46 fill/17px 18px stretch;color:#260c02;text-shadow:0 1px 0 #ffd99a99}
 /* asked once more: you, or the one you hired, would fall */
@@ -179,3 +177,6 @@
 @media(max-width:480px){#fight .g-ord{max-width:150px;padding:0 10px 1px 8px;gap:5px}#fight .g-ord b{font-size:13.5px}#fight.g-ords .g-cmd:has(>:nth-child(2)) .g-ord b{display:none}}
 @media(prefers-reduced-motion:reduce){.g-ord{animation:none!important}}
 #fight.g-short.g-ords:not(.g-les) .g-name{display:none}.g-short .g-cmd{flex:1 1 auto}#fight.g-short .g-ord{min-height:36px;height:36px;max-width:none;padding:0 7px 1px;gap:3px}#fight.g-short .g-ord b{font-size:12px;letter-spacing:-.01em}#fight.g-short .g-ord svg{width:13px;height:13px}#fight.g-short.g-ords .g-spd{min-width:30px;width:30px}
+
+/* the switch in the fight's menu */
+#fight .g-sw{display:flex;align-items:center;justify-content:space-between;min-height:48px;padding:0 6px;font-size:16px;color:#eee3cd}#fight .g-sw i{font-style:normal;font-weight:700;color:#8b8676}#fight .g-sw[aria-checked=true] i{color:#f3b561}

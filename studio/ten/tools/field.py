@@ -1,4 +1,4 @@
-"""The fight on its own, looked at and proved. field.py shots [sizes=all] [scenes=all] | field.py true [turns=200] | field.py touch | field.py time
+"""The fight on its own, looked at and proved. field.py shots [sizes=all] [scenes=all] | field.py true [turns=200] | field.py ground [states=200] | field.py touch | field.py time
 Heroes are grown by par.js. Pictures and heroes go to /tmp/field."""
 import sys,os,json,subprocess,threading,http.server,functools,time
 from playwright.sync_api import sync_playwright
@@ -82,6 +82,16 @@ def main():
                     if r['over'] or turns>=want: break
                 e=g.evaluate("()=>ERR.splice(0)"); bad+=len(e); [print('  ERR',x[:600]) for x in e[:4]]
             print(f'{turns} turns, {acts} acts, {m} maps, {time.time()-t0:.0f}s:', 'all true' if not bad else f'{bad} BAD')
+        elif a[0]=='ground': # every figure and every wash on the ground against the step and the end of the turn as the rules play them; and in each state one of them walked and played for good
+            want=int(a[1]) if len(a)>1 else 200; g=page(b,690,735); g.evaluate("()=>{DB.spd=3;window.SEEN=0;window.OVL=0}"); states=0; m=0; sq=0; t0=time.time()
+            while states<want:
+                hh=list(H)[m%len(H)]; t={'1':1,'6':6,'4':14}[hh[-1]]; g.evaluate(START,[H[hh],dict(tier=t,bio=m%6,packs=1+m%3,boss=BOSSES[m%13],bossN=m%13,seed=300+m,n='Map'),0]); m+=1; ready(g); g.evaluate("()=>{F.skip=1}")
+                for _ in range(90):
+                    r=g.evaluate(GROUND); states+=r['st']; sq+=r['sq']
+                    for x in r['bad'][:3]: bad+=1; print('  BAD',hh,x)
+                    if r['over'] or states>=want: break
+                e=g.evaluate("()=>ERR.splice(0)"); bad+=len(e); [print('  ERR',x[:600]) for x in e[:4]]
+            print(f'{states} states, {sq} squares, {m} maps, {time.time()-t0:.0f}s:', 'all true' if not bad else f'{bad} BAD')
         elif a[0]=='touch': # the same with a real finger and a real mouse: tap a card, tap a square twice, drag, menu, leave
             for z,(w,h_) in SIZES.items():
                 g=page(b,w,h_); g.evaluate(START,[H['yard6'],dict(tier=6,bio=0,packs=2,boss='b_crab',seed=7,n='Map'),0]); ready(g); g.evaluate("()=>{F.skip=1}")
@@ -122,4 +132,15 @@ TRUE="""async()=>{
  if(C.S.over||C.S.quiet)return out({});
  const S0=C.S,hp=S0.me.hp,txt=document.querySelector('.g-end').textContent,m=/lose (\\d+)/.exec(txt),fall=/You fall/.test(txt),won=/Wins|Clears/.test(txt),fell=/(\\w+) falls?/.exec(txt.replace('You fall',''));FIGHT.A.free=FIGHT.A.shut=0;document.querySelector('.g-end').click();if(!FIGHT.A.busy&&FIGHT.A.sure){FIGHT.A.sure.t=0;document.querySelector('.g-end').click();}n++;await wait();const lost=hp-Math.max(0,C.S.me.hp),said=m?+m[1]:0;
  let bad='';if(fall){if(C.S.over!=='lost')bad='said You fall';}else if(won){if(!C.S.quiet&&C.S.over!=='won')bad='said Wins';}else if(said!==lost)bad='said '+txt+' lost '+lost;if(!C.S.over&&!bad&&pos()!==rul())bad='picture differs after the turn '+pos()+' '+rul();return out({turn:1,...(bad?{bad}:{})});}"""
+GROUND="""async()=>{
+ const nap=ms=>new Promise(r=>setTimeout(r,ms)),wait=async()=>{const t=performance.now();while(FIGHT.A.busy){F.hurry();if(performance.now()-t>25000)throw Error('stuck '+JSON.stringify(F.q[0]));await nap(4);}},R=Math.random,any=L=>L[Math.floor(R()*L.length)],bad=[];
+ await wait();const out=(o={})=>({st:0,sq:0,bad,over:!!C.S.over,...o});if(C.S.over)return out();if(C.S.quiet){FIGHT.press('on');await wait();return out();}
+ if(R()<.5){const us=C.S.hand.map((k,i)=>[k.u,FT.aims(C.S,i)]).filter(x=>x[1].length);if(us.length){const [u,L]=any(us);FIGHT.playCard(u,any(L));await wait();if(C.S.over||C.S.quiet)return out();}}
+ const S=C.S,g=FIGHT.A.I.ground;for(let i=0;i<400&&!g.done;i++)await nap(5);if(!g.done||g.B!==S)bad.push('the ground is not worked out');
+ const want=1+Object.values(FT.steps(S)).filter(p=>!FT.at(S,p.y,p.c)?.thing).length;if(g.L.length!==want)bad.push('squares '+g.L.length+' of '+want);
+ const real=(y,c)=>{const N=FT.copy(S);N.ev=[];if(y!==S.me.y||c!==S.me.c)FT.step(N,y,c);if(!N.over&&!N.quiet)FT.end(N);return[S.me.hp-Math.max(0,N.me.hp),N.over==='lost'];};
+ for(const q of g.L){const[n,d]=real(q.y,q.c),k=d?'fall':n>0?'hurt':'safe';if(q.k!==k||(!d&&q.n!==n))bad.push([q.y-S.top,q.c,q.k,q.n,'really',k,n].join(' '));}
+ F.text(0);const B=(F.sl?.L||[]).filter(q=>q.b);for(let i=0;i<B.length;i++)for(let j=0;j<i;j++){const a=B[i],b=B[j],w=Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0),h=Math.min(a.y1,b.y1)-Math.max(a.y0,b.y0);if(w>4&&h>4)bad.push('two plates over each other '+[a.u.v.id,b.u.v.id,Math.round(w),Math.round(h)]);}
+ const q=any(g.L.filter(q=>q.own||!FT.at(S,q.y,q.c)).filter(q=>q.k!=='fall'))||g.L[0],hp=S.me.hp,n=q.n;if(!q.own){FIGHT.walkTo(q.y,q.c);await wait();}
+ if(!C.S.over&&!C.S.quiet){FIGHT.A.free=0;FIGHT.endTurn();await wait();}const lost=hp-Math.max(0,C.S.me.hp);if(q.k!=='fall'&&lost!==n)bad.push('walked to '+[q.y-S.top,q.c]+': said '+n+', lost '+lost);return out({st:1,sq:g.L.length});}"""
 if __name__=='__main__': main()

@@ -63,7 +63,7 @@ Object.assign(Field.prototype, {
       this.flF = this.fr;
       const M = (this.flM = new Map()), I = this.I, put = (y, c, k) => { const q = y * 100 + c; M.set(q, Math.min(M.get(q) ?? 1, k)); };
       for (const v of this.V.values()) if (!v.dead && !v.leave) for (let c = v.c; c < v.c + v.w; c++) { for (let y = v.y; y < v.y + v.h; y++) put(y, c, .12); put(v.y + v.h, c, .1); put(v.y + v.h + 1, c, .4); }
-      if (!this.busy()) { for (const p of [...(I.waves || []), ...(I.red || []).filter(p => p.n), ...(I.walk || [])]) { put(p.y, p.c, .15); put(p.y + 1, p.c, .4); } for (const p of [...(I.near || []), ...(I.two || []), ...(I.aim || [])]) put(p[0], p[1], .2); }
+      if (!this.busy()) { for (const p of [...(I.waves || []), ...(I.red || []).filter(p => p.n), ...(I.walk || []), ...(I.ground?.L || [])]) { put(p.y, p.c, .15); put(p.y + 1, p.c, .4); } for (const p of [...(I.near || []), ...(I.two || []), ...(I.aim || [])]) put(p[0], p[1], .2); }
     }
     const F = this.flS || (this.flS = new Map()), k = y * 100 + c, to = this.flM.get(k) ?? .8, v = F.get(k) ?? to, n = v + (to - v) * Math.min(1, this.rdt * 6);
     F.set(k, n); return n;
