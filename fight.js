@@ -2035,7 +2035,7 @@ const FT = (() => {
       S.cmds = [...(S.cmds || []), { k: PK.order, id: cap.id, pk }];
       cap.of = L.length + (PK.waves || []).reduce((a, w) => a + w.ks.length, 0);
     }
-    emit(S, { t: 'wake', ids: L.map(e => e.id), pk, how, boss: L.some(e => e.boss), ...(cap ? { order: PK.order, cap: cap.id } : {}), ...(PK.name ? { n: PK.name } : {}) });
+    emit(S, { t: 'wake', ids: L.map(e => e.id), pk, how, boss: L.some(e => e.boss), ...(cap ? { order: PK.order, cap: cap.id } : {}), ...(PK.name && (PK.d || PK.order) ? { n: PK.name } : {}) });
     for (const e of L) {
       next(S, e);
       const t = prey(S, e);
@@ -2838,6 +2838,16 @@ const FT = (() => {
         if (lidded(S, x)) {
           const n = (x.held || 0) + 1;
           emit(S, { t: 'lid', y: x.p[0], c: x.p[1], n, of: R.lid, k: x.k, dead: n >= R.lid ? 1 : 0 });
+          /* he beats against it from below: whoever stands there feels it, and a rod or a decoy breaks */
+          const u = at(S, ...x.p),
+            d = u.thing ? u.hp : amount(S, { side: 'foe', st: {} }, u, Math.max(1, Math.round(R.lidHit * S.B)))[0];
+          emit(S, { t: 'hit', id: u.id, by: 'lid', d, g: Math.min(u.g, d), ty: 'phys' });
+          if (u === S.me) S.by = 'Whoever is under the hatch';
+          lose(S, u, d, 'hit');
+          if (S.over) {
+            S.waves = left;
+            return;
+          }
           if (n < R.lid) held.push({ ...x, held: n });
           else {
             S.kills++;

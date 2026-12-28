@@ -6,7 +6,7 @@ Object.assign(globalThis, { document: { querySelector: () => null, querySelector
 vm.runInThisContext(fs.readFileSync(G + 'first.js', 'utf8').replace('var GUIDE', 'globalThis.GUIDE').replace("'use strict';", ''));
 let bad = 0, n = 0; const ok = (c, m) => { n++; if (!c && ++bad < 30) console.log('BAD', m); return c; }, words = t => t.replace(/<[^>]+>/g, '').replace(/\{guard\}/, 'Shutter the Lamp').trim().split(/\s+/).length, K = Object.keys(CLASSES), F = EG.FIRST;
 const line = (t, w) => ok(words(t) < 14 && !/[\u2014]|undefined|\{(?!guard|breath)/.test(t), `${w}, ${words(t)} words: ${t}`);
-ok(F.map(f => f.see).join() === 'strike,guard,walk,lit,sig,turn', 'the order'); ok(T10.free === 2, 'the lesson says two squares are free');
+ok(F.map(f => f.see).join() === 'strike,guard,walk,lit,sig,turn', 'the order'); ok(T10.free === 1, 'the lesson says one square is free');
 for (const f of F) for (const q of [f, f.or].filter(Boolean)) { for (const [w, t] of q.dot) line(t, `map ${q.see}, ${w}`); if (Array.isArray(q.les)) line(q.les[1], q.see); else for (const c of K) line(q.les[c] || 'undefined', q.see + ' ' + c); }
 for (const c of K) { globalThis.h = newHero(c); for (const [id, , , t] of GUIDE.MET) line(t(), id); }
 // a turn in which the lesson is done, looked for on copies. Every card, step and signature is tried, then the turn is ended

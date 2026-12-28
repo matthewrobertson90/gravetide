@@ -4,7 +4,7 @@ Read `DESIGN.md` beside this first, then `studio/creative/BRAND.md`. How agents 
 ## What the rules give (done: `fight_data.js`, `fight.js`, `shore10.js`)
 - **Board** `T10.rows` 10, `T10.cols` 9. `S.w.rows`, `FT.cols(S)`. Nothing may write 7 or 8 for the board any more. A saved fight from before is widened when it is loaded.
 - **Up to 8 awake** (`T10.most`), 9 to 12 in a company, the rest on their way.
-- **Two free squares** before the first card (`T10.free` 2). "Knows the House" gives three.
+- **One free square** before the first card (`T10.free` 1; two were tried and made every escape free).
 - `ORDERS[k]` { n, ic, d, ask }, `orderText(k, S)`. `S.cmds` = [{ k, id, pk }] the orders that hold now, `id` the captain. `e.cap` 1 a captain, `e.purse` what he is worth in salt. `FT.under(S, e, k)`.
 - `S.w.packs[i]` { name, d, order } the company; `S.w.land` a key of `SHORE.LANDS` { n, d }. `SHORE.COMPANY`, `SHORE.SETS` (n, t, k, d, o).
 - `GROUND` { oil, shallow, hatch, keg } { n, d }. In `S.w.g`: 1 rock, 2 deep, 3 oil, 4 shallows. `FT.oil(S,y,c)`, `FT.shallow(S,y,c)`, `FT.slick(S, L)` all of the oil that hangs together with L. `S.w.hatch` = [[y, c]]. Kegs are in `S.foes` with `prop: 1`, `k: 'keg'`, `lit: 1` when burning (goes off after their turn); `FT.awake` leaves them out, `S.foes` does not. They sleep never, have no `int`, and every card that hits, shoves or drags may be aimed at one.

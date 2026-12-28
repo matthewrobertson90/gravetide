@@ -161,7 +161,7 @@ const SHORE = (() => {
   // the same as a plain list, for whoever only wants to know who may be met
   const SETS = (X.SETS = COMPANY.map(P => ({ n: P.n, t: P.t, k: all_(P), d: P.d, o: P.o })));
   // life and blows of the rank and file, of the others, of a captain
-  const PAR = (X.PAR = { file: { x: 0.55, bx: 0.45 }, main: { x: 0.8, bx: 0.55 }, cap: { x: 1.1, bx: 0.7 } }),
+  const PAR = (X.PAR = { file: { x: 0.55, bx: 0.52 }, main: { x: 0.8, bx: 0.62 }, cap: { x: 1.1, bx: 0.77 } }),
     FILE = k => FOES[k].w <= 1 && ['husk', 'hound', 'skitter', 'chorister'].includes(k),
     part = k => (FILE(k) ? PAR.file : PAR.main),
     ROLE = (X.ROLE = k => ({ archer: 'S', whaler: 'S', acolyte: 'S', netter: 'S', wisp: 'S', potter: 'S', lamplighter: 'S', cart: 'S', hound: 'L', brute: 'B' })[k] || 'F');
@@ -362,7 +362,7 @@ const SHORE = (() => {
     if (o.room) {
       const Q = X.scene(o.room.rows, 0);
       put(Q);
-      join(o.room.mem.map(m => ({ r: 0, ...m })), { boss: 1, seat: 1, y0: 0, y1: 2, name: o.room.k });
+      join(o.room.mem.map(m => ({ r: 0, ...m })), { boss: 1, seat: 1, y0: 0, y1: 2, name: '' });
       things.push(...(o.room.things || []));
     } else if (o.boss) {
       const him = { k: o.boss, y: 1, c: 3 + Math.floor(rnd() * 2), r: 0, ...(o.bossx ? { x: o.bossx } : {}) },

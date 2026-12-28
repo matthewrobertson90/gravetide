@@ -375,7 +375,7 @@ const EG = (() => {
       see: 'walk',
       odd: 1,
       les: ['Step first', 'Take a free step, then play a card'],
-      dot: [['wake', '<b>Step first: two squares are free.</b> After a card, steps cost breath.']]
+      dot: [['wake', '<b>Step first: one square is free.</b> After a card, steps cost breath.']]
     },
     {
       packs: 2,

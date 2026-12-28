@@ -2,7 +2,7 @@
 // GRAVETIDE 10: everything a fight is made of, as plain data. The rules that read it are in fight.js. No screen, no save.
 // Numbers are written for somebody with Strike 10, Guard 10 and Craft 10 (level 1, bare hands). What is shown and dealt is n * stat / 10, rounded.
 // Strike: what your cards hit for, Might, and what a shove into something does. Guard: how much Guard you gain. Craft: Burn, Poison and Bleed.
-const T10 = { grow: 1.125, growL: 1.225, growB: 1.206, hump: { 3: 1.08 }, lifeAt1: .66, lifeAt5: 1.8, blowAt1: 1.2, blowAt5: 2.95, breath: 3, draw: 4, free: 2, rest: 2, back: 2, exposed: 1.5, weak: .7, shell: .3, bump: 4, deep: 14, freeze: 3, keepGuard: .5, wake: 3, most: 8, close: 3, mend: .12, rows: 10, cols: 9, pinch: 1.5, ranks: .67, grudge: 2, shields: 4, more: 3, moreMax: 4, pile: .25, pileMax: 3, lid: 2, purse: 2, rush: 3, spread: 2, flask: .3, flasks: 2, life: 60, thunder: 4, store: 2, debt: .12, paid: .04, dry: 3, late: 12, last: 25, lone: .5, bite: .5, embers: .25, slams: 3, watch: 2, bossLow: .65, bossFlat: 5, bossTo: 9, spoil: [1 / 2, 1 / 3], spoilTo: 5 };
+const T10 = { grow: 1.125, growL: 1.225, growB: 1.206, hump: { 3: 1.08 }, lifeAt1: .66, lifeAt5: 1.8, blowAt1: 1.2, blowAt5: 2.95, breath: 3, draw: 4, free: 1, rest: 2, back: 2, exposed: 1.5, weak: .7, shell: .3, bump: 4, deep: 14, freeze: 3, keepGuard: .5, wake: 3, most: 8, close: 3, mend: .12, rows: 10, cols: 9, pinch: 1.5, ranks: .67, grudge: 2, shields: 4, more: 3, moreMax: 4, pile: .25, pileMax: 3, lid: 2, lidHit: 6, purse: 2, rush: 3, spread: 2, flask: .3, flasks: 2, life: 60, thunder: 4, store: 2, debt: .12, paid: .04, dry: 3, late: 12, last: 25, lone: .5, bite: .5, embers: .25, slams: 3, watch: 2, bossLow: .65, bossFlat: 5, bossTo: 9, spoil: [1 / 2, 1 / 3], spoilTo: 5 };
 // what each begins with: those who stand in front have more of it
 const LIFE = { reaver: 98, pyre: 64, storm: 53, stalker: 56, binder: 40 };
 
@@ -31,7 +31,7 @@ const orderText = (k, S) => ORDERS[k].d.replace('{m}', S ? Math.max(1, Math.roun
 const GROUND = {
   oil: { n: 'Oil', g: 3, d: 'Fire on one square of it runs through all of it, and burns whoever stands there. Fire from your own cards burns you only if you walk into it.' },
   shallow: { n: 'Shallows', g: 4, d: 'A step out of it counts as two. No fire takes on it.' },
-  hatch: { n: 'Hatch', d: 'Those who come later come up here. While you or anything of yours stands on it, he stays down. Two turns, and he drowns.' },
+  hatch: { n: 'Hatch', d: 'Those who come later come up here. Stand on it, or have somebody of yours do it, and he stays down for a turn but beats against it, which hurts. Two turns running, and he drowns. A rod or a decoy holds him once, then breaks.' },
   keg: { n: 'Powder keg', d: 'Goes off when anything hits it, and hurts everyone next to it, you too. It can be shoved and dragged.' },
 };
 // what stands about and belongs to nobody. In S.foes with prop: 1, never awake, never counted
@@ -311,7 +311,7 @@ const RULES = {
   pguard: { on: 'start', per: 'poison', do: [['guard', 2]] },
   pwalk: { on: 'behindwalk', do: [['poison', 2, 'it']], lim: 3 },
   // the Back Stairs: walking and backs
-  stairs: { f: 1, d: 'You have 3 free squares a turn, not 2, and playing a card does not end them. Walking does not make you bleed.' },
+  stairs: { f: 1, d: 'You have 2 free squares a turn, not 1, and playing a card does not end them. Walking does not make you bleed.' },
   carry: { f: 1, d: 'Half your Guard comes with you when you walk.' },
   wback: { on: 'back', do: [['breath', 1], ['guard', 6]], lim: 1 },
   wguard: { on: 'walk', do: [['guard', 4]], lim: 3 },
