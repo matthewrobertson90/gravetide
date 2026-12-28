@@ -304,7 +304,7 @@ const RULES = {
   yfar: { f: 1, d: 'Everything you shove goes a square further.' },
   yface: { f: 1, d: 'What you shove or drag ends with its back to you. Whoever stands so within 3 squares when you end your turn is Weakened.' },
   // the Kiln: Burn
-  fuse: { f: 1, d: 'Burn on monsters does no harm but doubles each turn, and burners hit 30% softer. When it reaches their life, they go up and set fire to every square round them. A boss goes up when it reaches half of his full life. He loses that much, and a quarter of the fire is left.' },
+  fuse: { f: 1, d: 'Burn on monsters does no harm but doubles each turn, and burners hit 30% softer. When it reaches their life, they go up and set fire to every square round them. A boss goes up when it reaches half of his full life. He loses that much, or as much as his footing lets through, and a quarter of the fire is left.' },
   catch: { f: 1, d: 'At the end of their turn, Burn spreads to every monster within 2 squares of it.' },
   torch: { f: 1, d: 'You leave fire on every square you walk out of. Fire on the ground does not burn you.' },
   kdraw: { on: 'wordkill:burn', do: [['draw', 1], ['breath', 1]], lim: 2 },
