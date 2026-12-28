@@ -416,7 +416,7 @@ if (!process.env.NOBLEND) {
       { fuse: 1 }
     )
   );
-  eq('fuse', burn(S), ['x', 22]);
+  eq('fuse', burn(S), ['x', 30]); /* 3 and the 8 passed on, then his square is set on fire (2) and he stands in it at his turn (2), doubled */
   S = ends(
     'coats',
     at(

@@ -162,6 +162,8 @@ const SHORE = (() => {
   const SETS = (X.SETS = COMPANY.map(P => ({ n: P.n, t: P.t, k: all_(P), d: P.d, o: P.o })));
   // life and blows of the rank and file, of the others, of a captain
   const PAR = (X.PAR = { file: { x: 0.55, bx: 0.52 }, main: { x: 0.8, bx: 0.62 }, cap: { x: 1.1, bx: 0.77 } }),
+    // from tier 4 on they live longer, all of it from tier 7: long enough to do what they came for (studio/twelve/BALANCE.md)
+    GROWN = (X.GROWN = { file: 1.13, main: 1.25, cap: 1.27, from: 3, to: 7 }),
     FILE = k => FOES[k].w <= 1 && ['husk', 'hound', 'skitter', 'chorister'].includes(k),
     part = k => (FILE(k) ? PAR.file : PAR.main),
     ROLE = (X.ROLE = k => ({ archer: 'S', whaler: 'S', acolyte: 'S', netter: 'S', wisp: 'S', potter: 'S', lamplighter: 'S', cart: 'S', hound: 'L', brute: 'B' })[k] || 'F');
@@ -250,6 +252,8 @@ const SHORE = (() => {
     out.waves = (P.W || []).map(([n, ks]) => ({ t: n, ks: ks.map(k => ({ k, ...part(k) })) }));
     if (t >= 10) out.waves[0].ks.push({ k: pick(['husk', 'hound']), ...PAR.file });
     if (o.second) out.waves.push({ t: 4, ks: ['husk', 'hound', 'husk'].map(k => ({ k, ...PAR.file })) });
+    const up = Math.min(1, Math.max(0, (t - GROWN.from) / (GROWN.to - GROWN.from)));
+    if (up > 0) [...'BFSL'].flatMap(r => out[r]).concat(out.C, out.waves.flatMap(w => w.ks)).forEach(q => (q.x *= 1 + up * (GROWN[q.cap ? 'cap' : FILE(q.k) ? 'file' : 'main'] - 1)));
     return out;
   };
   // the places of a scene: { g: rows of ground, at: { C: [[y, c]], ... }, hatch, kegs, things }. y0: the row it begins in
