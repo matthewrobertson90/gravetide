@@ -2607,6 +2607,26 @@ const FIGHT = (() => {
     },
     now_ = () => fit_(C.ahead()),
     ahead_ = N => fit_(FT.ahead(N)),
+    // an order that is looked at and not given yet: how things would stand with it (N), and what ending the turn would cost then (P)
+    ordered = () => {
+      const p = A.sel?.t === 'pal' && A.hov && !S.quiet && !S.order && byId(A.sel.id),
+        O = p && orderAt(p, ...A.hov);
+      if (!O) return null;
+      const key = C.n + '.' + p.id + '.' + JSON.stringify(O);
+      if (A.ord?.key === key && A.ord.S === S) return A.ord;
+      const N = FT.copy(S);
+      N.ev = [];
+      N.order = { pal: p.id, ...O };
+      return (A.ord = { key, S, N, P: ahead_(N) });
+    },
+    thenT = (P, a) =>
+      a.dead
+        ? '<b class="red">Then you fall.</b> '
+        : a.me
+          ? `<b class="${a.me < P.me ? 'ok' : 'red'}">Then you lose ${a.me}${a.me === P.me || P.dead ? '' : `, not ${P.me || 'nothing'}`}.</b> `
+          : P.me || P.dead
+            ? '<b class="ok">Then you lose nothing.</b> '
+            : 'Then you lose nothing. ',
     named = u => !!(u.nm || u.boss || u.run || FT.D(u)?.rival),
     DBS = () => (typeof DB !== 'undefined' && DB) || { spd: 1 },
     say = (n, o) => {
@@ -2998,7 +3018,7 @@ const FIGHT = (() => {
     const b = L.findIndex(x => x.t === 'blow' && x.id === e.id),
       w = L.slice(0, i).findLast(x => x.id === e.id && (x.t === 'tick' || x.t === 'hit')),
       p = pro(e);
-    return { first: FT.diesBefore ? FT.diesBefore(S, e.id, P) : b < 0 || b > i, s: `${w?.t === 'tick' && WORDS[w.k] ? `${WORDS[w.k].n} kills` : 'Something kills'} ${p.him} ${b < 0 || b > i ? `before ${p.he} can strike` : `only after ${p.he} ${p.has} struck`}.` };
+    return { first: FT.diesBefore ? FT.diesBefore(S, e.id, P) : b < 0 || b > i, s: `${b >= 0 && b < i ? `Strike${p.s}, then fall${p.s}` : `Fall${p.s} before ${p.he} strike${p.s}`}${w?.t === 'tick' && WORDS[w.k] ? `: ${WORDS[w.k].n} kills ${p.him}` : ''}.` };
   };
   const mineOf = (P, g0 = S.me.g) => {
     const L = P.hits.filter(h => h.id === 'me');
@@ -3055,6 +3075,12 @@ const FIGHT = (() => {
         x = FT.stand(g.B, q.y, q.c);
       q.k = !x ? '' : x.dead ? 'fall' : x.me > 0 ? 'hurt' : 'safe';
       q.n = Math.max(0, x?.me || 0);
+      if (!q.cost && !q.own) {
+        // no breath, but the way there costs life: he bleeds, or it burns
+        const N = FT.copy(g.B);
+        FT.step(N, q.y, q.c);
+        q.w = Math.max(0, g.B.me.hp - Math.max(0, N.me.hp));
+      }
     }
     if (g.i >= g.L.length) g.done = g.ok = 1;
   };
@@ -3201,6 +3227,11 @@ const FIGHT = (() => {
       I.tracks = tracks(PV, I.links.map(l => l.a));
       I.ghost = { y: sl.y, c: sl.c };
     }
+    const OR = ordered();
+    if (OR) {
+      I.sign = signs(OR.P, I);
+      missing(P, OR.P, I.sign);
+    }
     const key = (y, c) => y * S.w.w + c;
     A.note = null;
     folk_('paint', I, C);
@@ -3289,6 +3320,7 @@ const FIGHT = (() => {
         if (!S.quiet) {
           const N = FT.copy(S);
           FT.step(N, sl.y, sl.c);
+          if (N.me.hp < S.me.hp && !N.over) t[0] += `, lose ${S.me.hp - N.me.hp} on the way`;
           folk_('walk', N, t);
           if (N.over) t.push('you fall');
           else if (!N.quiet) {
@@ -3366,8 +3398,9 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
     }
     if (i >= 0 && A.pre?.then) I.mine = { ...mineOf(A.pre.then, A.pre.N.me.g), then: 1 };
     else if (sl?.t === 'sq') I.mine = null;
+    else if (OR) I.mine = { ...I.mine, then: 1 };
     {
-      const Q = i >= 0 ? A.pre?.then : sl?.t === 'sq' ? null : P,
+      const Q = i >= 0 ? A.pre?.then : sl?.t === 'sq' ? null : OR ? OR.P : P,
         q = Q && !Q.dead && !Q.won && Q.N.me,
         f = i >= 0 ? A.pre?.N.me : S.me;
       if (q && f && (q.y !== f.y || q.c !== f.c))
@@ -3376,7 +3409,7 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
           [q.y, q.c]
         ];
     }
-    I.pin = (i >= 0 ? (A.pre?.then ? pins(A.pre.then, A.pre.N) : A.pre ? [] : pins(P)) : sl?.t === 'sq' ? [] : pins(P)).map(p => p.at);
+    I.pin = (i >= 0 ? (A.pre?.then ? pins(A.pre.then, A.pre.N) : A.pre ? [] : pins(P)) : sl?.t === 'sq' ? [] : OR ? pins(OR.P, OR.N) : pins(P)).map(p => p.at);
     if (movesOn()) {
       I.pals = [];
       if (!sl) I.links = [];
@@ -3391,7 +3424,7 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
         const N = A.pre?.then && A.pre.N;
         if (N) I.ground = groundOf(N.seen === S.seen ? N : { ...N, hand: N.hand.filter(k => S.hand.some(o => o.u === k.u)) }, C.n + '.' + A.sel.u + '.' + JSON.stringify([A.pre.a.y, A.pre.a.c, A.pre.a.id, A.pre.a.dir]), 1);
       } else {
-        I.ground = groundOf(S, C.n + '');
+        I.ground = OR ? groundOf(OR.N, OR.key, 1) : groundOf(S, C.n + '');
         I.faint = sl?.t === 'foe' || sl?.t === 'pal';
         I.figs = !I.faint && (figs() || movesOn());
         I.drops = I.figs;
@@ -3727,7 +3760,7 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
         r = !S.quiet && planOf(p, A.hov && orderAt(p, ...A.hov)),
         t = r?.id && byId(r.id),
         H = HIRES[p.k];
-      s = `<h3>${esc_(nm(p))}<small>${p.hp} of ${p.max}</small></h3>${chips(p) ? `<p class="ch">${chips(p)}</p>` : ''}<p class="do">${S.quiet ? (H ? H.job : 'Fights beside you.') : p.thing ? hitsOn(p) : `${A.hov ? '' : handT(now_())}${r ? `${r.path.length > 1 ? `Walks ${r.path.length - 1}` : 'Stays'}${t ? ` and hits ${nm(t)}` : ''} when you end the turn.${(o => (o?.id && r.id !== o.id ? ` ${nm(byId(o.id))} is too far to hit this turn.` : ''))(A.hov && orderAt(p, ...A.hov))} ` : ''}<u>${S.order ? 'Your order for this turn is given' : A.hov && orderAt(p, ...A.hov) ? 'Tap again to give the order' : 'Tap a square or a monster to order it'}</u>`}</p>${underT(p.y, p.c)}${uSig.of(p)}${swapAt(p) ? `<button class="bare g-b g-do" data-g="swap">Change places<small>${swapAt(p).cost ? swapAt(p).cost + ' breath' : 'your free square'}</small></button>` : ''}`;
+      s = `<h3>${esc_(nm(p))}<small>${p.hp} of ${p.max}</small></h3>${chips(p) ? `<p class="ch">${chips(p)}</p>` : ''}<p class="do">${S.quiet ? (H ? H.job : 'Fights beside you.') : p.thing ? hitsOn(p) : `${(o => (o ? thenT(now_(), o.P) + handT(o.P) : handT(now_())))(ordered())}${r ? `${r.path.length > 1 ? `Walks ${r.path.length - 1}` : 'Stays'}${t ? ` and hits ${nm(t)}` : ''} when you end the turn.${(o => (o?.id && r.id !== o.id ? ` ${nm(byId(o.id))} is too far to hit this turn.` : ''))(A.hov && orderAt(p, ...A.hov))} ` : ''}<u>${S.order ? 'Your order for this turn is given' : A.hov && orderAt(p, ...A.hov) ? 'Tap again to give the order' : 'Tap a square or a monster to order it'}</u>`}</p>${underT(p.y, p.c)}${uSig.of(p)}${swapAt(p) ? `<button class="bare g-b g-do" data-g="swap">Change places<small>${swapAt(p).cost ? swapAt(p).cost + ' breath' : 'your free square'}</small></button>` : ''}`;
     } else if (sl?.t === 'me')
       s = `<h3>You<small>${S.me.hp} of ${S.me.max}</small></h3>${chips(S.me) ? `<p class="ch">${chips(S.me)}</p>` : ''}<p class="tx">${
         S.me.g
@@ -3766,6 +3799,7 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
       s = `${optRow()}${act_}${top ? `<p class="do">${top}</p>` : ''}${dueT() || (top ? '' : `<p class="do">Nothing hits you if you end the turn now.</p>`)}`;
     }
     s = folk_('info', s, C) ?? s;
+    if (sl && S.quiet && !s.includes('data-g="on"')) s = (onBtn().match(/^<button.*?<\/button>/) || [''])[0] + s; /* the way on stays, whatever is looked at before a fight */
     /* what says yes stands in one place, whether the words are under the board or have gone over its far edge: in the corner beside the cards, never with them */
     const yes = A.mode === 'wide' ? null : /<button class="bare g-b g-do" data-g="(?:play|drink2|swap)">.*?<\/button>/.exec(s);
     uHtml(E.dob, yes ? yes[0] : '');
@@ -3970,7 +4004,7 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
     if (S.quiet) return onNext() ? ['', 'All quiet', ''] : S.w.open ? uShr.end(C) : nextWalk() ? ['go', 'Walk on', ''] : ['', 'Nowhere to go', ''];
     if (A.sure?.n === C.n) return ['dead sure', risk(), 'End turn anyway?'];
     const P = now_(),
-      as = selI() >= 0 && A.pre || (A.sel?.t === 'sq' && A.I?.path) ? 'now: ' : '' /* something else is being looked at: this button still speaks of how things stand */,
+      as = selI() >= 0 && A.pre || (A.sel?.t === 'sq' && A.I?.path) || ordered() ? 'now: ' : '' /* something else is being looked at: this button still speaks of how things stand */,
       fell = S.pals.filter(p => p.hp > 0 && !p.thing && P.fell.includes(p.id)).map(nm),
       f = fell.length ? `${fell.join(' and ')} ${fell.length > 1 ? 'fall' : 'falls'}` : '';
     if (P.N.away) return ['dead', 'End turn', 'He gets away'];
@@ -4310,6 +4344,7 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
   const after = () => {
     notes = [];
     A.sel = A.hov = A.pre = null;
+    uHtml(E.dob, ''); /* a button for what is done already */
     drain();
   };
   function playCard(u, a) {
@@ -5009,6 +5044,8 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
       E.f.classList.remove('g-busy');
       S = C.S;
       if (S.over) {
+        A.sel = A.hov = A.pre = null;
+        uHtml(E.dob, ''); /* nothing more to say yes to */
         hud();
         moods();
         if (S.over === 'lost') dot(h.st?.deaths > 0 ? 'again' : 'fall');
