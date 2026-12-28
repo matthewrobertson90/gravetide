@@ -11,7 +11,7 @@ const HELPS = {
   lamplighter: ['He gives Might every second turn, so he is worth killing first, and he has little life.', 'If you cannot reach him, kill or freeze the one he has lit.'],
   whaler: ['Being dragged costs you half of your Guard before the others strike. Keep a rock or a body between you, or keep off his row and column.', 'If he will reach you anyway, stand so that he pulls you away from his friends.'],
   brute: ['He turns to follow you while he winds up, but on the last turn his squares stay where they are. Step aside then.', 'Better still, leave his friends in front of him. Shoves, Chill and [[card/false_]] can put them there.'],
-  netter: ['Each Chill takes one of your free squares away for as long as you have it. Walking still works for breath, so keep one.', 'Step out of the three by three, or stand where other monsters are inside it with you.'],
+  netter: ['Chill takes your free square away for as long as you have it. You can still walk for breath, so keep one.', 'Step out of the three by three, or stand where other monsters are inside it with you.'],
   bloater: ['Kill it while it stands next to its friends and not next to you. The blast hits them as well.', 'Shove it back into them with [[card/shoulder]], [[card/clap]] or [[card/barrel]], then hit it from a distance.'],
   wisp: ['He heals whoever is nearest to him, every second turn. Drag or shove the others away from him, or kill him first: he has little life.'],
   potter: ['The pot follows you until the last turn, then stays. Walk out from under it.', 'A monster caught under it misses a turn, so stand where one of them will follow you in.'],

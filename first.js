@@ -343,7 +343,7 @@ var GUIDE = (() => {
       ['hand', 4, real, () => (h.cls === 'binder' ? '<b>Your dead act after you.</b>' : '<b>Your hired hand acts after you.</b>') + ' Tap them to give an order.'],
       // 12.0: companies and the ground they stand on. Nobody was told of these on the first maps, so everybody hears them, however far along
       ['cap', 6, S => (S.cmds || []).some(o => S.foes.some(e => e.id === o.id && e.hp > 0 && seen(S, e.y, e.c))), () => '<b>They have a captain.</b> His order holds for all until he falls.', 1],
-      ['hatch', 6, S => S.waves.some(w => w.L?.some(x => (S.w.hatch || []).some(q => q[0] === x.p[0] && q[1] === x.p[1]))), () => '<b>Somebody is coming up there.</b> Stand on the hatch to keep him down.', 1],
+      ['hatch', 6, S => S.waves.some(w => w.L?.some(x => (S.w.hatch || []).some(q => q[0] === x.p[0] && q[1] === x.p[1]))), () => '<b>Somebody is coming up there.</b> Standing on the hatch stops him, but hurts.', 1],
       ['pinch', 6, S => FT.awake(S).some(e => FT.pinch(S, e, S.me)), () => '<b>You are caught between two.</b> Both hit half as hard again. Step out.', 1],
       ['keg', 6, S => S.foes.some(k => k.prop && k.k === 'keg' && k.hp > 0 && seen(S, k.y, k.c) && FT.awake(S).some(e => FT.gap(e, k) <= 1)), () => '<b>A powder keg.</b> Hit it, and everyone next to it is hurt.', 1],
       ['oil', 6, S => ground(S, FT.oil), () => '<b>That is oil.</b> Fire on one square runs through all of it.', 1],
