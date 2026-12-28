@@ -76,3 +76,6 @@ Bad Gas 63, In a Hurry 58, Early Tide 70, No Queue 73. Their marks (`s`) can sta
 The last row also has one fewer at tier 5. The Drowned Deacon strikes the last blow far more often than in 11.3 (new characters: 8 > 21 to 25 of their defeats): fewer of them in a company is worth trying first.
 
 Ordinary packs (`mobs.js`, 15 maps a tier): even match 6.1 turns, 42% of life a pack; three tiers over it 4.8 turns, 14%.
+
+## 8. As released
+A careful bot (40 tries a turn, `classes.js 2 40`): even match 92% won (120 maps, standard error 2 to 3; Tallyman 88, Wrecklight 88, Steeplejack 100, Smuggler 88, Wakekeeper 96, each 24 maps, so about 6 either way), two tiers over it 58% (90 maps; Tallyman 61, Wrecklight 39, Steeplejack 56, Smuggler 72, Wakekeeper 61). Ordinary companies at tier 11: 5.5 turns, 39% never touch him, 23% of life a company. The first eight maps of new characters with the quick bot: 100, 100, 87, 93, 80, 87, 77, 80%. Bosses 93%, 7.2 turns. `SHORE.GROWN`: life of a company from tier 4 on, all of it from tier 7. `T10.blowAt5` 2.55, `growB` 1.24. Judge with 40 tries: with 14 to 16 the bot plays far worse than a careful person.

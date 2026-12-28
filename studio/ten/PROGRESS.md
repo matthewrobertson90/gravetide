@@ -1,8 +1,8 @@
 # 12.0: where it stands (28 Dec 2026)
 The fight has changed since the tables below: board 9 by 10, companies, captains, new ground (`studio/twelve/DESIGN.md`). SAVE_GEN is still 10, there was no reset, and fights in progress from 11.3 are carried over. The figures below are of 10.0 and were not measured again.
 - Before the last changes, on part of the plans (`studio/twelve/BALANCE.md`): 75% of maps won at an even match, aim 85 to 92. No run with all fifteen plans and every change.
-- After the last changes and the five class experts: TODO(balance).
-- Players: TODO(players).
+- After the last changes and the five class experts: A careful bot (40 tries a turn, `classes.js 2 40`): even match 92% won (120 maps, standard error 2 to 3; Tallyman 88, Wrecklight 88, Steeplejack 100, Smuggler 88, Wakekeeper 96, each 24 maps, so about 6 either way), two tiers over it 58% (90 maps; Tallyman 61, Wrecklight 39, Steeplejack 56, Smuggler 72, Wakekeeper 61). Ordinary companies at tier 11: 5.5 turns, 39% never touch him, 23% of life a company. The first eight maps of new characters with the quick bot: 100, 100, 87, 93, 80, 87, 77, 80%. Bosses 93%, 7.2 turns.
+- Players: Players who knew nothing, one map each on the last build but one: Steeplejack tier 11: 11 turns, a real choice in 8, 106 of 132 life lost, tension 8, choice 8, power 8, one more 8 (the same class the same afternoon: 2 of 10, no life lost, tension 4, choice 3). Wrecklight tier 10: 21 turns, a choice in 7, tension 5, choice 5, power 9, one more 8. New Tallyman, three maps: tension 5, choice 7, power 9, one more 8. Done after them: an order to your hired hand shows what it costs you, first bosses last longer, no raw names, "Wake them" chooses its square.
 - Not checked on a real phone.
 
 # 10.0: progress

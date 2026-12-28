@@ -1,5 +1,5 @@
 # START HERE: after 12.0 (28 Dec 2026)
-12.0 changed the fight: a board of 9 by 10, written companies with captains and orders, hatches, kegs, oil and shallows, six kinds of ground, and a board that says what each square costs. Why: `studio/twelve/DESIGN.md`. What was decided without asking him: `studio/twelve/DECISIONS.md`. How to add to it: `studio/HANDBOOK.md`. Win rates: TODO(balance). What the last players said: TODO(players). To go back: branch `release-11.3`, if the release made it (step 3 of the release).
+12.0 changed the fight: a board of 9 by 10, written companies with captains and orders, hatches, kegs, oil and shallows, six kinds of ground, and a board that says what each square costs. Why: `studio/twelve/DESIGN.md`. What was decided without asking him: `studio/twelve/DECISIONS.md`. How to add to it: `studio/HANDBOOK.md`. Win rates and what the last players said: `CHANGELOG.md`, 12.0. To go back: branch `release-11.3`, if the release made it (step 3 of the release).
 **Ask the owner first:**
 1. Do they now get to work together before they die, and does he stop to think? Does he still feel powerful?
 2. Does he go for the captain, and is it always right to? If so, the orders do not matter.
@@ -19,8 +19,8 @@ Figures always true. Readable on his Fold (690x735, with browser bars 690x600). 
 
 ## Next, in this order
 1. What he says after playing, above all on a real phone: speed, light, sound have only been measured here, never seen or heard on one.
-2. TODO(balance): what is still outside the aims (85 to 92% at an even match). `studio/twelve/BALANCE.md`, section 7, has proposals that were measured and not made.
-3. TODO(players): what the last players named and nobody has changed.
+2. The Wrecklight: tension 5 for a player at an even match, yet only 39% two tiers over it. The Steeplejack won 100% of 24 even maps with a careful bot. The proposals of the class experts for shared rules (One for One once a card, kegs hurt you less) are in `studio/twelve/classes/`.
+3. Named by the last players and not changed: tall monsters hide you and one another in the upper rows; Dot's or the hired hand's words cover figures when a fight opens; Weakened, Might and Bleed are not explained when a new player first meets them; a square that is struck a turn later is red and says safe; a full-screen find in the middle of an early fight.
 4. Ideas from `studio/twelve/RESEARCH.md` not built: a lit square in the middle worth a breath, a captain who changes once when half of his company are down. High ground is the next kind of ground (`DECISIONS.md`, 10).
 5. How often the captain falls first has not been counted. Above about two in three, his place or his purse is wrong.
 6. How long the monsters' turn takes with eight awake has not been reported.

@@ -27,4 +27,15 @@ Running list. What was chosen, what else was considered, why.
 | 22 | The order | One plate at the top: who commands and what it does | Bubbles over each head; a list at the side | It has to be read once a turn, without looking for it |
 | 23 | The same company twice | Never one of the last five companies (about two maps) | Chance; a fixed order for each chart | You called it repetitive |
 | 24 | Gentle beginning | Blows at low tiers fell again after everything was in (28 Dec, evening) | Fewer monsters; more life for new characters; leave it | Many monsters is the new feeling; it should be there early, only softer |
-| 25 | How hard an even match is | Close to nine won in ten, and two tiers over it about four in ten | Harder everywhere; a switch for difficulty | You choose the tier, so the tier is the switch |
+| 25 | How hard an even match is | A careful player wins about nine in ten at an even match, and about six in ten two tiers over it | Harder everywhere; a switch for difficulty | You choose the tier, so the tier is the switch |
+| 26 | Which player it is balanced for | A bot that thinks further ahead (40 tries a turn), as careful as the test players | The quick bot of earlier versions | The quick bot said 75% where a careful one won 98%. That is why the game was still too easy after the first try |
+| 27 | Where the difficulty comes from late | They live longer from tier 4 on (all of it from tier 7), and blows grow a little faster | Only harder blows; more of them | They have to live long enough to do what they came for |
+| 28 | The Steeplejack's chain | Shock still jumps, but from the third jump on at half strength, unless a rod, shallows, a captain or a boss is there | Leave it (nobody touched him in two fights of three); every figure lower; a limit on Thunder | The big chain is now something you set up. You asked not to cut combinations first: this came last, after the monsters |
+| 29 | The Tallyman | Lifted: his first step costs no Guard, Stand Fast keeps anybody from catching him between two | More life; more Guard | Standing in the middle is the class, and the new board punished it |
+| 30 | The Smuggler | Two item lines that made Collar Up free squares and a card now cost 9 Guard each. Decoys draw from three squares | Less Guard on the card; no change | It was the way out of everything for one breath |
+| 31 | The Wrecklight | Longer chains: Burn passes three squares, whoever goes up sets fire round himself, a stone against ground fire | Only more life | Chains are the fun; life alone is dull |
+| 32 | The Wakekeeper | Her dead may come up out of hatches and hold them | Stronger dead | Gives them a place on the new board |
+| 33 | Characters after the changes to the classes | Nothing was taken from any saved deck, tree or bag | Free points to choose again | Nothing lost its place, so nobody has to rebuild |
+| 34 | "Play it" button | Always bottom right under the board | Beside the words, where it jumped | A thumb learns one place |
+| 35 | A deck without a Guard card | Says so in one line when your last one would go | Forbid it; say nothing | A new player did it unawares, an old one may want it |
+| 36 | "Wake them" | Of the nearest squares that wake them, takes the one where they can do you least | Always the nearest, as before | It put a new player between two of them |
