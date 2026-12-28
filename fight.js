@@ -98,6 +98,15 @@ const FT = (() => {
     wet = (X.wet = (S, y, c) => on(S, y, c) && S.w.g[y][c] === 2),
     oil = (X.oil = (S, y, c) => on(S, y, c) && S.w.g[y][c] === GROUND.oil.g),
     shallow = (X.shallow = (S, y, c) => on(S, y, c) && S.w.g[y][c] === GROUND.shallow.g);
+  // where somebody new can lie or get up: here, or the nearest dry square with nobody on it. out: past the window as well
+  const spot = (S, y, c, out) => {
+    const free = (a, b) => (out || on(S, a, b)) && S.w.g[a]?.[b] != null && S.w.g[a][b] !== 1 && S.w.g[a][b] !== 2 && !at(S, a, b);
+    if (free(y, c)) return [y, c];
+    let o = null,
+      v = 99;
+    for (let a = -9; a <= 9; a++) for (let b = -9; b <= 9; b++) if (Math.abs(a) + Math.abs(b) < v && free(y + a, c + b)) [o, v] = [[y + a, c + b], Math.abs(a) + Math.abs(b)];
+    return o || [y, c];
+  };
   const gap = (X.gap = (a, b) => {
       const as = (a.s || 1) - 1,
         bs = (b.s || 1) - 1,
@@ -1605,6 +1614,7 @@ const FT = (() => {
   const getUp = (S, k, y, c, trait, part) => {
     const d = DEAD[k],
       n = Math.ceil(Math.round((d.hp * S.K.ps.life) / 10) / part);
+    [y, c] = spot(S, y, c); /* somebody may be standing on the grave */
     S.pals.push({
       id: 'p' + ++S.eid,
       side: 'us',
@@ -1824,14 +1834,14 @@ const FT = (() => {
         }
         if (S.ps[i] || !n || !P.mem.length) return;
         S.ps[i] = 1;
-        for (const m of P.mem) S.foes.push(mk(S, m.k, m.y, m.c, { ...m, L: P.L, pk: i, slp: 1 }));
+        for (const m of P.mem) S.foes.push(mk(S, m.k, ...(BOSS[m.k] ? [m.y, m.c] : spot(S, m.y, m.c, 1)), { ...m, L: P.L, pk: i, slp: 1 }));
         emit(S, { t: 'pack', i });
         return;
       }
       if (S.ps[i] || P.y1 < S.top) return;
       if (P.y0 < S.top) return;
       S.ps[i] = 1;
-      for (const m of P.mem) S.foes.push(mk(S, m.k, m.y, m.c, { ...m, pk: i, slp: 1 }));
+      for (const m of P.mem) S.foes.push(mk(S, m.k, ...(BOSS[m.k] ? [m.y, m.c] : spot(S, m.y, m.c, 1)), { ...m, pk: i, slp: 1 }));
       emit(S, { t: 'pack', i });
     });
   });
@@ -3382,7 +3392,10 @@ const FT = (() => {
     kegs(S);
     bring(S);
     follow(S);
-    if (S.pals[0] && wall(S, S.pals[0].y, S.pals[0].c)) follow(S);
+    if (S.pals[0] && (wall(S, S.pals[0].y, S.pals[0].c) || wet(S, S.pals[0].y, S.pals[0].c))) {
+      S.pals[0].y = -9;
+      follow(S);
+    }
     fresh(S);
     return S;
   };

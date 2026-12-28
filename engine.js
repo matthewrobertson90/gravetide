@@ -194,6 +194,7 @@ function mendHero(h) {
   if (h.news && !(typeof h.news === 'object' && Array.isArray(h.news.opens))) delete h.news;
   if (h.pending)
     try {
+      h.pending = Run.widen(h.pending);
       const R = new Run(h, h.pending.map, h.pending);
       R.ahead();
       if (!R.S.me || (!R.P && !BOSS[h.pending.map.boss])) throw 0;

@@ -14,7 +14,7 @@ class Run {
     this.lvl0 = h.lvl;
     this.log = [];
     if (snap) {
-      const { w, S, seed, opened, picked, way } = JSON.parse(JSON.stringify(snap));
+      const { w, S, seed, opened, picked, way } = JSON.parse(JSON.stringify(Run.widen(snap)));
       this.way = way || null;
       this.kit();
       this.w = w;
@@ -218,4 +218,138 @@ class Run {
     return o;
   }
 }
+// A fight or a map written down before 12.0, when the board was 7 by 8, made to fit the board of 9 by 10. Gives a new one and leaves the old as it was; what fits already is given back as it is.
+// A chart gets a column on either side, so everything moves one to the right; the way down two rows on top as well. An open shore stays as it is and only the window grows. Whoever is awake stays where he was to everybody else.
+Run.widen = snap => {
+  const W = snap?.w;
+  if (!W || !snap.S || !(W.rows < T10.rows || (W.cols || W.w) < T10.cols)) return snap;
+  const q = JSON.parse(JSON.stringify(snap)),
+    { w, S } = q,
+    A = L => (Array.isArray(L) ? L : []),
+    w0 = w.w,
+    r0 = w.rows,
+    c0 = w.cols || w0,
+    dc = w.open ? 0 : 1,
+    dy = w.fixed ? T10.rows - r0 : 0; // how far everything moves
+  // ---------- what holds a place: { y, c }, [y, c], y * w.w + c, 'chest' + y + '_' + c
+  const at = o => {
+      if (o && Number.isFinite(o.y) && Number.isFinite(o.c)) {
+        if (o.y >= 0) o.y += dy; /* -9: nowhere yet */
+        o.c += dc;
+      }
+      return o;
+    },
+    sq = p => [p[0] + dy, p[1] + dc],
+    key = k => (Math.floor(k / w0) + dy) * w.w + (k % w0) + dc,
+    keys = o => Object.fromEntries(Object.entries(o || {}).map(([k, v]) => [key(+k), v])),
+    who = u => {
+      at(u);
+      if (u?.int?.at) u.int.at = sq(u.int.at);
+      return u;
+    },
+    aim = a => {
+      at(a);
+      A(a?.at).forEach(at);
+    };
+  if (dc) {
+    const side = (r, c) => (r[c] === 2 ? 2 : 0);
+    w.w = w0 + 2;
+    w.g = w.g.map(r => [side(r, 0), ...r, side(r, w0 - 1)]);
+    for (let i = 0; i < dy; i++) w.g.unshift(Array(w.w).fill(0));
+    while (w.g.length < T10.rows) w.g.push(Array(w.w).fill(0));
+    w.h = w.g.length;
+    if (w.me) w.me = sq(w.me);
+    if (w.gate >= 0) w.gate += dy;
+    aim(w.aim);
+    A(w.things).forEach(at);
+    for (const p of A(w.packs)) {
+      at(p);
+      p.y0 += dy;
+      p.y1 += dy;
+      A(p.mem).forEach(at);
+    }
+    for (const u of [S.me, ...A(S.pals), ...A(S.foes)]) who(u);
+    aim(S.aim);
+    at(S.soul);
+    at(S.order);
+    S.fire = keys(S.fire);
+    S.graveOf = keys(S.graveOf);
+    S.graves = A(S.graves).map(key);
+    for (const l of A(S.late)) {
+      at(l.a);
+      if (l.a?.cells) l.a.cells = l.a.cells.map(sq);
+    }
+    for (const v of A(S.waves)) {
+      for (const k of A(v.ks)) who(k?.u);
+      for (const x of A(v.L)) {
+        x.p = sq(x.p);
+        who(x.o?.u);
+      }
+    }
+    q.opened = A(q.opened).map(k => String(k).replace(/(\d+)_(\d+)$/, (_, y, c) => `${+y + dy}_${+c + dc}`));
+    /* new ground that nobody can walk to is water */
+    const seen = new Set(),
+      L = [[S.me.y, S.me.c]];
+    while (L.length) {
+      const [y, c] = L.pop(),
+        v = w.g[y]?.[c];
+      if (v == null || v === 1 || v === 2 || seen.has(y * w.w + c)) continue;
+      seen.add(y * w.w + c);
+      for (const [a, b] of FT.DIR) L.push([y + a, c + b]);
+    }
+    w.g.forEach((r, y) => [0, w.w - 1].forEach(c => !r[c] && !seen.has(y * w.w + c) && (r[c] = 2)));
+  }
+  // ---------- the window: the old one lies inside the new one, with as few more sleepers in it as can be
+  w.rows = T10.rows;
+  if (w.open) w.cols = T10.cols;
+  const cols = w.cols || w.w,
+    lim = (v, a, b) => Math.max(a, Math.min(b, v)),
+    t0 = S.top + dy,
+    l0 = (S.col || 0) + dc,
+    asleep = (t, l) => S.foes.filter(e => e.hp > 0 && e.slp && e.y >= t && e.y < t + w.rows && e.c >= l && e.c < l + cols).length + A(w.packs).filter((p, i) => !S.ps[i] && A(p.mem).some(m => m.y >= t && m.y < t + w.rows && m.c >= l && m.c < l + cols)).length;
+  let b = null;
+  for (let t = lim(t0, 0, w.h - w.rows); t >= lim(t0 + r0 - w.rows, 0, w.h - w.rows); t--)
+    for (let l = lim(l0, 0, w.w - cols); l >= lim(l0 + c0 - cols, 0, w.w - cols); l--) {
+      const v = S.quiet ? 0 : asleep(t, l) * 9 + Math.abs(l0 - 1 - l);
+      if (!b || v < b.v) b = { v, t, l };
+    }
+  S.top = b.t;
+  S.col = b.l;
+  // blows that are counted from the edge of the window fall where they were shown
+  for (const e of S.foes) {
+    const i = e.int;
+    if (!i) continue;
+    if (i.k === 'comb') i.lane = e.lane = (((i.lane ?? 0) % c0) + l0 - S.col) % cols;
+    if ((i.k === 'rows' && (t0 - S.top) % 2) || (i.k === 'cols' && (l0 - S.col) % 2)) i.odd = i.odd ? 0 : 1;
+  }
+  // ---------- what 12.0 knows besides
+  S.cmds ??= [];
+  S.struck ??= 0;
+  S.mores ??= 0;
+  w.mend ??= w.open ? OPEN.K.mend : w.fixed ? 0 : T10.mend;
+  w.hatch ??= [];
+  w.kegs ??= [];
+  const Z = { ...S, w, ev: [] },
+    P = w.open && OPEN.PLACES[w.o?.p];
+  if (P) {
+    /* none in the middle of a fight: a keg may stand in the way of what is shown */
+    const full = new Set([S.me, ...S.pals, ...S.foes.filter(e => e.hp > 0), ...w.packs.flatMap(p => A(p.mem))].map(u => u.y + ',' + u.c));
+    w.hatch = P.hatch.map(p => p.slice());
+    w.kegs = P.kegs.filter(([y, c]) => !w.g[y][c] && !full.has(y + ',' + c) && (S.quiet || !FT.on(Z, y, c))).map(p => p.slice());
+    for (const p of w.kegs) Z.foes.push(FT.foe(Z, 'keg', ...p));
+  }
+  // ---------- companies who lie in the part that has come into sight
+  /* 11.3 could begin a trip with your hired hand in the water: he comes to you, in a fight to the nearest dry square */
+  for (const p of S.pals)
+    if (p.hp > 0 && p.y >= 0 && FT.wet(Z, p.y, p.c)) {
+      const d = q => Math.abs(q[0] - p.y) + Math.abs(q[1] - p.c),
+        q = !S.quiet && FT.box(Z, p.y, p.c, 9).filter(q => !FT.wall(Z, ...q) && !FT.wet(Z, ...q) && !FT.at(Z, ...q)).sort((a, b) => d(a) - d(b))[0];
+      if (q) [p.y, p.c] = q;
+      else p.y = -9;
+    }
+  S.quiet ? FT.scroll(Z) : FT.bring(Z);
+  const { w: _, ev, ...o } = Z;
+  q.S = o;
+  return q;
+};
 if (typeof module !== 'undefined') module.exports = { ...require('./build10.js'), Run };

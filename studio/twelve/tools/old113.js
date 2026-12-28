@@ -1,0 +1,25 @@
+// Fights and maps in progress as 11.3 wrote them down (h.pending), for tests/widen.js. Plays the game as it was with its own bot, all classes, and stops at every kind of moment.
+// node studio/twelve/tools/old113.js /tmp/old out.json [n=360] [small=0: only so many, as different as can be, for tests/old113.json]
+const [, , OLD, OUT, N = 360, SMALL = 0] = process.argv, fs = require('fs'), at = p => require('path').resolve(OLD, p);
+{ let a = 1; Math.random = () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const { hero, C } = require(at('studio/ten/tools/par.js')), { think, walkOn, seed, r, any } = require(at('studio/ten/tools/bot.js'));
+Object.assign(globalThis, require(at('endgame.js')), require(at('aims.js')), require(at('people.js')), require(at('open.js')), require(at('might.js')), require(at('down.js'))); const E0 = require(at('engine.js'));
+const P = Object.values(C.PLANS), cache = {}, js = x => JSON.parse(JSON.stringify(x)), out = [], cnt = {};
+const mk = (p, t, s) => (h => { if (h.hand) (h.hired ??= {})[h.hand] = 1; return h; })(js(cache[p.cls + p.deck + t + s] ??= Object.assign(E0.newHero(p.cls), hero(p, t, s), { st: { kills: 0, maps: 40, deaths: 0, turns: 0 } })));
+const RV = ['r_ferryman', 'r_widow', 'r_diver', 'r_twins', 'r_magistrate', 'r_boy'], KIND = ['boss', 'open', 'fork', 'strip', 'down', 'run', 'rival', 'open', 'hold', 'soul', 'down', 'boss'];
+// what is special about a moment, so that the small sample has some of each
+const tags = (k, h, S) => [k + (S.quiet ? ' quiet' : ' fight'), h.cls, ...(S.late.length ? ['late'] : []), ...(S.graves.length ? ['graves'] : []), ...(Object.keys(S.fire).length ? ['fire'] : []), ...(S.waves.some(w => w.L) ? ['waves'] : []), ...(S.waves.some(w => w.ks.some(q => q.u)) ? ['waiting'] : []), ...(S.soul?.st === 'wait' ? ['soul'] : []),
+  ...(S.order ? ['order'] : []), ...(S.pals.some(p => p.thing) ? ['thing'] : []), ...S.foes.filter(e => e.hp > 0 && !e.slp && e.int).map(e => (e.boss ? 'boss ' : '') + e.int.k + (e.int.at ? ' at' : '')), ...S.foes.filter(e => e.boss && !e.slp).map(e => e.k)];
+let i = 0; while (out.length < +N && i < N * 4) {
+  const k = KIND[i % KIND.length], p = P[(i * 7 + (i / 12 | 0)) % P.length], t = 1 + (i * 5) % 16, h = mk(p, t, i % 3 + 1); seed(i + 1); C.setSeed(i + 9); i++;
+  let R; if (k === 'open') { h.sea = Math.max(6, t); R = new Run(h, OPEN.go(h, i % 4 ? 'ribs' : 'marsh')); } else if (k === 'down') R = new Run(h, DOWN.start(h, 0)); else {
+    const T = ['strip', 'run', 'hold', 'rival'].includes(k) ? Math.max(5, t) : t, M = EG.build(h, { chart: { id: i * 7 + 3, cid: 'm' + ((T - 1) * 3 + i % 3), t: T, r: 0, m: i % 5 ? [] : ['full'], aim: ['strip', 'run', 'hold'].includes(k) ? k : null } }); M.seed = i * 91 + 5; if (!['strip', 'run', 'hold'].includes(k)) M.aim = null; if (k === 'fork') M.fork = 1; if (k === 'rival') { M.rival = RV[i % 6]; } if (k === 'soul') { M.soul = PEOPLE.list[i % 24].id; M.soul1 = 1; } R = new Run(h, M); }
+  const stops = [1 + Math.floor(r() * 8), 9 + Math.floor(r() * 25), k === 'boss' ? 'boss' : 35 + Math.floor(r() * 20)]; let g = 0;
+  while (!R.over && stops.length && g++ < 220) { const S = R.S; S.ev.length = 0; if (S.late.length && (cnt.late || 0) < 8 && r() < .5) stops.unshift(0);
+    const stop = stops[0] === 'boss' ? S.foes.some(e => e.boss && !e.slp && e.hp > 0 && e.hp < e.max * .8) : g >= stops[0];
+    if (stop) { stops.shift(); /* now and then in the middle of a turn */ if (!S.quiet && !R.ask && r() < .6) { for (let j = 0; j < 2 && !R.over && !R.quiet; j++) { const L = FT.steps(R.S), q = any(Object.values(L)); const c = Math.floor(r() * R.S.hand.length), a = R.S.hand[c] && any(FT.aims(R.S, c) || []); if (a) R.play(c, a); else if (q) R.step(q.y, q.c); } } { const p = !R.over && !R.quiet && r() < .4 && FT.pals(R.S)[0], O = p && FT.orderOk(R.S, p); if (O && O.at.length) { const q = any(O.at); R.order(p.id, { y: q[0], c: q[1] }); } } if (R.over) break;
+      const s = R.snap(), T = tags(k, h, R.S); h.pending = s; const q = js(h); h.pending = null; for (const x of T) cnt[x] = (cnt[x] || 0) + 1; out.push({ k, T, turn: R.S.turn, h: q }); if (R.S.quiet && r() < .5) continue; continue; }
+    if (R.ask) DOWN.auto(R, {}); else if (S.quiet) { if (k === 'open') { if (!OPEN.auto(R, {})) break; } else { if (!walkOn(S)) break; R.touch(); } } else { if (S.me.hp < S.me.max * .35) R.drink(); think(S, { tries: 8 }); R._a = null; if (R.P) R.P.after(R); else R.touch(); } }
+}
+let L = out; if (+SMALL) { L = []; const have = {}; while (L.length < +SMALL) { const v = q => q.T.reduce((a, x) => a + 1 / (1 + (have[x] || 0) * 3), 0) - JSON.stringify(q).length / 3e4, b = out.filter(q => !L.includes(q)).sort((a, q) => v(q) - v(a))[0]; if (!b) break; L.push(b); for (const x of b.T) have[x] = (have[x] || 0) + 1; } }
+fs.writeFileSync(OUT, '[\n' + L.map(q => JSON.stringify(q)).join(',\n') + '\n]\n'); console.log(L.length, 'of', out.length, 'written,', Math.round(fs.statSync(OUT).size / 1024), 'KB'); console.log(Object.entries(cnt).sort().map(([k, v]) => k + ' ' + v).join(', '));
