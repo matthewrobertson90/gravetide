@@ -2,7 +2,7 @@
 // GRAVETIDE 10: everything a fight is made of, as plain data. The rules that read it are in fight.js. No screen, no save.
 // Numbers are written for somebody with Strike 10, Guard 10 and Craft 10 (level 1, bare hands). What is shown and dealt is n * stat / 10, rounded.
 // Strike: what your cards hit for, Might, and what a shove into something does. Guard: how much Guard you gain. Craft: Burn, Poison and Bleed.
-const T10 = { grow: 1.125, growL: 1.225, growB: 1.222, hump: { 3: 1.08 }, lifeAt1: .66, lifeAt5: 1.8, blowAt1: 1.2, blowAt5: 2.55, breath: 3, draw: 4, free: 1, rest: 2, back: 2, exposed: 1.5, weak: .7, shell: .3, bump: 4, deep: 14, freeze: 3, keepGuard: .5, wake: 3, most: 8, close: 3, mend: .12, rows: 10, cols: 9, pinch: 1.5, ranks: .67, grudge: 2, shields: 4, more: 3, moreMax: 4, pile: .25, pileMax: 3, lid: 2, lidHit: 6, purse: 2, rush: 3, spread: 2, flask: .3, flasks: 2, life: 60, thunder: 4, store: 2, debt: .12, paid: .04, dry: 3, late: 12, last: 25, lone: .5, jumps: 2, later: .5, bite: .5, embers: .25, slams: 3, watch: 2, bossLow: .65, bossFlat: 5, bossTo: 9, spoil: [1 / 2, 1 / 3], spoilTo: 5 };
+const T10 = { grow: 1.125, growL: 1.225, growB: 1.222, hump: { 3: 1.08 }, lifeAt1: .66, lifeAt5: 1.8, blowAt1: 1.2, blowAt5: 2.55, breath: 3, draw: 4, free: 1, rest: 2, back: 2, exposed: 1.5, weak: .7, shell: .3, bump: 4, deep: 14, freeze: 3, keepGuard: .5, wake: 3, most: 8, close: 3, mend: .12, rows: 10, cols: 9, pinch: 1.5, ranks: .67, grudge: 2, shields: 4, more: 3, moreMax: 4, pile: .25, pileMax: 3, lid: 2, lidHit: 6, purse: 2, rush: 3, spread: 2, flask: .3, flasks: 2, life: 60, thunder: 4, store: 2, debt: .12, paid: .04, dry: 3, late: 12, last: 25, draws: 3, lone: .5, jumps: 2, later: .5, bite: .5, embers: .25, slams: 3, watch: 2, bossLow: .65, bossFlat: 5, bossTo: 9, spoil: [1 / 2, 1 / 3], spoilTo: 5 };
 // what each begins with: those who stand in front have more of it
 const LIFE = { reaver: 98, pyre: 64, storm: 53, stalker: 56, binder: 40 };
 
@@ -104,8 +104,8 @@ const CARDS = {
   slipby: { n: 'Slip By', cls: 'stalker', cost: 0, ty: 'move', art: 'slipstream', aim: 'step', rng: 2, draw: 1, drawIf: 'back', tx: 'Walk up to {rng}. Draw a card if you end beside somebody who is not facing you.' },
   coat: { n: 'Collar Up', cls: 'stalker', cost: 1, ty: 'guard', art: 'frostherald', look: 'bastion', aim: 'self', guard: 24, carry: 1, tx: '{g} Guard. It comes with you if you walk this turn.' },
   gut: { n: 'Gutting Knife', cls: 'stalker', cost: 1, ty: 'hit', art: 'bonecyclone', look: 'venomfang', aim: 'near', area: 'one', v: 9, backX: 3, tx: 'Hit one next to you for {v}. From behind, three times as much, not twice.' },
-  decoy: { n: 'Set a Decoy', cls: 'stalker', cost: 1, ty: 'move', art: 'cr_decoy', look: 'hex', aim: 'far', rng: 3, area: 'spot', rad: 0, empty: 1, decoy: 6, rung: 3, tx: 'Stand a decoy within {rng}. It has {decoy} life. Everyone within 2 of it goes for it. A boss turns to it.' },
-  murk: { n: 'Murkbloom', cls: 'stalker', cost: 1, ty: 'hit', el: 'void', art: 'plaguebloom', aim: 'far', rng: 3, area: 'spot', rad: 1, fx: { poison: 3 }, rung: 6, tx: 'Everyone round a square: {poison} Poison.' },
+  decoy: { n: 'Set a Decoy', cls: 'stalker', cost: 1, ty: 'move', art: 'cr_decoy', look: 'hex', aim: 'far', rng: 3, area: 'spot', rad: 0, empty: 1, decoy: 6, rung: 3, tx: 'Stand a decoy within {rng}. It has {decoy} life. Everyone within 3 of it goes for it. A boss turns to it.' },
+  murk: { n: 'Murkbloom', cls: 'stalker', cost: 1, ty: 'hit', el: 'void', art: 'plaguebloom', aim: 'far', rng: 3, area: 'spot', rad: 1, v: 3, fx: { poison: 4 }, rung: 6, tx: 'Hit everyone round a square for {v}. {poison} Poison.' },
   behind: { n: 'Round the Back', cls: 'stalker', cost: 1, ty: 'move', art: 'roundback', look: 'slipstream', aim: 'foe', rng: 4, blink: 1, draw: 1, guard: 14, rung: 9, tx: 'Come up behind one within {rng}. {g} Guard. Draw a card.' },
   callin: { n: 'Call It In', cls: 'stalker', cost: 1, ty: 'hit', el: 'void', art: 'callin', look: 'detonate', aim: 'foe', rng: 4, area: 'one', need: 'poison', by: 'poison', mul: 3, clear: 'poison', rung: 12, tx: 'One within {rng} takes {mul} times its Poison at once. Then it is gone.' },
   lampout: { n: 'Lamp Out', cls: 'stalker', cost: 1, ty: 'guard', art: 'malice', look: 'warhorn', aim: 'self', area: 'ring', rad: 2, face: 1, guard: 14, rung: 16, tx: 'Everyone within {rad} turns their back on you. {g} Guard.' },
@@ -304,10 +304,10 @@ const RULES = {
   czero: { f: 1, d: 'Cards that cost nothing also give 3 Guard.' },
   // the Marsh: Poison
   brew: { f: 1, d: 'Poison on monsters no longer falls.' },
-  pspread: { on: 'kill', if: 'poison', do: [['poison', 4, 'by']], lim: 3 },
-  pweak: { on: 'word:poison', do: [['weak', 1, 'it']], lim: 1 },
+  pspread: { on: 'kill', if: 'poison', do: [['poison', 3, 'all']], lim: 3 },
+  pweak: { on: 'word:poison', do: [['weak', 1, 'it']], lim: 3 },
   pdraw: { on: 'wordkill:poison', do: [['draw', 1], ['breath', 1]], lim: 2 },
-  pback: { on: 'back', do: [['poison', 3, 'it']], lim: 3 },
+  pback: { on: 'back', do: [['poison', 5, 'it']], lim: 3 },
   pguard: { on: 'start', per: 'poison', do: [['guard', 2]] },
   pwalk: { on: 'behindwalk', do: [['poison', 2, 'it']], lim: 3 },
   // the Back Stairs: walking and backs

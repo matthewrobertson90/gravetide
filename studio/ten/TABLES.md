@@ -35,8 +35,8 @@ Made by `node studio/ten/tools/tables.js`. Do not edit. Figures are for level 1:
 | Smuggler | Slip By | 0 | move | Walk up to 2. Draw a card if you end beside somebody who is not facing you. | 1 |
 | Smuggler | Collar Up | 1 | guard | 24 Guard. It comes with you if you walk this turn. | 1 |
 | Smuggler | Gutting Knife | 1 | hit | Hit one next to you for 9. From behind, three times as much, not twice. | 1 |
-| Smuggler | Set a Decoy | 1 | move | Stand a decoy within 3. It has 6 life. Everyone within 2 of it goes for it. A boss turns to it. | 3 |
-| Smuggler | Murkbloom | 1 | hit | Everyone round a square: 3 Poison. | 6 |
+| Smuggler | Set a Decoy | 1 | move | Stand a decoy within 3. It has 6 life. Everyone within 3 of it goes for it. A boss turns to it. | 3 |
+| Smuggler | Murkbloom | 1 | hit | Hit everyone round a square for 3. 4 Poison. | 6 |
 | Smuggler | Round the Back | 1 | move | Come up behind one within 4. 14 Guard. Draw a card. | 9 |
 | Smuggler | Call It In | 1 | hit | One within 4 takes 3 times its Poison at once. Then it is gone. | 12 |
 | Smuggler | Lamp Out | 1 | guard | Everyone within 2 turns their back on you. 14 Guard. | 16 |
@@ -71,24 +71,24 @@ Made by `node studio/ten/tools/tables.js`. Do not edit. Figures are for level 1:
 | Spread Net | Takes in one square more all round. | 16 |
 | Double Handful | Takes one more body. | 14 |
 | Bodkin | Goes through everybody in its line. | 2 |
-| The Narrows | Takes only one body, twice as hard. | 13 |
-| Weather Board | Shoves what it hits a square. | 24 |
-| Tow Line | Drags what it hits a square towards you. | 16 |
+| The Narrows | Takes only one body, twice as hard. | 14 |
+| Weather Board | Shoves what it hits a square. | 25 |
+| Tow Line | Drags what it hits a square towards you. | 17 |
 | Tap on the Shoulder | What it hits turns its back on you. | 30 |
-| Echoing | Lands again at the start of your next turn, on the same ones, for half. | 22 |
-| Rising Swell | As your third card or later in a turn, it lands twice. | 38 |
+| Echoing | Lands again at the start of your next turn, on the same ones, for half. | 23 |
+| Rising Swell | As your third card or later in a turn, it lands twice. | 39 |
 | Shallow Breath | As your first card in a turn, it costs 1 less. | 7 |
-| Dead Weight | Costs 1 more and lands twice. | 38 |
+| Dead Weight | Costs 1 more and lands twice. | 39 |
 | Bad Company | Your hired hand strikes what it hits, if they can reach. | 30 |
-| Comes Back | If it kills, it comes back to your hand. Once a turn. | 25 |
+| Comes Back | If it kills, it comes back to your hand. Once a turn. | 26 |
 | Old Hand | Stays in your hand until you play it, without using your keep. | 59 |
 | Sure Feet | After it, you may walk a square for free. | 55 |
 | Copper Wire | Jumps to one more next to the first, for half. | 9 |
-| Kindle | Leaves fire on the squares it hits. | 20 |
-| Gutting | From behind, it also leaves 5 Bleed. | 25 |
-| Rimebind | Leaves 1 Chill. | 25 |
+| Kindle | Leaves fire on the squares it hits. | 21 |
+| Gutting | From behind, it also leaves 5 Bleed. | 26 |
+| Rimebind | Leaves 1 Chill. | 26 |
 | Lamprey | You gain 3 Guard for each one it hits. | 30 |
-| Whetted | Against somebody unhurt, counts as from behind. | 25 |
+| Whetted | Against somebody unhurt, counts as from behind. | 26 |
 
 ## Stones
 | Place | Stone | Rule |
@@ -143,10 +143,10 @@ Made by `node studio/ten/tools/tables.js`. Do not edit. Figures are for level 1:
 | The Long Count | Come Prepared | When a fight begins: draw 2 cards. |
 | The Long Count | Small Change | Cards that cost nothing also give 3 Guard. |
 | The Marsh | **Great:** Strong Stock | Poison on monsters no longer falls. |
-| The Marsh | Goes Round the Village | When you kill a poisoned monster: 4 Poison on everyone within 2 of them. 3 times a turn. |
-| The Marsh | Queasy | When you leave Poison on somebody: 1 Weakened on them. Once a turn. |
+| The Marsh | Goes Round the Village | When you kill a poisoned monster: 3 Poison on everyone awake. 3 times a turn. |
+| The Marsh | Queasy | When you leave Poison on somebody: 1 Weakened on them. 3 times a turn. |
 | The Marsh | Funeral Cakes | When Poison kills: draw a card and 1 breath. Twice a turn. |
-| The Marsh | Under the Ribs | When you hit from behind: 3 Poison on them. 3 times a turn. |
+| The Marsh | Under the Ribs | When you hit from behind: 5 Poison on them. 3 times a turn. |
 | The Marsh | Bad Air | At the start of your turn, for each monster with Poison: 2 Guard. |
 | The Marsh | In Passing | When you walk past somebody’s back: 2 Poison on them. 3 times a turn. |
 | The Back Stairs | **Great:** Knows the House | You have 2 free squares a turn, not 1, and playing a card does not end them. Walking does not make you bleed. |
@@ -477,8 +477,8 @@ One or two amounts, sometimes a word, and always exactly one line that changes a
 | Rank | Eel Knives leaves twice the Poison and hits for half. |
 | Fleet | Slip By goes 2 squares further. |
 | Wary | Slip By also gives 6 Guard where you stop. |
-| Snug | Collar Up draws a card. |
-| Light | After Collar Up you may walk 2 squares for free. |
+| Snug | Collar Up gives 9 Guard less and draws a card. |
+| Light | Collar Up gives 9 Guard less, and you may walk 2 squares for free after it. |
 | Barbed | Gutting Knife also leaves 4 Bleed. |
 | Little | Gutting Knife costs nothing and hits for half. |
 | Cheap | Set a Decoy costs nothing. |
@@ -645,7 +645,7 @@ One or two amounts, sometimes a word, and always exactly one line that changes a
 | Flensing Hook | Grave Axe | 1 | When you shove or drag somebody: 2 Bleed on them. 4 times a turn. (x2) | Tallyman |
 | Hushblade | Tidecutter | 5 | Sleepers take three times from a hit, not twice, and companies wake a square later. When you hit from behind: 1 breath and 6 Guard. Once a turn. | Smuggler |
 | Choirmaster's Baton | Bone Sceptre | 5 | When whoever fights beside you hits: 1 Exposed on them. Twice a turn. Toll the Bell costs nothing. | Wakekeeper |
-| Only a Scratch | Rot Knife | 4 | When you kill a poisoned monster: 4 Poison on everyone within 2 of them. 3 times a turn. When you leave Poison on somebody: 1 Weakened on them. Once a turn. | Smuggler |
+| Only a Scratch | Rot Knife | 4 | When you kill a poisoned monster: 3 Poison on everyone awake. 3 times a turn. When you leave Poison on somebody: 1 Weakened on them. 3 times a turn. | Smuggler |
 | Two Shores | Grave Axe | 9 | Everything you shove goes a square further. From behind, you hit for two and a half times, not twice. Whoever has his back to you within 3 squares when you end your turn is Weakened. Flensing Sweep also hits the squares either side of you. | Tallyman |
 | Drowned Sun | Drowned Staff | 13 | At the end of their turn, Burn spreads to every monster within 2 squares of it. At the start of your turn, for each monster with Burn: 3 Guard. Wrong Stars costs 1. | Wrecklight |
 | The Shut Door | Kite Shield | 1 | At the start of a turn, if you held your square: 8 Guard. When your Guard stops a whole blow: 1 Chill on them. Twice a turn. |  |
@@ -692,7 +692,7 @@ One or two amounts, sometimes a word, and always exactly one line that changes a
 | Final Argument | Gauntlets | 9 | When you play a Guard card: 2 damage to everyone next to you. 3 times a turn. Your Might also adds to every Guard card. |  |
 | Warm Feet | Slippers | 5 | You leave fire on every square you walk out of. For each square you walk: 4 Guard. 3 times a turn. You have 2 free squares a turn, not 1, and playing a card does not end them. Walking does not make you bleed. | Wrecklight |
 | Mourning Tide | Pearl Amulet | 12 | Burn on monsters does no harm but doubles each turn, and burners hit 30% softer. When it reaches their life, they go up. A boss goes up when it reaches half of his full life. He loses that much, and a quarter of the fire is left. When you hit a burning monster: 1 Burn on them. 4 times a turn. | Wrecklight |
-| Needle and Thread | Tooth Amulet | 6 | When you hit from behind: 3 Poison on them. 3 times a turn. When you hit from behind: 3 Bleed on them. 3 times a turn. |  |
+| Needle and Thread | Tooth Amulet | 6 | When you hit from behind: 5 Poison on them. 3 times a turn. When you hit from behind: 3 Bleed on them. 3 times a turn. |  |
 | Undertow Loop | Rime Ring | 6 | When you shove or drag somebody: 5 Guard. 3 times a turn. When you shove or drag somebody: 1 Chill on them. Twice a turn. |  |
 | Sea Wall Seal | Rime Ring | 14 | If a Guard card is your third card in a turn, draw a card. A blow your Guard stops whole leaves nothing on you. When your Guard stops a whole blow: 1 Might and 3 Guard. Twice a turn. Sea Wall costs 1. | Tallyman |
 | Best Foot | Treads | 5 | When a fight begins: 2 free squares to walk. From the side, you hit half as hard again. |  |

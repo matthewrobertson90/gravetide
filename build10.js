@@ -662,8 +662,10 @@ const GEAR = (() => {
     ),
     p_coat1: P(
       'coat',
-      'Collar Up draws a card.',
+      'Collar Up gives {9guard} Guard less and draws a card.',
       c => {
+        if (c.draw) return;
+        c.guard -= 9;
         c.draw = 1;
         c.tx += ' Draw a card.';
       },
@@ -671,8 +673,10 @@ const GEAR = (() => {
     ),
     p_coat2: P(
       'coat',
-      'After Collar Up you may walk 2 squares for free.',
+      'Collar Up gives {9guard} Guard less, and you may walk 2 squares for free after it.',
       c => {
+        if (c.steps) return;
+        c.guard -= 9;
         c.steps = 2;
         c.tx += ' 2 free squares to walk.';
       },
@@ -716,7 +720,7 @@ const GEAR = (() => {
       'Murkbloom also leaves 1 Chill.',
       c => {
         c.fx.chill = 1;
-        c.tx = 'Everyone round a square: {poison} Poison, 1 Chill.';
+        c.tx = 'Hit everyone round a square for {v}. {poison} Poison, 1 Chill.';
       },
       'Cold'
     ),
@@ -725,7 +729,7 @@ const GEAR = (() => {
       'Murkbloom reaches a square further round.',
       c => {
         c.rad = 2;
-        c.tx = 'Everyone within 2 of a square: {poison} Poison.';
+        c.tx = 'Hit everyone within 2 of a square for {v}. {poison} Poison.';
       },
       'Creeping'
     ),
