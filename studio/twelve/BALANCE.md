@@ -47,7 +47,7 @@ By class at an even match, 11.3 > 12.0 before the last changes: Tallyman 72 > 69
 | 12.0 before | 100 | 98 | 83 | 75 | 82 | 78 | 77 | 82 |
 | one fewer at tiers 3 to 5 | 100 | 98 | 88 | 85 | 85 | 77 | 80 | 82 |
 
-Maps 6 and 7 are still about ten lower. As the town really makes them (`early.js`) the careful bot won 94 to 100% in 11.3 and 97 to 100% in 12.0, in every class but the Wakekeeper, whose 12.0 run did not finish. That was before the last changes, but for the Wrecklight (97%). `EG.FIRST` was left alone.
+Maps 6 and 7 are still about ten lower. As the town really makes them (`early.js`, 32 maps a class) the careful bot won 94 to 100% in 11.3 and 97 to 100% in 12.0, but the Wakekeeper fell from 97 to 88 (one standard error 6). That was before the last changes, except the Wrecklight's 97. `EG.FIRST` was left alone.
 
 **Watch:** with the last change the Wrecklight beats 23% of his first bosses in under three turns (6% before; 31 bosses).
 
