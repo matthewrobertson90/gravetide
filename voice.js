@@ -26,6 +26,7 @@ const DOT_LINES = {
   fall: { t: 'I have you. Let go of everything, and I will wind you in.', when: 'the first fall of a character', p: 1 },
   again: { t: 'Up you come. We will get you dry and look at your gear.', when: 'any later fall', p: 1 },
   clear: { t: 'That is the last of them. Come up when you are ready.', when: 'a map is won' },
+  leave: { t: 'That will do. Hold on tight, I am bringing you up.', when: 'he leaves the wreck with some of them still standing' },
   deep: { t: 'It is a long way down from here. I will keep the rope tight.', when: 'the way down into the deep is taken' },
   back: { t: 'There you are. I have never had that much rope out.', when: 'back from the deep, on your own feet', p: 1 },
   home: { t: 'You are back. Your coat is where you left it.', when: 'the harbour, after two days or more away' },

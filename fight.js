@@ -3386,9 +3386,10 @@ const FT = (() => {
   };
   // what an act has rung, from what happened (N: how it stands after it, S: before): { n bells, card: the card itself rang one, dead: how many deaths did, up: it opens the Listener }. What no longer fits on the rail is not counted
   X.rang = (S, N) => {
-    const o = { n: 0, card: 0, dead: 0, up: !!N.rise && !S.rise };
+    const o = { n: 0, card: 0, dead: 0, kills: 0, up: !!N.rise && !S.rise }; // kills: how many die, though there may be fewer bells left to ring
     for (const e of N.ev || [])
-      if (e.t === 'din' && e.d > 0) {
+      if (e.t === 'die' && e.id[0] === 'e' && e.why !== 'din' && !S.foes.find(q => q.id === e.id)?.prop) o.kills++;
+      else if (e.t === 'din' && e.d > 0) {
         o.n += e.d;
         if (e.why === 'card') o.card = 1;
         else if (e.why === 'kill') o.dead += e.d;

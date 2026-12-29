@@ -235,10 +235,10 @@ class Run {
 // ---------- 13.0: what mattered on this outing, in a few numbers. Only for what Dot says after a fall (hints.js). Written from the events after every act, taken back by Undo, kept in a fight that waits; nothing in the rules reads it ----------
 // t turns ended in a fight. br breath left over. moved turns in which you moved. lost life lost, and of it: strike, slam, pinch (between two of them), din (the Listener). hurt turns that cost a tenth of your life; of those gh with a Guard card still in the hand, ws with a square in reach that would have cost half or less
 // c how often each card, g Guard cards played, hits yours, back from behind, sh how often you moved one of them. sore[k]: life, turns with it, turns in which you did nothing about it. who[kind]: life, turns. sl slams that hit, pn blows between two, found by the Listener, firm blows that footing held back, trip leaders who went down, crowd the most blows in one turn, long the longest fight
-// hand: { k, t } your hired hand fell, in that turn of a fight. last: your life at the start of the last turn, as a share. part: 1 it was begun by an older version, so nothing can be said to have never happened
+// hand: { k, t } your hired hand fell, in that turn of a fight. last: your life at the start of the last turn, as a share. maw: the turn (as t counts) in which he rang the last bell himself. bit: he stood in the Listener's mouth as his last turn ended: 2 he had opened it in that turn, 1 it was open before. part: 1 it was begun by an older version, so nothing can be said to have never happened
 Run.rec = (q, old) => {
   const O = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : null),
-    z = { t: 0, br: 0, moved: 0, lost: 0, strike: 0, slam: 0, pinch: 0, din: 0, hurt: 0, gh: 0, ws: 0, g: 0, hits: 0, back: 0, sh: 0, sl: 0, pn: 0, found: 0, firm: 0, trip: 0, crowd: 0, long: 0, last: 1, part: 0 },
+    z = { t: 0, br: 0, moved: 0, lost: 0, strike: 0, slam: 0, pinch: 0, din: 0, hurt: 0, gh: 0, ws: 0, g: 0, hits: 0, back: 0, sh: 0, sl: 0, pn: 0, found: 0, firm: 0, trip: 0, crowd: 0, long: 0, last: 1, part: 0, maw: 0, bit: 0 },
     o = { ...z, c: {}, who: {}, sore: { burn: [0, 0, 0], poison: [0, 0, 0], bleed: [0, 0, 0] }, hand: null };
   if (!O(q)) return old ? { ...o, part: 1 } : o;
   for (const k in z) if (Number.isFinite(q[k])) o[k] = q[k];
@@ -293,7 +293,11 @@ Run.see = (R, S0, S, L) => {
     }
   }
   R.lost += lost;
-  if (!end) return;
+  if (!end) {
+    if (!S0.rise && L.some(e => e.t === 'rising')) R.maw = R.t + 1;
+    return;
+  }
+  R.bit = S0.rise && FT.riseCells(S0).some(p => p[0] === S0.me.y && p[1] === S0.me.c) ? (R.maw === R.t + 1 ? 2 : 1) : 0;
   const m = S0.me,
     st = m.st;
   R.t++;

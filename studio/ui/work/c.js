@@ -150,7 +150,7 @@ const FIGHT = (() => {
     },
     thenT = (P, a) =>
       a.dead
-        ? '<b class="red">Then you fall.</b> '
+        ? `${costsT(P, a).replace('if you then end the turn, you', 'Then you').replace(/<\/b>$/, '.</b>')} `
         : a.me
           ? `<b class="${a.me < P.me ? 'ok' : 'red'}">Then you lose ${a.me}${a.me === P.me || P.dead ? '' : `, not ${P.me || 'nothing'}`}.</b> `
           : P.me || P.dead
@@ -750,12 +750,42 @@ const FIGHT = (() => {
     const c = S.hand[i] && FT.card(S, S.hand[i]);
     return S.w.d?.hide ? 3 : c?.backX || (FT.has(S, 'wbehind') ? 2.5 : T10.back);
   };
-  const costsT = (now, a) =>
-    a.dead
-      ? '<b class="red">if you then end the turn, you fall</b>'
-      : a.me === now.me
-        ? `End turn still costs ${now.me ? `<b>${now.me}</b>` : 'nothing'}`
-        : `End turn then costs <b class="${a.me < now.me ? 'ok' : 'red'}">${a.me || 'nothing'}</b>, not ${now.me || 'nothing'}`;
+  // by how much he falls: all that gets through, less the life he has by then
+  const fallBy = (P, hp = S.me.hp) => Math.max(1, P.hits.filter(h => h.id === 'me').reduce((a, h) => a + h.d - h.g, 0) - hp),
+    the_ = e => (named(e) ? nm(e).replace(/^The /, 'the ') : 'the ' + nm(e)),
+    strikes = P => [...new Set(P.hits.filter(h => h.id === 'me' && h.d > 0 && h.by?.[0] === 'e' && !h.burst).map(h => h.by))],
+    who_ = (id, P) => byId(id) || P?.N?.foes.find(e => e.id === id),
+    // why it is worse after it: whoever reaches you now and did not before, or else the reason that has grown the most
+    worse = (now, a) => {
+      const was = strikes(now),
+        L = strikes(a).filter(id => !was.includes(id)).map(id => who_(id, a)).filter(Boolean);
+      if (L.length) return `: ${L.length > 2 ? `${L.length} more of them` : L.map(e => esc_(the_(e))).join(' and ')} ${L.length > 1 ? 'reach' : 'reaches'} you now`;
+      const A0 = new Map(FT.madeOf(onMe(now))),
+        g = FT.madeOf(onMe(a)).filter(([k]) => k !== 'own').map(([k, n]) => [k, n - (A0.get(k) || 0)]).sort((p, q) => q[1] - p[1])[0];
+      return g && g[1] > 0 ? `: ${g[1]} more from ${FROM[g[0]]}` : '';
+    },
+    // whose blow it is that takes the last of him
+    killer = (P, hp = S.me.hp) => {
+      let n = hp;
+      for (const h of P.hits) if (h.id === 'me' && (n -= h.d - h.g) <= 0) {
+        const e = who_(h.by, P);
+        return h.by === 'din' ? 'the Listener' : e ? (e.prop ? 'the keg' : the_(e)) : WORDS[h.by] ? WORDS[h.by].n : '';
+      }
+      return '';
+    };
+  // hp: the life he has by then, if what is looked at takes some
+  const costsT = (now, a, hp) => {
+    if (a.dead) {
+      const n = fallBy(a, hp),
+        m = now.dead ? fallBy(now) : 0,
+        k = killer(a, hp),
+        why = !now.dead || n > m ? worse(now, a) : '';
+      return `<b class="red">if you then end the turn, you ${now.dead && n <= m ? 'still ' : ''}fall by ${n}${now.dead && n !== m ? `, not ${m}` : ''}${why || (k ? `: ${esc_(k)} strikes last` : '')}</b>`;
+    }
+    return a.me === now.me
+      ? `End turn still costs ${now.me ? `<b>${now.me}</b>` : 'nothing'}`
+      : `End turn then costs <b class="${a.me < now.me ? 'ok' : 'red'}">${a.me || 'nothing'}</b>, not ${now.me || 'nothing'}${a.me > now.me ? worse(now, a) : ''}`;
+  };
   const thenWalk = q => {
     if (S.quiet || !FT.steps(S)[FT.key(S, q.y, q.c)]) return null;
     const N = FT.copy(S);
@@ -1223,7 +1253,7 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
       const who = m.U.length ? packT(m.U) : '',
         of = m.H.map(q => `<b>${q.d}</b> of ${/^[A-Z]/.test(nm(q.u)) && named(q.u) ? esc_(nm(q.u)) + '\u2019s' : 'the ' + esc_(nm(q.u)) + '\u2019s'} life`),
         them = m.n ? `<b class="ok">The Listener takes ${m.n === 1 ? 'one' : m.n} of them</b>: ${[who && esc_(who), ...of].filter(Boolean).join(' and ')}.` : 'The Listener takes none of them.';
-      return `${them} ${m.me ? `<b class="red">${tried ? 'You would stand in it too' : 'Stay and it takes you too'}: ${m.me} life, Guard or not.</b>` : `<b class="ok">It misses you.</b>`} `;
+      return `${them} ${m.me ? `<b class="red">${tried ? 'You would stand in it too' : 'Stay and it takes you too'}: ${m.me} life, Guard or not.</b>` : P.dead ? '' : `<b class="ok">It misses you.</b>`} `;
     },
     // how to get out of it on foot, as things stand this moment
     outT = () => {
@@ -1239,8 +1269,9 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
   const rangT = N => {
     const q = FT.rang(S, N);
     if (!q.n && !q.up) return '';
-    const w = [q.card ? `your ${SAYS.nth(N.nc)} card` : '', q.dead ? (q.dead > 1 ? `${q.dead} deaths` : 'a death') : ''].filter(Boolean).join(' and ');
-    return q.up ? `<b class="red">Rings the last bell: the Listener opens under you</b>` : `<b class="wrn">Rings ${q.n > 1 ? q.n + ' bells' : 'a bell'}</b>${w ? ` (${w})` : ''}`;
+    const w = [q.card ? `your ${SAYS.nth(N.nc)} card` : '', q.kills ? (q.kills > 1 ? `${q.kills} deaths` : 'a death') : ''].filter(Boolean).join(' and ');
+    /* there are no more bells than hang there: three deaths can ring the last two */ const all = !q.up && (N.din || 0) >= FT.dinFull(S) && q.kills + q.card > q.n;
+    return q.up ? `<b class="red">Rings the last bell: the Listener opens under you</b>` : `<b class="wrn">Rings ${all ? (q.n > 1 ? `the last ${q.n} bells` : 'the last bell') : q.n > 1 ? q.n + ' bells' : 'a bell'}</b>${w ? ` (${w})` : ''}`;
   };
   // his footing: how much of it is left, what has shaken it already and what still would
   const footT = e => {
@@ -1271,11 +1302,22 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
       return L.filter(e => e.t === 'wake' && S.ps[e.pk] !== 2).map(e => e.pk);
     },
     sleepT = P => P.map(k => (L => (L.length ? packT(L) : 'somebody further up'))(S.foes.filter(e => e.hp > 0 && e.slp && e.pk === k && FT.on(S, e.y, e.c)))).join(' and ');
+  // yours who die by what is looked at itself (N: how it stands after it), and by what. Not one that is given up for it on purpose
+  const diesNow = N => {
+    const by = id => {
+        const h = (N.ev || []).slice(0, N.ev.findIndex(e => e.t === 'die' && e.id === id)).findLast(e => e.id === id && (e.t === 'hit' || e.t === 'tick')),
+          e = h && byId(h.by);
+        return h?.by === 'din' ? ', to the Listener' : e?.prop ? ', to the keg' : h?.burst && e ? `, as ${named(e) ? '' : 'the '}${esc_(nm(e))} bursts` : '';
+      },
+      L = S.pals.filter(p => p.hp > 0 && !p.thing && !(N.pals.find(q => q.id === p.id)?.hp > 0) && (N.ev || []).some(e => e.t === 'die' && e.id === p.id));
+    return [N.over === 'lost' ? `<b class="red">You fall by this${by('me')}</b>` : '', ...L.map(p => `<b class="red">${esc_(nm(p))} falls at once${by(p.id)}</b>`)].filter(Boolean).join('. ');
+  };
   function seen() {
     // what the thing you point at would do, in words
     const o = [],
       r = A.pre;
     if (!r) return '';
+    /* first of all: who of yours it kills there and then, before any turn is ended */ o.push(diesNow(r.N));
     const L = r.L.filter(x => x.side === 'foe' && (x.d || x.dead) && !byId(x.id)?.prop),
       kg = S.foes.filter(e => e.prop && e.hp > 0),
       off = kg.filter(e => r.L.some(x => x.id === e.id && x.dead)).length,
@@ -1327,7 +1369,7 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
       else if (r.N.foes.find(e => e.id === id)?.fool) o.push(`${nm(byId(id))} finds no friend to strike`);
     }
     if (c.blink && r.a?.id) o.unshift(`You stand behind ${named(byId(r.a.id)) ? '' : 'the '}${nm(byId(r.a.id))}`);
-    if (r.then && now && (r.then.dead || r.then.me !== now.me || went)) o.push(costsT(now, r.then));
+    if (r.then && now && (r.then.dead || r.then.me !== now.me || went)) o.push(costsT(now, r.then, r.N.me.hp));
     if (r.then?.maw && !(now?.maw && now.maw.me === r.then.maw.me && now.maw.gone.length + now.maw.hurt.length === r.then.maw.gone.length + r.then.maw.hurt.length)) o.push(mawT(r.then, 1).trim().replace(/\.(<\/b>)?$/, '$1'));
     /* the order that bears on it, by name: One for One */ {
       const g = L.some(x => x.dead) && r.L.find(x => x.side === 'foe' && !x.dead && x.st.might > 0),
@@ -1337,7 +1379,7 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
     if (r.then) {
       const f = handsIn(r.then);
       for (const p of f) o.push(`<b class="red">${esc_(nm(p))} falls if you then end the turn</b>`);
-      for (const p of handsIn(now)) if (!f.includes(p)) o.push(`<b class="ok">${esc_(nm(p))} no longer falls</b>`);
+      for (const p of handsIn(now)) if (!f.includes(p) && (r.N.pals.find(q => q.id === p.id)?.hp > 0)) o.push(`<b class="ok">${esc_(nm(p))} no longer falls</b>`);
     }
     if (r.N.quiet && !S.quiet && r.N.over !== 'won') o.push('<b class="ok">that wins the fight</b>');
     const
@@ -1441,7 +1483,7 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
     else if (sl?.t === 'sq') {
       const p = FT.steps(S)[FT.key(S, sl.y, sl.c)];
       const ch = chestAt(sl.y, sl.c);
-      s = `${ch ? `<h3>A chest</h3><p class="tx">${ch}</p>` : ''}<p class="do">${p ? `${!S.quiet && A.walk ? capt(costsT(now_(), A.walk)) + '. ' + (A.there?.rise && !S.rise ? rangT(A.there) + '. ' : '') + mawT(A.walk, 1) + handT(A.walk) : ''}${A.short ? `<b class="wrn">${A.short}.</b> ` : ''}<u>Tap again to walk there</u>${!S.quiet && p.cost && FT.whyStep?.(S) ? `. ${FT.whyStep(S)}` : ''}` : FT.wall(S, sl.y, sl.c) ? 'This is in the way. Nobody walks or shoots through it.' : FT.wet(S, sl.y, sl.c) ? (S.w.open && uShr.wet(C, sl.y, sl.c)) || 'Deep water. Anyone small shoved in drowns.' : 'Too far for the breath you have.'}</p>${groundT(sl.y, sl.c)}`;
+      s = `${ch ? `<h3>A chest</h3><p class="tx">${ch}</p>` : ''}<p class="do">${p ? `${A.there && !S.quiet ? (t => (t ? t + '. ' : ''))(diesNow(A.there)) : ''}${!S.quiet && A.walk ? capt(costsT(now_(), A.walk, A.there?.me.hp)) + '. ' + (A.there?.rise && !S.rise ? rangT(A.there) + '. ' : '') + mawT(A.walk, 1) + handT(A.walk) : ''}${A.short ? `<b class="wrn">${A.short}.</b> ` : ''}<u>Tap again to walk there</u>${!S.quiet && p.cost && FT.whyStep?.(S) ? `. ${FT.whyStep(S)}` : ''}` : FT.wall(S, sl.y, sl.c) ? 'This is in the way. Nobody walks or shoots through it.' : FT.wet(S, sl.y, sl.c) ? (S.w.open && uShr.wet(C, sl.y, sl.c)) || 'Deep water. Anyone small shoved in drowns.' : `Too far for the breath you have.${S.quiet || !FT.whyStep?.(S) ? '' : ` ${FT.whyStep(S)}`}`}</p>${groundT(sl.y, sl.c)}`;
     } else if (S.quiet && S.w.open) s = onBtn() + uShr.say(C, notes, !!onNext());
     else if (C.ask) s = '';
     else if (S.quiet && aimOn()) s = `${onBtn()}<p class="do"><b>${AIMS.INFO[S.aim.k].do}</b></p>`;
@@ -1694,6 +1736,8 @@ return q && !['din', 'pinch'].includes(q[0]) ? `<b class="wrn">${q[1]} of what h
     // they hang in two halves with room for the words between them. The more are rung the hotter all of them are: so much harder are you hit
     return `<i class="g-din${up ? ' up' : n >= f - 1 ? ' loud' : ''}${call ? ' call' : ''}" style="--n:${f};--h:${up ? 1 : f > 1 ? (Math.max(0, n - 1) / (f - 1)).toFixed(2) : 0}" data-g="din" role="img" aria-label="${up ? 'The Listener is coming up' : `The Din, ${n} of ${f}`}"><b>${up ? 'It comes' : 'Din'}</b>${Array.from({ length: f }, (_, i) => `<u class="${up ? 'x' : i < n ? (end != null && i >= end ? 'x off' : i >= was ? 'x new' : 'x') : i < to || call ? 'add' : ''}${i === mid ? ' mid' : ''}" style="--i:${i}"></u>`).join('')}</i>`;
   };
+  // a wreck gives nothing up unless he stands on it: said on the button that ends the turn, or two turns go by beside it
+  const offT = (P, slim, as) => (!as && S.aim?.k === 'strip' && S.ps[0] === 2 && AIMS.look(S, P)?.st === 'off' ? (slim ? '. Not on the wreck' : '. You are not on the wreck') : '');
   function endText() {
     if (A.busy) return ['', 'Wait', ''];
     if (S.over || C.ask) return ['', '', ''];
@@ -1727,7 +1771,7 @@ return q && !['din', 'pinch'].includes(q[0]) ? `<b class="wrn">${q[1]} of what h
       last = S.aim?.k === 'strip' && S.aim.n < S.aim.need && N?.n >= S.aim.need; /* the crate that is enough */
     if (last && !as) return ['', 'End turn', `${slim ? 'Last crate' : 'Last crate: then leave and win, or stay'}${P.me ? `. Lose ${P.me}` : ''}${f ? `. ${f}` : ''}`, P.me || f ? 'red' : 'ok'];
     /* lit only when nothing useful is left: no card, and no step while something would still find you */ const out = !S.hand.some((k, i) => FT.aims(S, i).length) && !(P.me > 0 && Object.keys(FT.steps(S)).length);
-    return [out ? 'go' : '', 'End turn', as + (!slim && !as && S.aim && AIMS.ok(S.aim.k) && AIMS.look(S, P)?.st === 'on' ? (S.aim.k === 'hold' ? 'winch turns, ' : 'crate comes up, ') : '') + (P.maw && !as ? mawS(P, slim) : '') + (P.me > 0 ? `${slim && !as && mawS(P, 1) ? '-' : 'lose '}${P.me}${(k => (k.length && !(slim && P.maw) ? `, ${k.map(q => WORDS[q].n).join(' and ')}` : slim || as || f || P.maw ? '' : (q => (q ? `, ${q[1]} from ${FROM[q[0]]}` : ''))(madeS(onMe(P)))))(Object.keys(FT.leaves(P.N, P.N.ev)))}` : as ? 'nothing' : P.maw ? 'not you' : slim ? 'lose nothing' : 'nothing gets through') + (f ? `. ${f}` : ''), P.me > 0 || f ? 'red' : 'ok'];
+    return [out ? 'go' : '', 'End turn', as + (!slim && !as && S.aim && AIMS.ok(S.aim.k) && AIMS.look(S, P)?.st === 'on' ? (S.aim.k === 'hold' ? 'winch turns, ' : 'crate comes up, ') : '') + (P.maw && !as ? mawS(P, slim) : '') + (P.me > 0 ? `${slim && !as && mawS(P, 1) ? '-' : 'lose '}${P.me}${(k => (k.length && !(slim && P.maw) ? `, ${k.map(q => WORDS[q].n).join(' and ')}` : slim || as || f || P.maw ? '' : (q => (q ? `, ${q[1]} from ${FROM[q[0]]}` : ''))(madeS(onMe(P)))))(Object.keys(FT.leaves(P.N, P.N.ev)))}` : as ? 'nothing' : P.maw ? 'not you' : slim ? 'lose nothing' : 'nothing gets through') + offT(P, slim, as) + (f ? `. ${f}` : ''), P.me > 0 || f ? 'red' : 'ok'];
   }
   // what ending the turn would cost for good: you, or the one you hired. One of the raised dead does not count
   const risk = () => {
@@ -2793,7 +2837,7 @@ return q && !['din', 'pinch'].includes(q[0]) ? `<b class="wrn">${q[1]} of what h
         if (S.over === 'lost') dot(h.st?.deaths > 0 ? 'again' : 'fall');
         else if (S.over === 'home') dot('back');
         else if (S.soul?.st === 'safe') dot('stove');
-        else dot('clear');
+        else dot(S.aim?.k === 'strip' && FT.awake(S).length ? 'leave' : 'clear');
         return over(S.over === 'won' ? 1100 : S.over === 'home' ? 0 : 900);
       }
       A.sel = A.hov = null;
@@ -2961,6 +3005,8 @@ return q && !['din', 'pinch'].includes(q[0]) ? `<b class="wrn">${q[1]} of what h
     onNext,
     figs,
     risk,
+    view,
+    costsT,
     endText,
     over,
     get S() {

@@ -333,7 +333,9 @@
       const t = this.I.aimT,
         o = this.obj;
       if (!t?.tag || !o || !this.aim) return [];
-      const p = o.k === 'strip' ? o.at.reduce((a, b) => (b.y > a.y ? b : a)) : o;
+      /* on the wreck: written on one of its own squares, the nearest to you where nobody stands, in two short lines so that it reaches over no other. While Move is open the squares tell their figures there */
+      if (o.k === 'strip') return this.wreckTag(x, t.tag, z);
+      const p = o;
       if (p.y < this.top || p.y >= this.top + ROWS) return [];
       const q = this.at(p.y, p.c),
         f = 13 * z;
@@ -342,8 +344,26 @@
         h = 19 * z,
         cx = clamp(q.x, this.R.x + w / 2 + 2, this.R.x + this.R.w - w / 2 - 2),
         /* on its base, or on its head if somebody stands before it */ front = o.k === 'hold' && [...this.V.values()].some(v => !v.dead && !v.leave && v.c <= o.c && v.c + v.w > o.c && v.y > o.y && v.y <= o.y + 1),
-        cy = o.k === 'hold' ? q.y + (front ? -1.12 : 0.1) * q.s : (q.y + this.at(p.y + 1, p.c).y) / 2; /* between two rows, so that it lies on no figure */
+        cy = o.k === 'hold' ? q.y + (front ? -1.12 : 0.1) * q.s : q.y;
       return [{ x0: cx - w / 2, x1: cx + w / 2, y0: cy - h / 2, y1: cy + h / 2, f, aim: 1 }];
+    },
+    wreckTag(x, s, z) {
+      if (this.I.free) return [];
+      const m = this.hero,
+        L = this.obj.at.filter(p => p.y >= this.top && p.y < this.top + ROWS && ![...this.V.values()].some(v => !v.dead && !v.leave && p.y >= v.y && p.y < v.y + v.h && p.c >= v.c && p.c < v.c + v.w)),
+        p = L.sort((a, b) => (m ? Math.hypot(a.y - m.y, a.c - m.c) - Math.hypot(b.y - m.y, b.c - m.c) : 0) || b.y - a.y)[0];
+      if (!p) return [];
+      const q = this.at(p.y, p.c),
+        W = s.split(' '),
+        L2 = [W[0], W.slice(1).join(' ')];
+      let f = 13 * z;
+      x.font = `700 ${f}px ${FN}`;
+      const w0 = Math.max(...L2.map(t => x.measureText(t).width)) + 8 * z,
+        k = Math.min(1, (q.s * 0.94) / w0),
+        w = w0 * k,
+        h = Math.min(q.s * 0.8, 30 * z * k);
+      f *= k;
+      return [{ x0: q.x - w / 2, x1: q.x + w / 2, y0: q.y - h / 2, y1: q.y + h / 2, f, aim: 1, L: L2, at: [p.y, p.c] }];
     },
     plate(x, b, s, [bg, edge, ink], f) {
       x.fillStyle = bg;
@@ -357,7 +377,9 @@
       x.textAlign = 'center';
       x.textBaseline = 'middle';
       x.fillStyle = ink;
-      x.fillText(s, (b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2 + 0.8);
+      const mx = (b.x0 + b.x1) / 2,
+        my = (b.y0 + b.y1) / 2 + 0.8;
+      b.L ? b.L.forEach((t, i) => x.fillText(t, mx, my + (i - 0.5) * f * 1.02)) : x.fillText(s, mx, my);
       x.textBaseline = 'alphabetic';
     },
     // is the plaque "Captain" there: while his company wakes, while he or his order is touched, and otherwise only where no plate hangs near him. The pennant says it all the time

@@ -77,10 +77,16 @@ const HINTS = (() => {
         ({ v }) => ({ burn: `${Cap(turns(v.n))} of Burn, standing in one place. Shallows would have put it out as well.`, poison: `${Cap(turns(v.n))} of Poison, and every breath was spent. Which card could have waited?`, bleed: `${Cap(turns(v.n))} of bleeding on the move. It closes when you hold your square.` })[v.k]
       ]
     },
+    /* he fell in its mouth: that is the reason, whatever else there was, at the first fall too */ maw: {
+      sure: 1,
+      ...how('About the Din', 'din'),
+      f: ({ R }) => (R.bit ? 0.99 : 0),
+      s: [({ R }) => (R.bit > 1 ? 'You rang the last bell yourself and ended the turn in the Listener’s mouth. What could have waited until next turn?' : 'The Listener was open, and you ended the turn on its ground. What kept you there?'), ({ R }) => (R.bit > 1 ? 'The card that rang the last bell opened the Listener under your own feet. How many bells were ringing before it?' : 'The Listener takes whoever still stands there, Guard or not. How much breath was left to walk out?'), ({ R }) => `${R.bit > 1 ? 'You filled the bells and then stayed to hear the Listener.' : 'You stayed on the Listener’s ground.'} Every bell makes their blows harder too: what would have quieted one?`]
+    },
     din: {
       lvl: 1,
       ...how('About the Din', 'din'),
-      f: ({ R }) => (!R.found ? 0 : Math.min(0.95, 0.5 + 0.1 * R.found + 0.5 * share(R.din, R.lost))),
+      f: ({ R }) => (!R.found || R.bit ? 0 : Math.min(0.95, 0.5 + 0.1 * R.found + 0.5 * share(R.din, R.lost))),
       s: [({ R }) => `The Listener found you ${R.found > 1 ? n_(R.found) + ' times' : 'once'}. Do you keep an eye on the bells before the last card?`, () => 'You were still standing there when the Listener closed. How much breath do you like to have left when the last bell goes?', () => 'The Listener took a good piece of you. It takes them too: who else could have been standing there?']
     },
     foot: {
@@ -174,6 +180,20 @@ const HINTS = (() => {
       f: c => (c.o('skills') && !kinds(c).some(k => k.push || k.pull || k.lure || k.blink || k.swap || k.decoy || k.aim === 'step') ? 0.55 : 0),
       s: [() => 'Nothing in your deck moves you or them. Who decides where the fight happens?', () => 'Your cards hit and guard, but none of them moves anybody. Have you tried one that does?', () => 'They choose where to stand, and so far you let them. Is there a card you know that would change that?']
     },
+    /* a place with nothing in it, and something for it in the bag */ empty: {
+      go: () => 'gear',
+      t: () => 'Gear',
+      f: c => {
+        if (!c.o('gear')) return 0;
+        const L = Object.keys(GEAR.SLOT).filter(s => !c.h.gear[s] && c.h.bag.some(x => x && !x.h && GEAR.kind(x) === GEAR.KIND(s)));
+        if (!L.length) return 0;
+        /* two empty places for a ring and one ring is one */ const all = [...new Set(L.map(s => GEAR.KIND(s)))].reduce((a, k) => a + Math.min(L.filter(s => GEAR.KIND(s) === k).length, c.h.bag.filter(x => x && !x.h && GEAR.kind(x) === k).length), 0);
+        const n = [...new Set(L.map(s => (s === 'off' ? 'off hand' : GEAR.SLOT[s][0].toLowerCase())))];
+        c.v = { n: n[0], k: all };
+        return Math.min(0.9, 0.78 + 0.04 * all);
+      },
+      s: [({ v }) => (v.k > 1 ? `${Cap(n_(v.k))} places on you are empty, and there are things for them in your bag. What would you put on?` : `You wear nothing in the place for your ${v.n}, and there is something for it in your bag. Would it do any harm?`), ({ v }) => `There is something in your bag for your ${v.n}, and that place is empty. What is it waiting for?`, ({ v }) => (v.k > 1 ? `You went out with ${n_(v.k)} places empty, and something for each in the bag. Which would have helped just now?` : `The place for your ${v.n} is empty. Have you looked through your bag lately?`)]
+    },
     gear: {
       go: () => 'gear',
       t: () => 'Gear',
@@ -256,14 +276,23 @@ const HINTS = (() => {
   });
   const uP = (n, w) => `${n === 1 ? 'one' : n_(n)} ${w}${n === 1 ? '' : 's'}`;
   X.KEEP = 6; // how many she remembers having said
+  const T_has = k => typeof k === 'string' && (Object.hasOwn(FIGHT, k) || Object.hasOwn(BUILD, k));
+  // once he has gone where a hint led, he has looked and made up his mind: she does not speak of it again for so many falls
+  X.REST = 5;
+  X.followed = (h, go) => {
+    const id = h.tip?.r?.a.find(p => p[1] === go)?.[3];
+    if (T_has(id)) (h.tip.d ??= {})[id] = h.st.deaths || 0;
+    return id || '';
+  };
   X.mend = q => {
     const o = { l: [], r: null },
       str = (s, n) => typeof s === 'string' && s.length > 0 && s.length <= n;
     if (!q || typeof q !== 'object') return o;
     if (Array.isArray(q.l)) o.l = q.l.filter(p => Array.isArray(p) && (FIGHT[p[0]] || BUILD[p[0]]) && Number.isInteger(p[1]) && Number.isInteger(p[2])).slice(0, X.KEEP).map(p => p.slice(0, 3));
+    if (q.d && typeof q.d === 'object') for (const k in q.d) if (T_has(k) && Number.isInteger(q.d[k])) (o.d ??= {})[k] = q.d[k];
     const r = q.r;
     if (r && typeof r === 'object' && str(r.n, 80) && Number.isFinite(r.t) && Array.isArray(r.a)) {
-      const a = r.a.filter(p => Array.isArray(p) && str(p[0], 220) && str(p[1], 40) && str(p[2], 60)).slice(0, 2).map(p => p.slice(0, 3));
+      const a = r.a.filter(p => Array.isArray(p) && str(p[0], 220) && str(p[1], 40) && str(p[2], 60)).slice(0, 2).map(p => p.slice(0, T_has(p[3]) ? 4 : 3));
       if (a.length) o.r = { n: r.n, t: r.t, a };
     }
     return o;
@@ -276,11 +305,13 @@ const HINTS = (() => {
       out = [];
     for (const id in T) {
       if (T[id].lvl && fall < 3) continue;
+      const at0 = o.dry ? null : h.tip.d?.[id];
+      if (at0 != null && fall - at0 <= X.REST && fall >= at0 && !T[id].sure) continue;
       c.v = null;
       let w = T[id].f(c);
       if (!(w > 0)) continue;
       const ago = h.tip.l.filter(p => p[0] === id).map(p => fall - p[2]);
-      if (!o.dry && ago.length) w *= Math.min(...ago) <= 1 ? 0.5 : 0.75; /* not the same thing twice in a row, unless it is by far the plainest */
+      if (!o.dry && ago.length && !T[id].sure) w *= Math.min(...ago) <= 1 ? 0.5 : 0.75; /* not the same thing twice in a row, unless it is by far the plainest */
       out.push({ id, w, c: { ...c } });
     }
     return out.sort((a, b) => b.w - a.w);
@@ -302,7 +333,7 @@ const HINTS = (() => {
     }
     if (!o.dry && a.length) {
       h.tip.l = [...a.filter(q => q.v != null).map(q => [q.id, q.v, fall]), ...h.tip.l.filter(p => !a.some(q => q.id === p[0]))].slice(0, X.KEEP);
-      h.tip.r = { n: String(run.map.n || (run.map.down ? 'The way down' : 'The shore')).slice(0, 80), t: run.w.tier, a: a.map(q => [q.s, q.go, q.t]) };
+      h.tip.r = { n: String(run.map.n || (run.map.down ? 'The way down' : 'The shore')).slice(0, 80), t: run.w.tier, a: a.map(q => [q.s, q.go, q.t, ...(T_has(q.id) ? [q.id] : [])]) };
     }
     return a;
   };

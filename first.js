@@ -362,13 +362,15 @@ var GUIDE = (() => {
     MET = [
       // 13.0. The Listener gives you this one turn, and what is on you counts at the end of it
       ['listen', 0, S => !!S.rise, () => '<b>The Listener is under you.</b> Get out: Guard does not stop it.', 1],
+      /* the first bell that is ever rung, before anything else that waits: after four of them it is too late */
+      ['bell', 0, S => FT.loud(S) && S.din > 0 && !S.rise, () => `<b>That was a bell.</b> Deaths ring it, and cards after your ${SAYS.nth(T10.din.from)}.`, 1],
+      ['eye', 6, S => S.turn <= 2 && FIGHT.figs() && !FIGHT.A.sel && [...(FIGHT.A.I?.sign?.values() || [])].filter(q => q.to || q.m).length >= 6, () => '<b>Too much to read?</b> The eye at the top shows less.', 1],
       /* the second time it opens: what it is good for */ ['lure', 0, S => !!S.rise, () => '<b>It takes them too.</b> Get out, and let them follow you in.', 1],
       sore('burn', '<b>You are burning.</b> Each square you walk halves it. Shallows put it out.'),
       sore('bleed', '<b>You are bleeding.</b> Hold your square this turn and it closes.', S => !S.moved),
       sore('poison', '<b>You are poisoned.</b> Each breath you keep this turn halves it.'),
       // one bell short of it, then the first bell of all: the nearer danger stands first
       ['din3', 0, S => FT.loud(S) && !S.rise && S.din >= FT.dinFull(S) - 1 && S.din > 1, () => `<b>One more bell and the Listener opens.</b> Keeping breath quiets one bell.`, 1],
-      ['bell', 0, S => FT.loud(S) && S.din > 0, () => `<b>That was a bell.</b> Deaths ring it, and cards after your ${SAYS.nth(T10.din.from)}.`, 1],
       // your signature, the first time it can be used once that lesson has come. Also for whoever began before there were any
       [
         'sig',
@@ -388,7 +390,6 @@ var GUIDE = (() => {
       ['hold1', 0, S => S.me.g > 0 && mySq(S) === 'safe' && onSq(S, 'hurt'), () => '<b>Guard keeps this square safe.</b> Step onto red and it stays behind.', 1],
       ['opts', 0, S => onSq(S, 'safe') && onSq(S, 'hurt'), () => '<b>Lit ground is safe.</b> End your turn in the dark: it costs life.', 1],
       ['falls', 1, S => !!FIGHT.A.I?.sign && [...FIGHT.A.I.sign].some(([id, q]) => q.k === 'skull' && q.good && /^e/.test(id)), () => '<b>Dies, over his head:</b> he falls when you end the turn.', 1],
-      ['eye', 6, S => FIGHT.figs() && !FIGHT.A.sel && [...(FIGHT.A.I?.sign?.values() || [])].filter(q => q.to || q.m).length >= 7, () => '<b>Too much to read?</b> The eye at the top shows less.', 1],
       ['hand', 4, real, () => (h.cls === 'binder' ? '<b>Your dead act after you.</b>' : '<b>Your hired hand acts after you.</b>') + ' Tap them to give an order.'],
       // 12.0: companies and the ground they stand on. Nobody was told of these on the first maps, so everybody hears them, however far along
       ['cap', 6, S => (S.cmds || []).some(o => S.foes.some(e => e.id === o.id && e.hp > 0 && seen(S, e.y, e.c))), () => '<b>The one with the pennant leads them.</b> His order ends when he falls.', 1],
@@ -423,7 +424,7 @@ var GUIDE = (() => {
       T = task(C),
       now = k => (k === 'start' ? S.quiet && S.turns + S.turn === 0 : k === 'boss' ? S.foes.some(e => e.boss && !e.slp && e.hp > 0) : k === 'wake' ? !S.quiet : false);
     if (S.over || (typeof FIGHT !== 'undefined' && FIGHT.A?.busy)) return; /* never before the picture has shown it */
-    if (S.rise && !g.d.listen && !S.quiet) hush(); /* this one cannot wait for the next turn: it takes the place of whatever else was said */
+    if (!S.quiet && ((S.rise && !g.d.listen) || (!S.rise && !g.d.bell && FT.loud(S) && S.din > 0))) hush(); /* these cannot wait for the next turn: they take the place of whatever else was said */
     else if (!box.hidden || spoke === turn) return;
     const say = (id, t) => {
       g.d[id] = 1;
