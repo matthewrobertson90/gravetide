@@ -11,13 +11,37 @@ const uDPic = k => uPic('skill/' + RULES[k].art, ''), uPowCard = (id, i, on) => 
 const uDWord = n => { const w = MIGHT.word(h, DOWN.tier(n)); return `<span class="dst1">Strength ${DOWN.tier(n)}</span> <em class="mw ${w.cls}">${w.n}</em>`; }, uDZ = { keep: 'item/x_fathom', nail: 'item/x_nail', pen: 'item/x_pen', sail: 'item/x_sail', bell: 'item/x_bell', named: 'item/u13', chisel: 'item/x_chisel' }, uZPic = id => uPic(uDZ[id], ''), uBackI = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4.5 7 12l7.5 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 // ---------- the gate ----------
 let uDPick = [], uDFrom = 0;
+// everything that hangs by the ropes, in one quiet row: lit once he has brought one up. What it is comes at a tap. Nothing here says what to fetch next
+const uDPrizes = () => {
+  const had = DOWN.state(h).had;
+  return `<div class="dpr" role="group" aria-label="What hangs by the ropes">${Object.keys(DOWN.PRIZES).map(id => `<button class="bare ${had[id] ? 'had' : ''}" data-a="dprize" data-v="${id}" aria-label="${esc(DOWN.PRIZES[id].n)}${had[id] ? '' : ', not found yet'}">${uZPic(id)}</button>`).join('')}</div>`;
+};
+acts.dprize = (id, b) => {
+  const p = DOWN.PRIZES[id];
+  uTip(b, esc(p.n), `<p>${esc(p.d)}</p><p>${p.deep ? `Every rope from floor ${p.at} down gives one.` : `Hangs by the ropes from floor ${p.at} down. A rope gives what you have never had first.`}</p>`, 'prize', id);
+};
 function uGate() {
-  const d = DOWN.state(h), L = DOWN.landings(h), dealt = d.deal, deal = DOWN.deal(h), mark = DOWN.mark(h), nx = DOWN.nextPrize(h); if (deal !== dealt) save(1); /* or a reload would deal again */ if (!L.includes(uDFrom)) uDFrom = DOWN.from(h); uDPick = uDPick.filter(id => deal.includes(id)); const i = L.indexOf(uDFrom), need = Math.min(DOWN.K.first, deal.length), left = need - uDPick.length;
-  uDeep().className = 'gate' + ($('deep').classList.contains('gate') ? ' still' : ''); uDeep().innerHTML = `${uStreet(uDeepLit(mark || 1), { next: 1 })}<header><button class="bare dx" data-a="dclose" aria-label="Back to the harbour">${uBackI}</button><h1>The way down</h1><p>${mark ? `You have cleared floor ${mark}.` : 'A street goes down under the marsh, with its lamps lit.'}${nx ? ` At floor ${Math.max(nx.at, uDFrom + DOWN.K.step)}: <b>${esc(nx.n)}</b>. ${esc(nx.d)}` : ''}</p></header><div class="dlk">${d.prz.length ? `<button class="dpzb k-text" data-a="dprz">Use what you brought up (${d.prz.length})</button>` : ''}${d.builds.length ? `<button class="dpzb k-text" data-a="dbuilds">Your builds: ${esc(DOWN.build_(h).n)}, ${DOWN.best(h) ? `floor ${DOWN.best(h)}` : 'not tried yet'}</button>` : ''}</div>
-  <section class="dgt"><div class="dfr">${L.length > 1 ? `<button class="k-step" data-a="dfrom" data-v="-1" ${i <= 0 ? 'disabled' : ''} aria-label="Start higher up">&minus;</button>` : ''}<div><b>${uDFrom ? `Start at landing ${uDFrom}` : 'Start at the top'}</b><small>First, floor ${uDFrom + 1}: ${uDWord(uDFrom + 1)}</small></div>${L.length > 1 ? `<button class="k-step" data-a="dfrom" data-v="1" ${i >= L.length - 1 ? 'disabled' : ''} aria-label="Start lower down">+</button>` : ''}</div>
+  const d = DOWN.state(h),
+    L = DOWN.landings(h),
+    dealt = d.deal,
+    deal = DOWN.deal(h),
+    mark = DOWN.mark(h);
+  if (deal !== dealt) save(1); // or a reload would deal again
+  if (!L.includes(uDFrom)) uDFrom = DOWN.from(h);
+  uDPick = uDPick.filter(id => deal.includes(id));
+  const i = L.indexOf(uDFrom),
+    need = Math.min(DOWN.K.first, deal.length),
+    left = need - uDPick.length,
+    step = (v, off, say, sign) => (L.length > 1 ? `<button class="k-step" data-a="dfrom" data-v="${v}" ${off ? 'disabled' : ''} aria-label="${say}">${sign}</button>` : ''),
+    say = mark ? `<p class="drc">Your deepest: <b>floor ${mark}</b></p>` : `<p>How far down can you get in one life? At every third floor a rope hangs. Go up with what you have won, or stake it and go on.</p>`,
+    links = `${d.prz.length ? `<button class="dpzb k-text" data-a="dprz">Use what you brought up (${d.prz.length})</button>` : ''}${d.builds.length > 1 ? '<button class="dpzb k-text" data-a="dbuilds">Your builds down here</button>' : ''}`;
+  uDeep().className = 'gate' + ($('deep').classList.contains('gate') ? ' still' : '');
+  uDeep().innerHTML = `${uStreet(uDeepLit(mark || 1), { next: 1 })}<header><button class="bare dx" data-a="dclose" aria-label="Back to the harbour">${uBackI}</button><h1>The way down</h1>${say}</header><div class="dlk">${uDPrizes()}${links}</div>
+  <section class="dgt"><div class="dfr">${step(-1, i <= 0, 'Start higher up', '&minus;')}<div><b>${uDFrom ? `Start at landing ${uDFrom}` : 'Start at the top'}</b><small>Floor ${uDFrom + 1} first: ${uDWord(uDFrom + 1)}</small></div>${step(1, i >= L.length - 1, 'Start lower down', '+')}</div>
   ${uDeepsHtml(uDFrom + 1) || (uDFrom + DOWN.K.step >= DOWN.K.fair ? uDeepsHtml(DOWN.K.fair + 1) : '')}
   <h2>${left > 0 ? `Take ${left === 2 ? 'two' : need > 1 ? 'one more' : 'one'} with you` : 'These bend how you fight, all the way down'}</h2><div class="dps">${deal.map((id, j) => uPowCard(id, j, uDPick.includes(id))).join('')}</div>
-  <button class="go" data-a="dgo" ${left > 0 ? 'disabled' : ''}>Go down<small>${left > 0 ? 'choose first' : 'One life. The cold takes a tenth of it at every door'}</small></button></section>`; uDeepBind();
+  <button class="go" data-a="dgo" ${left > 0 ? 'disabled' : ''}>Go down<small>${left > 0 ? 'choose first' : 'One life. The cold takes a tenth of it at every door'}</small></button></section>`;
+  uDeepBind();
 }
 const uDeepBind = () => { const e = uDeep(); e.onclick = x => { const b = x.target.closest('[data-a]'); if (!b || b.disabled) return; x.stopPropagation(); wakeAudio(); acts[b.dataset.a]?.(b.dataset.v, b); }; };
 acts.down = () => { if (!h || C && !C.over || !DOWN.opens(h)) return; shut(); { const c = !$('deep') && STORY.next(h); if (c?.id === 'way') { STORY.told(h, c); save(1); sfx('a_whale'); return uSight(c); } } uDFrom = -1; uDPick = []; sfx('a_whale'); uGate(); };
@@ -28,9 +52,9 @@ acts.dgo = () => { if (!P0) changed(); uShr.homeFirst(); const M = DOWN.start(h,
 // ---------- what has to be answered before the street goes on. Asked by c.js when everything has been played out ----------
 let uAskT = 0; const uEarly = () => Date.now() - uAskT < 600; // a tap left over from the fight chooses nothing
 function uAsk(R) { const A = R.ask; if (!A || C !== R || $('deep')?.matches('.doors:not(.off),.rope:not(.off)')) return; $('deep')?.remove(); uAskT = Date.now(); A.k === 'door' ? uDoors(R, A) : uRope(R, A); }
-const uLifeB = (R, toll) => { const m = R.S.me, t = toll ? Math.min(DOWN.toll(R), m.hp - 1) : 0, w = v => (v / m.max * 100).toFixed(1); return `<div class="dlf"><span><i style="width:${w(m.hp - t)}%"></i>${t > 0 ? `<u style="left:${w(m.hp - t)}%;width:${w(t)}%"></u>` : ''}<b class="k-num">${m.hp} life${t > 0 ? `<small>the next door takes ${t}</small>` : ''}</b></span></div>`; }, uPowRow = L => L.length ? `<div class="dhas">${L.map(id => `<button class="bare" data-a="dread" data-v="${id}" aria-label="${esc(RULES[id].n)}">${uDPic(id)}</button>`).join('')}</div>` : '';
+const uLifeB = (R, toll) => { const m = R.S.me, t = toll ? Math.min(DOWN.toll(R), m.hp - 1) : 0, w = v => (v / m.max * 100).toFixed(1); return `<div class="dlf"><span><i style="width:${w(m.hp - t)}%"></i>${t > 0 ? `<u style="left:${w(m.hp - t)}%;width:${w(t)}%"></u>` : ''}<b class="k-num">${m.hp} life${t > 0 ? `<small>${toll > 1 ? 'the next door' : 'the cold'} takes ${t}</small>` : ''}</b></span></div>`; }, uPowRow = L => L.length ? `<div class="dhas">${L.map(id => `<button class="bare" data-a="dread" data-v="${id}" aria-label="${esc(RULES[id].n)}">${uDPic(id)}</button>`).join('')}</div>` : '';
 acts.dread = (id, b) => uTip(b, esc(RULES[id].n), `<p>${esc(DOWN.say(id))}</p>`, 'power', id);
-const uGift = (R, g) => !g ? ['', '', ''] : g.k === 'power' ? [RULES[g.id].n, DOWN.say(g.id) + (R.way.pw.length >= DOWN.K.most ? ` It takes the place of ${RULES[R.way.pw[0]].n}.` : ''), uDPic(g.id)] : g.k === 'life' ? ['Rest', `Gives back ${Math.round(R.S.me.max * DOWN.K.mend)} life`, uPic('item/flask_life', '')] : ['A second prize', 'One more at the next landing', uPic('item/x_nail', '')];
+const uGift = (R, g) => !g ? ['', '', ''] : g.k === 'power' ? [RULES[g.id].n, DOWN.say(g.id) + (R.way.pw.length >= DOWN.K.most ? ` It takes the place of ${RULES[R.way.pw[0]].n}.` : ''), uDPic(g.id)] : g.k === 'life' ? ['Rest', `Gives back ${Math.round(R.S.me.max * DOWN.K.mend)} life`, uPic('item/flask_life', '')] : ['A second prize', 'One more by the next rope', uPic('item/x_nail', '')];
 // who is behind a door: the captain, those with him, those who come later, and what he has told them (down.js company). Doors from before 12.0 have neither name nor order
 const uDFace = (x, cls = '') => `<i class="${cls}">${uPic('mon/' + x.k, '')}${x.n > 1 ? `<u class="k-num">${x.n}</u>` : ''}</i>`;
 const uDN = L => esc(uAnd(L.map(x => (x.n > 1 ? x.s : '1 ' + x.s).replace(/^(\d+) /, '$1\u00a0')))), uDCo = q => { const W = DOWN.company(q); return `<span class="dwh2">${W.cap ? uDFace({ k: W.cap.k }, 'cp') : ''}${W.now.map(x => uDFace(x)).join('')}${W.late.length ? `<em></em>${W.late.map(x => uDFace(x, 'lt8')).join('')}` : ''}</span><span class="dco"><span>${W.cap ? `<b>${esc(W.cap.n)}</b>, captain${W.now.length ? `, with ${uDN(W.now)}` : ''}` : uDN(W.now)}.</span>${W.late.length ? `<span><b>Later:</b> ${uDN(W.late)}.</span>` : ''}${W.tr ? `<span><b>${W.cap ? `Captain is ${esc(W.tr.n)}` : `${esc(W.tr.n)} ${esc(W.tr.who)}`}:</b> ${esc(W.tr.d)}</span>` : ''}</span>${W.order ? `<span class="dor"><b>${esc(W.order.n)}</b> ${esc(W.order.d)}</span>` : ''}`; };
@@ -39,29 +63,88 @@ const uDChips = n => { const L = DOWN.deeps(h, n); return L.length ? `<button cl
 acts.dtip = (n, b) => uTip(b, 'On this floor', uDeepsList(DOWN.deeps(h, +n)));
 function uDoors(R, A) {
   const n = A.L[0].n, kp = A.L[0].boss, line = kp && A.L[0].say || DOWN.line(h, n), same = A.L.every(x => x.hard === A.L[0].hard); let to = n; while (!DOWN.isLanding(to)) to++; sfx('a_creak');
-  uDeep().className = 'doors'; uDeep().innerHTML = `${uStreet(uDeepLit(n), {})}<header><p class="k-lab">${kp ? 'A landing is behind this door' : `Next landing: floor ${to}`}</p><h1>Floor ${n}</h1><p class="dl">${uDWord(n)}</p>${line ? `<p class="dl ds">${esc(line)}</p>` : ''}</header>${uDChips(n)}
-  <section class="dds n${A.L.length}">${A.L.map((q, i) => { if (q.boss) return `<button class="ddr kp" data-a="ddoor" data-v="${i}" style="--i:${i}"><span class="dwho">${uPic('mon/' + q.boss, '')}</span><b>${esc(BOSS[q.boss].n)}</b><span class="dgf"><small>${esc(BOSS[q.boss].d)} Win, and there is a rope.</small></span></button>`;
+  uDeep().className = 'doors'; uDeep().innerHTML = `${uStreet(uDeepLit(n), {})}<header><p class="k-lab">${kp ? 'The rope is behind this door' : `Next rope: floor ${to}`}</p><h1>Floor ${n}</h1><p class="dl">${uDWord(n)}</p>${line ? `<p class="dl ds">${esc(line)}</p>` : ''}</header>${uDChips(n)}
+  <section class="dds n${A.L.length}">${A.L.map((q, i) => { if (q.boss) return `<button class="ddr kp" data-a="ddoor" data-v="${i}" style="--i:${i}"><span class="dwho">${uPic('mon/' + q.boss, '')}</span><b>${esc(BOSS[q.boss].n)}</b><span class="dgf"><small>${esc(BOSS[q.boss].d)} Win, and you are at the rope.</small></span></button>`;
     const [gn, gd, ga] = uGift(R, q.gift); return `<button class="ddr co" data-a="ddoor" data-v="${i}" style="--i:${i}">${q.name ? `<b>${esc(q.name)}</b>` : ''}${same ? '' : `<em class="mw ${q.hard ? 'm3' : 'm1'}">${q.hard ? 'The harder door' : 'The easier door'}</em>`}${uDCo(q)}<span class="dgf">${ga}<span><small>Win, and you get</small><strong>${esc(gn)}</strong><small>${esc(gd)}</small></span></span></button>`; }).join('')}</section>
   <footer>${uLifeB(R, 1)}${uPowRow(R.way.pw)}<button class="k-text" data-a="dout">Give up</button></footer>`; uDeepBind();
 }
 acts.ddoor = v => { if (!C?.ask || uEarly()) return; const q = C.ask.L[+v], R = C; uDeepOff(); sfx('slam'); buzz('place'); FIGHT.act(() => DOWN.enter(R, +v), 1); music(q.boss ? 'boss' : 'map', { bio: 8, boss: 0 }); pend(); };
-// the same prize twice is one line with a number
-const uDPz = (z, n = 1) => { const p = DOWN.PRIZES[z.id]; return `<div class="dpz">${uZPic(z.id)}<span><b>${p.n}${n > 1 ? `<em>${n}</em>` : ''}</b><small>${esc(p.d)}</small></span>${uWikiB('prize', z.id, p.n)}</div>`; }, uDPzs = L => { const M = new Map(); for (const z of L) M.set(z.id, [z, (M.get(z.id)?.[1] || 0) + 1]); return [...M.values()].map(q => uDPz(...q)).join(''); };
+// the same prize twice is one with a number. Up to two kinds say what they are for; more of them lie side by side and say it at a tap. fresh: what hung by this rope
+const uDKinds = L => {
+  const M = new Map();
+  for (const z of L) M.set(z.id, (M.get(z.id) || 0) + 1);
+  return [...M];
+};
+const uDPz = ([id, n], new_, i) => {
+  const p = DOWN.PRIZES[id];
+  return `<div class="dpz ${new_ ? 'nw' : ''}" style="--i:${i}">${uZPic(id)}<span><b>${p.n}${n > 1 ? `<em>${n}</em>` : ''}</b><small>${esc(p.d)}</small></span>${uWikiB('prize', id, p.n)}</div>`;
+};
+const uDTile = ([id, n], new_, i) => `<button class="bare dpt ${new_ ? 'nw' : ''}" data-a="dwhat" data-v="${id}" style="--i:${i}">${uZPic(id)}${n > 1 ? `<em>${n}</em>` : ''}<b>${DOWN.PRIZES[id].n}</b></button>`;
+const uDPzs = (L, fresh = []) => {
+  const K = uDKinds(L),
+    few = K.length < 3,
+    N = new Set(fresh.map(z => z.id));
+  return `<div class="dbl ${few ? '' : 'tl'}">${K.map((q, i) => (few ? uDPz : uDTile)(q, N.has(q[0]), i)).join('')}</div>`;
+};
+acts.dwhat = (id, b) => uTip(b, esc(DOWN.PRIZES[id].n), `<p>${esc(DOWN.PRIZES[id].d)}</p>`, 'prize', id);
+// what the next rope is certain to give, by name, and how many of those he knows besides
+const uDOffer = o => {
+  const L = o.sure.map(id => DOWN.PRIZES[id].n);
+  return `<small class="dof">${o.k} more at floor ${o.n}${L.length ? `: <b>${esc(uAnd(o.more ? [...L, `${o.more} other${o.more > 1 ? 's' : ''}`] : L))}</b>` : ''}</small>`;
+};
 function uRope(R, A) {
-  const W = R.way, bag = W.bag, more = W.ropes + 1, nx = A.n + DOWN.K.step; sfx('a_bell'); buzz('rare');
-  uDeep().className = 'rope'; uDeep().innerHTML = `${uStreet(uDeepLit(A.n), {})}<img class="drp" src="assets/prop/rope.webp" alt="" draggable="false"><header><p class="k-lab">${A.first ? 'Your deepest yet' : 'A landing'}</p><h1>Landing ${A.n}</h1><p class="dl">Dot\u2019s rope hangs here. You rest, and one flask is filled.</p></header><section class="dbg"><h2>In your bag</h2><div class="dbl">${uDPzs(bag)}</div>${U_MORE1}</section>${uDeepsHtml(A.n + 1, `Below here, to floor ${nx}`)}
-  <section class="dch"><button class="side" data-a="dup"><span>Go up</span><small>${bag.length === 1 ? 'Keep what is in the bag' : `Keep all ${bag.length}`}. The run ends here</small></button><button class="side" data-a="dstay"><span>Go on down</span><small>${uDWord(A.n + 1)}</small><small>${more} more at floor ${nx}. Fall, and you lose the bag</small></button></section><footer>${uLifeB(R, 1)}${uPowRow(W.pw)}</footer>`; uDeepBind(); uMoreCue($('deep').querySelector('.dbl'));
+  const W = R.way,
+    bag = W.bag,
+    o = DOWN.offer(R),
+    all = bag.length === 1 ? 'it' : `all ${bag.length}`;
+  sfx('a_bell');
+  buzz('rare');
+  uDeep().className = 'rope';
+  uDeep().innerHTML = `${uStreet(uDeepLit(A.n), {})}<img class="drp" src="assets/prop/rope.webp" alt="" draggable="false"><header><p class="k-lab">${A.first ? 'Your deepest yet' : `Your deepest: floor ${DOWN.mark(h)}`}</p><h1>Landing ${A.n}</h1><p class="dl">Dot\u2019s rope hangs here. You rest, and one flask is filled.</p></header><section class="dbg"><h2>In your bag</h2>${uDPzs(bag, A.got)}${U_MORE1}</section>${uDeepsHtml(A.n + 1, `Below here, to floor ${o.n}`)}${uDChips(A.n + 1)}
+  <section class="dch"><button class="side" data-a="dup"><span>Go up</span><small>Take ${all} home. The run ends here</small></button><button class="side stk" data-a="dstay"><span>Stake it and go on</span>${uDOffer(o)}<small>Floor ${A.n + 1}: ${uDWord(A.n + 1)}</small><small class="dls">Fall, and the bag is lost</small></button></section><footer>${uLifeB(R, 2)}${uPowRow(W.pw)}</footer>`;
+  uDeepBind();
+  uMoreCue($('deep').querySelector('.dbl'));
 }
-acts.dup = () => { if (uEarly() || !DOWN.up(C)) return; sfx('a_chain'); FIGHT.over(0); }; acts.dstay = () => { if (uEarly() || !DOWN.stay(C)) return; buzz('good'); $('deep').remove(); uAsk(C); pend(); };
+acts.dup = () => {
+  if (uEarly() || !DOWN.up(C)) return;
+  sfx('a_chain');
+  FIGHT.over(0);
+};
+// he goes on: the rope is drawn up without him, then the doors. What he chose is written down at once
+acts.dstay = () => {
+  if (uEarly() || !DOWN.stay(C)) return;
+  const R = C,
+    e = $('deep');
+  buzz('good');
+  sfx('a_chain');
+  pend();
+  const on = () => {
+    if (C !== R || $('deep') !== e) return;
+    e.remove();
+    uAsk(R);
+  };
+  if (calm()) return on();
+  e.classList.add('gone');
+  e.onclick = null;
+  setTimeout(on, 760);
+};
 acts.dout = (v, b) => { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = C.way.bag.length ? 'Give up: lose the bag' : 'Tap again to give up'; return; } DOWN.giveUp(C); FIGHT.over(0); };
 // ---------- how it ended ----------
 let uDEnd = null;
 function uDownEnd(R) {
-  const why = R.way.quit ? '' : `${R.S.by ? `<p>${esc(R.S.by)} struck last.</p>` : ''}${uTips(uTipsOf(R).map(w => [w.s, w.go, w.t]))}`, r = DOWN.settle(h, R); if (r.opens.length) h.news = { from: r.lv.from, to: h.lvl, opens: r.opens }; C = null; F.stop(); $('fight').hidden = true; changed(); save(1); music(r.up ? 'win' : 'lose'); buzz(r.up ? 'rare' : 'deny'); town('atlas'); uDEnd = r;
-  const l = r.left, near = !l || r.quit ? '' : l.boss ? `${l.boss} had ${l.pc}% life left.` : l.n === 1 ? `Only ${l.one ? `the ${l.one}` : 'one'} was left, at ${l.pc}%.` : l.n ? `${l.n} of them were still standing.` : '', nx = r.next; uDPick = []; uDFrom = DOWN.from(h);
-  uDeep().className = 'end ' + (r.up ? 'up' : 'lost'); uDeep().innerHTML = `${uStreet(uDeepLit(r.mark), {})}<header><p class="k-lab">${r.up ? 'Up by the rope' : r.quit ? 'You gave up' : 'You fell'}</p><h1>Floor ${Math.max(1, r.n)}</h1><p class="dl">${r.better ? `You cleared floor ${r.mark}, your deepest yet${r.was ? `, past ${r.was}` : ''}.` : r.mine ? `Floor ${r.mine} is the deepest for this build, ${esc(r.build)}.` : r.mark ? `The deepest you have cleared is ${r.mark}.` : ''} ${esc(near)}</p></header>
-  <section class="des">${r.up ? `<h2>You brought up</h2><div class="dbl">${uDPzs(r.prizes)}</div>${U_MORE1}${r.prizes.every(z => z.id === 'bell') ? '' : `<button class="k-text" data-a="dprz">Use ${r.prizes.length > 1 ? 'them' : 'it'} now</button>`}` : `${why}${r.lost.length ? `<p class="dls">Lost with the bag: ${r.lost.map(z => DOWN.PRIZES[z.id].n).join(', ')}.</p>` : ''}`}${nx ? `<p class="dnx">Next: <b>${nx.n}</b>, at floor ${Math.max(nx.at, uDFrom + DOWN.K.step)}. ${esc(nx.d)}</p>` : ''}</section>
-  <section class="dch"><button class="side" data-a="dhome"><span>To the harbour</span></button><button class="go" data-a="dagain"><span>${r.up ? 'Go down again' : 'Go again'}</span></button></section>`; uDeepBind(); uMoreCue($('deep').querySelector('.dbl'));
+  const why = R.way.quit ? '' : uTips(uTipsOf(R).map(w => [w.s, w.go, w.t])), r = DOWN.settle(h, R); if (r.opens.length) h.news = { from: r.lv.from, to: h.lvl, opens: r.opens }; C = null; F.stop(); $('fight').hidden = true; changed(); save(1); music(r.up ? 'win' : 'lose'); buzz(r.up ? 'rare' : 'deny'); town('atlas'); uDEnd = r;
+  const l = r.left,
+    near = !l || r.quit ? '' : l.boss ? `${l.boss} had ${l.pc}% life left.` : l.n === 1 ? `Only ${l.one ? `the ${l.one}` : 'one'} was left, at ${l.pc}%.` : l.n ? `${l.n} of them were still standing.` : '',
+    // how far, and against what: his own record, or that of this build if he has taken more than one down
+    mark = r.better ? `<b>Your deepest yet: floor ${r.mark}.</b>${r.was ? ` It was ${r.was}.` : ''}` : r.mine && DOWN.state(h).builds.length > 1 ? `Floor ${r.mine} is the deepest for this build, ${esc(r.build)}.` : r.mark ? `Your deepest is floor ${r.mark}.` : '';
+  uDPick = [];
+  uDFrom = DOWN.from(h);
+  uDeep().className = 'end ' + (r.up ? 'up' : 'lost');
+  uDeep().innerHTML = `${uStreet(uDeepLit(r.mark), {})}<header><p class="k-lab">${r.up ? 'Up by the rope from' : r.quit ? 'You gave up on' : 'You fell on'}</p><h1>Floor ${Math.max(1, r.n)}</h1><p class="dl">${mark}</p></header>
+  <section class="des">${r.up ? `<h2>You brought up</h2>${uDPzs(r.prizes)}${U_MORE1}${r.prizes.every(z => z.id === 'bell') ? '' : `<button class="k-text" data-a="dprz">Use ${r.prizes.length > 1 ? 'them' : 'it'} now</button>`}` : `${r.quit ? '' : `<p class="dby">${esc([R.S.by && `${R.S.by} struck last.`, near].filter(Boolean).join(' '))}</p>`}${why}${r.lost.length ? `<div class="dlo"><span>Lost with the bag</span>${uDKinds(r.lost).map(([id, n]) => `<i title="${esc(DOWN.PRIZES[id].n)}">${uZPic(id)}${n > 1 ? `<em>${n}</em>` : ''}</i>`).join('')}</div>` : ''}`}</section>
+  <section class="dch"><button class="side" data-a="dhome"><span>To the harbour</span></button><button class="go" data-a="dagain"><span>Go down again</span></button></section>`;
+  uDeepBind();
+  uMoreCue($('deep').querySelector('.dbl'));
 }
 acts.dagain = () => { delete h.news; uGate(); }; acts.dhome = () => { uDeepOff(); town('atlas'); uOwed(); };
 // ---------- what came up with you: one prize, one thing to use it on, and what it will do said before the tap ----------
