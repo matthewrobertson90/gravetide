@@ -203,6 +203,7 @@
         A0 = this.left || 0,
         Q = PQ,
         on = p => p.y >= T && p.y < T + ROWS && p.c >= A0 && p.c < A0 + COLS;
+      this.td = 0;
       if (g?.ok) this.chartOf(x, g, I, on);
       if (I.rise) this.maw(x, I.rise, T, A0); // the Listener (6_din.js)
       const r = I.reach;
@@ -320,6 +321,30 @@
       x.save();
       x.lineCap = 'round';
       x.lineJoin = 'round';
+      if (this.g && !this.lost && !this.tdBad) {
+        /* on the stones themselves */ this.tideMask(D.safe.size ? safe : null, D.bad.size ? (I.plain ? [bad, null, null, full(D.sea[3])] : [bad, full(D.sea[1]), full(D.sea[2]), full(D.sea[3])]) : []);
+        this.td = dim;
+        x.save();
+        x.clip(safe);
+        for (const [w, l] of [[16, 0.1], [5, 0.42]]) {
+          x.strokeStyle = `rgba(255,243,212,${l * dim})`;
+          x.lineWidth = w;
+          x.beginPath();
+          lay(x, D.shore, 0, 1);
+          x.stroke();
+        }
+        x.restore();
+        /* the lip of the water, on its own side only: the one red there is */ x.save();
+        x.clip(bad);
+        for (const [w, l] of [[30, 0.1], [14, 0.2], [5.5, 0.75]]) {
+          x.strokeStyle = `rgba(206,52,32,${l * dim})`;
+          x.lineWidth = w;
+          x.beginPath();
+          lay(x, D.shore, 0, 1);
+          x.stroke();
+        }
+        x.restore();
+      } else {
       // each depth lies over the one before it, so it darkens step by step
       if (D.bad.size) wash(safe, 1, (I.plain ? [['160,62,36,.26', 0], ['34,2,6,.6', 3]] : [['74,24,16,.42', 0], ['66,14,10,.26', 1], ['58,9,8,.3', 2], ['10,0,3,.62', 3]]).map(([c, i]) => [c, i ? full(D.sea[i]) : bad]));
       if (D.safe.size) {
@@ -339,6 +364,7 @@
         x.beginPath();
         lay(x, D.shore, -1, 1);
         x.stroke();
+      }
       }
       if (I.free) {
         /* how far you can go */ x.strokeStyle = 'rgba(150,226,214,.4)';
@@ -495,7 +521,7 @@
       if (this.fgT === L && Math.abs(this.fgA - at) < 0.02) return;
       this.fgT = L;
       this.fgA = at;
-      this.fgL = L.map(q => (p => ({ x0: p.x - p.s * 0.42, x1: p.x + p.s * 0.42, y0: p.y - p.s * 0.36, y1: p.y + p.s * 0.2, k: 6 }))(this.at(q.y, q.c)));
+      this.fgL = L.map(q => (p => ({ x0: p.x - p.s * 0.42, x1: p.x + p.s * 0.42, y0: p.y - p.s * 0.36, y1: p.y + p.s * 0.2, k: 14 }))(this.at(q.y, q.c)));
     },
     // a sore: its sign on lit glass, set in bronze. out: it would be left, and your Guard keeps it off, so the glass is dark
     seal(x, k, X, Y, r, out) {

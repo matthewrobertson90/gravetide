@@ -277,7 +277,7 @@
         /* where nobody stands */ y = (b.y ??= bs ? Math.min(H * 0.6, this.head(this.hero).y - this.hero.o.S * 0.95 - 30) : this.free_(MX, w / 0.84, hh, b) + z),
         e = eo(Math.min(1, b.t * 2.2)),
         g = Glyph.get(b.s, b.c, z, 700, FG);
-      b.box = { x0: MX - w / 2, x1: MX + w / 2, y0: y - z, y1: y - z + hh + 2 };
+      b.box = { x0: MX - w / 2, x1: MX + w / 2, y0: y - z, y1: y - z + hh + 9 };
       this.soft(x, MX, y + hh / 2 - z * 0.7, Math.min(W * 0.62, 420), hh * 1.15, 0.86 * a);
       x.globalAlpha = a;
       const s = 1 + (1 - e) * 0.16;
@@ -317,6 +317,27 @@
         x.arc(x1, y1, 2.6 * z, 0, 7);
         x.fillStyle = col;
         x.fill();
+      }
+    },
+    // the near half of the rim of your own square, before your feet and over your lamp: pale where nothing gets through, red on dark where it does. The far half lies on the ground (paint, 6_ten.js)
+    ownRim(x) {
+      const g = this.I.ground,
+        m = this.hero,
+        q = g?.ok && m && !g.after && g.L.find(q => q.own);
+      if (!q?.k || q.y !== m.y || q.c !== m.c) return;
+      const G = this.geo,
+        r = q.y + this.off,
+        c = q.c - this.cx,
+        at = (a, b) => [G.xr(c + a, r + b), G.yr(r + b)],
+        z = this.big_(),
+        bad = q.k !== 'safe';
+      x.lineCap = x.lineJoin = 'round';
+      for (const [w, col] of bad ? [[6.5, 'rgba(18,2,3,.9)'], [2.8, '#ff5638']] : [[5, 'rgba(8,12,12,.55)'], [2.4, '#fff3d2']]) {
+        x.lineWidth = w * z;
+        x.strokeStyle = col;
+        x.beginPath();
+        [at(0.05, 0.42), at(0.05, 0.94), at(0.95, 0.94), at(0.95, 0.42)].forEach((p, i) => (i ? x.lineTo(...p) : x.moveTo(...p)));
+        x.stroke();
       }
     },
     // moved aside: a thread to whose it is. Under the life bars and shields, so that it strikes no figure out

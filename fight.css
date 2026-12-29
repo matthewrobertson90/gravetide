@@ -227,3 +227,6 @@
 @media(max-width:480px){#fight:has(.g-end .g-din):not(.g-wide) .g-info:not(.over){padding-bottom:0}}
 /* a card that rings a bell whatever it does; hot if that is the last one */
 #fight .g-card .bl{position:absolute;right:5px;bottom:5px;width:20px;height:23px;background:url(assets/ui/bronze/din1.webp) center/contain no-repeat;filter:drop-shadow(0 1px 2px #000);pointer-events:none;z-index:2}#fight .g-card .bl.last{background-image:url(assets/ui/bronze/din2.webp);filter:drop-shadow(0 0 5px #ff4a1e)}
+/* the bell hangs under the price, over the picture; on a card whose words begin higher up, beside the price. Never over a word: measured on every card at every size */
+#fight .g-card .bl{right:auto;left:4px;bottom:auto;top:31px}#fight .g-card.few .bl{left:32px;top:4px}
+@media(max-width:480px){#fight .g-card:not(.few) .bl{left:auto;right:3px;top:auto;bottom:-11px}}
