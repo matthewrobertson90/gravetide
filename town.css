@@ -11,7 +11,8 @@
 .pick.rigs button{gap:5px;padding:14px 10px}.pick.rigs span{font:500 var(--t2)/1.3 var(--sans)}.pick.rigs small{color:var(--ink2);font-size:var(--t1);line-height:1.25;white-space:normal}
 @media(max-width:560px){.pick.rigs{grid-template-columns:1fr}.pick.rigs button{grid-template-columns:60px 1fr;justify-items:start;text-align:left;column-gap:14px;align-items:center}.pick.rigs .gico{grid-row:1/4}}
 .nxg{margin:14px 0 0;font:500 var(--t3)/1.36 var(--sans)}.nxg small{display:block;color:var(--lamp);font:700 var(--t1)/1.3 var(--sans)}
-.hw .help{color:var(--ink);font:500 var(--t3)/1.36 var(--sans);margin-top:6px}
+.tips{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-block:1px solid var(--hair2)}.tips>img{flex:none;width:56px;height:56px;object-fit:cover;object-position:50% 0;border-radius:8px}.tips>div{flex:1;min-width:0;display:grid;gap:10px}#sheet .tips p,#deep .tips p{display:flex;gap:4px 14px;align-items:center;margin:0;color:var(--ink);font:500 var(--t3)/1.36 var(--sans);text-align:left}.tips p span{flex:1;min-width:0}#sheet .tips p .k-text,#deep .tips p .k-text{flex:none;min-height:40px;padding:4px 0!important;white-space:nowrap}.tips.sm>img{width:40px;height:40px}
+@media(max-width:559px){#sheet .tips p,#deep .tips p{display:block}.tips>img{width:44px;height:44px}#sheet .tips p .k-text,#deep .tips p .k-text{display:block;min-height:40px}}
 .wares .wr.sel{outline:2px solid var(--lamp);outline-offset:-2px;border-radius:10px}
 .mkt1{display:flex;gap:16px;align-items:end;margin-top:14px;padding:14px 0 6px;border-top:1px solid var(--hair2)}.mkt1 .sp>b{font:400 22px/1.12 var(--disp)}.mkt1 p{margin:4px 0 0}.mkt1 small{color:var(--ink2);display:block}.mkt1 .chg{margin-top:8px}.mkt1 .go{flex:none;min-width:128px;position:sticky;bottom:0}.mkt1 .go small{color:inherit}
 @media(max-width:560px){.mkt1{flex-direction:column;align-items:stretch}}

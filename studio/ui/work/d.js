@@ -399,6 +399,26 @@ function uDrain() {
     }
   };
 }
+// ---------- what Dot says after a fall (hints.js): two things at most, and by each the way to where one could do something about it ----------
+const uTipsOf = (run, dry) => HINTS.of(h, run, { dry, open: k => !uShutT(k) }),
+  uTips = (L, cl = '') => (L.length ? `<section class="tips ${cl}" aria-label="What Dot says"><img src="assets/ui/dot_s.webp" alt="Dot"><div>${L.map(([s, go, t]) => `<p><span>${esc(s)}</span><button class="k-text" data-a="tipgo" data-v="${esc(go)}">${esc(t)}</button></p>`).join('')}</div></section>` : '');
+acts.tipgo = v => {
+  const [, k, id] = /^(\w+):?(.*)$/.exec(v || '') || [];
+  /* a page of the encyclopaedia lies over whatever is there. Anything else is a place in town */
+  if (id && k !== 'tree') return uWiki(k, id);
+  if ($('deep')) uDeepOff();
+  if ($('sheet').classList.contains('uhaul')) takeGem();
+  shut();
+  if (k === 'tree' && id) return acts.toplace(id);
+  if (k === 'practise') {
+    const t = h.tip?.r?.t || 1;
+    town('skills');
+    acts.bldk();
+    bdS.t = clamp(t, 1, Math.min(16, h.maxTier));
+    return uSame(uBuilds);
+  }
+  town(k === 'out' ? 'atlas' : k);
+};
 // a rig to choose: three that fit the cards you play
 const uRigBtn = (k, a) => {
   const on = h.deck.filter(c => c && RIGS[k].ok(CARDS[c]));
@@ -427,12 +447,7 @@ function finish(run = C) {
   }
   const M = run.map,
     left = !run.over || !!M.left,
-    why =
-      !left && run.over === 'lost' && !M.open
-        ? run.S.away
-          ? [{ s: 'He got to his boat. A shove, Chill, or somebody standing in his way costs him a turn.' }]
-          : MIGHT.why(h, run)
-        : [],
+    why = left ? [] : uTipsOf(run),
     ex = !left && run.over === 'won' && run.S.aim?.k === 'strip' ? run.S.aim.n - run.S.aim.need : 0, // crates past what the map asked, and what they paid (AIMS.pay)
     best0 = P0?.might;
   uEnded = run;
@@ -545,7 +560,7 @@ function finish(run = C) {
       save();
     }
     sheet(
-      `<div class="hw once ${r.won ? '' : 'lost'} st1" style="--bio:url(assets/bio/${M.bio}.webp)">${top(r.salt)}${uXpRow(h.lvl, clamp(h.xp / xpNeed(h.lvl), 0, 1))}${ex > 0 ? `<p class="exc"><b>${uPl(ex, 'crate')} more than asked:</b> ${Math.round(AIMS.K.strip.pay * ex * 100)}% more salt${ex > 1 ? `, ${uPl(Math.floor(ex / 2), CUR.graft.n)}` : ''}.</p>` : ''}${r.won ? '' : `<p class="keep">${M.open ? 'You keep what you took to a landing, and all of the experience.' : 'You keep what you picked up, and part of the salt and experience.'}</p>${why.map(w => `<p class="help">${esc(w.s)}</p>`).join('')}`}</header>
+      `<div class="hw once ${r.won ? '' : 'lost'} st1" style="--bio:url(assets/bio/${M.bio}.webp)">${top(r.salt)}${uXpRow(h.lvl, clamp(h.xp / xpNeed(h.lvl), 0, 1))}${ex > 0 ? `<p class="exc"><b>${uPl(ex, 'crate')} more than asked:</b> ${Math.round(AIMS.K.strip.pay * ex * 100)}% more salt${ex > 1 ? `, ${uPl(Math.floor(ex / 2), CUR.graft.n)}` : ''}.</p>` : ''}${r.won ? '' : `<p class="keep">${M.open ? 'You keep what you took to a landing, and all of the experience.' : 'You keep what you picked up, and part of the salt and experience.'}</p>`}</header>${uTips(why.map(w => [w.s, w.go, w.t]))}
     ${T.length || rows ? `<div class="fsr">${rows ? uFstRow(R, fi, pickN) : ''}${T.length ? `<div class="spoils"><div class="bag">${T.map(t => uTile(t)).join('')}</div></div>` : ''}</div>` : ''}
     <div class="fnds">${it ? uFind(it) : R.length || pickN || T.length ? '' : '<p class="dim cen">Nothing to wear this time.</p>'}${fi === 'rig' ? `<section class="find"><header class="rgh"><span class="sp"><b>Choose a rig</b><small>It changes how one card lands. ${uShutT('skills') ? '' : 'You put it on in Skills.'}</small></span></header><div class="pick rigs">${h.pick.map(k => uRigBtn(k, 'gp')).join('')}</div></section>` : ''}</div>
     <div class="aft">${uJust ? `<div class="took">${uRigPic(uJust)}<div><b>${RIGS[uJust].n}</b><span class="dim">Waits for you in Skills</span></div></div>` : ''}${

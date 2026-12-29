@@ -73,7 +73,9 @@ const newHero = cls => {
     folkNew: [],
     folkGift: null,
     folkOwe: [],
-    folkAt: { n: 0, last: 0, lost: {} }
+    folkAt: { n: 0, last: 0, lost: {} },
+    // what Dot said after the last falls (hints.js)
+    tip: { l: [], r: null }
   };
   if (typeof EG !== 'undefined') EG.migrate(h);
   return h;
@@ -100,6 +102,7 @@ function mendHero(h) {
   h.born = N(h.born, 0, 1e15, 0);
   h.played = N(h.played, 0, 1e10, 0);
   h.log = A(h.log);
+  if (typeof HINTS !== 'undefined') h.tip = HINTS.mend(h.tip);
   {
     const c = O(h.cur),
       t = O(h.st);
