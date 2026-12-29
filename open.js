@@ -2,9 +2,10 @@
 // GRAVETIDE 10: open shores. Lasting places that loop, bigger than the window both ways, where crowds sleep that you can let a build loose on. No screen in here. Loaded after run10.js, endgame.js and aims.js.
 // A trip is one Run with map.open: its board is the whole place, the window goes with you while nobody is awake and stands still in a fight (fight.js: S.top, S.col, w.open). Every place has a strength that never changes, on the same scale as charts, and lies under water until a chart two tiers below it has been won (h.sea).
 // Life is what a trip is made of: it does not come back between fights. Landings mend you, once in so many fights, and what you carry is safe from there on. Going home ends the trip. Falling ends it too, and what was not safe yet is lost.
-// What this place owns: you choose what you are after. A chart gives what it gives; here three people have something each, you say whom you go after, and after a few places he comes out with it on him (the hunt, below). Also the hired hand's gear.
+// What this place owns: you choose what you are after. A chart gives what it gives; here three people have something each, and you say whom you go after. That one is out on the shore from the start with his people round him, and every place you beat draws some of them away (the hunt, below). Also the hired hand's gear.
 //   h.sea   the highest tier really won, h.rose what came up and has not been shown yet
-//   h.open  { p, met {'marsh.A': 1}, lit {marsh: ['1']}, gate {marsh: {x: 1}}, ms { id, st, got }, did {id: 1}, trips, hunt { w, n, on, L } }   what a character has done there
+//   h.open  { p, met {'marsh.A': 1}, lit {marsh: ['1']}, gate {marsh: {x: 1}}, ms { id, st, got }, did {id: 1}, trips, hunt { w, n, on, L, co, at }, rec {'marsh.$': 1} }   what a character has done there
+//   h.opn   { ribs, stair }   what was open to him before 14.0 asked for more maps. Written once, never again: {} for whoever was made since
 //   w.o     the trip under way, plain, inside the Run: { p, fights, land, lamp {k: n}, back {key: n}, party, bell, bank, xp, tot }
 if (typeof module !== 'undefined') Object.assign(globalThis, require('./endgame.js'), require('./might.js'), require('./aims.js'), require('./engine.js'));
 const OPEN = (() => {
@@ -19,17 +20,19 @@ const OPEN = (() => {
       salt: [0, 0.105, 0.12, 1],
       purse: 0.035, // what the captain of the guards has on him, as a share of a chart: twice that if half of his still stand (fight.js)
       xp: [0, 0.1, 0.15, 0.8],
-      gear: [0, 0.07, 0.22, 1],
-      ember: [0, 0.03, 0.07, 1],
-      chart: [0, 0.03, 0.08, 1],
+      gear: [0, 0.05, 0.16, 1],
+      ember: [0, 0.02, 0.05, 1],
+      chart: [0, 0.02, 0.06, 1],
       more: 1.5,
       mend: 0.1, // a beaten company gives back that share of your life
       crowd: { x: 0.42, bx: 0.36, n: t => (t < 5 ? 6 : t < 10 ? 8 : 9) },
       band: { x: 0.6, bx: 0.6, w: 1.6 }, // who is with somebody: so much more of them, and so much slighter
       guard: 0.7, // a company on a shore against the same one on a chart: life does not come back out here, so its blows are lighter
       weak: 1,
-      // the hunt. need: what has to be beaten before he comes out (OPEN.worth). big: every so manieth all three have something with a name, and it takes longer. x, w: his own life, and who is with him. far: he comes out no nearer than that
-      hunt: { need: 5, big: 6, bigNeed: 8, x: 1.45, bx: 0.75, w: t => 1.3 + t * 0.04, far: 6, salt: 0.3, xp: 0.3 }
+      // the hunt. need: how many people are with him at the start (bigNeed: every big-th time, when all three have something with a name). Every place you beat draws as many away as X.worth says.
+      // x, bx: his own life and blows. px, pbx: those of each of his people (thin: so much of it when there are eight). lo, hi: what is said of his strength with nobody left and with all of them, against the tier he fights at. Measured: studio/open/hunt.js
+      // over: how far above the sea he may grow with somebody far stronger than the sea he has won. lag: how much stronger than he was you must be before he grows. off: steps from the first landing. far: he lies down no nearer to you than that
+      hunt: { need: 5, big: 6, bigNeed: 8, x: 1.45, bx: 0.75, px: 0.6, pbx: 0.55, thin: 0.7, lo: -1, hi: 2, over: 4, lag: 1.5, off: 8, far: 6, salt: 0.3, xp: 0.3 }
     });
   const P0 = {
     marsh: {
@@ -109,7 +112,7 @@ const OPEN = (() => {
       wet: 0.6,
       from: 7,
       sea: 0,
-      stair: [31, 7, 4]
+      stair: [31, 7, 4, 10] // row, column, the tier to win, the maps to win
     },
     ribs: {
       id: 'ribs',
@@ -186,7 +189,7 @@ const OPEN = (() => {
       gate: { x: 'the way through the ribs', y: 'the back of the Skull' },
       chest: 'Harpoon Row',
       wet: 0.15,
-      from: 7,
+      from: 14,
       sea: 6,
       ring: ['The Bell', 5, 13]
     }
@@ -279,7 +282,23 @@ const OPEN = (() => {
     return Math.max(P.sea, k === 'stair' ? P.stair[2] : X.all(p)[k] ? needS(X.all(p)[k][2]) : P.deep[P.at[k][0]][P.at[k][1]]);
   };
   X.S = (p, k) => X.all(p)[k]?.[2] ?? P0[p].zone[P0[p].at[k][0]][P0[p].at[k][1]];
-  X.dry = (h, p, k) => X.sea(h) >= X.need(p, k);
+  // the way down waits for so many won maps as well
+  const maps = h => h?.st?.maps || 0,
+    early = (h, p, k) => k === 'stair' && !h?.opn?.stair && maps(h) < P0[p].stair[3];
+  X.dry = (h, p, k) => X.sea(h) >= X.need(p, k) && !early(h, p, k);
+  // what it takes until a place, or a whole shore (no k), is open: one short sentence, '' if it is
+  X.shutSay = (h, p, k) => {
+    const P = P0[p];
+    if (!X.opens(h, p)) {
+      const n = P.from - maps(h),
+        t = P.sea > X.sea(h) ? P.sea : 0;
+      return n > 0 ? `Opens after ${n} more won map${n > 1 ? 's' : ''}${t ? `, one of them at tier ${t}` : ''}` : `Win a tier ${t} chart`;
+    }
+    if (!k || X.dry(h, p, k)) return '';
+    if (X.sea(h) < X.need(p, k)) return `Under water. Win a tier ${X.need(p, k)} chart`;
+    const n = P.stair[3] - maps(h);
+    return `Opens after ${n} more won map${n > 1 ? 's' : ''}`;
+  };
   // every square belongs to the place it is nearest to by walking, and lies as deep as that place does; the first landing never drowns. Then the shortest way to each place is lifted with it, so that whatever is dry can always be walked to from the first landing
   for (const id in P0) {
     const P = P0[id],
@@ -421,7 +440,7 @@ const OPEN = (() => {
       .map(X.rung)
       .sort((a, b) => a.S - b.S);
   // what winning a chart of tier t would bring up
-  X.would = (h, t) => (t <= X.sea(h) && X.opens(h) ? [] : X.rise({ ...h, sea: Math.max(X.sea(h), t), st: { ...h.st, maps: (h.st?.maps || 0) + 1 } }, X.up(h)));
+  X.would = (h, t) => X.rise({ ...h, sea: Math.max(X.sea(h), t), st: { ...h.st, maps: maps(h) + 1 } }, X.up(h));
   // what is still paid at strength S: all within two of the best tier won, a third within four, further down nothing but the walk
   X.pay = (h, S) => {
     const d = X.sea(h) - S;
@@ -429,60 +448,45 @@ const OPEN = (() => {
   };
 
   // ================= the first win: one prize each, named beforehand =================
-  // hand: a certain piece for the hired hand (GEAR.HBASE) with a certain line (GEAR.HLINE), a tier above the place. rig: one of three. ember. named: by class, or one for all
+  // Only guards, the bell and the corner have one, a thing that can be held. A crowd gives salt, experience and its line of the story.
+  // hand: a certain piece for the hired hand (GEAR.HBASE) with a certain line (GEAR.HLINE), a tier above the place or above the sea you have won, whichever is more, so that it is worth having whenever you come. rig: one of three. named: by class, or one for all
   const PRIZE = (X.PRIZE = {
     marsh: {
-      A: ['hand', 0, 'hexp'],
-      B: ['hand', 5, 'hboot'],
-      C: ['ember', 'graft'],
-      D: ['hand', 1, 'hpush'],
-      E: ['rig'],
+      C: ['rig'],
       F: ['hand', 2, 'hboot'],
-      G: ['ember', 'zenith'],
-      J: ['hand', 1, 'hburn'],
-      I: ['hand', 3, 'hweak'],
       H: ['hand', 4, 'hbleed'],
-      K: ['hand', 0, 'hchill'],
       Z: ['named', { pyre: 44, storm: 37, reaver: 7, stalker: 23, binder: 33 }]
     },
     ribs: {
-      J: ['hand', 0, 'hbleed'],
-      I: ['hand', 5, 'hshock'],
-      F: ['hand', 4, 'hweak'],
+      I: ['rig'],
       H: ['hand', 1, 'hbleed'],
-      G: ['ember', 'graft'],
-      D: ['hand', 3, 'hpush'],
       N: ['named', 59],
-      E: ['hand', 2, 'hchill'],
       C: ['hand', 0, 'hburn'],
-      B: ['rig'],
-      A: ['hand', 4, 'hexp'],
       Z: ['named', 28]
     }
   });
   const HSAY = { hbleed: 'Bleed', hburn: 'Burn', hchill: '1 Chill', hshock: '1 Shock', hweak: 'Weakened', hexp: 'Exposed' },
     an = n => (/^[AEIOU]/.test(n) ? 'an ' : 'a ') + n;
-  // { k, n in words, it the thing itself, or c an ember }. The same every time it is asked
+  // { k, n in words, it the thing itself }, or null where nothing is to be held. The same every time it is asked, until the sea goes back
   X.prize = (p, k, h) => {
     const q = PRIZE[p]?.[k];
     if (!q) return null;
     const [t, x, l] = q,
       S = X.S(p, k);
     if (t === 'rig') return { k: t, n: 'a rig you choose' };
-    if (t === 'ember') return { k: t, c: x, n: an(GEAR.EMBER[x].n) };
     if (t === 'named') {
       const u = typeof x === 'number' ? x : (x[h?.cls] ?? x.reaver);
       return { k: t, u, n: GEAR.NAMED[u].n, t: S };
     }
     const b = GEAR.HBASE[x],
-      it = { id: `first.${p}.${k}`, b: x, t: S + 1, r: 2, roll: 1, x: [], l: [l], h: 1 },
+      it = { id: `first.${p}.${k}`, b: x, t: Math.min(18, Math.max(S, X.sea(h)) + 1), r: 2, roll: 1, x: [], l: [l], h: 1 },
       w = b[1] === 'hweapon',
       dd = h?.cls === 'binder',
       who = dd ? 'the dead' : 'your hired hand';
     return {
       k: t,
       it,
-      t: S + 1,
+      t: it.t,
       n:
         an(b[0]) +
         (l === 'hboot'
@@ -503,6 +507,18 @@ const OPEN = (() => {
     return h.open;
   };
   X.mend = h => {
+    {
+      const o = Ob(h.opn);
+      if (o.rig > 0) {
+        const L = GEAR.rigChoice(h);
+        h.owe = (Number.isFinite(h.owe) ? h.owe : 0) + Math.min(2, o.rig);
+        if (!h.pick?.length && L.length) {
+          h.pick = L;
+          h.owe--;
+        }
+      }
+      h.opn = { ...(o.ribs ? { ribs: 1 } : {}), ...(o.stair ? { stair: 1 } : {}) };
+    }
     h.sea = Number.isFinite(h.sea) ? clampT(Math.floor(h.sea), 0, 17) : seaOf(h);
     {
       const r = Ob(h.rose),
@@ -524,6 +540,9 @@ const OPEN = (() => {
     const met = Ob(o.met);
     o.met = {};
     for (const p in P0) for (const k of [...Object.keys(P0[p].spots), 'N']) if (met[p + '.' + k]) o.met[p + '.' + k] = 1;
+    const rec = Ob(o.rec);
+    o.rec = {};
+    for (const k of ['marsh.$', 'ribs.N2']) if (rec[k]) o.rec[k] = 1;
     const lit = Ob(o.lit),
       gate = Ob(o.gate);
     o.lit = {};
@@ -538,6 +557,7 @@ const OPEN = (() => {
     o.did = {};
     for (const k in did) if (has(MS, k)) o.did[k] = 1;
     o.hunt = huntMend(h, o.hunt);
+    if (o.hunt && !Ob(h.pending).map?.open) delete o.hunt.go;
     const m = Ob(o.ms);
     o.ms =
       has(MS, m.id) && !o.did[m.id]
@@ -549,7 +569,19 @@ const OPEN = (() => {
           }
         : null;
   };
-  X.opens = (h, p = 'marsh') => (h?.st?.maps || 0) >= P0[p].from && X.sea(h) >= P0[p].sea;
+  X.opens = (h, p = 'marsh') => X.sea(h) >= P0[p].sea && (maps(h) >= P0[p].from || !!h?.opn?.[p]);
+  // a save from before 14.0 (engine.js mendHero, once: whoever has h.opn is never asked again): what was open to him by the rules of then stays open, whether he had been there or not.
+  // The rig of each shore lies with the first guards now. Whoever has beaten those and not the place where it lay gets it all the same
+  X.was = h => {
+    const n = Number.isFinite(h.st?.maps) ? h.st.maps : 0,
+      met = Ob(Ob(h.open).met),
+      sea = X.sea(h);
+    return {
+      ...(n >= 7 && sea >= 6 ? { ribs: 1 } : {}),
+      ...(n >= 7 && sea >= 4 ? { stair: 1 } : {}),
+      rig: (met['marsh.C'] && !met['marsh.E'] ? 1 : 0) + (met['ribs.I'] && !met['ribs.B'] ? 1 : 0)
+    };
+  };
   X.list = h => Object.keys(P0).filter(p => X.opens(h, p));
   X.place = h => P0[X.state(h).p];
   X.met = (h, p, k) => !!h?.open?.met?.[p + '.' + k];
@@ -565,7 +597,9 @@ const OPEN = (() => {
     if (p && P0[p] && X.opens(h, p)) o.p = p;
     if (!X.opens(h, o.p)) o.p = 'marsh';
     o.trips++;
+    if (o.hunt) delete o.hunt.go;
     mission(h);
+    X.msChart(h);
     return X.map(h);
   };
   X.is = R => !!R?.map?.open;
@@ -663,8 +697,10 @@ const OPEN = (() => {
         y1: 0
       });
     w.packs.push({ i: w.packs.length, key: 'hunt', n: '', kind: 6, mem: [], waves: [], y: 0, c: 0, y0: 0, y1: 0 });
-    // he was out already when you went home, or fell: he is still there
-    if (huntDue(h)) huntOut(T, 1);
+    // whom you go after is out from the start, with whoever is still with him. What he is does not change while you are out here
+    X.hunt(h);
+    s.hunt.go = 1;
+    huntSync(h, w, null);
     return w;
   };
   // free squares round a spot, nearest first by the way there
@@ -756,6 +792,16 @@ const OPEN = (() => {
       c = EG.dropChart(h, { id: L.length ? ra(L).id : 'm0', tier: t, sum: {} }, Math.min(16, t + (rn() < 0.4 ? 1 : 0)), { same: L.length ? 1 : 0 });
     return { k: 'chart', c, n: `A tier ${c.t} chart` };
   };
+  // a piece for the hired hand, or its price in salt if he wears (or you carry) one in that place that is as good
+  const good = it => Object.entries(GEAR.amounts(it)).reduce((a, [k, n]) => a + n * (k === 'life' ? 1 / 6 : 1), it.l.length ? 1 : 0);
+  X.handBetter = (h, it, got = []) => {
+    const k = GEAR.kind(it);
+    return ![h.hgear?.[k], ...h.bag, ...(got || []).map(g => g.it)].some(q => q && q.h && GEAR.kind(q) === k && good(q) >= good(it));
+  };
+  const handy = (h, t, got) => {
+    const it = GEAR.found(h.cls, t, { h: 1 });
+    return X.handBetter(h, it, got) ? { k: 'item', it } : { k: 'salt', n: GEAR.sell(it) };
+  };
   const load = (R, p) => {
     const h = R.h,
       t = p.S,
@@ -764,7 +810,11 @@ const OPEN = (() => {
       y = X.pay(h, t);
     if (!m.length) return;
     const L = [];
-    if (rn() < K.gear[k] * y) L.push({ k: 'item', it: GEAR.found(h.cls, Math.min(18, t + (k === 3 ? 1 : 0)), { h: 1 }) });
+    p.more = 0;
+    if (rn() < K.gear[k] * y) {
+      const g = handy(h, Math.min(18, t + (k === 3 ? 1 : 0)), R.S?.got);
+      g.k === 'salt' ? (p.more = g.n) : L.push(g);
+    }
     if (rn() < K.ember[k] * y) L.push({ k: 'ember', c: ra(['flux', 'flux', 'graft', 'zenith', 'hollow']), n: 1 });
     if (rn() < K.chart[k] * y) L.push(chart(h, R.w, Math.min(16, t, Math.max(1, X.sea(h) + 1))));
     L.forEach((c, i) => {
@@ -791,6 +841,8 @@ const OPEN = (() => {
       o.fights += some;
       partyGo(R);
     }
+    huntSync(R.h, w, S);
+    if (some) advance(R);
     if (some || !w.packs.some(p => p.kind !== 3 && !p.wade && p.mem.length && S.ps[p.i] < 2)) {
       again(R);
       FT.bring(S);
@@ -805,23 +857,20 @@ const OPEN = (() => {
     const S = R.S,
       w = R.w,
       o = w.o,
-      t = p.S,
+      t = p.b ?? p.S,
       h = R.h,
       k = p.key === 'bell' ? 'N' : p.key,
       y = X.pay(h, t);
     let sh = K.salt[p.kind],
-      xp = K.xp[p.kind],
-      pk = k;
+      xp = K.xp[p.kind];
     if (p.kind === 4) {
-      /* whoever slept where the party stood has joined it: with the party beaten, that place is cleared */ pk = road(o)[o.party?.i ?? -1];
-      if (w.packs.some(q => q.key === pk && q.mem.length && S.ps[q.i] < 2)) pk = null;
       const n = o.party?.n || 6;
       sh = 0.05 * n;
       xp = 0.05 * n;
       o.party = { n: 0, back: o.fights + K.back + 2 };
       w.things = w.things.filter(t => t.k !== 'coffin');
       S.ev.push({ t: 'things' });
-      if (n > 8 && y === 1) give(R, { k: 'item', it: GEAR.found(h.cls, Math.min(17, t + 1), { h: 1 }) });
+      if (n > 8 && y === 1) give(R, handy(h, Math.min(17, t + 1), S.got));
       if (y === 1) give(R, { k: 'ember', c: ra(['graft', 'zenith', 'hollow']), n: 1 });
       note(R, `The coffin was full of salt. ${n} of them were carrying it`);
     }
@@ -836,9 +885,10 @@ const OPEN = (() => {
       o.bell.n++;
       o.bell.up = 0;
       note(R, o.bell.n < 3 ? 'The bell holds more now. Take it, or ring again' : 'The bell is full. Take what it holds');
-      if (step(h)?.rings && o.bell.n >= step(h).rings) next(R);
+      if (o.bell.n > 1) (X.state(h).rec ??= {})[o.p + '.N2'] = 1;
     }
-    const salt = Math.round(GEAR.salt(t) * sh * (p.pay || 1) * y);
+    const salt = Math.round(GEAR.salt(t) * sh * (p.pay || 1) * y) + (p.more || 0);
+    p.more = 0;
     if (p.gone) sh = 0;
     else {
       if (salt) give(R, { k: 'salt', n: salt });
@@ -855,27 +905,18 @@ const OPEN = (() => {
     if ((P0[o.p].spots[k] || k === 'N') && !s.met[id]) {
       s.met[id] = 1;
       const z = X.prize(o.p, k, h);
-      if (z.k === 'hand') give(R, { k: 'item', it: { ...JSON.parse(JSON.stringify(z.it)), id: nextId() }, first: 1 });
-      if (z.k === 'named') give(R, { k: 'item', it: GEAR.fit(h, GEAR.named(z.u, t)), first: 1 });
-      if (z.k === 'ember') give(R, { k: 'ember', c: z.c, n: 1, first: 1 });
-      if (z.k === 'rig') give(R, { k: 'rig', n: 1, first: 1 });
+      if (z?.k === 'hand') give(R, { k: 'item', it: { ...JSON.parse(JSON.stringify(z.it)), id: nextId() }, first: 1 });
+      if (z?.k === 'named') give(R, { k: 'item', it: GEAR.fit(h, GEAR.named(z.u, t)), first: 1 });
+      if (z?.k === 'rig') give(R, { k: 'rig', n: 1, first: 1 });
       if (p.kind === 3) {
         (s.gate[o.p] ||= {}).y = 1;
         way(R, 'y');
       }
-      S.ev.push({ t: 'first', p: o.p, k, n: X.all(o.p)[k][0], prize: z.n, line: p.kind === 3 ? LINES.won[o.p] : X.line(o.p, k) });
+      S.ev.push({ t: 'first', p: o.p, k, n: X.all(o.p)[k][0], prize: z?.n || null, line: p.kind === 3 ? LINES.won[o.p] : X.line(o.p, k) });
     }
     if (o.to === k) o.to = null;
     if (p.kind === 6) huntWon(R, p);
     else if (hunted) huntOn(R, hunted);
-    const m = s.ms,
-      q = step(h);
-    if (m && q && MS[m.id].p === o.p) {
-      if (q.downs && q.downs.includes(pk) && !m.got.includes(pk)) {
-        m.got.push(pk);
-        if (q.downs.every(x => m.got.includes(x))) next(R);
-      } else if (q.down && q.down === pk) next(R);
-    }
   };
   const o_ = R => R.w.o.sea,
     way = (R, k) => {
@@ -901,10 +942,11 @@ const OPEN = (() => {
       y = X.pay(h, T),
       n = Math.round(GEAR.salt(T) * 0.12 * y);
     if (n) give(R, { k: 'salt', n }, 1);
-    if (rn() < 0.25 * y) give(R, { k: 'item', it: GEAR.found(h.cls, T, { h: 1 }) });
+    if (rn() < 0.25 * y) give(R, handy(h, T, R.S.got));
     else if (rn() < 0.3 * y) give(R, { k: 'ember', c: ra(['flux', 'graft']), n: 1 });
     R.S.ev.push({ t: 'things' });
-    if (step(h)?.chest === t.id) next(R);
+    (X.state(h).rec ??= {})[o.p + '.' + t.id] = 1;
+    advance(R);
   };
   // places fill up again once you are well away
   const again = R => {
@@ -965,7 +1007,7 @@ const OPEN = (() => {
         first
           ? 'You can travel here from the plan now'
           : X.lamp(R, t.id)
-            ? 'You need no mending'
+            ? 'Its lantern is lit'
             : `Its lantern is lit again after ${o.lamp[t.id] - o.fights} more fight${o.lamp[t.id] - o.fights === 1 ? '' : 's'}`,
         { n: t.n }
       );
@@ -1174,7 +1216,7 @@ const OPEN = (() => {
         y = X.pay(R.h, t);
       give(R, { k: 'salt', n: Math.max(1, Math.round(GEAR.salt(t) * [0.2, 0.5, 1.1][q.n - 1] * y)) });
       if (y === 1) {
-        if (q.n > 1) give(R, { k: 'item', it: GEAR.found(R.h.cls, Math.min(17, t + q.n - 1), { h: 1 }) });
+        if (q.n > 1) give(R, handy(R.h, Math.min(17, t + q.n - 1), R.S.got));
         if (q.n > 2) {
           give(R, chart(R.h, R.w, Math.min(16, t, X.sea(R.h) + 1)));
           give(R, { k: 'ember', c: ra(['graft', 'hollow', 'zenith']), n: 1 });
@@ -1225,7 +1267,7 @@ const OPEN = (() => {
       if (o.fights < Math.max(2, o.party?.back || 0)) return;
       const r = Math.floor(rn() * P.party.length),
         k = road(o, r)[0];
-      if (road(o, r).length < 2 || !far(k)) return;
+      if (road(o, r).length < 2 || !far(k) || huntUp(R)?.at === k) return;
       o.party = { r, i: 0, n: 5 };
       at(k, 4);
       return note(R, `A burial party has set out from ${the(P.spots[k][0])}. The more who join, the more the coffin holds`);
@@ -1239,17 +1281,16 @@ const OPEN = (() => {
     if (!b) {
       o.party = { n: 0, back: o.fights + K.back };
       w.things = w.things.filter(t => t.k !== 'coffin');
-      S.ev.push({ t: 'things' });
-      return note(R, 'The burial party has sunk its coffin');
+      return S.ev.push({ t: 'things' });
     }
     o.party.i = road(o).indexOf(b);
     at(b, o.party.n);
-    note(R, `The burial party is at ${the(P.spots[b][0])} now, ${o.party.n} of them`);
   };
 
   // ================= the hunt: whom you go after, and what he has =================
-  // A chart gives what it gives. Here you see three people and what each of them has, and choose. Every place worth your while that you beat counts towards him, on any trip and for good. When it is enough he comes out somewhere on this shore, with the thing on him, and whoever slept there is gone. If you fall he is still there next time. Beat him and it is yours at once.
-  // h.open.hunt: { w: how many you have won, n: what has been beaten so far, on: which of the three, L: [{ who, k: item | rig | ember, it | r | c n, S, big }] }. Every K.hunt.big-th time all three have something with a name.
+  // A chart gives what it gives. Here you see three people and what each of them has, and choose. That one is out on this shore the moment you set out, at a named place, with his people round him. Go straight for him if you dare. Or beat other places first: each draws people away from him, and whoever is gone stays gone, over trips, home or fallen, on both shores, until he is beaten.
+  // His people are people on the board, not a number: hunt(h).with are the very ones the pack is made of, and the last of them leave first. Beat him and what he has is yours at once.
+  // h.open.hunt: { w: how many you have won, n: how many are drawn away, on: which of the three, L: [{ who, k: item | rig | ember, it | r | c n, S }], big, co: his people when they are all there, at: { shore: place }, go: a trip is under way and he stays as he is }
   const HWHO = ['r_widow', 'r_twins', 'r_magistrate', 'r_boy'];
   // the places of the body, worst dressed first
   const thin = h =>
@@ -1259,7 +1300,7 @@ const OPEN = (() => {
       .map(q => q[1])
       .filter((k, i, L) => L.indexOf(k) === i);
   const huntT = h => clampT(X.sea(h) + 1, 2, 17),
-    huntS = h => clampT(Math.round(MIGHT.s(h)), Math.max(1, X.sea(h) - 2), X.sea(h) + 1);
+    huntS = (h, s = MIGHT.s(h)) => clampT(Math.round(s), Math.max(1, X.sea(h) - 2), Math.min(18, X.sea(h) + K.hunt.over));
   const deal = (h, w) => {
     const t = huntT(h),
       S = huntS(h),
@@ -1295,6 +1336,17 @@ const OPEN = (() => {
     }
     return { w, n: 0, on: 0, big: 1, L: L.map((q, i) => ({ who: who[i], S, ...q })) };
   };
+  // who is with him: whoever can walk and lives at that strength, one heavy one at most and two of a kind. The heaviest stay with him longest
+  const crew = (t, n) => {
+    const L = Object.keys(FOES).filter(k => !FOES[k].rival && FOES[k].mv > 0 && (FOES[k].t || 1) <= t),
+      o = [];
+    for (let g = 0; o.length < n && g < 200; g++) {
+      const k = ra(L);
+      if (g < 150 && (o.filter(q => q === k).length > 1 || (FOES[k].w > 1.3 && o.some(q => FOES[q].w > 1.3)))) continue;
+      o.push(k);
+    }
+    return o.sort((a, b) => FOES[b].w - FOES[a].w);
+  };
   const huntMend = (h, v) => {
     v = Ob(v);
     const L = (Array.isArray(v.L) ? v.L : []).map(Ob).map(q => {
@@ -1307,33 +1359,176 @@ const OPEN = (() => {
     });
     const w = Number.isFinite(v.w) ? clampT(Math.floor(v.w), 0, 99999) : 0;
     if (L.length !== 3 || L.some(q => !q)) return w ? { w } : null;
-    return { w, n: Number.isFinite(v.n) ? clampT(Math.floor(v.n), 0, K.hunt.bigNeed) : 0, on: [0, 1, 2].includes(v.on) ? v.on : 0, ...(v.big ? { big: 1 } : {}), L };
+    return {
+      w,
+      n: Number.isFinite(v.n) ? clampT(Math.floor(v.n), 0, v.big ? K.hunt.bigNeed : K.hunt.need) : 0,
+      on: [0, 1, 2].includes(v.on) ? v.on : 0,
+      ...(v.big ? { big: 1 } : {}),
+      L,
+      ...(Array.isArray(v.co) && v.co.length === (v.big ? K.hunt.bigNeed : K.hunt.need) && v.co.every(k => typeof k === 'string' && Object.hasOwn(FOES, k) && !FOES[k].rival) ? { co: v.co } : {}),
+      at: Object.fromEntries(Object.entries(Ob(v.at)).filter(([p, k]) => Object.hasOwn(P0, p) && typeof k === 'string' && Object.hasOwn(P0[p].spots, k))),
+      ...(v.go ? { go: 1 } : {})
+    };
   };
   const need = H => (H.big ? K.hunt.bigNeed : K.hunt.need),
-    huntDue = h => !!h.open?.hunt?.L && h.open.hunt.n >= need(h.open.hunt),
-    huntUp = R => R.w.packs.find(p => p.kind === 6 && p.mem.length && !p.done && !(R.S && R.S.ps[p.i] === 2));
+    huntPack = w => w.packs.find(p => p.kind === 6),
+    huntUp = R => (p => (p && p.mem.length && !p.done && !(R.S && R.S.ps[p.i] === 2) ? p : undefined))(huntPack(R.w)),
+    // what is said of his strength with so many people left
+    said = (H, left) => Math.max(1, Math.round((H.L[H.on].S + K.hunt.lo + ((K.hunt.hi - K.hunt.lo) * left) / need(H)) * 10) / 10);
+  // his pack, while he sleeps: { y, c, at the place, S, mem [him, his people] }
   X.huntUp = huntUp;
-  // the hunt as it stands: { w, n, need, on, big, out, it (whom you go after), L, till }. What they have grows with the sea until he is out, so that it is never beneath you
+  // the hunt as it stands: { w, need how many were with him, n how many are drawn away, left, with who they are (the last leave first), on, big, it whom you go after, L all three, till, S his strength now, S0 with nobody left }.
+  // At home what they have grows with the sea, and he with you once you are lag stronger than he was: what you gain up to that is your advantage. On a trip nothing changes
   X.hunt = h => {
     if (!X.opens(h)) return null;
     const s = X.state(h);
-    if (!s.hunt?.L) s.hunt = deal(h, s.hunt?.w || 0);
-    const H = s.hunt,
-      out = huntDue(h);
-    if (!out) {
+    if (!s.hunt?.L) s.hunt = { ...deal(h, s.hunt?.w || 0), ...(s.hunt?.go ? { go: 1 } : {}) };
+    const H = s.hunt;
+    H.at ??= {};
+    if (!H.go) {
       const t = huntT(h),
-        S = huntS(h);
+        S = huntS(h, MIGHT.s(h) - K.hunt.lag);
       for (const q of H.L) {
-        q.S = S;
+        q.S = Math.max(q.S, S);
         if (q.it) q.it.t = Math.max(q.it.t, t);
       }
     }
-    return { w: H.w, n: Math.min(H.n, need(H)), need: need(H), on: H.on, big: !!H.big, out, it: H.L[H.on], L: H.L, till: K.hunt.big - 1 - (H.w % K.hunt.big) };
+    if (H.co?.length !== need(H)) H.co = crew(H.L[0].S, need(H));
+    const n = Math.min(H.n, need(H)),
+      left = need(H) - n,
+      S = said(H, left),
+      L = H.L.map(q => ({ ...q, S }));
+    return { w: H.w, n, need: need(H), left, with: H.co.slice(0, left), on: H.on, big: !!H.big, it: L[H.on], L, till: K.hunt.big - 1 - (H.w % K.hunt.big), S, S0: said(H, 0) };
   };
-  X.huntPick = (h, i) => {
-    const H = X.hunt(h);
-    if (!H || H.out || !H.L[i]) return false;
+  // who else must be fought on the way there from a landing he can travel to: 0, 1, or 2 for more
+  const inWay = (h, id, k) => {
+    const P = P0[id],
+      sea = X.sea(h),
+      gate = h.open?.gate?.[id] || {},
+      W = { h: P.h, w: P.w, g: P.rows.map((r, y) => [...r].map((_, c) => wallAt(P, gate, y, c, sea))) },
+      L = Object.keys(P.spots).filter(q => q !== k && X.dry(h, id, q)),
+      Z = L.map(q => X.dist(W, P.at[q], T10.wake + 1)),
+      lit = ['1', ...(h.open?.lit?.[id] || [])],
+      free = not => {
+        const stop = new Set(Z.filter((_, i) => i !== not).flatMap(D => [...D.keys()]));
+        return lit.some(l => X.dist(W, P.at[l], 999, stop).has(key(W, ...P.at[k])));
+      };
+    return free(-1) ? 0 : L.some((_, i) => free(i)) ? 1 : 2;
+  };
+  // a dry place for him: never the corner nor one whose prize has not been had, nor beside the first landing. Sooner one that has been beaten, that can be walked to, and is about as strong as he is. me: where you stand, not: places that will not do now
+  const huntWhere = (h, id, me, not = []) => {
+    const P = P0[id],
+      H = h.open.hunt,
+      step1 = X.dist({ h: P.h, w: P.w, g: P.rows.map((r, y) => [...r].map((_, c) => wallAt(P, h.open.gate?.[id] || {}, y, c, X.sea(h)))) }, P.at[1]),
+      L = Object.keys(P.spots).filter(k => P.spots[k][1] < 3 && X.dry(h, id, k) && !not.includes(k) && !(me && cheb(...P.at[k], ...me) < K.hunt.far) && !(!X.met(h, id, k) && PRIZE[id][k])),
+      off = L.filter(k => step1.get(key(P, ...P.at[k])) >= K.hunt.off),
+      v = Object.fromEntries((off.length ? off : L).map(k => [k, (X.met(h, id, k) ? 0 : 4) + inWay(h, id, k) * 2 + Math.abs(P.spots[k][2] - H.L[0].S) * 0.25 + rn() * 2]));
+    return Object.keys(v).sort((a, b) => v[a] - v[b])[0] || null;
+  };
+  // where he is on that shore: chosen once a hunt and kept
+  X.huntAt = (h, p) => {
+    if (!X.hunt(h) || !X.opens(h, p)) return null;
+    const at = h.open.hunt.at,
+      k = at[p];
+    if (k && P0[p].spots[k][1] < 3 && X.dry(h, p, k)) return k;
+    return (at[p] = huntWhere(h, p) || Object.keys(P0[p].spots).sort((a, b) => P0[p].spots[a][2] - P0[p].spots[b][2])[0]);
+  };
+  // the board is made to say what hunt(h) says: he lies where he is, with whoever is left, and has on him what he has. S: the fight, null while the shore is being laid out, and it may be one that is written down. Nothing is done while he is awake, and nobody lies down where you could see it
+  const huntBody = (h, w, p) => {
+      const H = X.hunt(h),
+        b = h.open.hunt.L[H.on].S,
+        t = H.big ? K.hunt.thin : 1,
+        q = H.it,
+        m = { k: q.who, x: K.hunt.x, bx: K.hunt.bx, hunt: 1 };
+      if (q.k === 'item') m.wears = JSON.parse(JSON.stringify(q.it));
+      else m.carry = q.k === 'rig' ? { k: 'rig', r: q.r, n: 1 } : { k: 'ember', c: q.c, n: q.n };
+      Object.assign(p, { hn: H.w, on: H.on, b, n: FOES[q.who].n, bears: q.k });
+      return [m, ...H.with.map(k => ({ k, x: K.hunt.px * t * clampT(11 / FOES[k].hp, 0.45, 1.6), bx: K.hunt.pbx * t }))];
+    },
+    huntSync = (h, w, S) => {
+      const p = huntPack(w),
+        H = X.hunt(h);
+      if (!p || !H || S?.over) return;
+      const on = S ? S.ps[p.i] : 0;
+      if (on === 2 && !p.done) return;
+      if (p.mem.length && !p.done && p.hn === H.w) {
+        if (p.on !== H.on) {
+          const [m] = huntBody(h, w, p),
+            { y, c } = p.mem[0];
+          p.mem[0] = { r: 0, ...m, y, c, lead: 1 };
+          const i = S && on ? S.foes.findIndex(e => e.pk === p.i && e.hp > 0) : -1;
+          if (i >= 0) {
+            const e = S.foes[i];
+            S.foes[i] = FT.foe(S, m.k, e.y, e.c, { ...p.mem[0], L: p.L, pk: p.i, slp: 1 });
+            S.ev.push({ t: 'things' });
+          }
+        }
+        const gone = p.mem.length - 1 - H.left,
+          ids = [];
+        for (let n = 0; n < gone; n++) {
+          p.mem.pop();
+          const i = S && on ? S.foes.findLastIndex(e => e.pk === p.i && e.hp > 0) : -1;
+          if (i >= 0) ids.push(S.foes.splice(i, 1)[0].id);
+        }
+        p.S = H.S;
+        if (gone > 0 && S) S.ev.push({ t: 'hunt', gone, left: H.left, ids });
+        return;
+      }
+      if (S && !S.quiet) return;
+      const o = w.o,
+        party = o.party?.n ? road(o)[o.party.i] : null,
+        me = S ? [S.me.y, S.me.c] : null,
+        at = h.open.hunt.at;
+      let k = X.huntAt(h, o.p);
+      if (k === party || (me && cheb(...P0[o.p].at[k], ...me) < K.hunt.far)) k = huntWhere(h, o.p, me, [party]);
+      if (!k) return;
+      at[o.p] = k;
+      const s = w.packs.find(p => p.key === k);
+      if (S) {
+        S.foes = S.foes.filter(e => e.pk !== s.i);
+        S.ps[s.i] = 2;
+        S.ps[p.i] = 0;
+      }
+      s.mem = [];
+      s.done = 1;
+      o.back[k] = o.fights + K.back;
+      [p.y, p.c] = P0[o.p].at[k];
+      p.at = k;
+      const ks = huntBody(h, w, p);
+      seat({ h, w, S }, p, ks, p.b);
+      p.S = H.S;
+      p.weak = 0;
+      if (S) {
+        S.ev.push({ t: 'things' });
+        FT.bring(S);
+      }
+    };
+  // a trip that is written down (h.pending): brought into line with the hunt as it is now. Also one from before 14.0, when he came out late
+  X.fit = (h, P = h.pending) => {
+    if (!P?.map?.open || !P.S || P.S.over) return;
+    X.state(h);
+    X.hunt(h);
+    h.open.hunt.go = 1;
+    const S = Object.assign(P.S, { w: P.w, K: GEAR.kit(h, { r: P.map.rules || {} }), ev: [] });
+    try {
+      huntSync(h, P.w, S);
+    } finally {
+      delete S.w;
+      delete S.K;
+      delete S.ev;
+    }
+  };
+  // whom you go after, at any time while he sleeps, and on a trip as well (R): the new one stands where the old one stood, among the same people
+  X.huntPick = (h, i, R) => {
+    const H = X.hunt(h),
+      p = R && huntPack(R.w);
+    if (!H?.L[i] || (R && (R.over || (p.mem.length && !p.done && R.S.ps[p.i] === 2)))) return false;
     h.open.hunt.on = i;
+    if (R) {
+      huntSync(h, R.w, R.S);
+      R._a = null;
+      R.n++;
+    } else X.fit(h);
     return true;
   };
   X.huntThing = q => {
@@ -1347,15 +1542,16 @@ const OPEN = (() => {
     const i = { has: 0, comes: 1, is: 2 }[w];
     return q.who === 'r_twins' ? 'They ' + ['have', 'come', 'are'][i] : (q.who === 'r_widow' ? 'She ' : 'He ') + w;
   };
-  // in one or two sentences: what he has, and how far it is
+  // in one or two sentences: what he has, and who is with him
   X.huntSay = h => {
     const H = X.hunt(h),
       q = H.it,
-      left = H.need - H.n;
-    return `${X.huntHas(q)} ${X.huntThing(q)}. ${H.out ? `${X.huntHas(q, 'is')} out on the shore now` : `${X.huntHas(q, 'comes')} out after ${left}${H.n ? ' more' : ''} place${left > 1 ? 's' : ''}`}.`;
+      N = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight'][H.left],
+      by = { r_widow: 'her', r_twins: 'them' }[q.who] || 'him';
+    return `${X.huntHas(q)} ${X.huntThing(q)}. ${H.left ? `${N} ${H.left > 1 ? 'are' : 'is'} with ${by}` : `Nobody is left with ${by}`}.`;
   };
   X.huntName = h => X.huntThing(X.hunt(h).it);
-  // what a place counts for: guards and the burial party two, the one with a name three, the rest one. Two below the best tier you have won and lower it is never more than one, and where nothing is paid it is nothing
+  // how many people a place draws away from him: guards and the burial party two, the one with a name three, the rest one. Two below the best tier you have won and lower it is never more than one, and where nothing is paid it is nothing
   X.worth = (h, id, p) => {
     const y = X.pay(h, p.S ?? X.S(id, p.key));
     return !y ? 0 : y < 1 ? 1 : [0, 1, 2, 3, 2, 1][p.kind] || 0;
@@ -1363,58 +1559,10 @@ const OPEN = (() => {
   // what the dry places of a shore come to for him now, and the shore where that is most
   X.worthAll = (h, p) => Object.entries(P0[p].spots).reduce((a, [k, q]) => a + (X.dry(h, p, k) && !X.wades(h, p, { key: k, kind: q[1], S: q[2] }) ? X.worth(h, p, { key: k, kind: q[1] }) : 0), 0);
   X.huntShore = h => X.list(h).sort((a, b) => X.worthAll(h, b) - X.worthAll(h, a))[0] || 'marsh';
+  // a place is beaten: so many go. They leave the board before your eyes (huntSync, once everybody who fell is counted)
   const huntOn = (R, n) => {
-    const h = R.h,
-      H0 = X.hunt(h);
-    if (!H0 || H0.out) return;
-    h.open.hunt.n = Math.min(H0.need, h.open.hunt.n + n);
-    const H = X.hunt(h),
-      who = FOES[H.it.who].n;
-    R.S.ev.push({ t: 'hunt', n: H.n, need: H.need, out: H.out });
-    if (n > 1 && !H.out) note(R, `That was as good as ${n === 2 ? 'two' : 'three'} places`, { n: `${H.n} of ${H.need}` });
-    if (H.out) {
-      const p = huntOut(R);
-      if (p) note(R, `${X.huntThing(H.it).replace(/^./, c => c.toUpperCase())} is yours if you win`, { n: `${who} ${H.it.who === 'r_twins' ? 'are' : 'is'} at ${the(P0[R.w.o.p].spots[p.at][0])}`, big: 1 });
-    }
-  };
-  // he comes out: a dry place well away from you, as near to his own strength as there is, never the one with a name nor where a mission wants you
-  const huntOut = (R, fresh) => {
-    const h = R.h,
-      w = R.w,
-      o = w.o,
-      P = P0[o.p],
-      p = w.packs.find(p => p.kind === 6),
-      q = X.hunt(h).it,
-      me = R.S?.me ? [R.S.me.y, R.S.me.c] : w.me,
-      st = step(h),
-      L = Object.keys(P.spots)
-        .filter(k => P.spots[k][1] < 3 && X.dry(h, o.p, k) && cheb(...P.at[k], ...me) >= K.hunt.far && !(o.party?.n && road(o)[o.party.i] === k))
-        .sort((a, b) => (st?.down === a || st?.downs?.includes(a)) - (st?.down === b || st?.downs?.includes(b)) || Math.abs(P.spots[a][2] - q.S) - Math.abs(P.spots[b][2] - q.S)),
-      k = L[0] || Object.keys(P.spots).find(k => X.dry(h, o.p, k) && P.spots[k][1] < 3 && cheb(...P.at[k], ...me) > 3);
-    if (!k) return null;
-    const s = w.packs.find(p => p.key === k);
-    if (R.S) {
-      R.S.foes = R.S.foes.filter(e => e.pk !== s.i);
-      R.S.ps[s.i] = 2;
-      R.S.ps[p.i] = 0;
-    }
-    s.mem = [];
-    s.done = 1;
-    o.back[k] = o.fights + K.back;
-    [p.y, p.c] = P.at[k];
-    p.at = k;
-    p.n = FOES[q.who].n;
-    seat(R, p, [{ k: q.who, x: K.hunt.x, bx: K.hunt.bx, hunt: 1 }, ...SHORE.band(rn, q.S, K.hunt.w(q.S) * K.band.w, { not: ['cart', 'buoy'] }).map(k => ({ k, x: K.band.x + 0.1, bx: K.band.bx }))], q.S);
-    p.weak = 0;
-    const m = p.mem[0];
-    if (q.k === 'item') m.wears = JSON.parse(JSON.stringify(q.it));
-    else m.carry = q.k === 'rig' ? { k: 'rig', r: q.r, n: 1 } : { k: 'ember', c: q.c, n: q.n };
-    p.bears = q.k;
-    if (!fresh && R.S) {
-      R.S.ev.push({ t: 'things' });
-      FT.bring(R.S);
-    }
-    return p;
+    const H = X.hunt(R.h);
+    if (H) R.h.open.hunt.n = Math.min(H.need, R.h.open.hunt.n + n);
   };
   // it is his at once: the bag is made safe where he stands, and three others have something
   const huntWon = (R, p) => {
@@ -1425,13 +1573,12 @@ const OPEN = (() => {
     p.n = '';
     X.bank(R);
     o.tot.hunts = (o.tot.hunts || 0) + 1;
-    const won = H.L[H.on];
-    h.open.hunt = { w: H.w + 1 };
+    const won = X.hunt(h).it;
+    h.open.hunt = { w: H.w + 1, go: 1 };
     X.hunt(h);
-    // the whole shore is up again, so that the next hunt begins with somewhere to go
+    // the whole shore is up again, so that there is somewhere to go
     for (const k in o.back) o.back[k] = Math.min(o.back[k], o.fights);
     R.S.ev.push({ t: 'hunt', won });
-    note(R, 'All you carried is safe. The places you beat have filled up again', { n: `${FOES[H.L[H.on].who].n} is beaten`.replace('Tarn is', 'Tarn are') });
   };
 
   // ================= finding the way =================
@@ -1541,7 +1688,6 @@ const OPEN = (() => {
       far = (y, c) => D.get(key(w, y, c)) ?? 999,
       L = [],
       hurt = S.me.hp < S.me.max * 0.5,
-      g = X.goal(R),
       st = n => (n === 1 ? '1 step' : n + ' steps'),
       add = (k, y, c, n, s, v, id) => {
         const d = far(y, c);
@@ -1562,29 +1708,31 @@ const OPEN = (() => {
       add('bell', q[0], q[1], 'The bell', b.take ? 'It holds something' : `${b.come} answer it`, b.take ? -20 : far(...q), 'N');
     }
     for (const p of w.packs)
-      if (S.ps[p.i] < 2 && p.mem.length && p.kind === 6) add('pack', p.y, p.c, p.n, `${p.S}, ${MIGHT.word(h, p.S).n}. Has ${X.huntName(h)}`, -55, 'hunt');
+      if (S.ps[p.i] < 2 && p.mem.length && p.kind === 6) add('pack', p.y, p.c, p.n, `${p.S}, ${MIGHT.word(h, p.S).n}. ${p.mem.length > 1 ? `${p.mem.length - 1} with ${{ r_widow: 'her', r_twins: 'them' }[p.mem[0].k] || 'him'}` : 'Alone'}`, MIGHT.word(h, p.S).k < 3 ? -55 : 30, 'hunt');
       else if (S.ps[p.i] < 2 && p.mem.length && p.key !== 'bell')
         add(
           'pack',
           p.y,
           p.c,
           p.n,
-          `${p.S}, ${MIGHT.word(h, p.S).n}. ${!X.met(h, o.p, p.key) && X.prize(o.p, p.key, h) ? 'First: ' + X.prize(o.p, p.key, h).n : `${p.mem.length} asleep${p.bears ? `, ${{ item: 'gear', ember: 'an ember', chart: 'a chart' }[p.bears]}` : ''}`}`,
-          far(p.y, p.c) + [40, 5, 0, 25, 120][MIGHT.word(h, p.S).k] - (p.bears ? 5 : 0) - (X.met(h, o.p, p.key) || p.kind > 3 ? 0 : 14) + (X.pay(h, p.S) ? 0 : 30),
+          `${p.S}, ${MIGHT.word(h, p.S).n}. ${(n => (n ? `Draws ${['', 'one', 'two', 'three'][n]} away` : `${p.mem.length} asleep`))(Math.min(X.worth(h, o.p, p), X.hunt(h).left))}`,
+          far(p.y, p.c) + [40, 5, 0, 25, 120][MIGHT.word(h, p.S).k] - (p.bears ? 5 : 0) - (X.met(h, o.p, p.key) || !PRIZE[o.p][p.key] ? 0 : 14) - (X.hunt(h).left ? 4 * X.worth(h, o.p, p) : 0) + (X.pay(h, p.S) ? 0 : 30),
           p.key
         );
     const to = o.to;
     for (const t of L)
-      if (to ? t.id === to : g && t.id === g.k && !huntUp(R)) {
-        t.v = -50;
+      if (t.id === to) {
+        t.v = -60;
         t.goal = 1;
       }
     if (P.stair && X.dry(h, P.id, 'stair'))
-      add('stair', ...P.at.stair, 'The way down', to === 'stair' ? 'The lamps are lit' : st(far(...P.at.stair)), to === 'stair' ? -60 : far(...P.at.stair) + 12, 'stair');
+      add('stair', ...P.at.stair, 'The way down', to === 'stair' ? 'The lamps are lit' : st(far(...P.at.stair)), to === 'stair' ? -60 : far(...P.at.stair) + 90, 'stair');
     return L.sort((a, b) => a.v - b.v).slice(0, max);
   };
 
   // ================= missions: shore, chart, shore. One at a time, in order, and each once =================
+  // They ask for nothing. What a step wants counts from whatever was done there before the mission was ever heard of, and when the last piece falls into place it pays. Only the plan says where the open one stands.
+  // t: what is known, as a statement. down, downs: places beaten (h.open.met). chest: or a chest opened (h.open.rec). rings: the bell rung so often in one go. open: the way that the chart before it opened
   const MS = (X.MISSIONS = {
     weir: {
       id: 'weir',
@@ -1593,9 +1741,9 @@ const OPEN = (() => {
       who: 'Dot',
       why: 'The lower causeway has been under water since the weir broke. The chart to the weir went down with the Wreck.',
       steps: [
-        { t: 'Open the chest at the Wreck', chest: '$' },
-        { t: 'Win Broken Weir', chart: 1, cid: 'm3' },
-        { t: 'Beat whoever holds the Sluice', down: 'C', open: 'x' }
+        { t: 'The chart to the weir went down with the Wreck', down: 'F', chest: '$' },
+        { t: 'The weir can be mended', chart: 1, cid: 'm3' },
+        { t: 'The causeway is dry again. Somebody still holds the Sluice', down: 'C', open: 'x' }
       ]
     },
     widow: {
@@ -1605,9 +1753,9 @@ const OPEN = (() => {
       who: 'Mrs Lantry',
       why: 'Dorcas Vine came through the marsh with other people\u2019s rings in her pocket. Somebody at each of three places saw which way she went.',
       steps: [
-        { t: 'Clear Withy Cut, Long Hide and Sheep Wash', downs: ['E', 'G', 'J'] },
-        { t: 'Catch Dorcas Vine', chart: 1, aim: 'run', who: 'r_widow' },
-        { t: 'Open her box at the Tar House', down: 'H' }
+        { t: 'Somebody saw her go by at Withy Cut, Long Hide and Sheep Wash', say: 'Somebody saw her go by at', downs: ['E', 'G', 'J'] },
+        { t: 'Dorcas Vine has been seen', chart: 1, aim: 'run', who: 'r_widow' },
+        { t: 'She left a box of rings at the Tar House', down: 'H' }
       ]
     },
     bell: {
@@ -1617,9 +1765,9 @@ const OPEN = (() => {
       who: 'Dot',
       why: 'The whalers hung that bell to answer the boy\u2019s, so he\u2019d know somebody had heard. Something else answers it now, from the far side of the bones.',
       steps: [
-        { t: 'Ring the bell twice before you take what it holds', rings: 2 },
-        { t: 'Hold the winch', chart: 1, aim: 'hold' },
-        { t: 'Go through the bones to Harpoon Row', down: 'H', open: 'x' }
+        { t: 'Rung twice in one go, the bell carries to the far side of the bones', rings: 2 },
+        { t: 'What answered it has hold of a winch', chart: 1, aim: 'hold' },
+        { t: 'There is a way through the bones to Harpoon Row', down: 'H', open: 'x' }
       ]
     },
     oak: {
@@ -1629,9 +1777,9 @@ const OPEN = (() => {
       who: 'Mrs Lantry',
       why: 'Silas Oake took eleven men down under the harbour and still has their wages. Eleven families would like to know why.',
       steps: [
-        { t: 'Clear Flensing Yard and the Slipway', downs: ['C', 'I'] },
-        { t: 'Strip his wreck', chart: 1, aim: 'strip' },
-        { t: 'Finish it with Silas Oake at the Skull', down: 'Z' }
+        { t: 'His foremen are at Flensing Yard and the Slipway', say: 'His foremen are at', downs: ['C', 'I'] },
+        { t: 'His wreck lies', chart: 1, aim: 'strip' },
+        { t: 'Silas Oake is back at the Skull, with the wages', down: 'Z' }
       ]
     }
   });
@@ -1642,8 +1790,25 @@ const OPEN = (() => {
       const m = Object.values(MS).find(m => !s.did[m.id] && X.opens(h, m.p));
       if (m) s.ms = { id: m.id, st: 0, got: [] };
     }
+    know(h);
     return s.ms;
   });
+  // what has been done there already counts: on to the first step that is still open. true once nothing is
+  const know = h => {
+    const m = h.open?.ms;
+    if (!m) return false;
+    const M = MS[m.id],
+      met = k => X.met(h, M.p, k),
+      rec = k => !!h.open.rec?.[M.p + '.' + k];
+    for (let q = M.steps[m.st]; q && !q.chart; q = M.steps[m.st]) {
+      m.got = (q.downs || []).filter(met);
+      if (!(q.downs ? m.got.length === q.downs.length : q.rings ? rec('N' + q.rings) : (q.down && met(q.down)) || (q.chest && rec(q.chest)))) return false;
+      if (m.st === M.steps.length - 1) return true;
+      m.st++;
+      m.got = [];
+    }
+    return false;
+  };
   const step = h => {
     const m = h.open?.ms;
     return m ? MS[m.id].steps[m.st] : null;
@@ -1653,20 +1818,13 @@ const OPEN = (() => {
     const s = step(h),
       m = h.open?.ms;
     if (!s) return '';
-    {
-      const p = MS[m.id].p,
-        w = s.chart
-          ? null
-          : (s.downs ? s.downs.filter(k => !m.got.includes(k)) : [s.rings ? 'N' : s.chest || s.down])
-              .filter(k => !X.dry(h, p, k))
-              .sort((a, b) => X.need(p, b) - X.need(p, a))[0];
-      if (w) return `Win a tier ${X.need(p, w)} chart: ${w === '$' ? the(P0[p].chest) : the(X.all(p)[w][0])} is under water`;
-    }
-    if (s.downs) {
-      const L = s.downs.filter(k => !m.got.includes(k)).map(k => the(P0[MS[m.id].p].spots[k][0]));
-      return `Clear ${L.length > 1 ? L.slice(0, -1).join(', ') + ' and ' + L[L.length - 1] : L[0]}`;
-    }
-    return s.chart && m.cid && !s.cid ? `${s.t} at ${ATL[m.cid].n}` : s.t;
+    const p = MS[m.id].p,
+      A = L => (L.length > 1 ? L.slice(0, -1).join(', ') + ' and ' + L[L.length - 1] : L[0]);
+    if (s.chart) return `${s.t}${ATL[m.cid || s.cid] ? ` at ${ATL[m.cid || s.cid].n}` : ''}. The chart is in your case`;
+    const L = s.downs ? s.downs.filter(k => !m.got.includes(k)) : [s.rings ? 'N' : s.down],
+      wet = L.filter(k => !X.dry(h, p, k)).sort((a, b) => X.need(p, b) - X.need(p, a))[0],
+      say = s.downs ? `${s.say} ${A(L.map(k => the(P0[p].spots[k][0])))}` : s.t;
+    return wet ? `${say}. ${the(X.all(p)[wet][0]).replace(/^./, c => c.toUpperCase())} is under water until you win a tier ${X.need(p, wet)} chart` : say;
   };
   // where it wants you on this shore. wait: nobody is there now, and it takes so many more fights until they are back
   X.goal = R => {
@@ -1674,7 +1832,7 @@ const OPEN = (() => {
       s = step(R.h),
       P = place(R);
     if (!m || !s || s.chart || MS[m.id].p !== R.w.o.p) return null;
-    let k = s.rings ? 'N' : s.chest || s.down;
+    let k = s.rings ? 'N' : s.down;
     if (s.downs) {
       const D = X.dist(R.w, [R.S.me.y, R.S.me.c]);
       k = s.downs.filter(k => !m.got.includes(k)).sort((a, b) => (D.get(key(R.w, ...P.at[a])) ?? 999) - (D.get(key(R.w, ...P.at[b])) ?? 999))[0];
@@ -1713,31 +1871,35 @@ const OPEN = (() => {
     const L = Object.values(GEAR.NAMED).filter(n => GEAR.forWhom(n, h.cls) && n.t <= t + 1);
     return GEAR.fit(h, GEAR.named(ra(L).i, t));
   };
-  const next = R => {
+  // the last piece is in place: his at once, for it is paid only once, so a fall on the way home does not lose it. Gives what it paid
+  const paid = h => {
+    const s = X.state(h),
+      n = MS[s.ms.id].n,
+      it = { ...X.reward(h), nw: 1 };
+    s.did[s.ms.id] = 1;
+    s.ms = null;
+    h.bag.push(it);
+    mission(h);
+    if (step(h)?.chart) X.msChart(h);
+    return { n, it };
+  };
+  // a place was beaten, a chest opened, the bell rung: does it finish a step
+  const advance = R => {
     const h = R.h,
-      s = X.state(h),
-      m = s.ms;
-    m.st++;
-    m.got = [];
-    const q = step(h);
-    if (!q) {
-      s.did[m.id] = 1;
-      s.ms = null;
-      const it = { ...X.reward(h), nw: 1 };
-      h.bag.push(it);
-      R.w.o.tot.items.push(it.id);
-      R.S.ev.push({ t: 'loot', what: { k: 'item', it }, y: R.S.me.y, c: R.S.me.c });
-      /* his at once: it is paid only once, so a fall on the way home does not lose it */ note(R, 'The mission is done. What it paid is yours, whatever happens', {
-        n: MS[m.id].n,
-        big: 1
-      });
-      mission(h);
-    } else {
-      if (q.chart) X.msChart(h);
-      note(R, X.stepText(h), { n: q.chart ? 'The chart is in your case' : MS[m.id].n, big: 1 });
+      m = h.open?.ms,
+      was = m?.st;
+    if (!m) return;
+    if (know(h)) {
+      const q = paid(h);
+      R.w.o.tot.items.push(q.it.id);
+      R.S.ev.push({ t: 'loot', what: { k: 'item', it: q.it }, y: R.S.me.y, c: R.S.me.c, mission: q.n });
+      note(R, 'What it paid is yours, whatever happens', { n: q.n });
+    } else if (step(h)?.chart && (was !== m.st || !h.charts.some(c => c.ms === m.id))) {
+      X.msChart(h);
+      note(R, `${MS[m.id].who} has put a chart in your case`, { n: MS[m.id].n });
     }
   };
-  // a chart was won (engine.js settle): was it the one a mission wanted
+  // a chart was won (engine.js settle): was it the one a mission wanted. it: what the mission paid, if that was the last piece
   X.chartWon = (h, M) => {
     const m = h.open?.ms,
       s = step(h);
@@ -1745,9 +1907,11 @@ const OPEN = (() => {
     m.st++;
     m.got = [];
     delete m.cid;
-    const q = step(h);
+    const q = step(h),
+      n = MS[m.id].n;
     if (q?.open) (X.state(h).gate[MS[m.id].p] ||= {})[q.open] = 1;
-    return { n: MS[m.id].n, s: X.stepText(h) };
+    if (know(h)) return { ...paid(h), s: 'That was the last piece of it, and it has paid you' };
+    return { n, s: X.stepText(h) };
   };
 
   // ================= the end of a trip =================
@@ -1763,6 +1927,7 @@ const OPEN = (() => {
       o.bank = S.got.length;
       learn(R);
     } else X.bank(R);
+    if (h.open?.hunt) delete h.open.hunt.go;
     h.st.kills += S.kills;
     h.st.turns += S.turns + S.turn;
     if (fell) h.st.deaths++;
@@ -1860,7 +2025,16 @@ const OPEN = (() => {
     const b = X.bell(R);
     if (b?.near && (b.ring || b.take)) return b.take && (!b.ring || S.me.hp < S.me.max * 0.7) ? X.takeBell(R) : X.ring(R);
     if (o.call !== 0 && X.canCall(R) && rn() < 0.5) return X.call(R);
-    for (const t of X.targets(R, 8)) if ((t.k !== 'pack' || t.id !== 'Z' || o.brave) && X.walk(R, t.y, t.c, 1)) return true;
+    const H = X.hunt(R.h),
+      L = X.targets(R, 12).filter(t => t.k !== 'pack' || t.id !== 'Z' || o.brave),
+      at = L.find(t => t.id === 'hunt');
+    /* hunt: straight for him, or thin: only once nobody is left with him or nothing is left that draws them away */
+    if (at && o.hunt === 'straight' && X.walk(R, at.y, at.c, 1)) return true;
+    if (at && o.hunt === 'thin') {
+      const D = L.filter(t => t.k === 'pack' && t !== at && X.worth(R.h, w.o.p, w.packs.find(p => p.key === t.id)) && MIGHT.word(R.h, w.packs.find(p => p.key === t.id).S).k < 3);
+      for (const t of H.left && D.length ? D : [at]) if (X.walk(R, t.y, t.c, 1)) return true;
+    }
+    for (const t of L) if (X.walk(R, t.y, t.c, 1)) return true;
     return X.call(R) || false;
   };
   return X;

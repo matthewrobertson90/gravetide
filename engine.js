@@ -62,6 +62,8 @@ const newHero = cls => {
     builds: [],
     wins: {},
     sea: 0,
+    // what was open to him before 14.0 asked for more maps (OPEN.was): nothing, if he is made now
+    opn: {},
     rose: null,
     owe: 0,
     done: {},
@@ -92,7 +94,10 @@ function mendHero(h) {
     own = Object.hasOwn,
     f = newHero(h.cls);
   if (h.sea === undefined && typeof OPEN !== 'undefined') h.sea = OPEN.sea(h);
-  /* made before the sea was written down */ for (const k in f) if (h[k] === undefined || (h[k] === null && f[k] !== null)) h[k] = f[k];
+  /* made before the sea was written down */
+  // made before 14.0: whoever is made since has h.opn from the start, so this is asked once in a character's life
+  if (h.opn === undefined && typeof OPEN !== 'undefined') h.opn = OPEN.was(h);
+  for (const k in f) if (h[k] === undefined || (h[k] === null && f[k] !== null)) h[k] = f[k];
   for (const k in f) if (typeof f[k] === 'number' && k !== 'at') h[k] = N(h[k], 0, 1e12, f[k]);
   h.v = 10;
   h.lvl = N(h.lvl, 1, GEAR.CAP, 1) | 0;
@@ -223,6 +228,7 @@ function mendHero(h) {
       const R = new Run(h, h.pending.map, h.pending);
       R.ahead();
       if (!R.S.me || (!R.P && !BOSS[h.pending.map.boss])) throw 0;
+      if (h.pending.map.open) OPEN.fit(h);
     } catch (e) {
       h.pending = null;
     }
@@ -613,6 +619,7 @@ function settle(h, C) {
   if (won && typeof OPEN !== 'undefined') {
     const m = OPEN.chartWon(h, M);
     if (m) res.notes.push(`${m.n}. ${m.s}.`);
+    if (m?.it) res.items.push(m.it); // that chart was the last piece of it
   }
   return res;
 }
