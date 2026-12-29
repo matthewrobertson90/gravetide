@@ -207,7 +207,7 @@ const HINTS = (() => {
       },
       s: [({ v }) => (v.card ? `${v.n} nearly works again. It wants more cards that ${v.c}. Do you know any?` : `${v.n} nearly works again. How far is it to the next stone there?`), ({ v }) => (v.card ? `You have the stones for ${v.n.replace(/^The /, 'the ')}, but few cards that ${v.c}. Is there one you have never tried?` : `You aren’t far from ${v.n.replace(/^The /, 'the ')}. What would your cards do if that place worked?`), ({ v }) => `${v.n} is close to working. What does it still ask for?`]
     },
-    /* from tier 8 on this comes before everything else, at the first fall too: without a place he wins one map in three */ works: {
+    /* from tier 8 on this comes before all but a deck without Guard, at the first fall too: without a place he wins one map in three */ works: {
       go: () => 'tree',
       t: () => 'The tree',
       f: c => {
@@ -216,7 +216,7 @@ const HINTS = (() => {
         const L = (c.K.wk || []).map(q => ({ w: q.w, d: (q.g ? 0 : 1) + Math.max(0, q.need[0][0] - q.st) + Math.max(0, q.need[1][0] - q.cd.length) })).sort((a, b) => a.d - b.d)[0],
           W = WARDS.find(w => w.id === (L?.w || GEAR.TREE[c.h.tree[0]]?.w));
         c.v = { n: W ? W.n.replace(/^The /, 'the ') : 'the one you began in' };
-        return c.tier >= 8 ? 1 : 0.8;
+        return c.tier >= 8 ? 0.85 : 0.75;
       },
       s: [({ v }) => `No place of your tree works yet, and from here on that tells. The nearest is ${v.n}. What does it still ask for?`, ({ v }) => `Your stones are spread over the tree. You are nearest to ${v.n}: do your cards suit it?`, ({ v }) => `With a place of the tree behind them your cards would do more than twice as much. Would ${v.n} be the one?`]
     },
