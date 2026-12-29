@@ -274,7 +274,7 @@ const uPack = (() => {
   const wearer = () => (h.hand && HIRES[h.hand] ? HIRES[h.hand].n.split(' ')[0] : h.cls === 'binder' ? 'your dead' : ''),
     lower = s => s.replace(/^./, c => c.toLowerCase());
   X.rank = (R, w) => {
-    if (w.k === 'rig') return { up: 1, say: w.r ? 'A rig for one of your cards' : 'You choose it at home' };
+    if (w.k === 'rig') return { up: 1, tiny: 'A rig', say: w.r ? 'A rig for one of your cards' : 'You choose it at home' };
     if (w.k !== 'item') return { up: 0, say: w.k === 'ember' ? 'For your gear' : w.k === 'chart' && w.c ? `A chart, tier ${w.c.t}` : '' };
     const it = w.it,
       c = uTchange(it),
@@ -283,12 +283,12 @@ const uPack = (() => {
     if (it.h) {
       const who = wearer(),
         up = !!who && it.t > Math.max(c.old?.t || 0, ...L.map(g => g.it.t));
-      return { up: +up, who, say: up ? `Better for ${who}` : `${kind}${who ? ` for ${who}` : ''}` };
+      return { up: +up, who, tiny: up ? `For ${who}` : 'No better', say: up ? `Better for ${who}` : `${kind}${who ? ` for ${who}` : ''}` };
     }
     const s = uPrize.strong(it, 1),
       m = s?.[1] || 0,
       up = it.r > 2 || (m > Math.max(0, ...L.map(g => uPrize.strong(g.it, 1)?.[1] || 0)) && !!m) || (!c.old && !L.length);
-    return { up: +up, ab: s, say: s && up && uMightOn() ? `Strength ${MIGHT.fmt(s[0])} to ${MIGHT.fmt(s[1])}` : !c.old && up ? `Your first ${lower(kind)}` : up ? 'Better than what you wear' : 'No better than yours' };
+    return { up: +up, ab: s, tiny: s && up && uMightOn() ? `${MIGHT.fmt(s[0])} to ${MIGHT.fmt(s[1])}` : up ? 'Better' : 'No better', say: s && up && uMightOn() ? `Strength ${MIGHT.fmt(s[0])} to ${MIGHT.fmt(s[1])}` : !c.old && up ? `Your first ${lower(kind)}` : up ? 'Better than what you wear' : 'No better than yours' };
   };
   // ---------- the slim line: out of the pack, along the top, for what has just gone in. Several in a row stand in it together. It lies in the header, where nobody stands and nothing is written on the board; what it covers there comes back when it goes. A finger goes through it ----------
   let row = [],
@@ -302,10 +302,11 @@ const uPack = (() => {
       E.f.append(e);
     }
     const best = row.reduce((a, b) => (b.v >= a.v ? b : a)),
-      most = innerWidth < 480 || E.f.classList.contains('g-short') ? 3 : 5,
+      short = E.f.classList.contains('g-short'), /* a phone on its side has room for one picture and two or three words */
+      most = short ? 1 : innerWidth < 480 ? 3 : 5,
       L = row.slice(-most),
       more = row.length - L.length; /* those there is no room for are a number */
-    e.innerHTML = `<span class="gtx ${best.up ? 'up' : ''} r${best.r}"><b>${esc(best.s)}</b><small><em>${esc(best.sub)}</em></small></span><span class="gti">${more ? `<u>+${more}</u>` : ''}${L.map((q, i) => `<span class="it r${q.r} ${q.up ? 'up' : ''} ${q === row[row.length - 1] ? 'in' : ''}" style="z-index:${i}">${q.pic}</span>`).join('')}</span>`;
+    e.innerHTML = `<span class="gtx ${best.up ? 'up' : ''} r${best.r}">${short ? `<b>${esc(best.tiny || best.s)}</b>` : `<b>${esc(best.s)}</b><small><em>${esc(best.sub)}</em></small>`}</span><span class="gti">${more ? `<u>+${more}</u>` : ''}${L.map((q, i) => `<span class="it r${q.r} ${q.up ? 'up' : ''} ${q === row[row.length - 1] ? 'in' : ''}" style="z-index:${i}">${q.pic}</span>`).join('')}</span>`;
     e.classList.toggle('up', !!best.up);
     e.classList.remove('off');
     // from the pack to the left, as far as it needs. Only if there is no room does it cover what stands there
@@ -317,7 +318,7 @@ const uPack = (() => {
       room = k.left - m.right - 6,
       from = room < 190 ? T.left : m.right + 4;
     Object.assign(e.style, { top: T.top - o.top + 'px', height: T.height + 'px', right: o.right - k.left + 'px', maxWidth: Math.min(430, k.left - from) + 'px' });
-    const x = e.getBoundingClientRect().left;
+    const x = o.left + e.offsetLeft; /* where it will lie: it is still sliding in */
     for (const q of [E.menu, E.name, E.cmd, E.way]) {
       const r = q.getBoundingClientRect(),
         in_ = q === E.name ? Math.max(r.left, ...[...q.children].map(c => c.getBoundingClientRect().right)) : q === E.cmd ? Math.max(r.left, ...[...q.children].map(c => c.getBoundingClientRect().right)) : r.right;
@@ -336,7 +337,7 @@ const uPack = (() => {
     setTimeout(() => e.classList.contains('off') && e.remove(), 260);
   };
   X.tell = (e, E) => {
-    row.push({ s: e.s, sub: e.sub, r: e.what.k === 'item' ? e.what.it.r : e.r, up: e.up, v: (e.up ? 100 : 0) + (e.what.k === 'item' ? 10 + (e.what.it.h ? 0 : 5) : 0) + e.r, pic: e.what.k === 'item' ? itArt(e.what.it) : uPicL(e.ks, icon('gem')) });
+    row.push({ s: e.s, sub: e.sub, tiny: e.tiny, r: e.what.k === 'item' ? e.what.it.r : e.r, up: e.up, v: (e.up ? 100 : 0) + (e.what.k === 'item' ? 10 + (e.what.it.h ? 0 : 5) : 0) + e.r, pic: e.what.k === 'item' ? itArt(e.what.it) : uPicL(e.ks, icon('gem')) });
     put(E);
   };
   // a level reached at a landing: said where everything else he has got is said. What it opened is held up at the end of the trip

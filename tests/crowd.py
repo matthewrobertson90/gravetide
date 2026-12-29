@@ -31,6 +31,8 @@ CASES={ # who, cards, what else, you, what is played
  'low':([['crab',8,4],['husk',9,3],['eels',9,5],['skitter',8,5],['bloater',7,3],['whaler',5,4]],['quake','brace','quake'],'',(9,4)),
  'boss':([['b_brute',2,3],['husk',4,3],['skitter',5,5],['archer',1,7]],['quake','wave','brace','ledge'],"S.foes.at(-4).boss=1;S.foes.at(-4).foot=S.foes.at(-4).foot0=3",(5,4)),
  'eight':([['husk',3,3],['husk',3,4],['husk',3,5],['skitter',4,3],['skitter',4,5],['crab',5,3],['crab',5,4],['crab',5,5]],['quake','wave','quake'],'',(4,4)),
+ # they fall with purses and things on them: what is won flies while the fight goes on (6_take.js)
+ 'purse':([['husk',3,3],['husk',3,4],['husk',3,5],['crab',5,3],['crab',5,4],['archer',0,4],['brute',1,6]],['quake','wave','quake'],"S.foes.filter(e=>!e.slp).forEach((e,i)=>{if(i<5){e.hp=1;e.purse=11+i;if(i%2)e.wears=GEAR.found(h.cls,5,{h:i%4?0:1})}})",(4,4)),
  'lead':([['netter',2,4,{'cap':'husk'}],['husk',3,3],['archer',1,5],['crab',4,5],['acolyte',1,2]],['quake','wave'],'S.foes.at(-5).foot=S.foes.at(-5).foot0=3',(4,4)),
 }
 def main():

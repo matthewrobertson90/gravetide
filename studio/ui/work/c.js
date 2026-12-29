@@ -347,6 +347,7 @@ const FIGHT = (() => {
     e.up = same || q.up;
     e.z = e.stage ? (w.it.r > 2 ? 4 : 3) : e.up ? 3 : 2;
     e.sub = q.say || '';
+    e.tiny = q.tiny;
     A.air++;
   };
   function drain() {

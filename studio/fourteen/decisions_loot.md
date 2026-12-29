@@ -7,6 +7,7 @@
 | The thing itself in the light | Its picture rises out of the body and flies along | Only a light | A light says that something fell. The picture says a boot fell, without a word |
 | Where it flies | To the pack at the top of the screen | Into you, as before | The pack is where you find it again, and it can answer |
 | Where the slim line stands | In the header beside the pack. If there is no room it covers the name of the place for two or three seconds | Over the board; under the board; over your head | Nobody stands in the header, and Dot and End turn are elsewhere. Under the board stands what will hit you |
+| A phone held sideways | One picture and two or three words: "7.1 to 7.2", "No better" | The name, cut off; a line over the board | There is only the width of a thumb beside the pack |
 | How long the line stays | 2.2 seconds, 3.4 if something in it is better | Until you tap; one line after another | One line that grows cannot queue up. The pack keeps it all anyway |
 | Several at once | Their pictures stand side by side in the one line, and the words are those of the best | A list; "and 3 more" | The pictures already say how many. The words were cut off when both were there |
 | What the line says about a thing that is no better | "No better than yours" | What kind of thing it is; nothing | It is the question you have, and it lets you forget the thing at once |
