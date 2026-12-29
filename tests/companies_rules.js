@@ -17,7 +17,7 @@ const board = (foes, o = {}) => {
   const S = FT.begin(K, w, 5);
   if (!o.quiet) { for (let i = 0; i < np; i++) if (!foes.some(f => (f[3]?.pk || 0) === i && f[3]?.sleep)) FT.wake(S, i, 'near'); S.call = null; }
   for (const e of S.foes) if (!e.prop) { const f = foes.find(f => f[1] === e.y && f[2] === e.c); e.hp = e.max = f?.[3]?.hp || 1000; delete e.foot; /* footing has its own test: thirteen.js */ if (o.still !== 0) e.mv = 0; }
-  S.breath = 9; S.hand = (o.hand || []).map((id, i) => ({ id, u: 100 + i })); S.ev = [];
+  S.breath = 9; S.nodin = 1; /* the Din has its own test: thirteen.js */ S.hand = (o.hand || []).map((id, i) => ({ id, u: 100 + i })); S.ev = [];
   return S;
 }, F = (S, k) => S.foes.filter(e => e.k === k), ev = (S, t) => S.ev.filter(e => e.t === t), kill = (S, e) => FT.lose(S, e, 1e6, 'hit'),
   play = (S, id, y, c) => { const i = S.hand.findIndex(k => k.id === id); return FT.play(S, i, FT.aims(S, i).find(a => a.y === y && a.c === c)); },
