@@ -367,7 +367,7 @@ var GUIDE = (() => {
       sore('bleed', '<b>You are bleeding.</b> Hold your square this turn and it closes.', S => !S.moved),
       sore('poison', '<b>You are poisoned.</b> Each breath you keep this turn halves it.'),
       // one bell short of it, then the first bell of all: the nearer danger stands first
-      ['din3', 0, S => FT.loud(S) && !S.rise && S.din >= FT.dinFull(S) - 1 && S.din > 1, () => `<b>One more bell and the Listener opens.</b> Breath you keep quiets it.`, 1],
+      ['din3', 0, S => FT.loud(S) && !S.rise && S.din >= FT.dinFull(S) - 1 && S.din > 1, () => `<b>One more bell and the Listener opens.</b> Keeping breath quiets one bell.`, 1],
       ['bell', 0, S => FT.loud(S) && S.din > 0, () => `<b>That was a bell.</b> Deaths ring it, and cards after your ${SAYS.nth(T10.din.from)}.`, 1],
       // your signature, the first time it can be used once that lesson has come. Also for whoever began before there were any
       [

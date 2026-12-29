@@ -1,0 +1,12 @@
+// Guard for one breath in % of a life bar, every Guard card in every hero's hands at tier 12: put in place of his last card if he has it not
+// HEROES=folder of characters that weigh.js wrote [E="WORKS.g=[2,3]" tried first] node studio/thirteen/tools/guard.js. at: does a place work for that card
+const fs=require('fs'),DIR=(process.env.HEROES||'/tmp/weigh-heroes')+'/';require('../../ten/tools/par.js');if(process.env.E)(0,eval)(process.env.E);
+const J=x=>JSON.parse(JSON.stringify(x)),A={},GC=Object.keys(CARDS).filter(k=>CARDS[k].guard||CARDS[k].guardPer||CARDS[k].guardHit||CARDS[k].third?.guard);
+for(const f of fs.readdirSync(DIR)){const m=f.match(/^(planned|default)_(\w+)_(\d+)\.json$/);if(!m)continue;const h0=JSON.parse(fs.readFileSync(DIR+f))[12];
+ for(const k of GC){if(CARDS[k].cls&&CARDS[k].cls!==h0.cls)continue;const h=J(h0),own=h.deck.includes(k);if(!own){const d=h.deck.pop();delete h.rigs[d];h.deck.push(k);}
+  const K=GEAR.kit(h),c=K.cards[k];if(!c)continue;const at=Math.max(0,...(K.wk||[]).filter(w=>w.cd.includes(k)).map(w=>w.at));
+  const g=(c.guard||0)*K.s.guard/10/K.s.life*100;(A[k]??=[]).push({g,cost:c.cost,own,who:m[1],at,nm:m[2],pb:g/Math.max(1,c.cost),ex:[c.third?.guard&&'third+'+(c.third.guard*K.s.guard/10/K.s.life*100).toFixed(0),c.guardPer&&'per '+c.guardPer.k,c.guardHit&&'perhit'+c.guardHit].filter(Boolean).join()});}}
+const mean=L=>L.length?(L.reduce((a,b)=>a+b,0)/L.length).toFixed(0):'-',q=(L,p)=>L.length?L.sort((a,b)=>a-b)[Math.floor((L.length-1)*p)].toFixed(0):'-';
+console.log('card'.padEnd(18),'n   mean  no place / works / full | in his own deck: n mean top10% max | plan in deck');
+for(const [k,L] of Object.entries(A).sort((a,b)=>mean(b[1].map(x=>x.pb))-mean(a[1].map(x=>x.pb)))){const o=L.filter(x=>x.own);console.log(CARDS[k].n.padEnd(18),String(L.length).padEnd(4),mean(L.map(x=>x.pb)).padStart(4),'  ',[0,1,2].map(a=>mean(L.filter(x=>x.at===a).map(x=>x.pb)).padStart(4)+'('+L.filter(x=>x.at===a).length+')').join(' '),' | ',o.length,mean(o.map(x=>x.pb)),q(o.map(x=>x.pb),.9),q(o.map(x=>x.pb),1),'|',o.filter(x=>x.cost<1).length,'cost 0 |',L[0].ex);}
+console.log('free ones (cost 0), in his own deck:');for(const [k,L] of Object.entries(A)){const o=L.filter(x=>x.own&&!x.cost),p=L.filter(x=>x.own&&x.cost);if(o.length)console.log(CARDS[k].n,o.length,'mean',mean(o.map(x=>x.g)),'max',q(o.map(x=>x.g),1),'| paid',p.length,mean(p.map(x=>x.pb)),'|',[...new Set(o.map(x=>x.nm+x.who[0]))].join())}

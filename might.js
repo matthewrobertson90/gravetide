@@ -5,7 +5,7 @@ if (typeof module !== 'undefined') Object.assign(globalThis, require('./endgame.
 const MIGHT = (() => {
   const X = {};
   // the words, and how many tiers above you each begins
-  const W = X.WORDS = [['Weak', 'm0'], ['Easy', 'm1'], ['A fair match', 'm2'], ['Hard', 'm3'], ['It would kill you', 'm4']], CUT = X.CUT = [-2.5, -1, 1.25, 3];
+  const W = X.WORDS = [['Weak', 'm0'], ['Easy', 'm1'], ['A fair match', 'm2'], ['Hard', 'm3'], ['It would kill you', 'm4']], CUT = X.CUT = [-2.5, -0.5, 1.25, 3];
   let memo = null; const key = h => JSON.stringify([h.cls, h.lvl, h.gear, h.tree, h.deck, h.rigs]);
   X.s = h => { const k = key(h); if (memo?.k !== k) memo = { k, s: Math.max(1, Math.round(GEAR.might(h) * 10) / 10) }; return memo.s; }; X.fmt = s => s.toFixed(1);
   // risen: how much harder than its number a thing is, in tiers

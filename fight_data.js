@@ -2,7 +2,7 @@
 // GRAVETIDE 10: everything a fight is made of, as plain data. The rules that read it are in fight.js. No screen, no save.
 // Numbers are written for somebody with Strike 10, Guard 10 and Craft 10 (level 1, bare hands). What is shown and dealt is n * stat / 10, rounded.
 // Strike: what your cards hit for, Might, and what a shove into something does. Guard: how much Guard you gain. Craft: Burn, Poison and Bleed.
-const T10 = { grow: 1.125, growL: 1.225, growB: 1.24, hump: { 4: .93, 5: .9, 6: .86, 7: .72, 8: .81, 9: .96 }, humpL: { 6: .96, 7: .9, 8: .94 }, big: [8, 13], lifeAt1: .66, lifeAt5: 2.02, steep: { from: 6, to: 13, life: 1.6, blow: 1.6 }, blowAt1: 1.2, blowAt5: 2.17, breath: 3, draw: 4, free: 1, rest: 2, back: 2, exposed: 1.5, weak: .7, shell: .3, bump: 4, deep: 14, freeze: 3, keepGuard: .5, wake: 3, most: 8, close: 3, mend: .12, rows: 10, cols: 9, pinch: 1.5, ranks: .67, grudge: 2, shields: 4, more: 3, moreMax: 4, pile: .25, pileMax: 3, sore: .03, soreMax: .15, foot: { cap: 2, capTo: 7, more: 3, rival: 3, boss: 4 }, footCap: 1 / 3, footBoss: 1 / 4, footBack: 1, corner: 1.5, chase: 2, din: { full: 4, soon: 3, kill: 1, card: 1, from: 3, breath: 1, held: 1, rest: .5, blow: .02, me: .25, foe: 1, lead: .2, r: 2, cut: 3, tier: 5, late: 9, lateBy: 2 }, bossBx: .8, bossL: 2.7, lid: 2, lidHit: 6, purse: 2, rush: 3, spread: 2, pass: 3, flask: .3, flasks: 2, life: 60, thunder: 5, store: 2, debt: .12, paid: .04, dry: 3, late: 12, last: 25, draws: 3, lone: .5, jumps: 2, later: .5, bite: .5, embers: .25, slams: 3, watch: 2, bossLow: 1.1, bossFlat: 5, bossTo: 9, spoil: [1 / 2, 1 / 3], spoilTo: 5 };
+const T10 = { grow: 1.125, growL: 1.225, growB: 1.24, hump: { 2: 1.2, 3: 1.15, 4: 1.03, 5: .9, 6: .86, 7: .72, 8: .81, 9: .96 }, humpL: { 6: .96, 7: .9, 8: .94 }, big: [8, 13], lifeAt1: .66, lifeAt5: 2.02, steep: { from: 6, to: 13, life: 1.6, blow: 1.6 }, blowAt1: 1.2, blowAt5: 2.17, breath: 3, draw: 4, free: 1, rest: 2, back: 2, exposed: 1.5, weak: .7, shell: .3, bump: 4, deep: 14, freeze: 3, keepGuard: .5, wake: 3, most: 8, close: 3, mend: .12, rows: 10, cols: 9, pinch: 1.5, ranks: .67, grudge: 2, shields: 4, more: 3, moreMax: 4, pile: .25, pileMax: 3, sore: .03, soreMax: .15, foot: { cap: 2, capTo: 7, more: 3, rival: 3, boss: 4 }, footCap: 1 / 3, footBoss: 1 / 4, footBack: 1, corner: 1.5, chase: 2, din: { full: 4, soon: 3, kill: 1, card: 1, from: 3, breath: 1, hush: 1, held: 1, rest: .5, blow: .02, me: .25, foe: 1, lead: .2, r: 2, cut: 3, tier: 5, late: 9, lateBy: 2 }, bossBx: .8, bossL: 2.7, lid: 2, lidHit: 6, purse: 2, rush: 3, spread: 2, pass: 3, flask: .3, flasks: 2, life: 60, thunder: 5, store: 2, debt: .12, paid: .04, dry: 3, late: 12, last: 25, draws: 3, lone: .5, jumps: 2, later: .5, bite: .5, embers: .25, slams: 3, watch: 2, bossLow: 1.1, bossFlat: 5, bossTo: 9, spoil: [1 / 2, 1 / 3], spoilTo: 5 };
 // the mouth of the Listener. slip: squares you may walk for nothing once it opens, so that the way out does not hang on breath you no longer have. Why, with figures: studio/thirteen/BALANCE.md 7
 T10.maw = { slip: 1 };
 // what each begins with: those who stand in front have more of it
@@ -62,11 +62,11 @@ const SORE = {
   bleed: { n: 'Bleed', way: 'Hold your square', d: 'Takes this much life for each square you move. Hold your square for a turn and it closes.' },
   poison: { n: 'Poison', way: 'Keep breath', d: 'Takes this much life at the end of each turn, through Guard, then falls by a quarter. Each breath you keep halves it first.' },
 };
-// 13.0. The Din: what you do is heard below. What fills it, what quiets it, and what comes up. The rules: hear, rise and breaks in fight.js. Words here, figures in T10.din
+// 13.0. The Din: what you do is heard below. hush: the most that kept breath quiets in a turn. What fills it, what quiets it, and what comes up. The rules: hear, rise and breaks in fight.js. Words here, figures in T10.din
 const DIN = {
   n: 'The Din', who: 'the Listener',
   up: `${T10.din.kill} for each of them who dies, ${T10.din.card} for each card after your ${SAYS.nth(T10.din.from)} in a turn. From turn ${T10.din.late} of a fight, ${T10.din.lateBy} a turn by itself.`,
-  down: `${T10.din.breath} for each breath you keep, ${T10.din.held} for a turn in which you hold your square. ${SAYS.part(T10.din.rest).replace(/^./, c => c.toUpperCase())} of it goes when a company is beaten.`,
+  down: `${T10.din.hush} for a turn in which you keep breath, however much, and ${T10.din.held} for one in which you hold your square. ${SAYS.part(T10.din.rest).replace(/^./, c => c.toUpperCase())} of it goes when a company is beaten.`,
   hard: `Each bell adds ${Math.round(T10.din.blow * 100)}% of your life to every blow on you.`,
   d: `When it is full, the Listener opens under your feet at once. After their turn it swallows whoever still stands there. Monsters are gone. Captains, rivals and bosses lose ${SAYS.part(T10.din.lead)} of their life, you and yours ${SAYS.part(T10.din.me)}, Guard or not. Then the Din is empty.`,
   out: `As it opens, the first ${T10.maw.slip > 1 ? T10.maw.slip + ' squares' : 'square'} you walk ${T10.maw.slip > 1 ? 'cost' : 'costs'} nothing.`,
@@ -441,7 +441,7 @@ for (const w of WARDS) { w.o = Object.keys(DOOR[w.id] || {}); for (const k of w.
 // A rule on a Named or Kept thing is as good as the stone it is named after. c: which cards go with it, ok: the same asked of a card as he has it, with its rigs and lines on (so a rig can make a card belong).
 // n: how many such cards, for the first step and the second (else WORKS.n). m, k and d: what it does where it is not simply more of the same. The kit does all of it (build10.js, works), so every figure on a card has it in
 const WORKS = {
-  st: [2, 5], n: [3, 4], x: [2.5, 4.5], life: [1.25, 1.5],
+  st: [2, 5], n: [3, 4], x: [2.5, 4.5], g: [2, 3], life: [1.25, 1.5],
   wall: { c: 'give Guard', n: [4, 5], ok: c => c.guard || c.guardHit || c.by === 'guard' },
   ledger: { c: 'leave or use Bleed', n: [2, 3], ok: c => c.fx?.bleed || c.backFx?.bleed || c.dbl === 'bleed' || c.by === 'bleed' },
   yard: { c: 'shove or drag', ok: c => c.push || c.pull },

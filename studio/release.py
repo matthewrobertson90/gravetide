@@ -15,7 +15,7 @@ def rules():   # without a screen
 def screens():   # in a browser
     r=run(['python3','tests/town.py'])   # the town, every badge, a fight taken up again, old drawers untouched
     r=run(['python3','tests/taps.py','fold,phone']) and r; r=run(['python3','tests/thunder.py']) and r; r=run(['python3','tests/back.py']) and r; r=run(['python3','tests/take.py']) and r; r=run(['python3','tests/prize.py']) and r; r=run(['python3','tests/shores.py']) and r; r=run(['python3','tests/folk.py','8213','fold']) and r   # every tap answers; people and prizes on the board
-    r=run(['python3','tests/book.py']) and r   # the encyclopaedia opened from the game, from a folder of its own
+    r=run(['python3','tests/goback.py']) and r; r=run(['python3','tests/crowd.py','fold,phone']) and r; r=run(['python3','tests/book.py']) and r   # the encyclopaedia opened from the game, from a folder of its own
     r=run(['python3','studio/ten/tools/field.py','true','60' if fast else '200']) and r   # what End turn said against what was lost
     r=run(['python3','tests/companies.py']) and r; r=run(['python3','studio/ten/tools/field.py','ground','25' if fast else '60']) and r   # companies on four screens; what every square says against what End turn does
     return run(['python3','tests/session.py'],3000) and r   # the first three maps of all five classes, through the real screens

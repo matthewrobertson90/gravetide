@@ -27,7 +27,7 @@ Table by tier, class and plan: `tools/table.js`. Picture: `builds.png`.
 
 The Steeplejack was the last on every fresh set. On 72 more maps of the same rules he won 83 ± 5 (a third of them maps used for tuning), so about ten behind the others. More life did nothing for him (60 of 72 won with 53, 62 and 70). The Thunder plan on ten fresh characters, one step of the curve earlier: 90 ± 4 (40 maps), like the Wall (90) and the Back Stairs (95).
 
-**Checked again, and tiers 4 to 9 made a slope** (29 Dec 2026, by somebody else, after the table above). Characters and maps never used before: J=40 to 43, 60 characters, each at two tiers from 8 to 16, 120 maps a cell. This is the game as it is now.
+**Checked again, and tiers 4 to 9 made a slope** (29 Dec 2026, by somebody else, after the table above). Characters and maps never used before: J=40 to 43, 60 characters, each at two tiers from 8 to 16, 120 maps a cell. It was the game until the last change, at the end of this chapter.
 
 | | Careful | Ordinary | Careless |
 |---|---|---|---|
@@ -89,6 +89,41 @@ Without a plan the step is now at tier 8 to 9, where a place would have come.
 **The way down** follows the same curve. Keepers have less life there (`DOWN.K.key` .68 > .42, `keyb` .77 > .9), as a boss has more. Floors beaten, middle of 5 runs, each version with its own characters: strength 9, 8 and 8; strength 16, 17 and 15.
 
 **Tuned on** J=0, 1, 2 and, in part, 4 to 9; the table is J=20, 21, never seen before it. The way down and the first bosses were measured one step of the curve earlier (1.5, not 1.6). To do it again: `J=20,21 TS=8,10,11,12,14,16 WHO=planned SKILL=careful OUT=f.jsonl node --max-semi-space-size=64 studio/thirteen/tools/weigh.js`, then `table.js f.jsonl`.
+
+**After a cold Smuggler said "a bit too easy"** (29 Dec 2026, last change before 13.0). This is the game as it is now, where it differs from the lines above.
+Changed: breath kept quiets one bell a turn, however much is kept (`T10.din.hush`). Guard grows less than the rest where a place works: 2 and 3 times, not 2.5 and 4.5 (`WORKS.g`). Blows at tiers 2, 3 and 4 x 1.2, 1.15 and 1.03 (`T10.hump`; 4 had .93). On his first six maps a Wakekeeper always has one of his dead beside him. "Easy" now reaches to half a tier under your strength, not one (`MIGHT.CUT`).
+
+Characters and maps never used before (J=60 to 63; ordinary Tallymen also 64 to 67), the same ones before and after, planned, level with the map, tiers 8 to 16. Maps won in %.
+
+| | Careful | Ordinary | Careless |
+|---|---|---|---|
+| Before | 86 ± 4 (120) | 61 ± 4 (144) | 25 ± 5 (120) |
+| **Now** | **86 ± 3** (120) | **60 ± 4** (144) | **20 ± 4** (120) |
+| No plan, now | 49 ± 5 (120) | 20 ± 4 (120) | - |
+
+| Planned, careful, before > now | Tallyman | Wrecklight | Steeplejack | Smuggler | Wakekeeper |
+|---|---|---|---|---|---|
+| Won, 24 maps each (± 7 to 10) | 83 > 88 | 83 > 83 | 79 > 83 | 92 > 88 | 92 > 88 |
+
+- These maps are harder than the ones before (86 where those gave 91), so there was less room than it seemed.
+- Life lost a map, the same maps: careful +10 ± 4 points (136 > 146), ordinary +3 ± 4. Real choice: careful 27 > 28 (+2 ± 1), ordinary 24 > 27 (+2 ± 1). **A small step, not a different game.** Whether three bells worry a person now, no bot can say.
+- Slope, ordinary, J=68, 69, 30 maps a tier (± 3 to 9), tiers 3 to 9: before 97 80 83 60 73 73 80, now 97 80 87 70 80 63 70. Together +0 ± 3 won, life lost +8 ± 2.
+
+**Guard for one breath** (tier 12, share of a life bar, 39 to 41 characters a card; `tools/guard.js`), mean and, where a place works in full: Sea Wall 73 > 52 (95 > 63), Shutter the Lamp 63 > 48 (115 > 77), Shroud 64 > 45 (82 > 55), Collar Up 41 > 29 (61 > 41), Stand Fast 40 > 29 (53 > 36). Without a place nothing changed. It is still 133 for the best Shutter seen and 115 for the best Collar Up.
+
+**The words**, careful, 510 maps with and without a plan, tiers 2 to 16: easy 95% won, a fair match 79 (T 4-5 82, T 6-7 85, T 8-9 77, T 10-12 80, T 13-16 66), hard 43, beyond that 6. With the old border, fair meant 83 and was 92 for a tier just under you. The figure itself is as it was.
+
+**The first eight maps** (`tools/first8.js`, 64 maps a class, the same careers before and after). Life lost is a map's, maps 3 to 8, 100 = a full bar.
+
+| | Tallyman | Wrecklight | Steeplejack | Smuggler | Wakekeeper | All |
+|---|---|---|---|---|---|---|
+| Careful, won | 100 > 100 | 100 > 100 | 100 > 100 | 100 > 100 | 98 > 97 | 100 > 99 |
+| Careful, life lost (± 3 to 8) | 21 > 28 | 16 > 22 | 7 > 17 | 24 > 20 | 26 > 30 | 19 > 23 |
+| Knows two cards, won (± 2 to 5) | 95 > 83 | 94 > 78 | 70 > 73 | 72 > 73 | 34 > 50 | 73 > 72 |
+
+- Half of a careful beginner's maps 1 to 8 are at tier 1, which was left alone. So the gain is small.
+- **Why the two-card Wakekeeper lost**: not his life (48 for 40 gave 31% where 40 gave 38, 32 maps). The bot must play one of the two cards he was offered, and mostly ends with a pair without Raise Husk. Without it he won 8 of 46, with it 14 of 18, and 66% if told to play Raise and Toll. His other cards are made to serve his dead. A free first Raise did not help (28 where he had 34): who does not play it does not play it for nothing either. One who stands there anyway: 52, and 50 with the harder blows. He is still the last of the five, and will be as long as somebody plays him without his dead.
+- For good, not only on the first six maps, it gave a grown one +12 ± 6 careful and +8 ± 8 ordinary, and he is the strongest class already.
 
 # How the Din and footing got their shape
 With characters of 12.1, before places worked and before a square was free as it opens. `±` is one standard error, from map to map. Fresh maps meant fresh then.
