@@ -421,7 +421,7 @@ void main(){ float s=uP.z+(1.-uP.z)*(vP.y-uP.x)/(uP.y-uP.x); float row=NR*(1.-uP
         for (const v of this.V.values()) v.lsU = v.lsS = v.lsY = 0;
         this.ls = { y: e.y, c: e.c, L: e.L, m: 'lie', t: 0, k: 0, lift: -7, th: 2 };
         this.lisOn();
-        this.big('The Listener hears you', '#ffd9c2', 'It comes up here when you end the turn', 0);
+        this.big('The Listener hears you', '#ffd9c2', 'After their turn it swallows whoever stands here', 0);
         sfx('din_find');
         this.kick(6);
         const p = this.at(e.y, e.c);

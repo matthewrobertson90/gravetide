@@ -64,8 +64,8 @@ const DIN = {
   n: 'The Din', who: 'the Listener',
   up: `${T10.din.kill} for each of them who dies, ${T10.din.card} for each card after your ${SAYS.nth(T10.din.from)} in a turn. From turn ${T10.din.late} of a fight, ${T10.din.lateBy} a turn by itself.`,
   down: `${T10.din.breath} for each breath you keep, ${T10.din.held} for a turn in which you hold your square. ${SAYS.part(T10.din.rest).replace(/^./, c => c.toUpperCase())} of it goes when a company is beaten.`,
-  hard: `The louder it is, the harder they all hit you: each mark adds ${Math.round(T10.din.blow * 100)}% of your life to every blow.`,
-  d: `At ${SAYS.num(T10.din.full)} marks the Listener opens under your feet. Once they have had their turn it swallows whoever still stands there. You and yours lose ${SAYS.part(T10.din.me)} of your full life, through Guard, a captain or a boss ${SAYS.part(T10.din.lead)}. Everybody else is gone. Then the Din is empty.`,
+  hard: `Each bell adds ${Math.round(T10.din.blow * 100)}% of your life to every blow on you.`,
+  d: `When it is full, the Listener opens under your feet at once. After their turn it swallows whoever still stands there. Monsters are gone. Captains, rivals and bosses lose ${SAYS.part(T10.din.lead)} of their life, you and yours ${SAYS.part(T10.din.me)}, through Guard. Then the Din is empty.`,
 };
 const PROPS = { keg: { n: 'Powder keg', hp: 1, mv: 0, pop: 17, blow: { k: 'shell' }, d: 'Goes off when anything hits it.' } };
 // what the raised keep of the monster they were
@@ -249,7 +249,7 @@ const BOSS = {
 };
 // true of every boss, for the page about him: the first of a rival as well
 const BOSSWAYS = ['More than three squares away from you he walks a square further, and comes closer while he winds up.', 'Hit from behind, he turns to face you once all of that card has landed. Once a turn.', `Burn, Poison or Bleed takes ${Math.round(T10.bite * 100)}% of his full life at most at one time.`, 'The first time he is under half of his life, he shakes off half of his Burn, Poison and Bleed.',
-  `He has footing: until ${SAYS.num(T10.foot.boss)} different ways have shaken him, no turn takes more than ${SAYS.part(T10.footBoss)} of his full life. Then he goes down, misses a turn and is Exposed. You have ${SAYS.num(T10.footBack)} more ${T10.footBack === 1 ? 'turn' : 'turns'} before he finds his footing again.`,
+  `He has footing: until ${SAYS.num(T10.foot.boss)} different ways have shaken him, no turn takes more than ${SAYS.part(T10.footBoss)} of his full life. Then he goes down, and all that was held back lands. He misses a turn and is Exposed. You have ${SAYS.num(T10.footBack)} more ${T10.footBack === 1 ? 'turn' : 'turns'} before he finds his footing again, and each time it takes one more way.`,
   'From tier 5 he no longer waits once he is under half of his life: what takes two turns lands in one.'];
 // what a rare or fine one carries: one trait each, and what they wear drops
 const TRAITS = {
@@ -305,7 +305,7 @@ const RULES = {
   yfar: { f: 1, d: 'Everything you shove goes a square further.' },
   yface: { f: 1, d: 'What you shove or drag ends with its back to you. Whoever stands so within 3 squares when you end your turn is Weakened.' },
   // the Kiln: Burn
-  fuse: { f: 1, d: 'Burn on monsters does no harm but doubles each turn, and burners hit 30% softer. When it reaches their life, they go up and set fire to every square round them. A boss goes up when it reaches half of his full life. He loses that much, or as much as his footing lets through, and a quarter of the fire is left.' },
+  fuse: { f: 1, d: 'Burn on monsters does no harm but doubles each turn, and burners hit 30% softer. When it reaches their life, they go up and set fire to every square round them. A boss goes up when it reaches half of his full life. He loses that much, and a quarter of the fire is left. What his footing holds back lands when he goes down.' },
   catch: { f: 1, d: 'At the end of their turn, Burn spreads to every monster within 2 squares of it.' },
   torch: { f: 1, d: 'You leave fire on every square you walk out of. Fire on the ground does not burn you.' },
   kdraw: { on: 'wordkill:burn', do: [['draw', 1], ['breath', 1]], lim: 2 },
