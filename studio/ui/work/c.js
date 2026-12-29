@@ -330,7 +330,25 @@ const FIGHT = (() => {
     if (w.k === 'ember') return { s: `${w.n > 1 ? w.n + ' x ' : ''}${GEAR.EMBER[w.c]?.n || 'An ember'}`, sub: 'For your gear, at Home', r: 2, z: 2, ks: ['item/cur_' + w.c] };
     if (w.k === 'rig' && !w.r) return { s: 'A rig', sub: 'You choose it, one of three, when you are home', r: 2, z: 2, ks: ['item/cur_radiant'] };
     if (w.k === 'rig' && w.r) return { s: RIGS[w.r].n, sub: RIGS[w.r].d, r: 2, z: 3, ks: ['sup/' + RIGS[w.r].ic] };
+    if (w.k === 'chart' && w.c) return { s: EG.chartName(w.c), sub: `A chart, tier ${w.c.t}`, r: Math.min(2, w.c.r || 0), z: 2, ks: ['item/cur_chart'] };
     return { s: uCap(String(w.n && isNaN(w.n) ? w.n : w.k)), sub: w.k === 'chart' ? 'A new map to set out for' : '', r: 1, z: 2, ks: ['item/cur_' + (w.k === 'chart' ? 'chart' : 'radiant')] };
+  };
+  // what is made of a thing won (worth.js). Held up: Named, Kept and the first find of a character's life, which teaches what a find is. Everything else goes into the pack while the fight goes on, and is told in the slim line (prize.js)
+  const weigh = (e, won) => {
+    const w = e.what;
+    Object.assign(e, lootT(w));
+    if (w.k === 'salt' || typeof uPack === 'undefined') return;
+    const same = won && w.k === won.k && (w.k === 'item' ? w.it.id === won.it.id : w.k === 'rig' ? w.r === won.r : w.c === won.c && w.n === won.n);
+    if (same) w.sh = w.hz = 1; /* what he hunted for: it is held up by itself in a moment (hunt.js) */
+    const q = uPack.rank(C, w);
+    e.stage = !same && w.k === 'item' && (w.it.r > 2 || once_('find', h.st?.maps > 2)) ? 1 : 0;
+    e.pack = !e.stage;
+    e.quiet = same;
+    e.up = same || q.up;
+    e.z = e.stage ? (w.it.r > 2 ? 4 : 3) : e.up ? 3 : 2;
+    e.sub = q.say || '';
+    e.tiny = q.tiny;
+    A.air++;
   };
   function drain() {
     S = C.S;
@@ -346,6 +364,7 @@ const FIGHT = (() => {
       scene();
       slots = [];
     }
+    const won = L.find(e => e.t === 'hunt' && e.won)?.won;
     {
       /* the life a beaten company gives back: the last there is before it is quiet */ const q = S.w.mend ? L.findIndex(e => e.t === 'quiet') : -1,
         m = q < 0 ? null : L.slice(0, q).findLast(e => e.t === 'heal' && e.id === 'me');
@@ -369,7 +388,7 @@ const FIGHT = (() => {
       else if (e.t === 'wake' && e.pk === 0 && S.aim && AIMS.ok(S.aim.k)) Object.assign(e, (q => ({ n: q.n, on: q.how, os: q.do, ic: 'blade' }))(AIMS.INFO[S.aim.k]));
       else if (e.t === 'broke') e.on = ORDERS[e.k].n;
       else if (e.t === 'turnto') e.f = byId(e.id)?.f;
-      else if (e.t === 'loot') Object.assign(e, lootT(e.what));
+      else if (e.t === 'loot') weigh(e, won);
       else if (e.t === 'floor' && e.gift?.k === 'power') e.ks = ['skill/' + RULES[e.gift.id].art];
     }
     uSig.drained(L);
@@ -1888,7 +1907,7 @@ return q && !['din', 'pinch'].includes(q[0]) ? `<b class="wrn">${q[1]} of what h
     uHtml(E.eye, EYE[figs() ? 1 : 0]);
     E.eye.setAttribute('aria-label', figs() ? 'The board is detailed. Show less' : 'The board is simple. Show all');
     uHtml(E.spd, `${DBS().spd || 1}x`);
-    if (typeof uPack !== 'undefined') uPack.badge(C, E.pack);
+    if (typeof uPack !== 'undefined') uPack.badge(C, E.pack, A.air);
     fitTop();
     uSig.hud(C, A);
   }
@@ -2797,8 +2816,7 @@ return q && !['din', 'pinch'].includes(q[0]) ? `<b class="wrn">${q[1]} of what h
     const w = e.what,
       R = C;
     w.sh = 1; /* seen here, so the end of the map does not hold it up a second time */
-    const q = w.k === 'item' ? uPrize.item(w.it) : { r: e.r, z: e.z, art: uPicL(e.ks, icon('gem')), kind: 'Rig', n: e.s, lines: [e.sub] };
-    uPrize.show(q, {
+    uPrize.show(uPrize.item(w.it), {
       to: () => E.pack,
       done: () => {
         if (C !== R) return;
@@ -2807,13 +2825,22 @@ return q && !['din', 'pinch'].includes(q[0]) ? `<b class="wrn">${q[1]} of what h
       }
     });
   }
-  // the pack answers whenever something goes into it
-  const landed = () => {
+  // the pack answers whenever something goes into it, more for what is better than his own. e: what came flying (6_take.js), told beside the pack
+  const landed = e => {
     if (typeof uPack === 'undefined' || !C) return;
-    uPack.badge(C, E.pack);
-    E.pack.classList.remove('hit1');
+    if (e && !e.pack) return; /* salt goes to him */
+    A.air = Math.max(0, A.air - 1);
+    uPack.badge(C, E.pack, A.air);
+    E.pack.classList.remove('hit1', 'hit2');
     void E.pack.offsetWidth;
-    E.pack.classList.add('hit1');
+    E.pack.classList.add(e && !e.up ? 'hit1' : 'hit2');
+    if (e && !e.quiet) uPack.tell(e, E);
+  };
+  // where the pack is, for whatever flies to it: in the measure of the picture
+  const sack = () => {
+    const r = E.pack.getBoundingClientRect(),
+      o = E.cv.getBoundingClientRect();
+    return r.width ? { x: r.left + r.width / 2 - o.left, y: r.top + r.height / 2 - o.top } : null;
   };
   function onEv(e) {
     uSig.ev(e);
@@ -2844,6 +2871,8 @@ return q && !['din', 'pinch'].includes(q[0]) ? `<b class="wrn">${q[1]} of what h
         else dot(S.aim?.k === 'strip' && FT.awake(S).length ? 'leave' : 'clear');
         return over(S.over === 'won' ? 1100 : S.over === 'home' ? 0 : 900);
       }
+      if (h.lvl > A.lvl && typeof uPack !== 'undefined') uPack.level(C, A.lvl, E); /* at a landing: told in the slim line, and what it opened at the end of the trip */
+      A.lvl = h.lvl;
       A.sel = A.hov = null;
       paint();
       hand();
@@ -2874,6 +2903,7 @@ return q && !['din', 'pinch'].includes(q[0]) ? `<b class="wrn">${q[1]} of what h
       say(e.keeper ? 'unlock' : 'a_bell');
       hap('good');
     } else if (e.t === 'first') {
+      /* only where somebody held something: a crowd beaten is a line under the board */ if (!e.prize) return;
       F.big(`${uCap(e.n)} beaten`, '#f3b561');
       say('drop3');
       hap('rare');
@@ -2935,7 +2965,7 @@ return q && !['din', 'pinch'].includes(q[0]) ? `<b class="wrn">${q[1]} of what h
     C = new Run(h, M, snap);
     S = C.S;
     notes = [];
-    Object.assign(A, { sel: null, hov: null, pre: null, busy: false, ended: false, turned: 0, lull: 0, late: null, sure: null, kind: null, grs: [], half: 0, low: S.me.hp < S.me.max / 3, dot: null, told_: null });
+    Object.assign(A, { sel: null, hov: null, pre: null, busy: false, ended: false, turned: 0, lull: 0, late: null, sure: null, kind: null, grs: [], half: 0, low: S.me.hp < S.me.max / 3, dot: null, told_: null, lvl: h.lvl, air: 0 });
     slots = [];
     E.hand.innerHTML = '';
     E.ask.hidden = true;
@@ -2945,7 +2975,8 @@ return q && !['din', 'pinch'].includes(q[0]) ? `<b class="wrn">${q[1]} of what h
     if (!F || F.cv !== E.cv) F = new Field(E.cv, onEv);
     F.on = onEv;
     F.give = typeof uPrize === 'undefined' ? null : given;
-    F.got = () => landed();
+    F.got = landed;
+    F.sack = typeof uPack === 'undefined' ? null : sack;
     F.box = E.fld;
     F.speed = DBS().spd || 1;
     S.ev.length = 0;
@@ -2968,6 +2999,8 @@ return q && !['din', 'pinch'].includes(q[0]) ? `<b class="wrn">${q[1]} of what h
   // the place itself is given to the field: at the start, and again for every room of the way down
   function scene() {
     const M = C.map;
+    A.air = 0; /* found, and still on its way to the pack */
+    if (typeof uPack !== 'undefined') uPack.hush();
     const pre = new Set(C.w.packs.flatMap(p => [...p.mem.map(m => m.k), ...(p.waves || []).flatMap(w => w.ks.map(k => k.k || k))]));
     for (const k of [...pre]) for (const b of BOSS[k]?.loop || []) if (b.call) pre.add(b.call[0]);
     folk_('scene', C);

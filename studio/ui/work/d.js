@@ -174,6 +174,18 @@ acts.fst = v => {
     p = e?.querySelector('.fsr');
   if (p) e.scrollTop = innerHeight < 521 ? 0 : Math.max(0, p.offsetTop - 14);
 };
+// one of the finds is put on, and what the others would change is measured against what you wear now
+const uFsee = () => {
+    for (const id in acts._fs) if (acts._fs[id].st !== 'wear') acts._fs[id].c = uTchange(uFindIt(id));
+  },
+  uFwear = it => {
+    const all = acts._fs,
+      q = all[it.id];
+    for (const id in all) if (all[id] !== q && all[id].st === 'wear' && all[id].c.slot === q.c.slot) all[id].st = 'keep';
+    q.st = 'wear';
+    uTwear(it, q.c.slot);
+    uFsee();
+  };
 acts.fdo = (k, el) => {
   uSkip();
   acts._go?.();
@@ -194,12 +206,11 @@ acts.fdo = (k, el) => {
   }
   q.st = k;
   if (k === 'wear') {
-    for (const id in all) if (all[id] !== q && all[id].st === 'wear' && all[id].c.slot === q.c.slot) all[id].st = 'keep';
-    uTwear(it, q.c.slot);
+    uFwear(it);
     sfx('equip');
     buzz('place');
   } else sfx(k === 'sell' ? 'got' : 'card');
-  /* what the others would change is measured against what you wear now */ for (const id in all) if (all[id].st !== 'wear') all[id].c = uTchange(uFindIt(id));
+  uFsee();
   save();
   uTownBehind();
   uSameEnd(acts._end);
@@ -235,6 +246,7 @@ const uPile = r => {
       r: Math.min(2, c.r),
       b: c.t
     });
+  for (const k of new Set(r.rigs || [])) T.push({ k: 'rig', key: k, art: ['sup/' + RIGS[k].ic], n: RIGS[k].n, c: r.rigs.filter(x => x === k).length, r: 2 });
   for (const k in r.cur) T.push({ k: 'cur', key: k, art: ['item/cur_' + k], n: CUR[k].n, c: r.cur[k], r: k === 'flux' ? 1 : 2 });
   for (const k in r.letters)
     T.push({ k: 'letter', id: k, key: k, art: ['letter/' + k], n: 'A letter from ' + LETTER[k].n.replace(/^The /, 'the '), c: r.letters[k], r: LETTER[k].w < 1 ? 3 : 2 });
@@ -244,49 +256,115 @@ const uPile = r => {
 };
 const uTile = t =>
   `<button class="it r${t.r} th-${t.k} tl" data-a="tinfo" data-k="${t.k}" data-key="${t.key}" data-v="${esc(t.n)}" data-id="${t.id || ''}" aria-label="${esc(t.n)}${t.c > 1 ? ', ' + t.c : ''}">${uPicL(t.art, '')}${t.c > 1 ? `<b class="n k-num">${t.c}</b>` : t.b ? `<b class="n k-num">${t.b}</b>` : ''}</button>`;
-// everything you bring home, laid out: the small things in a quick run of notes, then the finds from least to best, each with its own weight. It fills the page the result stands on. Nothing is decided here
-const uLayHtml = (R, T, salt) =>
-  `<section class="hbrt n${Math.min(5, R.length)}" aria-label="What you brought home">${R.length ? `<div class="hli">${R.map((it, i) => ({ it, i })).map(({ it, i }) => `<figure class="hl1 r${it.r}" data-i="${i}" style="--pc:${BEATS.HEX[it.r]}"><span class="hla">${itArt(it)}</span><figcaption><b>${esc(GEAR.itemName(it))}</b><small>${uKindH(it)}</small></figcaption></figure>`).join('')}</div>` : ''}${T.length || salt ? `<div class="hls">${salt ? `<span class="hl2 slt r2" data-n="${salt}" style="--pc:${BEATS.HEX[2]}"><span class="hla">${uPic('item/x_salt')}</span><small><b class="k-num">${num(salt)}</b> salt</small></span>` : ''}${T.map(t => `<span class="hl2 r${t.r} th-${t.k}" style="--pc:${BEATS.HEX[t.r]}"><span class="hla">${uPicL(t.art, '')}${t.c > 1 ? `<b class="k-num">${t.c}</b>` : ''}</span><small>${esc(t.n.replace(/^A letter from (the )?/, 'Letter, ').split(',').slice(0, 2).join(','))}</small></span>`).join('')}</div>` : ''}</section>`;
-function uLayOut(R, seen, done) {
+// everything you bring home, laid out: the small things in a quick run of notes, the finds right after them from least to best, and the best one held up. It fills the page the result stands on. Nothing is decided here
+// what is what. big: his own finds, and what is better for whom he has hired, best first. low: gear for the hired hand that is no better, with the small things. stage: what is held up, in this order: Named and Kept that were not held up on the way, or else the one find that does most for him, if there is one. seen: ids of what was held up already
+const uLayPlan = (R, seen) => {
+  const W = new Map(
+      R.map(it => {
+        const s = it.h ? null : uPrize.strong(it, 1),
+          c = uTchange(it),
+          who = !!(h.hand && HIRES[h.hand]) || h.cls === 'binder',
+          up = it.h ? who && it.t > (c.old?.t || 0) : !!s || !c.old;
+        return [it, { up, v: (it.r > 2 ? 1000 * it.r : 0) + (it.h ? (up ? 0.001 * it.t : 0) : s ? 10 + s[1] - s[0] : c.old ? 1 : 9) }];
+      })
+    ),
+    v = it => W.get(it).v,
+    sort = L => L.sort((a, b) => v(b) - v(a) || b.r - a.r || b.t - a.t),
+    big = sort(R.filter(it => it.r > 2 || !it.h || W.get(it).up)),
+    low = R.filter(it => !big.includes(it)),
+    great = big.filter(it => it.r > 2 && !seen.has(it.id)),
+    best = big.find(it => it.r < 3 && !it.h && W.get(it).up && !seen.has(it.id));
+  return { big, low, stage: great.length ? great.reverse() : best ? [best] : [], up: it => W.get(it).up };
+};
+const uLayHtml = (P, T, salt) => {
+  const fig = (it, i) =>
+      `<figure class="hl1 r${it.r} ${P.up(it) || it.r > 2 ? '' : 'hlo'} ${i ? '' : it.r > 2 || P.stage.includes(it) ? 'hbs' : ''}" data-i="${i}" data-id="${it.id}" style="--pc:${BEATS.HEX[it.r]}"><span class="hla">${itArt(it)}</span><figcaption><b>${esc(GEAR.itemName(it))}</b><small>${uKindH(it)}</small></figcaption></figure>`,
+    tile = (r, k, pic, n, c = 0) => `<span class="hl2 r${r} th-${k}" style="--pc:${BEATS.HEX[r]}"><span class="hla">${pic}${c > 1 ? `<b class="k-num">${c}</b>` : ''}</span><small>${esc(n)}</small></span>`,
+    S = [
+      salt ? `<span class="hl2 slt r2" data-n="${salt}" style="--pc:${BEATS.HEX[2]}"><span class="hla">${uPic('item/x_salt')}</span><small><b class="k-num">${num(salt)}</b> salt</small></span>` : '',
+      ...T.map(t => tile(t.r, t.k, uPicL(t.art, ''), t.n.replace(/^A letter from (the )?/, 'Letter, ').split(',').slice(0, 2).join(','), t.c)),
+      ...P.low.map(it => tile(1, 'low', itArt(it), GEAR.itemName(it)))
+    ];
+  return `<section class="hbrt n${Math.min(5, P.big.length)}" aria-label="What you brought home">${P.big.length ? `<div class="hli">${P.big.map(fig).join('')}</div>` : ''}${S.some(Boolean) ? `<div class="hls">${S.join('')}</div>` : ''}</section>`;
+};
+// However much it is, it takes about as long: each row has its time (BEATS.LAY), and the more there is the closer it comes. A tap puts down all of it, and what is held up is held up then
+let uLaid = null; // { hurry }: while it is being laid
+function uLayOut(P, seen, done) {
   revealT.forEach(clearTimeout);
   revealT = [];
-  const later = (f, ms) => revealT.push(setTimeout(f, calm() ? 0 : ms)),
+  const later = (f, s) => revealT.push(setTimeout(f, calm() ? 0 : s * 1000)),
     S = $('sheet'),
-    small = [...S.querySelectorAll('.hl2')];
-  let t = 260;
+    K = BEATS.LAY,
+    small = [...S.querySelectorAll('.hl2')],
+    at = it => S.querySelector(`.hl1[data-id="${it.id}"]`),
+    rest = P.big.filter(it => !P.stage.includes(it)).reverse(),
+    end = () => {
+      uLaid = null;
+      later(done, 0.2);
+    };
+  // one after another on the stage. What is worn there is worn: he need not say it again on the next page
+  const stage = i => {
+    const it = P.stage[i],
+      b = it && at(it);
+    if (!b) return end();
+    seen.add(it.id);
+    const put = !it.h && it.r < 4 && !uShutT('gear') && uPrize.strong(it, 1) && acts._fs[it.id],
+      on = () => {
+        if (!put || acts._fs[it.id].st === 'wear') return;
+        uFwear(it);
+        save();
+      };
+    let keep = 0;
+    uPrize.show(uPrize.item(it), {
+      to: () => b.querySelector('.hla'),
+      ...(put ? { go: 'Wear it now', alt: ['Keep it for later', () => { keep = 1; }] } : {}),
+      done: () => {
+        if (!keep) on();
+        b.classList.remove('due');
+        b.classList.add('sh', 'fast');
+        later(() => stage(i + 1), 0.3);
+      }
+    });
+  };
+  const lay = b => b.classList.add('sh');
+  let t = 0.2,
+    step = Math.min(K.small, K.smalls / Math.max(1, small.length));
   small.forEach((b, i) => {
     later(() => {
-      b.classList.add('sh');
-      if (b.dataset.n) uCount(b.querySelector('b'), +b.dataset.n, 0, 520);
+      lay(b);
+      if (b.dataset.n) uCount(b.querySelector('b'), +b.dataset.n, 0, 420);
       BEATS.tick(i, small.length, { x: 0.2 + (0.6 * (i % 6)) / 5 });
       buzz('tap');
     }, t);
-    t += b.dataset.n ? 480 : 170;
+    t += b.dataset.n ? 0.3 : step;
   });
-  if (small.length) t += 260;
-  const next = i => {
-    if (i < 0) return later(done, 420);
-    const it = R[i],
-      b = S.querySelector(`.hl1[data-i="${i}"]`),
-      z = it.r > 2 ? 4 : 3;
-    if (!b?.isConnected) return;
-    // one that was never held up on the way is held up now
-    if (!seen.has(it.id)) {
-      seen.add(it.id);
-      return uPrize.show(uPrize.item(it), { to: () => b.querySelector('.hla'), done: () => (b.classList.add('sh', 'fast'), later(() => next(i - 1), 380)) });
+  t += small.length ? 0.15 : 0;
+  step = Math.min(K.find, K.finds / Math.max(1, rest.length));
+  // the place of what is held up is lit before it is there
+  if (P.stage.length) later(() => P.stage.forEach(it => at(it)?.classList.add('due')), t);
+  rest.forEach((it, i) => {
+    const up = P.up(it);
+    later(() => {
+      const b = at(it);
+      if (!b) return;
+      lay(b);
+      it.r > 2 ? BEATS.land(3) : (BEATS.tick(i + 2, rest.length + 2), up && BEATS.land(2));
+    }, t);
+    t += step;
+  });
+  if (P.stage.length) t += 0.25;
+  later(() => stage(0), t);
+  uLaid = {
+    hurry() {
+      if (uPrize.up()) return;
+      revealT.forEach(clearTimeout);
+      revealT = [];
+      for (const b of [...small, ...rest.map(at)]) b?.classList.add('sh', 'fast');
+      BEATS.land(2);
+      const i = P.stage.findIndex(it => !at(it)?.classList.contains('sh'));
+      i < 0 ? end() : later(() => stage(i), 0.15);
     }
-    b.classList.add('due');
-    if (z > 3) BEATS.gather(z);
-    later(
-      () => {
-        b.classList.add('sh');
-        BEATS.land(z);
-        later(() => next(i - 1), z > 3 ? 900 : 640);
-      },
-      z > 3 ? 900 : 300
-    );
   };
-  later(() => next(R.length - 1), t);
 }
 // letters go to their sets: the bar of each fills to where it is now
 function uSetsFill() {
@@ -308,6 +386,7 @@ function uSetsFill() {
 const uSkip = () => {
   revealT.forEach(clearTimeout);
   revealT = [];
+  uLaid = null;
   if (typeof uGrw !== 'undefined') uGrw?.kill();
   uPrize.kill();
 };
@@ -476,7 +555,9 @@ function finish(run = C) {
   if (r.opens.length) h.news = { from: r.lv.from, to: h.lvl, opens: r.opens };
   else delete h.news;
   const T = uPile(r),
-    R = r.items.slice().sort((a, b) => b.r - a.r || b.t - a.t);
+    held = new Set([...run.S.got.filter(g => g.sh), ...(run.w.o?.hz || [])].filter(g => g.it).map(g => g.it.id)),
+    plan = uLayPlan(r.items, held),
+    /* the page where he decides has them in the same order, best first */ R = [...plan.big, ...plan.low];
   acts._r = { M, r };
   acts._fi = null;
   acts._fs = Object.fromEntries(R.map(it => [it.id, { st: 'keep', c: uTchange(it) }]));
@@ -485,7 +566,6 @@ function finish(run = C) {
   let first = 1,
     keepA = r.won && !M.open && typeof FRONT !== 'undefined' && FRONT.mayKeep();
   const bigs = uGains(r.opens).filter(uBigGain),
-    held = new Set(run.S.got.filter(g => g.sh && g.it).map(g => g.it.id)),
     top = n =>
       `<header><p class="k-lab">${M.open ? (r.won ? 'Home again' : left ? 'You left the fight' : 'You fell') : r.won ? 'Map cleared' : run.S.away ? 'He got away' : left ? 'You left the map' : 'You fell'}</p><h1>${esc(M.n)}</h1><p class="hf"><span>${r.turns} turn${r.turns === 1 ? '' : 's'}</span><span>${r.kills} beaten</span><span class="t-salt"><b class="k-num" id="ht">${num(n)}</b> salt</span></p>`;
   // the first page: the result, the bar filling, a level held up when there is one (moments.js), and then everything he brings home laid out under it. One button, and only then what to do with it
@@ -504,7 +584,7 @@ function finish(run = C) {
         const S = $('sheet').querySelector('.hw');
         if (!S?.querySelector('.hbrt')) return;
         // all of it in view at once, on any screen
-        for (const [k, c] of [[1], [0.85], [0.7], [0.7, 'c1'], [0.56, 'c1'], [0.56, 'c1 c2'], [0.42, 'c1 c2']]) {
+        for (const [k, c] of [[1], [0.85], [0.7], [0.7, 'c1'], [0.56, 'c1'], [0.42, 'c1'], [0.56, 'c1 c2'], [0.42, 'c1 c2']]) {
           S.style.setProperty('--hk', k);
           S.querySelector('.hbrt').className = S.querySelector('.hbrt').className.replace(/ c[12]/g, '') + (c ? ' ' + c : '');
           if (S.scrollHeight <= S.clientHeight + 1) break;
@@ -521,11 +601,11 @@ function finish(run = C) {
         const S = $('sheet').querySelector('.hw');
         if (!S) return;
         S.querySelector('.grow')?.remove();
-        S.insertAdjacentHTML('beforeend', uLayHtml(R, T, r.salt));
+        S.insertAdjacentHTML('beforeend', uLayHtml(plan, T, r.salt));
         if (!$('hnh')) $('hnx').insertAdjacentHTML('beforebegin', '<p class="hint" id="hnh">Tap to skip</p>');
         $('hnx').hidden = true;
         fit();
-        uLayOut(R, held, next);
+        uLayOut(plan, held, next);
       };
     // to the page where he decides, from wherever this one stands
     acts._go = () => $('sheet').classList.contains('grw') && acts._end();
@@ -533,11 +613,7 @@ function finish(run = C) {
     // a tap on the page puts everything down at once
     acts._hurry = () => {
       if (uGrw) return uGrw.skip();
-      if (!laid || !revealT.length) return;
-      uSkip();
-      for (const b of $('sheet').querySelectorAll('.hl1,.hl2')) b.classList.add('sh', 'fast');
-      BEATS.land(2);
-      next();
+      if (laid) uLaid?.hurry();
     };
     uGrow(r, cut => {
       if (!$('sheet').classList.contains('grw')) return;

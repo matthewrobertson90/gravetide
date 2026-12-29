@@ -1,7 +1,7 @@
 // ================= moments.js: a level, and something that opened =================
 // Loaded after ui.js. Everything here keeps nothing on the screen that is not saved on the hero first, and has a still version.
 // uOpenedHtml(o, size)      the one card for "something opened". o is a row of opensAt() (engine.js); size 's' is the small one, 'x' a line of it
-// uLevelMoment(e, done)     e: {from, to, opens, fight}. Laid over whatever is there
+// uLevelMoment(e, done)     e: {from, to, opens}. Laid over whatever is there. Only at the end of an outing and in town: a level reached at a landing in the middle of a trip is told in the slim line beside the pack (uPack.level), never by stopping him
 // h.news {from, to, opens}  a level whose cards have not been read yet, so that a closed page still shows them
 const uClassName = x => CLASSES[x.cls].n;
 const uShutBy = k => document.body.classList.contains('gh-' + k);
@@ -41,7 +41,7 @@ let uGrw = null; // {skip}: the bar is still filling
 // Fills the bar level by level. A level that was not shown in the fight stops it for its moment, and what it opened lands under it
 function uGrow(r, done) {
   const S = $('sheet'), row = S.querySelector('.hxp'), V = r.lv, L0 = uGains(r.opens).filter(uBigGain); let gone = 0, A = null, t = 0, cut = 0; /* cut: skipped, so what opened has not been read */ if (!row || !V) return done();
-  const cl = x => Math.max(0, Math.min(1, x || 0)), shown = new Set((r.opens || []).filter(o => o.seen).map(o => o.lv)), fresh = []; for (let l = V.from + 1; l <= V.to; l++) if (!shown.has(l)) fresh.push(l); const one = fresh.length > 3, still = calm(), box = S.querySelector('.grow');
+  const cl = x => Math.max(0, Math.min(1, x || 0)), shown = new Set((r.opens || []).filter(o => o.seen).map(o => o.lv)), fresh = []; for (let l = V.from + 1; l <= V.to; l++) if (!shown.has(l)) fresh.push(l); const one = fresh.length > 1 /* several at once are one moment, not several */, still = calm(), box = S.querySelector('.grow');
   const paint = (lv, x) => { if (row.isConnected) row.outerHTML = uXpRow(lv, x); }, land = lv => { for (const e of box?.querySelectorAll('.opw:not(.sh)') || []) if (+e.dataset.lv <= lv) e.classList.add('sh'); }, last = () => { const q = S.querySelector('.hxp'); if (q) q.outerHTML = uXpRow(V.to, cl(V.x1)); land(1e3); };
   const fin = () => { if (gone) return; gone = 1; clearTimeout(t); A?.cancel(); uGrw = null; last(); done(cut); }; uGrw = { skip: () => { cut = 1; uPrize.kill(); fin(); }, kill: () => { gone = 1; clearTimeout(t); A?.cancel(); uGrw = null; } };
   const moment = (lv, from, opens, next) => uLevelMoment({ from, to: lv, opens, into: () => S.querySelector('.hxl') }, () => { if (!gone) next(); });
