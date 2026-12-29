@@ -74,7 +74,7 @@ def main():
                 put('held',YARD,SHIELD[:4]+[['whaler',0,4,{'cap':1}]],me=[8,1],order='more',wave=[[8,1,'husk',1],[8,7,'hound']]); ok(js("()=>FIGHT.A.I.hats.filter(h=>h.us).length")==1,f'{z}: held down'); t=js(INFO); ok('1 more arrives' in t and '1 held down' in t,f'{z}: one comes and one is held: {t}'); pic('held')
             if go('between'):
                 put('between',OPEN,[['husk',5,3],['husk',5,5],['brute',2,4],['archer',0,4]],me=[5,4],hp=1); a=js("()=>FIGHT.A.I.pin.length"); ok(a>=1,f'{z}: caught between'); ok('Caught between' in js(INFO),f'{z}: said: '+js(INFO)); pic('between')
-                js("()=>{const e=C.S.foes[0];FIGHT.tap(e.y,e.c)}"); t=js(INFO); ok('half as hard again' in t,f'{z}: he says so: {t}'); pic('between_foe')
+                js("()=>{const e=C.S.foes[0];FIGHT.tap(e.y,e.c)}"); t=js(INFO); ok('caught between two' in t,f'{z}: he says so: {t}'); pic('between_foe')
             if go('boss'):
                 # a boss with his household: a wide slam is said as the diamond it is
                 put('boss',OPEN,[['b_crab',1,3,{}],['crab',1,1],['crab',1,7]],me=[6,4]); js("()=>{const S=C.S,e=S.foes.find(e=>e.boss),b=FT.loop(e).find(b=>b.k==='slam');e.int={...b,n:1,d:FT.amount?Math.round(b.d*S.B):b.d,at:[S.me.y,S.me.c]};C._a=null;C.n++;FIGHT.paint();FIGHT.tap(e.y,e.c)}"); t=js(INFO); ok('red diamond, 2 squares out' in t,f'{z}: {t}'); ok(js("()=>FT.blowCells(C.S,C.S.foes.find(e=>e.boss)).length")==13,f'{z}: thirteen squares'); check('boss'); pic('boss')
