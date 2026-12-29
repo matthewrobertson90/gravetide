@@ -146,3 +146,12 @@ Running list. What was chosen, what else was considered, why.
 | 614 | Dots under life bars | The sign of each word in its colour | Shapes; letters; larger dots | The same signs stand on plates and in the hand |
 | 615 | Dot's box in a fight | Left, middle or right, wherever least is covered. It moves when something is touched, and is not seen if there is no such place | Always under the board | Under the board stand the words that are being read |
 | 616 | "Too much to read?" | Only with seven plates or more on the board | Taken out; from six awake, as before | After 602 to 604 six awake is often quiet |
+| 617 | "Stand here" at the wreck | In two short lines inside one of its own squares, the nearest free one. Gone while Move is open. End turn and the line below say when he is not on it | Above it with an arrow; an outline that blinks | Words between two squares are read as belonging to the lower one |
+| 618 | Yours who die by the card itself | Said first, with what kills them: "Nan falls at once, as the Husk bursts" | Only a skull over them | "No longer falls" was true of the turn's end and false of him |
+| 619 | A play that makes it worse | By how much against before, and who reaches you now, or else which reason grew | Every blow again; only the new total | It is the question he asked |
+| 620 | The first bell | Before all other lessons, and it takes the place of one that is up | A longer line at the first map with bells | After four it is too late. Only the Listener itself comes before it |
+| 621 | "Too much to read?" again | In the first two turns of a fight, from six plates, second in the queue. Replaces 616 | Every crowded turn | It helps before he has read it all |
+| 622 | A fall in the Listener's mouth | A hint of its own that wins over every other, at the first fall too | A greater weight for the one there was | It was kept from beginners, and he was one |
+| 623 | A hint he has followed | Not again for five falls, whatever he did there | Only if he changed something; for good | He looked and decided |
+| 624 | Choosing a rig | A tap shows, a button takes | A question afterwards; Undo | One tap too many costs less than the wrong rig, and items ask the same way |
+| 625 | Dot as he leaves the wreck | A line of its own, not recorded yet: her small sound and the words | Silence; the old line | "The last of them" was untrue |

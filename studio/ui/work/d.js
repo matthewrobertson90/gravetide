@@ -404,6 +404,7 @@ const uTipsOf = (run, dry) => HINTS.of(h, run, { dry, open: k => !uShutT(k) }),
   uTips = (L, cl = '') => (L.length ? `<section class="tips ${cl}" aria-label="What Dot says"><img src="assets/ui/dot_s.webp" alt="Dot"><div>${L.map(([s, go, t]) => `<p><span>${esc(s)}</span><button class="k-text" data-a="tipgo" data-v="${esc(go)}">${esc(t)}</button></p>`).join('')}</div></section>` : '');
 acts.tipgo = v => {
   const [, k, id] = /^(\w+):?(.*)$/.exec(v || '') || [];
+  if (HINTS.followed(h, v)) save();
   /* a page of the encyclopaedia lies over whatever is there. Anything else is a place in town */
   if (id && k !== 'tree') return uWiki(k, id);
   if ($('deep')) uDeepOff();
@@ -422,7 +423,7 @@ acts.tipgo = v => {
 // a rig to choose: three that fit the cards you play
 const uRigBtn = (k, a) => {
   const on = h.deck.filter(c => c && RIGS[k].ok(CARDS[c]));
-  return `<div class="pkr"><button data-a="${a}" data-v="${k}">${uRigPic(k)}<b>${RIGS[k].n}</b><span>${esc(RIGS[k].d)}</span><small>For ${esc(
+  return `<div class="pkr"><button data-a="rgsel" data-v="${k}" data-k="${a}" aria-pressed="${uRgOn === k}" class="${uRgOn === k ? 'on' : ''}">${uRigPic(k)}<b>${RIGS[k].n}</b><span>${esc(RIGS[k].d)}</span><small>For ${esc(
     on
       .slice(0, 3)
       .map(c => CARDS[c].n)
@@ -430,6 +431,18 @@ const uRigBtn = (k, a) => {
   )}${on.length > 3 ? ` and ${on.length - 3} more` : ''}</small></button>${uWikiB('rig', k, RIGS[k].n)}</div>`;
 };
 let uJust = null; // the rig taken on this screen
+let uRgOn = null; // the one touched, not taken yet: one tap shows, the button takes, because it cannot be changed afterwards
+const uRgTake = a => `<button class="go sp" data-a="${a}" ${uRgOn && h.pick?.includes(uRgOn) ? `data-v="${uRgOn}">Take ${esc(RIGS[uRgOn].n)}` : 'disabled>Touch the one you want'}</button>`;
+acts.rgsel = (k, el) => {
+  uSkip();
+  uRgOn = k;
+  sfx('tab');
+  buzz('tap');
+  const s = $('sheet');
+  for (const b of s.querySelectorAll('[data-a=rgsel]')) (b.classList.toggle('on', b.dataset.v === k), b.setAttribute('aria-pressed', b.dataset.v === k));
+  const t = s.querySelector('.rgtk');
+  if (t) t.innerHTML = uRgTake(el.dataset.k);
+};
 // C is over, or was left. Everything goes into the character first, then it is shown
 function finish(run = C) {
   if (!run || uEnded === run) return;
@@ -591,7 +604,7 @@ function finish(run = C) {
             .join('')}</section>`
         : ''
     }${pickN || !uMightOn() || !g ? '' : `<p class="nxg"><small>Next</small>${esc(g.say)}</p>`}${pickN || !uMightOn() ? '' : `<div class="hlw">${uDrw('hl', 'Progress')}<section class="near">${near.map(n => trk(n.n, n.done && n.go === 'letters' ? 'Ready' : `${num(n.have)} of ${num(n.need)}`, Math.min(100, (n.have / n.need) * 100), n.art ? uPicL([n.art], '') : '')).join('')}</section></div>`}</div></div>
-    <div class="foot endr">${it ? uFdo(it) : ''}${pickN ? (fi === 'rig' ? '<p class="hint rgt">Tap the one you want</p>' : '<button class="go sp" data-a="fst" data-v="rig">Choose a rig</button>') : `${(r.won && r.first) || (h.st.maps < 3 && r.won) ? '' : `<button class="k-text" data-a="again">${M.open ? 'Go out again' : r.won ? 'Run it again' : 'Try again'}</button>`}<button class="go sp" data-a="done">${h.cardPick ? 'Choose a card' : 'To the harbour'}</button>`}</div>`,
+    <div class="foot endr">${it ? uFdo(it) : ''}${pickN ? (fi === 'rig' ? `<span class="rgtk">${uRgTake('gp')}</span>` : '<button class="go sp" data-a="fst" data-v="rig">Choose a rig</button>') : `${(r.won && r.first) || (h.st.maps < 3 && r.won) ? '' : `<button class="k-text" data-a="again">${M.open ? 'Go out again' : r.won ? 'Run it again' : 'Try again'}</button>`}<button class="go sp" data-a="done">${h.cardPick ? 'Choose a card' : 'To the harbour'}</button>`}</div>`,
       `full uhaul ${r.won ? '' : 'lost'} ${uOpen('hl') ? 'more' : ''}`,
       1
     );
@@ -627,6 +640,7 @@ acts.gp = k => {
   acts._go?.();
   if (!takeRig(h, k)) return;
   uJust = k;
+  uRgOn = null;
   BEATS.land(3);
   acts._fi = null;
   changed();
@@ -647,6 +661,7 @@ const takeGem = () => {
 // the page was closed before a rig was chosen, so the choice waits
 acts.gpick = k => {
   if (!takeRig(h, k)) return;
+  uRgOn = null;
   sfx('boon');
   changed();
   save();
@@ -665,7 +680,7 @@ const uOwed = () => {
   }
   if (h?.pick?.length && $('ov').hidden && !$('town').hidden)
     sheet(
-      `<h2>Choose a rig</h2><p class="dim">From your last map. It changes how one card lands.</p><div class="pick rigs">${h.pick.map(k => uRigBtn(k, 'gpick')).join('')}</div>`,
+      `<h2>Choose a rig</h2><p class="dim">From your last map. It changes how one card lands.</p><div class="pick rigs">${h.pick.map(k => uRigBtn(k, 'gpick')).join('')}</div><div class="foot"><span class="rgtk">${uRgTake('gpick')}</span></div>`,
       'cloth',
       1
     );

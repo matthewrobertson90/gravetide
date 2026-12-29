@@ -252,7 +252,9 @@ const AIMS = (() => {
               : q.near
                 ? `You will not be ${strip ? 'on the wreck' : 'next to it'} when the turn ends`
                 : strip
-                  ? 'Stand on the wreck'
+                  ? S.aim.at.some(p => Math.max(Math.abs(p.y - S.me.y), Math.abs(p.c - S.me.c)) === 1)
+                    ? 'You are beside the wreck, not on it'
+                    : 'Stand on the wreck'
                   : 'Stand next to the winch'
     };
   };

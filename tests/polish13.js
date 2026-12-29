@@ -45,6 +45,30 @@ ok(seen.din && seen.might && seen.pinch, 'bells, Might and two sides all came up
   q = hits(put([[6, 4]])); ok(q[0] === 1 && !q[1], 'nobody else there');
 }
 
+// ---------- bells: as many deaths as die, though fewer are left to ring ----------
+{
+  const h = hero(P[0], 6, 1), R = new Run(h, { tier: 9, packs: 1, boss: 'b_brute', seed: 3 }), S = R.S;
+  S.quiet = 0; S.din = FT.dinFull(S) - 1; S.foes = S.foes.slice(0, 0); S.waves = [];
+  const N = FT.copy(S); N.din = FT.dinFull(S); N.ev = [{ t: 'die', id: 'e1' }, { t: 'die', id: 'e2' }, { t: 'die', id: 'e3', why: 'din' }, { t: 'din', d: 1, why: 'kill' }];
+  const q = FT.rang(S, N); ok(q.n === 1 && q.kills === 2, 'two deaths, one bell: ' + JSON.stringify(q));
+}
+// ---------- hints: the Listener's mouth, an empty place, a hint that has been followed ----------
+{
+  const { HINTS } = require('../hints.js'), h = mendHero({ ...newHero('storm'), ...js(hero(C.PLANS.arc || P[0], 6, 2)) }); h.name = 'x'; h.st.maps = 30; h.st.deaths = 0; h.maxTier = 16;
+  const R = new Run(h, { tier: 9, packs: 2, boss: 'b_brute', seed: 8, id: 'm0', n: 'x', danger: {}, rules: {} }), S = R.S;
+  Object.assign(R.rec, { t: 5, hurt: 3, gh: 3, ws: 3, lost: 300, strike: 200, last: 0.9 });
+  R.S.over = 'lost'; Object.defineProperty(R, 'over', { value: 'lost', configurable: true });
+  // the record itself, from an act and an end
+  const z = Run.rec(), S0 = { ...S, quiet: 0, rise: null }, S1 = { ...S0, rise: { y: S.me.y, c: S.me.c } };
+  z.t = 4; Run.see(z, S0, S1, [{ t: 'rising' }]); Run.see(z, S1, { ...S1, over: 'lost' }, [{ t: 'theirs' }]); ok(z.maw === 5 && z.bit === 2, 'he opened it and stayed: ' + z.maw + ' ' + z.bit);
+  Run.see(z, S1, S1, [{ t: 'theirs' }]); ok(z.bit === 1, 'open before'); Run.see(z, S0, S0, [{ t: 'theirs' }]); ok(z.bit === 0, 'not in it'); ok(JSON.stringify(Run.rec(js(z))) === JSON.stringify(z), 'kept in a save');
+  R.rec.bit = 2; for (const d of [0, 1, 9]) { h.st.deaths = d; const a = HINTS.of(h, R); ok(a[0].id === 'maw' && a[0].go === 'how:din' && /bell|Listener/.test(a[0].s), `fall ${d + 1}: ${a[0].id}`); }
+  R.rec.bit = 0; h.st.deaths = 12; h.tip = HINTS.mend();
+  const it = Object.entries(h.gear).find(([s, x]) => x && s === 'helm') || Object.entries(h.gear).find(([, x]) => x); delete h.gear[it[0]]; h.bag = [it[1]]; h.gear.amulet && (h.gear.amulet.t = 1);
+  const w = HINTS.weigh(HINTS.BUILD, h, R).map(q => q.id); ok(w.includes('empty') && (w.indexOf('empty') < w.indexOf('gear') || !w.includes('gear')), 'an empty place before an old thing: ' + w);
+  for (const x of [1, 2]) { h.tip = HINTS.mend(); h.st.deaths = 12; const a = HINTS.of(h, R).find(q => q.id in HINTS.BUILD); if (!a) continue; h.st.deaths++; ok(HINTS.followed(h, a.go) === a.id, 'she knows which was followed'); h.tip = HINTS.mend(js(h.tip)); for (let i = 0; i < HINTS.REST; i++) { ok(!HINTS.weigh(HINTS.BUILD, h, R).some(q => q.id === a.id), `${a.id} rests, fall ${i + 1}`); h.st.deaths++; } ok(HINTS.weigh(HINTS.BUILD, h, R).some(q => q.id === a.id), a.id + ' comes back'); }
+}
+
 // ---------- finds ----------
 {
   // what you lose: a line that something else he wears gives as well is not lost, the only one is
