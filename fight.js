@@ -2190,6 +2190,8 @@ const FT = (() => {
     waveSpots(S);
     if (was) {
       const m = S.mine;
+      /* on his first six maps a Wakekeeper is never alone: if none of his dead stands as a company wakes, one gets up beside him. Why, and why not for good: studio/thirteen/BALANCE.md 0 */
+      if (S.K.cls === 'binder' && S.w.early && !S.w.fixed && !pals(S).length) getUp(S, 'husk', S.me.y, S.me.c + 1, null, 1);
       S.mine = 1;
       fire_(S, 'fight', S.me);
       if (has(S, 'd_thin')) give(S, S.me, 'exposed', 2);
@@ -3154,7 +3156,7 @@ const FT = (() => {
     S.held = !S.moved;
     S.walked1 = S.paces === 1 ? 1 : 0;
     if (S.held) S.holds++;
-    hear(S, -(R.din.breath * S.left_ + (S.held ? R.din.held : 0)), 'calm');
+    hear(S, -(Math.min(R.din.hush, R.din.breath * S.left_) + (S.held ? R.din.held : 0)), 'calm');
     if (S.held) ease(S, S.me, 'bleed', 0);
     if (S.me.st.poison && S.left_ > 0) ease(S, S.me, 'poison', Math.floor(S.me.st.poison / 2 ** S.left_));
     S.struck = 0;

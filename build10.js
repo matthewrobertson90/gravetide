@@ -1769,12 +1769,14 @@ const GEAR = (() => {
   });
   // ---------- places that work again (WORKS in fight_data.js) ----------
   // one card, x times what it did: what it hits for, the Guard it gives, the Burn, Poison and Bleed it leaves, and what it gives those beside you
-  const lift = (c, x) => {
+  // g: Guard grows less (WORKS.g), so that one card for one breath is about half a life and not all of it
+  const lift = (c, x, g = x) => {
     const by = c.by && c.by !== 'guard';
-    for (const k of ['v', 'guard', 'guardHit', 'palGuard', 'palHeal', 'palMight', 'decoy', 'mightPer']) if (c[k]) c[k] *= x;
+    for (const k of ['v', 'palHeal', 'palMight', 'decoy', 'mightPer']) if (c[k]) c[k] *= x;
+    for (const k of ['guard', 'guardHit', 'palGuard']) if (c[k]) c[k] *= g;
     if (by) { c.mul = Math.max(1, Math.floor((c.mul || 1) * x)); /* what they leave is more already */ if (!c.tx.includes('{mul}')) c.tx = c.tx.replace('takes their', 'takes {mul} times their'); }
-    if (c.third?.guard) c.third = { ...c.third, guard: c.third.guard * x };
-    if (c.guardPer) c.guardPer = { ...c.guardPer, n: c.guardPer.n * x };
+    if (c.third?.guard) c.third = { ...c.third, guard: c.third.guard * g };
+    if (c.guardPer) c.guardPer = { ...c.guardPer, n: c.guardPer.n * g };
     for (const f of ['fx', 'backFx']) if (c[f]) { c[f] = { ...c[f] }; for (const k of ['burn', 'poison', 'bleed']) if (c[f][k]) c[f][k] *= x; }
     if (c.fire && !c.fx?.burn) { c.fx = { ...c.fx, burn: 3 * (x - 1) }; c.tx += ' {burn} Burn more on whoever it hits.'; }
   };
@@ -1788,7 +1790,7 @@ const GEAR = (() => {
       if (at) {
         if (W.life) s.life *= W.life[at - 1];
         if (W.thunder) L.th = W.thunder[at - 1];
-        for (const k of W.all ? ids : cd) W.all ? count(cards[k], at) : lift(cards[k], x);
+        for (const k of W.all ? ids : cd) W.all ? count(cards[k], at) : lift(cards[k], x, (W.g || WORKS.g)[at - 1]);
       }
       L.push({ w: w.id, g, st, cd, at, x, need: [WORKS.st, n] });
     }
@@ -1806,7 +1808,8 @@ const GEAR = (() => {
     const W = WORKS[id], i = at - 1;
     if (W.all) return more ? `they do half as much again as well. ${lifeT(i)}` : `Every card that hits or gives Guard lands twice as your third or later in a turn${i ? ', and does half as much again' : ''}. ${lifeT(i)}.`;
     const n = WORKS.x[i], x = `${{ 1.5: 'half as much again', 2: 'twice as much', 2.5: 'two and a half times as much', 3: 'three times as much', 3.5: 'three and a half times as much', 4: 'four times as much', 4.5: 'four and a half times as much' }[n] || n + ' times as much'}`, and = W.life ? `, and you have ${Math.round((W.life[i] - 1) * 100)}% more life on top` : W.side ? ', and so does whoever fights beside you' : W.thunder ? `, and Thunder strikes ${{ 1.5: 'half as hard again', 2: 'twice as hard' }[W.thunder[i]]}` : '';
-    return more ? `they do ${x}${and}. ${lifeT(i)}` : `Cards that ${W.c} do ${x}${and}. ${lifeT(i)}.`;
+    /* most of these places have a card with Guard on it, and that grows by WORKS.g */ const g = (W.g || WORKS.g)[i], gd = Object.values(CARDS).some(c => W.ok(c) && (c.guard || c.guardHit || c.palGuard)) ? ` (Guard ${{ 1.5: 'half as much again', 2: 'twice', 2.5: 'two and a half times', 3: 'three times', 3.5: 'three and a half times', 4: 'four times' }[g] || g + ' times'})` : '';
+    return more ? `they do ${x}${gd}${and}. ${lifeT(i)}` : `Cards that ${W.c} do ${x}${gd}${and}. ${lifeT(i)}.`;
   };
   const NM = { reaver: 'Tallyman', pyre: 'Wrecklight', storm: 'Steeplejack', stalker: 'Smuggler', binder: 'Wakekeeper' };
   // h -> K: everything a fight needs to know about you, added up once

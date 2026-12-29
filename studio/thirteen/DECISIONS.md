@@ -115,3 +115,14 @@ Running list. What was chosen, what else was considered, why.
 | 405 | Round the Back for nothing | Gives half | 7 > 5 on the card; no change | Only the free one stood out, and Stand Fast's line says the same |
 | 406 | The figures on the way down | Whole tiers only have a hump, as before | In between as well | Floors would jump by more than 1.4 times between tiers 8 and 9 |
 | 407 | The bot that sees its next cards | Said, not mended | Measuring everything again without it | About 4 points for a plan, 1 without: no conclusion changes |
+
+## The last tuning (t-tune)
+| # | Decision | Chosen | Also considered | Why |
+|---|---|---|---|---|
+| 501 | What kept breath quiets | One bell a turn, however much is kept; holding your square one more, as before | One bell for two breath; nothing for breath; fewer bells | Three left over took three bells off by accident. One stays a reason to keep one |
+| 502 | Too much Guard for one breath | A working place lifts Guard 2 and 3 times, all else 2.5 and 4.5 as before | Lower figures on the cards; a cap at half a life; dearer cards | All of the excess came from places (Collar Up 11% without, 61 in full). The cards are what beginners have. A cap would make better items do nothing |
+| 503 | Stand Fast falls with them, 40 > 29 | Left so | 2.5 and 3.5 for the Sea Wall's own place | That brought the card Sea Wall back to 60. The Tallyman held: ordinary 61 > 57 on 72 maps, within the error |
+| 504 | How a place says it | "(Guard three times)" behind the figure | A sentence of its own; only on Guard places | Short, and true for each place that has a card with Guard |
+| 505 | Harder first maps | Blows at tiers 2 to 4 up by 20, 15 and 11% | Tier 1 as well; 20, 25 and 18%; more life for them | Tier 1 is where everybody learns. With the harder one a careful Wakekeeper lost half a bar a map and one map of 32 |
+| 506 | The lone Wakekeeper | On his first six maps one of his dead is up when a fight begins | More life; the first Raise for nothing; one for good; Raise in every pair he is offered | See BALANCE.md. For good it made the strongest class stronger. The Din keeps off the first six maps as well |
+| 507 | What a fair match is | From half a tier under your strength, not one | Fitting the figure again; a border for each tier | The figure was right at 0 and above. Only the lower end of the band was easy |
