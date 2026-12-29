@@ -235,6 +235,11 @@ for (let i = 0; i < MAPS && bad < 40; i++) {
     seen.fights += R.S.fights; if (R.over) seen[R.over]++;
   } catch (e) { ok(0, nm + ' ' + e.stack.split('\n').slice(0, 5).join(' ')); }
 }
+// everybody there is, asleep and awake: every card can be looked at on him before it is played, from near and from afar
+{ const all = Object.keys({ ...FOES, ...BOSS }), cs = [...new Set(['reaver', 'pyre', 'storm', 'stalker', 'binder'].flatMap(c => GEAR.cardsOf(c, 50)))]; let looked = 0;
+  for (const k of all) for (const sleep of [0, 1]) for (const me of [[5, 4], [8, 4]]) { let S; try { S = board([[k, 3, 4, { sleep }]], { hand: cs, me, still: 0 }); if (sleep) for (const e of S.foes) { e.slp = e.slp || 1; e.int = null; } } catch (e) { ok(0, `${k} cannot be put on a board: ${e.message}`); continue; }
+    S.hand.forEach((c, i) => { for (const a of FT.aims(S, i)) { looked++; try { const L = FT.look(S, i, a); for (const x of L) FT.turnSay(S, x); } catch (e) { ok(0, `${c.id} looked at on ${k}${sleep ? ' asleep' : ''}: ${e.stack.split('\n').slice(0, 2).join(' ')}`); } } }); }
+  ok(looked > 2000, 'too few looked at: ' + looked); }
 // the way down and an open shore, by somebody who looks a turn ahead: the same order, floor after floor and company after company
 for (let i = 0; i < Math.ceil(MAPS / 15) && bad < 40; i++) {
   const pn = PL[(i * 4) % PL.length], tier = [9, 13, 6][i % 3], open = i % 2, nm = `${open ? 'shore' : 'down'} ${i} ${pn} tier ${tier} (SEED=${SEED})`;
