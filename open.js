@@ -33,7 +33,7 @@ const OPEN = (() => {
       // Each at tier 4 and at tier 13, in between in proportion. x, bx: his own life and blows (who: times so much, for those who are more or less than they look). px, pbx: those of each of his people (thin: so much of it when there are eight). lo, hi: what is said of his strength with nobody left and with all of them, against the tier he fights at. Measured: studio/open/hunt.js
       // roll: how good his gear is, against the middle of what a chart gives; it is a tier above your best besides, and you choose the kind
       // over: how far above the sea he may grow with somebody far stronger than the sea he has won. lag: how much stronger than he was you must be before he grows. off: steps from the first landing. far: he lies down no nearer to you than that
-      hunt: { need: 5, big: 6, bigNeed: 8, x: [1.75, 4.8], bx: [1.08, 1.45], px: [1.7, 5], pbx: [1.48, 2.6], thin: 0.7, who: { r_twins: [0.7, 0.72], r_boy: [1.25, 1.35], r_widow: [1.05, 1.1] }, lo: -1, hi: 2, over: 4, lag: 1.5, off: 10, far: 6, salt: 0.3, xp: 0.3, roll: 1 }
+      hunt: { need: 5, big: 6, bigNeed: 8, x: [1.75, 4.8], bx: [1.08, 1.45], px: [1.7, 5], pbx: [1.48, 2.6], thin: 0.8, who: { r_twins: [0.7, 0.72], r_boy: [1.35, 1.45], r_widow: [1.05, 1.1] }, lo: -1, hi: 2, over: 4, lag: 1.5, off: 10, far: 6, salt: 0.3, xp: 0.3, roll: 1 }
     });
   const P0 = {
     marsh: {
@@ -503,6 +503,9 @@ const OPEN = (() => {
   // ================= what a character has done there =================
   const fresh = () => ({ v: 10, p: 'marsh', met: {}, rec: {}, lit: {}, gate: {}, ms: null, did: {}, trips: 0 }),
     Ob = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
+  // what a mission may want to know and `met` does not tell: a chest opened, the bell rung twice in one go
+  const REC = ['marsh.$', 'ribs.N2'],
+    known = (h, k) => REC.includes(k) && ((X.state(h).rec ??= {})[k] = 1);
   X.state = h => {
     if (!h.open || h.open.v !== 10) h.open = fresh();
     return h.open;
@@ -543,7 +546,7 @@ const OPEN = (() => {
     for (const p in P0) for (const k of [...Object.keys(P0[p].spots), 'N']) if (met[p + '.' + k]) o.met[p + '.' + k] = 1;
     const rec = Ob(o.rec);
     o.rec = {};
-    for (const k of ['marsh.$', 'ribs.N2']) if (rec[k]) o.rec[k] = 1;
+    for (const k of REC) if (rec[k]) o.rec[k] = 1;
     const lit = Ob(o.lit),
       gate = Ob(o.gate);
     o.lit = {};
@@ -894,7 +897,7 @@ const OPEN = (() => {
       o.bell.n++;
       o.bell.up = 0;
       note(R, o.bell.n < 3 ? 'The bell holds more now. Take it, or ring again' : 'The bell is full. Take what it holds');
-      if (o.bell.n > 1) (X.state(h).rec ??= {})[o.p + '.N2'] = 1;
+      if (o.bell.n > 1) known(h, o.p + '.N2');
     }
     const salt = Math.round(GEAR.salt(t) * sh * (p.pay || 1) * y) + (p.more || 0);
     p.more = 0;
@@ -954,7 +957,7 @@ const OPEN = (() => {
     if (rn() < 0.25 * y) give(R, handy(h, T, R.S.got));
     else if (rn() < 0.3 * y) give(R, { k: 'ember', c: ra(['flux', 'graft']), n: 1 });
     R.S.ev.push({ t: 'things' });
-    (X.state(h).rec ??= {})[o.p + '.' + t.id] = 1;
+    known(h, o.p + '.' + t.id);
     advance(R);
   };
   // places fill up again once you are well away

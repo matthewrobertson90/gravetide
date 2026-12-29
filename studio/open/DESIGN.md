@@ -1,4 +1,6 @@
 # Open shores, missions and map aims: the design (26 Dec 2026)
+**What holds today is the last section, 14.0.** The sections before it say how it came about; where they differ, 14.0 is right: nobody comes out after so many places, missions ask for nothing, crowds hold no prize.
+
 One picture: **a chart is a strike, an open shore is where you roam, a mission is the thread between them.** Charts are where you win things. The open shore is where you find what to win next. What you win changes the shore.
 Made from the owner's words (`BRIEF.md`) and three papers that disagreed (`papers/LOOP.md`, `PLACE.md`, `HANDS.md`). Where they disagreed, the choice and the reason are below.
 
@@ -60,3 +62,35 @@ The owner: is an open shore set up so that a player wants to jump in, knows it i
 - A place where everybody left has waded off fills again. Above tier 11 the Marsh has little that counts, so the Next line leads to the Ribs.
 Not done on purpose: no price for other offers, no clock on them, no word on which is best.
 
+## 14.0: he is out from the start (30 Dec 2026)
+The owner, after levels 7 to 10: "very easy goals like get to level 6 and kill this specific mob in open shore. I found myself feeling like these were chores." Three voices asked at once on a shore: the hunt ("5 to go"), the mission ("Open the chest at the Wreck") and every place ("First: a Boat Pistol"). A hunt that begins with a counter is an errand before the thing you came for.
+**One standing temptation with something at stake.** You choose what you want and who has it. He is out there when you arrive, at a place with a name, with five people round him (eight when all three have a Named item). Now, or later?
+- **His people are bodies.** `hunt(h).with` is the very list the pack is seated with. Every place you beat draws people away (a crowd 1, guards and the burial party 2, the corner 3), and they leave the board. The last of the list go first and the heaviest stand with him longest. At most eight are awake at once; with nine, the rule for every fight (`crowd` in fight.js) lets the furthest wait for room.
+- **Both ways are open, wherever he lies.** `huntWhere` weighs what lies where (`huntLies`, the walking rule of `X.across`): hardly ever more than one company on the way to him, and enough places that can be reached round him to draw everybody away. Eel Beds, which half the Marsh lies behind, is chosen only when little is hidden by it. Never the corner, never a place whose prize has not been had, never within ten steps of the first landing, not where the last one lay.
+- **The strength said is measured** (`studio/open/hunt.js`, a whole life, even strength). With everybody he is said to be 2 above the tier he fights at (Hard), with nobody 1 below (Easy), and in between in proportion, so each one who goes lowers the figure. Figures at tier 4 and tier 13 with everything between in proportion; the Misses Tarn count less each because hurting one makes two.
+- **He grows with you, but not with every inch.** What you gain up to 1.5 after you first heard of him is your advantage. After that, and with the sea, he keeps up, to four above the sea you have won. On a trip nothing moves.
+- **Nothing is lost.** Who is gone stays gone: home or fallen, on both shores, until he is beaten. You may go after another of the three at any time while he sleeps; the new one stands among the same people.
+- **After a win** three others have something, all places are full again, and the next one is out at once with everybody, never near where you stand. It is no treadmill: life does not come back between fights, and measured over 70 turns it pays about what charts pay.
+- **What they have**: gear for three of the five places of the body that need it most, drawn anew each time. Always the worst place of all was worth 0.5 strength, against 0.2 for what a chart gives; the quality of the piece hardly mattered.
+**Prizes** lie only with guards, the bell and the corner: Marsh Sluice (a rig), Wreck, Tar House, Ferry; Ribs Slipway (a rig), Harpoon Row, the Bell, Flensing Yard, the Skull. One rule, so nobody has to read twelve lines. The rigs moved from Withy Cut and the Salt Pans to the first guards of each shore; an old character who had beaten those guards and not the old place gets the rig when he loads. The hired hand's pieces are a tier above the place or above your best, whichever is more.
+**Gear for the hired hand** falls less often, and what is no better than what he wears (or than what you already carry for him) is salt, judged again the moment it is picked up.
+**Missions ask for nothing.** Each step counts from what was ever done there. The texts say what is known, not what to do, and only the plan shows them. The chart in the middle stays. If that chart is the last piece, it pays at the end of that map.
+**Opening**: the Marsh after 7 maps, the way down after 10 and tier 4, the Ribs after 14 and tier 6. Who had them open before keeps them: `h.opn`, written once by `mendHero` when it is missing. A new character is born with an empty one, so he can never be taken for an old one.
+**Worth** (`studio/open/worth.js`, 70 turns, 20 characters a row, he goes after what is best for him; strength gained):
+| Tier | Charts | New, straight at him | New, thin first | Everything beaten once, straight | the same, thin first |
+|---|---|---|---|---|---|
+| 5 | 1.03 | 1.32 | 1.23 | 1.25 | 1.27 |
+| 8 | 1.04 | 0.84 | 0.79 | 0.86 | 0.91 |
+| 11 | 1.20 | 1.30 | 1.36 | 1.50 | 1.30 |
+| 14 | 0.67 | 0.62 | 0.62 | 0.92 | 0.79 |
+
+One row strays by about 0.15 when it is run again. Things picked up beside salt in six fights: 2.1 to 3.2 for somebody new, 1.4 to 2.3 when every prize is had. These bots never go home of their own accord, so they fall in most trips; a player who goes home after a win does not.
+
+**How hard he is** (`studio/open/hunt.js`, 30 fights a cell, tiers 4, 7, 10 and 13 together; share of fights won at even strength with a whole life):
+| People left | 5 | 4 | 3 | 2 | 1 | 0 |
+|---|---|---|---|---|---|---|
+| Careful | 63% | 67% | 76% | 80% | 87% | 93% |
+| Ordinary | 41% | 39% | 50% | 56% | 83% | 88% |
+| Careless | 17% | 20% | 24% | 28% | 52% | 63% |
+
+After that run the eight of a big hunt (78% careful, 45% ordinary) and Wilf were made a little stronger.
