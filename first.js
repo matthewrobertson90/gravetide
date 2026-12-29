@@ -255,7 +255,7 @@ var GUIDE = (() => {
     if (F?.hero && F.geo) {
       const m = F.meAt();
       R.push([m.x - m.S * 0.4, m.y - m.S, m.x + m.S * 0.4, m.y + m.S * 0.3, 3]);
-      for (const x of F.sl?.L || []) R.push([x.x0, x.y0, x.x1, x.y1, x.mine ? 9 : 5]);
+      for (const x of F.sl?.L || []) R.push([x.x0, x.y0, x.x1, x.y1, x.mine ? 12 : 9]);
       for (const v of F.V.values()) {
         if (v.dead || v.me) continue;
         const p = F.foot(v);

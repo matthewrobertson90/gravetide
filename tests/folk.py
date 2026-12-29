@@ -24,7 +24,7 @@ def go(z,w,hh):
     with Town(w,hh,bot=False) as t:
         g=t.g; t.new('reaver',HERO); g.wait_for_timeout(500); shot=lambda k: g.screenshot(path=f'{O}folk_{z}_{k}.png')
         # ----- one is saved -----
-        s=meet(t,'hetty',5); ok(s and s['st']=='wait' and s['t']==3,f'{z}: she calls when the pack wakes {s}'); g.wait_for_timeout(900); shot('1wake'); still(g); shot('2wait'); L=t.js("()=>$('fight').querySelector('.g-info').innerText"); ok('sinking roof' in L and 'Stand next to her' in L,f'{z}: what to do: {L[:90]}'); ok(t.js("()=>F.so&&F.I.near.length>0"),f'{z}: she is drawn, her squares are lit')
+        s=meet(t,'hetty',5); ok(s and s['st']=='wait' and s['t']==3,f'{z}: she calls when the pack wakes {s}'); g.wait_for_timeout(900); shot('1wake'); still(g); shot('2wait'); L=t.js("()=>$('fight').querySelector('.g-info').innerText"); ok('Hetty Blythe' in L and 'Stand next to her' in L,f'{z}: what to do: {L[:90]}'); ok(t.js("()=>F.so&&F.I.near.length>0"),f'{z}: she is drawn, her squares are lit')
         t.js("()=>{const s=C.S.soul;FIGHT.A.free=FIGHT.A.shut=0;FIGHT.tap(s.y,s.c)}"); ok(t.js("()=>{const s=C.S.soul,a=FIGHT.A.sel;return a?.t==='sq'&&a.y===s.y&&a.c===s.c}"),f'{z}: a tap on her means the square'); ok('laundress' in t.js("()=>$('fight').querySelector('.g-info').innerText"),f'{z}: and says who she is'); t.js("()=>{FIGHT.A.sel=null;FIGHT.paint()}")
         # the leader's prize: seen, read
         W=t.js("()=>C.S.foes.find(e=>e.wears&&e.hp>0)?.id")

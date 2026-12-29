@@ -43,3 +43,4 @@ html.g-on #fight #tip{display:none}
 html.g-gift #sheet .appr{display:none}
 #sheet.g-one .hw{display:flex;flex-direction:column;justify-content:center;min-height:62vh}#sheet.g-one .spoils{align-self:center;width:min(300px,82vw)}#sheet.g-one .bag{--n:2;grid-auto-rows:130px!important}#sheet.g-one .bag .it{height:126px}
 #sheet.g-caught .tips{display:none}
+@media(max-width:480px){body:has(#fight:not([hidden])) #gd .gd-gc{width:min(300px,calc(100vw - 20px))}}
