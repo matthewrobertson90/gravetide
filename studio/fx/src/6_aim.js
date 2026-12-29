@@ -341,7 +341,8 @@
       const w = x.measureText(t.tag).width + 14 * z,
         h = 19 * z,
         cx = clamp(q.x, this.R.x + w / 2 + 2, this.R.x + this.R.w - w / 2 - 2),
-        cy = o.k === 'hold' ? q.y + 0.1 * q.s : (q.y + this.at(p.y + 1, p.c).y) / 2; /* between two rows, so that it lies on no figure */
+        /* on its base, or on its head if somebody stands before it */ front = o.k === 'hold' && [...this.V.values()].some(v => !v.dead && !v.leave && v.c <= o.c && v.c + v.w > o.c && v.y > o.y && v.y <= o.y + 1),
+        cy = o.k === 'hold' ? q.y + (front ? -1.12 : 0.1) * q.s : (q.y + this.at(p.y + 1, p.c).y) / 2; /* between two rows, so that it lies on no figure */
       return [{ x0: cx - w / 2, x1: cx + w / 2, y0: cy - h / 2, y1: cy + h / 2, f, aim: 1 }];
     },
     plate(x, b, s, [bg, edge, ink], f) {

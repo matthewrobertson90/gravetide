@@ -319,6 +319,12 @@
         x.fill();
       }
     },
+    // moved aside: a thread to whose it is. Under the life bars and shields, so that it strikes no figure out
+    tethers(x) {
+      if (!this.I.sign?.size && !this.I.mine) return;
+      for (const q of this.laidOut(x).L)
+        if (q.b && Math.hypot(q.cx - q.u.t.x, q.cy + q.b.h / 2 - q.u.t.y) > 16 * q.b.z) this.toHim(x, q, q.u.v, q.b.z, q.u.s.to === 'me' && !q.u.s.kept ? '#ff9a72' : q.u.s.miss || q.u.s.good ? '#8fd3cb' : '#d3a660');
+    },
     // from a plate, q, to somebody: made fast on the side of him that is nearest
     toHim(x, q, v, z, col) {
       const o = this.place(v),

@@ -1645,6 +1645,7 @@ Object.assign(Field.prototype, {
       this.threads(x);
       this.lines(x);
     }
+    if (calm_) this.tethers(x);
     for (const v of L) this.bar(x, v);
     if (calm_) this.onBodies(x);
     if (calm_) this.signs(x);
@@ -1916,7 +1917,7 @@ Object.assign(Field.prototype, {
     if (this.so) hard.push(...this.soulBox(z)); // no sign over somebody in danger (6_soul.js)
     const pvL = this.weighLay(x, W, z, hard, soft, lap); /* what the card you hold would do to each: before any plate */
     if (m && I.mine) {
-      const q = this.mineBox(x, this.at(m.Y, m.X), z, hard, [...soft, ...(I.free && this.fgL ? this.fgL.map(q => ({ ...q, k: 0.6 })) : []), ...(I.ground?.ok ? I.ground.L.filter(q => q.k === 'safe' && !q.own).map(q => ((p => ({ x0: p.x - p.s * 0.48, x1: p.x + p.s * 0.48, y0: p.y - p.s * 0.35, y1: p.y + p.s * 0.25, k: I.mine.lose ? 2.2 : 0 }))(this.at(q.y, q.c)))) : []), /* a loss is not written on safe ground if there is another place */ ...L.map(v => this.place(v)).map(o => ({ x0: o.p.x - o.S * 0.2, x1: o.p.x + o.S * 0.2, y0: o.y - o.S * 0.8, y1: o.y, k: o === this.hero?.o ? 4 : 2 }))], lap);
+      const q = this.mineBox(x, this.at(m.Y, m.X), z, hard, [...soft, ...(I.free && this.fgL ? this.fgL.map(q => ({ ...q, k: 7 })) : []), ...(I.ground?.ok ? I.ground.L.filter(q => q.k === 'safe' && !q.own).map(q => ((p => ({ x0: p.x - p.s * 0.48, x1: p.x + p.s * 0.48, y0: p.y - p.s * 0.35, y1: p.y + p.s * 0.25, k: I.mine.lose ? 2.2 : 0 }))(this.at(q.y, q.c)))) : []), /* a loss is not written on safe ground if there is another place */ ...L.map(v => this.place(v)).map(o => ({ x0: o.p.x - o.S * 0.2, x1: o.p.x + o.S * 0.2, y0: o.y - o.S * 0.8, y1: o.y, k: o === this.hero?.o ? 4 : 2 }))], lap);
       out.push(q);
       hard.push(q);
     }
@@ -1979,10 +1980,8 @@ Object.assign(Field.prototype, {
           z = b.z,
           [bg, ed, c1, c2] = C[s.miss ? 'miss' : s.kept ? 'kept' : s.warn ? 'me' : s.to || (s.good ? 'good' : s.late ? 'late' : s.idle ? 'idle' : s.off ? 'off' : 'help')],
           X = cx - b.w / 2,
-          Y = cy - b.h / 2,
-          far = Math.hypot(cx - u.t.x, cy + b.h / 2 - u.t.y) > 16 * z;
+          Y = cy - b.h / 2;
         x.globalAlpha = 1;
-        if (far) this.toHim(x, q, u.v, z, ed); /* moved aside: a thread to whose it is */
         x.fillStyle = bg;
         x.strokeStyle = ed;
         x.lineWidth = s.late ? 1.9 * z : 1.1;

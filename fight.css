@@ -148,7 +148,7 @@
 /* what a kind of play would cost is written over the picture, never over the figures of a short card */
 #fight:not(.g-side) .g-card.few>.wy.pr{bottom:auto;top:34px}
 /* 11.1: nothing on top of other words */
-#fight .g-info.t1 p{font-size:13px;line-height:1.2}#fight .g-info.t2 .gd,#fight .g-info.t3 .due{display:none}
+#fight .g-info.t1 p{font-size:13px;line-height:1.2}#fight .g-info.t2 .gd,#fight .g-info.t3 .due{display:none!important}
 #fight .g-info .g-do{padding:7px 14px 8px;line-height:1.1;height:auto}#fight .g-info .g-do small{display:block;margin-top:3px;line-height:1}
 #fight .g-end.go:has(small){border-image-width:12px 15px;gap:3px;padding-block:7px 9px}#fight .g-end.long small{line-height:1.05}
 #fight .g-info.over{max-height:min(56vh,370px)}#fight:not(.g-wide) .g-info.over:not(.hi){margin-bottom:9px}
