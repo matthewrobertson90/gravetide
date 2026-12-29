@@ -246,7 +246,7 @@ const SHORE = (() => {
     for (const r of 'BFSL') out[r] = (P[r] || []).map(k => ({ k, ...part(k) }));
     if (t < 2) out.F = out.F.slice(0, 2);
     if (t >= 3 && t <= 5) (out.F.length > 2 ? out.F : out.L.length > 1 ? out.L : out.S.length > 1 ? out.S : []).pop(); /* one fewer while he is still learning: studio/twelve/BALANCE.md */
-    const more = (o.big || 0) + (t >= 7 ? 1 : 0) + (t >= 13 ? 1 : 0) + (o.full ? 1 : 0);
+    const more = (o.big || 0) + T10.big.filter(q => t >= q).length + (o.full ? 1 : 0);
     for (let i = 0; i < more; i++) out.F.push({ k: i % 2 ? 'hound' : 'husk', ...PAR.file });
     const cap = t >= 3 && !o.early;
     out.C = { k: P.C, cap: cap ? 1 : 0, ...(cap ? PAR.cap : part(P.C)) };
@@ -477,8 +477,9 @@ const SHORE = (() => {
   /* five tiers to learn in, then so much a tier for good */ X.curve = (t, a, b, g) => (t < 5 ? a * Math.pow(b / a, (t - 1) / 4) : b * Math.pow(g, t - 5));
   // from T10.steep.from to steep.to they grow by so much on top. A working place gives as much back (WORKS): who has none falls behind
   const steep = (t, k) => 1 + (T10.steep[k] - 1) * Math.min(1, Math.max(0, (t - T10.steep.from) / (T10.steep.to - T10.steep.from)));
-  X.life = t => X.curve(t, T10.lifeAt1, T10.lifeAt5, T10.growL) * steep(t, 'life') * X.tune.life;
-  X.blow = t => X.curve(t, T10.blowAt1, T10.blowAt5, T10.growB) * steep(t, 'blow') * X.tune.blow * (T10.hump[t] || 1); // hump: where a habit without a thought won too long
+  // hump (blows) and humpL (life): a figure for a tier on top of the curve, so that tiers 4 to 9 are a slope and not a step. Whole tiers only: the floors of the way down lie between them and have an ease of their own
+  X.life = t => X.curve(t, T10.lifeAt1, T10.lifeAt5, T10.growL) * steep(t, 'life') * X.tune.life * (T10.humpL[t] || 1);
+  X.blow = t => X.curve(t, T10.blowAt1, T10.blowAt5, T10.growB) * steep(t, 'blow') * X.tune.blow * (T10.hump[t] || 1);
   return X;
 })();
 if (typeof module !== 'undefined') module.exports = { ...require('./fight.js'), SHORE };
