@@ -221,7 +221,7 @@ const SHORE = (() => {
     return out.sort((a, b) => FOES[b].w - FOES[a].w);
   };
   // somebody out of SPOIL steps in for those of a company who do the same work
-  X.LATER = { n: [1, 2], t: 4, move: 0 };
+  X.LATER = { n: [2, 3], t: 2, move: 0 };
   const spoiled = (X.spoil = (P, Z) => {
     const Q = { ...P, F: [...(P.F || [])], S: [...(P.S || [])], L: [...(P.L || [])], B: [...(P.B || [])] };
     Z.k.forEach((k, i) => {

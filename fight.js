@@ -82,7 +82,7 @@ const FT = (() => {
     emit(S, { t: 'ease', id: u.id, k, n: u.st[k] || 0 });
   };
   // ---------- footing (13.0) ----------
-  // whoever leads: e.foot how many ways are still wanted, e.ways those he has felt, e.lost what this turn has taken from him, e.trip he misses his turn, e.fell the turn in which he went over (a boss gets up again)
+  // whoever leads: e.foot how many ways are still wanted, e.ways those he has felt, e.lost what this turn has taken from him, e.held what it held back: it lands when he goes over, e.trip he misses his turn, e.fell the turn in which he went over (a boss gets up again)
   const footCap = (X.footCap = e => (e.foot > 0 ? Math.max(1, Math.ceil(e.max * (e.boss ? R.footBoss : R.footCap))) : Infinity));
   const footOf = (X.footOf = (S, e) => (S.w.early /* the first six maps */ ? 0 : e.boss ? R.foot.boss : D(e).rival ? R.foot.rival : e.cap ? (S.w.tier >= R.foot.capTo ? R.foot.more : R.foot.cap) : 0));
   const trouble = (S, e, w) => {
@@ -95,6 +95,13 @@ const FT = (() => {
     e.fell = S.turn;
     e.st.exposed = Math.max(e.st.exposed || 0, 2) + (S.yet ? 1 : 0);
     emit(S, { t: 'trip', id: e.id });
+    /* what his footing held back was never lost: it all lands now */
+    if (e.held) {
+      const v = e.held;
+      e.held = 0;
+      emit(S, { t: 'tick', id: e.id, k: 'held', d: v });
+      lose(S, e, v, 'held', S.me);
+    }
   };
 
   // ---------- geometry. Never slantwise ----------
@@ -180,20 +187,28 @@ const FT = (() => {
     return seen;
   });
   const flood = (X.flood = (S, t, thru) => {
+    /* asked thousands of times a turn: plain loops on purpose */
     const o = {},
-      q = cellsOf(t).map(p => {
-        o[key(S, ...p)] = 0;
-        return p;
-      });
-    for (let i = 0; i < q.length; i++) {
-      const [y, c] = q[i];
-      for (const [a, b] of DIR) {
-        const p = y + a,
-          r = c + b,
-          k = key(S, p, r);
-        if (wall(S, p, r) || (S.w.g[p][r] === 2 && !thru) || k in o) continue;
-        o[k] = o[key(S, y, c)] + 1;
-        q.push([p, r]);
+      q = [],
+      g = S.w.g,
+      w = S.w.w,
+      y1 = Math.min(S.top + S.w.rows, S.w.h),
+      c1 = S.col + CN(S);
+    for (const p of cellsOf(t)) {
+      o[p[0] * w + p[1]] = 0;
+      q.push(p[0], p[1]);
+    }
+    for (let i = 0; i < q.length; i += 2) {
+      const n = o[q[i] * w + q[i + 1]] + 1;
+      for (let j = 0; j < 4; j++) {
+        const y = q[i] + DIR[j][0],
+          c = q[i + 1] + DIR[j][1];
+        if (y < S.top || c < S.col || y >= y1 || c >= c1) continue;
+        const v = g[y][c],
+          k = y * w + c;
+        if (v === 1 || (v === 2 && !thru) || o[k] !== undefined) continue;
+        o[k] = n;
+        q.push(y, c);
       }
     }
     return o;
@@ -567,6 +582,7 @@ const FT = (() => {
     if (!mine && t.side === 'us' && src.id) {
       if (pinch(S, src, t)) v *= R.pinch;
       if (!src.boss && cornered(S)) v *= R.corner; /* the last of them have nothing to lose (13.0) */
+      if (S.din && t === S.me && v > 0) v += R.din.blow * S.din * S.me.max; /* the louder it is, the harder they hit. A share of his life: nobody grows out of it */
       if (t === S.me && S.struck && under(S, src, 'pile')) v *= 1 + R.pile * Math.min(R.pileMax, S.struck);
     }
     if (mine && foe && under(S, t, 'ranks') && near(S, t).some(e => !e.slp && e.pk === t.pk)) v *= R.ranks;
@@ -625,10 +641,11 @@ const FT = (() => {
       /* whoever drowns, drowns. Water that only hurts him is like any other blow */
       const most = Math.max(0, footCap(u) - (u.lost || 0));
       if (l > most) {
+        u.held = (u.held || 0) + l - most;
         l = most;
         const w = S.ev?.findLast(e => e.id === u.id && ['hit', 'tick', 'bump'].includes(e.t));
         if (w) w.d = Math.min(w.d, g + l); /* the figure over his head is what it took */
-        emit(S, { t: 'firm', id: u.id });
+        emit(S, { t: 'firm', id: u.id, n: u.held });
       }
     }
     if (u.side === 'foe') u.lost = (u.lost || 0) + l;
@@ -696,8 +713,8 @@ const FT = (() => {
         emit(S, { t: 'spawn', id: e.id, how: 'rise' });
       }
     }
+    if (why !== 'din') hear(S, R.din.kill, 'kill'); /* whoever or whatever did it, and whenever: a build that burns them or sends others is no quieter */
     if (S.mine) {
-      if (why !== 'din') hear(S, R.din.kill, 'kill');
       fire_(S, 'kill', u);
     }
     if (why === 'burn' || why === 'poison' || why === 'bleed') fire_(S, 'wordkill', u, why);
@@ -1922,7 +1939,7 @@ const FT = (() => {
   const mk = (X.foe = (S, k, y, c, o = {}) => {
     const d = FOES[k] || BOSS[k] || PROPS[k],
       rare = o.r || 0,
-      hp = Math.max(1, Math.round(d.hp * (o.L || S.L) * [1, 1.5, 2.2][rare] * (o.x || 1) * (BOSS[k] ? bossLife(S.w.tier) : 1)));
+      hp = Math.max(1, Math.round(d.hp * (o.L || S.L) * [1, 1.5, 2.2][rare] * (o.x || 1) * (BOSS[k] ? bossLife(S.w.tier) * (S.w.tier >= 5 ? R.bossL : 1) : 1)));
     return {
       id: 'e' + ++S.eid,
       side: 'foe',
@@ -2082,6 +2099,7 @@ const FT = (() => {
       }
   });
   X.wakesAt = (S, y, c) => {
+    if (!S.foes.some(e => e.slp && e.hp > 0)) return {};
     const o = {},
       F = flood(S, { y, c, s: 1 }, 1),
       w = R.wake + (dng(S, 'light') ? 6 : 0) - (has(S, 'ghush') ? 1 : 0);
@@ -2422,21 +2440,22 @@ const FT = (() => {
     return o;
   };
   // ---------- the Din (13.0): the price of a loud turn ----------
-  // S.din: how loud it is, for the whole map, not only this fight. S.rise: { y, c } where the Listener comes up when this turn ends. Nothing is heard while it is on its way
-  const loud = (X.loud = S => (S.w.tier >= R.din.tier || !!dng(S, 'early')) && !S.w.early),
+  // S.din: how loud it is, for the whole map, not only this fight. Each blow on you is harder by T10.din.blow of your life for each notch (amount). S.rise: { y, c }, it is full: the Listener comes up there at the end of this very turn, once they have had theirs. Nothing is heard while it is on its way. S.nodin: switched off, for studio/thirteen/tools/weigh.js
+  const loud = (X.loud = S => !S.nodin && (S.w.tier >= R.din.tier || !!dng(S, 'early')) && !S.w.early),
     dinFull = (X.dinFull = S => (dng(S, 'early') ? R.din.soon : R.din.full)),
     hear = (S, n, why) => {
       if (!n || !loud(S) || S.over || S.rise) return;
       const was = S.din || 0;
       S.din = Math.max(0, Math.min(dinFull(S), was + n));
       if (S.din !== was) emit(S, { t: 'din', n: S.din, d: S.din - was, why });
+      if (S.mine && !S.shut) rise(S);
     },
     riseCells = (X.riseCells = S => {
       const q = S.rise;
-      return q ? box(S, q.y, q.c, R.din.r).filter(p => Math.abs(p[0] - q.y) + Math.abs(p[1] - q.c) <= R.din.r && !wall(S, ...p)) : [];
+      return q ? box(S, q.y, q.c, R.din.r).filter(p => Math.abs(p[0] - q.y) + Math.abs(p[1] - q.c) <= R.din.cut && !wall(S, ...p)) : [];
     }),
     riseD = (X.riseD = S => Math.max(1, Math.round(S.me.max * R.din.me))),
-    // when a turn begins and it is full: it has found you
+    // the moment it is full in your own turn. What fills it once the turn is over (S.shut) opens when the next begins: you always have a turn, or the rest of one
     rise = S => {
       if (S.quiet || S.over || S.clear || S.rise || !loud(S) || (S.din || 0) < dinFull(S)) return;
       S.rise = { y: S.me.y, c: S.me.c };
@@ -2456,7 +2475,7 @@ const FT = (() => {
           lose(S, u, u.hp, 'deep');
           continue;
         }
-        const v = Math.max(1, Math.round(u.max * (u === S.me ? R.din.me : R.din.foe)));
+        const v = Math.max(1, Math.round(u.max * (u.side === 'us' ? R.din.me : u.boss || u.cap || D(u).rival ? R.din.lead : R.din.foe)));
         emit(S, { t: 'hit', id: u.id, by: 'din', d: v, g: 0, ty: 'void' });
         if (u === S.me) S.by = 'The Listener';
         lose(S, u, v, 'din');
@@ -2918,6 +2937,7 @@ const FT = (() => {
       }
   };
   const start = S => {
+    S.shut = 0;
     S.turn++;
     const low = has(S, 'lastrope') && S.me.hp < S.me.max / 2 ? 1 : 0;
     S.stood = S.held ? (S.stood || 0) + 1 : 0;
@@ -2935,7 +2955,8 @@ const FT = (() => {
       if (e.boss && e.fell && S.turn - e.fell > R.footBack && e.hp > 0) {
         e.fell = 0;
         e.ways = [];
-        e.foot = R.foot.boss;
+        e.falls = (e.falls || 0) + 1;
+        e.foot = Math.min(Object.keys(FOOT).length, R.foot.boss + e.falls); /* each time he is harder to put down: nobody is kept on the floor */
         emit(S, { t: 'foot', id: e.id, n: e.foot, up: 1 });
       }
     }
@@ -3090,6 +3111,7 @@ const FT = (() => {
   };
   const end = (X.end = S => {
     if (S.over || S.quiet) return;
+    S.shut = 1;
     S.saveB = S.breath;
     if (has(S, 'wbehind') || has(S, 'yface')) for (const e of awake(S)) if (gap(e, S.me) <= 3 && side(e, S.me.y, S.me.c) < 0) give(S, e, 'weak', 1, 1);
     /* breath you do not spend goes into your stance */ if (S.breath > 0) give(S, S.me, 'guard', sc(S, 'guard', R.rest * S.breath));
