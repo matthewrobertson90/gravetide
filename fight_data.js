@@ -2,7 +2,7 @@
 // GRAVETIDE 10: everything a fight is made of, as plain data. The rules that read it are in fight.js. No screen, no save.
 // Numbers are written for somebody with Strike 10, Guard 10 and Craft 10 (level 1, bare hands). What is shown and dealt is n * stat / 10, rounded.
 // Strike: what your cards hit for, Might, and what a shove into something does. Guard: how much Guard you gain. Craft: Burn, Poison and Bleed.
-const T10 = { grow: 1.125, growL: 1.225, growB: 1.24, hump: { 3: 1.08 }, lifeAt1: .66, lifeAt5: 1.8, blowAt1: 1.2, blowAt5: 2.55, breath: 3, draw: 4, free: 1, rest: 2, back: 2, exposed: 1.5, weak: .7, shell: .3, bump: 4, deep: 14, freeze: 3, keepGuard: .5, wake: 3, most: 8, close: 3, mend: .12, rows: 10, cols: 9, pinch: 1.5, ranks: .67, grudge: 2, shields: 4, more: 3, moreMax: 4, pile: .25, pileMax: 3, sore: .03, soreMax: .15, foot: { cap: 2, capTo: 7, more: 3, rival: 3, boss: 3 }, footCap: 1 / 3, footBoss: 1 / 4, footBack: 2, corner: 1.5, chase: 2, din: { full: 8, soon: 6, kill: 1, card: 1, from: 3, breath: 1, held: 1, rest: .5, me: .25, foe: .5, r: 2, tier: 4, late: 9, lateBy: 2 }, bossBx: 1.2, lid: 2, lidHit: 6, purse: 2, rush: 3, spread: 2, pass: 3, flask: .3, flasks: 2, life: 60, thunder: 4, store: 2, debt: .12, paid: .04, dry: 3, late: 12, last: 25, draws: 3, lone: .5, jumps: 2, later: .5, bite: .5, embers: .25, slams: 3, watch: 2, bossLow: .65, bossFlat: 5, bossTo: 9, spoil: [1 / 2, 1 / 3], spoilTo: 5 };
+const T10 = { grow: 1.125, growL: 1.225, growB: 1.24, hump: { 3: 1.08 }, lifeAt1: .66, lifeAt5: 1.8, blowAt1: 1.2, blowAt5: 2.55, breath: 3, draw: 4, free: 1, rest: 2, back: 2, exposed: 1.5, weak: .7, shell: .3, bump: 4, deep: 14, freeze: 3, keepGuard: .5, wake: 3, most: 8, close: 3, mend: .12, rows: 10, cols: 9, pinch: 1.5, ranks: .67, grudge: 2, shields: 4, more: 3, moreMax: 4, pile: .25, pileMax: 3, sore: .03, soreMax: .15, foot: { cap: 2, capTo: 7, more: 3, rival: 3, boss: 3 }, footCap: 1 / 3, footBoss: 1 / 4, footBack: 1, corner: 1.5, chase: 2, din: { full: 4, soon: 3, kill: 1, card: 1, from: 3, breath: 1, held: 1, rest: .5, blow: .02, me: .3, foe: 1, lead: .4, r: 2, cut: 3, tier: 4, late: 9, lateBy: 2 }, bossBx: 1.2, bossL: 1.2, lid: 2, lidHit: 6, purse: 2, rush: 3, spread: 2, pass: 3, flask: .3, flasks: 2, life: 60, thunder: 4, store: 2, debt: .12, paid: .04, dry: 3, late: 12, last: 25, draws: 3, lone: .5, jumps: 2, later: .5, bite: .5, embers: .25, slams: 3, watch: 2, bossLow: .65, bossFlat: 5, bossTo: 9, spoil: [1 / 2, 1 / 3], spoilTo: 5 };
 // what each begins with: those who stand in front have more of it
 const LIFE = { reaver: 98, pyre: 64, storm: 53, stalker: 56, binder: 40 };
 
@@ -42,7 +42,7 @@ const SAYS = {
   part: v => ({ .2: 'a fifth', .25: 'a quarter', .33: 'a third', .5: 'half', .67: 'two thirds', .75: 'three quarters' })[Math.round(v * 100) / 100] || Math.round(v * 100) + '%',
   more: x => ({ 1.25: 'a quarter harder', 1.5: 'half as hard again', 2: 'twice as hard' })[x] || Math.round((x - 1) * 100) + '% harder',
 };
-// 13.0. A leader has footing until he has been shaken in so many different ways: then he goes down. Until then nobody takes more than a share of his life from him in one turn. The rules: footing in fight.js
+// 13.0. A leader has footing until he has been shaken in so many different ways: then he goes down. Until then nobody takes more than a share of his life from him in one turn. What is held back is kept (e.held) and lands when he goes down. The rules: footing in fight.js
 // The words for it, everywhere: he has FOOTING, a way SHAKES him, he GOES DOWN, he is DOWN, a boss finds his footing again
 const FOOT = {
   back: { n: 'From behind', d: 'Hit him from behind.' },
@@ -62,9 +62,10 @@ const SORE = {
 // 13.0. The Din: what you do is heard below. What fills it, what quiets it, and what comes up. The rules: hear, rise and breaks in fight.js. Words here, figures in T10.din
 const DIN = {
   n: 'The Din', who: 'the Listener',
-  up: `${T10.din.kill} for each kill in your turn, ${T10.din.card} for each card after your ${SAYS.nth(T10.din.from)}. From turn ${T10.din.late} of a fight, ${T10.din.lateBy} a turn by itself.`,
+  up: `${T10.din.kill} for each of them who dies, ${T10.din.card} for each card after your ${SAYS.nth(T10.din.from)} in a turn. From turn ${T10.din.late} of a fight, ${T10.din.lateBy} a turn by itself.`,
   down: `${T10.din.breath} for each breath you keep, ${T10.din.held} for a turn in which you hold your square. ${SAYS.part(T10.din.rest).replace(/^./, c => c.toUpperCase())} of it goes when a company is beaten.`,
-  d: `When it is full, the Listener hears where you stand, and the ground there is marked. It comes up when you end that turn, and takes ${SAYS.part(T10.din.me)} of your full life, through Guard, and ${SAYS.part(T10.din.foe)} of theirs from anybody else awake there. Then the Din is empty.`,
+  hard: `Each bell adds ${Math.round(T10.din.blow * 100)}% of your life to every blow on you.`,
+  d: `When it is full, the Listener opens under your feet at once. After their turn it swallows whoever still stands there. Monsters are gone. Captains, rivals and bosses lose ${SAYS.part(T10.din.lead)} of their life, you and yours ${SAYS.part(T10.din.me)}, through Guard. Then the Din is empty.`,
 };
 const PROPS = { keg: { n: 'Powder keg', hp: 1, mv: 0, pop: 17, blow: { k: 'shell' }, d: 'Goes off when anything hits it.' } };
 // what the raised keep of the monster they were
@@ -248,7 +249,7 @@ const BOSS = {
 };
 // true of every boss, for the page about him: the first of a rival as well
 const BOSSWAYS = ['More than three squares away from you he walks a square further, and comes closer while he winds up.', 'Hit from behind, he turns to face you once all of that card has landed. Once a turn.', `Burn, Poison or Bleed takes ${Math.round(T10.bite * 100)}% of his full life at most at one time.`, 'The first time he is under half of his life, he shakes off half of his Burn, Poison and Bleed.',
-  `He has footing: until ${SAYS.num(T10.foot.boss)} different ways have shaken him, no turn takes more than ${SAYS.part(T10.footBoss)} of his full life. Then he goes down, misses a turn and is Exposed. You have ${SAYS.num(T10.footBack)} more ${T10.footBack === 1 ? 'turn' : 'turns'} before he finds his footing again.`,
+  `He has footing: until ${SAYS.num(T10.foot.boss)} different ways have shaken him, no turn takes more than ${SAYS.part(T10.footBoss)} of his full life. Then he goes down, and all that was held back lands. He misses a turn and is Exposed. You have ${SAYS.num(T10.footBack)} more ${T10.footBack === 1 ? 'turn' : 'turns'} before he finds his footing again, and each time it takes one more way.`,
   'From tier 5 he no longer waits once he is under half of his life: what takes two turns lands in one.'];
 // what a rare or fine one carries: one trait each, and what they wear drops
 const TRAITS = {
@@ -304,7 +305,7 @@ const RULES = {
   yfar: { f: 1, d: 'Everything you shove goes a square further.' },
   yface: { f: 1, d: 'What you shove or drag ends with its back to you. Whoever stands so within 3 squares when you end your turn is Weakened.' },
   // the Kiln: Burn
-  fuse: { f: 1, d: 'Burn on monsters does no harm but doubles each turn, and burners hit 30% softer. When it reaches their life, they go up and set fire to every square round them. A boss goes up when it reaches half of his full life. He loses that much, or as much as his footing lets through, and a quarter of the fire is left.' },
+  fuse: { f: 1, d: 'Burn on monsters does no harm but doubles each turn, and burners hit 30% softer. When it reaches their life, they go up and set fire to every square round them. A boss goes up when it reaches half of his full life. He loses that much, and a quarter of the fire is left. What his footing holds back lands when he goes down.' },
   catch: { f: 1, d: 'At the end of their turn, Burn spreads to every monster within 2 squares of it.' },
   torch: { f: 1, d: 'You leave fire on every square you walk out of. Fire on the ground does not burn you.' },
   kdraw: { on: 'wordkill:burn', do: [['draw', 1], ['breath', 1]], lim: 2 },

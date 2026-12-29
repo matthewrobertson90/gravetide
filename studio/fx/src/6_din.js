@@ -178,8 +178,8 @@ void main(){ float s=uP.z+(1.-uP.z)*(vP.y-uP.x)/(uP.y-uP.x); float row=NR*(1.-uP
           t = s.t,
           on = (a, b) => clamp((t - a) / (b - a), 0, 1);
         if (s.m === 'lie') {
-          s.k += (1 - s.k) * Math.min(1, dt * (cm ? 9 : 3.2));
-          s.lift = -7 + 4.05 * eo(clamp(t / 1.5, 0, 1)) + (cm ? 0 : 0.16 * Math.sin(T * 0.75));
+          s.k += (1 - s.k) * Math.min(1, dt * (cm ? 9 : 6.5));
+          s.lift = -7 + 4.05 * eo(clamp(t / 0.8, 0, 1)) + (cm ? 0 : 0.16 * Math.sin(T * 0.75));
           s.th = 4.2 + (cm ? 0 : 0.75 * Math.sin(T * 0.52 + 1));
           // what it breathes out comes up here and there
           if (!cm && s.k > 0.9 && Math.random() < dt * 4) {
@@ -237,6 +237,7 @@ void main(){ float s=uP.z+(1.-uP.z)*(vP.y-uP.x)/(uP.y-uP.x); float row=NR*(1.-uP
       if (!s.c_ && t > light - 0.06) {
         s.c_ = 1;
         this.flare = 0.8;
+        this.lisTook(s, p);
         sfx('burn', { v: 0.7, rate: 0.8 });
         for (const v of this.V.values())
           if (v.lsU && !v.dead) {
@@ -246,7 +247,7 @@ void main(){ float s=uP.z+(1.-uP.z)*(vP.y-uP.x)/(uP.y-uP.x); float row=NR*(1.-uP
       }
       for (const v of this.V.values())
         if (v.lsU) {
-          v.lsS = v.dead ? 0 : t < B - 0.05 ? 0.12 * on(H + 0.1, B - 0.05) : t < light - 0.06 ? 1 : 1 - eo(on(light - 0.06, light + 0.14));
+          v.lsS = v.dead ? 1 : t < B - 0.05 ? 0.12 * on(H + 0.1, B - 0.05) : t < light - 0.06 ? 1 : 1 - eo(on(light - 0.06, light + 0.14));
           v.lsY = v.dead ? 0 : 0.18 * on(H + 0.1, B - 0.1) * (1 - on(B - 0.1, B)) + 0.85 * Math.sin(Math.PI * on(light - 0.06, light + 0.4));
         }
       if (!s.e && t > shut + 0.1) {
@@ -255,8 +256,29 @@ void main(){ float s=uP.z+(1.-uP.z)*(vP.y-uP.x)/(uP.y-uP.x); float row=NR*(1.-uP
       }
       if (t > end) this.lisGone();
     },
+    // is anybody still to be told of whom it took
+    dinLeft() {
+      return this.q.some(n => (n.t === 'hit' && n.by === 'din') || (n.t === 'die' && n.why === 'din'));
+    },
+    // how many of them it kept: said once, as the light comes back
+    lisTook(s, p) {
+      const X = this.FX,
+        n = s.took || 0;
+      if (n < 3 || s.said) return;
+      s.said = 1;
+      this.big(`${['Three', 'Four', 'Five', 'Six', 'Seven', 'Eight'][n - 3] || n} at once`, '#ffd98a', 'The Listener has them', 1);
+      this.B.d = 1.5;
+      sfx('a_chime', { v: 1.6, rate: 0.6 });
+      sfx('level', { v: 0.6, rate: 0.9 });
+      if (this.g) {
+        for (let i = 0; i < 3; i++) X.after(i * 0.09, () => X.ev(0.9, q => X.ring(LG, p.x, p.y, p.s * (0.5 + eo(q) * (2.6 + i * 1.3)), i === 1 ? BONE : [1, 0.76, 0.36], (1 - q) * 1.2, 0.86, 0.06, 0.4, 0.7)));
+        X.lum(p.x, p.y, p.s * 5, [1, 0.78, 0.42], 1.2, 0.8);
+        X.motes(p.x, p.y, 10 + n * 5, p.s * 3, [1, 0.8, 0.42], { s: 1.4 });
+      }
+    },
     lisGone() {
       this.ls = null;
+      for (const v of this.V.values()) if (v.dead && v.lsU) this.V.delete(v.id);
       for (const v of this.V.values()) v.lsU = v.lsS = v.lsY = 0;
       if (this.I.rise) this.paint(this.I); /* it was called again at once */
     },
@@ -291,7 +313,7 @@ void main(){ float s=uP.z+(1.-uP.z)*(vP.y-uP.x)/(uP.y-uP.x); float row=NR*(1.-uP
         m = this.hero,
         live = D && !this.ls && !I.rise && m && !m.dead,
         lv = live ? (this.dinN ?? D.n) / D.of : 0,
-        near = live ? clamp(1 - (D.of - (this.dinN ?? D.n) - 1) / 3, 0, 1) : 0,
+        near = clamp((lv - 0.4) / 0.35, 0, 1), // from half of it on, whatever full is
         h = this.lh || (this.lh = { y: 0, c: 0, L: [], a: 0, k: 1, th: 2, lift: -3, glint: 0 });
       this.dinV = (this.dinV || 0) + (lv - (this.dinV || 0)) * Math.min(1, dt * 2);
       if (lv >= 0.5 && !cm && this.g) {
@@ -409,10 +431,10 @@ void main(){ float s=uP.z+(1.-uP.z)*(vP.y-uP.x)/(uP.y-uP.x); float row=NR*(1.-uP
         more = w => (this.wait += (this.cm ? w * 0.6 : w) * this.pc);
       if (e.t === 'din') {
         this.dinN = e.n;
-        const of = this.I.din?.of || 8;
+        const of = this.I.din?.of || 4;
         if (e.d > 0) {
           this.dinRing(e.n, of);
-          sfx('din_up', { v: 0.35 + (0.75 * e.n) / of });
+          if (e.n < of) sfx('din_up', { v: 0.55 + (0.6 * e.n) / of, i: e.n - 1 });
         }
         dinTone(e.n / of);
         return this.on(e);
@@ -421,12 +443,13 @@ void main(){ float s=uP.z+(1.-uP.z)*(vP.y-uP.x)/(uP.y-uP.x); float row=NR*(1.-uP
         for (const v of this.V.values()) v.lsU = v.lsS = v.lsY = 0;
         this.ls = { y: e.y, c: e.c, L: e.L, m: 'lie', t: 0, k: 0, lift: -7, th: 2 };
         this.lisOn();
-        this.big('The Listener hears you', '#ffd9c2', 'It comes up here when you end the turn', 0);
+        this.big('The Listener hears you', '#ffd9c2', 'After their turn it swallows whoever stands here', 0);
+        this.B.d = 1.15;
         sfx('din_find');
         this.kick(6);
         const p = this.at(e.y, e.c);
-        if (this.g) for (let i = 0; i < 3; i++) X.ev(0.9, q => X.ring(LG, p.x, p.y, p.s * (0.3 + eo(q) * 2.4), BONE, q * (1 - q) * 2.6, 0.88, 0.06, 0.3, 0.7), i * 0.16);
-        more(620);
+        if (this.g) for (let i = 0; i < 3; i++) X.ev(0.7, q => X.ring(LG, p.x, p.y, p.s * (0.3 + eo(q) * 2.4), BONE, q * (1 - q) * 2.6, 0.88, 0.06, 0.3, 0.7), i * 0.1);
+        this.wait += 420; /* it may come in the middle of your turn: half a second, and the cards are yours again */
         return this.on(e);
       }
       if (e.t === 'risen') {
@@ -436,10 +459,7 @@ void main(){ float s=uP.z+(1.-uP.z)*(vP.y-uP.x)/(uP.y-uP.x); float row=NR*(1.-uP
         for (const v of this.V.values()) {
           let u = 0;
           for (let y = v.y; y < v.y + v.h; y++) for (let c = v.c; c < v.c + v.w; c++) if (S.has(y * 100 + c)) u = 1;
-          if (u && !v.boss) {
-            v.lsU = this.cm ? 0 : 1;
-            v.drown = 1; /* whoever dies of it does not come up again */
-          }
+          if (u && !v.boss) v.lsU = this.cm ? 0 : 1;
         }
         this.dinN = 0;
         this.B = null;
@@ -450,10 +470,30 @@ void main(){ float s=uP.z+(1.-uP.z)*(vP.y-uP.x)/(uP.y-uP.x); float row=NR*(1.-uP
         this.wait += this.cm ? 420 : (LIS.bite + 0.06) * 1000; /* not hastened by a crowd, as other things are */
         return this.on(e);
       }
+      const v = e.id != null && this.V.get(e.id);
+      // an ordinary one goes under whole: no figure for it, and nothing of him comes up again
+      if (e.t === 'die' && e.why === 'din' && v && !v.me && !v.boss && !v.dead) {
+        const s = this.ls?.m === 'bite' ? this.ls : null;
+        if (!v.ally && s) s.took = (s.took || 0) + 1;
+        if (this.cm || !s) {
+          v.drown = 1;
+          run.call(this, e);
+          if (s && !this.dinLeft()) this.lisTook(s, this.at(s.y, s.c));
+          return;
+        }
+        v.hp = 0;
+        v.dead = 0.001;
+        v.way = 'sink';
+        v.dr = 0.3;
+        v.lsS = 1;
+        if (!this.dinLeft()) this.wait += 800;
+        return this.on(e);
+      }
       if (e.t === 'hit' && e.by === 'din') {
-        run.call(this, e);
+        if (v && !v.me && !v.ally && e.d >= v.hp) v.hp = 0;
+        else run.call(this, e);
         // the last of them: nothing else happens until the water has let go of them
-        if (!this.q.some(n => n.t === 'hit' && n.by === 'din')) this.wait += this.cm ? 160 : 800;
+        if (!this.dinLeft()) this.wait += this.cm ? 160 : 800;
         return;
       }
       return run.call(this, e);

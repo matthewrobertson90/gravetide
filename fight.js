@@ -82,7 +82,7 @@ const FT = (() => {
     emit(S, { t: 'ease', id: u.id, k, n: u.st[k] || 0 });
   };
   // ---------- footing (13.0) ----------
-  // whoever leads: e.foot how many ways are still wanted, e.ways those he has felt, e.lost what this turn has taken from him, e.trip he misses his turn, e.fell the turn in which he went over (a boss gets up again)
+  // whoever leads: e.foot how many ways are still wanted, e.ways those he has felt, e.lost what this turn has taken from him, e.held what it held back: it lands when he goes over, e.trip he misses his turn, e.fell the turn in which he went over (a boss gets up again)
   const footCap = (X.footCap = e => (e.foot > 0 ? Math.max(1, Math.ceil(e.max * (e.boss ? R.footBoss : R.footCap))) : Infinity));
   const footOf = (X.footOf = (S, e) => (S.w.early /* the first six maps */ ? 0 : e.boss ? R.foot.boss : D(e).rival ? R.foot.rival : e.cap ? (S.w.tier >= R.foot.capTo ? R.foot.more : R.foot.cap) : 0));
   const trouble = (S, e, w) => {
@@ -95,6 +95,13 @@ const FT = (() => {
     e.fell = S.turn;
     e.st.exposed = Math.max(e.st.exposed || 0, 2) + (S.yet ? 1 : 0);
     emit(S, { t: 'trip', id: e.id });
+    /* what his footing held back was never lost: it all lands now */
+    if (e.held) {
+      const v = e.held;
+      e.held = 0;
+      emit(S, { t: 'tick', id: e.id, k: 'held', d: v });
+      lose(S, e, v, 'held', S.me);
+    }
   };
 
   // ---------- geometry. Never slantwise ----------
@@ -575,6 +582,7 @@ const FT = (() => {
     if (!mine && t.side === 'us' && src.id) {
       if (pinch(S, src, t)) v *= R.pinch;
       if (!src.boss && cornered(S)) v *= R.corner; /* the last of them have nothing to lose (13.0) */
+      if (S.din && t === S.me && v > 0) v += R.din.blow * S.din * S.me.max; /* the louder it is, the harder they hit. A share of his life: nobody grows out of it */
       if (t === S.me && S.struck && under(S, src, 'pile')) v *= 1 + R.pile * Math.min(R.pileMax, S.struck);
     }
     if (mine && foe && under(S, t, 'ranks') && near(S, t).some(e => !e.slp && e.pk === t.pk)) v *= R.ranks;
@@ -633,10 +641,11 @@ const FT = (() => {
       /* whoever drowns, drowns. Water that only hurts him is like any other blow */
       const most = Math.max(0, footCap(u) - (u.lost || 0));
       if (l > most) {
+        u.held = (u.held || 0) + l - most;
         l = most;
         const w = S.ev?.findLast(e => e.id === u.id && ['hit', 'tick', 'bump'].includes(e.t));
         if (w) w.d = Math.min(w.d, g + l); /* the figure over his head is what it took */
-        emit(S, { t: 'firm', id: u.id });
+        emit(S, { t: 'firm', id: u.id, n: u.held });
       }
     }
     if (u.side === 'foe') u.lost = (u.lost || 0) + l;
@@ -693,8 +702,8 @@ const FT = (() => {
     if (first) S.dead1 = u.id;
     if (u.cap) broken(S, u);
     drops(S, u);
-    if (first && awake(S).some(e => D(e).raise && e !== u) && !u.boss && !D(u).raise) {
-      const e = { ...cu(u), hp: Math.max(1, Math.round(u.max * 0.4)), up: 1, cap: 0, purse: 0, carry: null, wears: null, st: {}, g: 0, id: 'e' + ++S.eid, isnew: 1, foot: 0, ways: [], lost: 0, trip: 0, fell: 0 }; /* nor has he any footing left */
+    if (first && why !== 'din' /* swallowed is gone */ && awake(S).some(e => D(e).raise && e !== u) && !u.boss && !D(u).raise) {
+      const e = { ...cu(u), hp: Math.max(1, Math.round(u.max * 0.4)), up: 1, cap: 0, purse: 0, carry: null, wears: null, st: {}, g: 0, id: 'e' + ++S.eid, isnew: 1, foot: 0, ways: [], lost: 0, held: 0, trip: 0, fell: 0 }; /* nor has he any footing left */
       const spot = box(S, u.y, u.c, 1).find(p => !at(S, ...p) && !wall(S, ...p) && !wet(S, ...p));
       if (spot) {
         [e.y, e.c] = spot;
@@ -704,8 +713,8 @@ const FT = (() => {
         emit(S, { t: 'spawn', id: e.id, how: 'rise' });
       }
     }
+    if (why !== 'din') hear(S, R.din.kill, 'kill'); /* whoever or whatever did it, and whenever: a build that burns them or sends others is no quieter */
     if (S.mine) {
-      if (why !== 'din') hear(S, R.din.kill, 'kill');
       fire_(S, 'kill', u);
     }
     if (why === 'burn' || why === 'poison' || why === 'bleed') fire_(S, 'wordkill', u, why);
@@ -866,6 +875,7 @@ const FT = (() => {
         t.hp = Math.max(1, Math.floor(t.hp / 2));
         t.max = n.max = Math.max(t.hp, n.hp);
         t.lost = n.lost = 0; /* a share of what each of them is now */
+        if (t.held) n.held = t.held - (t.held = Math.floor(t.held / 2)); /* and half each of what her footing holds back */
         [n.y, n.c] = spot;
         S.foes.push(n);
         emit(S, { t: 'spawn', id: n.id, how: 'split' });
@@ -1120,6 +1130,7 @@ const FT = (() => {
       const v = bumpV(S);
       fire_(S, 'shove', u);
       swing(S, u, [a, b], from || S.me);
+      if (u.hp <= 0) return; /* what his footing held back has taken him */
       emit(S, { t: 'bump', id: u.id, y: u.y + 0.5, c: u.c + 0.5, d: v });
       lose(S, u, v, 'bump');
       if (!S.over) fire_(S, 'bump', u);
@@ -1930,7 +1941,7 @@ const FT = (() => {
   const mk = (X.foe = (S, k, y, c, o = {}) => {
     const d = FOES[k] || BOSS[k] || PROPS[k],
       rare = o.r || 0,
-      hp = Math.max(1, Math.round(d.hp * (o.L || S.L) * [1, 1.5, 2.2][rare] * (o.x || 1) * (BOSS[k] ? bossLife(S.w.tier) : 1)));
+      hp = Math.max(1, Math.round(d.hp * (o.L || S.L) * [1, 1.5, 2.2][rare] * (o.x || 1) * (BOSS[k] ? bossLife(S.w.tier) * (S.w.tier >= 5 ? R.bossL : 1) : 1)));
     return {
       id: 'e' + ++S.eid,
       side: 'foe',
@@ -2229,6 +2240,7 @@ const FT = (() => {
     }
     if (!S.clear) {
       rouse(S);
+      rise(S);
       return;
     }
     S.clear = 0;
@@ -2431,8 +2443,8 @@ const FT = (() => {
     return o;
   };
   // ---------- the Din (13.0): the price of a loud turn ----------
-  // S.din: how loud it is, for the whole map, not only this fight. S.rise: { y, c } where the Listener comes up when this turn ends. Nothing is heard while it is on its way
-  const loud = (X.loud = S => (S.w.tier >= R.din.tier || !!dng(S, 'early')) && !S.w.early),
+  // S.din: how loud it is, for the whole map, not only this fight. Each blow on you is harder by T10.din.blow of your life for each notch (amount). S.rise: { y, c }, it is full: the Listener comes up there at the end of this very turn, once they have had theirs. Nothing is heard while it is on its way. S.nodin: switched off, for studio/thirteen/tools/weigh.js
+  const loud = (X.loud = S => !S.nodin && (S.w.tier >= R.din.tier || !!dng(S, 'early')) && !S.w.early),
     dinFull = (X.dinFull = S => (dng(S, 'early') ? R.din.soon : R.din.full)),
     hear = (S, n, why) => {
       if (!n || !loud(S) || S.over || S.rise) return;
@@ -2442,10 +2454,10 @@ const FT = (() => {
     },
     riseCells = (X.riseCells = S => {
       const q = S.rise;
-      return q ? box(S, q.y, q.c, R.din.r).filter(p => Math.abs(p[0] - q.y) + Math.abs(p[1] - q.c) <= R.din.r && !wall(S, ...p)) : [];
+      return q ? box(S, q.y, q.c, R.din.r).filter(p => Math.abs(p[0] - q.y) + Math.abs(p[1] - q.c) <= R.din.cut && !wall(S, ...p)) : [];
     }),
     riseD = (X.riseD = S => Math.max(1, Math.round(S.me.max * R.din.me))),
-    // when a turn begins and it is full: it has found you
+    // full in your own turn: under you, once the card or step that filled it has been played out (rest). What fills it once the turn is over opens when the next begins (start): you always have a turn, or the rest of one
     rise = S => {
       if (S.quiet || S.over || S.clear || S.rise || !loud(S) || (S.din || 0) < dinFull(S)) return;
       S.rise = { y: S.me.y, c: S.me.c };
@@ -2465,7 +2477,7 @@ const FT = (() => {
           lose(S, u, u.hp, 'deep');
           continue;
         }
-        const v = Math.max(1, Math.round(u.max * (u === S.me ? R.din.me : R.din.foe)));
+        const v = Math.max(1, Math.round(u.max * (u.side === 'us' ? R.din.me : u.boss || u.cap || D(u).rival ? R.din.lead : R.din.foe)));
         emit(S, { t: 'hit', id: u.id, by: 'din', d: v, g: 0, ty: 'void' });
         if (u === S.me) S.by = 'The Listener';
         lose(S, u, v, 'din');
@@ -2901,7 +2913,7 @@ const FT = (() => {
           emit(S, { t: 'tick', id: u.id, k, d: v });
           lose(S, u, v, k);
           if (k === 'burn' && u === S.me && has(S, 'vclean')) ease(S, u, k, 0);
-          if (k === 'poison') for (let i = u === S.me && has(S, 'vclean') ? 2 : 1; i > 0 && u.st[k]; i--) ease(S, u, k, u.st[k] - q4(u.st[k]));
+          if (k === 'poison') ease(S, u, k, u.st[k] - q4(u.st[k]));
           continue;
         }
         if (k === 'burn' && foe && has(S, 'fuse')) {
@@ -2944,7 +2956,8 @@ const FT = (() => {
       if (e.boss && e.fell && S.turn - e.fell > R.footBack && e.hp > 0) {
         e.fell = 0;
         e.ways = [];
-        e.foot = R.foot.boss;
+        e.falls = (e.falls || 0) + 1;
+        e.foot = Math.min(Object.keys(FOOT).length - 1 /* who fights alone has six ways at most */, R.foot.boss + e.falls); /* each time he is harder to put down: nobody is kept on the floor */
         emit(S, { t: 'foot', id: e.id, n: e.foot, up: 1 });
       }
     }
@@ -3059,6 +3072,7 @@ const FT = (() => {
           if (n < R.lid) held.push({ ...x, held: n });
           else {
             S.kills++;
+            hear(S, R.din.kill, 'kill');
             if (x.o?.u) drops(S, { ...x.o.u, y: x.p[0], c: x.p[1], cap: 0 });
           }
           continue;
@@ -3234,7 +3248,7 @@ const FT = (() => {
       if (u.hp > 0) {
         tick(S, u);
         if (S.over) return;
-        fade(S, u, u === S.me && !has(S, 'vclean') ? ['exposed', 'weak'] : ['bleed', 'exposed', 'weak']);
+        fade(S, u, u === S.me ? ['exposed', 'weak'] : ['bleed', 'exposed', 'weak']);
       }
     if (has(S, 'catch'))
       for (const [e, n] of awake(S)

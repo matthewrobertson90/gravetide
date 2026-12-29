@@ -203,20 +203,21 @@
 
 /* 13.0: the Din, eight strokes of a sounding along the top of End turn */
 #fight .g-end{position:relative}
-/* the Din: ship's bells on a rail along the top of End turn, one for each notch (studio/art/listener/bells.py). Green and dark: silent. Bright: rung. Swinging: what the card you hold would ring. --n is how many there are */
-#fight .g-din{position:absolute;left:10px;right:10px;top:-15px;height:27px;display:flex;align-items:flex-start;justify-content:center;gap:0 2px;padding:3px 6px 0;cursor:pointer;font-style:normal;pointer-events:auto;text-shadow:none}
-#fight .g-din::before{content:"";position:absolute;inset:-1px 2px auto;height:8px;background:url(assets/ui/bronze/rail.webp) center/auto 100% repeat-x;filter:drop-shadow(0 2px 2px #000c)}
-#fight .g-din::after{content:"";position:absolute;inset:3px 6px -1px;z-index:-1;background:radial-gradient(closest-side,#04090bd9,#04090b99 62%,#04090b00)}
-#fight .g-din b{align-self:center;margin:3px 4px 0 0;font:700 12px/1 "Gravetide Text",sans-serif;color:#e0cfa6;white-space:nowrap;text-shadow:0 1px 2px #000}
-#fight .g-din u{flex:0 1 21px;height:calc(19px + 5px*var(--i)/var(--n));position:relative;text-decoration:none;transform-origin:50% 8%;background:url(assets/ui/bronze/din0.webp) top/contain no-repeat;filter:brightness(.78) saturate(.7) drop-shadow(0 1px 1px #000)}
-#fight .g-din u.x{background-image:url(assets/ui/bronze/din1.webp);filter:drop-shadow(0 1px 1px #000)}
-#fight .g-din.hot u.x{filter:hue-rotate(-12deg) saturate(1.35) drop-shadow(0 0 4px #ff8a2ccc)}#fight .g-din.hot b{color:#ffb970}
-#fight .g-din.up u.x{filter:hue-rotate(-24deg) saturate(1.35) brightness(.86) drop-shadow(0 0 3px #ff4a2a99);animation:gtoll 1.5s calc(var(--i)*-.17s) infinite ease-in-out}#fight .g-din.up b{color:#ff9a82}
-#fight .g-din u.add{background-image:url(assets/ui/bronze/din1.webp);filter:none;opacity:.62;animation:gtoll .8s calc(var(--i)*-.13s) infinite ease-in-out}#fight .g-din u.add::after{content:"";position:absolute;left:50%;bottom:-3px;width:5px;height:5px;margin-left:-2.5px;border-radius:9px;background:#ffd58c;box-shadow:0 0 5px #ff9a3c}
-#fight .g-din u.off{filter:brightness(.62) saturate(.8)!important}
-#fight .g-din u.new{animation:gring .9s ease-out}
-@keyframes gtoll{0%,100%{transform:rotate(-13deg)}50%{transform:rotate(13deg)}}@keyframes gring{0%{transform:rotate(26deg) scale(1.35);filter:brightness(1.9) drop-shadow(0 0 7px #ffc76a)}25%{transform:rotate(-20deg) scale(1.15)}50%{transform:rotate(12deg)}75%{transform:rotate(-6deg)}100%{transform:none}}
-#fight .g-end:has(.g-din){padding-top:13px}
-@media(max-width:480px){#fight .g-din{left:-9px;right:-9px;top:-13px;padding-inline:3px;gap:0}#fight .g-din b{display:none}#fight .g-din u{height:17px}#fight.g-tall .g-end:has(.g-din){padding-top:10px}}
-#fight.g-wide.g-short .g-din{left:4px;right:4px;top:-6px;height:17px;padding:2px 2px 0;gap:0;z-index:2}#fight.g-wide.g-short .g-din b{display:none}#fight.g-wide.g-short .g-din u{height:14px}#fight.g-wide.g-short .g-din::before{height:5px}#fight.g-wide.g-short .g-end:has(.g-din){padding-top:9px!important}
+/* the Din: ship's bells on a rail over End turn, one for each mark (studio/art/listener/bells.py), half of them on either side of the words. Green and dark: silent. Bright: rung, and the more of them the hotter (--h): so much harder do they hit. Swinging: what the card you hold would ring */
+#fight .g-din{--w:36px;position:absolute;left:6px;right:6px;top:-13px;height:46px;display:flex;align-items:flex-start;justify-content:center;gap:2px;padding-top:4px;cursor:pointer;font-style:normal;pointer-events:none;text-shadow:none}
+#fight .g-din::before{content:"";position:absolute;inset:-2px 0 auto;height:10px;background:url(assets/ui/bronze/rail.webp) center/auto 100% repeat-x;filter:drop-shadow(0 2px 2px #000c);pointer-events:auto}
+#fight .g-din b{position:absolute;left:50%;top:-6px;transform:translateX(-50%);padding:3px 9px 4px;font:700 12px/1 "Gravetide Text",sans-serif;color:#e0cfa6;white-space:nowrap;text-shadow:0 1px 2px #000;background:url(assets/ui/bronze/chip.webp) center/100% 100%;pointer-events:auto}
+#fight .g-din u{flex:0 0 var(--w);height:calc(var(--w)*1.152);position:relative;text-decoration:none;transform-origin:50% 7%;background:url(assets/ui/bronze/din0.webp) top/contain no-repeat;filter:brightness(.85) saturate(.72) drop-shadow(0 2px 2px #000);pointer-events:auto}
+#fight .g-din u.mid{margin-left:104px}
+#fight .g-din u.x{background-image:url(assets/ui/bronze/din1.webp);filter:drop-shadow(0 2px 2px #000) drop-shadow(0 3px calc(7px*var(--h)) #ff6a1e)}
+#fight .g-din u.x::before{content:"";position:absolute;inset:0;background:url(assets/ui/bronze/din2.webp) top/contain no-repeat;opacity:var(--h)}
+#fight .g-din.hot b{color:#ffb970}#fight .g-din.up b{color:#ff9a82}
+#fight .g-din.up u.x{animation:gtoll 1.7s calc(var(--i)*-.31s) infinite ease-in-out}
+#fight .g-din u.add{background-image:url(assets/ui/bronze/din1.webp);filter:drop-shadow(0 2px 2px #000);opacity:.6;animation:gtoll .9s calc(var(--i)*-.17s) infinite ease-in-out}#fight .g-din.call u{background-image:url(assets/ui/bronze/din2.webp)!important;opacity:1!important;filter:drop-shadow(0 2px 5px #ff4a1e)!important;animation:gtoll .7s calc(var(--i)*-.17s) infinite ease-in-out}
+#fight .g-din u.off{filter:brightness(.6) saturate(.85) drop-shadow(0 2px 2px #000)}
+#fight .g-din u.new{animation:gring .9s ease-out}#fight .g-din.struck u.x{animation:gring .55s ease-out}
+@keyframes gtoll{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(12deg)}}@keyframes gring{0%{transform:rotate(24deg) scale(1.18);filter:brightness(1.7) drop-shadow(0 0 8px #ffa04a)}25%{transform:rotate(-18deg)}50%{transform:rotate(11deg)}75%{transform:rotate(-5deg)}100%{transform:none}}
+#fight .g-end:has(.g-din){padding-top:14px}
+@media(max-width:480px){#fight .g-din{--w:25px;left:-9px;right:-9px;top:-20px;gap:3px;height:33px;padding-top:3px}#fight .g-din b{display:none}#fight .g-din u.mid{margin-left:0}#fight.g-tall .g-end:has(.g-din){padding-top:15px}}
+#fight.g-wide.g-short .g-din{--w:17px;left:2px;right:2px;top:-12px;height:22px;padding-top:2px;gap:4px;z-index:2}#fight.g-wide.g-short .g-din b{display:none}#fight.g-wide.g-short .g-din u.mid{margin-left:0}#fight.g-wide.g-short .g-din::before{height:6px}#fight.g-wide.g-short .g-end:has(.g-din){padding-top:14px!important}
 @media(prefers-reduced-motion:reduce){#fight .g-din u{animation:none!important}}

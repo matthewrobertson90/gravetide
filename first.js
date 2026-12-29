@@ -328,11 +328,12 @@ var GUIDE = (() => {
     // the first in the list that is there is said, so what cannot wait stands first
     MET = [
       // 13.0. The Listener gives you this one turn, and what is on you counts at the end of it
-      ['listen', 0, S => !!S.rise, () => '<b>The Listener has heard you.</b> Leave the marked ground before the turn ends.', 1],
+      ['listen', 0, S => !!S.rise, () => '<b>The Listener is under you.</b> Get out: it swallows whoever stands there.', 1],
+      /* the second time it opens: what it is good for */ ['lure', 0, S => !!S.rise, () => '<b>It takes them too.</b> Get out, and let them follow you in.', 1],
       sore('burn', '<b>You are burning.</b> Each square you walk halves it. Shallows put it out.'),
       sore('bleed', '<b>You are bleeding.</b> Hold your square this turn and it closes.', S => !S.moved),
       sore('poison', '<b>You are poisoned.</b> Each breath you keep this turn halves it.'),
-      ['din', 0, S => FT.loud(S) && S.din * 2 >= FT.dinFull(S), () => '<b>The Din is rising.</b> Kills and cards fill it. Kept breath quiets it.', 1],
+      ['din', 0, S => FT.loud(S) && S.din * 2 >= FT.dinFull(S), () => `<b>${SAYS.num(Math.ceil(T10.din.full / 2)).replace(/^./, c => c.toUpperCase())} bells: now they hit harder.</b> Breath you keep quiets the Din.`, 1],
       // your signature, the first time it can be used once that lesson has come. Also for whoever began before there were any
       [
         'sig',
@@ -353,6 +354,7 @@ var GUIDE = (() => {
       // 12.0: companies and the ground they stand on. Nobody was told of these on the first maps, so everybody hears them, however far along
       ['cap', 6, S => (S.cmds || []).some(o => S.foes.some(e => e.id === o.id && e.hp > 0 && seen(S, e.y, e.c))), () => '<b>The one marked Captain leads them.</b> His order ends when he falls.', 1],
       ['foot', 2, S => FT.awake(S).some(e => e.foot > 0 && seen(S, e.y, e.c)), () => '<b>Captains and bosses have footing.</b> Tap one to see what shakes it.', 1],
+      ['held', 0, S => S.foes.some(e => e.hp > 0 && e.held > 0), () => '<b>Footing held part of that back.</b> It lands once the footing is gone.', 1],
       ['hatch', 6, S => S.waves.some(w => w.L?.some(x => (S.w.hatch || []).some(q => q[0] === x.p[0] && q[1] === x.p[1]))), () => '<b>Somebody is coming up there.</b> Standing on the hatch stops him, but hurts.', 1],
       ['pinch', 6, S => FT.awake(S).some(e => FT.pinch(S, e, S.me)), () => '<b>You are caught between two.</b> Both hit half as hard again. Step out.', 1],
       ['keg', 6, S => S.foes.some(k => k.prop && k.k === 'keg' && k.hp > 0 && seen(S, k.y, k.c) && FT.awake(S).some(e => FT.gap(e, k) <= 1)), () => '<b>A powder keg.</b> Hit it, and everyone next to it is hurt.', 1],
