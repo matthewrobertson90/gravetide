@@ -31,8 +31,9 @@ const OPEN = (() => {
       weak: 1,
       // the hunt. need: how many people are with him at the start (bigNeed: every big-th time, when all three have something with a name). Every place you beat draws as many away as X.worth says.
       // Each at tier 4 and at tier 13, in between in proportion. x, bx: his own life and blows (who: times so much, for those who are more or less than they look). px, pbx: those of each of his people (thin: so much of it when there are eight). lo, hi: what is said of his strength with nobody left and with all of them, against the tier he fights at. Measured: studio/open/hunt.js
+      // roll: how good his gear is, against the middle of what a chart gives; it is a tier above your best besides, and you choose the kind
       // over: how far above the sea he may grow with somebody far stronger than the sea he has won. lag: how much stronger than he was you must be before he grows. off: steps from the first landing. far: he lies down no nearer to you than that
-      hunt: { need: 5, big: 6, bigNeed: 8, x: [1.7, 4.5], bx: [1.05, 1.35], px: [1.65, 4.6], pbx: [1.42, 2.35], thin: 0.7, who: { r_twins: [0.7, 0.7], r_boy: [1.1, 1.2] }, lo: -1, hi: 2, over: 4, lag: 1.5, off: 10, far: 6, salt: 0.3, xp: 0.3 }
+      hunt: { need: 5, big: 6, bigNeed: 8, x: [1.7, 4.5], bx: [1.05, 1.35], px: [1.65, 4.6], pbx: [1.42, 2.35], thin: 0.7, who: { r_twins: [0.7, 0.7], r_boy: [1.1, 1.2] }, lo: -1, hi: 2, over: 4, lag: 1.5, off: 10, far: 6, salt: 0.3, xp: 0.3, roll: 0.96 }
     });
   const P0 = {
     marsh: {
@@ -500,7 +501,7 @@ const OPEN = (() => {
   };
 
   // ================= what a character has done there =================
-  const fresh = () => ({ v: 10, p: 'marsh', met: {}, lit: {}, gate: {}, ms: null, did: {}, trips: 0 }),
+  const fresh = () => ({ v: 10, p: 'marsh', met: {}, rec: {}, lit: {}, gate: {}, ms: null, did: {}, trips: 0 }),
     Ob = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
   X.state = h => {
     if (!h.open || h.open.v !== 10) h.open = fresh();
@@ -1311,7 +1312,7 @@ const OPEN = (() => {
         const M = GEAR.mine(h),
           it = GEAR.found(h.cls, t, { ...M, not: [...M.not, ...had], kind });
         had.push(...it.l);
-        it.roll = 1.04 + rn() * 0.08;
+        it.roll = K.hunt.roll + rn() * 0.08;
         return { k: 'item', it };
       };
     let L = [];
