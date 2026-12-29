@@ -2384,7 +2384,7 @@ const HB = (() => {
   // charts well below you, but never one you favour, have salted, drowned, waxed, or run as a course
   const shallow = () => h.charts.filter(c => c.t < top() - 3 && !h.fav.includes(c.cid) && h.done[c.cid] && !h.courses.some(k => k.cid === c.cid && k.t === c.t));
   // old: found, a good deal below what is worn in its place, and already looked at
-  const dull = i => i.r < 3 && !i.nw && uTslots(i).every(s => (uTin(s)?.t || 0) > i.t + 1);
+  const dull = i => i.r < 3 && !i.nw && !inBuild(h, i).length && uTslots(i).every(s => (uTin(s)?.t || 0) > i.t + 1);
   acts.hbsell1 = id => {
     const i = h.bag.find(x => x.id == id);
     if (!i || i.r > 3) return;

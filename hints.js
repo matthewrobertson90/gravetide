@@ -101,7 +101,7 @@ const HINTS = (() => {
       f: c => {
         const L = Object.entries(c.R.c).sort((a, b) => b[1] - a[1]),
           n = L.reduce((a, q) => a + q[1], 0);
-        if (c.R.part || n < 4 || Object.keys(c.K.cards).length < 3 || L[0][1] / n < 0.65) return 0;
+        /* on an open shore the deck may have changed since: what he no longer has is not spoken of */ if (c.R.part || n < 4 || !c.K.cards[L[0][0]] || Object.keys(c.K.cards).length < 3 || L[0][1] / n < 0.65) return 0;
         c.v = { c: c.K.cards[L[0][0]].n, a: L[0][1], n };
         return Math.min(0.94, 0.4 + 0.5 * (L[0][1] / n) + 0.01 * n);
       },

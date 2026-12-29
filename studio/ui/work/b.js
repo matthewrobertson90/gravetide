@@ -283,10 +283,6 @@ const uBuildSay = b => {
     })(),
       W = K.K.wk.filter(q => q.at);
     return { ...K, say: W.length ? uJoinN(W.map(q => uWard(q.w).n)) : 'No place works yet', sign: W.length ? W.slice(0, 2).map(q => uSign(q.w, 1)).join('') : uSign(uWard(GEAR.TREE[b.tree[0]].w).id, 0) };
-  },
-  uSameB = b => {
-    const s = L => L.slice().sort().join();
-    return s(b.tree.map(String)) === s(h.tree.map(String)) && s(b.deck) === s(h.deck.filter(Boolean)) && Object.keys(h.gear).every(k => !h.gear[k] || String(h.gear[k].id) === String(b.gear[k])) && b.hand === h.hand && JSON.stringify(b.rigs) === JSON.stringify(h.rigs);
   };
 acts.bldk = () => {
   bdS = { t: Math.max(1, Math.min(16, h.maxTier, Math.round(P0.might))), ask: null };
@@ -294,7 +290,7 @@ acts.bldk = () => {
 };
 function uBuilds() {
   const L = h.builds,
-    on = L.findIndex(uSameB),
+    on = L.findIndex((b, i) => wornBuild(h, i)),
     top = Math.min(16, h.maxTier),
     n = Object.keys(h.wins).length,
     wk = P0.K.wk.filter(q => q.at),
@@ -304,7 +300,7 @@ function uBuilds() {
   <div class="bls">${L.map((b, i) => {
     const q = uBuildSay(b);
     return `<div class="blr ${i === on ? 'cur' : ''}"><span class="bsg">${q.sign}</span><span class="sp"><b>${esc(b.n)}</b><small>${esc(q.say)}. Strength ${MIGHT.fmt(q.m)}${q.r.gone ? `. ${uPl(q.r.gone, 'thing')} gone` : ''}</small></span>${bdS.ask === i ? `<button data-a="bldrop" data-v="${i}">Forget it</button><button data-a="blask" data-v="">Keep it</button>` : `<button class="bare blx" data-a="blask" data-v="${i}" aria-label="Forget ${esc(b.n)}">&times;</button>${i === on ? '<em>On now</em>' : `<button data-a="blwear" data-v="${i}">Put it on</button>`}`}</div>`;
-  }).join('')}${on < 0 && L.length < KEEPS ? `<div class="blr new"><span class="bsg">${wk.length ? uSign(wk[0].w, 1) : uSign(uWard(GEAR.TREE[h.tree[0]].w).id, 0)}</span><span class="sp"><b>What you have on now</b><small>${wk.length ? uJoinN(wk.map(q => uWard(q.w).n)) : 'No place works yet'}</small></span><button data-a="blkeep">Keep it</button></div>` : ''}</div>
+  }).join('')}${L.length < KEEPS && !L.some((b, i) => wornBuild(h, i, 1)) ? `<div class="blr new"><span class="bsg">${wk.length ? uSign(wk[0].w, 1) : uSign(uWard(GEAR.TREE[h.tree[0]].w).id, 0)}</span><span class="sp"><b>What you have on now</b><small>${wk.length ? uJoinN(wk.map(q => uWard(q.w).n)) : 'No place works yet'}</small></span><button data-a="blkeep">Keep it</button></div>` : ''}</div>
   <section class="prc"><h3>Try it out</h3><p>One company, with you as you are now. Nothing is won and nothing is lost.</p><div class="row"><button class="bare prs" data-a="prt" data-v="-1" ${bdS.t <= 1 ? 'disabled' : ''} aria-label="A tier lower">&minus;</button><span class="prv">Tier <b class="k-num">${bdS.t}</b></span><button class="bare prs" data-a="prt" data-v="1" ${bdS.t >= top ? 'disabled' : ''} aria-label="A tier higher">+</button><button class="go sp" data-a="prgo">Practise</button></div></section>${(q => (q ? `<section class="prc"><h3>Your last fall</h3><p>${esc(q.n)}, tier ${q.t}.</p>${uTips(q.a, 'sm')}</section>` : ''))(HINTS.last(h))}
   <section class="fwn"><h3>Won with <b class="k-num">${n}</b> of ${WARDS.length} places</h3><p>The first map you win with a place working pays ${FIRSTWITH.graft} Graft Embers and a rig. Once for each.${fresh.length ? ` <b>${uCap1(uJoinN(fresh.map(q => uLow(uWard(q.w).n))))} ${fresh.length > 1 ? 'are' : 'is'} next.</b>` : ''}</p><div class="fws">${WARDS.map(w => `<button class="bare ${h.wins[w.id] ? 'won' : ''} ${fresh.some(q => q.w === w.id) ? 'nxt' : ''}" data-a="toplace" data-v="${w.id}" aria-label="${esc(w.n)}${h.wins[w.id] ? ', won with' : ''}" title="${esc(w.n)}">${uSign(w.id, h.wins[w.id])}</button>`).join('')}</div></section>`,
     'wks1 blds'

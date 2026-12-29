@@ -690,7 +690,7 @@ const FT = (() => {
       effect(S, ['breath', 1]);
       effect(S, ['draw', 1]);
     }
-    if (!wet(S, u.y, u.c)) S.graves.push(key(S, u.y, u.c));
+    if (why !== 'din' && !wet(S, u.y, u.c)) S.graves.push(key(S, u.y, u.c));
     if (u.st.bleed && has(S, 'bheir')) {
       const t = awake(S)
         .filter(e => e !== u)

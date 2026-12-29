@@ -142,7 +142,7 @@ function mendHero(h) {
     h.bag = A(h.bag)
       .map(x => (worn.has(x) ? x : once(it(x))))
       .filter(x => x && !worn.has(x))
-      .slice(0, BAG * 2);
+      .slice(0, BAG * 6); /* what is Named or part of a build is never sold for want of room, so there can be a good many */
   }
   h.cards0 = [...new Set(A(h.cards0))].filter(k => own(CARDS, k) && (!CARDS[k].cls || CARDS[k].cls === h.cls) && CARDS[k].no !== h.cls).slice(0, 20);
   h.cp = h.cp === undefined && h.st.maps > 1 ? 2 : N(h.cp, 0, 2, 0) | 0; // cards chosen so far. Whoever was past the second map when this came owes nothing
@@ -206,7 +206,7 @@ function mendHero(h) {
     .slice(0, KEEPS)
     .map((b, i) => ({
       n: typeof b.n === 'string' && b.n ? b.n.slice(0, 24) : 'Build ' + (i + 1),
-      tree: A(b.tree).filter(i => Number.isInteger(i) && GEAR.TREE[i]),
+      tree: [GEAR.START[h.cls], ...A(b.tree).filter(i => Number.isInteger(i) && GEAR.TREE[i] && GEAR.TREE[i].k !== 'start')] /* it always begins where his class does: wearBuild and the page count on it */,
       deck: A(b.deck).filter(k => own(CARDS, k)).slice(0, 6),
       rigs: Object.fromEntries(Object.entries(O(b.rigs)).filter(([c]) => own(CARDS, c)).map(([c, L]) => [c, A(L).filter(k => own(RIGS, k)).slice(0, 3)])),
       gear: Object.fromEntries(Object.entries(O(b.gear)).filter(([k, v]) => own(GEAR.SLOT, k) && ['string', 'number'].includes(typeof v))),
@@ -339,6 +339,16 @@ function wearBuild(h, i) {
     h.oaths[h.hand] = b.oaths.filter(k => OATHS[k].at <= h.lvl);
   }
   return { ok: true, gone, spare: Math.max(0, GEAR.points(h)) };
+}
+// is it on: putting it on would change nothing. same: it is also all he has on, so there is nothing new to keep
+function wornBuild(h, i, same) {
+  const b = h.builds[i],
+    L = a => a.map(String).sort().join(),
+    all = x => JSON.stringify([L(x.tree), x.deck.filter(Boolean) /* in their order: with five cards the first two have a copy more */, Object.keys(x.gear).filter(s => x.gear[s]).sort().map(s => [s, String(x.gear[s].id ?? x.gear[s])]), Object.keys(x.rigs).filter(c => x.rigs[c].some(Boolean)).sort().map(c => [c, x.rigs[c].filter(Boolean)]), x.hand ?? null, x.gear === b.gear ? b.oaths : x.oaths[x.hand] || []]);
+  if (!b) return false;
+  if (same) return all(h) === all(b);
+  const x = { ...h, gear: { ...h.gear }, oaths: { ...h.oaths } };
+  return wearBuild(x, i).ok && all(x) === all(h);
 }
 const dropBuild = (h, i) => h.builds.splice(i, 1);
 // is this thing part of a build he keeps
@@ -640,6 +650,7 @@ if (typeof module !== 'undefined') {
     KEEPS,
     keepBuild,
     wearBuild,
+    wornBuild,
     dropBuild,
     inBuild,
     practice,
