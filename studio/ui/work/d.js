@@ -724,7 +724,7 @@ function uCardFull(k, out = uTryFirst(k)) {
 acts.cout = (out, el) => {
   sfx('ui');
   uCardFull(el.dataset.k, out);
-  for (const e of qa('.cpk.try .cp4')) e.style.animation = 'none';
+  for (const e of document.querySelectorAll('.cpk.try .cp4')) e.style.animation = 'none';
 };
 acts.cput = (_, el) => {
   const k = el?.dataset?.k;

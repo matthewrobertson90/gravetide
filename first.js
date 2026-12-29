@@ -398,7 +398,9 @@ var GUIDE = (() => {
       turn = S.fights + '.' + S.turn,
       T = task(C),
       now = k => (k === 'start' ? S.quiet && S.turns + S.turn === 0 : k === 'boss' ? S.foes.some(e => e.boss && !e.slp && e.hp > 0) : k === 'wake' ? !S.quiet : false);
-    if (!box.hidden || S.over || spoke === turn || (typeof FIGHT !== 'undefined' && FIGHT.A?.busy)) return; /* never before the picture has shown it */
+    if (S.over || (typeof FIGHT !== 'undefined' && FIGHT.A?.busy)) return; /* never before the picture has shown it */
+    if (S.rise && !g.d.listen && !S.quiet) hush(); /* this one cannot wait for the next turn: it takes the place of whatever else was said */
+    else if (!box.hidden || spoke === turn) return;
     const say = (id, t) => {
       g.d[id] = 1;
       spoke = turn;

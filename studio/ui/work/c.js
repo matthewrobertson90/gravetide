@@ -1215,7 +1215,8 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
       return `${them} ${m.me ? `<b class="red">${tried ? 'You would stand in it too' : 'Stay and it takes you too'}: ${m.me} life, Guard or not.</b>` : `<b class="ok">It misses you.</b>`} `;
     },
     // the same in three or four words, for the button
-    mawS = P => (m => (m ? `it takes ${m.n || 'none'}` : ''))(mawL(P));
+    mawS = (P, slim) => (m => (!m || (slim && !m.n) ? '' : `${slim ? '' : 'it '}takes ${m.n || 'none'}, `))(mawL(P)),
+    slim_ = () => (A.mode === 'tall' && E.f.clientWidth < 480) || E.f.classList.contains('g-short'); // room for three words on End turn
   // what a card rings: each bell with its reason
   const rangT = N => {
     const q = FT.rang(S, N);
@@ -1415,7 +1416,7 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
           (cl
             ? `<button class="bare g-b g-do" data-g="call"><b>Call ${esc_(cl.p.n.replace(/^The /, 'the '))}</b><small>${cl.n} more${cl.pay ? ', and pay +50%' : ''}</small></button>`
             : ''),
-        top = `${S.rise ? mawT(P0) : FT.loud(S) && now_()?.N.rise ? '<b class="wrn">End the turn now, and the Listener opens under you next turn.</b> ' : ''}${soreT()}${loudT(P0)}${orderT_}${uSig.owes(S)}${handT(P0)}${three}${pn ? `<b class="red">Caught between ${pn.ids.map(i => nm(byId(i))).join(' and ')}.</b> ` : ''}${notes.length && S.w.open ? uShr.note(notes) + ' ' : ''}${A.dry?.n === C.n ? `<b class="wrn">${A.dry.s}.</b> ` : ''}${wk.length ? `<b class="wrn">Ending the turn wakes ${sleepT(wk)}.</b> ` : ''}${a ? `<b class="${a.ok ? 'ok' : 'wrn'}">${{ strip: 'Crates', run: 'He is away in', hold: 'Winch' }[S.aim.k]} ${AIMS.canLeave(S) ? S.aim.n : a.n}${S.aim.k === 'run' ? '' : `. ${a.s}`}.</b> ` : ''}${w ? `<b class="wrn">${w}</b> ` : ''}${goes ? `<b class="wrn">${deep ? 'The undertow carries you' : 'You are moved'} to the marked square${S.me.g ? ', and half of your Guard is lost' : ''}.</b> ` : ''}`;
+        top = `${S.rise ? mawT(P0) : FT.loud(S) && now_()?.N.rise ? '<b class="wrn">End the turn now, and the Listener opens under you next turn.</b> ' : ''}${soreT()}${S.rise ? '' : orderT_ || uSig.owes(S) + loudT(P0) /* one thing at a time: there is room for two or three lines */}${handT(P0)}${three}${pn ? `<b class="red">Caught between ${pn.ids.map(i => nm(byId(i))).join(' and ')}.</b> ` : ''}${notes.length && S.w.open ? uShr.note(notes) + ' ' : ''}${A.dry?.n === C.n ? `<b class="wrn">${A.dry.s}.</b> ` : ''}${wk.length ? `<b class="wrn">Ending the turn wakes ${sleepT(wk)}.</b> ` : ''}${a ? `<b class="${a.ok ? 'ok' : 'wrn'}">${{ strip: 'Crates', run: 'He is away in', hold: 'Winch' }[S.aim.k]} ${AIMS.canLeave(S) ? S.aim.n : a.n}${S.aim.k === 'run' ? '' : `. ${a.s}`}.</b> ` : ''}${w ? `<b class="wrn">${w}</b> ` : ''}${goes ? `<b class="wrn">${deep ? 'The undertow carries you' : 'You are moved'} to the marked square${S.me.g ? ', and half of your Guard is lost' : ''}.</b> ` : ''}`;
       s = `${optRow()}${act_}${top ? `<p class="do">${top}</p>` : ''}${dueT() || (top ? '' : `<p class="do">Nothing hits you if you end the turn now.</p>`)}`;
     }
     s = folk_('info', s, C) ?? s;
@@ -1647,7 +1648,7 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
       f = fell.length ? `${fell.join(' and ')} ${fell.length > 1 ? 'fall' : 'falls'}` : '';
     /* what you hold would open the Listener: then this button speaks of that */ {
       const q = !S.rise && (selI() >= 0 ? A.pre : A.sel?.t === 'sq' && A.there?.rise ? { N: A.there, then: A.walk } : null);
-      if (q?.N?.rise && q.then) return ['', 'End turn', q.then.dead ? 'then: you fall' : `then: ${mawS(q.then)}, ${q.then.me ? `you lose ${q.then.me}` : 'you nothing'}`, q.then.dead || q.then.me ? 'red' : 'ok'];
+      if (q?.N?.rise && q.then) return ['', 'End turn', q.then.dead ? 'then: you fall' : (s => `${s ? '' : 'then: '}${mawS(q.then, s)}${q.then.me ? `${s ? '' : 'you '}lose ${q.then.me}` : s ? 'not you' : 'and you lose nothing'}`)(slim_()), q.then.dead || q.then.me ? 'red' : 'ok'];
     }
     if (P.N.away) return ['dead', 'End turn', 'He gets away'];
     if (P.dead) {
@@ -1664,12 +1665,12 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
           (f && P.N.over !== 'won' ? `. ${f}` : ''),
         P.me > S.me.hp * 0.15 || (f && P.N.over !== 'won') ? 'red' : 'ok'
       ];
-    const slim = (A.mode === 'tall' && E.f.clientWidth < 480) || E.f.classList.contains('g-short'), // a phone has room for three words
+    const slim = slim_(),
       N = P.N.aim,
       last = S.aim?.k === 'strip' && S.aim.n < S.aim.need && N?.n >= S.aim.need; /* the crate that is enough */
     if (last && !as) return ['', 'End turn', `${slim ? 'Last crate' : 'Last crate: then leave and win, or stay'}${P.me ? `. Lose ${P.me}` : ''}${f ? `. ${f}` : ''}`, P.me || f ? 'red' : 'ok'];
     /* lit only when nothing useful is left: no card, and no step while something would still find you */ const out = !S.hand.some((k, i) => FT.aims(S, i).length) && !(P.me > 0 && Object.keys(FT.steps(S)).length);
-    return [out ? 'go' : '', 'End turn', as + (!slim && !as && S.aim && AIMS.ok(S.aim.k) && AIMS.look(S, P)?.st === 'on' ? (S.aim.k === 'hold' ? 'winch turns, ' : 'crate comes up, ') : '') + (P.maw && !as ? `${mawS(P)}, ` : '') + (P.me > 0 ? `lose ${P.me}${(k => (k.length ? `, ${k.map(q => WORDS[q].n).join(' and ')}` : ''))(Object.keys(FT.leaves(P.N, P.N.ev)))}` : as ? 'nothing' : P.maw ? 'you nothing' : slim ? 'lose nothing' : 'nothing gets through') + (f ? `. ${f}` : ''), P.me > 0 || f ? 'red' : 'ok'];
+    return [out ? 'go' : '', 'End turn', as + (!slim && !as && S.aim && AIMS.ok(S.aim.k) && AIMS.look(S, P)?.st === 'on' ? (S.aim.k === 'hold' ? 'winch turns, ' : 'crate comes up, ') : '') + (P.maw && !as ? mawS(P, slim) : '') + (P.me > 0 ? `lose ${P.me}${(k => (k.length && !(slim && P.maw) ? `, ${k.map(q => WORDS[q].n).join(' and ')}` : ''))(Object.keys(FT.leaves(P.N, P.N.ev)))}` : as ? 'nothing' : P.maw ? 'not you' : slim ? 'lose nothing' : 'nothing gets through') + (f ? `. ${f}` : ''), P.me > 0 || f ? 'red' : 'ok'];
   }
   // what ending the turn would cost for good: you, or the one you hired. One of the raised dead does not count
   const risk = () => {
@@ -1884,7 +1885,7 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
         lines = tight && !open;
       uHtml(
         el,
-        `<span class="art" style="background-image:url(assets/skill/${c.art}.webp)"></span><span class="fr"></span><span class="bd"><b class="nm">${c.n}</b>${why_ ? `<em class="wh${cost > c.cost ? ' up' : ''}">${why_[lines || M === 'side' ? 1 : 0]}</em>` : ''}<span class="${lines ? 'fg' : 'tx'}">${lines ? uSig.figures(S, c) : words(full)}</span>${L.length || S.quiet ? '' : `<span class="wy">${why(i)[0]}</span>`}</span><span class="co${cost > c.cost ? ' more' : cost < c.cost ? ' less' : ''}">${cost}</span>${rigs ? `<span class="rg">${'<i></i>'.repeat(rigs)}</span>` : ''}${kindOn() && !A.sel && A.ways?.card.has(k.u) ? `<span class="wy pr">${A.ways.card.get(k.u)}</span>` : ''}${uSig.cuff(k)}${uSig.pin(S, k, keepU.has(k.u))}`
+        `<span class="art" style="background-image:url(assets/skill/${c.art}.webp)"></span><span class="fr"></span><span class="bd"><b class="nm">${c.n}</b>${why_ ? `<em class="wh${cost > c.cost ? ' up' : ''}">${why_[lines || M === 'side' ? 1 : 0]}</em>` : ''}<span class="${lines ? 'fg' : 'tx'}">${lines ? uSig.figures(S, c) : words(full)}</span>${L.length || S.quiet ? '' : `<span class="wy">${why(i)[0]}</span>`}</span><span class="co${cost > c.cost ? ' more' : cost < c.cost ? ' less' : ''}">${cost}</span>${rigs ? `<span class="rg">${'<i></i>'.repeat(rigs)}</span>` : ''}${kindOn() && !A.sel && A.ways?.card.has(k.u) ? `<span class="wy pr">${A.ways.card.get(k.u)}</span>` : ''}${FT.rings(S) && L.length ? `<i class="bl${(S.din || 0) + T10.din.card >= FT.dinFull(S) ? ' last' : ''}" aria-hidden="true"></i>` : ''}${uSig.cuff(k)}${uSig.pin(S, k, keepU.has(k.u))}`
       );
       el.full = `${w}.${hh}.${full}`;
       const O = open ? uSig.open(M, r, x, y, w, hh, k.hid) : null;
@@ -1899,7 +1900,7 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
       el.classList.toggle('way', !!(kindOn() && !A.sel && A.ways?.card.has(k.u)));
       el.classList.toggle('teach', !up && L.length > 0 && !S.quiet && (A.way ? A.way === k.u : typeof FIRST !== 'undefined' && FIRST.about(C, c.ty)));
       el.classList.toggle('t-' + c.ty, true);
-      el.setAttribute('aria-label', `${c.n}, ${cost} breath. ${FT.text(S, c)}`);
+      el.setAttribute('aria-label', `${c.n}, ${cost} breath. ${FT.text(S, c)}${FT.rings(S) && L.length ? ' Rings a bell.' : ''}`);
       el.style.zIndex = open || up ? 30 : j + 1;
       const [dx, dy, s] = O ? [O.x - x, O.y - y, 1] : k.hid && !up ? (M === 'side' ? [-10, 0, 1] : [0, -5, 1]) : up ? (M === 'tall' ? [0, r.w < 520 ? 0 : -Math.min(22, y + 14), 1.04] : [M === 'side' ? -12 : 0, 0, 1.04]) : [0, 0, 1],
         go = () => {

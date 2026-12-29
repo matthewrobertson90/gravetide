@@ -18,3 +18,23 @@ Running list. What was chosen, what else was considered, why.
 | 13 | Detail on the board | A sea chart: bands, one line, one sounding for each band | Fainter figures; figures only near you; a third step of the eye | Same truth, about a quarter of the marks |
 | 14 | Exact figures | While Move is open, or on touch | Always, as in 12.0 | You asked for less at rest; the exact price matters when you are about to step |
 | 15 | Monsters who cannot reach you | No sign at rest | A small grey sword, as before | It said nothing you could act on |
+
+## After two cold players: meaning, words, dialogs (t-play)
+| # | Decision | Chosen | Also considered | Why |
+|---|---|---|---|---|
+| 201 | How the Din says what it will do | Before the card or step: how many it takes, who, and what it takes from you, on End turn and in the words; the ground it would open on is outlined | Skulls over heads only; a figure only once it is open | "It will swallow these three" is the line that would have made her use it |
+| 202 | "Guard or not" | In every line that names the price | Only in the panel of the Din | Nobody opened the panel |
+| 203 | What a card rings | A small bell on the card if it rings by itself, red if it is the last; deaths are said once it is aimed | A count on every card, deaths guessed | Before it is aimed nobody knows who dies |
+| 204 | Making the way out worth it | One square is free as it opens | Bells add nothing outside it; a breath for luring; two free squares; a dearer swallow | Measured (BALANCE.md 7). The first two changed nothing, two squares make leaving automatic, a dearer one is a tax |
+| 205 | Lines about the bells | At the first bell, one short of the last, and when it opens (that one may interrupt) | One line at two bells, as before | He never saw a reason to look |
+| 206 | Rope, red ground, anchor, skulls | One line of Dot's each, the first time it is there | All on the third map; a legend | At the moment it matters, one a turn |
+| 207 | "Red ignores Guard" | The figures agree and were left. Said in words: Guard holds on this square only | Counting Guard on red squares | Guard stays behind when you step, so red is true. His own square is safe, but his body and the lamp hide it |
+| 208 | A new card and a full deck | It comes along for one map, then "Which one stays?" | A fifth place from the start; the new card always in; as before, with better words | Trying costs nothing and can be taken back. A fifth place changes the first maps |
+| 209 | Which card makes room at first | The one of the same sort, never his only Guard card | The one played least; none marked | A choice has to stand there for Try it to be one tap. It is no advice |
+| 210 | Asked after a lost map as well | Yes | Only after a win | He has tried it |
+| 211 | Leaving Practice | "Nothing is won here and nothing is lost", Stop practising | No question at all | One stray tap should not end it |
+| 212 | Back with nothing in hand | The menu, and Back again closes it | Leave at once; nothing | As before, but it can never leave the page by accident |
+| 213 | Half of your Guard | "Your Guard goes from 94 to 47", and nothing if the hit ends the fight | -47 Guard, with a reason | A figure with a minus was read as a mistake |
+| 214 | Orders | A short line of their own (`ORDERS.s`), said in the first turn an order stands and first when touched | The long text at once | One for One said nothing |
+| 215 | The Slate | "Kill somebody within 3 turns, or lose 13 life", after borrowing and in its last turn | Always, while a mark is open | Two moments are enough |
+| 216 | Footing | One line first, the ways as buttons that say what counts, the rest below | A title on hover, as before | A finger does not hover |
