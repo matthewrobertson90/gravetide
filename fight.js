@@ -1937,11 +1937,12 @@ const FT = (() => {
 
   // ---------- the shore: who sleeps, who wakes ----------
   // early bosses have less life than their tier would give them: T10.bossLow of it up to tier T10.bossFlat, all of it from T10.bossTo on
-  const bossLife = (X.bossLife = t => (t >= 1 && t < R.bossTo ? R.bossLow + (1 - R.bossLow) * Math.max(0, (t - R.bossFlat) / (R.bossTo - R.bossFlat)) : 1));
+  // 13.0: and from tier 5 on more and more of it, T10.bossL times as much from T10.bossTo on: he has footing, and a build that works does three times as much
+  const bossLife = (X.bossLife = t => (t < 1 ? 1 : t < R.bossTo ? (R.bossLow + (1 - R.bossLow) * Math.max(0, (t - R.bossFlat) / (R.bossTo - R.bossFlat))) * (1 + (R.bossL - 1) * Math.max(0, (t - R.bossFlat + 1) / (R.bossTo - R.bossFlat + 1))) : R.bossL));
   const mk = (X.foe = (S, k, y, c, o = {}) => {
     const d = FOES[k] || BOSS[k] || PROPS[k],
       rare = o.r || 0,
-      hp = Math.max(1, Math.round(d.hp * (o.L || S.L) * [1, 1.5, 2.2][rare] * (o.x || 1) * (BOSS[k] ? bossLife(S.w.tier) * (S.w.tier >= 5 ? R.bossL : 1) : 1)));
+      hp = Math.max(1, Math.round(d.hp * (o.L || S.L) * [1, 1.5, 2.2][rare] * (o.x || 1) * (BOSS[k] ? bossLife(S.w.tier) : 1)));
     return {
       id: 'e' + ++S.eid,
       side: 'foe',
