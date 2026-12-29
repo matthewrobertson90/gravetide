@@ -2,7 +2,7 @@
 "Whatever skills you get at the start, as you naturally get a few items and passive tree nodes you quickly become a beast by default ... clear step changes in power as your build comes online later."
 
 ## What was measured
-`tools/builds.js`: three players with the same number of maps behind them, the same luck, on the same maps. **No plan**: the nearest stone at random, whatever has the larger figures, the first cards there are. **Planned**: `plans.js`. **Two half plans**. Think bot, 20 tries, 45 maps a cell, error about 7 points. Chart: `builds.png`.
+`tools/builds.js`: three players with the same number of maps behind them, the same luck, on the same maps. **No plan**: the nearest stone at random, whatever has the larger figures, the first cards there are. **Planned**: `plans.js`. **Two half plans**. Think bot, 20 tries, 45 maps a cell, error about 7 points. The table below is from before the last calibration (monsters and places as they were then); **the figures of the game as it is: `BALANCE.md`, chapter 0, and `builds.png`**.
 
 | Maps won at tier | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -19,16 +19,17 @@
 
 ## The design: a place works again
 One rule for all fifteen places of the tree (`WORKS` in fight_data.js, `works` in build10.js):
-- **Works again**: its great stone, 2 of its other stones, and 2 to 5 cards that go with it. Those cards do **twice** as much: what they hit for, the Guard they give, the Burn, Poison and Bleed they leave.
-- **Works in full**: 5 of its other stones and one more card. **Three times** as much.
+- **Works again**: its great stone, 2 of its other stones, and 2 to 5 cards that go with it. Those cards do **two and a half times** as much: what they hit for, the Guard they give, the Burn, Poison and Bleed they leave.
+- **Works in full**: 5 of its other stones and one more card. **Four and a half times** as much.
+- **Life**: whoever has a place that works has 25% more life, 50% when it works in full, once, however many work. It gives back what monsters gain from tier 6 to 13 (`T10.steep`).
 - What goes with it is asked of the card as he has it, so a rig or a line can make a card belong: Kindle on Split Volley counts for the Kiln, Rimebind on anything for the Ice House.
 - The rule of a Named or Kept thing counts as the stone it is named after, so a find can bring a build online early.
-- Four differ: the Long Count (cards land twice as your third or later), the Parish (whoever fights beside you as well), the Infirmary (life), the Bell Loft (asks for four and five cards that hit).
+- Four differ: the Long Count (cards land twice as your third or later), the Parish (whoever fights beside you as well), the Infirmary (life), the Bell Loft (asks for four and five cards that hit). The Steeplejack's own place lifts Thunder as well (half as hard again, twice).
 
 It is all in the kit. fight.js knows nothing of it, so every figure on every card, look ahead and preview has it in.
 
 **The steps** (planned builds against a map two tiers up, the day before and the day after, 45 each): works again 22 > 53% (comes at tier 8 to 9), works in full 36 > 72% (tier 11 to 13), an ordinary map between 68 > 69%. A build in one of the outer places changes over at level 18, about tier 13. Later a second place multiplies with the first.
-**Climb**: careers reach no tier later than before (tier 5 at map 5.7 and 5.9, tier 10 at 18 and 25, tier 16 at 42 and 59; 30 careers, 60 maps, whoever never got there counted as 61). `GEAR.might` counts a place as 1.8 and 3 tiers (`FIT.works`), a second one half.
+**Climb**: careers reach no tier later than before (tier 5 at map 5.7 and 5.9, tier 10 at 18 and 25, tier 16 at 42 and 59; 30 careers, 60 maps, whoever never got there counted as 61). `GEAR.might` counted a place as 1.8 and 3 tiers then, 2.4 and 3.8 now (`FIT.works`), a second one half. The climb was not measured again after the calibration.
 
 ## Changing a build
 Stones, rigs and cards were free to change already. What was missing: a way back, and a way to try. 
@@ -45,7 +46,6 @@ Stones, rigs and cards were free to change already. What was missing: a way back
 
 ## Limits
 - Bots. They do not plan combinations over turns, and cannot say whether it is fun.
-- Without a plan he still wins 78 to 89% at tiers 6 to 9: the target of 55 to 70 is met from tier 10 on. Nothing new comes to anybody before tier 8, so only monsters can change that (T10).
+- Nothing new comes to anybody before tier 8, so up to there a plan is worth little.
 - Somebody without a plan stumbles into a working place too: about half by tier 16.
-- Two half plans do as well as one: they mostly share the place next to where the class begins.
 - Outer places cost 17 points for the second step, the far ones 21 to 29.
