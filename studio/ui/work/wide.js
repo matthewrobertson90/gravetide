@@ -31,7 +31,9 @@ const uShr = (() => {
   let AC = {}; const across = (R, y, c) => { if (AC.R !== R || AC.n !== R.n || AC.S !== R.S) AC = { R, n: R.n, S: R.S }; const k = y + ',' + c; return k in AC ? AC[k] : (AC[k] = R.quiet ? OPEN.across(R, y, c) : null); }, past = (R, y, c) => { const p = across(R, y, c); return p ? low(p.n) : ''; };
   // he set out for a place and somebody else woke: the picture says so under their name, and the words under the board on the first turn
   const walk = (R, y, c, n) => { const was = R.S.ev.length, aim = R.w.packs.find(p => p.y === y && p.c === c && p.mem.length)?.i, did = OPEN.walk(R, y, c, 1), e = R.S.ev.slice(was).find(e => e.t === 'wake'); if (did && e && n && !R.S.ev.slice(was).some(e => e.t === 'wake' && e.pk === aim)) { const p = R.w.packs[e.pk]; e.n ||= up(p.n); e.way = `In your way to ${low(n)}`; R.S.ev.push({ t: 'note', way: 1, n: up(p.n), s: `They stood in your way to ${low(n)}` }); } return did; };
-  const named = (R, y, c) => spots(R).find(s => s.y === y && s.c === c)?.n || OPEN.targets(R, 9).find(t => t.y === y && t.c === c)?.n;
+  // who or what is on a square: whoever is there to be met before a place that has been emptied under him
+  const spotAt = (R, y, c) => spots(R).filter(s => s.y === y && s.c === c).sort((a, b) => !!b.p?.mem.length - !!a.p?.mem.length)[0];
+  const named = (R, y, c) => spotAt(R, y, c)?.n || OPEN.targets(R, 9).find(t => t.y === y && t.c === c)?.n;
   // the big button carries on to where he said. With nothing said it opens the plan: it never picks a place, and it is not lit
   X.end = (R, all) => {
     all ||= innerWidth > 480 && !$('fight').classList.contains('g-short'); // a narrow button has no room for who sleeps on the way: the rows and the plan say it
@@ -165,7 +167,7 @@ const uShr = (() => {
   // ---------- buttons ----------
   X.press = (R, k, b) => {
     const ask = q('#fight .g-ask'), v = k.split(':'); if (v[0] === 'pow') return toast(`${RULES[b.dataset.v].n}. ${DOWN.say(b.dataset.v)}`, 3600); if (v[0] === 'hunt') { sfx('open'); return uHunt.sheet(R, ask); } if (v[0] === 'hq') return uHunt.pick(R, +v[1], ask); if (v[0] === 'at') { sel = v[1]; sfx('ui'); return big(R, ask); } if (v[0] === 'down') { X.town('atlas'); return acts.down(); } if (v[0] === 'plan') { sel = null; sfx('open'); return big(R, ask); } ask.hidden = true;
-    if (v[0] === 't') { const [y, c] = v[1].split(',').map(Number), t = spots(R).find(s => s.y === y && s.c === c) || OPEN.targets(R, 99).find(t => t.y === y && t.c === c); O(R).to = t?.p?.kind === 6 ? 'hunt' : t?.id ?? null; return FIGHT.act(R => walk(R, y, c, named(R, y, c))); } if (v[0] === 'jump') return FIGHT.act(R => OPEN.jump(R, v[1])); if (v[0] === 'call') return FIGHT.act(R => OPEN.call(R)); if (v[0] === 'ring') { sfx('a_bell'); return FIGHT.act(R => OPEN.ring(R)); } if (v[0] === 'take') return FIGHT.act(R => OPEN.takeBell(R));
+    if (v[0] === 't') { const [y, c] = v[1].split(',').map(Number), t = spotAt(R, y, c) || OPEN.targets(R, 99).find(t => t.y === y && t.c === c); O(R).to = t?.p?.kind === 6 ? 'hunt' : t?.id ?? null; return FIGHT.act(R => walk(R, y, c, named(R, y, c))); } if (v[0] === 'jump') return FIGHT.act(R => OPEN.jump(R, v[1])); if (v[0] === 'call') return FIGHT.act(R => OPEN.call(R)); if (v[0] === 'ring') { sfx('a_bell'); return FIGHT.act(R => OPEN.ring(R)); } if (v[0] === 'take') return FIGHT.act(R => OPEN.takeBell(R));
     if (v[0] === 'home') return FIGHT.act(R => OPEN.home(R)); if (v[0] === 'town') return X.town(v[1]); if (v[0] === 'quit') { DOWN.giveUp(R); return FIGHT.over(0); }
   };
   // the menu button: where you may go from here, and what leaving costs

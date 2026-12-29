@@ -27,7 +27,7 @@ KIT="""()=>{globalThis.TW={num:['nobody','one','two','three','four','five','six'
   const rows=[...document.querySelectorAll('.g-rows .g-row')].filter(b=>b.dataset.g.startsWith('p:t:'));say(rows.length&&rows.length<4,'rows: '+rows.length);say(rows.some(b=>b.classList.contains('goal')),'the way straight to him is one of them');
   for(const b of rows){const [y,c]=b.dataset.g.slice(4).split(',').map(Number),k=R.w.packs.find(q=>q.y===y&&q.c===c&&q.mem.length),r=b.innerText.replace(/\\s+/g,' '),x=OPEN.across(R,y,c);if(k){const S=k.kind===6?H.S:k.S;say(r.includes(String(S))&&r.includes(MIGHT.word(h,S).n),'a row: strength and word '+S+' '+r);if(k.kind===6)say(H.left?r.includes(H.left+' with'):/Alone/.test(r),'his row: how many '+r);else{const d=Math.min(H.left,OPEN.worth(h,p,k));say(!H.left?!/raws/.test(r):r.includes(`Draws ${this.num[d]} away`),'a row: draws '+d+' '+r)}}say(!!x===/Past/.test(r)&&(!x||r.includes(x.n.replace(/^The /,''))),'who lies on the way '+(x&&x.n)+' '+r)}
   if(/undefined|NaN|First:|to go\\b/.test(document.querySelector('#fight').innerText))o.push('words that should not be there: '+document.querySelector('#fight').innerText.slice(0,300));const ms=OPEN.stepText(h);if(ms&&document.querySelector('.g-info').innerText.includes(ms))o.push('the mission is spoken of on the board');return o}}}"""
-THIN="""()=>{const S=C.S;S.waves=[];const w=OPEN.hunt(h).it.who,L=S.foes.filter(e=>!e.slp&&!e.prop&&e.hp>0).sort((a,b)=>(b.k===w)-(a.k===w)||Math.hypot(a.y-S.me.y,a.c-S.me.c)-Math.hypot(b.y-S.me.y,b.c-S.me.c));L.slice(1).forEach(e=>e.hp=0);if(L[0])L[0].hp=1;S.me.hp=S.me.max;C.past=[];C._a=null;C.n++;F.rest(FIGHT.view());FIGHT.paint();FIGHT.hand()}"""
+THIN="""()=>{const S=C.S;S.waves=[];const w=OPEN.hunt(h).it.who,L=S.foes.filter(e=>!e.slp&&!e.prop&&e.hp>0).sort((a,b)=>(b.k===w)-(a.k===w)||Math.hypot(a.y-S.me.y,a.c-S.me.c)-Math.hypot(b.y-S.me.y,b.c-S.me.c));L.slice(1).forEach(e=>e.hp=0);if(L[0])L[0].hp=1;S.me.hp=S.me.max=9999;C.past=[];C._a=null;C.n++;F.rest(FIGHT.view());FIGHT.paint();FIGHT.hand()}"""
 BOT="""()=>{const S=C.S,A=FIGHT.A;if(A.busy||S.over||C.ask||S.quiet)return;let b=null,bv=0;for(let i=0;i<S.hand.length;i++)for(const a of FT.aims(S,i)){const N=FT.copy(S);FT.play(N,i,a);const v=FT.diff(S,N).reduce((s,x)=>s+(x.side==='foe'?x.d+(x.dead?40:0):0),0);if(v>bv){bv=v;b=[S.hand[i].u,a]}}if(b)return FIGHT.playCard(b[0],b[1]);FIGHT.endTurn();FIGHT.A.sure&&FIGHT.endTurn()}"""
 def ok(c,m):
     global bad,n
@@ -72,6 +72,7 @@ for z in WANT:
             for _ in range(14):
                 rest()
                 if not t.js("()=>C.S.quiet"): break
+                if t.js("()=>!!document.querySelector('.g-on')"): t.js("()=>{const b=document.querySelector('.g-end');b.click();b.click();b.click()}"); rest(); ok(t.js("()=>C.S.quiet"),f'{z}: hammering the big button has woken somebody')
                 ok(t.js("()=>!!C.w.o.to"),f"{z}: on the way to {v['k']} the choice is forgotten"); t.js("()=>(document.querySelector('.g-on')||document.querySelector('.g-end')).click()"); g.wait_for_timeout(120)
             who=t.js("()=>[...new Set(C.S.foes.filter(e=>!e.slp&&!e.prop&&e.hp>0).map(e=>C.w.packs[e.pk]?.key))]"); ok(who,f"{z}: walked to {v['k']} and nobody woke"); exp=t.js("L=>L.filter(k=>k&&k!=='hunt').map(k=>C.w.packs.find(p=>p.key===k)).reduce((s,p)=>s+OPEN.worth(h,C.w.o.p,p),0)",who); him='hunt' in who
             if him:
@@ -83,6 +84,8 @@ for z in WANT:
             rest()
             if him:
                 g.wait_for_timeout(2600); p=t.js("()=>{const e=document.querySelector('#prize');return e?e.innerText:''}"); ok('beaten' in p and 'undefined' not in p,f'{z}: what he had is held up: {p[:120]}'); shot('prize'); g.wait_for_timeout(1500); t.js("()=>document.querySelector('#prize .go')?.click()"); g.wait_for_timeout(1500); shot('next')
+                ok(t.js("()=>!!C&&!C.over"),f'{z}: the trip ended under the test')
+                if t.js("()=>!C"): break
                 ok(t.js("w=>OPEN.hunt(h).w===w+1&&OPEN.hunt(h).left===OPEN.hunt(h).need",w0[0]),f'{z}: the next hunt begins with everybody'); ok(t.js("()=>/Who is next/.test(document.querySelector('.g-hs')?.innerText)&&!!document.querySelector('.g-hs [data-g=\"p:home\"]')"),f'{z}: whom next, or home'); all_(t.js("()=>TW.truth(document.querySelector('.g-hs'),C.w.o.p)"),f'{z}, whom next'); break
             now=t.js("()=>OPEN.hunt(h).left"); ok(now==max(0,v['left']-exp),f"{z}: {who} was said to draw {exp} away ({v['said']}), and of {v['left']} there are {now}")
             told=t.js("()=>document.querySelector('.g-info').innerText"); NUM=['nobody','one','two','three','four','five','six','seven','eight']; d=v['left']-now
