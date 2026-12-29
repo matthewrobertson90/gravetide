@@ -23,4 +23,6 @@ const find = (t, kind) => GEAR.found('reaver', t, { kind });
 
 // 4. a bag fuller than it should be, with what may never be sold, comes through the save whole
 { const h = grown(); for (let b = 0; b < KEEPS; b++) { for (const k of Object.keys(GEAR.SLOT)) h.gear[k] = find(6, GEAR.KIND(k)); keepBuild(h); h.bag.push(...Object.values(h.gear)); h.gear = {}; } for (let i = 0; i < 45; i++) h.bag.push(GEAR.named(i % 60, 8)); const m = mendHero(js(h)); eq(m.bag.length, h.bag.length, 'things in the bag'); ok(J(m).length < 300000, 'and the save is far from its limit'); }
+// 5. a kept build of which half was written can still be shown and put on (the page asks where its tree begins)
+for (const t of [undefined, [], 'x', [null, 9999]]) { const h = grown(), was = h.tree.slice(); keepBuild(h, 'x'); const q = js(h); q.builds[0].tree = t; const m = mendHero(q); ok(GEAR.TREE[m.builds[0]?.tree[0]]?.k === 'start', 'a tree cut short: ' + J(t)); ok(wearBuild(m, 0).ok && J(m.tree) === J(was), 'and nothing breaks'); }
 console.log(`${n} looked at, ${bad} failed`); process.exitCode = bad ? 1 : 0;

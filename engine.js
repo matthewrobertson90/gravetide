@@ -206,7 +206,7 @@ function mendHero(h) {
     .slice(0, KEEPS)
     .map((b, i) => ({
       n: typeof b.n === 'string' && b.n ? b.n.slice(0, 24) : 'Build ' + (i + 1),
-      tree: A(b.tree).filter(i => Number.isInteger(i) && GEAR.TREE[i]),
+      tree: [GEAR.START[h.cls], ...A(b.tree).filter(i => Number.isInteger(i) && GEAR.TREE[i] && GEAR.TREE[i].k !== 'start')] /* it always begins where his class does: wearBuild and the page count on it */,
       deck: A(b.deck).filter(k => own(CARDS, k)).slice(0, 6),
       rigs: Object.fromEntries(Object.entries(O(b.rigs)).filter(([c]) => own(CARDS, c)).map(([c, L]) => [c, A(L).filter(k => own(RIGS, k)).slice(0, 3)])),
       gear: Object.fromEntries(Object.entries(O(b.gear)).filter(([k, v]) => own(GEAR.SLOT, k) && ['string', 'number'].includes(typeof v))),
