@@ -1821,7 +1821,7 @@ const FT = (() => {
       /* turned: a boss who has been turned, or a boss or a rival who has turned to face you, looks this way now, and what he winds up has gone with him */
       const turned = v && v.hp > 0 && ((v.boss && v.int?.turned) || N.cnt['_round' + v.id]) && (v.f[0] !== u.f[0] || v.f[1] !== u.f[1]) ? v.f : null;
       /* off: what he was about to do comes to nothing. The Might he would have given, or 'call' */
-      const off = v?.int?.off && !u.int?.off ? u.int.might || 'call' : null;
+      const off = v?.int?.off && u.int && !u.int.off ? u.int.might || 'call' : null; // whoever sleeps has nothing in mind yet
       /* fool: he will strike a friend now */
       const fool = v?.fool && !u.fool ? 1 : 0;
       if (d || turned || off || fool || ft != null || Object.keys(st).length || (v && (v.y !== u.y || v.c !== u.c)))
