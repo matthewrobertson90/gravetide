@@ -1386,7 +1386,12 @@ Object.assign(Field.prototype, {
     }
     this.aimPaint(x, I); // what a map without a boss asks for (6_aim.js)
     const M = I.me;
-    if (M && on(M[0])) edge([M], 'rgba(255,214,140,.85)', 5);
+    if (M && on(M[0])) {
+      /* your own square says by its rim what the ground beside you says, because you and your lamp cover it: pale where nothing gets through, dark with a red line where it does */ const own = I.ground?.ok && I.ground.L.find(q => q.own),
+        bad = own && own.k && own.k !== 'safe';
+      if (bad) edge([M], 'rgba(14,3,4,.92)', 15);
+      edge([M], bad ? '#ff6a48' : own ? '#fff4d6' : 'rgba(255,214,140,.85)', bad ? 5 : own ? 6 : 5);
+    }
     const R = (I.red || []).filter(p => on(p.y)),
       now = R.filter(p => p.d || !p.soon),
       soon = R.filter(p => !p.d && p.soon);
@@ -1524,6 +1529,7 @@ Object.assign(Field.prototype, {
       }
   },
   drawGrid(G, gl, B) {
+    this.tide(G, gl); /* where it is safe (6_ground.js) */
     this.lay(G);
     if (!this.mtx || this.mtg !== G) {
       this.mtx = G.tex(1, 1, false, true);
@@ -1651,6 +1657,7 @@ Object.assign(Field.prototype, {
       this.threads(x);
       this.lines(x);
     }
+    if (calm_) this.ownRim(x);
     if (calm_) this.tethers(x);
     for (const v of L) this.bar(x, v);
     if (calm_) this.onBodies(x);
@@ -1927,7 +1934,7 @@ Object.assign(Field.prototype, {
       out.push(q);
       hard.push(q);
     }
-    for (const p of this.fgL || []) soft.push(p);
+    for (const p of this.fgL || []) (I.free ? hard : soft).push(p); /* while Move is open the figures on the squares are what you asked for: no plate lies on one */
     const rank = u => (u.hot || u.s.warn ? 0 : u.s.to === 'me' ? 1 : u.s.to || u.s.miss ? 2 : u.s.idle ? 4 : 3);
     U.sort((a, b) => rank(a) - rank(b) || b.v.Y - a.v.Y);
     // near his head first, then in widening rings: beside it, over it, down his side

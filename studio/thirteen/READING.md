@@ -6,8 +6,10 @@ The owner: "at the moment it makes the board too messy and busy", then: "it's no
 
 | Thing | Means | Never |
 |---|---|---|
-| Ground in pale light, brightest along its edge | You can step there and it costs no life | the green of water |
-| Dark ground, black where it is deadly | You can step there and it costs life, the darker the more | |
+| Stone in the light: its own relief stands out, brightest along the edge | You can step there and it costs no life | an even veil |
+| Red line where the dark begins | The edge between the two, on the dark side only | round anything safe |
+| Rim of your own square, its near half before your feet | Pale: nothing gets through to you. Red on dark: it does. Guard counted | |
+| Ground under dark water, black where it is deadly | You can step there and it costs life, the darker the more | |
 | **Tally**: a cast plate with a figure | Life you lose if you step there and end the turn, Guard counted | a range, or a guess |
 | Black token with a skull | You would fall there | |
 | Glass beads | Breath to get there, one each. No bead: free | |
@@ -42,6 +44,9 @@ Unchanged from 12: the hired hand's green way, "Falls", what a map asks for, a k
 Whoever something happens to has one place over his head. In it one figure, large: blows add up in it, so it ends where the card, or End turn, said it would. Under it one line: the one or two words that weigh most (`RANK`). What a wedge, a shield or a life bar shows by itself gets no words. A place lies on no other, on no life, plate or banner: it moves aside, then loses its line, then is smaller, then waits. Use `tell` (a figure or words), `kept_` (Guard took it), `lays_` (a word laid on him), `pop` (a spot). Never write to `N` yourself.
 Plates (`signLay`, `weighLay`) keep off you, off life bars and off each other; one that had to move has a thread (`toHim`), and a finger on it means its owner. Banners go where nobody stands and are gone about a second after you may act, at once if they touch a plate.
 `GP=8212 python3 tests/crowd.py [sizes] [folder]` measures all this in the page, picture by picture. Run it after any change here.
+
+## The ground (`studio/fx/src/6_ground.js`)
+`chartOf` gives the shapes, `tideMask` paints them small, `tide` draws them in two strokes under the squares. The first MULTIPLIES the ground, so light and dark take the relief of the stone itself. Do not lay a colour over the ground instead: that is what looked like concrete. Light and dark must be told apart in grey. If the shader fails, `chartOf` paints flat washes.
 
 ## Where
 `studio/fx/src/6_sight.js`: `chartOf` (light and dark), `tallies`, `chalked` (a keg's field), `slams`, `seal cast haul stud` for the plates. `coast` and `trail` make loops with round corners from squares, `lay_` lays a strip along points, `plate_` draws a plate as long as it must be. All on the ground is painted into the sheet of marks (`MS` finer on a fine screen) and only when something changes. Signs and your own plate: `signBox signs mineBox mineTag threads` in `6_ten.js`. Who is told what: `signs missing paint` in c.js.

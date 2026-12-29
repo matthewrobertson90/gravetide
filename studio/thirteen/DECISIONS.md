@@ -56,6 +56,13 @@ Running list. What was chosen, what else was considered, why.
 | 118 | Wreckage and sleepers | Wreckage a fifth darker, sleepers in a stronger pale light | A sign over sleepers; warm wreckage | Nothing new on the board |
 | 119 | Text under the board that is too long | Smaller, then without the Guard sum, then without blow by blow, then whole sentences from the end | Scrolling; a third line | Half a line is worse than none, and the plates say the blows |
 | 120 | A finger on a plate | Means its owner | The square under it | The plate may now hang away from him |
+| 121 | What safe ground looks like | Lantern light on the stone itself, multiplied into its relief, with a few glints; brightest at the edge | An even pale veil, as before; the edge alone; safe ground untouched | The veil looked like concrete on every ground, and the edge alone broke into pieces |
+| 122 | What danger looks like | The same stone under dark water, darker the more it costs. Red only as a thin line where it begins | A red wash; nearly black water with a broad red lip | The wash was the loudest shape on the board. Nearly black was too close to deep water |
+| 123 | A thin rope while Move is open | No | Yes | With figures, beads and studs there already it is one thing too many, and nobody had understood the rope. Weighed, not drawn |
+| 124 | Your own square | The near half of its rim over the lamp, pale or red | A second plate; a mark under your life; the whole square tinted | The body and the lamp hide the ground. A rim is the smallest thing that is still seen |
+| 125 | Plates while Move is open | Never on a square's figure | Smaller plates | The figures are what was asked for |
+| 126 | The bell on a card | Under the price over the picture; beside the price on short cards; at the lower edge on a phone's full cards | Lower right corner, as it was | There it lay on words |
+| 127 | The pennant of a captain who stands right below you | On his other side | Behind you | It hid the figure on your shield |
 
 ## After two cold players: meaning, words, dialogs (t-play)
 | # | Decision | Chosen | Also considered | Why |

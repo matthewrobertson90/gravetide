@@ -361,7 +361,7 @@ var GUIDE = (() => {
       // the ground, one thing at a time, each when it is first there to be seen and matters
       ['skull', 0, S => onSq(S, 'fall'), () => '<b>A skull on the ground:</b> end your turn there and you fall.', 1],
       ['hold1', 0, S => S.me.g > 0 && mySq(S) === 'safe' && onSq(S, 'hurt'), () => '<b>Guard keeps this square safe.</b> Step onto red and it stays behind.', 1],
-      ['opts', 0, S => onSq(S, 'safe') && onSq(S, 'hurt'), () => '<b>Pale ground is safe.</b> End your turn on red and it costs life.', 1],
+      ['opts', 0, S => onSq(S, 'safe') && onSq(S, 'hurt'), () => '<b>Lit ground is safe.</b> End your turn in the dark: it costs life.', 1],
       ['falls', 1, S => !!FIGHT.A.I?.sign && [...FIGHT.A.I.sign].some(([id, q]) => q.k === 'skull' && q.good && /^e/.test(id)), () => '<b>Dies, over his head:</b> he falls when you end the turn.', 1],
       ['eye', 6, S => FT.awake(S).length >= 6 && FIGHT.figs(), () => '<b>Too much to read?</b> The eye at the top shows less.', 1],
       ['hand', 4, real, () => (h.cls === 'binder' ? '<b>Your dead act after you.</b>' : '<b>Your hired hand acts after you.</b>') + ' Tap them to give an order.'],
