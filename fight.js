@@ -1725,7 +1725,7 @@ const FT = (() => {
     }
   };
   const thunder = S => {
-    const v = sc(S, 'strike', R.thunder),
+    const v = Math.round(sc(S, 'strike', R.thunder) * (S.K.th || 1)),
       rods = S.pals.filter(p => p.hp > 0 && p.k === 'rod'),
       L = awake(S).filter(e => e.st.shock || rods.some(r => gap(r, e) <= 1) || has(S, 'thunderall')),
       arcs = S.store || 0,

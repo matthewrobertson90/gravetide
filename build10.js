@@ -1786,6 +1786,7 @@ const GEAR = (() => {
       const cd = ids.filter(k => W.ok(had[k])), n = W.n || WORKS.n, at = !g ? 0 : st >= WORKS.st[1] && cd.length >= n[1] ? 2 : st >= WORKS.st[0] && cd.length >= n[0] ? 1 : 0, x = at ? WORKS.x[at - 1] : 1;
       if (at) {
         if (W.life) s.life *= W.life[at - 1];
+        if (W.thunder) L.th = W.thunder[at - 1];
         for (const k of W.all ? ids : cd) W.all ? count(cards[k], at) : lift(cards[k], x);
       }
       L.push({ w: w.id, g, st, cd, at, x, need: [WORKS.st, n] });
@@ -1803,7 +1804,7 @@ const GEAR = (() => {
   X.worksText = (id, at, more) => {
     const W = WORKS[id], i = at - 1;
     if (W.all) return more ? `they do half as much again as well. ${lifeT(i)}` : `Every card that hits or gives Guard lands twice as your third or later in a turn${i ? ', and does half as much again' : ''}. ${lifeT(i)}.`;
-    const n = WORKS.x[i], x = `${{ 1.5: 'half as much again', 2: 'twice as much', 2.5: 'two and a half times as much', 3: 'three times as much', 3.5: 'three and a half times as much', 4: 'four times as much', 4.5: 'four and a half times as much' }[n] || n + ' times as much'}`, and = W.life ? `, and you have ${Math.round((W.life[i] - 1) * 100)}% more life on top` : W.side ? ', and so does whoever fights beside you' : '';
+    const n = WORKS.x[i], x = `${{ 1.5: 'half as much again', 2: 'twice as much', 2.5: 'two and a half times as much', 3: 'three times as much', 3.5: 'three and a half times as much', 4: 'four times as much', 4.5: 'four and a half times as much' }[n] || n + ' times as much'}`, and = W.life ? `, and you have ${Math.round((W.life[i] - 1) * 100)}% more life on top` : W.side ? ', and so does whoever fights beside you' : W.thunder ? `, and Thunder strikes ${{ 1.5: 'half as hard again', 2: 'twice as hard' }[W.thunder[i]]}` : '';
     return more ? `they do ${x}${and}. ${lifeT(i)}` : `Cards that ${W.c} do ${x}${and}. ${lifeT(i)}.`;
   };
   const NM = { reaver: 'Tallyman', pyre: 'Wrecklight', storm: 'Steeplejack', stalker: 'Smuggler', binder: 'Wakekeeper' };
@@ -1888,7 +1889,8 @@ const GEAR = (() => {
       s,
       ps,
       r,
-      wk,
+      wk: [...wk],
+      th: wk.th || 1, // how much harder Thunder strikes
       hooks: FT.hooks(r),
       cards,
       deck: list,
