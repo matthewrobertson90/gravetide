@@ -9,7 +9,8 @@ Why: three people who had never seen the game played 13.0 or what came just befo
 - **Why a blow is so large**: touch it for its parts; End turn names the largest reason.
 - The Din and leaders are told in three lines with a picture, the rest behind More. The way out of the Listener says what it really costs.
 - Finds do not repeat a line you wear while another is of use; "You lose" compares what you really have.
-@@LAST@@
+- **Said wrongly, said rightly**: "Stand here" at the wreck stands on the wreck; whoever of yours dies by your own card is named before you play it; a play that leaves you worse off says by how much and who reaches you now.
+- Dot's first line about bells comes at the first bell. After a fall she knows when it was the Listener, sees empty places in your gear, and leaves a subject alone once you have been to look.
 A later session must know: `T10.din.hush`, `WORKS.g`, tests `polish13.js` and `polish13.py`, tools `first8.js` (the first eight maps by class) and `guard.js`.
 
 ## 13.0 (29 Dec 2026): the Din, builds that come online, a board made of light
