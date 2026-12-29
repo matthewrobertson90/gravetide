@@ -10,7 +10,7 @@ TALL.keg = 1.45;
     KEG = v => v.ty === 'keg',
     HOT = [1, 0.5, 0.18],
     FLAME = new Path2D(IC.flame);
-  for (const k of ['start', 'unit', 'unseen', 'rest', 'look', 'foes', 'standing', 'still', 'shoreFx', 'planFx', 'run', 'paint', 'text', 'show', 'lines', 'bar', 'barBox', 'sign']) was[k] = P[k];
+  for (const k of ['start', 'unit', 'unseen', 'rest', 'look', 'foes', 'standing', 'still', 'shoreFx', 'planFx', 'run', 'paint', 'text', 'show', 'lines', 'bar', 'barBox']) was[k] = P[k];
   Object.assign(P, {
     signOf: k => SG[k] || SG.blade, // for the plate over the board (c.js)
     start(v) {
@@ -186,6 +186,8 @@ TALL.keg = 1.45;
       }
       const B = (I.blast || []).filter(on),
         S = new Set(B.map(p => p[0] * 100 + p[1]));
+      this.mch = 1;
+      if (this.chalked?.(x, B, 'lead', 'rgba(255,120,40,.13)', 1)) return; /* drawn on the stones like every other field that will be hit */
       x.fillStyle = 'rgba(255,120,40,.17)';
       for (const [y, c] of B) x.fillRect((c - L) * Q, (y - T) * Q, Q, Q);
       x.strokeStyle = 'rgba(255,158,84,.95)';
@@ -216,7 +218,7 @@ TALL.keg = 1.45;
     },
     sign(x, v, calm_) {
       const pv = KEG(v) && calm_ && this.I.pv?.get(v.id);
-      if (!pv) return KEG(v) ? undefined : was.sign.call(this, x, v, calm_);
+      if (!pv) return;
       if (!pv.dead) return;
       const z = this.big_(),
         o = this.place(v);
@@ -316,10 +318,9 @@ TALL.keg = 1.45;
       const b = this.co;
       if (!b) return;
       b.t += this.rdt;
-      if (b.over) b.d = Math.min(b.d, 1.3); /* over somebody it does not stay: the plate at the top says it as well */
-      if (!this.busy()) b.d = Math.min(b.d, Math.max(2.3, b.t)); /* long enough to be read, and gone once it is your turn */
-      const a = Math.min(1, b.t * 4, (b.d - b.t) * 2.2);
-      if (b.t >= b.d) return void (this.co = null);
+      /* it is read before you may act, and gone soon after (words_, 6_say.js) */
+      const a = b.gone ? 0 : Math.min(1, b.t * 4, (b.d - b.t) * 2.2);
+      if (b.gone || b.t >= b.d) return void (this.co = null);
       if (a <= 0) return;
       const R = this.R,
         z = clamp(this.geo.cw / 48, 1, 1.5),
@@ -336,8 +337,9 @@ TALL.keg = 1.45;
       const row = 25 * z,
         up = b.way ? fs * 1.4 : 0,
         h = up + f * 1.1 + (b.o ? row + L.length * fs * 1.25 : 0),
-        Y = (b.Y ?? (b.Y = this.free_(X, most, h))) + up,
+        Y = (b.Y ?? (b.Y = this.free_(X, most, h))) + up, /* its box: nothing else is written there */
         e = eo(Math.min(1, b.t * 2.4));
+      b.box = { x0: X - most * 0.47, x1: X + most * 0.47, y0: Y - up, y1: Y - up + h };
       x.save();
       this.soft(x, X, Y - up + h * 0.48, Math.min(R.w * 0.62, most * 0.72), h * 1.05, 0.95 * a);
       x.globalAlpha = a;
@@ -371,7 +373,7 @@ TALL.keg = 1.45;
       x.restore();
     },
     // where nobody stands, or as little as can be: the height for words so wide and so high
-    free_(X, w, h) {
+    free_(X, w, h, b = this.co) {
       const R = this.R,
         L = [...this.V.values()].filter(v => !v.dead && !v.leave && v.o?.p).map(v => ({ x0: v.o.p.x - v.o.S * 0.3, x1: v.o.p.x + v.o.S * 0.3, y0: v.o.y - v.o.S * 0.85, y1: v.o.y + 6, k: v.slk > 0.5 || v.prop ? 0.5 : 1 }));
       let best = 0,
@@ -382,7 +384,7 @@ TALL.keg = 1.45;
         for (const q of L) c += Math.max(0, Math.min(X + w * 0.42, q.x1) - Math.max(X - w * 0.42, q.x0)) * Math.max(0, Math.min(y + h, q.y1) - Math.max(y, q.y0)) * q.k;
         if (c < least) [least, best] = [c, y];
       }
-      if (this.co) this.co.over = least > w * h * 0.12;
+      if (b) b.over = least > w * h * 0.12;
       return best;
     },
     // ---------- what happens ----------
@@ -424,7 +426,7 @@ TALL.keg = 1.45;
             this.co = { n: e.n, o: e.on || '', ic: e.ic, s: e.os || '', way: e.way || '', t: -0.12, d: e.on ? 3.1 : e.way ? 2.6 : 1.7 };
             if (e.on) sfx('a_bell', { v: 0.7, rate: 0.75 });
             was.run.call(this, e);
-            more(e.on ? 620 : 240);
+            more(e.on ? 1250 : e.way ? 1000 : 380); /* a tap hastens it */
             return;
           }
           break;
