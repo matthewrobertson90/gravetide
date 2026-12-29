@@ -789,6 +789,7 @@ const FIGHT = (() => {
   const thenWalk = q => {
     if (S.quiet || !FT.steps(S)[FT.key(S, q.y, q.c)]) return null;
     const N = FT.copy(S);
+    N.ev = [];
     FT.step(N, q.y, q.c);
     A.there = N;
     return N.over || N.quiet ? null : ahead_(N);
@@ -1304,12 +1305,13 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
     sleepT = P => P.map(k => (L => (L.length ? packT(L) : 'somebody further up'))(S.foes.filter(e => e.hp > 0 && e.slp && e.pk === k && FT.on(S, e.y, e.c)))).join(' and ');
   // yours who die by what is looked at itself (N: how it stands after it), and by what. Not one that is given up for it on purpose
   const diesNow = N => {
-    const by = id => {
-        const h = (N.ev || []).slice(0, N.ev.findIndex(e => e.t === 'die' && e.id === id)).findLast(e => e.id === id && (e.t === 'hit' || e.t === 'tick')),
+    const ev = N.ev || [],
+      by = id => {
+        const h = ev.slice(0, ev.findIndex(e => e.t === 'die' && e.id === id)).findLast(e => e.id === id && (e.t === 'hit' || e.t === 'tick')),
           e = h && byId(h.by);
-        return h?.by === 'din' ? ', to the Listener' : e?.prop ? ', to the keg' : h?.burst && e ? `, as ${named(e) ? '' : 'the '}${esc_(nm(e))} bursts` : '';
+        return h?.t === 'tick' && WORDS[h.k] ? `, to ${WORDS[h.k].n}` : h?.by === 'din' ? ', to the Listener' : e?.prop ? ', to the keg' : h?.burst && e ? `, as ${named(e) ? '' : 'the '}${esc_(nm(e))} bursts` : '';
       },
-      L = S.pals.filter(p => p.hp > 0 && !p.thing && !(N.pals.find(q => q.id === p.id)?.hp > 0) && (N.ev || []).some(e => e.t === 'die' && e.id === p.id));
+      L = S.pals.filter(p => p.hp > 0 && !p.thing && !(N.pals.find(q => q.id === p.id)?.hp > 0) && ev.some(e => e.t === 'die' && e.id === p.id));
     return [N.over === 'lost' ? `<b class="red">You fall by this${by('me')}</b>` : '', ...L.map(p => `<b class="red">${esc_(nm(p))} falls at once${by(p.id)}</b>`)].filter(Boolean).join('. ');
   };
   function seen() {
