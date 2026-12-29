@@ -2448,14 +2448,14 @@ const FT = (() => {
       const was = S.din || 0;
       S.din = Math.max(0, Math.min(dinFull(S), was + n));
       if (S.din !== was) emit(S, { t: 'din', n: S.din, d: S.din - was, why });
-      if (S.mine && !S.shut) rise(S);
+      if (S.mine && !S.ended) rise(S);
     },
     riseCells = (X.riseCells = S => {
       const q = S.rise;
       return q ? box(S, q.y, q.c, R.din.r).filter(p => Math.abs(p[0] - q.y) + Math.abs(p[1] - q.c) <= R.din.cut && !wall(S, ...p)) : [];
     }),
     riseD = (X.riseD = S => Math.max(1, Math.round(S.me.max * R.din.me))),
-    // the moment it is full in your own turn. What fills it once the turn is over (S.shut) opens when the next begins: you always have a turn, or the rest of one
+    // the moment it is full in your own turn. What fills it once the turn is over (S.ended) opens when the next begins: you always have a turn, or the rest of one
     rise = S => {
       if (S.quiet || S.over || S.clear || S.rise || !loud(S) || (S.din || 0) < dinFull(S)) return;
       S.rise = { y: S.me.y, c: S.me.c };
@@ -2937,7 +2937,7 @@ const FT = (() => {
       }
   };
   const start = S => {
-    S.shut = 0;
+    S.ended = 0;
     S.turn++;
     const low = has(S, 'lastrope') && S.me.hp < S.me.max / 2 ? 1 : 0;
     S.stood = S.held ? (S.stood || 0) + 1 : 0;
@@ -3111,7 +3111,7 @@ const FT = (() => {
   };
   const end = (X.end = S => {
     if (S.over || S.quiet) return;
-    S.shut = 1;
+    S.ended = 1;
     S.saveB = S.breath;
     if (has(S, 'wbehind') || has(S, 'yface')) for (const e of awake(S)) if (gap(e, S.me) <= 3 && side(e, S.me.y, S.me.c) < 0) give(S, e, 'weak', 1, 1);
     /* breath you do not spend goes into your stance */ if (S.breath > 0) give(S, S.me, 'guard', sc(S, 'guard', R.rest * S.breath));
