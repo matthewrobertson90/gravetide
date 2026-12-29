@@ -1,0 +1,21 @@
+// What the game asks of a new character, one outing after another, when he does what the Next line says. And what a trip on a shore holds up on the way.
+// node studio/fourteen/tools/road.js [n characters=3] [outings=28] [quiet=0]   prints each Next line as the player reads it, his level and strength, and for each trip how often the game stopped him
+const { C } = require('../../ten/tools/par.js'), { think, seed, walkOn } = require('../../ten/tools/bot.js'); Object.assign(globalThis, require('../../../endgame.js'), require('../../../aims.js'), require('../../../might.js'), require('../../../open.js'), require('../../../goal.js')); const E0 = require('../../../engine.js'); Object.assign(globalThis, E0);
+if (process.env.E) (0, eval)(process.env.E);
+const [, , N = 3, MAX = 28, Q = 0] = process.argv; let q = 1; Math.random = () => (q = q * 48271 % 2147483647) / 2147483647;
+const PL = Object.values(C.PLANS), sum = o => Object.values(o || {}).reduce((a, b) => a + b, 0), tot = {};
+// what of the loot stops him: a find or a rig in hand is held up over the screen (z 3 and up), the rest hangs over the board
+const stage = (h, w) => (w.k === 'item' ? (typeof BEATS !== 'undefined' && 0 ? 0 : w.it.r > 1 ? 'stop' : 'hang') : w.k === 'salt' ? 'salt' : w.k === 'rig' && w.r ? 'stop' : 'hang');
+const fight = (R, T, auto) => { let g = 0; while (!R.over && g++ < 600) { const S = R.S; if (S.quiet) { if (T.home && T.home(R)) break; if (!auto(R)) break; } else { if (S.me.hp < S.me.max * .3) R.drink(); think(S, { tries: 10 }); R._a = null; R.P?.after?.(R); } for (const e of S.ev) if (e.t === 'loot') { const k = stage(R.h, e.what); T[k] = (T[k] || 0) + 1; if (e.what.k !== 'salt') (T.what ??= []).push(e.what.k === 'item' ? (e.what.it.h ? 'hand' : 'own') + e.what.it.r : e.what.k); } S.ev.length = 0; } };
+for (let i = 0; i < +N; i++) {
+  const p = PL[(i * 7 + 2) % PL.length]; q = i * 7919 + 77; seed(i * 31 + 5); const h = Object.assign(E0.newHero(p.cls), {}); let n = 0; h.oaths ??= {}; C.grow(h, p); console.log(`\n== ${p.cls}`);
+  const use = () => { let w = 0; for (const it of h.bag.splice(0)) w += C.wear(h, p, it); while (h.pick?.length) { const L = h.pick, k = L.find(k => h.deck.some(c => (p.rigs[c] || []).includes(k))) || L[0]; h.rigbag[k] = (h.rigbag[k] || 0) + 1; h.pick = null; if (h.owe) { h.owe--; const M = GEAR.rigChoice(h); if (M.length) h.pick = M; } } h.cardPick = null; C.spend(h, p); C.grow(h, p); return w; };
+  while (n++ < +MAX) {
+    GOAL.ensure(h); const g = h.st.maps ? GOAL.next(h) : null, lv = h.lvl, s = MIGHT.s(h), kind = g ? g.hunt ? 'hunt' : g.floor || g.key === 'stair' ? 'down' : g.p ? 'shore' : 'chart' : 'chart'; tot[kind] = (tot[kind] || 0) + 1; let say = '';
+    if (kind === 'shore' || kind === 'hunt') { const m0 = Object.keys(h.open?.met || {}).length, M = OPEN.go(h, g.p); M.to = g.key || null; const R = new Run(h, M), T = { home: R => R.w.o.fights >= 5 }; fight(R, T, R => OPEN.auto(R, {})); if (!R.over) { if (R.S.quiet) OPEN.home(R); else R.S.over = 'lost'; } const r = OPEN.settle(h, R); say = `${r.won ? 'home' : 'fell'}, ${r.fights} fights, ${r.turns} turns, places new ${Object.keys(h.open?.met || {}).length - m0}, held up ${(T.stop || 0) + (T.hang || 0)} (${T.stop || 0} full stop), salt ${T.salt || 0}: ${(T.what || []).join(' ')}`; tot.trips = (tot.trips || 0) + 1; tot.held = (tot.held || 0) + (T.stop || 0) + (T.hang || 0); tot.stop = (tot.stop || 0) + (T.stop || 0); }
+    else if (kind === 'down') { const f = g.floor || 1; h.down ??= {}; const d = DOWN.state(h); d.runs++; d.deep = Math.max(d.deep || 0, Math.max(3, f)); for (const id in DOWN.PRIZES) if (DOWN.PRIZES[id].at <= d.deep) d.had[id] = 1; say = '(taken as done)'; }
+    else { const c = g?.chart || h.charts.sort((a, b) => a.t - b.t)[0], M = EG.launch(h, { chart: c, lures: [] }), R = new Run(h, M); fight(R, {}, R => walkOn(R.S) ? (R.touch(), 1) : 0); if (!R.over) R.S.over = 'lost'; const r = settle(h, R); say = `${ATL[c.cid].n} ${c.t} ${r.won ? 'won' : 'fell'}, ${r.items.length} finds`; }
+    use(); if (!+Q) console.log(`${String(n).padStart(2)} maps ${String(h.st.maps).padStart(2)} lvl ${lv} str ${s} sea ${OPEN.sea(h)} | ${(g?.say || 'Set out').slice(0, 170)} | ${say}`);
+  }
+}
+console.log('\n' + JSON.stringify(tot));
