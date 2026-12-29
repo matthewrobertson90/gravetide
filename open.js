@@ -31,8 +31,9 @@ const OPEN = (() => {
       weak: 1,
       // the hunt. need: how many people are with him at the start (bigNeed: every big-th time, when all three have something with a name). Every place you beat draws as many away as X.worth says.
       // Each at tier 4 and at tier 13, in between in proportion. x, bx: his own life and blows (who: times so much, for those who are more or less than they look). px, pbx: those of each of his people (thin: so much of it when there are eight). lo, hi: what is said of his strength with nobody left and with all of them, against the tier he fights at. Measured: studio/open/hunt.js
+      // roll: how good his gear is, against the middle of what a chart gives; it is a tier above your best besides, and you choose the kind
       // over: how far above the sea he may grow with somebody far stronger than the sea he has won. lag: how much stronger than he was you must be before he grows. off: steps from the first landing. far: he lies down no nearer to you than that
-      hunt: { need: 5, big: 6, bigNeed: 8, x: [1.7, 4.5], bx: [1.05, 1.35], px: [1.65, 4.6], pbx: [1.42, 2.35], thin: 0.7, who: { r_twins: [0.7, 0.7], r_boy: [1.1, 1.2] }, lo: -1, hi: 2, over: 4, lag: 1.5, off: 10, far: 6, salt: 0.3, xp: 0.3 }
+      hunt: { need: 5, big: 6, bigNeed: 8, x: [1.75, 4.8], bx: [1.08, 1.45], px: [1.7, 5], pbx: [1.48, 2.6], thin: 0.7, who: { r_twins: [0.7, 0.72], r_boy: [1.25, 1.35], r_widow: [1.05, 1.1] }, lo: -1, hi: 2, over: 4, lag: 1.5, off: 10, far: 6, salt: 0.3, xp: 0.3, roll: 1 }
     });
   const P0 = {
     marsh: {
@@ -500,7 +501,7 @@ const OPEN = (() => {
   };
 
   // ================= what a character has done there =================
-  const fresh = () => ({ v: 10, p: 'marsh', met: {}, lit: {}, gate: {}, ms: null, did: {}, trips: 0 }),
+  const fresh = () => ({ v: 10, p: 'marsh', met: {}, rec: {}, lit: {}, gate: {}, ms: null, did: {}, trips: 0 }),
     Ob = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
   X.state = h => {
     if (!h.open || h.open.v !== 10) h.open = fresh();
@@ -829,6 +830,14 @@ const OPEN = (() => {
     const S = R.S,
       w = R.w,
       o = w.o;
+    /* somebody else had a better one, or he has put one on since: it turns into its price before it is shown */
+    S.got.forEach((g, i) => {
+      if (g.k !== 'item' || !g.it.h || g.first || g.ok) return;
+      if (X.handBetter(R.h, g.it, S.got.slice(0, i))) return void (g.ok = 1);
+      g.n = GEAR.sell(g.it);
+      g.k = 'salt';
+      delete g.it;
+    });
     if (S.over || !S.quiet) return;
     let some = 0;
     for (const p of w.packs)
@@ -1311,7 +1320,7 @@ const OPEN = (() => {
         const M = GEAR.mine(h),
           it = GEAR.found(h.cls, t, { ...M, not: [...M.not, ...had], kind });
         had.push(...it.l);
-        it.roll = 1.04 + rn() * 0.08;
+        it.roll = K.hunt.roll + rn() * 0.08;
         return { k: 'item', it };
       };
     let L = [];
@@ -1325,7 +1334,12 @@ const OPEN = (() => {
       L = [...A, ...B].slice(0, 3).map(n => ({ k: 'item', it: GEAR.fit(h, GEAR.named(n.i, t)) }));
     }
     if (L.length < 3) {
-      const T = thin(h),
+      // three of the five places of the body that need it most: always the worst of all would be worth two charts and a half, and always the same
+      const T = thin(h)
+          .slice(0, 5)
+          .map(k => [rn(), k])
+          .sort((a, b) => a[0] - b[0])
+          .map(q => q[1]),
         rig = GEAR.rigPlaces(h.lvl) ? GEAR.rigChoice(h) : [];
       L = [
         gear(T[0]),
