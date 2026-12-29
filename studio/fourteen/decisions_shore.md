@@ -22,6 +22,6 @@
 | The bell's step | Ringing twice in one go counts from 14.0 on | Counting the bell once beaten | One beaten bell does not say it was rung twice |
 | When a mission pays that was complete already | At the next place you beat, or at the end of the map if its chart was the last piece | At once when the game loads | A prize belongs to something you just did |
 | Notes on the shore | Gone: "as good as two places", "He is beaten, all is safe, the places are full", every step of the burial party | Shorter versions | The board, the strip and the big moment already say it |
-| What Walk on suggests | Him when he is a fair match or weaker, otherwise places that draw people away | Always him; never him | Straight at somebody Hard should be your decision, not a button's |
-| The way down in that list | Last | After the nearest places | It is not what you came to a shore for |
+| The way down in the list of places beside the plan | Last | After the nearest places | It is not what you came to a shore for |
 | Old characters and the new opening rule | What the rules of 13.1 would have opened stays open, visited or not | Only what he had visited | "Nobody loses what he has already had open" |
+| Worth at tier 5 | Left at about 125% of charts, just over the 120 that was ordered | Trim what early hunts give | One run strays by more than that, 13.1 was at 138%, and tier 5 is where somebody first sees a shore |

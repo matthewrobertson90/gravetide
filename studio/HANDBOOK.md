@@ -38,7 +38,7 @@ All scripts share one global scope: a top-level name may be declared only once (
 | Dot's spoken lines | `voice.js`, `assets/voice/dot`, made by `studio/art/audio/dot.py --voice A` | itself |
 | One outing: Undo, saving in the middle, spoils, fights from before 12.0 (`Run.widen`) | `run10.js` (`Run`) | itself |
 | Charts that ask for something else than a boss | `aims.js`; how it stands, for every screen: `AIMS.look` and `say`; drawn by `studio/fx/src/6_aim.js` | itself, then build |
-| Open shores, missions, the sea going back, **the hunt** (`K.hunt`, `OPEN.hunt huntPick huntUp worth`) | `open.js`, screens `studio/ui/work/hunt.js` and `wide.js` | itself, then build |
+| Open shores, missions, the sea going back, **the hunt** (`K.hunt`, `OPEN.hunt huntAt huntPick huntUp worth`; how hard he is: `studio/open/hunt.js`, what a shore is worth: `studio/open/worth.js`) | `open.js`, screens `studio/ui/work/hunt.js` and `wide.js` | itself, then build |
 | The way down: floors, doors, powers, prizes; below floor 16 the stacked dangers (`DEEPS`), Bell Bronze, `blend`, the deepest floor of each build | `down.js` (numbers in `K`) | itself |
 | The ladder, the Next line, the chart that moves you on (`moves moveSay ensure`) | `goal.js` | itself |
 | Strength in five words | `might.js` | itself |
