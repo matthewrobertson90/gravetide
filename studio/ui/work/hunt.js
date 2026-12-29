@@ -60,7 +60,7 @@ const uHunt = (() => {
   // the one choice there is, said until he has won somebody's thing once
   X.choice = H => {
     const [, o, his] = pro(H.it);
-    return H.w || !H.left ? '' : `Go straight for ${o}, or beat other places first: each draws some of ${his} people away.`;
+    return H.w || !H.left ? '' : `Go straight for ${o}, or beat other places first to draw ${his} people off.`;
   };
   // himself and whoever is still with him, as small figures. Nothing marks where one stood: it is a crowd, and it gets thinner. off: those who are leaving just now, drawn once more on their way out
   let left_ = null,
