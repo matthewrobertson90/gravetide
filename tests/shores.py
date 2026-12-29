@@ -13,10 +13,12 @@ def ok(c,m):
 for z,(w,hh) in {'bars':(690,600),'fold':(690,735),'phone':(390,844),'tablet':(820,1180),'wide':(1280,720),'side':(844,390)}.items():
     with Town(w,hh,bot=False) as t:
         g=t.g; t.new('reaver',HERO); g.wait_for_timeout(600); t.js(CLEAR); shot=lambda k: OUT and g.screenshot(path=f'{OUT}/shores_{z}_{k}.png')
-        for k,js in (('opens',"()=>uRise(-1,OPEN.up(h))"),('later',"()=>uRise(7,OPEN.up(h).filter(i=>{const r=OPEN.rung(i);return r.k!=='stair'&&r.S>7}))")):
+        for k,js in (('opens',"()=>uRise(-1,OPEN.up(h))"),('later',"()=>{h.sea=10;uRise(9,['marsh.K','marsh.Z']);h.sea=9}"),('bell',"()=>{h.sea=14;h.lvl=30;uRise(10,['ribs.N']);h.sea=9}")):
             t.js("()=>{if(!$('ov').hidden)shut()}"); t.js(js); g.wait_for_timeout(3900); shot(k)
             L=t.js(LAID,['#sheet',['.rhd','.rmp figure','.rwy','.rbg','.rmo','.foot']]); ok(not L,f'{z}, {k}: {L}')
-            T=t.js("()=>$('sheet').innerText"); ok(len(T)<620 and ('Choose a prize' if k=='opens' else 'Take me there') in T and 'undefined' not in T,f'{z}, {k}: {len(T)} letters: {T[:80]}'); ok(('You are ' in T)==(k=='opens'),f'{z}, {k}: says what the numbers mean only when a shore opens')
+            T=t.js("()=>$('sheet').innerText"); ok(len(T)<620 and ('Choose a prize' if k=='opens' else 'Take me there' if t.js("k=>MIGHT.word(h,OPEN.S(...k)).k<4",['ribs','N'] if k=='bell' else ['marsh','Z']) else 'It can wait') in T and 'undefined' not in T,f'{z}, {k}: {len(T)} letters: {T[:80]}'); ok(('You are ' in T)==(k=='opens'),f'{z}, {k}: says what the numbers mean only when a shore opens')
+        # places that are only one more number on a shore get no page, the way down neither, and what was shown or needs no page is let go
+        t.js("()=>{if(!$('ov').hidden)shut();uRise(7,['marsh.H','marsh.stair'])}"); ok(t.js("()=>$('ov').hidden"),f'{z}: no page for a place'); ok(t.js("()=>{uOpen1=-1;tab='atlas';h.rose={was:7,L:['marsh.H']};return !uRoseShow()&&h.rose===null&&$('ov').hidden}"),f'{z}: and it is let go'); ok(t.js("()=>{h.rose={was:9,L:['marsh.K','marsh.Z']};const a=uRoseShow();const b=!!document.querySelector('.rse');shut();return a&&b&&h.rose===null&&!uRoseShow()}"),f'{z}: a corner is shown once'); t.js("()=>uRise(-1,OPEN.up(h))"); g.wait_for_timeout(300)
         t.js("()=>acts.risego()"); g.wait_for_timeout(900); shot('out')
         ROOM="()=>{const e=document.querySelector('.ost'),r=e.getBoundingClientRect();return getComputedStyle(e).display==='contents'?document.querySelector('.ohw').getBoundingClientRect().bottom<=document.querySelector('.haul .go').getBoundingClientRect().top+8:e.scrollHeight-e.clientHeight<4&&r.width>120}"
         L=t.js(LAID,['.slip',['.flags','.wsw','.wsh','.osm','.ost','.haul .go']]); ok(not L,f'{z}, Set out: {L}'); ok(t.js("()=>{const e=document.querySelector('.ost'),r=e.getBoundingClientRect();return e.scrollHeight-e.clientHeight<4&&r.width>120}"),f'{z}, Set out: the words have room')
