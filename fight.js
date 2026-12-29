@@ -708,8 +708,8 @@ const FT = (() => {
         emit(S, { t: 'spawn', id: e.id, how: 'rise' });
       }
     }
+    if (why !== 'din') hear(S, R.din.kill, 'kill'); /* whoever or whatever did it, and whenever: a build that burns them or sends others is no quieter */
     if (S.mine) {
-      if (why !== 'din') hear(S, R.din.kill, 'kill');
       fire_(S, 'kill', u);
     }
     if (why === 'burn' || why === 'poison' || why === 'bleed') fire_(S, 'wordkill', u, why);
