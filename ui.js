@@ -844,8 +844,8 @@ const U_KW = {
   craft: ['Craft', /\bCraft\b/, 'How much Burn, Poison and Bleed you leave.'],
   behind: ['From behind', /\bfrom behind\b/i, 'A hit from behind does double. Whoever is asleep counts as turned away.'],
   power: ['Strength', /\bStrength\b/, 'How strong they are, on the same scale as the tier of a map. Each one more gives them more life and harder blows.'],
-  din: [DIN.n, /\b[Tt]he Din\b/, `What you do is heard below. Louder: ${DIN.up} Quieter: ${DIN.down} When it is full, the Listener comes up where you stand.`],
-  foot: ['Footing', /\b[Ff]ooting\b/, `While a captain, rival or boss has footing, one turn takes only a share of his life. Shake him in different ways and he goes down.`],
+  din: [DIN.n, /\b[Tt]he Din\b/, `${DIN.hard} Louder: ${DIN.up} Quieter: ${DIN.down} When it is full, the Listener opens under your feet.`],
+  foot: ['Footing', /\b[Ff]ooting\b/, `While a captain, rival or boss has footing, one turn takes only a share of his life. Shake him in different ways and he goes down, and what was held back lands.`],
   wave: ['More of them', /\bcome behind\b/, 'More of them than the company has by itself, shown a turn before they come.'],
   rig: ['Rig', /\brigs?\b/i, 'Changes how one card lands. It goes back in your box when you take it out.']
 };
@@ -3668,14 +3668,16 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
     return L.map(k => `<span class="g-sore w-${k}">${kwB(k, `${SORE[k].n} ${S.me.st[k]}`)} ${{ burn: 'Each square you walk halves it.', bleed: S.moved ? 'It takes that for each square you move.' : 'Hold your square this turn and it closes.', poison: 'Each breath you keep halves it.' }[k]}</span> `)
       .join('');
   };
+  // the louder it is, the harder they hit: how much of what lands on you is the Din's. Only while somebody will hit you
+  const loudT = P => (S.din && FT.loud(S) && P.hits.some(h => h.id === 'me' && h.d > 0 && /^e/.test(h.by || '')) ? `<b class="wrn">Din ${S.din}:</b> +<b>${Math.round(T10.din.blow * S.din * S.me.max)}</b> to each blow on you. ` : '');
   // his footing: how much of it is left, what has shaken it already and what still would
   const footT = e => {
     if (e.boss && e.fell && !(e.foot > 0)) return `<p class="tx g-ft"><b class="ok">Down.</b> One turn may take all of {his} life. {He} find{s} {his} footing again in ${Math.max(1, T10.footBack + 1 - (S.turn - e.fell))} ${pl(Math.max(1, T10.footBack + 1 - (S.turn - e.fell)), 'turn')}.</p>`;
     if (!(e.foot > 0)) return '';
     const W = e.ways || [];
-    return `<p class="tx g-ft"><b class="wrn">Footing ${e.foot}.</b> No turn takes more than <b>${FT.footCap(e)}</b> life from {him}. Shake {him} in ${e.foot > 1 ? `${NUMW[e.foot]} more ways` : 'one more way'} and {he} go{es} down: {he} miss{es} a turn, Exposed, and one turn may take all of {his} life.</p><p class="g-ways2">${Object.keys(FOOT).map(k => `<i class="${W.includes(k) ? 'on' : ''}" title="${FOOT[k].d}">${FOOT[k].n}</i>`).join('')}</p>`;
+    return `<p class="tx g-ft"><b class="wrn">Footing ${e.foot}.</b> No turn takes more than <b>${FT.footCap(e)}</b> life from {him}.${e.held > 0 ? ` <b class="ok">Held back: ${e.held}.</b>` : ''} Shake {him} in ${e.foot > 1 ? `${NUMW[e.foot]} more ways` : 'one more way'} and {he} go{es} down: ${e.held > 0 ? `the <b>${e.held}</b> lands` : 'what was held back lands'}, and {he} miss{es} a turn, Exposed.</p><p class="g-ways2">${Object.keys(FOOT).map(k => `<i class="${W.includes(k) ? 'on' : ''}" title="${FOOT[k].d}">${FOOT[k].n}</i>`).join('')}</p>`;
   };
-  const NUMW = ['no', 'one', 'two', 'three', 'four', 'five'];
+  const NUMW = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven'];
   const footed = e => footT(e).replace(/\{(he|him|his|He|es|s)\}/g, (_, k) => (k === 'es' ? (pro(e).s ? 'es' : '') : pro(e)[k]));
   const chips = u =>
     Object.keys(u.st)
@@ -3724,6 +3726,7 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
     if (me?.d > 0) o.push(`<b class="red">you lose ${me.d}</b>`);
     for (const x of r.L)
       if (x.foot != null) o.push(x.foot > 0 ? `<b class="ok">shakes ${named(byId(x.id)) ? esc_(nm(byId(x.id))) : 'the ' + esc_(nm(byId(x.id)))}</b>, footing ${x.foot}` : `<b class="ok">${esc_(nm(byId(x.id)))} goes down</b>`);
+    if (r.N.rise && !S.rise) o.push('<b class="red">the Listener opens under you</b>');
     for (const x of r.L) {
       /* a boss turned, or what he was about to do undone, as the rules have it */ const t = FT.turnSay?.(S, x);
       if (t) o.push(`<b class="ok">${t}</b>`);
@@ -3782,7 +3785,7 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
       i = selI();
     let s = '';
     if (sl?.t === 'sig') s = uSig.info(C);
-    else if (sl?.t === 'din') s = `<h3>${DIN.n}<small>${S.din || 0} of ${FT.dinFull(S)}</small></h3><p class="do"><b>${S.rise ? 'The Listener comes up when you end the turn. Leave the marked ground.' : 'What you do is heard below.'}</b></p><p class="tx"><b class="wrn">Louder:</b> ${DIN.up} <b class="ok">Quieter:</b> ${DIN.down} ${DIN.d}</p>`;
+    else if (sl?.t === 'din') s = `<h3>${DIN.n}<small>${S.din || 0} of ${FT.dinFull(S)}</small></h3><p class="do"><b>${S.rise ? 'The Listener is open. Leave the marked ground, and let them follow you in.' : DIN.hard}</b></p><p class="tx"><b class="wrn">Louder:</b> ${DIN.up} <b class="ok">Quieter:</b> ${DIN.down} ${DIN.d}</p>`;
     else if (sl?.t === 'cmd') {
       const e = byId(sl.id);
       s = `<h3>${ORDERS[sl.k].n}${e ? `<small>${esc_(nm(e))}, captain</small>` : ''}</h3><p class="do"><b>${orderText(sl.k, S)}</b> <u>${ORDERS[sl.k].ask}</u></p><p class="tx">It holds while the captain stands. When he falls, all of them are Weakened. ${e ? purseT(e) : ''}</p>`;
@@ -3851,7 +3854,7 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
           (cl
             ? `<button class="bare g-b g-do" data-g="call"><b>Call ${esc_(cl.p.n.replace(/^The /, 'the '))}</b><small>${cl.n} more${cl.pay ? ', and pay +50%' : ''}</small></button>`
             : ''),
-        top = `${S.rise ? '<b class="red">The Listener comes up on the marked ground.</b> ' : FT.loud(S) && now_()?.N.rise ? '<b class="wrn">End the turn now and the Listener hears you.</b> ' : ''}${soreT()}${handT(P0)}${three}${pn ? `<b class="red">Caught between ${pn.ids.map(i => nm(byId(i))).join(' and ')}.</b> ` : ''}${notes.length && S.w.open ? uShr.note(notes) + ' ' : ''}${A.dry?.n === C.n ? `<b class="wrn">${A.dry.s}.</b> ` : ''}${wk.length ? `<b class="wrn">Ending the turn wakes ${sleepT(wk)}.</b> ` : ''}${a ? `<b class="${a.ok ? 'ok' : 'wrn'}">${{ strip: 'Crates', run: 'He is away in', hold: 'Winch' }[S.aim.k]} ${AIMS.canLeave(S) ? S.aim.n : a.n}${S.aim.k === 'run' ? '' : `. ${a.s}`}.</b> ` : ''}${w ? `<b class="wrn">${w}</b> ` : ''}${goes ? `<b class="wrn">${deep ? 'The undertow carries you' : 'You are moved'} to the marked square${S.me.g ? ', and half of your Guard is lost' : ''}.</b> ` : ''}`;
+        top = `${S.rise ? '<b class="red">The Listener is open: leave the marked ground.</b> ' : FT.loud(S) && now_()?.N.rise ? '<b class="wrn">End the turn now, and the Listener opens under you next turn.</b> ' : ''}${soreT()}${loudT(P0)}${handT(P0)}${three}${pn ? `<b class="red">Caught between ${pn.ids.map(i => nm(byId(i))).join(' and ')}.</b> ` : ''}${notes.length && S.w.open ? uShr.note(notes) + ' ' : ''}${A.dry?.n === C.n ? `<b class="wrn">${A.dry.s}.</b> ` : ''}${wk.length ? `<b class="wrn">Ending the turn wakes ${sleepT(wk)}.</b> ` : ''}${a ? `<b class="${a.ok ? 'ok' : 'wrn'}">${{ strip: 'Crates', run: 'He is away in', hold: 'Winch' }[S.aim.k]} ${AIMS.canLeave(S) ? S.aim.n : a.n}${S.aim.k === 'run' ? '' : `. ${a.s}`}.</b> ` : ''}${w ? `<b class="wrn">${w}</b> ` : ''}${goes ? `<b class="wrn">${deep ? 'The undertow carries you' : 'You are moved'} to the marked square${S.me.g ? ', and half of your Guard is lost' : ''}.</b> ` : ''}`;
       s = `${optRow()}${act_}${top ? `<p class="do">${top}</p>` : ''}${dueT() || (top ? '' : `<p class="do">Nothing hits you if you end the turn now.</p>`)}`;
     }
     s = folk_('info', s, C) ?? s;
@@ -4067,7 +4070,10 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
     if (n > (A.din0 ?? n)) A.dinA = { from: A.din0, t: performance.now() };
     A.din0 = n;
     const was = A.dinA && performance.now() - A.dinA.t < 900 ? A.dinA.from : n;
-    return `<i class="g-din${up ? ' up' : n >= f - 2 ? ' hot' : ''}" style="--n:${f}" data-g="din" role="img" aria-label="${up ? 'The Listener is coming up' : `The Din, ${n} of ${f}`}"><b>${up ? 'It comes' : 'Din'}</b>${Array.from({ length: f }, (_, i) => `<u class="${up ? 'x' : i < n ? (end != null && i >= end ? 'x off' : i >= was ? 'x new' : 'x') : i < to ? 'add' : ''}" style="--i:${i}"></u>`).join('')}</i>`;
+    const call = !up && q?.rise, // what you hold would fill it: it would open there and then
+      mid = Math.ceil(f / 2);
+    // they hang in two halves with room for the words between them. The more are rung the hotter all of them are: so much harder are you hit
+    return `<i class="g-din${up ? ' up' : n >= f - 1 ? ' hot' : ''}${call ? ' call' : ''}" style="--n:${f};--h:${up ? 1 : f > 1 ? (Math.max(0, n - 1) / (f - 1)).toFixed(2) : 0}" data-g="din" role="img" aria-label="${up ? 'The Listener is coming up' : `The Din, ${n} of ${f}`}"><b>${up ? 'It comes' : 'Din'}</b>${Array.from({ length: f }, (_, i) => `<u class="${up ? 'x' : i < n ? (end != null && i >= end ? 'x off' : i >= was ? 'x new' : 'x') : i < to || call ? 'add' : ''}${i === mid ? ' mid' : ''}" style="--i:${i}"></u>`).join('')}</i>`;
   };
   function endText() {
     if (A.busy) return ['', 'Wait', ''];
@@ -5211,6 +5217,12 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
       if (e.t === 'draw') say('draw', { v: 0.7 });
     } else if (/^(hit|tick|guard|drop|heal|move|st)$/.test(e.t) && e.id === 'me') {
       hud();
+      const bells = e.t === 'hit' && e.by !== 'din' && E.end.querySelector('.g-din'); // a blow on you: what is rung shakes with it
+      if (bells) {
+        bells.classList.remove('struck');
+        void bells.offsetWidth;
+        bells.classList.add('struck');
+      }
       if (e.t === 'hit' && e.d > e.g) {
         E.life.classList.remove('jolt');
         void E.life.offsetWidth;

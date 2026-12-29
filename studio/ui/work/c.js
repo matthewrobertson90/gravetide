@@ -1594,7 +1594,10 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
     if (n > (A.din0 ?? n)) A.dinA = { from: A.din0, t: performance.now() };
     A.din0 = n;
     const was = A.dinA && performance.now() - A.dinA.t < 900 ? A.dinA.from : n;
-    return `<i class="g-din${up ? ' up' : n >= f - 2 ? ' hot' : ''}" style="--n:${f}" data-g="din" role="img" aria-label="${up ? 'The Listener is coming up' : `The Din, ${n} of ${f}`}"><b>${up ? 'It comes' : 'Din'}</b>${Array.from({ length: f }, (_, i) => `<u class="${up ? 'x' : i < n ? (end != null && i >= end ? 'x off' : i >= was ? 'x new' : 'x') : i < to ? 'add' : ''}" style="--i:${i}"></u>`).join('')}</i>`;
+    const call = !up && q?.rise, // what you hold would fill it: it would open there and then
+      mid = Math.ceil(f / 2);
+    // they hang in two halves with room for the words between them. The more are rung the hotter all of them are: so much harder are you hit
+    return `<i class="g-din${up ? ' up' : n >= f - 1 ? ' hot' : ''}${call ? ' call' : ''}" style="--n:${f};--h:${up ? 1 : f > 1 ? (Math.max(0, n - 1) / (f - 1)).toFixed(2) : 0}" data-g="din" role="img" aria-label="${up ? 'The Listener is coming up' : `The Din, ${n} of ${f}`}"><b>${up ? 'It comes' : 'Din'}</b>${Array.from({ length: f }, (_, i) => `<u class="${up ? 'x' : i < n ? (end != null && i >= end ? 'x off' : i >= was ? 'x new' : 'x') : i < to || call ? 'add' : ''}${i === mid ? ' mid' : ''}" style="--i:${i}"></u>`).join('')}</i>`;
   };
   function endText() {
     if (A.busy) return ['', 'Wait', ''];
@@ -2738,6 +2741,12 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
       if (e.t === 'draw') say('draw', { v: 0.7 });
     } else if (/^(hit|tick|guard|drop|heal|move|st)$/.test(e.t) && e.id === 'me') {
       hud();
+      const bells = e.t === 'hit' && e.by !== 'din' && E.end.querySelector('.g-din'); // a blow on you: what is rung shakes with it
+      if (bells) {
+        bells.classList.remove('struck');
+        void bells.offsetWidth;
+        bells.classList.add('struck');
+      }
       if (e.t === 'hit' && e.d > e.g) {
         E.life.classList.remove('jolt');
         void E.life.offsetWidth;
