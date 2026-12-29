@@ -185,13 +185,15 @@ const HB = (() => {
     h.hb = { ...(h.hb || {}), c: S.chO ? null : S.ch };
     S.laid = lay;
   }
-  // the next chart worth running: the course you are on, a place you have not cleared, then the deepest you can handle
+  // the next chart worth running: the course you are on, what the road asks for (goal.js), a place you have not cleared, then the deepest you can handle
   function suggest() {
     const L = h.charts.filter(c => !ATL[c.cid].g || h.maxTier > 15),
       s = MIGHT.s(h);
     if (!L.length) return h.charts[0] || null;
     const c0 = h.hb?.c && L.find(c => c.id === h.hb.c);
     if (c0) return c0;
+    const g = typeof uGoal === 'function' && uGoal(h)?.chart;
+    if (g && L.includes(g)) return g;
     const mv = L.filter(c => GOAL.moves(h, c) && MIGHT.word(h, EG.strength(c)).k <= 2).sort((a, b) => a.m.length - b.m.length)[0];
     if (mv) return mv;
     const sc = c => {
@@ -386,7 +388,7 @@ const HB = (() => {
     const o = !uShr.shut(),
       d = DOWN.opens(h);
     return o || d
-      ? `<nav class="wsw" aria-label="Where to"><button class="n ${h.hb?.way && o ? '' : 'on'}" data-a="hbway" data-v="0">Charts</button>${o ? `<button class="n ${h.hb?.way ? 'on' : ''}" data-a="hbway" data-v="1">Open shore${h.open?.hunt?.w || h.open?.hunt?.n ? '' : '<i class="bdg dot" aria-label="new"></i>'}</button>` : ''}${d ? '<button class="n" data-a="down">The way down</button>' : ''}</nav>`
+      ? `<nav class="wsw" aria-label="Where to"><button class="n ${h.hb?.way && o ? '' : 'on'}" data-a="hbway" data-v="0">Charts</button>${o ? `<button class="n ${h.hb?.way ? 'on' : ''}" data-a="hbway" data-v="1">Open shore${h.open?.trips || GUIDE.st().d.shore ? '' : '<i class="bdg dot" aria-label="new"></i>'}</button>` : ''}${d ? '<button class="n" data-a="down">The way down</button>' : ''}</nav>`
       : '';
   };
   acts.hbway = v => {
@@ -399,6 +401,7 @@ const HB = (() => {
   V.slip = r => {
     arrive();
     if (h.hb?.way && !uShr.shut()) {
+      GUIDE.st().d.shore = 1; // looked at once, and the dot on Open shore is gone
       const P = OPEN.place(h);
       r.innerHTML = `<div class="scene" id="hsc" aria-hidden="true"><div class="pic1" style="background-image:url(assets/bio/${P.bio}.webp)"></div></div><div class="slip">${flags()}${ways()}<div class="flow">${uShr.out()}<div class="haul">${uShr.button()}</div></div></div><div id="hdr"></div>`;
       return;

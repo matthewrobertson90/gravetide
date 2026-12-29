@@ -7,36 +7,52 @@ const uRungPic = r => r.pic || (r.p ? U_LAR[r.p]?.[r.key] : 'prop/stair') || 'pr
 // ---------- the next goal: the line at the top of the town, Set out, the end of a map, the Character screen and the ladder all ask this ----------
 let uGoalM = null;
 function uGoal(H = h) {
-  if (!H || !H.st) return null; const mk = JSON.stringify([MIGHT.s(H), H.sea, H.charts.map(c => c.id + '.' + c.t + '.' + c.m.length), H.open?.met, H.done, H.down?.had, H.down?.deep, H.down?.runs, H.st.maps, H.keys, H.invd, H.open?.hunt, H.log?.[0]?.at, H.log?.[0]?.won, uShutT('shore')]); if (uGoalM?.mk === mk && uGoalM.H === H) return uGoalM.g; let g = GOAL.next(H); if (g?.p && uShutT('shore')) g = GOAL.next({ ...H, st: { ...H.st, maps: Math.min(H.st.maps, OPEN.PLACES.marsh.from - 1) } }); if (g) g.go = () => uGoalGo(g); uGoalM = { mk, H, g }; return g;
+  if (!H || !H.st) return null;
+  const o = { shore: !uShutT('shore'), rack: !uShutT('rack') }, mk = JSON.stringify([MIGHT.s(H), H.sea, H.charts.map(c => c.id + '.' + c.t + '.' + c.m.length), H.open?.met, H.done, H.down?.deep, H.st.maps, H.keys, H.invd, H.rough, H.ledger?.b?.[9], H.log?.[0]?.at, H.log?.[0]?.t, H.log?.[0]?.won, H.log?.length, H.st.deaths, o]);
+  if (uGoalM?.mk === mk && uGoalM.H === H) return uGoalM.g;
+  const g = GOAL.next(H, o);
+  if (g) g.go = () => uGoalGo(g);
+  uGoalM = { mk, H, g };
+  return g;
 }
-// does it: the chart is laid on Set out, the place is where the shore begins, the way down opens at its gate
+// does it: the chart is laid on Set out, the way down opens at its gate, or the sea chart opens on the place
 const uLay = c => { h.hb = { ...h.hb, way: 0 }; Object.assign(HB.S, { h, sel: null, dr: null, crs: null }); HB.put(c); save(); HB.open('slip'); };
-function uGoalGo(g) { if (!$('ov').hidden) shut(); if (g.floor || g.key === 'stair') return acts.down(); if (g.hunt) return uGoOut(g.p, 'hunt'); if (g.p) return uGoOut(g.p, g.key); if (g.chart) return uLay(g.chart); HB.S.sel = ATL[g.key] ? g.key : null; HB.S.dr = null; HB.open('sea'); if (g.key === 'tide' && EG.keyCharts(h)[0].ok || g.key === 'harbour') acts.hbkeys?.(); }
+function uGoalGo(g) {
+  if (!$('ov').hidden) shut();
+  if (g.floor) return acts.down();
+  // it lies on Set out already: the button that goes there is what he is looking for
+  if (g.chart && !h.hb?.way && HB.S.at === 'slip' && tab === 'atlas' && !$('town').hidden && HB.cur?.() === g.chart) { sfx('tab'); return void document.querySelector('#hhl .hd2')?.animate([{ filter: 'none' }, { filter: 'brightness(1.5)' }, { filter: 'none' }], { duration: 620 }); }
+  if (g.chart) return uLay(g.chart);
+  HB.S.sel = ATL[g.key] ? g.key : null;
+  HB.S.dr = null;
+  HB.open('sea');
+  if (g.key === 'tide' || g.key === 'harbour') acts.hbkeys?.();
+}
 // to a place on a shore. Not at once: Set out shows it, with everything about it, and one button goes there
 function uGoOut(p, k) { if (!OPEN.opens(h, p)) return; if (!$('ov').hidden) shut(); if (k === 'stair') return acts.down(); OPEN.state(h).p = p; uShr.to = k; h.hb = { ...h.hb, way: 1 }; save(); sfx('tab'); HB.open('slip'); }
 acts.ugoal = () => uGoal()?.go();
 const uAskL = () => { const q = STORY.ask(h); return q ? `<small class="ask">${esc(q[0])}</small>` : ''; };
 
 // ---------- the ladder ----------
-let uLrOpen = null; const uRungOf = id => GOAL.rungs(h).find(r => r.id === id), uPzSay = r => r.prize ? r.p || r.k === 'floor' ? `First time: ${r.prize}` : uCap1(r.prize) : r.k === 'tier' && r.up?.length ? uCap1(GOAL.back(r.up)) : r.why || '';
+let uLrOpen = null; const uRungOf = id => GOAL.rungs(h).find(r => r.id === id), uPzSay = r => r.prize ? r.p || r.k === 'floor' ? `First time: ${r.prize}` : uCap1(r.prize) : r.k === 'tier' ? uCap1(GOAL.back(GOAL.big(r.up))) : r.why || '';
 function uRungHtml(r, g) {
-  const nx = g?.id === r.id, big = !['tier', 'place'].includes(r.k), on = uLrOpen === r.id, far = !nx && r.st === 'sea' && MIGHT.word(h, r.S).k > 3, so = uShutSay(r), pz = uPzSay(r);
-  return `<div class="lrg ${r.st} ${r.k === 'tier' ? 'place' : r.k === 'bell' ? 'corner' : r.k === 'floor' || r.k === 'down' ? 'place flr' : r.k} ${nx ? 'next' : ''} ${far ? 'far' : ''} ${on ? 'on' : ''}" data-id="${r.id}" style="--b:url(assets/bio/${r.bio}.webp);--x:${(r.S * 37 + r.id.charCodeAt(r.id.length - 1) * 23) % 101}%;--z:${120 + r.id.charCodeAt(r.id.length - 1) * 17 % 70}%;--y:${24 + r.S * 7 % 9}%"><button class="bare lrb" data-a="lrung" data-v="${r.id}" aria-expanded="${on}"><span class="lno ${big ? 'w' : ''}"><b>${r.S}</b></span><span class="ltx"><b class="lnm">${esc(r.n)}</b>${r.k !== 'tier' ? `<span class="lwho">${esc(r.who)}</span>` : ''}${r.st === 'beaten' ? '<span class="lpz bt">Beaten</span>' : `<span class="lwd">${uMw(r.S)}</span>${pz ? `<span class="lpz">${esc(pz)}</span>` : ''}`}${so ? `<span class="lso"><i></i>${esc(so)}</span>` : ''}</span></button><span class="lpc" aria-hidden="true">${uPicL([uRungPic(r)], '')}</span>${on ? uRungMore(r) : ''}</div>`;
+  const nx = g?.id === r.id, big = r.k !== 'tier', on = uLrOpen === r.id, far = !nx && r.st === 'sea' && MIGHT.word(h, r.S).k > 3, so = uShutSay(r), pz = uPzSay(r);
+  return `<div class="lrg ${r.st} ${r.k === 'tier' ? 'place' : r.k === 'bell' ? 'corner' : r.k === 'floor' ? 'place flr' : r.k} ${nx ? 'next' : ''} ${far ? 'far' : ''} ${on ? 'on' : ''}" data-id="${r.id}" style="--b:url(assets/bio/${r.bio}.webp);--x:${(r.S * 37 + r.id.charCodeAt(r.id.length - 1) * 23) % 101}%;--z:${120 + r.id.charCodeAt(r.id.length - 1) * 17 % 70}%;--y:${24 + r.S * 7 % 9}%"><button class="bare lrb" data-a="lrung" data-v="${r.id}" aria-expanded="${on}"><span class="lno ${big ? 'w' : ''}"><b>${r.S}</b></span><span class="ltx"><b class="lnm">${esc(r.n)}</b>${r.k !== 'tier' ? `<span class="lwho">${esc(r.who)}</span>` : ''}${r.st === 'beaten' ? '<span class="lpz bt">Beaten</span>' : `<span class="lwd">${uMw(r.S)}</span>${pz ? `<span class="lpz">${esc(pz)}</span>` : ''}`}${so ? `<span class="lso"><i></i>${esc(so)}</span>` : ''}</span></button><span class="lpc" aria-hidden="true">${uPicL([uRungPic(r)], '')}</span>${on ? uRungMore(r) : ''}</div>`;
 }
 // a rung that was tapped says what is known of it, and takes you there if it can
 function uRungMore(r) {
-  const met = r.st === 'beaten', L = r.p && r.k !== 'down' ? met && r.k === 'corner' ? OPEN.LINES.won[r.p] : r.st !== 'sea' ? OPEN.line(r.p, r.key) : '' : r.k === 'tier' ? r.who + '.' : '', y = r.p && met ? OPEN.pay(h, r.S) : 1, pay = r.p && met ? y === 1 ? 'It still pays in full.' : y ? 'It still pays a third.' : 'It pays nothing now. You are far past it.' : '', f = r.st === 'sea' && r.need ? GOAL.chartFor(h, r.need) : r.k === 'tier' ? GOAL.chartFor(h, r.S) : null, own = h.charts.find(c => c.cid === r.id), c = own || (f?.up ? f.c : null);
-  return `<div class="lmo">${L ? `<p class="lln">${esc(L)}</p>` : ''}${(q => q ? uWikiT(...q) : '')(r.k === 'corner' ? ['foe', OPEN.PLACES[r.p].boss.id, `About ${esc(r.who)}`] : r.p && r.k !== 'down' ? ['spot', r.p + '.' + r.key, 'About this place'] : r.k === 'floor' || r.k === 'down' ? ['down', '', 'About the way down'] : ATL[r.id] ? ['boss', ATL[r.id].boss, 'About the boss'] : r.id === 'harbour' ? ['boss', 9, 'About him'] : 0)}${pay ? `<p>${pay}</p>` : ''}${r.st === 'open' && (r.k === 'floor' || r.k === 'down') ? '<button data-a="lrgo" data-v="marsh.stair">Go down</button>' : r.p && r.st !== 'sea' ? `<button data-a="lrgo" data-v="${r.id}">Go there</button>` : c ? `<button data-a="lrch" data-v="${c.id}">Take ${esc(ATL[c.cid].n)}, tier ${c.t}</button>` : r.k === 'tier' || ATL[r.id] ? `<button data-a="lrsea" data-v="${r.id}">Open the sea chart</button>` : ''}</div>`;
+  const met = r.st === 'beaten', L = r.p ? met && r.k === 'corner' ? OPEN.LINES.won[r.p] : r.st !== 'sea' ? OPEN.line(r.p, r.key) : '' : r.k === 'tier' ? r.who + '.' : '', y = r.p && met ? OPEN.pay(h, r.S) : 1, pay = r.p && met ? y === 1 ? 'It still pays in full.' : y ? 'It still pays a third.' : 'It pays nothing now. You are far past it.' : '', f = r.st === 'sea' && r.need ? GOAL.chartFor(h, r.need) : r.k === 'tier' ? GOAL.chartFor(h, r.S) : null, own = h.charts.find(c => c.cid === r.id), c = own || (f?.up ? f.c : null);
+  return `<div class="lmo">${L ? `<p class="lln">${esc(L)}</p>` : ''}${(q => q ? uWikiT(...q) : '')(r.k === 'corner' ? ['foe', OPEN.PLACES[r.p].boss.id, `About ${esc(r.who)}`] : r.p ? ['spot', r.p + '.' + r.key, 'About this place'] : r.k === 'floor' ? ['down', '', 'About the way down'] : ATL[r.id] ? ['boss', ATL[r.id].boss, 'About the boss'] : r.id === 'harbour' ? ['boss', 9, 'About him'] : 0)}${pay ? `<p>${pay}</p>` : ''}${r.st === 'open' && r.k === 'floor' ? '<button data-a="lrgo" data-v="marsh.stair">Go down</button>' : r.p && r.st !== 'sea' ? `<button data-a="lrgo" data-v="${r.id}">Go there</button>` : c ? `<button data-a="lrch" data-v="${c.id}">Take ${esc(ATL[c.cid].n)}, tier ${c.t}</button>` : r.k === 'tier' || ATL[r.id] ? `<button data-a="lrsea" data-v="${r.id}">Open the sea chart</button>` : ''}</div>`;
 }
 acts.lrung = id => { const was = uLrOpen, g = uGoal(); uLrOpen = was === id ? null : id; sfx('card'); for (const k of [was, uLrOpen]) { const e = k && $('sheet').querySelector(`.lrg[data-id="${k}"]`); if (e) e.outerHTML = uRungHtml(uRungOf(k), g); } const e = uLrOpen && $('sheet').querySelector(`.lrg[data-id="${uLrOpen}"]`); e?.scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' }); };
 acts.lrgo = id => { const [p, k] = id.split('.'); uGoOut(p, k); }; acts.lrch = id => { const c = h.charts.find(c => String(c.id) === id); if (c) { shut(); uLay(c); } }; acts.lrsea = k => { shut(); HB.S.sel = ATL[k] ? k : null; HB.open('sea'); };
 acts.ladder = v => {
   if (!uMightOn()) return; const g = uGoal(), s = uMight(), R = GOAL.rungs(h); uLrOpen = R.some(r => r.id === v) ? v : null; let put = 0; const you = `<div class="lyou" id="lyou"><img src="assets/prop/lantern.webp" alt=""><b>You are ${MIGHT.fmt(s)}</b><small>Gear, rigs, cards and the tree raise it</small></div>`, L = R.map(r => (!put && r.S <= s ? (put = 1, you) : '') + uRungHtml(r, g)).join('');
-  sheet(`<div class="ldr"><header class="lhd"><div class="sp">${g ? `<small>Next</small><h2>${esc(g.head)}</h2><p>${esc(g.why)}</p>${uAskL()}` : '<h2>Everything here is beaten.</h2><p>Only the way down is left, and it has no end.</p>'}</div>${g ? `<button class="go" data-a="ugoal"><span>${esc(g.btn)}</span>${g.sub ? `<small>${g.sub}</small>` : ''}</button>` : ''}</header><div class="lls" data-keep="ldr"><div class="lin"><div class="ltop" aria-hidden="true"></div>${L}${put ? '' : you}</div></div></div>`, 'full uladder', 0); $('sheet').setAttribute('aria-label', 'The ladder: what you have beaten, what is next and what is far beyond');
+  sheet(`<div class="ldr"><header class="lhd"><div class="sp">${g ? `<small>Next</small><h2>${esc(g.head)}</h2><p>${esc(g.why)}</p>${uAskL()}` : '<h2>The ladder</h2>'}</div>${g ? `<button class="go" data-a="ugoal"><span>${esc(g.btn)}</span>${g.sub ? `<small>${g.sub}</small>` : ''}</button>` : ''}</header><div class="lls" data-keep="ldr"><div class="lin"><div class="ltop" aria-hidden="true"></div>${L}${put ? '' : you}</div></div></div>`, 'full uladder', 0); $('sheet').setAttribute('aria-label', 'The ladder: what you have beaten, what is next and what is far beyond');
   const S = $('sheet').querySelector('.lls'), e = uLrOpen && S.querySelector(`[data-id="${uLrOpen}"]`), y = S.querySelector('#lyou'); S.scrollTop = e ? e.offsetTop - S.clientHeight * .4 : y.offsetTop - S.clientHeight * .66;
 };
-// for Set out: the last beaten, the next, and something frightening a long way up
-function uThree() { const g = uGoal(); if (!g || !uMightOn() || uShutT('case')) return ''; const s = uMight(), R = GOAL.rungs(h), b = R.filter(r => r.st === 'beaten' && r.id !== g.id)[0], f = R.filter(r => r.st !== 'beaten' && ['corner', 'bell', 'gate', 'tide'].includes(r.k) && r.S > Math.max(s, g.S) + 1).pop() || null, one = (r, cl, say) => r ? `<span class="l3 ${cl}"><span class="lno"><b>${r.S}</b></span><span class="sp"><b>${esc(r.k === 'corner' ? r.who : r.n.replace(/^A tier (\d+) chart$/, 'Tier $1'))}</b><small>${say}</small></span></span>` : ''; return `<button class="n lthree" data-a="ladder" aria-label="The ladder: what is beaten, what is next, what lies beyond">${one(b, 'bt', 'Beaten')}${one(g.rung, 'nx', 'Next')}${one(f, 'fr', uMw(f?.S || 1))}<span class="ch" aria-hidden="true">&rsaquo;</span></button>`; }
+// for Set out: the last beaten, the next, and the gate a long way up
+function uThree() { const g = uGoal(); if (!g || !uMightOn() || uShutT('case')) return ''; const s = uMight(), R = GOAL.rungs(h), b = R.filter(r => r.st === 'beaten' && r.id !== g.id)[0], f = R.filter(r => r.st !== 'beaten' && ['gate', 'tide'].includes(r.k) && r.S > Math.max(s, g.S) + 1).pop() || null, one = (r, cl, say) => r ? `<span class="l3 ${cl}"><span class="lno"><b>${r.S}</b></span><span class="sp"><b>${esc(r.k === 'corner' ? r.who : r.n.replace(/^A tier (\d+) chart$/, 'Tier $1'))}</b><small>${say}</small></span></span>` : ''; return `<button class="n lthree" data-a="ladder" aria-label="The ladder: what is beaten, what is next, what lies beyond">${one(b, 'bt', 'Beaten')}${one(g.rung, 'nx', 'Next')}${one(f, 'fr', uMw(f?.S || 1))}<span class="ch" aria-hidden="true">&rsaquo;</span></button>`; }
 
 // ---------- a shore seen from above: sand, and water that lies as high as the tide you have beaten ----------
 // one height for every square: open sea 0, still drowned .18, about to rise .5, dry 1. The picture is that height against the level of the water, so the waterline is a real shoreline and can move
@@ -58,27 +74,60 @@ function uSpots(p, o = {}) {
 }
 const uSeaAt = (H, p) => OPEN.opens(H, p) ? OPEN.sea(H) : -1, uGates = (p, H = h) => H.open?.gate?.[p] || {};
 
-// ---------- the sea goes back: shown once after a win, when what was found has been looked at ----------
+// ---------- the sea goes back. A page only for what deserves one: a shore that opens, a corner, the bell (GOAL.big). Everything else is one line at the end of the map (d.js), and the way down has a sight of its own (tale.js) ----------
 let uRiseT = 0, uRiseGo = null, uRiseSkip = null;
 function uRise(was, ids) {
-  const L = ids.map(OPEN.rung).sort((a, b) => a.S - b.S), now = OPEN.sea(h), ps = [...new Set(L.map(r => r.p))], s = uMight(), old = OPEN.up(h).filter(id => !ids.includes(id)).map(id => id.split('.')[0]), fresh = ps.filter(p => !old.includes(p)), best = L.slice().sort((a, b) => (b.k !== 'stair') - (a.k !== 'stair') || Math.abs(a.S - s) - Math.abs(b.S - s))[0]; h.seaTold = 1; save(); uRiseGo = fresh.includes(best.p) ? { p: best.p, k: 'hunt' } : best;
-  // one shore, one place to begin with, and what the numbers mean. Everything else that came up is a number on the shore and one line: Set out shows it all
-  const p = best.p, P = OPEN.PLACES[p], isF = fresh.includes(p), are = n => /s$/.test(n) ? 'are' : 'is',
-    rest = L.filter(r => r !== best && r.k !== 'stair' && r.p === p), other = ps.filter(q => q !== p), onlyDown = best.k === 'stair', pz = !onlyDown && !OPEN.met(h, p, best.k) && OPEN.prize(p, best.k, h), you = MIGHT.fmt(s),
-    names = l => uAnd(l.map(r => r.n)), more = [
-      isF ? '' : rest.length ? `${rest.length < 4 ? `${names(rest)} ${rest.length > 1 ? 'are' : 'is'}` : `${rest.length} more places are`} dry there too.` : '',
-      other.length ? `${uAnd(other.map(q => OPEN.PLACES[q].n))} ${fresh.includes(other[0]) ? `${are(OPEN.PLACES[other[0]].n)} open as well` : `${other.length > 1 || /s$/.test(OPEN.PLACES[other[0]].n) ? 'have' : 'has'} dry ground too`}.` : ''
-    ].filter(Boolean).join(' ');
-  /* the way down is not spoken of here: it has a scene of its own (tale.js, uSight) that comes next */
-  sheet(`<div class="rse rs1 ${isF ? 'nsh' : ''}"><div class="rhd"><h2>${isF ? `${esc(P.n)} ${are(P.n)} open` : 'The sea goes back'}</h2><p>${isF ? 'The sea has gone back and left a shore you can walk.' : now ? `You beat tier ${now}, and new ground on ${esc(uThe(P.n))} is dry.` : `New ground on ${esc(uThe(P.n))} is dry.`}</p></div>
-    <div class="rmp"><figure data-p="${p}" style="aspect-ratio:${P.w}/${P.h};--ar:${P.w / P.h}"><canvas></canvas>${uSpots(p, { rise: isF ? [] : [best] })}</figure></div>
-    <div class="rtx">${isF ? `<ul class="rrw rwy" style="--i:0"><li>Every number is a place with somebody to beat, and how strong they are. <b>You are ${you}.</b></li><li><b>You choose what you win.</b> Say which of these you want, beat a few places, and whoever has it comes out to fight you.</li><li>It takes no chart, and you come home when you like.</li></ul>` : ''}
-    ${isF ? `<div class="rrw rbg rhn" style="--i:1">${uHunt.first()}</div>` : `<div class="rrw rbg" style="--i:1">${onlyDown ? '<span class="lno w"><img src="assets/prop/lantern.webp" alt=""></span>' : `<span class="lno"><b>${best.S}</b></span>`}<div class="sp"><small>${onlyDown ? 'New' : isF ? 'A good place to begin' : 'The best match for you'}</small><b class="lnm">${esc(best.n)}</b><p>${onlyDown ? 'A street goes down under the mud. Floor after floor, each harder than the last.' : `${uMw(best.S)}${pz ? `. Prize: <b>${esc(pz.n)}</b>` : ''}`}</p></div></div>`}
-    ${more ? `<p class="rrw rmo" style="--i:2">${esc(more)} You find ${other.length || rest.length > 1 ? 'them' : 'it'} under Set out.</p>` : ''}</div></div><div class="foot"><button data-a="riseno">Later</button><button class="go sp" data-a="risego">${isF ? 'Choose a prize' : 'Take me there'}</button></div>`, 'full urise', 1);
-  const E = $('sheet').querySelector('.rse'), M = [...E.querySelectorAll('figure')].map(f => { const p = f.dataset.p, m = uSeaMap(p, fresh.includes(p) ? -1 : was, now, uGates(p)), cv = f.firstElementChild; cv.width = m.W; cv.height = m.H; return { m, x: cv.getContext('2d') }; }), paint = t => { for (const q of M) q.x.drawImage(q.m.draw(t), 0, 0); }, end = () => { cancelAnimationFrame(uRiseT); uRiseT = 0; paint(1); E.classList.add('dn', 'lit'); $('sheet').classList.add('dn'); };
-  uRiseSkip = end; if (calm()) return end(); paint(0); sfx('tide_down'); buzz('good'); const t0 = performance.now(); let bell = 0; const run = t => { if (!E.isConnected) return; const k = (t - t0 - 500) / 1900; paint(Math.max(0, Math.min(1, k < 0 ? 0 : k * k * (3 - 2 * k)))); if (k > .62 && !bell) { bell = 1; sfx('a_bell'); E.classList.add('lit'); } if (k >= 1.25) return end(); uRiseT = requestAnimationFrame(run); }; uRiseT = requestAnimationFrame(run);
+  h.seaTold = 1;
+  const L = GOAL.big(ids.map(OPEN.rung).filter(Boolean)), r = L.find(GOAL.fresh) || L.sort((a, b) => a.S - b.S)[0];
+  if (!r) return;
+  const p = r.p, P = OPEN.PLACES[p], isF = !!GOAL.fresh(r), are = /s$/.test(P.n) ? 'are' : 'is', now = OPEN.sea(h), you = MIGHT.fmt(uMight()), pz = !isF && !OPEN.met(h, p, r.k) && OPEN.prize(p, r.k, h);
+  const far = !isF && MIGHT.word(h, r.S).k > 3; // it can wait: nobody is sent to his death by the lit button
+  uRiseGo = isF ? { p, k: 'hunt' } : r;
+  const head = isF ? `${esc(P.n)} ${are} open` : r.k === 'N' ? 'The bell is out of the water' : `${esc(r.n)} is out of the water`,
+    sub = isF ? (p === 'marsh' ? 'The sea has gone back and left a shore you can walk.' : 'A second shore, with stronger people on it.') : `On ${esc(uThe(P.n))}, since you beat tier ${now}.`,
+    say = p === 'marsh'
+      ? ['<b>Three people out there each have something you want.</b> Choose one of them.', 'They keep company. <b>Every place you beat draws some of their people away.</b> Do that first, or go straight for the one you chose.']
+      : ['The people you are after walk here too, and whoever you have drawn away stays away.'],
+    who = r.k === 'N' ? 'Ring it and they come from every side. The longer you stay, the more it holds.' : `${esc(FOES[P.boss.id].n)} ${esc(P.boss.line)}.`;
+  sheet(`<div class="rse rs1 ${isF ? 'nsh' : ''}"><div class="rhd"><h2>${head}</h2><p>${sub}</p></div>
+    <div class="rmp"><figure data-p="${p}" style="aspect-ratio:${P.w}/${P.h};--ar:${P.w / P.h}"><canvas></canvas>${uSpots(p, { rise: isF ? [] : [r] })}</figure></div>
+    <div class="rtx">${isF ? `<ul class="rrw rwy" style="--i:0">${say.map(t => `<li>${t}</li>`).join('')}<li>A number is how strong a place is. <b>You are ${you}.</b> It takes no chart, and you go home when you like.</li></ul><div class="rrw rbg rhn" style="--i:1">${uHunt.first()}</div>` : `<div class="rrw rbg" style="--i:1"><span class="lno"><b>${r.S}</b></span><div class="sp"><b class="lnm">${esc(uCap1(r.n))}</b><p>${who}</p><p>${uMw(r.S)}${pz ? `. Prize: <b>${esc(pz.n)}</b>` : ''}</p>${far ? '<p>It can wait until you are stronger.</p>' : ''}</div></div>`}</div></div><div class="foot">${far ? '<button class="go sp" data-a="riseno">Go on</button>' : `<button data-a="riseno">Later</button><button class="go sp" data-a="risego">${isF ? 'Choose a prize' : 'Take me there'}</button>`}</div>`, 'full urise', 1);
+  const E = $('sheet').querySelector('.rse'), f = E.querySelector('figure'), m = uSeaMap(p, isF ? -1 : was, now, uGates(p)), cv = f.firstElementChild;
+  cv.width = m.W;
+  cv.height = m.H;
+  const x = cv.getContext('2d'), paint = t => x.drawImage(m.draw(t), 0, 0), end = () => { cancelAnimationFrame(uRiseT); uRiseT = 0; paint(1); E.classList.add('dn', 'lit'); $('sheet').classList.add('dn'); };
+  uRiseSkip = end;
+  if (calm()) return end();
+  paint(0);
+  sfx('tide_down');
+  buzz('good');
+  const t0 = performance.now();
+  let bell = 0;
+  const run = t => {
+    if (!E.isConnected) return;
+    const k = (t - t0 - 500) / 1900;
+    paint(Math.max(0, Math.min(1, k < 0 ? 0 : k * k * (3 - 2 * k))));
+    if (k > .62 && !bell) { bell = 1; sfx('a_bell'); E.classList.add('lit'); }
+    if (k >= 1.25) return end();
+    uRiseT = requestAnimationFrame(run);
+  };
+  uRiseT = requestAnimationFrame(run);
 }
 $('sheet').addEventListener('click', e => { if (uRiseT && $('sheet').classList.contains('urise')) { e.stopPropagation(); e.preventDefault(); uRiseSkip?.(); } }, true);
 acts.riseno = () => { shut(); town(); }; acts.risego = () => { const r = uRiseGo; shut(); uGoOut(r.p, r.k); };
-// asked whenever the harbour has settled, before the story has its turn. What came up waits on the character until it has been seen
-function uRoseShow() { const q = h?.rose; if (!q || C || tab !== 'atlas' || $('town').hidden || !$('ov').hidden || !$('load').hidden || $('deep') || h.news || h.pick?.length || h.cardPick || FOLK.due() || HB.S?.going) return false; h.rose = null; save(1); uRise(q.was, q.L); return true; }
+// asked whenever the harbour has settled, before the story has its turn. What deserves a page waits on the character until it has been seen, the first shore until the harbour shows it at all; what does not is let go at once
+function uRoseShow() {
+  const q = h?.rose;
+  if (!q || C) return false;
+  const L = GOAL.big(q.L.map(OPEN.rung).filter(Boolean));
+  if (!L.length) { h.rose = null; save(); return false; }
+  if (uShutT('shore') || tab !== 'atlas' || $('town').hidden || !$('ov').hidden || !$('load').hidden || $('deep') || h.news || h.pick?.length || h.cardPick || FOLK.due() || HB.S?.going) return false;
+  // one page a visit: a second one (a corner on the day a shore opens) comes after the next map
+  if (uOpen1 === h.st.maps) return false;
+  const r = L.find(GOAL.fresh) || L[0], id = r.p + '.' + r.k, rest = L.filter(x => x !== r && !(GOAL.fresh(r) && x.p === r.p)).map(x => x.p + '.' + x.k);
+  h.rose = rest.length ? { was: q.was, L: rest } : null;
+  uOpen1 = h.st.maps;
+  save(1);
+  uRise(q.was, [id]);
+  return true;
+}

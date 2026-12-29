@@ -208,11 +208,9 @@ const FRONT = (() => {
 
   // ================= the character screen =================
   const ARM = [['Hob Lantry', 'and the bell'], ['Ansa Crewe', 'and the light'], ['Mr Pellow', 'and the list']], the = s => s.replace(/^The /, 'the ');
-  const GO = { letters: 'post', market: 'market', keys: 'slip', chart: 'sea', bell: 'slip', ledger: 'ledger', hero: 'slip' };
   function goals() {
-    const L = [], add = (n, have, need, go, why = '') => L.push({ n, have, need, go, why }), g = uGoal(h); if (g) L.push({ n: g.short, have: 0, need: 1, go: 'goal', why: g.why, step: 1 });
-    for (const n of EG.nearly(h)) { if (L.length > 2) break; if (/^Level /.test(n.n)) continue; if (n.go === 'letters') { if (!shut0('post')) add(n.n, n.have, n.need, 'post', n.done ? 'You have the full set. Trade it in.' : 'Trade in the full set for a reward'); } else add(n.n, n.have, n.need, GO[n.go] || 'slip'); }
-    if (L.length < 3) { const n = Object.keys(h.done).filter(k => ATL[k]).length; if (n < ATLAS.length) add('Win every place on the sea chart', n, ATLAS.length, 'sea'); } return L.slice(0, 3);
+    // one: the next step on the road (goal.js). Sets of letters, rigs and marks are counted where they are used, and the places won just below on this page
+    const g = uGoal(h); return g ? [{ n: g.short, go: 'goal', why: g.why }] : [];
   }
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
   acts.fgo = k => { if (typeof HB !== 'undefined' && HB.open) HB.open(k); else town('atlas'); }; acts.fled = k => { if (typeof HB !== 'undefined' && HB.S) HB.S.lg = k; acts.fgo('ledger'); };
@@ -220,13 +218,12 @@ const FRONT = (() => {
   // a line drawn in ink. One line to a picture, each from its own floor
   const line = (P, lo, hi, grid = []) => { const x0 = P[0][0], x1 = P[P.length - 1][0], X = v => ((v - x0) / Math.max(1, x1 - x0) * 300).toFixed(1), Y = v => (78 - (v - lo) / Math.max(1e-6, hi - lo) * 72).toFixed(1), d = P.map((p, i) => (i ? 'L' : 'M') + X(p[0]) + ' ' + Y(p[1])).join(''); return `<svg class="inkl" viewBox="0 0 300 80" preserveAspectRatio="none" aria-hidden="true">${grid.map(g => `<path class="gr" d="M0 ${Y(g)}H300"/>`).join('')}<path class="gr b" d="M0 78H300"/><path class="fil" d="${d}V78H0Z"/><path class="ln" d="${d}"/></svg>`; };
   const shut0 = k => document.body.classList.contains('gh-' + k), many = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
-  const goalRow = (g, big = '') => { const ok = g.have >= g.need, v = g.step ? 'Next' : ok ? 'Ready' : g.need > 999 ? Math.floor(g.have / g.need * 100) + '%' : `${g.have} of ${g.need}`; return `<button class="bare goal ${big} ${ok ? 'ok' : ''}" data-a="${g.step ? 'ugoal' : 'fgo'}" data-v="${g.go}"><span class="fhd"><b>${esc(g.n)}</b><em class="k-num">${v}</em></span>${g.step ? '' : trk(g.have, g.need)}${g.why ? `<small>${esc(g.why)}</small>` : ''}</button>`; };
-  const best = () => goals().sort((a, b) => (b.have >= b.need) - (a.have >= a.need)); // what is ready comes first
+  const goalRow = (g, big = '') => `<button class="bare goal ${big}" data-a="ugoal"><span class="fhd"><b>${esc(g.n)}</b><em class="k-num">Next</em></span>${g.why ? `<small>${esc(g.why)}</small>` : ''}</button>`;
   // a niche: an arch with something standing in it. What you have not got yet is only its outline
   const niche = (p, n, got) => `<span class="nch ${got ? '' : 'no'}" role="img" aria-label="${got ? esc(n) : 'Not found yet'}">${uPic(p, '')}</span>`;
   const SEC = {
     over: () => {
-      const R = (h.log || []).slice(0, 5), t = CHRON.top(h), xp = Math.floor(h.xp / xpNeed(h.lvl) * 100), f = (n, v) => `<div><b>${v}</b><span>${n}</span></div>`, G = best()[0];
+      const R = (h.log || []).slice(0, 5), t = CHRON.top(h), xp = Math.floor(h.xp / xpNeed(h.lvl) * 100), f = (n, v) => `<div><b>${v}</b><span>${n}</span></div>`, G = goals()[0];
       return `<div class="lvb"><div class="fhd"><b>Level ${h.lvl}</b><span>${h.lvl < GEAR.CAP ? `${xp}% of the way to ${h.lvl + 1}` : 'Highest level'}</span></div>${trk(h.lvl < GEAR.CAP ? xp : 100, 100)}</div>
       <div class="figr">${f('Highest tier', t || '-')}${f('Maps won', h.st.maps)}${f('Beaten', num(h.st.kills))}${f('Played', CHRON.short(h.played))}</div>
       ${G ? `<section class="hsc"><h3>Next goal</h3>${goalRow(G)}</section>` : ''}
@@ -234,12 +231,12 @@ const FRONT = (() => {
       <div class="signed"><span class="dim">${h.born && !h.jr0 ? 'Created ' + CHRON.date(h.born) : ''}</span><button class="k-text" data-a="slotn">Change name</button></div>${guest() ? `<button class="bare k-line swr keepl" data-a="keepq"><span>Keep ${esc(uName(h))} on every device<small>Saved in this browser only. An account is free.</small></span>${IC.back}</button>` : ''}`;
     },
     prog: () => {
-      const G = best(), R = h.rec, L = h.ledger || {}, has = (o, k) => !!(o && o[k] > 0), cnt = a => ATLAS.filter(x => x.arm === a && h.done[x.id]).length, H = h.hist || [], J = h.jr.slice().reverse(), all = SEC.all;
+      const G = goals(), R = h.rec, L = h.ledger || {}, has = (o, k) => !!(o && o[k] > 0), cnt = a => ATLAS.filter(x => x.arm === a && h.done[x.id]).length, H = h.hist || [], J = h.jr.slice().reverse(), all = SEC.all;
       // one arm of the chart: a level line with sixteen places on it, and the gate as an arch standing at the end
       const arm = a => { const S = [...Array.from({ length: 16 }, (_, i) => ATLAS.find(x => x.arm === a && x.tier === i + 1).id), 'g' + a], last = Math.max(0, ...S.map((k, i) => h.done[k] ? i : 0)); return `<span class="fhd"><b>${ARM[a][0]} <span>${ARM[a][1]}</span></b><span class="k-num">${cnt(a)} of 17</span></span><span class="tline" style="--p:${last / 16}">${S.map(k => `<i class="${k[0] === 'g' ? 'gate ' : ''}${h.done[k] ? 'on' : isOpen(h, k) ? 'nx' : ''}"></i>`).join('')}</span>`; };
       const B = BOSSES.map((b, i) => [b.art, b.n, has(L.b, i)]), bossN = B.filter(b => b[2]).length, kn = GEAR.KEPT_.filter((k, i) => has(L.k, i)).length, NQ = Object.values(GEAR.NAMED).filter(u => !u.cls || u.cls === h.cls).length, un = Object.keys(L.u || {}).length, ln = LETTERS.filter(l => L.l?.[l.id] != null || h.letters?.[l.id]).length, s0 = EG.sEarned(h), sm = ATLAS.length + 24;
       const coll = (v, n, c, cols, x) => `<button class="bare coll" data-a="fled" data-v="${v}"><span class="fhd"><b class="h3">${n}</b><span class="k-num">${c}</span></span><span class="nchs" style="--c:${cols}">${x}</span></button>`, bar = (a, v, n, x, y) => `<button class="bare coll" data-a="${a}" data-v="${v}"><span class="fhd"><b>${n}</b><span class="k-num">${x} of ${y}</span></span>${trk(x, y)}</button>`, rec = (n, v, d) => `<div class="k-line"><span>${n}${d ? `<small>${esc(d)}</small>` : ''}</span><b class="k-num">${v}</b></div>`;
-      return `<section class="hsc goals" data-g="goals"><h3>Next goals</h3>${G.map((g, i) => goalRow(g, i ? '' : 'big')).join('')}</section>
+      return `<section class="hsc goals" data-g="goals"><h3>Next goal</h3>${G.map(g => goalRow(g, 'big')).join('')}</section>
       <section class="hsc"><button class="bare ladder" data-a="fgo" data-v="sea" aria-label="Places cleared on the sea chart, ${cnt(0) + cnt(1) + cnt(2)} of 51. Open the sea chart"><b class="h3">The sea chart</b>${[0, 1, 2].map(arm).join('')}<span class="fhd rng2" aria-hidden="true"><span>Tier 1</span><span>Tier 16, then a gate</span></span><span class="fdeep">${h.done.tide ? `You have beaten the Gravetide. The lamps under the marsh are still lit.` : 'Clear the three gates to open the Gravetide.'}</span></button></section>
       ${shut0('ledger') ? '' : `<section class="hsc">${coll('k', 'Kept items', `${kn} of ${GEAR.KEPT_.length}`, 5, GEAR.KEPT_.map((k, i) => niche('item/k' + i, k.n, has(L.k, i))).join(''))}</section><section class="hsc">${coll('b', 'Bosses beaten', `${bossN} of ${BOSSES.length}`, 5, B.map(b => niche('mon/' + b[0], b[1], b[2])).join(''))}</section>
       <section class="hsc bars"><h3>Collected</h3>${bar('fled', 'u', 'Named', Math.min(un, NQ), NQ)}${shut0('post') ? '' : bar('fgo', 'post', 'Letter writers', ln, LETTERS.length)}${bar('snd2', '', 'Soundings (chart passives)', s0, sm)}</section>`}
