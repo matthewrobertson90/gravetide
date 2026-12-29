@@ -208,6 +208,7 @@ const uFindsDone = () => {
   let n = 0;
   for (const id in acts._fs || {}) {
     const it = uFindIt(id);
+    if (it && acts._fs[id].seen) delete it.nw; // he has read it and decided: nothing asks him to look again
     if (it && acts._fs[id].st === 'sell' && h.bag.includes(it)) {
       h.bag.splice(h.bag.indexOf(it), 1);
       n += GEAR.sell(it);
