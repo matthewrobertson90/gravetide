@@ -556,7 +556,8 @@ function finish(run = C) {
       g = uGoal(h),
       trk = (n, a, b, art, cl = '', x = '') =>
         `<div class="set ${cl}" ${x}>${art}<span class="sp"><span class="sr"><b>${esc(n)}</b><em class="k-num">${a}</em></span><span class="k-track"><i style="width:${b}%"></i></span></span></div>`,
-      rose = r.rise?.length ? `<p class="unt sea"><b>${esc(uCap1(GOAL.back(r.rise)))}.</b></p>` : '',
+      /* a shore, a corner or the bell has a page of its own in the harbour (uRise), the way down its own sight: this is for the rest */ back = GOAL.big(r.rise).length ? '' : GOAL.back(r.rise),
+      rose = back ? `<p class="unt sea"><b>${esc(uCap1(back))}.</b></p>` : '',
       notes = r.notes.filter(n => !(/letter from/.test(n) && !post) && !(/Soundings/.test(n) && uShutT('sound'))),
       near = EG.nearly(h)
         .filter(n => !(n.go === 'letters' && (!post || sets.some(q => n.art === 'letter/' + q.id))))

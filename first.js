@@ -14,6 +14,7 @@ var GUIDE = (() => {
     return g;
   };
   // What opens, in this order, and never more than one part for each map won: [part, maps won at least, what else it waits for]. Names as the styles know them: case is choosing a chart, rack is dangers, hooks is lures, ember is what is done with embers.
+  // Nothing opens on the win that opens a new kind of outing (g.out remembers it): that visit belongs to the outing alone.
   // A rig opens with level 5 and cannot wait, so it takes that map's turn. If nothing is ready a map opens nothing. g.at is the maps won when the last part opened. tests: studio/ten/tools/opens.js
   const has = () => Object.values(h.cur || {}).some(n => n > 0),
     QUEUE = [
@@ -27,12 +28,12 @@ var GUIDE = (() => {
       ['market', 6],
       ['rack', 8],
       ['sea', 9],
-      ['post', 10],
-      ['ember', 11, has],
-      ['hooks', 12],
-      ['sound', 13],
-      ['hero', 14],
-      ['ledger', 15]
+      ['post', 11],
+      ['ember', 12, has],
+      ['hooks', 13],
+      ['sound', 15],
+      ['hero', 16],
+      ['ledger', 17]
     ],
     // what comes along with a part and is not new by itself
     WITH = { slate: 'case', inks: 'ember', courses: 'ledger' },
@@ -59,6 +60,8 @@ var GUIDE = (() => {
       ledger: () => maps() >= 11,
       courses: () => maps() >= 12
     },
+    // a new kind of outing has just opened and has not been told: the way down, or the second shore. (The first shore is a part of its own, above)
+    outing = () => (DOWN.opens(h) && !h.tale?.told?.way ? 'way' : (h.rose?.L || []).includes('ribs.J') ? 'ribs' : ''),
     // opens what is due for this character, and gives the parts that are new
     due1 = g => {
       if (g.off) return [];
@@ -70,6 +73,12 @@ var GUIDE = (() => {
         return L;
       }
       if (g.at >= maps()) return [];
+      const o = outing();
+      if (o && !g.out?.[o]) {
+        (g.out ??= {})[o] = 1;
+        g.at = maps();
+        return [];
+      }
       const q = QUEUE.find(([k, n, f]) => !g.r[k] && maps() >= n && (!f || f()));
       if (!q) return [];
       g.at = maps();
@@ -151,7 +160,7 @@ var GUIDE = (() => {
         HB.S.dr = null;
         HB.open(k);
       },
-      nw = h.bag.filter(i => i.nw).length,
+      nw = h.bag.filter(i => i.nw && uTworth(i)),
       tp = treePoints(h),
       room = uTroom(),
       full = !shut('post') && LETTERS.find(l => (h.letters[l.id] || 0) >= l.need);
@@ -159,7 +168,8 @@ var GUIDE = (() => {
     if (h.tryC?.due) return { t: 'Choose which card stays', go: () => uOwed() };
     if (h.cardPick) return { t: 'Choose a card', go: () => uOwed() };
     if (h.folkGift) return FOLK.next();
-    if (nw && !shut('gear')) return { t: nw === 1 ? 'Look at what you found' : `Look at ${nw} new finds`, go: to('gear') };
+    // a find is only worth the line if it would make him stronger, or is Named or Kept. The rest lies in the bag and calls nobody
+    if (nw.length && !shut('gear')) return { t: nw.some(uTup) ? (nw.length > 1 ? `${nw.length} finds in your bag are worth a look` : 'A better find is in your bag') : `Look at ${GEAR.itemName(nw[0])}`, go: to('gear') };
     if (h.lvl >= 3 && !h.hand && uHireDue() && !shut('hand')) return { t: 'Hire somebody to come along', go: to('gear') };
     if (tp > 0 && !shut('tree')) return { t: `Spend ${tp} point${tp > 1 ? 's' : ''} on the tree`, go: to('tree') };
     if (room > 0 && !shut('skills')) return { t: 'There is room in Skills', go: to('skills') };
@@ -218,9 +228,10 @@ var GUIDE = (() => {
   };
 
   // ---------- Dot's card: salt, one or two short sentences, and Dot. It goes by itself or at Got it ----------
-  // the parts of the harbour that open one after another, each with a card of its own (tale.js). To be told: open, and never told to this character. A character who already had them when this came hears nothing
-  const TELL = ['case', 'hand', 'market', 'ember', 'post', 'shore', 'rack', 'sea', 'hooks', 'sound', 'ledger'],
-    isOpen_ = k => !shut(k) && (k !== 'shore' || OPEN.opens(h)) && (k !== 'ember' || has()) && (k !== 'hand' || !!uHireDue()),
+  // the parts of the harbour that get a card of their own when they open (tale.js): those that ask him to decide something. To be told: open, and never told to this character. A character who already had them when this came hears nothing.
+  // The sea chart, letters, lures and the collection come quietly: their button lights up once, and each page says itself what it is for. The open shore has the sea going back (ladder.js uRise), the way down its own sight (tale.js uSight): one telling each
+  const TELL = ['case', 'hand', 'market', 'ember', 'rack', 'sound'],
+    isOpen_ = k => !shut(k) && (k !== 'ember' || has()) && (k !== 'hand' || !!uHireDue()),
     due = () => {
       const g = st();
       if (g.off || maps() < 1) return null;
