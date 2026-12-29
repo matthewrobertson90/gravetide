@@ -291,7 +291,7 @@ var GUIDE = (() => {
   // she has gone: what waited for her to finish may be said now
   const said = () => {
     hush();
-    if (C && !$('fight').hidden && !FIGHT.A.busy) FIGHT.paint();
+    if (C && !C.S?.over && !$('fight').hidden && !FIGHT.A.busy) FIGHT.paint();
   };
   acts.gdok = said;
   acts.gdstop = () => {

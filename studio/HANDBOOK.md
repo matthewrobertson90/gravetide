@@ -42,6 +42,7 @@ All scripts share one global scope: a top-level name may be declared only once (
 | The way down: floors, doors, powers, prizes; below floor 16 the stacked dangers (`DEEPS`), Bell Bronze, `blend`, the deepest floor of each build | `down.js` (numbers in `K`) | itself |
 | The ladder, the Next line, the chart that moves you on (`moves moveSay ensure`) | `goal.js` | itself |
 | Strength in five words | `might.js` | itself |
+| **What Dot says after a fall** (13.0): two hints at most, one on the fight and one on the build, each with a door | `hints.js` (`HINTS`: `FIGHT BUILD`), what she knows of the fight `Run.rec see` (run10.js), kept in `h.tip` | itself; shown by `uTips tipgo` in d.js, b.js, deep.js, then build. `tests/hints13.js` |
 | Charts, dangers, lures, letters, Market, Soundings | `endgame_data.js`, `endgame.js` (`EG`) | itself |
 | Characters, saves, settling a map | `engine.js` | itself |
 | The story | `story.js`, `studio/ui/work/tale.js` | itself, then build |

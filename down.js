@@ -3,7 +3,7 @@
 // A run is one Run with map.down whose board changes (FT.enter). What the run knows is R.way, plain, so that it is written down with the fight: { n floor, pw powers, bag, ropes, won, door, ask }.
 // ask is the question to be answered before anything goes on: { k: 'door', L } two doors, or { k: 'rope', n, got } a landing.
 //   h.down  { v, deep, had {prize: 1}, prz [{ id, n, pw }], deal [powers], runs, falls, seen {floor: 1}, keeps {floor: 1} }   what a character keeps
-if (typeof module !== 'undefined') Object.assign(globalThis, require('./endgame.js'), require('./might.js'), require('./open.js'), require('./engine.js'));
+if (typeof module !== 'undefined') Object.assign(globalThis, require('./endgame.js'), require('./hints.js'), require('./open.js'), require('./engine.js'));
 const DOWN = (() => {
   // toll: the share of your life the cold takes at every door. rest, mend: what a landing and a Rest door give back. tier(n): how strong floor n is.
   // most: powers at once; one more takes the place of the first
@@ -776,6 +776,6 @@ const DOWN = (() => {
   return X;
 })();
 if (typeof module !== 'undefined') {
-  module.exports = { ...require('./might.js'), OPEN, DOWN };
+  module.exports = { ...require('./hints.js'), OPEN, DOWN };
   globalThis.DOWN = DOWN;
 }

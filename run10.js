@@ -16,6 +16,7 @@ class Run {
     if (snap) {
       const { w, S, seed, opened, picked, way } = JSON.parse(JSON.stringify(Run.widen(snap)));
       this.way = way || null;
+      this.rec = Run.rec(snap.rec, 1);
       this.kit();
       this.w = w;
       this.seed = seed;
@@ -31,6 +32,7 @@ class Run {
       this.opened = [];
       this.picked = [];
       this.way = null;
+      this.rec = Run.rec();
       this.kit();
       const R = { seed: this.seed };
       if (this.P) this.w = this.P.build(this, R);
@@ -67,6 +69,7 @@ class Run {
       this.S = FT.begin(this.K, this.w, R.seed, { hp: M.hp, fl: M.fl });
     }
     this.past = [];
+    this.recs = []; // the record as it was, one for each step of Undo
     this.n = 0;
     this._a = null;
   }
@@ -93,7 +96,8 @@ class Run {
     const was = FT.copy(S),
       n = S.ev.length,
       seen = S.seen,
-      q = S.quiet;
+      q = S.quiet,
+      rec = JSON.stringify(this.rec);
     const ok = f(S);
     if (ok === false) {
       return false;
@@ -101,11 +105,12 @@ class Run {
     this.n++;
     this._a = null;
     const L = S.ev.slice(n);
-    if (keep && !q && !S.quiet && S.seen === seen && !S.over && !L.some(e => e.t === 'wake' || e.t === 'turn')) this.past.push(was);
-    else this.past = [];
+    Run.see(this.rec, was, S, L);
+    if (keep && !q && !S.quiet && S.seen === seen && !S.over && !L.some(e => e.t === 'wake' || e.t === 'turn')) this.recs.push(rec), this.past.push(was);
+    else this.past = this.recs = [];
     const o = this.opened.length;
     this.touch();
-    if (this.opened.length > o) this.past = []; /* a chest stays open: Undo would take back what was in it */
+    if (this.opened.length > o) this.past = this.recs = []; /* a chest stays open: Undo would take back what was in it */
     this.P?.after(this);
     return true;
   }
@@ -148,6 +153,7 @@ class Run {
     if (!this.canUndo || this.ask) return false;
     const ev = this.S.ev;
     this.S = this.past.pop();
+    this.rec = JSON.parse(this.recs.pop());
     this.S.ev = ev;
     ev.push({ t: 'undo' });
     this._a = null;
@@ -193,7 +199,7 @@ class Run {
   snap() {
     if (this.S.over) return null;
     const { K, w, ev, ...S } = this.S;
-    return JSON.parse(JSON.stringify({ v: 10, map: this.map, w: this.w, S, seed: this.seed, opened: this.opened, picked: this.picked, way: this.way }));
+    return JSON.parse(JSON.stringify({ v: 10, map: this.map, w: this.w, S, seed: this.seed, opened: this.opened, picked: this.picked, way: this.way, rec: this.rec }));
   }
   // what he comes home with. Falling keeps what was picked up
   spoils() {
@@ -226,6 +232,94 @@ class Run {
     return o;
   }
 }
+// ---------- 13.0: what mattered on this outing, in a few numbers. Only for what Dot says after a fall (hints.js). Written from the events after every act, taken back by Undo, kept in a fight that waits; nothing in the rules reads it ----------
+// t turns ended in a fight. br breath left over. moved turns in which you moved. lost life lost, and of it: strike, slam, pinch (between two of them), din (the Listener). hurt turns that cost a tenth of your life; of those gh with a Guard card still in the hand, ws with a square in reach that would have cost half or less
+// c how often each card, g Guard cards played, hits yours, back from behind, sh how often you moved one of them. sore[k]: life, turns with it, turns in which you did nothing about it. who[kind]: life, turns. sl slams that hit, pn blows between two, found by the Listener, firm blows that footing held back, trip leaders who went down, crowd the most blows in one turn, long the longest fight
+// hand: { k, t } your hired hand fell, in that turn of a fight. last: your life at the start of the last turn, as a share. part: 1 it was begun by an older version, so nothing can be said to have never happened
+Run.rec = (q, old) => {
+  const O = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : null),
+    z = { t: 0, br: 0, moved: 0, lost: 0, strike: 0, slam: 0, pinch: 0, din: 0, hurt: 0, gh: 0, ws: 0, g: 0, hits: 0, back: 0, sh: 0, sl: 0, pn: 0, found: 0, firm: 0, trip: 0, crowd: 0, long: 0, last: 1, part: 0 },
+    o = { ...z, c: {}, who: {}, sore: { burn: [0, 0, 0], poison: [0, 0, 0], bleed: [0, 0, 0] }, hand: null };
+  if (!O(q)) return old ? { ...o, part: 1 } : o;
+  for (const k in z) if (Number.isFinite(q[k])) o[k] = q[k];
+  for (const k in O(q.c) || {}) if (Object.hasOwn(CARDS, k) && Number.isFinite(q.c[k])) o.c[k] = q.c[k];
+  for (const k in O(q.who) || {}) if ((Object.hasOwn(FOES, k) || Object.hasOwn(BOSS, k)) && Array.isArray(q.who[k])) o.who[k] = [0, 1].map(i => +q.who[k][i] || 0);
+  for (const k in o.sore) if (Array.isArray(O(q.sore)?.[k])) o.sore[k] = [0, 1, 2].map(i => +q.sore[k][i] || 0);
+  if (O(q.hand) && Object.hasOwn(HIRES, q.hand.k)) o.hand = { k: q.hand.k, t: +q.hand.t || 0 };
+  return o;
+};
+// S0: how it stood before the act, S after it, L what happened
+Run.see = (R, S0, S, L) => {
+  const foe = id => S.foes.find(e => e.id === id) || S0.foes.find(e => e.id === id),
+    end = !S0.quiet && L.some(e => e.t === 'theirs'),
+    max = S0.me.max,
+    had = {};
+  let lost = 0,
+    blows = 0;
+  for (const e of L) {
+    if (e.t === 'card' && !S0.quiet) {
+      R.c[e.id] = (R.c[e.id] || 0) + 1;
+      if (S.K.cards[e.id]?.ty === 'guard') R.g++;
+    } else if (e.t === 'hit' && e.id === 'me') {
+      const d = Math.max(0, e.d - (e.g || 0)),
+        f = foe(e.by),
+        q = S0.foes.find(x => x.id === e.by);
+      lost += d;
+      if (e.by === 'din') (R.din += d), R.found++;
+      if (!f) continue;
+      blows++;
+      if (!d) continue;
+      if (q?.int?.go && !e.burst) R.strike += d;
+      else (R.slam += d), R.sl++;
+      if (!e.burst && FT.pinch(S, f, S.me)) (R.pinch += d), R.pn++;
+      if (f.prop) continue;
+      const w = (R.who[f.k] ??= [0, 0]);
+      w[0] += d;
+      if (!had[f.k]) (had[f.k] = 1), w[1]++;
+    } else if (e.t === 'tick' && e.id === 'me') {
+      lost += e.d;
+      if (R.sore[e.k]) R.sore[e.k][0] += e.d;
+    } else if (e.t === 'due') lost += e.d;
+    else if (e.t === 'hit' && e.by === 'me' && foe(e.id) && !foe(e.id).prop) {
+      R.hits++;
+      if (e.back) R.back++;
+    } else if (e.t === 'move' && ['push', 'drag', 'lured'].includes(e.how) && foe(e.id) && !foe(e.id).prop) R.sh++;
+    else if (e.t === 'turnto' && e.how === 'turned') R.sh++;
+    else if (e.t === 'firm') R.firm++;
+    else if (e.t === 'trip') R.trip++;
+    else if (e.t === 'die' && !R.hand) {
+      const p = S0.pals.find(p => p.id === e.id);
+      if (p && !p.thing && !p.dead && HIRES[p.k]) R.hand = { k: p.k, t: S0.turn };
+    }
+  }
+  R.lost += lost;
+  if (!end) return;
+  const m = S0.me,
+    st = m.st;
+  R.t++;
+  R.br += S0.breath;
+  if (S0.moved) R.moved++;
+  R.crowd = Math.max(R.crowd, blows);
+  R.long = Math.max(R.long, S0.turn);
+  R.last = m.hp / max;
+  /* did he do this turn what takes it off him */ for (const [k, did] of [['burn', S0.paces > 0], ['poison', S0.breath > 0], ['bleed', !S0.moved]])
+    if (st[k] > 0) {
+      R.sore[k][1]++;
+      if (!did) R.sore[k][2]++;
+    }
+  if (lost < max * 0.1) return;
+  R.hurt++;
+  if (S0.hand.some(k => FT.card(S0, k)?.ty === 'guard')) R.gh++;
+  /* the nearest few squares are enough: it is asked on a phone, in the middle of a fight */ for (const p of Object.values(FT.steps(S0))
+    .sort((a, b) => a.cost - b.cost || a.path.length - b.path.length)
+    .slice(0, 10)) {
+    const x = FT.stand(S0, p.y, p.c);
+    if (x && !x.dead && x.me * 2 <= lost) {
+      R.ws++;
+      break;
+    }
+  }
+};
 // A fight written down before 13.0: nothing has been heard yet, whoever leads gets his footing, and what burns on you or will is a share of your life like any other. Changes S; one from 13.0 stays as it is
 Run.sores = S => {
   if (S.din != null) return S;

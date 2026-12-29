@@ -1568,7 +1568,7 @@ function uBuilds() {
     const q = uBuildSay(b);
     return `<div class="blr ${i === on ? 'cur' : ''}"><span class="bsg">${q.sign}</span><span class="sp"><b>${esc(b.n)}</b><small>${esc(q.say)}. Strength ${MIGHT.fmt(q.m)}${q.r.gone ? `. ${uPl(q.r.gone, 'thing')} gone` : ''}</small></span>${bdS.ask === i ? `<button data-a="bldrop" data-v="${i}">Forget it</button><button data-a="blask" data-v="">Keep it</button>` : `<button class="bare blx" data-a="blask" data-v="${i}" aria-label="Forget ${esc(b.n)}">&times;</button>${i === on ? '<em>On now</em>' : `<button data-a="blwear" data-v="${i}">Put it on</button>`}`}</div>`;
   }).join('')}${on < 0 && L.length < KEEPS ? `<div class="blr new"><span class="bsg">${wk.length ? uSign(wk[0].w, 1) : uSign(uWard(GEAR.TREE[h.tree[0]].w).id, 0)}</span><span class="sp"><b>What you have on now</b><small>${wk.length ? uJoinN(wk.map(q => uWard(q.w).n)) : 'No place works yet'}</small></span><button data-a="blkeep">Keep it</button></div>` : ''}</div>
-  <section class="prc"><h3>Try it out</h3><p>One company, with you as you are now. Nothing is won and nothing is lost.</p><div class="row"><button class="bare prs" data-a="prt" data-v="-1" ${bdS.t <= 1 ? 'disabled' : ''} aria-label="A tier lower">&minus;</button><span class="prv">Tier <b class="k-num">${bdS.t}</b></span><button class="bare prs" data-a="prt" data-v="1" ${bdS.t >= top ? 'disabled' : ''} aria-label="A tier higher">+</button><button class="go sp" data-a="prgo">Practise</button></div></section>
+  <section class="prc"><h3>Try it out</h3><p>One company, with you as you are now. Nothing is won and nothing is lost.</p><div class="row"><button class="bare prs" data-a="prt" data-v="-1" ${bdS.t <= 1 ? 'disabled' : ''} aria-label="A tier lower">&minus;</button><span class="prv">Tier <b class="k-num">${bdS.t}</b></span><button class="bare prs" data-a="prt" data-v="1" ${bdS.t >= top ? 'disabled' : ''} aria-label="A tier higher">+</button><button class="go sp" data-a="prgo">Practise</button></div></section>${(q => (q ? `<section class="prc"><h3>Your last fall</h3><p>${esc(q.n)}, tier ${q.t}.</p>${uTips(q.a, 'sm')}</section>` : ''))(HINTS.last(h))}
   <section class="fwn"><h3>Won with <b class="k-num">${n}</b> of ${WARDS.length} places</h3><p>The first map you win with a place working pays ${FIRSTWITH.graft} Graft Embers and a rig. Once for each.${fresh.length ? ` <b>${uCap1(uJoinN(fresh.map(q => uLow(uWard(q.w).n))))} ${fresh.length > 1 ? 'are' : 'is'} next.</b>` : ''}</p><div class="fws">${WARDS.map(w => `<button class="bare ${h.wins[w.id] ? 'won' : ''} ${fresh.some(q => q.w === w.id) ? 'nxt' : ''}" data-a="toplace" data-v="${w.id}" aria-label="${esc(w.n)}${h.wins[w.id] ? ', won with' : ''}" title="${esc(w.n)}">${uSign(w.id, h.wins[w.id])}</button>`).join('')}</div></section>`,
     'wks1 blds'
   );
@@ -1630,7 +1630,7 @@ function uPracticeEnd(run) {
   F?.stop?.();
   town('skills');
   sheet(
-    `<h2>${won ? 'They are down' : run.map.left ? 'You stopped' : 'They had you'}</h2><p class="dim">Practice, tier ${t}. Nothing was lost.</p><div class="prr"><span><b class="k-num">${S.turns + S.turn}</b>${S.turns + S.turn === 1 ? 'turn' : 'turns'}</span><span><b class="k-num">${S.kills}</b>beaten</span><span><b class="k-num">${life}%</b>life left</span></div><div class="row"><button data-a="bldk">Builds</button><button data-a="shut">Change something</button><button class="go sp" data-a="prgo">Again</button></div>`,
+    `<h2>${won ? 'They are down' : run.map.left ? 'You stopped' : 'They had you'}</h2><p class="dim">Practice, tier ${t}. Nothing was lost.</p>${won || run.map.left ? '' : uTips(uTipsOf(run, 1).map(w => [w.s, w.go, w.t]))}<div class="prr"><span><b class="k-num">${S.turns + S.turn}</b>${S.turns + S.turn === 1 ? 'turn' : 'turns'}</span><span><b class="k-num">${S.kills}</b>beaten</span><span><b class="k-num">${life}%</b>life left</span></div><div class="row"><button data-a="bldk">Builds</button><button data-a="shut">Change something</button><button class="go sp" data-a="prgo">Again</button></div>`,
     'wks1 blds'
   );
 }
@@ -6431,6 +6431,26 @@ function uDrain() {
     }
   };
 }
+// ---------- what Dot says after a fall (hints.js): two things at most, and by each the way to where one could do something about it ----------
+const uTipsOf = (run, dry) => HINTS.of(h, run, { dry, open: k => !uShutT(k) }),
+  uTips = (L, cl = '') => (L.length ? `<section class="tips ${cl}" aria-label="What Dot says"><img src="assets/ui/dot_s.webp" alt="Dot"><div>${L.map(([s, go, t]) => `<p><span>${esc(s)}</span><button class="k-text" data-a="tipgo" data-v="${esc(go)}">${esc(t)}</button></p>`).join('')}</div></section>` : '');
+acts.tipgo = v => {
+  const [, k, id] = /^(\w+):?(.*)$/.exec(v || '') || [];
+  /* a page of the encyclopaedia lies over whatever is there. Anything else is a place in town */
+  if (id && k !== 'tree') return uWiki(k, id);
+  if ($('deep')) uDeepOff();
+  if ($('sheet').classList.contains('uhaul')) takeGem();
+  shut();
+  if (k === 'tree' && id) return acts.toplace(id);
+  if (k === 'practise') {
+    const t = h.tip?.r?.t || 1;
+    town('skills');
+    acts.bldk();
+    bdS.t = clamp(t, 1, Math.min(16, h.maxTier));
+    return uSame(uBuilds);
+  }
+  town(k === 'out' ? 'atlas' : k);
+};
 // a rig to choose: three that fit the cards you play
 const uRigBtn = (k, a) => {
   const on = h.deck.filter(c => c && RIGS[k].ok(CARDS[c]));
@@ -6459,12 +6479,7 @@ function finish(run = C) {
   }
   const M = run.map,
     left = !run.over || !!M.left,
-    why =
-      !left && run.over === 'lost' && !M.open
-        ? run.S.away
-          ? [{ s: 'He got to his boat. A shove, Chill, or somebody standing in his way costs him a turn.' }]
-          : MIGHT.why(h, run)
-        : [],
+    why = left ? [] : uTipsOf(run),
     ex = !left && run.over === 'won' && run.S.aim?.k === 'strip' ? run.S.aim.n - run.S.aim.need : 0, // crates past what the map asked, and what they paid (AIMS.pay)
     best0 = P0?.might;
   uEnded = run;
@@ -6577,7 +6592,7 @@ function finish(run = C) {
       save();
     }
     sheet(
-      `<div class="hw once ${r.won ? '' : 'lost'} st1" style="--bio:url(assets/bio/${M.bio}.webp)">${top(r.salt)}${uXpRow(h.lvl, clamp(h.xp / xpNeed(h.lvl), 0, 1))}${ex > 0 ? `<p class="exc"><b>${uPl(ex, 'crate')} more than asked:</b> ${Math.round(AIMS.K.strip.pay * ex * 100)}% more salt${ex > 1 ? `, ${uPl(Math.floor(ex / 2), CUR.graft.n)}` : ''}.</p>` : ''}${r.won ? '' : `<p class="keep">${M.open ? 'You keep what you took to a landing, and all of the experience.' : 'You keep what you picked up, and part of the salt and experience.'}</p>${why.map(w => `<p class="help">${esc(w.s)}</p>`).join('')}`}</header>
+      `<div class="hw once ${r.won ? '' : 'lost'} st1" style="--bio:url(assets/bio/${M.bio}.webp)">${top(r.salt)}${uXpRow(h.lvl, clamp(h.xp / xpNeed(h.lvl), 0, 1))}${ex > 0 ? `<p class="exc"><b>${uPl(ex, 'crate')} more than asked:</b> ${Math.round(AIMS.K.strip.pay * ex * 100)}% more salt${ex > 1 ? `, ${uPl(Math.floor(ex / 2), CUR.graft.n)}` : ''}.</p>` : ''}${r.won ? '' : `<p class="keep">${M.open ? 'You keep what you took to a landing, and all of the experience.' : 'You keep what you picked up, and part of the salt and experience.'}</p>`}</header>${uTips(why.map(w => [w.s, w.go, w.t]))}
     ${T.length || rows ? `<div class="fsr">${rows ? uFstRow(R, fi, pickN) : ''}${T.length ? `<div class="spoils"><div class="bag">${T.map(t => uTile(t)).join('')}</div></div>` : ''}</div>` : ''}
     <div class="fnds">${it ? uFind(it) : R.length || pickN || T.length ? '' : '<p class="dim cen">Nothing to wear this time.</p>'}${fi === 'rig' ? `<section class="find"><header class="rgh"><span class="sp"><b>Choose a rig</b><small>It changes how one card lands. ${uShutT('skills') ? '' : 'You put it on in Skills.'}</small></span></header><div class="pick rigs">${h.pick.map(k => uRigBtn(k, 'gp')).join('')}</div></section>` : ''}</div>
     <div class="aft">${uJust ? `<div class="took">${uRigPic(uJust)}<div><b>${RIGS[uJust].n}</b><span class="dim">Waits for you in Skills</span></div></div>` : ''}${
@@ -7844,7 +7859,7 @@ acts.dout = (v, b) => { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent
 // ---------- how it ended ----------
 let uDEnd = null;
 function uDownEnd(R) {
-  const why = R.S.by && !R.way.quit ? `<p>${esc(R.S.by)} struck last.</p>` : '', r = DOWN.settle(h, R); if (r.opens.length) h.news = { from: r.lv.from, to: h.lvl, opens: r.opens }; C = null; F.stop(); $('fight').hidden = true; changed(); save(1); music(r.up ? 'win' : 'lose'); buzz(r.up ? 'rare' : 'deny'); town('atlas'); uDEnd = r;
+  const why = R.way.quit ? '' : `${R.S.by ? `<p>${esc(R.S.by)} struck last.</p>` : ''}${uTips(uTipsOf(R).map(w => [w.s, w.go, w.t]))}`, r = DOWN.settle(h, R); if (r.opens.length) h.news = { from: r.lv.from, to: h.lvl, opens: r.opens }; C = null; F.stop(); $('fight').hidden = true; changed(); save(1); music(r.up ? 'win' : 'lose'); buzz(r.up ? 'rare' : 'deny'); town('atlas'); uDEnd = r;
   const l = r.left, near = !l || r.quit ? '' : l.boss ? `${l.boss} had ${l.pc}% life left.` : l.n === 1 ? `Only ${l.one ? `the ${l.one}` : 'one'} was left, at ${l.pc}%.` : l.n ? `${l.n} of them were still standing.` : '', nx = r.next; uDPick = []; uDFrom = DOWN.from(h);
   uDeep().className = 'end ' + (r.up ? 'up' : 'lost'); uDeep().innerHTML = `${uStreet(uDeepLit(r.mark), {})}<header><p class="k-lab">${r.up ? 'Up by the rope' : r.quit ? 'You gave up' : 'You fell'}</p><h1>Floor ${Math.max(1, r.n)}</h1><p class="dl">${r.better ? `You cleared floor ${r.mark}, your deepest yet${r.was ? `, past ${r.was}` : ''}.` : r.mine ? `Floor ${r.mine} is the deepest for this build, ${esc(r.build)}.` : r.mark ? `The deepest you have cleared is ${r.mark}.` : ''} ${esc(near)}</p></header>
   <section class="des">${r.up ? `<h2>You brought up</h2><div class="dbl">${uDPzs(r.prizes)}</div>${U_MORE1}${r.prizes.every(z => z.id === 'bell') ? '' : `<button class="k-text" data-a="dprz">Use ${r.prizes.length > 1 ? 'them' : 'it'} now</button>`}` : `${why}${r.lost.length ? `<p class="dls">Lost with the bag: ${r.lost.map(z => DOWN.PRIZES[z.id].n).join(', ')}.</p>` : ''}`}${nx ? `<p class="dnx">Next: <b>${nx.n}</b>, at floor ${Math.max(nx.at, uDFrom + DOWN.K.step)}. ${esc(nx.d)}</p>` : ''}</section>
