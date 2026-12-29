@@ -830,6 +830,14 @@ const OPEN = (() => {
     const S = R.S,
       w = R.w,
       o = w.o;
+    /* somebody else had a better one, or he has put one on since: it turns into its price before it is shown */
+    S.got.forEach((g, i) => {
+      if (g.k !== 'item' || !g.it.h || g.first || g.ok) return;
+      if (X.handBetter(R.h, g.it, S.got.slice(0, i))) return void (g.ok = 1);
+      g.n = GEAR.sell(g.it);
+      g.k = 'salt';
+      delete g.it;
+    });
     if (S.over || !S.quiet) return;
     let some = 0;
     for (const p of w.packs)
