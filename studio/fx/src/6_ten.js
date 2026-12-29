@@ -2279,7 +2279,7 @@ Object.assign(Field.prototype, {
           L.push([j * j * ax + 2 * j * k * mx + k * k * bx, j * j * ay + 2 * j * k * my + k * k * by + sag]);
         }
         x.globalAlpha = cut ? 0.7 : pv ? 0.5 : 1;
-        this.haul(x, L, 'chain', q.s * 0.15, cut ? '' : 'harp');
+        this.haulLine(x, L, 'chain', q.s * 0.15, cut ? '' : 'harp');
         x.globalAlpha = 1;
         continue;
       }

@@ -555,7 +555,7 @@
       if (l) plate_(x, l, k, x0, y0, w, h);
       return !!l;
     },
-    haul(x, L, k, h, end) {
+    haulLine(x, L, k, h, end) {
       const l = this.gear();
       if (!l) return;
       lay_(x, l, k, L, h, 0, 5);

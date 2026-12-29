@@ -1,6 +1,17 @@
 # Changelog
 Newest first. Every session that changes the game adds an entry here before it releases: what changed for the player, anything a later session must know, and what is still open.
 
+## 12.5 (29 Dec 2026): the Din, builds that come online, a board made of things. PRE-RELEASE of 13.0
+Why: the owner: "a bit too easy still"; more genuine tradeoffs; no lethal Burn you can do nothing about; the detailed board "too messy"; "you quickly become a beast by default", he wants step changes as a build comes online. Put out early so that he can play while the last calibration is done. Characters carry on. **Difficulty is not final.** Not all release tests were run on it (what was: end of this entry).
+- **The Din.** Four ship's bells on End turn. Every death, and each card after your third in a turn, rings one; each bell adds 2% of your life to every blow on you. At four the Listener opens under your feet and, after their turn, swallows whoever still stands there: monsters whole, you for 30% of your life. Kept breath and holding your square quiet it. From tier 4. The tide of the ninth turn is gone.
+- **Burn, Poison and Bleed on you have an answer.** Walk: Burn halves with each square. Hold your square: Bleed closes. Keep breath: Poison halves. New ones wait a turn, they are a share of your life, a full block leaves nothing, a flask takes them off.
+- **Captains, rivals and bosses have footing**: a turn takes at most a share of their life until you have shaken them in several different ways. Then they go down, and all that was held back lands.
+- **A place of the tree can work again**: its great stone, two more and cards that go with it, and those cards do twice as much; with five stones, three times.
+- **Builds** (Skills, from level 5): keep six, put one on again whole, practise with nothing at stake, a reward for the first win with each place.
+- **The board is told by things**: a net line round safe ground, bronze tallies, coals, hooks and spores, chains, cast plates.
+- The last three of a company hit half as hard again; more come up on turn 2; whoever reached nobody walks further.
+A later session must know: `studio/thirteen/` (`ORDERS.md`, `BALANCE.md`, `BUILDS.md`, `READING.md`, `DECISIONS.md`).
+
 ## 12.1 (28 Dec 2026): who leads them, what the map asks, and what tier a thing is
 Why: the owner: it is not clear who the captain of a company is; on charts without a boss "its not clear from the animations and visuals what we need to do", the winch above all; item tiers should be clearer "than just a little white number". Found on the way: when the winch turned or a crate came up the rules said so and the screen did nothing at all.
 - **The captain** stands on a round bronze base with a plaque that says Captain, is an eighth larger than others of his kind, and his pennant is larger. When they wake, lines run from him to each of his. The order at the top has his face on it; tap it, or him, and the lines come back. Tap one of his and it says who leads.
