@@ -702,8 +702,8 @@ const FT = (() => {
     if (first) S.dead1 = u.id;
     if (u.cap) broken(S, u);
     drops(S, u);
-    if (first && awake(S).some(e => D(e).raise && e !== u) && !u.boss && !D(u).raise) {
-      const e = { ...cu(u), hp: Math.max(1, Math.round(u.max * 0.4)), up: 1, cap: 0, purse: 0, carry: null, wears: null, st: {}, g: 0, id: 'e' + ++S.eid, isnew: 1, foot: 0, ways: [], lost: 0, trip: 0, fell: 0 }; /* nor has he any footing left */
+    if (first && why !== 'din' /* swallowed is gone */ && awake(S).some(e => D(e).raise && e !== u) && !u.boss && !D(u).raise) {
+      const e = { ...cu(u), hp: Math.max(1, Math.round(u.max * 0.4)), up: 1, cap: 0, purse: 0, carry: null, wears: null, st: {}, g: 0, id: 'e' + ++S.eid, isnew: 1, foot: 0, ways: [], lost: 0, held: 0, trip: 0, fell: 0 }; /* nor has he any footing left */
       const spot = box(S, u.y, u.c, 1).find(p => !at(S, ...p) && !wall(S, ...p) && !wet(S, ...p));
       if (spot) {
         [e.y, e.c] = spot;
@@ -875,6 +875,7 @@ const FT = (() => {
         t.hp = Math.max(1, Math.floor(t.hp / 2));
         t.max = n.max = Math.max(t.hp, n.hp);
         t.lost = n.lost = 0; /* a share of what each of them is now */
+        if (t.held) n.held = t.held - (t.held = Math.floor(t.held / 2)); /* and half each of what her footing holds back */
         [n.y, n.c] = spot;
         S.foes.push(n);
         emit(S, { t: 'spawn', id: n.id, how: 'split' });
@@ -1129,6 +1130,7 @@ const FT = (() => {
       const v = bumpV(S);
       fire_(S, 'shove', u);
       swing(S, u, [a, b], from || S.me);
+      if (u.hp <= 0) return; /* what his footing held back has taken him */
       emit(S, { t: 'bump', id: u.id, y: u.y + 0.5, c: u.c + 0.5, d: v });
       lose(S, u, v, 'bump');
       if (!S.over) fire_(S, 'bump', u);
@@ -2238,6 +2240,7 @@ const FT = (() => {
     }
     if (!S.clear) {
       rouse(S);
+      rise(S);
       return;
     }
     S.clear = 0;
@@ -2448,14 +2451,13 @@ const FT = (() => {
       const was = S.din || 0;
       S.din = Math.max(0, Math.min(dinFull(S), was + n));
       if (S.din !== was) emit(S, { t: 'din', n: S.din, d: S.din - was, why });
-      if (S.mine && !S.shut) rise(S);
     },
     riseCells = (X.riseCells = S => {
       const q = S.rise;
       return q ? box(S, q.y, q.c, R.din.r).filter(p => Math.abs(p[0] - q.y) + Math.abs(p[1] - q.c) <= R.din.cut && !wall(S, ...p)) : [];
     }),
     riseD = (X.riseD = S => Math.max(1, Math.round(S.me.max * R.din.me))),
-    // the moment it is full in your own turn. What fills it once the turn is over (S.shut) opens when the next begins: you always have a turn, or the rest of one
+    // full in your own turn: under you, once the card or step that filled it has been played out (rest). What fills it once the turn is over opens when the next begins (start): you always have a turn, or the rest of one
     rise = S => {
       if (S.quiet || S.over || S.clear || S.rise || !loud(S) || (S.din || 0) < dinFull(S)) return;
       S.rise = { y: S.me.y, c: S.me.c };
@@ -2911,7 +2913,7 @@ const FT = (() => {
           emit(S, { t: 'tick', id: u.id, k, d: v });
           lose(S, u, v, k);
           if (k === 'burn' && u === S.me && has(S, 'vclean')) ease(S, u, k, 0);
-          if (k === 'poison') for (let i = u === S.me && has(S, 'vclean') ? 2 : 1; i > 0 && u.st[k]; i--) ease(S, u, k, u.st[k] - q4(u.st[k]));
+          if (k === 'poison') ease(S, u, k, u.st[k] - q4(u.st[k]));
           continue;
         }
         if (k === 'burn' && foe && has(S, 'fuse')) {
@@ -2937,7 +2939,6 @@ const FT = (() => {
       }
   };
   const start = S => {
-    S.shut = 0;
     S.turn++;
     const low = has(S, 'lastrope') && S.me.hp < S.me.max / 2 ? 1 : 0;
     S.stood = S.held ? (S.stood || 0) + 1 : 0;
@@ -2956,7 +2957,7 @@ const FT = (() => {
         e.fell = 0;
         e.ways = [];
         e.falls = (e.falls || 0) + 1;
-        e.foot = Math.min(Object.keys(FOOT).length, R.foot.boss + e.falls); /* each time he is harder to put down: nobody is kept on the floor */
+        e.foot = Math.min(Object.keys(FOOT).length - 1 /* who fights alone has six ways at most */, R.foot.boss + e.falls); /* each time he is harder to put down: nobody is kept on the floor */
         emit(S, { t: 'foot', id: e.id, n: e.foot, up: 1 });
       }
     }
@@ -3071,6 +3072,7 @@ const FT = (() => {
           if (n < R.lid) held.push({ ...x, held: n });
           else {
             S.kills++;
+            hear(S, R.din.kill, 'kill');
             if (x.o?.u) drops(S, { ...x.o.u, y: x.p[0], c: x.p[1], cap: 0 });
           }
           continue;
@@ -3111,7 +3113,6 @@ const FT = (() => {
   };
   const end = (X.end = S => {
     if (S.over || S.quiet) return;
-    S.shut = 1;
     S.saveB = S.breath;
     if (has(S, 'wbehind') || has(S, 'yface')) for (const e of awake(S)) if (gap(e, S.me) <= 3 && side(e, S.me.y, S.me.c) < 0) give(S, e, 'weak', 1, 1);
     /* breath you do not spend goes into your stance */ if (S.breath > 0) give(S, S.me, 'guard', sc(S, 'guard', R.rest * S.breath));
@@ -3247,7 +3248,7 @@ const FT = (() => {
       if (u.hp > 0) {
         tick(S, u);
         if (S.over) return;
-        fade(S, u, u === S.me && !has(S, 'vclean') ? ['exposed', 'weak'] : ['bleed', 'exposed', 'weak']);
+        fade(S, u, u === S.me ? ['exposed', 'weak'] : ['bleed', 'exposed', 'weak']);
       }
     if (has(S, 'catch'))
       for (const [e, n] of awake(S)
