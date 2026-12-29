@@ -67,7 +67,7 @@ The rows in bold on the right are generated. Editing the result loses the change
 - **Waves**: `S.waves`. They come up through hatches if there are any in view, shown a turn before. A hatch is drawn as a grate and called Hatch. Held down: `T10.lid`, `T10.lidHit`.
 - **Ground** in `S.w.g`: 1 rock, 2 deep water, 3 oil, 4 shallows. Kegs are in `S.foes` with `prop: 1`: use `FT.awake` when you mean monsters.
 - **Kinds of ground**: `SHORE.LANDS`, six for charts, `street` for the way down. The chart's number decides (`E.lands`, `landOf` in endgame.js).
-- **Reading the board**: `studio/twelve/READING.md`. Ground says what happens to you, heads what somebody does, lines who and whom. Every figure on a square is `FT.stand`, every reach `FT.reach`. The eye (V, `DB.fig`): detailed or simple.
+- **Reading the board**: `studio/thirteen/READING.md`: what the board says lies on it as things (`assets/prop/gear.webp`, made by `studio/art/ground`). Ground says what happens to you, heads what somebody does, lines who and whom. Every figure on a square is `FT.stand`, every reach `FT.reach`. The eye (V, `DB.fig`): detailed or simple.
 
 **To add a company**: a line in `COMPANY` (`n t o o2 C F S L B W d`), its answer in `ANSWERS` in `studio/wiki/companies.js` (the build stops without one), then `tests/companies_rules.js`, `tests/wiki.js` and `studio/twelve/tools/mobs.js` with `V=2` to compare it with the others.
 **To add a scene**: ten rows of nine letters in `LANDS[kind].T`; the letters are explained above `LANDS`. The last three rows are the player's, so nobody stands there. There must be a way through from below. What a kind says of itself (`d`) must stay true. Look at it in the browser. A boss's room (`ROOMS`) has nine rows: `tools/rooms.js` checks those.
