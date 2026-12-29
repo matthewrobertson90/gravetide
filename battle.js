@@ -1547,7 +1547,9 @@ Object.assign(Field.prototype, {
       x = clamp(Math.floor(c + this.cx), this.left, this.left + COLS - 1),
       on = (v, y, c) => y >= v.y && y < v.y + v.h && c >= v.c && c < v.c + v.w,
       L = [...this.V.values()].filter(v => !v.dead && !v.leave && v.in > 0.5);
-    if (!this.I.lit?.size) for (const v of L) if (v.wear && v.wx != null && Math.hypot(px - v.wx, py - v.wy_) < v.wS * 0.36) return [v.y, v.c];
+    /* Move is open, a card or an order is in hand, or this square is chosen already: a lit square under the finger is meant, whoever's hat, plate or prize leans over it */
+    if (r > -0.05 && this.meant(y, x)) return [y, x];
+    if (!this.I.lit?.size && !this.I.free) for (const v of L) if (v.wear && v.wx != null && Math.hypot(px - v.wx, py - v.wy_) < v.wS * 0.36) return [v.y, v.c];
     /* a plate is as good as whoever it belongs to, wherever it had to go */ if (!this.I.lit?.size && !this.I.free && !this.busy() && this.sl?.I === this.I)
       for (const q of this.sl.L)
         if (px > q.x0 && px < q.x1 && py > q.y0 && py < q.y1) {
@@ -1563,6 +1565,12 @@ Object.assign(Field.prototype, {
       if (Math.abs(px - o.p.x) < o.S * 0.26 && py < o.y + 4 && py > o.y - o.S * (LOW[v.ty] ? 0.6 : 0.86) && (!b || v.Y > b.Y)) b = v;
     }
     return b ? [b.y, b.c] : r > -0.25 ? [y, x] : null;
+  },
+  // is this square one that is being chosen now: lit for the card or the order in hand, or a square to walk to while Move is open or once it has been touched
+  meant(y, x) {
+    const I = this.I,
+      k = y * this.wd + x;
+    return !!I.lit?.has(k) || (!!I.ok?.has(k) && (!!I.free || I.at === k));
   },
   // ---------- playing it out ----------
   send(L) {
@@ -2990,9 +2998,10 @@ Object.assign(Field.prototype, {
         pv = this.I.pv?.get(v.id)?.foot,
         r = (v.boss ? 5.2 : 4.2) * z,
         gp = r * 2.5,
-        Y = v.tag ? y + h / 2 : y - r - 2.5 * z;
+        T = this.tagOn(v),
+        Y = T ? y + h / 2 : y - r - 2.5 * z;
       for (let i = 0; i < n; i++) {
-        /* the plaque of a captain stands where they would be: beside his bar then */ const X = v.tag ? l + w + r + 4 * z + i * gp : p.x + (i - (n - 1) / 2) * gp,
+        /* the plaque of a captain stands where they would be: beside his bar then */ const X = T ? l + w + r + 4 * z + i * gp : p.x + (i - (n - 1) / 2) * gp,
           goes = pv != null && i >= pv && i < lit;
         if (i < lit && !goes && this.stud(x, 'peg', X, Y, r * 2.1)) continue; /* a wedge at his feet, until it is knocked out */
         x.beginPath();
@@ -3006,7 +3015,7 @@ Object.assign(Field.prototype, {
         x.strokeStyle = goes ? '#fff0c8' : i < lit ? '#3a2408' : '#8a7550';
         x.stroke();
       }
-      this.wedges(x, v, i => [v.tag ? l + w + r + 4 * z + i * gp : p.x + (i - (n - 1) / 2) * gp, Y], r);
+      this.wedges(x, v, i => [T ? l + w + r + 4 * z + i * gp : p.x + (i - (n - 1) / 2) * gp, Y], r);
     }
     const W = Object.keys(v.st).filter(k => v.st[k] > 0 && k !== 'guard');
     if (W.length) {
@@ -3023,16 +3032,12 @@ Object.assign(Field.prototype, {
           x.roundRect(X, Y - 8 * z, ws[i], 16 * z, 8 * z);
           x.fill();
           x.fillStyle = KC[k];
-          if (v.me && IC10_[k]) {
+          {
             x.save();
             x.translate(X + 1.2 * z, Y - 5.6 * z);
             x.scale((11 * z) / 64, (11 * z) / 64);
             x.fill(sgp(k), 'evenodd');
             x.restore();
-          } else {
-            x.beginPath();
-            x.arc(X + 7 * z, Y, 3.4 * z, 0, 7);
-            x.fill();
           }
           x.textAlign = 'left';
           x.fillText(v.st[k], X + 12 * z, Y + 0.5);
@@ -3042,16 +3047,20 @@ Object.assign(Field.prototype, {
         x.textBaseline = 'alphabetic';
       } else
         W.forEach((k, i) => {
-          const X = l + 4 * z + i * 9 * z,
-            Y = y + h + 6 * z;
-          x.fillStyle = 'rgba(4,8,10,.9)';
+          /* each its own sign as well as its own colour. Four and more stand closer */ const gp = (W.length > 3 ? 10.5 : 12.5) * z,
+            X = p.x + (i - (W.length - 1) / 2) * gp,
+            Y = y + h + 7 * z,
+            s = 10.5 * z;
+          x.fillStyle = 'rgba(4,8,10,.92)';
           x.beginPath();
-          x.arc(X, Y, 4.6 * z, 0, 7);
+          x.arc(X, Y, 6.4 * z, 0, 7);
           x.fill();
+          x.save();
+          x.translate(X - s / 2, Y - s / 2);
+          x.scale(s / 64, s / 64);
           x.fillStyle = KC[k];
-          x.beginPath();
-          x.arc(X, Y, 3 * z, 0, 7);
-          x.fill();
+          x.fill(sgp(k), 'evenodd');
+          x.restore();
         });
     }
     x.globalAlpha = 1;
@@ -3094,7 +3103,7 @@ Object.assign(Field.prototype, {
       hot = this.I.look === v.id || this.I.pv?.get(v.id)?.d,
       st = Object.keys(v.st).some(k => v.st[k] > 0 && k !== 'guard'),
       low = st && this.lowMe(v, y, z);
-    return { x0: p.x - w / 2 - (v.g && !v.me ? 11 * z : 2), x1: p.x + w / 2 + (v.g && v.me ? 14 * z : 2), y0: y - (low ? 19 * z : v.g ? 6 * z : 2), y1: y + (hot ? 12 : v.boss ? 9 : 6.5) * z + (st && !low ? (hot || v.me ? 19 : 11) * z : 0), bar: v.id };
+    return { x0: p.x - w / 2 - (v.g && !v.me ? 11 * z : 2), x1: p.x + w / 2 + (v.g && v.me ? 14 * z : 2), y0: y - (low ? 19 * z : v.g ? 6 * z : 2), y1: y + (hot ? 12 : v.boss ? 9 : 6.5) * z + (st && !low ? (hot || v.me ? 19 : 14) * z : 0), bar: v.id };
   },
   signLay(x) {
     const I = this.I,
@@ -3118,7 +3127,7 @@ Object.assign(Field.prototype, {
         hot = I.look === v.id;
       if (v.me) hard.push({ x0: o.p.x - o.S * 0.17, x1: o.p.x + o.S * 0.17, y0: o.y - o.S * 0.86, y1: o.y, body: 1 }); /* nobody's plate lies on you */
       soft.push({ id: v.id, x0: t.x - hw, x1: t.x + hw, y0: t.y, y1: t.y + t.S * 0.34, k: v.me ? 3 : 1.6 });
-      if (!(v.thing && v.ty === 'c_rod') && (v.slk < 0.5 || hot || pv || v.tag)) hard.push(this.barBox(v, z));
+      if (!(v.thing && v.ty === 'c_rod') && (v.slk < 0.5 || hot || pv || this.tagOn(v))) hard.push(this.barBox(v, z));
       if (v.cap != null && v.px != null) hard.push({ x0: v.px - v.pS * 0.17, x1: v.px + v.pS * 0.17, y0: v.py - v.pS * 0.17, y1: v.py + v.pS * 0.17 }); // the plate of a captain's pennant (6_mob.js)
       if (v.wear && v.wx != null) hard.push({ x0: v.wx - v.wS * 0.36, x1: v.wx + v.wS * 0.36, y0: v.wy_ - v.wS * 0.38, y1: v.wy_ + v.wS * 0.36 });
       if (pv && (pv.d || pv.dead || pv.g)) W.push({ v, pv, t });
@@ -7579,6 +7588,16 @@ function dinTone(v) {
       x.fillText(s, (b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2 + 0.8);
       x.textBaseline = 'alphabetic';
     },
+    // is the plaque "Captain" there: while his company wakes, while he or his order is touched, and otherwise only where no plate hangs near him. The pennant says it all the time
+    tagOn(v) {
+      if (!v.tag) return false;
+      const I = this.I,
+        id = v.id;
+      if (v.cap == null || I.look === id || I.co?.cap === id || this.capT?.id === id) return true;
+      const near = u => u && !u.dead && !u.leave && Math.hypot(u.X - v.X, u.Y - v.Y) < 2.1;
+      for (const [k, s] of I.sign || []) if ((s.to || s.m) && near(this.V.get(k))) return false;
+      return !(I.mine && near(this.hero));
+    },
     // a name plate on the edge of his base, over his life
     tagBox(x, v, z) {
       const b = was.barBox.call(this, v, z),
@@ -7592,7 +7611,7 @@ function dinTone(v) {
     },
     bar(x, v) {
       was.bar.call(this, x, v);
-      if (!v.tag || v.dead || v.leave || v.in < 0.5) return;
+      if (v.dead || v.leave || v.in < 0.5 || !this.tagOn(v)) return;
       const b = this.tagBox(x, v, this.big_());
       x.globalAlpha = Math.min(1, v.in * 1.5);
       this.plate(x, b, v.tag, SAY.on, b.f);
@@ -7600,7 +7619,7 @@ function dinTone(v) {
     },
     barBox(v, z) {
       const b = was.barBox.call(this, v, z);
-      if (!v.tag) return b;
+      if (!this.tagOn(v)) return b;
       const t = this.tagBox(this.x, v, z);
       return { ...b, x0: Math.min(b.x0, t.x0), x1: Math.max(b.x1, t.x1), y0: Math.min(b.y0, t.y0) };
     },
@@ -8031,6 +8050,7 @@ function dinTone(v) {
     laidOut(x) {
       let at = 0;
       for (const v of this.V.values()) at += v.X * 31 + v.Y * 7 + (v.in > 0.4 && !v.dead && !v.leave ? 1e3 : 0);
+      at += this.capT ? 1e4 : 0; /* the captain's plaque is there while they wake */
       const s = this.sl;
       if (s && s.I === this.I && s.z === this.big_() && s.cw === this.geo.cw && Math.abs(s.cy - this.cy) < 0.01 && Math.abs(s.at - at) < 0.02) return s;
       const D = this.signLay(x);
