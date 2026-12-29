@@ -669,6 +669,7 @@ const uOwed = () => {
       'cloth',
       1
     );
+  else if (h?.tryC?.due && $('ov').hidden && !$('town').hidden) uTryAsk();
   else if (h?.cardPick && $('ov').hidden && !$('town').hidden) uCardPick();
   else if (FOLK.due() && $('ov').hidden && !$('town').hidden) FOLK.gift(); // from somebody you brought home (folk.js)
 };
@@ -699,26 +700,59 @@ acts.ctake = k => {
   uPrize.card(k, () => uCardFull(k));
 };
 // the deck is full: which card makes room
-const uIsGuard = k => CARDS[k]?.ty === 'guard',
-  // one line if a choice would leave no Guard card at all
-  uLastGuard = k => {
-    const L = h.deck.filter(uIsGuard);
-    return uIsGuard(k) || L.length > 1 ? '' : `<p class="cwn">${L.length ? `${esc(CARDS[L[0]].n)} is your only Guard card. Replace it and your deck has none.` : 'Your deck has no Guard card.'}</p>`;
+const uIsGuard = k => CARDS[k]?.ty === 'guard';
+// Which makes room is his choice: at first the one of the same sort, or else the last, but never his only Guard card. What goes out and what comes in is written out below, and after the next map he says which of the two stays (engine.js: tryCard, sayTry)
+let uTryOut = null;
+const uTryFirst = k => {
+    const G = h.deck.filter(uIsGuard),
+      L = h.deck.filter(d => uIsGuard(k) || G.length > 1 || !uIsGuard(d));
+    return L.findLast(d => CARDS[d].ty === CARDS[k].ty) || L.at(-1) || h.deck.at(-1);
+  },
+  uTryRow = (k, w) => {
+    const x = GEAR.kit({ ...h, deck: [k], cards0: [...(h.cards0 || []), k] });
+    return `<p><small>${w}</small><b>${esc(CARDS[k].n)}</b><span>${uTx(uCardSay(x, k))}</span></p>`;
   };
-const uCardFull = k =>
+function uCardFull(k, out = uTryFirst(k)) {
+  uTryOut = out;
+  const none = !uIsGuard(k) && uIsGuard(out) && h.deck.filter(uIsGuard).length < 2;
   sheet(
-    `<div class="cpk two2"><header><h2>${esc(CARDS[k].n)} is yours</h2><p class="dim">Your deck is full. Tap the card it should replace. ${uShutT('skills') ? 'It waits for you if you leave it out.' : 'You can change this in Skills whenever you like.'}</p>${uLastGuard(k)}</header><div class="cpr r4">${h.deck.map(d => uCpFace(d, 'cput', 1).replace('data-v=', `data-k="${k}" data-v=`)).join('')}</div></div><div class="foot"><button class="sp" data-a="cput">Leave my deck as it is</button></div>`,
+    `<div class="cpk two2 try"><header><h2>${esc(CARDS[k].n)} is yours</h2><p class="dim">Try it on your next map. One card makes room, and after the map you choose which of the two stays.</p></header><div class="cpr r4">${h.deck.map(d => uCpFace(d, 'cout', 1).replace('data-v=', `aria-pressed="${d === out}" data-k="${k}" data-v=`)).join('')}</div><div class="cpt">${uTryRow(k, 'Comes in')}${uTryRow(out, 'Makes room')}${none ? '<p class="cwn">Your deck would have no Guard card.</p>' : ''}</div></div><div class="foot"><button class="sp" data-a="cput">Leave my deck as it is</button><button class="go sp" data-a="cput" data-k="${k}">Try it</button></div>`,
     'full cpks',
     1
   );
-acts.cput = (out, el) => {
+}
+acts.cout = (out, el) => {
+  sfx('ui');
+  uCardFull(el.dataset.k, out);
+  for (const e of qa('.cpk.try .cp4')) e.style.animation = 'none';
+};
+acts.cput = (_, el) => {
   const k = el?.dataset?.k;
-  if (k && putCard(h, k, out)) {
+  if (k && tryCard(h, k, uTryOut)) {
     changed();
     save(1);
     BEATS.mine(2);
-    toast(CARDS[k].n + ' is in your deck');
+    toast(CARDS[k].n + ' comes along on your next map');
   }
+  shut();
+  town();
+  uOwed();
+};
+// that map is over: which of the two stays
+function uTryAsk() {
+  const { k, out, n } = h.tryC;
+  sheet(
+    `<div class="cpk"><header><h2>Which one stays?</h2><p class="dim">${n ? `You played ${esc(CARDS[k].n)} ${n === 1 ? 'once' : n === 2 ? 'twice' : n + ' times'}.` : `You did not play ${esc(CARDS[k].n)} this time.`} Tap the card you want in your deck. ${uShutT('skills') ? 'The other one is still yours.' : 'The other one waits in Skills.'}</p></header><div class="cpr">${[k, out].map(q => uCpFace(q, 'ctry')).join('')}</div></div>`,
+    'full cpks',
+    1
+  );
+}
+acts.ctry = k => {
+  if (!sayTry(h, k)) return;
+  changed();
+  save(1);
+  sfx('place');
+  toast(CARDS[k].n + ' stays in your deck');
   shut();
   town();
   uOwed();

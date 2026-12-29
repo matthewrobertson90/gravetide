@@ -156,6 +156,7 @@ var GUIDE = (() => {
       room = uTroom(),
       full = !shut('post') && LETTERS.find(l => (h.letters[l.id] || 0) >= l.need);
     if (h.pick?.length) return { t: 'Choose a rig', go: () => uOwed() };
+    if (h.tryC?.due) return { t: 'Choose which card stays', go: () => uOwed() };
     if (h.cardPick) return { t: 'Choose a card', go: () => uOwed() };
     if (h.folkGift) return FOLK.next();
     if (nw && !shut('gear')) return { t: nw === 1 ? 'Look at what you found' : `Look at ${nw} new finds`, go: to('gear') };
@@ -322,18 +323,27 @@ var GUIDE = (() => {
       for (let y = Math.max(0, m.y - Math.min(n, T10.rows)); y <= m.y + Math.min(n, T10.rows); y++) for (let c = Math.max(S.col, m.c - n); c <= Math.min(S.col + FT.cols(S) - 1, m.c + n); c++) if (seen(S, y, c) && f(S, y, c)) return true;
       return false;
     };
+  // the ground as it is shown (I.ground in c.js), once all of it is known and nothing else is being looked at: k safe, hurt or fall. own: your square
+  const laid = S => {
+      const G = typeof FIGHT !== 'undefined' && !FIGHT.A.sel && FIGHT.A.I?.ground;
+      return G && G.done && !G.after && G.key === String(C?.n) ? G.L : [];
+    },
+    onSq = (S, k) => laid(S).some(q => q.k === k),
+    mySq = S => laid(S).find(q => q.own)?.k;
   const real = S => S.pals.some(p => p.hp > 0 && !p.thing),
     // of what comes off you with an answer: said when it is on you, once for each of the three
     sore = (k, t, f) => ['sore_' + k, 0, S => S.me.st[k] > 0 && (!f || f(S)), () => t, 1],
     // the first in the list that is there is said, so what cannot wait stands first
     MET = [
       // 13.0. The Listener gives you this one turn, and what is on you counts at the end of it
-      ['listen', 0, S => !!S.rise, () => '<b>The Listener is under you.</b> Get out: it swallows whoever stands there.', 1],
+      ['listen', 0, S => !!S.rise, () => '<b>The Listener is under you.</b> Get out: Guard does not stop it.', 1],
       /* the second time it opens: what it is good for */ ['lure', 0, S => !!S.rise, () => '<b>It takes them too.</b> Get out, and let them follow you in.', 1],
       sore('burn', '<b>You are burning.</b> Each square you walk halves it. Shallows put it out.'),
       sore('bleed', '<b>You are bleeding.</b> Hold your square this turn and it closes.', S => !S.moved),
       sore('poison', '<b>You are poisoned.</b> Each breath you keep this turn halves it.'),
-      ['din', 0, S => FT.loud(S) && S.din * 2 >= FT.dinFull(S), () => `<b>${SAYS.num(Math.ceil(T10.din.full / 2)).replace(/^./, c => c.toUpperCase())} bells: now they hit harder.</b> Breath you keep quiets the Din.`, 1],
+      // one bell short of it, then the first bell of all: the nearer danger stands first
+      ['din3', 0, S => FT.loud(S) && !S.rise && S.din >= FT.dinFull(S) - 1 && S.din > 1, () => `<b>One more bell and the Listener opens.</b> Breath you keep quiets it.`, 1],
+      ['bell', 0, S => FT.loud(S) && S.din > 0, () => `<b>That was a bell.</b> Deaths ring it, and cards after your ${SAYS.nth(T10.din.from)}.`, 1],
       // your signature, the first time it can be used once that lesson has come. Also for whoever began before there were any
       [
         'sig',
@@ -348,7 +358,12 @@ var GUIDE = (() => {
       ['red', 2, S => Object.keys(FT.danger(S)).length, () => '<b>Red squares are hit when you end the turn.</b> Monsters on them too.'],
       ['shot', 2, S => FT.awake(S).some(e => e.k === 'archer'), () => '<b>An archer shoots in a straight line.</b> Put a rock or body between.'],
       ['shell', 2, S => FT.awake(S).some(e => e.k === 'crab'), () => '<b>A Shellback hardly feels blows from the front.</b> Get behind it.'],
-      ['opts', 2, () => true, () => '<b>Pale squares are safe.</b> The bright line is where they reach.'],
+      // the ground, one thing at a time, each when it is first there to be seen and matters
+      ['skull', 0, S => onSq(S, 'fall'), () => '<b>A skull on the ground:</b> end your turn there and you fall.', 1],
+      ['hold1', 0, S => S.me.g > 0 && mySq(S) === 'safe' && onSq(S, 'hurt'), () => '<b>Guard keeps this square safe.</b> Step onto red and it stays behind.', 1],
+      ['opts', 0, S => onSq(S, 'safe') && onSq(S, 'hurt'), () => '<b>Inside the rope with floats you are safe.</b> Red ground costs life.', 1],
+      ['anchor', 6, S => FIGHT.figs() && mySq(S) !== 'safe' && onSq(S, 'safe') && onSq(S, 'hurt'), () => '<b>The anchor is the nearest safe square.</b> Beads are breath to get there.', 1],
+      ['falls', 1, S => !!FIGHT.A.I?.sign && [...FIGHT.A.I.sign].some(([id, q]) => q.k === 'skull' && q.good && /^e/.test(id)), () => '<b>A skull over his head:</b> he falls when you end the turn.', 1],
       ['eye', 6, S => FT.awake(S).length >= 6 && FIGHT.figs(), () => '<b>Too much to read?</b> The eye at the top shows less.', 1],
       ['hand', 4, real, () => (h.cls === 'binder' ? '<b>Your dead act after you.</b>' : '<b>Your hired hand acts after you.</b>') + ' Tap them to give an order.'],
       // 12.0: companies and the ground they stand on. Nobody was told of these on the first maps, so everybody hears them, however far along

@@ -646,7 +646,10 @@ const FIGHT = (() => {
         g.ok = 1;
         F.ground_();
       }
-      if (g.done) F.ground_();
+      if (g.done) {
+        F.ground_();
+        if (typeof FIRST !== 'undefined' && !C.P) FIRST.tick(C); /* what she says of the ground had to wait until it was known */
+      }
     }
     if (!g.done) grT = requestAnimationFrame(groundOn);
   };
