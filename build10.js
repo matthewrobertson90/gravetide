@@ -1544,9 +1544,9 @@ const GEAR = (() => {
     /* a line he has comes again only when there is no other left that does something for him */ return ra([new_(my), new_(does), my, does, new_(all), all].find(L => L.length));
   });
   // a thing with a name has its rules. If none of them is about a card of his, it gets a small line as well
-  X.fit = (h, it) => {
+  X.fit = (h, it, too) => {
     if (!it || it.h || it.r < 3 || it.l.some(k => PATCH[k])) return it;
-    const o = X.mine(h);
+    const o = X.mine(h, too);
     if (!X.uOf(it).some(u => Object.keys(NAMED[u].p || {}).some(c => o.own.includes(c)))) it.l.push(cardLine(h.cls, 1, o));
     return it;
   };
@@ -1962,12 +1962,12 @@ const GEAR = (() => {
       p = PAY.rare * odd;
     if (t >= PAY.keptT && rn() < PAY.kept * odd) {
       const K = KEPT_.map((_, i) => i).filter(i => !own.has('k' + i));
-      if (K.length) return X.fit(h, X.kept(ra(K), t));
+      if (K.length) return X.fit(h, X.kept(ra(K), t), too);
     }
     if (pool.length && (must || rn() < p)) {
       const F = pool.filter(n => !own.has('u' + n.i)),
         O = from && rn() < 0.7 ? F.filter(n => from.includes(n.n)) : [];
-      if (F.length) return X.fit(h, X.named(ra(O.length ? O : F).i, t));
+      if (F.length) return X.fit(h, X.named(ra(O.length ? O : F).i, t), too);
     }
     const it = X.found(h.cls, t, X.mine(h, too));
     /* the first thing anybody finds changes a card he has, and by a lot */ if (!(h.st ? h.st.maps : h.maps) && t <= 2) {
