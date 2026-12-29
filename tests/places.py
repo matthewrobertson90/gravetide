@@ -1,7 +1,7 @@
 """The open shore, the three aims and the way down in a real browser: goes there through the screens, plays, closes the page in between, and looks for errors, broken words and a picture that does not agree with the rules.
 python3 tests/places.py [690x735] [out folder] [shore, aims or down]"""
 import asyncio,json,sys,os,subprocess
-ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); SZ=sys.argv[1] if len(sys.argv)>1 else '690x735'; OUT=sys.argv[2] if len(sys.argv)>2 else '/tmp/places'; W,H=map(int,SZ.split('x')); PORT=8140
+ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); SZ=sys.argv[1] if len(sys.argv)>1 else '690x735'; OUT=sys.argv[2] if len(sys.argv)>2 else '/tmp/places'; W,H=map(int,SZ.split('x')); PORT=int(os.environ.get('GP','8140'))
 from playwright.async_api import async_playwright
 os.makedirs(OUT,exist_ok=True); save=f'{OUT}/hero.json'; subprocess.run(['node',ROOT+'/studio/ten/tools/mkcold.js',save,'yard','10'],check=True,stdout=subprocess.DEVNULL)
 bad=[]; n=0; AIM=('strip','run','hold'); PART=sys.argv[3] if len(sys.argv)>3 else '' # shore, aims or down: only that
@@ -66,15 +66,24 @@ async def main():
         await pg.wait_for_timeout(2600); await shot(a+'_end'); ok(await js("!C"),a+' came to an end'); await js("h.pick=null,takeGem(),shut(),1")
     # the way down
     if PART in ('','down'):
-     await js("HB.open('slip'),acts.down(),1"); await shot('down_gate'); await js("[...document.querySelectorAll('#deep .dps [data-a=dpow]')].slice(0,2).forEach(b=>b.isConnected&&acts.dpow(b.dataset.v)),1"); await js("acts.dgo(),1"); await pg.wait_for_function("C&&!$('fight').hidden",timeout=40000); await pg.wait_for_timeout(1400); await shot('down_doors'); await again('a door')
+     await js("HB.open('slip'),(STORY.state(h).told.way=1),acts.down(),1"); await shot('down_gate')
+     ok(await js("!/undefined|NaN|At floor|Next/.test($('deep').innerText)&&document.querySelectorAll('#deep .dpr button').length===Object.keys(DOWN.PRIZES).length"),'the gate asks one thing and names no errand')
+     for id in ('keep','named'): await pg.click(f'#deep [data-a=dprize][data-v={id}]'); await pg.wait_for_timeout(200); ok(await js(f"!$('kwt').hidden&&$('kwt').innerText.includes(DOWN.PRIZES['{id}'].d)"),'a prize says what it is at a tap'); await shot('down_tip') if id=='keep' else None
+     staked=0
+     await js("[...document.querySelectorAll('#deep .dps [data-a=dpow]')].slice(0,2).forEach(b=>b.isConnected&&acts.dpow(b.dataset.v)),1"); await js("acts.dgo(),1"); await pg.wait_for_function("C&&!$('fight').hidden",timeout=40000); await pg.wait_for_timeout(1400); await shot('down_doors'); await again('a door')
      for f in range(14):
          if not await js("!!C&&!C.over"): break
          await pg.wait_for_timeout(1700); k=await js("C.ask?.k"); ok(await js("!!$('deep')&&!/undefined|NaN/.test($('deep').innerText)"),'the question is asked')
-         if k=='rope': await shot('down_rope'); await js("DOWN.state(h),acts.dup(),1"); break
+         if k=='rope' and not staked:
+             staked=1; await shot('down_rope'); o=await js("(()=>{const o=DOWN.offer(C);return {o,b:C.way.bag.length,t:$('deep').innerText}})()"); ok(f"{o['o']['k']} more at floor {o['o']['n']}" in o['t'],'the stake is said'); await pg.click('#deep [data-a=dstay]'); g=await js("(acts.dstay(),[$('deep').className,C.ask.k,C.way.n])"); ok('gone' in g[0] and g[1]=='door','the rope goes up, and the choice holds at once: '+str(g)); await pg.wait_for_timeout(1500); ok(await js("$('deep').classList.contains('doors')&&C.ask.k==='door'"),'then the doors'); await again('after the stake'); await pg.wait_for_timeout(700)
+         if k=='rope' and staked and await js("C.ask?.k==='rope'"): await shot('down_rope2'); ok(await js("C.way.bag.length")>=o['b']+o['o']['k'],'the second rope gives what was said'); await js("DOWN.state(h),acts.dup(),1"); break
+         await js("(C.S.me.hp=C.S.me.max,1)") # he has to get as far as the second rope
          await pg.click('#deep .ddr'); await pg.wait_for_timeout(700); await rest(); await play('down',2)
          if f==1: await shot('down_room'); await again('a room') if await js("!!C&&!C.ask&&!C.over") else None
-         await play('down',120)
-     await pg.wait_for_timeout(2200); await shot('down_end'); ok(await js("!C&&!!$('deep')&&!/undefined|NaN/.test($('deep').innerText)"),'how it ended')
+         # the first room is fought out. The others are only cleared: what is looked at here lies between the floors, and he has to get as far as the second rope
+         if f<1: await play('down',120)
+         elif await js("!!C&&!C.ask&&!C.over"): await js("FIGHT.act(R=>{for(const e of R.S.foes)e.hp=0;R.S.foes=[];R.S.waves=[];R.S.quiet=1;DOWN.after(R);return 1},1),1"); await rest()
+     await pg.wait_for_timeout(2200); await shot('down_end'); ok(await js("!C&&!!$('deep')&&!/undefined|NaN/.test($('deep').innerText)"),'how it ended'); ok(await js("!/Next:|at floor/.test($('deep').innerText)"),'and no next errand')
      await js("h.down.prz=[{id:'nail',n:6},{id:'keep',n:3,pw:['p_run','p_bell']},{id:'pen',n:6},{id:'chisel',n:9}],h.charts[0]&&(h.charts[0].m=['full']),$('deep')?.remove(),delete h.news,acts.prizes(),1"); await shot('prizes')
      for i,w in enumerate(('nail','keep','pen','chisel')):
          await js("acts.prizes(),1"); await js(f"acts.zpick(h.down.prz.findIndex(z=>z.id==='{w}')),1"); t=await pg.query_selector('#sheet [data-a=ztake]')

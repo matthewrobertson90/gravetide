@@ -96,12 +96,12 @@ function uRope(R, A) {
   const W = R.way,
     bag = W.bag,
     o = DOWN.offer(R),
-    all = bag.length === 1 ? DOWN.PRIZES[bag[0].id].n : `all ${bag.length}`;
+    all = bag.length === 1 ? 'it' : `all ${bag.length}`;
   sfx('a_bell');
   buzz('rare');
   uDeep().className = 'rope';
-  uDeep().innerHTML = `${uStreet(uDeepLit(A.n), {})}<img class="drp" src="assets/prop/rope.webp" alt="" draggable="false"><header><p class="k-lab">${A.first ? 'Your deepest yet' : 'A landing'}</p><h1>Landing ${A.n}</h1><p class="dl">Dot\u2019s rope hangs here. You rest, and one flask is filled.</p></header><section class="dbg"><h2>In your bag</h2>${uDPzs(bag, A.got)}${U_MORE1}</section>${uDeepsHtml(A.n + 1, `Below here, to floor ${o.n}`)}${uDChips(A.n + 1)}
-  <section class="dch"><button class="side" data-a="dup"><span>Go up</span><small>Keep ${esc(all)}. The run ends here</small></button><button class="side stk" data-a="dstay"><span>Stake it and go on</span>${uDOffer(o)}<small>Floor ${A.n + 1}: ${uDWord(A.n + 1)}</small><small class="dls">Fall, and the bag is lost</small></button></section><footer>${uLifeB(R, 2)}${uPowRow(W.pw)}</footer>`;
+  uDeep().innerHTML = `${uStreet(uDeepLit(A.n), {})}<img class="drp" src="assets/prop/rope.webp" alt="" draggable="false"><header><p class="k-lab">${A.first ? 'Your deepest yet' : `Your deepest: floor ${DOWN.mark(h)}`}</p><h1>Landing ${A.n}</h1><p class="dl">Dot\u2019s rope hangs here. You rest, and one flask is filled.</p></header><section class="dbg"><h2>In your bag</h2>${uDPzs(bag, A.got)}${U_MORE1}</section>${uDeepsHtml(A.n + 1, `Below here, to floor ${o.n}`)}${uDChips(A.n + 1)}
+  <section class="dch"><button class="side" data-a="dup"><span>Go up</span><small>Take ${all} home. The run ends here</small></button><button class="side stk" data-a="dstay"><span>Stake it and go on</span>${uDOffer(o)}<small>Floor ${A.n + 1}: ${uDWord(A.n + 1)}</small><small class="dls">Fall, and the bag is lost</small></button></section><footer>${uLifeB(R, 2)}${uPowRow(W.pw)}</footer>`;
   uDeepBind();
   uMoreCue($('deep').querySelector('.dbl'));
 }

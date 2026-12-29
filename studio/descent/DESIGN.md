@@ -60,3 +60,22 @@ Five more (`report_6` to `_11`) on the second and third builds. The first two pa
 - a boss's bar tells the truth (his life was set after the field had been told of it), giving up says that the bag is lost, and the stair answers a tap from any side.
 
 The last two (`report_12`, `_13`) on the fourth build reached an end. Both stood at the rope on floor 10 torn, went up by choice with "relief, a grin" and "glee, then relief", and went on from there: one spent the Keepsake on a chart and set out on it, the other used a nail and went straight down again. After them: only rest mends (the sheet had healed the cold away), a keeper has the life of eight whoever he is, floors are shorter and blows harder, a Keepsake shows on its chart, and "Go down again" starts where you went up.
+
+## 10. A dare and not a list (14.0)
+The owner at levels 7 to 10: "very easy goals like get to level 6", "I found myself feeling like these were chores". Where this section and those above differ, this one holds.
+- **Nothing in the game sends you down.** No Next line, no floor as a goal, no "Next: Keel Nail, at floor 6" at the gate or after a run. The gate asks how far down you can get in one life and shows your record. Everything the ropes give is one row of seven pictures, lit when you have had one, explained at a tap.
+- **The start bites.** You are offered the deepest landing whose first floor is at most `K.dare` (1.6) tiers above your strength, on the first run as well. You may choose any landing whose first floor would not kill you. Nothing is lost by it: a rope gives what you have never had first, also from the floors above.
+- **How far bots get from the start they are offered**: `studio/fourteen/tools/street.js` (careful: 40 tries a turn, ordinary: 12), 60 runs a figure, all fifteen plans, never been down before, on at every rope until they fall or have won nine floors:
+
+| Strength | First rope, careful: 13.1 / now | First rope, ordinary: 13.1 / now | Second rope of those, careful / ordinary now | Turns in a run now, careful / ordinary |
+|---|---|---|---|---|
+| 6 | 100 / 83 | 95 / 55 | 2 / 0 | 33 / 25 |
+| 8 | 100 / 77 | 93 / 65 | 28 / 18 | 33 / 27 |
+| 9 | - / 62 | - / 38 | 27 / 22 | 30 / 22 |
+| 11 | 98 / 87 | 90 / 73 | 58 / 32 | 41 / 31 |
+| 14 | - / 87 | 90 / 62 | 88 / 70 | 47 / 35 |
+
+  With n runs of 60 a figure is good to about 6 either way. Going on pays 2 for a stake of 1, so it is worth it on average from a chance of 1 in 3: at strengths 8 to 11 that is close, at 6 it is a bad bet and at 14 a good one.
+- **The rope is the best moment.** The bag lies open, what is new drops into it, and going on is called "Stake it and go on". `DOWN.offer(R)` says what the next rope is certain to give, and `tests/down.js` compares that with what hangs there. Whoever goes on sees the rope drawn up.
+- `h.down.had` also holds `bell` and `named` since 14.0.
+- Pictures of every state on all six sizes: `studio/fourteen/tools/street_shots.py`.
