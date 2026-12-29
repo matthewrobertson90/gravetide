@@ -1239,6 +1239,7 @@ LOW.m_hound = 1;
 const SMALL = 0.84,
   BOSSY = { b_harbour: 0.085, b_saint: 0.042, b_witch: 0.022, b_moth: 0.022, b_isolde: 0.045, b_dredge: 0.02, b_furnace: 0.02, b_council: 0.016, b_wheel: 0.02 };
 const PQ = 96,
+  MS = self.devicePixelRatio > 1.2 ? 1.5 : 1, // the sheet of marks is finer on a fine screen
   KC = {
     guard: '#e0a95a',
     might: '#ffcf5e',
@@ -2523,12 +2524,13 @@ Object.assign(Field.prototype, {
         me: I.me && [I.me[0], I.me[1] - a]
       };
     }
-    const cv = this.mcv || (this.mcv = Object.assign(document.createElement('canvas'), { width: COLS * PQ, height: ROWS * PQ })),
+    const cv = this.mcv || (this.mcv = Object.assign(document.createElement('canvas'), { width: COLS * PQ * MS, height: ROWS * PQ * MS })),
       x = cv.getContext('2d'),
       T = this.top,
       Q = PQ,
       k = (y, c) => y * COLS + c,
       on = y => y >= T && y < T + ROWS;
+    x.setTransform(MS, 0, 0, MS, 0, 0); /* everybody draws on it in points of PQ to a square */
     x.clearRect(0, 0, cv.width, cv.height);
     this.mch = 1;
     x.lineJoin = x.lineCap = 'round';
@@ -2622,31 +2624,8 @@ Object.assign(Field.prototype, {
     const R = (I.red || []).filter(p => on(p.y)),
       now = R.filter(p => p.d || !p.soon),
       soon = R.filter(p => !p.d && p.soon);
-    if (soon.length) {
-      x.save();
-      x.beginPath();
-      for (const p of soon) x.rect(p.c * Q, (p.y - T) * Q, Q, Q);
-      x.clip();
-      x.fillStyle = 'rgba(104,48,16,.16)';
-      x.fill();
-      x.strokeStyle = 'rgba(232,128,62,.20)';
-      x.lineWidth = 7;
-      for (let i = -ROWS * Q; i < COLS * Q; i += 32) {
-        x.beginPath();
-        x.moveTo(i, 0);
-        x.lineTo(i + ROWS * Q, ROWS * Q);
-        x.stroke();
-      }
-      x.restore();
-      ember(P(soon), 'rgb(226,122,56)', 0.4);
-      edge(P(soon), 'rgba(240,150,84,.7)', 3);
-    }
-    if (now.length) {
-      const L = P(now);
-      fill(L, 'rgba(138,26,16,.22)');
-      ember(L, 'rgb(236,58,30)', 0.75);
-      edge(L, 'rgba(255,112,80,.9)', 3.5);
-    }
+    if (soon.length) this.slams(x, soon, 1, 0);
+    if (now.length) this.slams(x, now, 0, I.ground?.ok); /* 6_sight.js */
     for (const w of I.waves || [])
       if (on(w.y)) {
         const X = w.c * Q,
@@ -2749,36 +2728,30 @@ Object.assign(Field.prototype, {
         x.strokeRect(X + 9, Y + 9, Q - 18, Q - 18);
         txt(p.n === 'fall' ? 'fall' : String(p.n), X + Q / 2, Y + Q / 2, p.n === 'fall' ? 32 : 38, '#dff5f0');
       }
-    // a slam that lands later, on squares that say what they cost now: only when
+    // a slam that lands later: in how many turns, in a ring. On ground that says what it costs now the ring stands alone in a corner
+    const ring = (n, X, Y, r) => {
+      x.beginPath();
+      x.arc(X, Y, r, 0, 7);
+      x.fillStyle = 'rgba(20,11,5,.82)';
+      x.fill();
+      x.lineWidth = 2.6;
+      x.strokeStyle = '#d9935a';
+      x.stroke();
+      x.font = `700 ${Math.round(r * 1.45)}px ${FG}`;
+      x.fillStyle = '#f3bd8c';
+      x.fillText(n, X, Y + 1.5);
+    };
     for (const p of R)
-      if (p.n === 3) {
-        const X = (p.c + 1) * Q - 19,
-          Y = (p.y - T) * Q + 20;
-        x.fillStyle = '#f0a05a';
-        x.beginPath();
-        x.arc(X, Y, 15, 0, 7);
-        x.fill();
-        x.font = `700 22px ${FG}`;
-        x.fillStyle = '#241003';
-        x.fillText(p.tn || 2, X, Y + 1.5);
-      }
+      if (p.n === 3) ring(p.tn || 2, (p.c + 1) * Q - 23, (p.y - T) * Q + 23, 14);
     // each red place says its figure once
     for (const p of R)
       if (p.n === 1) {
-        const X = p.c * Q + (p.n === 1 ? Q / 2 : Q - 27),
-          Y = (p.y - T) * Q + (p.n === 1 ? Q / 2 : Q - 22);
-        if (p.d) txt(String(p.d), X, Y, p.n === 1 ? 46 : 36, '#fff1e6');
+        const X = (p.c + 0.5) * Q,
+          Y = (p.y - T + 0.5) * Q;
+        if (p.d) txt(String(p.d), X, Y, 42, '#fff1e6');
         else {
-          txt(String(p.soon), X - 8, Y, p.n === 1 ? 38 : 30, '#f0b48a');
-          x.fillStyle = '#f0a05a';
-          const bx = X + (p.n === 1 ? 32 : 20),
-            by = Y - 17;
-          x.beginPath();
-          x.arc(bx, by, 14, 0, 7);
-          x.fill();
-          x.font = `700 21px ${FG}`;
-          x.fillStyle = '#241003';
-          x.fillText(p.tn || 2, bx, by + 1.5);
+          txt(String(p.soon), X, Y - 12, 34, '#eec19a');
+          ring(p.tn || 2, X, Y + 23, 14);
         }
       }
   },
@@ -2976,7 +2949,8 @@ Object.assign(Field.prototype, {
       z = this.big_(),
       hot = this.I.look === v.id,
       pv = this.I.pv?.get(v.id),
-      h = (hot || pv?.d ? 11 : v.boss ? 8 : 5.5) * z,
+      whole = !hot && !pv?.d && !v.ally && !v.me && !v.boss && !v.r && v.hp >= v.max, /* unhurt and not asked about: only a thread of it */
+      h = (hot || pv?.d ? 11 : v.boss ? 8 : whole ? 3 : 5.5) * z,
       l = p.x - w / 2,
       y = p.y + p.s * (v.boss ? 0.36 : 0.23),
       f = clamp(v.hp / v.max, 0, 1),
@@ -2988,7 +2962,7 @@ Object.assign(Field.prototype, {
       x.fillStyle = '#fff0cf';
       x.fillRect(l, y, w * sf, h);
     }
-    x.fillStyle = v.ally ? '#6fbf8f' : v.r ? '#e0803a' : '#c9392a';
+    x.fillStyle = v.ally ? '#6fbf8f' : v.r ? '#e0803a' : whole ? '#93382c' : '#c9392a';
     x.fillRect(l, y, w * f, h);
     if (pv?.d > 0) {
       const k = Math.min(f, pv.d / v.max);
@@ -3032,11 +3006,11 @@ Object.assign(Field.prototype, {
       for (let i = 0; i < n; i++) {
         /* the plaque of a captain stands where they would be: beside his bar then */ const X = v.tag ? l + w + r + 4 * z + i * gp : p.x + (i - (n - 1) / 2) * gp,
           goes = pv != null && i >= pv && i < lit;
+        if (i < lit && !goes && this.stud(x, 'peg', X, Y, r * 2.1)) continue; /* a wedge at his feet, until it is knocked out */
         x.beginPath();
-        x.moveTo(X, Y - r);
-        x.lineTo(X + r, Y);
+        x.moveTo(X - r * 0.8, Y - r);
+        x.lineTo(X + r * 0.8, Y - r);
         x.lineTo(X, Y + r);
-        x.lineTo(X - r, Y);
         x.closePath();
         x.fillStyle = i < lit && !goes ? '#e8b25c' : 'rgba(8,10,10,.85)';
         x.fill();
@@ -3053,11 +3027,11 @@ Object.assign(Field.prototype, {
         const ws = W.map(k => x.measureText(v.st[k]).width + 15 * z),
           tot = ws.reduce((a, b) => a + b + 3, -3);
         let X = clamp(p.x - tot / 2, this.R.x + 2, this.R.x + this.R.w - tot - 2);
-        const Y = y + h + 10 * z;
+        const Y = this.lowMe(v, y, z) ? y - 10 * z : y + h + 10 * z;
         W.forEach((k, i) => {
-          x.fillStyle = 'rgba(5,9,11,.9)';
+          x.fillStyle = v.me && !IC10_[k] ? 'rgba(5,9,11,.55)' : 'rgba(5,9,11,.9)';
           x.beginPath();
-          x.roundRect(X, Y - 8 * z, ws[i], 16 * z, 4);
+          x.roundRect(X, Y - 8 * z, ws[i], 16 * z, 8 * z);
           x.fill();
           x.fillStyle = KC[k];
           if (v.me && IC10_[k]) {
@@ -3115,9 +3089,13 @@ Object.assign(Field.prototype, {
     const ws = sub ? x.measureText(sub).width : 0,
       g = 3.5 * z,
       row = ic + wv + wn + wi + sk + g * ([ic, wv, wn, wi, sk].filter(Boolean).length - 1),
-      w = Math.max(row, ws) + (s.idle && ic ? 2 : tn ? 10 : ic ? 7 : 11) * z,
-      h = (s.idle && ic ? 12 : ic ? 21 : me ? 22 : 19) * z + (sub ? 13 * z : 0);
+      w = Math.max(row, ws) + (s.idle && ic ? 2 : tn ? 15 : ic ? 10 : 18) * z,
+      h = (s.idle && ic ? 12 : ic ? 25 : me ? 28 : 24) * z + (sub ? 13 * z : 0);
     return { f1, f2, f3, n: n || tn, v, sub, ic, wi, sk, wv, wn, row, w, h, g, z };
+  },
+  // you stand at the lower edge: what is on you goes above the bar, so that what you would lose keeps its place under it
+  lowMe(v, y, z) {
+    return v.me && y + 53 * z > this.R.y + this.R.h;
   },
   // the rows of a life bar and what hangs under it
   barBox(v, z) {
@@ -3125,8 +3103,9 @@ Object.assign(Field.prototype, {
       w = p.s * (v.boss ? 1.6 : 0.7 - 0.1 * (v.cr || 0)),
       y = p.y + p.s * (v.boss ? 0.36 : 0.23),
       hot = this.I.look === v.id || this.I.pv?.get(v.id)?.d,
-      st = Object.keys(v.st).some(k => v.st[k] > 0 && k !== 'guard');
-    return { x0: p.x - w / 2 - (v.g && !v.me ? 11 * z : 2), x1: p.x + w / 2 + (v.g && v.me ? 14 * z : 2), y0: y - (v.g ? 6 * z : 2), y1: y + (hot ? 12 : v.boss ? 9 : 6.5) * z + (st ? (hot || v.me ? 19 : 11) * z : 0), bar: v.id };
+      st = Object.keys(v.st).some(k => v.st[k] > 0 && k !== 'guard'),
+      low = st && this.lowMe(v, y, z);
+    return { x0: p.x - w / 2 - (v.g && !v.me ? 11 * z : 2), x1: p.x + w / 2 + (v.g && v.me ? 14 * z : 2), y0: y - (low ? 19 * z : v.g ? 6 * z : 2), y1: y + (hot ? 12 : v.boss ? 9 : 6.5) * z + (st && !low ? (hot || v.me ? 19 : 11) * z : 0), bar: v.id };
   },
   signLay(x) {
     const I = this.I,
@@ -3171,7 +3150,7 @@ Object.assign(Field.prototype, {
     hard.push(...this.aimBox(x, z)); // nor over what the winch, the wreck or the boat says (6_aim.js)
     if (this.so) hard.push(...this.soulBox(z)); // no sign over somebody in danger (6_soul.js)
     if (m && I.mine) {
-      const q = this.mineBox(x, this.at(m.Y, m.X), z, hard, [...soft, ...(I.ground?.ok ? I.ground.L.filter(q => q.k === 'safe' && !q.own).map(q => ((p => ({ x0: p.x - p.s * 0.48, x1: p.x + p.s * 0.48, y0: p.y - p.s * 0.35, y1: p.y + p.s * 0.25, k: I.mine.lose ? 2.2 : 0 }))(this.at(q.y, q.c)))) : []), /* a loss is not written on safe ground if there is another place */ ...L.map(v => this.place(v)).map(o => ({ x0: o.p.x - o.S * 0.2, x1: o.p.x + o.S * 0.2, y0: o.y - o.S * 0.8, y1: o.y, k: o === this.hero?.o ? 4 : 1 }))], lap);
+      const q = this.mineBox(x, this.at(m.Y, m.X), z, hard, [...soft, ...(I.free && this.fgL ? this.fgL.map(q => ({ ...q, k: 0.6 })) : []), ...(I.ground?.ok ? I.ground.L.filter(q => q.k === 'safe' && !q.own).map(q => ((p => ({ x0: p.x - p.s * 0.48, x1: p.x + p.s * 0.48, y0: p.y - p.s * 0.35, y1: p.y + p.s * 0.25, k: I.mine.lose ? 2.2 : 0 }))(this.at(q.y, q.c)))) : []), /* a loss is not written on safe ground if there is another place */ ...L.map(v => this.place(v)).map(o => ({ x0: o.p.x - o.S * 0.2, x1: o.p.x + o.S * 0.2, y0: o.y - o.S * 0.8, y1: o.y, k: o === this.hero?.o ? 4 : 1 }))], lap);
       out.push(q);
       hard.push(q);
     }
@@ -3287,6 +3266,7 @@ Object.assign(Field.prototype, {
     // plates of dark glass; only those over whoever finds you are warm
     const C = {
       me: ['rgba(74,14,8,.88)', 'rgba(255,150,104,.62)', '#ffd2ba', '#fff1e4'],
+      kept: ['rgba(24,19,12,.86)', 'rgba(190,146,84,.6)', '#d8bd8e', '#e8d3a8'], /* he hits you, and your Guard takes all of it */
       pal: ['rgba(38,26,10,.86)', 'rgba(201,154,80,.5)', '#eacb94', '#f6dcab'],
       good: ['rgba(6,20,22,.82)', 'rgba(143,211,203,.4)', '#bfe6df', '#bfe6df'],
       late: ['rgba(10,9,8,.6)', '#e8965a', '#ffc48e', '#ffc48e'],
@@ -3301,7 +3281,7 @@ Object.assign(Field.prototype, {
         const { b, cx, cy, u } = q,
           s = u.s,
           z = b.z,
-          [bg, ed, c1, c2] = C[s.miss ? 'miss' : s.warn ? 'me' : s.to || (s.good ? 'good' : s.late ? 'late' : s.idle ? 'idle' : s.off ? 'off' : 'help')],
+          [bg, ed, c1, c2] = C[s.miss ? 'miss' : s.kept ? 'kept' : s.warn ? 'me' : s.to || (s.good ? 'good' : s.late ? 'late' : s.idle ? 'idle' : s.off ? 'off' : 'help')],
           X = cx - b.w / 2,
           Y = cy - b.h / 2,
           far = Math.hypot(cx - u.t.x, cy + b.h / 2 - u.t.y) > 16 * z;
@@ -3322,7 +3302,9 @@ Object.assign(Field.prototype, {
         // helps the others: round. Anything of a blow: a plate
         if (s.help && b.ic) x.arc(cx, cy, b.h / 2, 0, 7);
         else x.roundRect(X, Y, b.w, b.h, b.sub ? 5 : b.h / 2.6);
-        if (!(s.idle && b.ic)) {
+        const K = s.miss || s.good ? 'sea' : s.kept || s.to === 'pal' ? 'held' : s.to || s.warn ? 'red' : 'tally';
+        if (s.help && b.ic) this.stud(x, 'cab_out', cx, cy, b.h * 1.12);
+        else if (!(s.idle && b.ic) && (b.sub || !this.cast(x, K, X, Y, b.w, b.h))) {
           x.fill();
           x.stroke();
         }
@@ -3351,6 +3333,8 @@ Object.assign(Field.prototype, {
         }
         if (b.n) {
           x.font = b.f2;
+          x.fillStyle = 'rgba(0,0,0,.8)'; /* raised letters: they throw a little shade */
+          x.fillText(b.n, l + 0.9 * z, y1 + 2.2 * z);
           x.fillStyle = c2;
           x.fillText(b.n, l, y1 + 1.2 * z);
           if (s.miss) {
@@ -3364,20 +3348,15 @@ Object.assign(Field.prototype, {
           l += b.wn + b.g;
         }
         if (b.wi) {
-          x.save();
-          if (IC10_[s.w]) {
-            /* what it leaves on you if any of it gets through: a seal in its own colour, as loud as the figure */
-            x.fillStyle = KC[s.w];
-            x.beginPath();
-            x.arc(l + b.wi / 2, y1, b.wi / 2 + 1, 0, 7);
-            x.fill();
+          if (IC10_[s.w]) this.seal(x, s.w, l + b.wi / 2, y1, b.wi / 2 + (s.kept ? 0 : 1), s.kept); /* what it leaves on you: a disc of its colour, as loud as the figure. Hollow while your Guard keeps it off */
+          else {
+            x.save();
+            x.translate(l, y1 - b.wi / 2);
+            x.scale(b.wi / 64, b.wi / 64);
+            x.fillStyle = KC[s.w] || c1;
+            x.fill(sgp(s.w), 'evenodd');
+            x.restore();
           }
-          const wi = IC10_[s.w] ? b.wi * 0.72 : b.wi;
-          x.translate(l + (b.wi - wi) / 2, y1 - wi / 2);
-          x.scale(wi / 64, wi / 64);
-          x.fillStyle = IC10_[s.w] ? '#1c0a04' : KC[s.w] || c1;
-          x.fill(sgp(s.w), 'evenodd');
-          x.restore();
         }
         if (b.sk) {
           x.save();
@@ -3401,15 +3380,16 @@ Object.assign(Field.prototype, {
   // your own square: all that lands on it, what Guard takes of that, and what is left for you to lose
   mineBox(x, p, z, hard = [], soft = [], lap) {
     const M = this.I.mine,
-      T = [`${M.then ? 'then ' : ''}${M.dead ? 'you fall' : M.lose ? `lose ${M.lose}` : M.hit ? 'Guard holds' : 'safe'}`, Object.entries(M.sore || {}).map(([k, n]) => `${WN[k]} ${n}`).join(', ')]; /* blow by blow, and what Guard takes of it: under the board */
+      T = [`${M.then ? 'then ' : ''}${M.dead ? 'you fall' : M.lose ? `lose ${M.lose}` : M.hit ? 'Guard holds' : 'safe'}`, Object.entries(M.sore || {}).map(([k, n]) => [k, String(n), 0])]; /* blow by blow, and what Guard takes of it: under the board */
     x.font = `700 ${Math.round((M.lose ? 17 : 13) * z)}px ${M.lose ? FG : FN}`;
     const a = x.measureText(T[0]).width;
     x.font = `700 ${Math.round(12.5 * z)}px ${FN}`;
-    const w = Math.max(a, T[1] ? x.measureText(T[1]).width : 0) + 12 * z,
-      h = (T[1] ? 35 : M.lose ? 21 : 18) * z,
+    let w = a + 20 * z;
+    for (const s of T[1]) w += s[2] = x.measureText(s[1]).width + 22 * z; /* what it leaves on you stands beside the figure, with its seal */
+    const h = (M.lose ? 25 : 23) * z,
       G = this.R,
       own = hard.find(b => b.bar === 'me' || b.bar === this.hero?.id),
-      y0 = (own ? own.y1 : p.y + p.s * 0.3) + 4 * z;
+      y0 = (own ? own.y1 : p.y + p.s * 0.3) + 1.5 * z;
     let best = null;
     for (const [dx, y, up] of [
       [0, y0],
@@ -3431,9 +3411,9 @@ Object.assign(Field.prototype, {
       [-0.6, p.y - p.s * 1.75 - h, 1]
     ]) {
       const cx = clamp(p.x + dx * (w / 2 + p.s * 0.36), G.x + w / 2 + 2, G.x + G.w - w / 2 - 2),
-        Y = clamp(y, G.y - (G.y > 8 ? 4 : -3), G.y + G.h - h + 3),
+        Y = clamp(y, G.y - (G.y > 8 ? 4 : -3), G.y + G.h - h + 2),
         q = { x0: cx - w / 2, x1: cx + w / 2, y0: Y, y1: Y + h };
-      let c = Math.hypot(cx - p.x, Y - y0) * (up ? 1.2 : 3);
+      let c = Math.hypot(cx - p.x, Y - y0) * (up ? 2.4 : 3);
       if (lap) {
         for (const b of hard) {
           const l = lap(q, b);
@@ -3447,22 +3427,40 @@ Object.assign(Field.prototype, {
   },
   mineTag(x, q) {
     const { mine: M, T, z } = q,
-      bad = M.lose > 0;
-    x.fillStyle = M.dead ? '#b3140c' : bad ? '#8f1f14' : 'rgba(8,38,38,.92)';
-    x.strokeStyle = bad ? '#ff8a6b' : 'rgba(143,211,203,.7)';
-    x.lineWidth = 1.4;
+      bad = M.lose > 0,
+      m = this.hero && this.at(this.hero.Y, this.hero.X);
+    if (m && (m.x < q.x0 || m.x > q.x1)) {
+      /* it had to hang to one side: a hair of light says whose it is */ x.strokeStyle = bad || M.dead ? 'rgba(255,170,130,.8)' : 'rgba(143,211,203,.7)';
+      x.lineWidth = 1.4;
+      x.beginPath();
+      x.moveTo(m.x < q.x0 ? q.x0 + 4 : q.x1 - 4, (q.y0 + q.y1) / 2);
+      x.lineTo(m.x + (m.x < q.x0 ? 1 : -1) * m.s * 0.2, m.y + m.s * 0.05);
+      x.stroke();
+    }
+    x.fillStyle = M.dead ? 'rgba(150,18,11,.96)' : bad ? 'rgba(112,24,15,.95)' : 'rgba(8,30,31,.9)';
+    x.strokeStyle = bad ? 'rgba(255,150,116,.85)' : 'rgba(143,211,203,.5)';
+    x.lineWidth = 1.2;
     x.beginPath();
-    x.roundRect(q.x0, q.y0, q.x1 - q.x0, q.y1 - q.y0, 4);
-    x.fill();
-    x.stroke();
+    x.roundRect(q.x0, q.y0, q.x1 - q.x0, q.y1 - q.y0, (q.y1 - q.y0) / 2.6);
+    if (!this.cast(x, bad || M.dead ? 'red' : 'sea', q.x0, q.y0, q.x1 - q.x0, q.y1 - q.y0)) {
+      x.fill();
+      x.stroke();
+    }
     x.fillStyle = bad ? '#fff' : '#bfeee6';
     x.font = `700 ${Math.round((M.lose ? 17 : 13) * z)}px ${M.lose ? FG : FN}`;
-    x.fillText(T[0], q.cx, q.y0 + (M.lose ? 11 : 9.5) * z);
-    if (T[1]) {
-      x.font = `700 ${Math.round(12.5 * z)}px ${FN}`;
-      x.fillStyle = bad ? '#ffd9cc' : '#bfeee6';
-      x.fillText(T[1], q.cx, q.y0 + 27 * z);
+    const y = (q.y0 + q.y1) / 2;
+    x.textAlign = 'left';
+    x.fillText(T[0], q.x0 + 10 * z, y + (M.lose ? 1 : 0.5) * z);
+    let l = q.x1 - 9 * z;
+    x.font = `700 ${Math.round(12.5 * z)}px ${FN}`;
+    for (let i = T[1].length - 1; i >= 0; i--) {
+      const [k, n, w] = T[1][i];
+      l -= w;
+      this.seal(x, k, l + 13 * z, y, 7.5 * z);
+      x.fillStyle = '#ffe3d6';
+      x.fillText(n, l + 22 * z, y + 0.5);
     }
+    x.textAlign = 'center';
   },
   // a thread from whoever strikes you to you, thin as a spider's: it glows where it lands. Anybody else's only while he is touched
   threads(x) {
@@ -3470,7 +3468,7 @@ Object.assign(Field.prototype, {
       I = this.I,
       pv = I.pv?.size;
     for (const l of I.links || []) {
-      if (l.c !== 'me' && I.look !== l.a) continue;
+      if (l.c !== 'me' && l.c !== 'cut' && I.look !== l.a) continue;
       const a = this.V.get(l.a),
         t = l.b && this.V.get(l.b);
       if (!a || a.dead || (!t && !l.at)) continue;
@@ -3483,7 +3481,7 @@ Object.assign(Field.prototype, {
       const dx = bx - ax,
         dy = by - ay,
         d = Math.hypot(dx, dy) || 1,
-        stop = t ? q.s * (t.boss ? 0.7 : 0.34) : 6;
+        stop = t ? q.s * (t.boss ? 0.7 : l.c === 'me' ? 0.46 : 0.34) : 6;
       if (d < stop + 26) continue; /* side by side needs no thread */
       bx -= (dx / d) * stop;
       by -= (dy / d) * stop;
@@ -3491,7 +3489,24 @@ Object.assign(Field.prototype, {
         mx = (ax + bx) / 2 - (dy / d) * bend,
         my = (ay + by) / 2 + (dx / d) * bend * 0.4 - Math.min(14, d * 0.08),
         c = K[l.c],
-        g = x.createLinearGradient(ax, ay, bx, by);
+        hk = l.c === 'me' || l.c === 'cut',
+        g = hk || x.createLinearGradient(ax, ay, bx, by);
+      if (hk) {
+        /* a line with a barbed head, run out from him to you. Cut: what is left of it lies slack on the ground */
+        const L = [],
+          cut = l.c === 'cut',
+          n = 16;
+        for (let i = 0; i <= (cut ? 6 : n); i++) {
+          const k = i / n,
+            j = 1 - k,
+            sag = cut ? Math.sin(i * 0.9) * 5 + i * 3 : 0;
+          L.push([j * j * ax + 2 * j * k * mx + k * k * bx, j * j * ay + 2 * j * k * my + k * k * by + sag]);
+        }
+        x.globalAlpha = cut ? 0.7 : pv ? 0.5 : 1;
+        this.haul(x, L, 'chain', q.s * 0.15, cut ? '' : 'harp');
+        x.globalAlpha = 1;
+        continue;
+      }
       g.addColorStop(0, `rgba(${c},0)`);
       g.addColorStop(0.3, `rgba(${c},.35)`);
       g.addColorStop(1, `rgba(${c},.95)`);
@@ -3605,6 +3620,7 @@ Object.assign(Field.prototype, {
       head(b.x, b.y, an, 9, '#ff9a72');
     }
     // yours: green as his life, and a whole line. What is theirs is red or amber, and broken
+    x.globalAlpha = I.look ? 1 : 0.6; /* quiet until he is touched */
     for (const P of I.pals || []) {
       if (P.path.length > 1) {
         way(P.path, '#8fe0a8');
@@ -3639,6 +3655,7 @@ Object.assign(Field.prototype, {
         head(ex, ey, Math.atan2(ey - my, ex - mx), 8, '#8fe0a8');
       }
     }
+    x.globalAlpha = 1;
     for (const [id, p] of I.pv || []) {
       const v = this.V.get(id);
       if (!v || p.y == null || (p.y === v.y && p.c === v.c) || p.dead) continue;
@@ -3757,7 +3774,7 @@ Object.assign(Field.prototype, {
       const r = G.ry(y),
         r1 = G.ry(y + 2),
         w = COLS * G.cw * G.sr(r);
-      if (this.mcv) x.drawImage(this.mcv, 0, r * PQ, COLS * PQ, Math.max(1, (r1 - r) * PQ), G.mx - w / 2, y, w, 2.4);
+      if (this.mcv) x.drawImage(this.mcv, 0, r * PQ * MS, COLS * PQ * MS, Math.max(1, (r1 - r) * PQ * MS), G.mx - w / 2, y, w, 2.4);
     }
     x.strokeStyle = 'rgba(190,210,205,.16)';
     x.lineWidth = 1;
@@ -6040,15 +6057,222 @@ TALL.keg = 1.45;
     }
   });
 }
+// where each thing lies on assets/prop/gear.webp. Made by studio/art/ground/cut.py
+const GEAR_AT = {
+  coals: [0, 0, 161, 161],
+  spores: [165, 0, 161, 161],
+  hooks: [330, 0, 152, 152],
+  skull: [486, 0, 113, 113],
+  anchor: [603, 0, 113, 113],
+  float: [0, 165, 99, 99],
+  cab_burn: [103, 165, 92, 92],
+  cab_poison: [199, 165, 92, 92],
+  cab_bleed: [295, 165, 92, 92],
+  cab_out: [391, 165, 92, 92],
+  tally: [487, 165, 166, 90],
+  red: [0, 268, 146, 70],
+  held: [150, 268, 146, 70],
+  sea: [300, 268, 146, 70],
+  peg: [450, 268, 53, 70],
+  bead: [507, 268, 56, 56],
+  harp: [567, 268, 123, 44],
+  rope: [0, 342, 176, 24],
+  chain: [180, 342, 176, 24],
+  chalk: [360, 342, 256, 22],
+  lead: [0, 370, 256, 22]
+};
 // ================= 12.0: reading the board. What each square would cost you, how far one of them reaches, who finds you where you point =================
-// The grammar and the reasons: studio/twelve/READING.md. In I: ground { L: [{ y, c, cost, own, k: safe | hurt | fall, n }], ok, done, after } (the same object is filled while it is shown; ground_() says that there is more of it),
-// figs (the figures too), drops (the breath too), faint (somebody is touched: his field lies over it), reach { cells, now }, tracks [[[y, c], ...]] how they walk, ghost { y, c } you where you would stand.
+// The grammar and the reasons: studio/thirteen/READING.md. In I: ground { L: [{ y, c, cost, own, k: safe | hurt | fall, n }], ok, done, after } (the same object is filled while it is shown; ground_() says that there is more of it),
+// figs (the soundings too), free (Move is open: every square to the point), plain (the simple view), faint (somebody is touched: his field lies over it), reach { cells, now }, tracks [[[y, c], ...]] how they walk, ghost { y, c } you where you would stand.
 {
   const P = Field.prototype,
-    was = {},
-    SKULL_ = new Path2D(IC.skull);
-  for (const k of ['lines', 'onBodies']) was[k] = P[k];
+    was = {};
+  // the coast of a set of squares (y * 100 + c), in loops, land on the right hand. Squares that touch only at a corner are two islands. far: the set on the other side that is meant, and only that
+  const coast = (S, far) => {
+      const E = [],
+        at = new Map();
+      for (const k of S) {
+        const y = Math.floor(k / 100),
+          c = k % 100;
+        for (const [d, x0, y0, x1, y1, nx, ny] of [[-100, c, y, c + 1, y, 0, -1], [1, c + 1, y, c + 1, y + 1, 1, 0], [100, c + 1, y + 1, c, y + 1, 0, 1], [-1, c, y + 1, c, y, -1, 0]])
+          if (!S.has(k + d)) {
+            const e = { k, x0, y0, x1, y1, nx, ny, f: !far || far.has(k + d) };
+            E.push(e);
+            const j = y0 * 1000 + x0;
+            (at.get(j) || at.set(j, []).get(j)).push(e);
+          }
+      }
+      const out = [];
+      for (const e of E) {
+        if (e.u) continue;
+        const L = [];
+        for (let q = e; q && !q.u; ) {
+          q.u = 1;
+          L.push(q);
+          const N = at.get(q.y1 * 1000 + q.x1).filter(n => !n.u || n === e);
+          q = N.find(n => n.k === q.k) || N[0];
+        }
+        out.push(L);
+      }
+      return out;
+    },
+    // draws those loops, o farther out and with round corners. only: no more than the stretches that were meant
+    trail = (p, loops, X0, Y0, o, r, only) => {
+      const Q = PQ;
+      for (const L of loops) {
+        const n = L.length,
+          turn = (a, b) => a.nx * b.ny - a.ny * b.nx, /* above nothing: a cape, below: a bay */
+          corner = i => {
+            const a = L[i % n],
+              b = L[(i + 1) % n],
+              s = turn(a, b);
+            return [a.x1 * Q - X0 + o * (a.nx + (s ? b.nx : 0)), a.y1 * Q - Y0 + o * (a.ny + (s ? b.ny : 0)), s];
+          },
+          round = i => {
+            const [x, y, s] = corner(i);
+            if (!s) return p.lineTo(x, y);
+            const b = L[(i + 1) % n];
+            p.arcTo(x, y, x - b.ny * Q, y + b.nx * Q, Math.max(5, r + (s > 0 ? o : -o)));
+          },
+          all = !only || L.every(e => e.f);
+        if (all) {
+          const e = L[0];
+          p.moveTo(((e.x0 + e.x1) / 2) * Q - X0 + o * e.nx, ((e.y0 + e.y1) / 2) * Q - Y0 + o * e.ny);
+          for (let i = 0; i < n; i++) round(i);
+          p.closePath();
+          continue;
+        }
+        const b0 = L.findIndex((e, i) => e.f && !L[(i + n - 1) % n].f);
+        if (b0 < 0) continue;
+        for (let j = 0; j < n; j++) {
+          const e = L[(b0 + j) % n];
+          if (!e.f) continue;
+          if (!j || !L[(b0 + j + n - 1) % n].f) p.moveTo(e.x0 * Q - X0 + o * e.nx, e.y0 * Q - Y0 + o * e.ny);
+          if (L[(b0 + j + 1) % n].f && j < n - 1) round((b0 + j) % n);
+          else p.lineTo(e.x1 * Q - X0 + o * e.nx, e.y1 * Q - Y0 + o * e.ny);
+        }
+      }
+    };
+  // ---------- things ----------
+  // one of the things on gear.webp (studio/art/ground), its middle at X, Y, w wide. l: the sheet
+  const thing_ = (x, l, k, X, Y, w, a = 0) => {
+      const [sx, sy, sw, sh] = GEAR_AT[k],
+        h = (w * sh) / sw;
+      if (!a) return x.drawImage(l, sx, sy, sw, sh, X - w / 2, Y - h / 2, w, h);
+      x.save();
+      x.translate(X, Y);
+      x.rotate(a);
+      x.drawImage(l, sx, sy, sw, sh, -w / 2, -h / 2, w, h);
+      x.restore();
+    },
+    // a plate as long as it has to be: its ends stay as they were cast, only its middle is drawn out
+    plate_ = (x, l, k, x0, y0, w, h) => {
+      const [sx, sy, sw, sh] = GEAR_AT[k],
+        e = sh * 0.62,
+        E = Math.min((e / sh) * h, w / 2);
+      x.drawImage(l, sx, sy, e, sh, x0, y0, E, h);
+      x.drawImage(l, sx + e, sy, sw - 2 * e, sh, x0 + E - 0.3, y0, w - 2 * E + 0.6, h);
+      x.drawImage(l, sx + sw - e, sy, e, sh, x0 + w - E, y0, E, h);
+    },
+    // rope, chain or chalk laid along points, h thick. n: how far along the strip it begins. Gives back where it ends
+    lay_ = (x, l, k, L, h, n = 0, st = 4) => {
+      const [sx, sy, sw, sh] = GEAR_AT[k],
+        q = sh / h;
+      for (let i = 1; i < L.length; i++) {
+        const [ax, ay] = L[i - 1],
+          dx = L[i][0] - ax,
+          dy = L[i][1] - ay,
+          d = Math.hypot(dx, dy);
+        if (d < 0.01) continue;
+        const m = Math.max(1, Math.round(d / st)),
+          s = d / m;
+        x.save();
+        x.transform(dx / d, dy / d, -dy / d, dx / d, ax, ay);
+        for (let j = 0; j < m; j++) {
+          const u = (n * q) % (sw - s * q - 1);
+          x.drawImage(l, sx + u, sy, s * q, sh, j * s - 0.4, -h / 2, s + 0.8, h);
+          n += s;
+        }
+        x.restore();
+      }
+      return n;
+    },
+    // the coast as points, for things that are laid along it: lists of [x, y]
+    points = (loops, X0, Y0, o, r, only) => {
+      const out = [];
+      let L = null,
+        px = 0,
+        py = 0;
+      const add = (X, Y) => (L.push([X, Y]), (px = X), (py = Y));
+      trail(
+        {
+          moveTo: (X, Y) => {
+            out.push((L = []));
+            add(X, Y);
+          },
+          lineTo: add,
+          arcTo: (cx, cy, nx, ny, R) => {
+            const a = Math.hypot(cx - px, cy - py) || 1,
+              b = Math.hypot(nx - cx, ny - cy) || 1,
+              A = [cx - ((cx - px) / a) * R, cy - ((cy - py) / a) * R],
+              B = [cx + ((nx - cx) / b) * R, cy + ((ny - cy) / b) * R];
+            add(...A);
+            for (let t = 1; t < 7; t++) {
+              const k = t / 7,
+                j = 1 - k;
+              L.push([j * j * A[0] + 2 * j * k * cx + k * k * B[0], j * j * A[1] + 2 * j * k * cy + k * k * B[1]]);
+            }
+            add(...B);
+          },
+          closePath: () => add(...L[0])
+        },
+        loops,
+        X0,
+        Y0,
+        o,
+        r,
+        only
+      );
+      return out;
+    };
+  // a line drawn on the stones by hand, whole or broken
+  const scored = (x, l, k, paths, h, broken) => {
+    for (const p of paths) {
+      if (!broken) {
+        lay_(x, l, k, p, h, 0, 12);
+        continue;
+      }
+      let d = 0;
+      for (let i = 1; i < p.length; i++) {
+        const [ax, ay] = p[i - 1],
+          [bx, by] = p[i],
+          e = Math.hypot(bx - ax, by - ay),
+          m = Math.max(1, Math.round(e / 6));
+        for (let j = 0; j < m; j++) if ((d + (e * j) / m) % 30 < 18) lay_(x, l, k, [[ax + ((bx - ax) * j) / m, ay + ((by - ay) * j) / m], [ax + ((bx - ax) * (j + 1)) / m, ay + ((by - ay) * (j + 1)) / m]], h, d + (e * j) / m, 12);
+        d += e;
+      }
+    }
+  };
+  for (const k of ['lines', 'onBodies', 'paint', 'start', 'text']) was[k] = P[k];
   Object.assign(P, {
+    gear() {
+      return ART.get('prop/gear');
+    },
+    start(v) {
+      was.start.call(this, v);
+      this.first(['prop/gear']);
+    },
+    text(dt) {
+      if (!this.grOn && this.gear()) {
+        this.grOn = 1;
+        this.paint(this.I);
+      }
+      was.text.call(this, dt);
+    },
+    paint(I = {}) {
+      was.paint.call(this, I);
+      if (I.ground?.ok) this.tallies(this.mcv.getContext('2d'), I.ground, I);
+    },
     // more of the ground is known: painted over what is there, without beginning to glow again
     ground_() {
       this.paint(this.I);
@@ -6069,28 +6293,10 @@ TALL.keg = 1.45;
         const L = r.cells.map(([y, c]) => ({ y, c })).filter(on),
           S = new Set(L.map(p => p.y * 100 + p.c));
         x.save();
-        x.lineCap = 'round';
-        x.fillStyle = `rgba(226,120,56,${r.now ? 0.2 : 0.1})`;
+        x.fillStyle = `rgba(226,120,56,${r.now ? 0.17 : 0.09})`;
         for (const p of L) x.fillRect((p.c - A0) * Q, (p.y - T) * Q, Q, Q);
-        for (const [w, col] of [
-          [11, 'rgba(20,6,2,.55)'],
-          [5, '#f2a56a']
-        ]) {
-          x.lineWidth = w;
-          x.strokeStyle = col;
-          x.setLineDash(r.now ? [] : [18, 16]);
-          x.beginPath();
-          for (const p of L) {
-            const X = (p.c - A0) * Q,
-              Y = (p.y - T) * Q;
-            for (const [a, b, x0, y0, x1, y1] of [[-1, 0, 0, 3, Q, 3], [1, 0, 0, Q - 3, Q, Q - 3], [0, -1, 3, 0, 3, Q], [0, 1, Q - 3, 0, Q - 3, Q]])
-              if (!S.has((p.y + a) * 100 + p.c + b)) {
-                x.moveTo(X + x0, Y + y0);
-                x.lineTo(X + x1, Y + y1);
-              }
-          }
-          x.stroke();
-        }
+        const l = this.gear();
+        if (l) scored(x, l, 'chalk', points(coast(S), A0 * Q, T * Q, -5, 16), 9, !r.now);
         x.restore();
       }
     },
@@ -6106,249 +6312,343 @@ TALL.keg = 1.45;
       }
       return { x: p.x + (hid ? p.s * 0.31 : 0), y: p.y - p.s * (hid ? 0.02 : 0.07), s: p.s, hid, front };
     },
-    // ---------- 13.0: the ground as a sea chart. Bands of depth in place of a colour for each square, a bright line where safe ground ends, thin dotted lines where the next breath begins, and soundings: one figure for each band, not one for each square. What a single square costs to the point is said when it is touched, or while Move is open ----------
+    // ---------- 13.0: the ground as a sea chart ----------
     band(g, q) {
       const m = Math.max(1, g.B.me.max);
       return q.k === 'safe' ? 0 : q.k === 'fall' ? 4 : !q.n ? 2 : q.n < m * 0.12 ? 1 : q.n < m * 0.28 ? 2 : 3;
     },
-    // squares of one band that touch each other
+    // squares of one band that touch each other, and the coasts of everything that has one. Worked out once for each ground
     bands(g, on) {
-      if (g.bd && g.bdT === this.top + ',' + this.left + g.done) return g.bd;
+      const key = this.top + ',' + this.left + ',' + g.done;
+      if (g.bd && g.bdT === key) return g.bd;
       const M = new Map(g.L.filter(p => p.k && on(p)).map(p => [p.y * 100 + p.c, p])),
-        done = new Set(),
-        out = [];
-      for (const [k, p] of M) {
-        if (done.has(k)) continue;
-        const b = this.band(g, p),
-          R = [p];
-        done.add(k);
-        for (let i = 0; i < R.length; i++)
-          for (const [a, c] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-            const j = (R[i].y + a) * 100 + R[i].c + c,
-              q = M.get(j);
-            if (q && !done.has(j) && this.band(g, q) === b) {
-              done.add(j);
-              R.push(q);
-            }
+        lv = new Map([...M].map(([k, p]) => [k, this.band(g, p)])),
+        some = f => new Set([...M.keys()].filter(k => f(lv.get(k)))),
+        patch = S => {
+          const o = [],
+            seen = new Set();
+          for (const k of S) {
+            if (seen.has(k)) continue;
+            const R = [k];
+            seen.add(k);
+            for (let i = 0; i < R.length; i++)
+              for (const d of [100, -100, 1, -1]) {
+                const j = R[i] + d;
+                if (S.has(j) && !seen.has(j)) {
+                  seen.add(j);
+                  R.push(j);
+                }
+              }
+            o.push(R);
           }
-        out.push({ b, L: R });
-      }
-      g.bd = { M, R: out };
-      g.bdT = this.top + ',' + this.left + g.done;
-      return g.bd;
+          return o;
+        },
+        R = [0, 1, 2, 3, 4].flatMap(b => patch(some(v => v === b)).map(K => ({ b, L: K.map(k => M.get(k)) }))),
+        safe = some(v => !v),
+        bad = some(v => v > 0);
+      g.bdT = key;
+      return (g.bd = { M, lv, R, safe, bad, all: coast(new Set(M.keys())), sea: [1, 2, 3, 4].map(n => coast(some(v => v >= n))), shore: coast(safe, bad), pools: patch(safe) });
+    },
+    // a soft shade: drawn small, made smaller, and let out again
+    shade_(draw) {
+      const A = (this.sfA ||= [4, 14, 4].map(k => Object.assign(document.createElement('canvas'), { width: Math.ceil((COLS * PQ) / k), height: Math.ceil((ROWS * PQ) / k), k }))),
+        X = A.map(c => c.getContext('2d'));
+      A.forEach((c, i) => {
+        X[i].setTransform(1, 0, 0, 1, 0, 0);
+        X[i].clearRect(0, 0, c.width, c.height);
+        X[i].imageSmoothingQuality = 'high';
+      });
+      X[0].scale(1 / 4, 1 / 4);
+      draw(X[0]);
+      X[1].drawImage(A[0], 0, 0, A[1].width, A[1].height);
+      X[2].drawImage(A[1], 0, 0, A[2].width, A[2].height);
+      return A[2];
     },
     chartOf(x, g, I, on) {
       const Q = PQ,
-        T = this.top,
-        A0 = this.left || 0,
-        { M, R } = this.bands(g, on),
-        dim = g.after ? 0.85 : I.faint ? 0.5 : 1,
-        red = new Set((I.red || []).filter(r => r.d).map(r => r.y * 100 + r.c)),
-        TINT = ['116,190,178', '190,104,58', '178,58,32', '142,24,16', '66,4,8'],
-        AL = [0.13, 0.17, 0.26, 0.36, 0.62],
-        lv = (y, c) => {
-          const q = M.get(y * 100 + c);
-          return q ? this.band(g, q) : -1;
+        W = COLS * Q,
+        H = ROWS * Q,
+        D = this.bands(g, on),
+        dim = g.after ? 0.85 : I.faint ? 0.45 : 1,
+        lay = (p, E, o = 0, only) => trail(p, E, (this.left || 0) * Q, this.top * Q, o, 26, only),
+        full = E => {
+          const p = new Path2D();
+          lay(p, E);
+          return p;
         },
-        P = (p, r = 0) => [(p.c - A0) * Q + r, (p.y - T) * Q + r];
+        safe = full(D.shore),
+        bad = full(D.sea[0]),
+        // a shade let out softly over everything but one place, so that it ends sharp at the shore and nowhere else
+        wash = (not, a, L) => {
+          const p = new Path2D();
+          p.rect(0, 0, W, H);
+          p.addPath(not);
+          x.save();
+          x.clip(p, 'evenodd');
+          x.globalAlpha = a * dim;
+          x.drawImage(
+            this.shade_(c => {
+              for (const [col, q] of L) {
+                c.fillStyle = `rgba(${col})`;
+                c.fill(q);
+              }
+            }),
+            0,
+            0,
+            W,
+            H
+          );
+          x.restore();
+        };
       x.save();
-      for (const { b, L } of R) {
-        x.fillStyle = `rgba(${TINT[b]},${AL[b] * dim})`;
-        for (const p of L) {
-          const [X, Y] = P(p);
-          x.globalAlpha = red.has(p.y * 100 + p.c) ? 0.45 : 1;
-          x.fillRect(X, Y, Q + 0.5, Q + 0.5);
-        }
-      }
-      x.globalAlpha = 1;
-      x.lineCap = x.lineJoin = 'round';
-      const SIDES = [[-1, 0, 0, 0, 1, 0], [1, 0, 0, 1, 1, 1], [0, -1, 0, 0, 0, 1], [0, 1, 1, 0, 1, 1]],
-        // the edges between two squares for which f holds, drawn once, a little inside the first
-        edge = (w, col, dash, f, d = 0) => {
-          x.lineWidth = w;
-          x.strokeStyle = col;
-          x.setLineDash(dash);
-          x.beginPath();
-          for (const p of M.values())
-            for (const [a, c, x0, y0, x1, y1] of SIDES) {
-              const q = M.get((p.y + a) * 100 + p.c + c);
-              if (!q || !f(p, q)) continue;
-              const [X, Y] = P(p),
-                ox = -c * d,
-                oy = -a * d;
-              x.moveTo(X + x0 * Q + ox, Y + y0 * Q + oy);
-              x.lineTo(X + x1 * Q + ox, Y + y1 * Q + oy);
-            }
-          x.stroke();
-          x.setLineDash([]);
-        },
-        b_ = p => this.band(g, p);
-      // contours: deeper on one side than on the other
-      if (I.figs) {
-        edge(3, `rgba(255,196,160,${0.2 * dim})`, [], (p, q) => b_(p) > 0 && b_(q) > b_(p));
-        // where the next breath begins
-        edge(4.5, `rgba(150,226,214,${0.5 * dim})`, [1, 15], (p, q) => p.cost < q.cost);
-        // what would leave something on you: strokes in its colour, as reeds are drawn on a chart
-        for (const p of M.values())
-          (p.sore || []).slice(0, 2).forEach((k, i) => {
-            const [X, Y] = P(p);
-            x.strokeStyle = KC[k];
-            x.globalAlpha = 0.34 * dim;
-            x.lineWidth = 3;
+      x.lineCap = 'round';
+      x.lineJoin = 'round';
+      // each depth lies over the one before it, so it darkens step by step
+      if (D.bad.size) wash(safe, 1, (I.plain ? [['160,62,36,.26', 0], ['34,2,6,.6', 3]] : [['74,24,16,.42', 0], ['66,14,10,.26', 1], ['58,9,8,.3', 2], ['10,0,3,.62', 3]]).map(([c, i]) => [c, i ? full(D.sea[i]) : bad]));
+      if (D.safe.size) {
+        wash(bad, 0.8, [['140,206,190,.24', safe]]);
+        if (!I.plain) {
+          // lines of water along the coast, fainter the farther out, as they were engraved
+          x.save();
+          x.clip(bad);
+          for (const [o, w, a] of [[11, 2.6, 0.42], [22, 2.2, 0.26], [34, 2, 0.14]]) {
+            x.strokeStyle = `rgba(190,226,214,${a * dim})`;
+            x.lineWidth = w;
             x.beginPath();
-            for (let j = 0; j < 3; j++) {
-              const u = X + Q * (0.2 + j * 0.3 + i * 0.12);
-              x.moveTo(u, Y + Q * 0.9);
-              x.lineTo(u + Q * 0.1, Y + Q * 0.74);
-            }
+            lay(x, D.shore, o, 1);
             x.stroke();
-            x.globalAlpha = 1;
-          });
+          }
+          x.restore();
+        }
+        this.netLine(x, D, dim, lay);
       }
-      // the one bright line
-      const safe = (p, q) => p.k === 'safe' && q.k !== 'safe';
-      edge(22, `rgba(170,232,220,${0.1 * dim})`, [], safe, 9);
-      edge(8, `rgba(4,14,15,${0.55 * dim})`, [], safe, 1);
-      edge(4, `rgba(205,238,228,${dim})`, [], safe, 1);
+      if (I.free) {
+        /* how far you can go */ x.strokeStyle = 'rgba(150,226,214,.4)';
+        x.lineWidth = 2;
+        x.beginPath();
+        lay(x, D.all, -2);
+        x.stroke();
+      }
       x.restore();
     },
-    figures(x) {
-      const I = this.I,
-        g = I.ground;
-      this.fgL = null;
-      if (!g?.ok || !(I.figs || I.drops)) return;
-      const z = this.big_(),
-        G = I.ghost,
-        A0 = this.left || 0,
-        on = p => p.y >= this.top && p.y < this.top + ROWS && p.c >= A0 && p.c < A0 + COLS,
-        h = Math.round(clamp(this.geo.cw * (I.free ? 0.25 : 0.3), 12, 21)),
-        out = (this.fgL = []),
-        { M, R } = this.bands(g, on);
-      x.save();
-      x.textBaseline = 'middle';
-      x.textAlign = 'center';
-      x.lineJoin = 'round';
-      const clear = p => {
-          const f = this.figAt(p);
-          return { f, v: (f.front ? 60 : 0) + (f.hid ? 14 : 0) };
-        },
-        seal = (k, X, Y, r) => {
-          x.fillStyle = KC[k];
+    // the edge of safe ground: a net line, hemp with glass floats, laid on the stones. Kept as a picture for as long as the ground is the same
+    netLine(x, D, dim, lay) {
+      const l = this.gear();
+      if (!l) {
+        for (const [w, col] of [[10, `rgba(3,12,13,${0.5 * dim})`], [4.2, `rgba(208,240,230,${dim})`]]) {
+          x.lineWidth = w;
+          x.strokeStyle = col;
           x.beginPath();
-          x.arc(X, Y, r, 0, 7);
-          x.fill();
-          x.lineWidth = 1.2;
-          x.strokeStyle = 'rgba(16,4,3,.85)';
+          lay(x, D.shore, 0, 1);
           x.stroke();
-          x.save();
-          x.translate(X - r * 0.72, Y - r * 0.72);
-          x.scale((r * 1.44) / 64, (r * 1.44) / 64);
-          x.fillStyle = '#1c0a04';
-          x.fill(sgp(k), 'evenodd');
-          x.restore();
-        },
-        // one sounding: a figure or a skull, and the seals of what it leaves
-        put = (q, s, sore, f) => {
-          const p = this.figAt(q),
-            m = this.sl?.I === I && this.sl.L.find(b => b.mine);
-          let { x: X, y: Y } = p;
-          if (m && X > m.x0 - f && X < m.x1 + f && Y > m.y0 - f * 0.5 && Y < m.y1 + f * 0.5) Y = m.y1 + f * 0.6; /* under the plate at your own feet it goes lower */
-          x.font = `700 ${f}px ${FG}`;
-          const w = s === 'fall' ? f : x.measureText(s).width,
-            r = f * 0.4,
-            all = w + sore.length * r * 2.2;
-          let l = clamp(X - all / 2, this.R.x + 3, this.R.x + this.R.w - all - 3);
-          x.globalAlpha = G ? 0.5 : 1;
-          if (s === 'fall') {
-            const e = f * 1.1;
-            x.save();
-            x.translate(l, Y - e / 2);
-            x.scale(e / 64, e / 64);
-            x.lineWidth = 12;
-            x.strokeStyle = 'rgba(12,2,2,.85)';
-            x.stroke(SKULL_);
-            x.fillStyle = '#e88a74';
-            x.fill(SKULL_, 'evenodd');
-            x.restore();
-          } else {
-            x.lineWidth = f * 0.26;
-            x.strokeStyle = 'rgba(16,4,3,.82)';
-            x.strokeText(s, l + w / 2, Y);
-            x.fillStyle = '#f4d6c2';
-            x.fillText(s, l + w / 2, Y);
-          }
-          sore.forEach((k, i) => seal(k, l + w + r * 1.35 + i * r * 2.2, Y, r));
-          x.globalAlpha = 1;
-          out.push({ x0: l - 2, x1: l + all + 2, y0: Y - f * 0.6, y1: Y + f * 0.6, k: 5 });
-        };
-      if (I.free) {
-        /* Move is open: every square to the point */
-        for (const q of M.values()) {
-          if (q.own || q.k === 'safe' || (q.k === 'hurt' && !q.n) || (G && G.y === q.y && G.c === q.c)) continue;
-          if (this.figAt(q).front) continue;
-          put(q, q.k === 'fall' ? 'fall' : String(q.n), (q.sore || []).slice(0, 2), h);
         }
-      } else if (I.figs)
-        for (const { b, L } of R) {
-          if (!b) continue;
-          const K = L.filter(q => !q.own && !(G && G.y === q.y && G.c === q.c) && (q.k === 'fall' || q.n));
-          if (!K.length) continue;
-          const cy = K.reduce((a, q) => a + q.y, 0) / K.length,
-            cc = K.reduce((a, q) => a + q.c, 0) / K.length,
-            at_ = K.map(q => [clear(q).v + Math.hypot(q.y - cy, q.c - cc) * 4 + out.reduce((a, o) => (f => a + Math.max(0, 70 - Math.hypot(f.x - (o.x0 + o.x1) / 2, f.y - o.y0)))(this.figAt(q)), 0) * 0.4, q]).sort((a, c) => a[0] - c[0])[0];
-          if (at_[0] >= 60 && K.length < 3) continue; /* behind bodies: a touch tells */
-          const lo = Math.min(...K.map(q => q.n)),
-            hi = Math.max(...K.map(q => q.n)),
-            sore = [...new Set(K.flatMap(q => q.sore || []))].slice(0, 3);
-          put(at_[1], b === 4 ? 'fall' : lo === hi ? String(lo) : `${lo}\u2013${hi}`, sore, h);
+        return;
+      }
+      const cv = (this.rpC ||= Object.assign(document.createElement('canvas'), { width: this.mcv.width, height: this.mcv.height }));
+      if (this.rpD !== D) {
+        this.rpD = D;
+        const c = cv.getContext('2d'),
+          k = cv.width / (COLS * PQ);
+        c.setTransform(k, 0, 0, k, 0, 0);
+        c.clearRect(0, 0, COLS * PQ, ROWS * PQ);
+        c.lineCap = c.lineJoin = 'round';
+        const L = points(D.shore, (this.left || 0) * PQ, this.top * PQ, 0, 26, 1);
+        for (const [w, a, o] of [[17, 0.34, 4], [11, 0.5, 2]]) {
+          c.lineWidth = w;
+          c.strokeStyle = `rgba(2,8,9,${a})`;
+          c.beginPath();
+          for (const p of L) p.forEach(([X, Y], i) => (i ? c.lineTo(X + o * 0.6, Y + o) : c.moveTo(X + o * 0.6, Y + o)));
+          c.stroke();
         }
-      if (I.drops) {
-        // how many breaths, once for each line: a drop on the first square beyond it that is nearest to you
-        const m = g.B.me,
-          far = Math.max(...[...M.values()].map(q => q.cost));
-        for (let n = I.free ? 0 : 1; n <= far; n++) {
-          const L = [...M.values()].filter(q => q.cost === n && !q.own && !(G && G.y === q.y && G.c === q.c));
-          if (!L.length) continue;
-          const q = L.map(q => {
-              const f = this.figAt(q),
-                hit = out.some(o => f.x + f.s * 0.33 > o.x0 - 6 && f.x + f.s * 0.33 < o.x1 + 6 && Math.abs(f.y + f.s * 0.2 - (o.y0 + o.y1) / 2) < h);
-              return [(f.front ? 40 : 0) + (f.hid ? 8 : 0) + (hit ? 30 : 0) + Math.abs(q.y - m.y) * 0.9 + Math.abs(q.c - m.c) + (q.y > m.y ? 1 : 0), q];
-            }).sort((a, b) => a[0] - b[0])[0][1],
-            p = this.figAt(q),
-            b = clamp(p.s * 0.14, 6.8, 10),
-            X = p.x + p.s * 0.31,
-            Y = p.y + p.s * 0.24;
-          x.globalAlpha = G ? 0.55 : 1;
-          if (!n) {
-            x.font = `700 ${Math.round(clamp(p.s * 0.2, 10, 13.5))}px ${FN}`;
-            x.lineWidth = 3.5;
-            x.strokeStyle = 'rgba(4,16,16,.9)';
-            const s = q.w > 0 ? `free \u2212${q.w}` : 'free';
-            x.strokeText(s, p.x, Y);
-            x.fillStyle = q.w > 0 ? '#ff9c80' : '#a9f0e4';
-            x.fillText(s, p.x, Y);
-            continue;
+        for (const p of L) lay_(c, l, 'rope', p, 13);
+        // a float at every end, and one for every two or three squares between
+        for (const p of L) {
+          let d = 0;
+          const all = p.reduce((a, q, i) => (i ? a + Math.hypot(q[0] - p[i - 1][0], q[1] - p[i - 1][1]) : 0), 0),
+            open = Math.hypot(p[0][0] - p[p.length - 1][0], p[0][1] - p[p.length - 1][1]) > 2,
+            n = Math.max(1, Math.round(all / (PQ * 2.4))),
+            at = Array.from({ length: n + (open ? 1 : 0) }, (_, i) => clamp((i * all) / n, open ? 9 : 0, all - 9));
+          for (let i = 1, j = 0; i < p.length && j < at.length; i++) {
+            const e = Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]);
+            while (j < at.length && d + e >= at[j]) {
+              const k = e ? (at[j] - d) / e : 0;
+              thing_(c, l, 'float', p[i - 1][0] + (p[i][0] - p[i - 1][0]) * k, p[i - 1][1] + (p[i][1] - p[i - 1][1]) * k, 36);
+              j++;
+            }
+            d += e;
           }
-          x.beginPath();
-          x.moveTo(X, Y - b * 1.75);
-          x.bezierCurveTo(X + b * 0.5, Y - b * 1.05, X + b, Y - b * 0.55, X + b, Y);
-          x.arc(X, Y, b, 0, Math.PI);
-          x.bezierCurveTo(X - b, Y - b * 0.55, X - b * 0.5, Y - b * 1.05, X, Y - b * 1.75);
-          x.closePath();
-          x.fillStyle = '#12494c';
-          x.fill();
-          x.lineWidth = 1.1;
-          x.strokeStyle = '#8fd3cb';
-          x.stroke();
-          x.font = `700 ${Math.round(b * 1.62)}px ${FN}`;
-          x.fillStyle = '#eafffa';
-          x.fillText(n, X, Y + 0.4);
         }
       }
-      x.restore();
+      x.globalAlpha = dim;
+      x.drawImage(cv, 0, 0, COLS * PQ, ROWS * PQ);
       x.globalAlpha = 1;
-      x.textBaseline = 'alphabetic';
+    },
+    // where a slam lands: a line with teeth that point inward, as a chart marks ground to keep out of. Whole: when you end the turn. Broken: later
+    slams(x, L, late, known) {
+      const E = coast(new Set(L.map(p => p.y * 100 + p.c))),
+        Q = PQ,
+        T = this.top * Q,
+        o = -7;
+      x.save();
+      x.lineCap = 'round';
+      if (!known) {
+        x.fillStyle = late ? 'rgba(150,84,40,.13)' : 'rgba(176,44,24,.26)';
+        x.beginPath();
+        trail(x, E, 0, T, o, 16);
+        x.fill('evenodd');
+      }
+      const l = this.gear();
+      if (!l) return x.restore();
+      const k = late ? 'chalk' : 'lead',
+        h = late ? 7 : 9;
+      scored(x, l, k, points(E, 0, T, o, 16), h, late); /* and short strokes across the line that point in */
+      for (const C of E)
+        for (const e of C)
+          for (const t of late ? [0.5] : [0.25, 0.5, 0.75]) {
+            const X = (e.x0 + (e.x1 - e.x0) * t) * Q + e.nx * o,
+              Y = (e.y0 + (e.y1 - e.y0) * t) * Q - T + e.ny * o;
+            lay_(x, l, k, [[X, Y], [X - e.nx * 15, Y - e.ny * 15]], h, t * 90, 15);
+          }
+      x.restore();
+    },
+    // what lies on the ground: a cast tally with the figure in it, a black token with a skull where you would fall, glass beads for the breath it costs to step there, an anchor on the nearest safe ground, and what would open, burn or poison you.
+    // At rest only the squares next to you tell their price; while Move is open all of them do. Painted into the ground, so whoever stands before it hides it
+    tallies(x, g, I) {
+      this.tlL = [];
+      const l = this.gear();
+      if (!l || !I.figs) return;
+      const Q = PQ,
+        A0 = this.left || 0,
+        on = p => p.y >= this.top && p.y < this.top + ROWS && p.c >= A0 && p.c < A0 + COLS,
+        D = this.bands(g, on),
+        { M, lv } = D,
+        G = I.ghost,
+        me = g.B.me,
+        L = this.tlL,
+        P_ = q => [(q.c - A0 + 0.5) * Q, (q.y - this.top + 0.5) * Q],
+        // on a low screen the rows are flatter than the columns: things are drawn out as much again, or their figures could not be read
+        R0 = this.top + 7 + (this.off || 0),
+        flat = (this.geo.yr(R0 + 1) - this.geo.yr(R0)) / (this.geo.cw * this.geo.sr(R0 + 0.5)),
+        ky = clamp(0.92 / flat, 1, 1.4),
+        up = (X, Y, f) => {
+          x.save();
+          x.translate(X, Y);
+          x.scale(1, ky);
+          x.translate(-X, -Y);
+          f();
+          x.restore();
+        },
+        beads = (n, X, Y) => {
+          const s = Math.min(15, (Q * 0.86) / n);
+          for (let i = 0; i < n; i++) thing_(x, l, 'bead', X + (i - (n - 1) / 2) * s, Y, 19);
+        },
+        hz = { burn: 'coals', poison: 'spores', bleed: 'hooks' },
+        put = q => {
+          const [X, Y0] = P_(q),
+            f = this.figAt(q);
+          if (f.front) return 0;
+          const b = lv.get(q.y * 100 + q.c),
+            n = b === 4 ? 0 : q.cost,
+            Y = Y0 + (n ? -7 : 0) + (f.hid ? 8 : 0) + (q.c === me.c && q.y === me.y + 1 ? 9 : 0), /* clear of what hangs at your feet */
+            S = (q.sore || []).filter(k => hz[k]).slice(0, 2);
+          up(X, Y0, () => {
+          if (!I.free) S.forEach((k, i) => thing_(x, l, hz[k], X + (i ? -28 : 28), Y - 22, 64));
+          if (b === 4) thing_(x, l, 'skull', X, Y, 50);
+          else if (b) {
+            const h = [0, 38, 42, 47][b] / Math.sqrt(ky),
+              s = String(q.n);
+            let z = Math.round(h * 0.8);
+            x.font = `700 ${z}px ${FG}`;
+            const w = clamp(x.measureText(s).width + h * 0.62, h * 1.35, Q * 0.94);
+            plate_(x, l, 'tally', X - w / 2 - 4, Y - h / 2 - 4, w + 8, h + 8);
+            if (x.measureText(s).width > w - h * 0.5) x.font = `700 ${(z = Math.round((z * (w - h * 0.5)) / x.measureText(s).width))}px ${FG}`;
+            x.fillStyle = 'rgba(0,0,0,.85)';
+            x.fillText(s, X + 1.5, Y + 3.5);
+            x.fillStyle = ['', '#fff0cf', '#ffdcae', '#ffc09c'][b];
+            x.fillText(s, X, Y + 1.5);
+            if (I.free) S.forEach((k, i) => this.seal(x, k, X + w / 2 - i * 24, Y - h * 0.5, 13)); /* one square, one tally: what it leaves is set into its corner */
+          }
+          if (n) beads(n, X, Y + 31 / Math.sqrt(ky));
+          });
+          L.push({ y: q.y, c: q.c });
+          return 1;
+        };
+      x.save();
+      x.globalAlpha = I.faint ? 0.6 : 1;
       x.textAlign = 'center';
+      x.textBaseline = 'middle';
+      const here = q => q.own || (G && G.y === q.y && G.c === q.c);
+      if (I.free) for (const q of M.values()) !here(q) && (lv.get(q.y * 100 + q.c) || q.cost) && put(q);
+      else {
+        for (const q of M.values()) if (!here(q) && lv.get(q.y * 100 + q.c) && Math.abs(q.y - me.y) + Math.abs(q.c - me.c) === 1 && !(I.mine && q.y > me.y)) put(q); /* below you hangs your own plate */
+        const far = q => Math.hypot(q.y - me.y, q.c - me.c),
+          one = (K, f) => K.filter(q => !here(q) && !this.figAt(q).front && !this.figAt(q).hid && !L.some(p => p.y === q.y && p.c === q.c)).sort((a, b) => a.cost - b.cost || far(a) - far(b)).some(f);
+        // one skull for each stretch where you would fall, and once what else lies in wait on the way
+        for (const r of D.R) if (r.b === 4 && !r.L.some(q => L.some(p => p.y === q.y && p.c === q.c))) one(I.mine ? r.L.filter(q => q.y !== me.y + 1 || q.c !== me.c) : r.L, q => put({ ...q, cost: 0 }));
+        for (const k of ['burn', 'poison', 'bleed']) {
+          const K = [...M.values()].filter(q => q.sore?.includes(k) && !here(q));
+          if (K.length && !K.some(q => L.some(p => p.y === q.y && p.c === q.c)))
+            one(K, q => {
+              const [X, Y] = P_(q);
+              up(X, Y, () => thing_(x, l, hz[k], X, Y, 66));
+              L.push({ y: q.y, c: q.c });
+              return 1;
+            });
+        }
+        if (lv.get(me.y * 100 + me.c))
+          for (const K of D.pools.map(p => p.map(k => M.get(k))).slice(0, 3))
+            one(K, q => {
+              const [X, Y] = P_(q);
+              up(X, Y, () => {
+                thing_(x, l, 'anchor', X, Y - (q.cost ? 6 : 0), 58 / Math.sqrt(ky));
+                if (q.cost) beads(q.cost, X, Y + 31 / Math.sqrt(ky));
+              });
+              L.push({ y: q.y, c: q.c });
+              return 1;
+            });
+      }
+      x.restore();
+      this.mch = 1;
+    },
+    // where they lie on the screen, for the plates that make room for them
+    figures() {
+      const L = this.tlL;
+      if (!L?.length || !this.I.figs) return (this.fgL = null);
+      const at = this.cy * 97 + this.geo.cw + (this.cx || 0) * 31;
+      if (this.fgT === L && Math.abs(this.fgA - at) < 0.02) return;
+      this.fgT = L;
+      this.fgA = at;
+      this.fgL = L.map(q => (p => ({ x0: p.x - p.s * 0.42, x1: p.x + p.s * 0.42, y0: p.y - p.s * 0.36, y1: p.y + p.s * 0.2, k: 6 }))(this.at(q.y, q.c)));
+    },
+    // a sore: its sign on lit glass, set in bronze. out: it would be left, and your Guard keeps it off, so the glass is dark
+    seal(x, k, X, Y, r, out) {
+      const l = this.gear();
+      if (l) thing_(x, l, out ? 'cab_out' : 'cab_' + k, X, Y, r * 2.5);
+      x.save();
+      x.translate(X - r * 0.66, Y - r * 0.66);
+      x.scale((r * 1.32) / 64, (r * 1.32) / 64);
+      x.fillStyle = out ? KC[k] : '#1a0703';
+      x.globalAlpha *= out ? 0.75 : 0.92;
+      x.fill(sgp(k), 'evenodd');
+      x.restore();
+    },
+    // for the signs over heads (6_ten.js): a plate, the line that runs from him to you
+    cast(x, k, x0, y0, w, h) {
+      const l = this.gear();
+      if (l) plate_(x, l, k, x0, y0, w, h);
+      return !!l;
+    },
+    haul(x, L, k, h, end) {
+      const l = this.gear();
+      if (!l) return;
+      lay_(x, l, k, L, h, 0, 5);
+      const [a, b] = [L[L.length - 2], L[L.length - 1]];
+      if (end) thing_(x, l, end, b[0], b[1], h * 4.4, Math.atan2(b[1] - a[1], b[0] - a[0]));
+    },
+    stud(x, k, X, Y, w) {
+      const l = this.gear();
+      if (l) thing_(x, l, k, X, Y, w);
+      return !!l;
     },
     onBodies(x) {
       this.figures(x);

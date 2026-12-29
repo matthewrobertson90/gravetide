@@ -2953,8 +2953,9 @@ const FIGHT = (() => {
       // what stands over him: his figure if he hits you or yours, one mark if he does something else that matters, and nothing at all if he does not. v and x are only read when he is touched
       if (mine.length) {
         const n = mine.reduce((a, h) => a + h.d, 0);
-        /* what Guard stops whole leaves nothing: no mark then */ const w = leaves(e, b);
-        o.set(e.id, { k, v, n, x: fell && b.k !== 'burst' ? 'then dies' : x, w: WORDS[w] && !mine.some(h => h.d > h.g) ? '' : w, to: 'me', sk: fell });
+        /* what Guard stops whole leaves nothing: a sore then has a hollow mark, any other word none */ const w = leaves(e, b),
+          kept = !mine.some(h => h.d > h.g);
+        o.set(e.id, { k, v, n, x: fell && b.k !== 'burst' ? 'then dies' : x, w: WORDS[w] && kept && !SORE[w] ? '' : w, kept: kept ? 1 : 0, to: 'me', sk: fell });
         I.links.push({ a: e.id, b: 'me', c: 'me', w: P.N.ev.some(x => x.t === 'move' && x.id === e.id && x.how === 'walk') });
       } else if (pal) {
         const p = byId(pal.id) || P.N?.pals?.find(p => p.id === pal.id) || { id: pal.id, side: 'us', n: 'Your hand' };
@@ -3011,13 +3012,13 @@ const FIGHT = (() => {
     return o;
   }
   // those who hit you as things stand (P) and would not after what is looked at (Q, with o its signs): what they would have done, struck out
-  const missing = (P, Q, o) => {
+  const missing = (P, Q, o, I) => {
     if (!P || !Q) return;
     const by = R => new Set(R.hits.filter(h => h.id === 'me' && h.by[0] === 'e').map(h => h.by)),
       now = by(P),
       then = by(Q);
     for (const id of now)
-      if (!then.has(id) && byId(id) && !/^(skull|ice)$/.test(o.get(id)?.k)) o.set(id, { k: 'blade', v: 'Misses', n: P.hits.filter(h => h.id === 'me' && h.by === id).reduce((a, h) => a + h.d, 0), miss: 1, m: 1 });
+      if (!then.has(id) && byId(id) && !/^(skull|ice)$/.test(o.get(id)?.k)) o.set(id, { k: 'blade', v: 'Misses', n: P.hits.filter(h => h.id === 'me' && h.by === id).reduce((a, h) => a + h.d, 0), miss: 1, m: 1 }), I.links.push({ a: id, b: 'me', c: 'cut' }); /* his line lies cut */
   };
   // the way each of them walks before he strikes, in the turn as it was played
   const tracks = (P, ids) => {
@@ -3245,15 +3246,15 @@ const FIGHT = (() => {
     if (sl?.t === 'sq' && !PV) I.sign = signs(P, I);
     if (PV) {
       // you, there: only the threads of those who would find you there, their ways to you, and who no longer does
-      missing(P, PV, I.sign);
       I.links = I.links.filter(l => l.c === 'me').map(l => ({ a: l.a, at: [sl.y, sl.c], c: 'me' }));
       I.tracks = tracks(PV, I.links.map(l => l.a));
+      missing(P, PV, I.sign, I);
       I.ghost = { y: sl.y, c: sl.c };
     }
     const OR = ordered();
     if (OR) {
       I.sign = signs(OR.P, I);
-      missing(P, OR.P, I.sign);
+      missing(P, OR.P, I.sign, I);
     }
     const key = (y, c) => y * S.w.w + c;
     A.note = null;
@@ -3420,7 +3421,7 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
       I.sign = signs(A.pre.then, I, A.aims?.[0]?.self || !A.pre.N?.foes ? S : A.pre.N);
       if (I.aimT) I.aimT = aimT_(A.pre.then);
       if (!I.links) I.links = keep;
-      missing(P, A.pre.then, I.sign);
+      missing(P, A.pre.then, I.sign, I);
     }
     if (i >= 0 && A.pre?.then) I.mine = { ...mineOf(A.pre.then, A.pre.N.me.g), then: 1 };
     else if (sl?.t === 'sq') I.mine = null;
@@ -3444,6 +3445,7 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
     if (!figs()) {
       for (const [id, q] of I.sign) if (!q.to && !q.miss && !q.late && !q.off && id !== I.look) I.sign.delete(id);
     } else if (!sl) /* detailed, at rest: whoever only cannot reach you has no sign either (13.0). His field shows when he is touched */ for (const [id, q] of I.sign) if (q.idle && id !== I.look) I.sign.delete(id);
+    I.plain = !figs() && !movesOn();
     // the ground: as it is, or as it would be after the card you hold over somebody
     if (!S.quiet && !S.over && !C.ask) {
       if (i >= 0) {
@@ -3453,13 +3455,13 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
         I.ground = OR ? groundOf(OR.N, OR.key, 1) : groundOf(S, C.n + '');
         I.faint = sl?.t === 'foe' || sl?.t === 'pal';
         I.figs = !I.faint && (figs() || movesOn());
-        I.drops = I.figs;
-        I.free = movesOn(); /* Move: the squares that cost no breath say so */
+        I.free = movesOn(); /* Move: every square to the point, and glass beads for the breath it costs to step there */
         const on = new Set(I.ground.L.map(q => key(q.y, q.c))),
           said = new Set(I.red.filter(r => on.has(key(r.y, r.c))).map(r => r.of));
-        /* the squares say what they cost already: a slam then has no figure of its own, one that comes later only says when */ if (I.figs) for (const r of I.red) if (said.has(r)) r.n = r.d ? 0 : r.up ? 2 : 3;
+        /* the squares say what they cost already: a slam then has no figure of its own, one that comes later only says when */ for (const r of I.red) if (said.has(r) && (I.figs || r.d)) r.n = r.d ? 0 : r.up ? 2 : 3;
       }
     }
+    if (I.mine && !I.mine.then && !I.mine.lose && !I.mine.dead) I.mine = null; /* nothing gets through: End turn says it, and the bright line round your square */
     if (I.mine?.then && !I.mine.hit && !I.mine.lose && !I.mine.dead && !P?.me && !P?.dead) I.mine = null; /* that nothing comes is said of how things stand, never of something only looked at */
     // whoever would turn before he acts shows it before you walk behind him
     if (sl?.t === 'sq' && !S.quiet && FT.turnsTo)
@@ -3656,7 +3658,7 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
             mend: 'Heals',
             pot: 'Pot'
           }[b.k] || b.k;
-      return `<li${i ? '' : ' class="on"'}><b>${n}${d ? ' ' + d : ''}</b>${b.n > 1 ? `<small>${i || !e.int ? b.n : e.int.n} turns</small>` : ''}</li>`;
+      return `<li${i ? '' : ' class="on"'}><b>${n}${d ? ' ' + d : ''}</b>${(n => (n > 1 ? `<small>${n} turns</small>` : ''))(i || !e.int ? (b.n || 1) - (e.boss && b.n > 1 && e.hp <= e.max / 2 && S.w.tier >= 5 ? 1 : 0) : e.int.n)}</li>`;
     }).join('')}</ol>`;
   };
   // what is on you, and what takes it off: said for as long as it is on you, because there is always an answer (13.0)
@@ -3792,15 +3794,18 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
     }
     else if (!sl && kindOn()) {
       const k = kindOn();
-      s = `${optRow()}<p class="do"><u>${{ move: `Figures are life lost if you end the turn there. Drops are breath${optNow()?.o.move?.free ? '. Squares marked free cost none' : ''}${FT.whyStep?.(S) ? `.</u> <u class="ys">${FT.whyStep(S)}` : ''}`, hit: 'Each card says what you would then lose. Tap one', hold: 'Each card says what you would then lose. Tap one', shove: 'Each card says what you would then lose. Tap one', hand: '' }[k]}</u></p>`;
+      s = `${optRow()}<p class="do"><u>${{ move: `Figures are life lost if you end the turn there. Beads are breath${optNow()?.o.move?.free ? '. No bead: free' : ''}${FT.whyStep?.(S) ? `.</u> <u class="ys">${FT.whyStep(S)}` : ''}`, hit: 'Each card says what you would then lose. Tap one', hold: 'Each card says what you would then lose. Tap one', shove: 'Each card says what you would then lose. Tap one', hand: '' }[k]}</u></p>`;
     } else if (i >= 0) {
       const c = FT.card(S, S.hand[i]),
         L = A.aims,
         no = why(i)?.[1] || '';
       s = `${book('card', c.id || S.hand[i].id, c.n)}<h3>${c.n}</h3>${A.pre && !L[0]?.self ? '' : `<p class="tx">${told(FT.text(S, c))}</p>`}<p class="do">${no ? `<b class="red">${no}</b>` : A.pre ? `${seen()}${L[0]?.self ? '' : '<u>Tap there again to do it</u>, or the card to put it back'}` : `${c.draw && !(c.cost > 0) && S.used.includes('+' + c.id) ? `<b class="wrn">${uSig.noDraw(S, c, S)}.</b> ` : ''}${reachT(i) ? `<b class="red">${reachT(i)}</b> You can still play it: tap a lit square` : '<u>Tap a lit square</u>'}${A.I?.two?.length ? `. \u00d7${A.I.twoN} is behind somebody: hits from there do ${A.I.twoN === 2 ? 'twice' : A.I.twoN + ' times'} as much` : ''}`}</p>${!no && L[0]?.self ? '<button class="bare g-b g-do" data-g="play">Play it</button>' : ''}`;
-    } else if (sl?.t === 'flask')
-      s = `<h3>Flask</h3><p class="do">${((n, L) => [n && `Heals <b class="ok">${n}</b> life`, L && `${n ? 'takes' : 'Takes'} off ${L}`].filter(Boolean).join(' and ') || 'Heals nothing now')(Math.min(S.me.max - S.me.hp, Math.round(S.me.max * (S.K.flask || T10.flask))), Object.keys(SORE).filter(k => S.me.st[k] > 0).map(k => SORE[k].n).join(', ').replace(/, ([^,]*)$/, ' and $1'))}. You carry ${S.fl}, for the whole map.</p><button class="bare g-b g-do" data-g="drink2">Drink</button>`;
-    else if (sl?.t === 'foe') {
+    } else if (sl?.t === 'flask') {
+      const n = Math.min(S.me.max - S.me.hp, Math.round(S.me.max * (S.K.flask || T10.flask))),
+        L = Object.keys(SORE).filter(k => S.me.st[k] > 0).map(k => SORE[k].n),
+        off = L.length ? `akes ${L.join(', ').replace(/, (?=[^,]*$)/, ' and ')} off you` : '';
+      s = `<h3>Flask</h3><p class="do">${n || !off ? `Heals <b class="ok">${n}</b> life${off && ` and t${off}`}` : `T${off}`}. You carry ${S.fl}, for the whole map.</p><button class="bare g-b g-do" data-g="drink2">Drink</button>`;
+    } else if (sl?.t === 'foe') {
       const e = byId(sl.id),
         d = FT.D(e);
       if (e.prop) s = `<h3>${GROUND[e.k].n}</h3><p class="do">${e.lit ? '<b class="wrn">It burns, and goes off after their turn.</b> ' : ''}${GROUND[e.k].d}</p>`;
@@ -4161,7 +4166,7 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
     uHtml(E.end, `${dinT()}<span>${a}</span>${b ? `<small class="${bc || ''}">${b}</small>` : ''}`);
     E.end.classList.toggle('long', b.length > 22);
     E.undo.disabled = A.busy || !C.canUndo;
-    E.fl.disabled = A.busy || S.fl < 1 || !!S.drank || S.me.hp >= m || !!S.over;
+    E.fl.disabled = A.busy || S.fl < 1 || !!S.drank || !FT.thirst(S) || !!S.over;
     uHtml(E.fl, `<img src="assets/item/flask_life.webp" alt=""><b>${S.fl}</b>`);
     E.fl.setAttribute('aria-label', `Drink a flask, ${S.fl} left`);
     uHtml(
