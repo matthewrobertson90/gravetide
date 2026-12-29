@@ -1,5 +1,5 @@
 // One pass, everything that is asked of the balance of 13.0. It plays maps with a careful bot and writes one line of JSON a map; `sum` reads them. So a change can be compared map by map, on the same heroes, maps and luck.
-// play: OUT=file [TAG=name] [TRY="..." (:: between several)] [ROOT=/tmp/old] [B=plans] [TS=5,9,13,16] [GAP=0,-2] [J=0,1 which maps] [DEEP=0.1 share of turns played on] [TRIES=40] node --max-semi-space-size=64 studio/thirteen/tools/weigh.js
+// play: OUT=file [TAG=name] [TRY="..." (:: between several)] [ROOT=/tmp/old] [B=plans] [TS=5,9,13,16] [GAP=0,-2] [J=0,1 which maps] [DEEP=0.1 share of turns played on] [TRIES=40] [SEEDS=4 play-outs that judge; with 16 the noise is about a third] node --max-semi-space-size=64 studio/thirteen/tools/weigh.js
 // sum:  node studio/thirteen/tools/weigh.js sum file [V=1 by class and tier] [BASE=tag: differences from it, on the maps both have]
 // Heroes, maps and luck are those of classes.js, so its win rates can be put beside these.
 // real choice  (every turn, one turn ahead) two lines worth taking, and the one that does most costs 5% of his life or more over the safest: hit or be safe, not both. choice.js explains the rest: calm, solved
@@ -64,11 +64,11 @@ for (const j of JS) for (const gap of GAPS) for (const nm of names) for (const t
       for (const f of [0.85, 0.6, 0.3]) { const K = G.filter(l => l.gain <= hi.gain * f + 1e-9 && l !== hi && !P.includes(l)); if (K.length) P.push(K.slice(0, 10).reduce((a, b) => (b.v > a.v ? b : a))); }
       q.dn++;
       if (P.length) {
-        const sa = [keep + 1, keep + 2], sb = [keep + 3, keep + 4, keep + 5, keep + 6], c = P.map(l => [on(S, L0, l, sa).loss, l]).sort((a, b) => a[0] - b[0])[0][1], a = on(S, L0, hi, sb), b = on(S, L0, c, sb);
+        const sa = [keep + 1, keep + 2], SN = +Z.SEEDS || 4, many = k => Array.from({ length: SN }, (_, i) => keep + k + i), sb = many(3), c = P.map(l => [on(S, L0, l, sa).loss, l]).sort((a, b) => a[0] - b[0])[0][1], a = on(S, L0, hi, sb), b = on(S, L0, c, sb);
         if (b.loss < a.loss - 0.05) b.work >= a.work - 0.05 * L0 ? q.better++ : q.trade++;
-        if (Z.NOISE) { const z = on(S, L0, hi, [keep + 7, keep + 8, keep + 9, keep + 10]); q.nn++; if (z.loss < a.loss - 0.05) q.noise++; }
+        if (Z.NOISE) { const z = on(S, L0, hi, many(3 + SN)); q.nn++; if (z.loss < a.loss - 0.05) q.noise++; }
       }
-      T.seed(keep + 11);
+      T.seed(keep + 11 + (+Z.SEEDS || 4) * 2);
     }
     /* the same lines with the Din switched off: would he have played another? ignored: what that line really costs him with it on, in shares of his life */
     const mute = () => { const N = X.copy(S); N.nodin = 1; N.din = 0; N.rise = null; return N; };
