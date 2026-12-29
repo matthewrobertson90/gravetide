@@ -1936,7 +1936,7 @@ const FT = (() => {
   };
 
   // ---------- the shore: who sleeps, who wakes ----------
-  // early bosses have less life than their tier would give them: T10.bossLow of it up to tier T10.bossFlat, all of it from T10.bossTo on
+  // how much life a boss has against his tier: T10.bossLow up to tier T10.bossFlat, so that a first boss is no matter of one turn
   // 13.0: and from tier 5 on more and more of it, T10.bossL times as much from T10.bossTo on: he has footing, and a build that works does three times as much
   const bossLife = (X.bossLife = t => (t < 1 ? 1 : t < R.bossTo ? (R.bossLow + (1 - R.bossLow) * Math.max(0, (t - R.bossFlat) / (R.bossTo - R.bossFlat))) * (1 + (R.bossL - 1) * Math.max(0, (t - R.bossFlat + 1) / (R.bossTo - R.bossFlat + 1))) : R.bossL));
   const mk = (X.foe = (S, k, y, c, o = {}) => {
@@ -2545,7 +2545,7 @@ const FT = (() => {
         e.int.fx = { ...b.fx };
         for (const k in e.int.fx) if (CR[k]) e.int.fx[k] = sore(S, b.fx[k]);
       }
-      for (const k of ['d', 'might']) if (b[k]) e.int[k] = Math.max(1, Math.round(b[k] * S.B * (e.bx || 1) * (e.boss && k === 'd' && S.w.tier >= 5 ? R.bossBx : 1)));
+      for (const k of ['d', 'might']) if (b[k]) e.int[k] = Math.max(1, Math.round(b[k] * S.B * (e.bx || 1) * (e.boss && k === 'd' ? R.bossBx : 1)));
       /* three turns without reaching anybody: he comes looking. The one who shoots always, anybody else only if there is no dry way */ if (
         b.go &&
         !d.loop &&
