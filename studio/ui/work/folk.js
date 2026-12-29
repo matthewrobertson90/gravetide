@@ -60,7 +60,7 @@ const FOLK = (() => {
     if (!s || (s.st !== 'wait' && s.st !== 'far')) return '';
     const p = PEOPLE.by[C.S.soul?.id];
     if (s.st === 'far') return `<p class="do g-soul"><b>${esc(s.t)}.</b> ${esc(s.sub)}</p>`;
-    return `<p class="do g-soul${s.now ? ' now' : ''}"><i class="g-lps" aria-hidden="true">${[0, 1, 2].map(i => `<img src="assets/prop/soul_lamp${i < s.left ? '' : '_off'}.webp" alt="">`).join('')}</i>${/^Safe/.test(s.sub) ? `<b>${esc(p.n)}</b>: ${esc(s.sub.replace(/^S/, 's'))}` : s.left === 1 ? `<b>Last turn for ${esc(p.n)}.</b> Stand next to ${p.g}.` : `<b>${esc(p.n)}</b>, ${esc(p.where)}. Stand next to ${p.g}.`}</p>`;
+    return `<p class="do g-soul${s.now ? ' now' : ''}"><i class="g-lps" aria-hidden="true">${[0, 1, 2].map(i => `<img src="assets/prop/soul_lamp${i < s.left ? '' : '_off'}.webp" alt="">`).join('')}</i>${/^Safe/.test(s.sub) ? `<b>${esc(p.n)}</b>: ${esc(s.sub.replace(/^S/, 's'))}` : s.left === 1 ? `<b>Last turn for ${esc(p.n)}.</b> Stand next to ${p.g}.` : `<b>${esc(p.n)}</b><span class="wh">, ${esc(p.where)}</span>. Stand next to ${p.g}.`}</p>`;
   };
   // the square a finger is on: somebody clings to something there
   X.sq = q => {

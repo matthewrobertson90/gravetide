@@ -360,6 +360,16 @@
       x.fillText(s, (b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2 + 0.8);
       x.textBaseline = 'alphabetic';
     },
+    // is the plaque "Captain" there: while his company wakes, while he or his order is touched, and otherwise only where no plate hangs near him. The pennant says it all the time
+    tagOn(v) {
+      if (!v.tag) return false;
+      const I = this.I,
+        id = v.id;
+      if (v.cap == null || I.look === id || I.co?.cap === id || this.capT?.id === id) return true;
+      const near = u => u && !u.dead && !u.leave && Math.hypot(u.X - v.X, u.Y - v.Y) < 2.1;
+      for (const [k, s] of I.sign || []) if ((s.to || s.m) && near(this.V.get(k))) return false;
+      return !(I.mine && near(this.hero));
+    },
     // a name plate on the edge of his base, over his life
     tagBox(x, v, z) {
       const b = was.barBox.call(this, v, z),
@@ -373,7 +383,7 @@
     },
     bar(x, v) {
       was.bar.call(this, x, v);
-      if (!v.tag || v.dead || v.leave || v.in < 0.5) return;
+      if (v.dead || v.leave || v.in < 0.5 || !this.tagOn(v)) return;
       const b = this.tagBox(x, v, this.big_());
       x.globalAlpha = Math.min(1, v.in * 1.5);
       this.plate(x, b, v.tag, SAY.on, b.f);
@@ -381,7 +391,7 @@
     },
     barBox(v, z) {
       const b = was.barBox.call(this, v, z);
-      if (!v.tag) return b;
+      if (!this.tagOn(v)) return b;
       const t = this.tagBox(this.x, v, z);
       return { ...b, x0: Math.min(b.x0, t.x0), x1: Math.max(b.x1, t.x1), y0: Math.min(b.y0, t.y0) };
     },

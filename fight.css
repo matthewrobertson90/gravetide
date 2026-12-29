@@ -148,7 +148,7 @@
 /* what a kind of play would cost is written over the picture, never over the figures of a short card */
 #fight:not(.g-side) .g-card.few>.wy.pr{bottom:auto;top:34px}
 /* 11.1: nothing on top of other words */
-#fight .g-info.t1 p{font-size:13px;line-height:1.2}#fight .g-info.t2 .gd,#fight .g-info.t3 .due{display:none!important}
+#fight .g-info.t1 p{font-size:13px;line-height:1.2}#fight .g-info.t2 .g-soul .wh,#fight .g-info.t2 .gd,#fight .g-info.t3 .due{display:none!important}
 #fight .g-info .g-do{padding:7px 14px 8px;line-height:1.1;height:auto}#fight .g-info .g-do small{display:block;margin-top:3px;line-height:1}
 #fight .g-end.go:has(small){border-image-width:12px 15px;gap:3px;padding-block:7px 9px}#fight .g-end.long small{line-height:1.05}
 #fight .g-info.over{max-height:min(56vh,370px)}#fight:not(.g-wide) .g-info.over:not(.hi){margin-bottom:9px}
@@ -230,3 +230,6 @@
 /* the bell hangs under the price, over the picture; on a card whose words begin higher up, beside the price. Never over a word: measured on every card at every size */
 #fight .g-card .bl{right:auto;left:4px;bottom:auto;top:31px}#fight .g-card.few .bl{left:32px;top:4px}
 @media(max-width:480px){#fight .g-card:not(.few) .bl{left:auto;right:3px;top:auto;bottom:-11px}}
+/* 13.0: the sheet of the Din: the bells, and what comes when all of them are rung */
+#fight .g-dpic{display:flex;align-items:center;gap:3px;margin:3px 0 2px}#fight .g-dpic i{width:26px;height:30px;background:url(assets/ui/bronze/din0.webp) center/contain no-repeat}#fight .g-dpic i.x{background-image:url(assets/ui/bronze/din2.webp)}#fight .g-dpic s{width:0;height:0;margin:0 7px;border:7px solid transparent;border-left:10px solid #d3a660;border-right:0}#fight .g-dpic em{width:50px;height:46px;background:url(assets/fx/listener.webp) 100% 100%/300% 200% no-repeat}
+#fight .g-ways:not(:last-child){margin-bottom:2px}#fight .g-made{color:#e8d3a8}

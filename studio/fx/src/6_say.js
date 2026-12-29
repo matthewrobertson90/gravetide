@@ -295,6 +295,7 @@
     laidOut(x) {
       let at = 0;
       for (const v of this.V.values()) at += v.X * 31 + v.Y * 7 + (v.in > 0.4 && !v.dead && !v.leave ? 1e3 : 0);
+      at += this.capT ? 1e4 : 0; /* the captain's plaque is there while they wake */
       const s = this.sl;
       if (s && s.I === this.I && s.z === this.big_() && s.cw === this.geo.cw && Math.abs(s.cy - this.cy) < 0.01 && Math.abs(s.at - at) < 0.02) return s;
       const D = this.signLay(x);

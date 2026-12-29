@@ -1474,7 +1474,8 @@ const GEAR = (() => {
   X.linePool = (cls, kind, not = []) =>
     kind === 'word' ? Object.keys(LINE).filter(k => !not.includes(k)) : Object.keys(PATCH).filter(k => !not.includes(k) && forCls(cls, k) && !PATCH[k].sm === (kind !== 'small'));
   // who finds it: his deck, the cards he has open, and the lines he has already, which come again only when nothing else is left
-  X.mine = h => ({ who: h, deck: h.deck.filter(Boolean), own: X.cardsOf(h.cls, h.lvl, h), not: [...Object.values(h.gear), ...h.bag].flatMap(it => it?.l || []) });
+  // too: things that are his soon (the other prize of the same map)
+  X.mine = (h, too = []) => ({ who: h, deck: h.deck.filter(Boolean), own: X.cardsOf(h.cls, h.lvl, h), not: [...Object.values(h.gear), ...h.bag, ...too].flatMap(it => it?.l || []) });
   // does this line do anything for him now: is the card better in any way with it than it is with all he wears. A card that costs nothing cannot cost less. out: a thing whose own lines do not count (one that is being changed)
   const patchesOn = (h, card, out) => {
     const L = [];
@@ -1497,15 +1498,39 @@ const GEAR = (() => {
       if (typeof (q ?? p) === 'number') return (q || 0) > (p || 0);
       return typeof q === 'object' && typeof (p || {}) === 'object' ? more(p || {}, q) : true;
     });
-  X.helps = (h, k, out) => {
-    const P = PATCH[k];
-    if (!P) return true;
-    const L = patchesOn(h, P.card, out),
-      R = (h.rigs[P.card] || []).slice(0, X.rigPlaces(h.lvl));
-    return more(FT.make(P.card, R, L), FT.make(P.card, R, [...L, P.m]));
+  const helpsM = (h, card, m, out) => {
+    const L = patchesOn(h, card, out),
+      R = (h.rigs[card] || []).slice(0, X.rigPlaces(h.lvl));
+    return more(FT.make(card, R, L), FT.make(card, R, [...L, m]));
   };
+  X.helps = (h, k, out) => (PATCH[k] ? helpsM(h, PATCH[k].card, PATCH[k].m, out) : true);
   // the line on it that changes a card does nothing for him any more: he has come by something since that does the same
   X.idle = (h, it) => it.r === 2 && !it.h && it.l.some(k => PATCH[k] && !X.helps(h, k));
+  // what he had with one thing in a place (sl) and has no more with the other (it): the lines that go, with the figures of before. Not one that something else he wears, or the new thing itself, does as well. Whether it does is asked of what a fight is given (kit), before and after
+  X.loses = (h, sl, it) => {
+    const hand = /^h/.test(sl) && sl !== 'helm',
+      G = hand ? 'hgear' : 'gear',
+      old = h[G]?.[sl];
+    if (!old) return [];
+    const g = { ...h[G] };
+    it ? (g[sl] = it) : delete g[sl];
+    const h1 = { ...h, [G]: g },
+      K0 = X.kit(h),
+      K1 = X.kit(h1),
+      less = k => (RULES[k]?.on || k === 'vextra' ? (K1.r[k] || 0) < (K0.r[k] || 0) : !K1.r[k]), /* what happens counts as often as it is worn, what simply holds only once */
+      o = [];
+    for (const k of old.l || []) {
+      const L = LINE[k];
+      if (hand ? !(it?.l || []).includes(k) : L ? (L.r ? less(L.r) : L.w ? less('w_' + L.w[0]) : L.flask ? K1.flask < K0.flask : 1) : X.helps(h1, k)) o.push(lineText(k, K0.s));
+    }
+    if (hand) return o;
+    const x = (k, n) => (k ? (k === 'life' ? Math.round((n * K0.s.life) / T10.life) : Math.round((n * K0.s[k]) / 10)) : n),
+      R = X.rulesOf(old);
+    for (const k in R) if (less(k)) o.push(ruleText(k, x));
+    for (const u of X.uOf(old))
+      if (NAMED[u].d && (!NAMED[u].p || Object.entries(NAMED[u].p).some(([c, m]) => helpsM(h1, c, m)))) o.push(fill(NAMED[u].d, K0.s));
+    return o;
+  };
   X.reline = (h, it) => {
     it.l = [...it.l.filter(k => !PATCH[k]), cardLine(h.cls, it.t < 4, X.mine(h))];
     return it;
@@ -1516,7 +1541,7 @@ const GEAR = (() => {
       does = o.who ? all.filter(k => X.helps(o.who, k)) : all,
       my = o.deck ? does.filter(k => o.deck.includes(PATCH[k].card)) : [],
       new_ = L => (o.not ? L.filter(k => !o.not.includes(k)) : L);
-    return ra([new_(my), my, new_(does), does, all].find(L => L.length));
+    /* a line he has comes again only when there is no other left that does something for him */ return ra([new_(my), new_(does), my, does, new_(all), all].find(L => L.length));
   });
   // a thing with a name has its rules. If none of them is about a card of his, it gets a small line as well
   X.fit = (h, it) => {
@@ -1931,7 +1956,7 @@ const GEAR = (() => {
   X.xpOf = (t, d = 0, lvl = 1) => Math.round(115 * (1 + 0.1 * d) * Math.pow(0.75, Math.max(0, lvl - 2 * (t + d * 0.7) - 1)));
   X.CAP = 50;
   // one item from tier t. odd: how much likelier a Named one is than usual
-  X.drop = (h, t, odd = 1, must, from) => {
+  X.drop = (h, t, odd = 1, must, from, too) => {
     const pool = Object.values(NAMED).filter(n => n.t <= t + 1 && (!n.cls || n.cls.split(',').includes(h.cls))),
       own = X.owned(h),
       p = PAY.rare * odd;
@@ -1944,9 +1969,9 @@ const GEAR = (() => {
         O = from && rn() < 0.7 ? F.filter(n => from.includes(n.n)) : [];
       if (F.length) return X.fit(h, X.named(ra(O.length ? O : F).i, t));
     }
-    const it = X.found(h.cls, t, X.mine(h));
+    const it = X.found(h.cls, t, X.mine(h, too));
     /* the first thing anybody finds changes a card he has, and by a lot */ if (!(h.st ? h.st.maps : h.maps) && t <= 2) {
-      const L = X.linePool(h.cls, 'rule').filter(k => h.deck.includes(PATCH[k].card) && X.helps(h, k));
+      const L = X.linePool(h.cls, 'rule', (too || []).flatMap(q => q.l || [])).filter(k => h.deck.includes(PATCH[k].card) && X.helps(h, k));
       if (L.length) it.l = [...it.l.filter(k => !PATCH[k]), ra(L)];
     }
     return it;
@@ -1977,7 +2002,7 @@ const GEAR = (() => {
     if (boss && (must || o.sure || rn() < ((w.tier <= 4 ? PAY.early : PAY.boss) + d * 0.1 + (o.bossi || 0)) * k)) put(boss.mem[0], X.drop(h, t, odd * 1.5, must, o.from));
     if (rest.length && (hard || rn() < PAY.second * k)) {
       const P = hard || ra(rest);
-      put(P.mem[0], X.drop(h, hard ? t + 1 : t, odd));
+      put(P.mem[0], X.drop(h, hard ? t + 1 : t, odd, 0, 0, boss?.mem[0].wears ? [boss.mem[0].wears] : []));
     }
     // the leader of a pack wears it, where it can be seen and won on the way. A thing with a name stays on the boss, and what an aim pays stays where it is
     if (rest.length && !w.aim && boss?.mem[0].wears?.r === 2 && !w.packs.some(P => P !== boss && P.mem.some(m => m.wears))) {

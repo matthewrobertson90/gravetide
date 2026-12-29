@@ -571,19 +571,29 @@ const FT = (() => {
   // o.from: where the blow comes from. o.card: it is one of yours. Gives [damage, 1 front | -1 behind | 0]
   const amount = (X.amount = (S, src, t, d, o = {}) => {
     let v = d + (src.st.might || 0) + (src.pal && has(S, 'mhired') ? S.me.st.might || 0 : 0),
-      sd = 0;
+      sd = 0,
+      was = d;
+    /* what a blow on you is made of, for whoever asks (o.of: { own, might, pinch ... }, adding up to it) */ const of = o.of,
+      by = of && (k => (v !== was && (of[k] = (of[k] || 0) + v - was), (was = v)));
+    if (of) (of.own = d), by('might');
     const foe = t.side === 'foe',
       mine = src.side === 'us';
     if (mine && foe && o.card) {
       if (has(S, 'gfresh') && t.hp === t.max) v += sc(S, 'strike', 3);
     }
     if (src.st.weak || (!mine && has(S, 'dread') && gap(src, S.me) <= 1 && src.id) || (src.side === 'foe' && src.st.burn && has(S, 'fuse'))) v *= R.weak;
+    by?.('weak');
     if (t.st.exposed) v *= R.exposed;
+    by?.('exposed');
     if (!mine && t.side === 'us' && src.id) {
       if (pinch(S, src, t)) v *= R.pinch;
+      by?.('pinch');
       if (!src.boss && cornered(S)) v *= R.corner; /* the last of them have nothing to lose (13.0) */
+      by?.('corner');
       if (S.din && t === S.me && v > 0) v += R.din.blow * S.din * S.me.max; /* the louder it is, the harder they hit. A share of his life: nobody grows out of it */
+      by?.('din');
       if (t === S.me && S.struck && under(S, src, 'pile')) v *= 1 + R.pile * Math.min(R.pileMax, S.struck);
+      by?.('pile');
     }
     if (mine && foe && under(S, t, 'ranks') && near(S, t).some(e => !e.slp && e.pk === t.pk)) v *= R.ranks;
     if (o.from && foe) {
@@ -607,6 +617,7 @@ const FT = (() => {
       if (D(t).choir) v = v;
     }
     if (!mine && has(S, 'p_swell') && src.id) v *= 2;
+    by?.('swell');
     if (!mine && foe && has(S, 'triple')) v *= 3;
     if (mine && foe && t.lead && dng(S, 'guards') && S.foes.some(e => e !== t && !e.prop && e.hp > 0 && gap(e, t) <= 1)) v *= 0.5;
     if (t.trait && TAKES[t.trait].shell && !mine && src.id && side(t, ...mid(src)) > 0) {
@@ -614,6 +625,7 @@ const FT = (() => {
       sd = 1;
     }
     if (t.tr === 'warded' && !t.wd) v = 0;
+    by?.('else');
     return [Math.max(0, Math.round(v)), sd];
   });
   // what adds up has a limit on a boss: Burn, Poison or Bleed takes a share of his full life at most at one time (T10.bite)
@@ -799,7 +811,8 @@ const FT = (() => {
       emit(S, { t: 'hit', id: t.id, by: src.id, d: 1, g: 0, ty: o.ty || 'phys' });
       return lose(S, t, 1, 'hit', src);
     }
-    let [v, sd] = amount(S, src, t, d, o);
+    const of = S.ev && t === S.me && src.side === 'foe' ? {} : null;
+    let [v, sd] = amount(S, src, t, d, of ? { ...o, of } : o);
     if (t.slp) {
       wake(S, t.pk, 'hit');
       o = { ...o, nap: 1 }; /* struck asleep: he had no footing to lose */
@@ -830,7 +843,7 @@ const FT = (() => {
     const g = Math.min(t.g, v),
       whole = v > 0 && g === v,
       h0 = t.hp;
-    emit(S, { t: 'hit', id: t.id, by: src.id, d: v, g, back: sd < 0, shell: sd > 0, ty: o.ty || 'phys' });
+    emit(S, { t: 'hit', id: t.id, by: src.id, d: v, g, back: sd < 0, shell: sd > 0, ty: o.ty || 'phys', ...(of ? { of } : {}) });
     if (t === S.me && src.side === 'foe') S.struck = (S.struck || 0) + 1;
     const l = lose(S, t, v, 'hit', src);
     if (foe && t.foot > 0 && !o.nap) {
@@ -3304,7 +3317,7 @@ const FT = (() => {
       if (e.t === 'risen') maw = { gone: [], hurt: [], us: [], me: 0 };
       if (maw && e.t === 'hit' && e.by === 'din') e.id === 'me' ? (maw.me = e.d) : e.id[0] === 'e' ? maw.hurt.push({ id: e.id, d: e.d }) : maw.us.push(e.id);
       if (maw && e.t === 'die' && maw.hurt.some(q => q.id === e.id)) maw.hurt = maw.hurt.filter(q => q.id !== e.id), maw.gone.push(e.id);
-      if (e.t === 'hit' && (e.id === 'me' || e.id[0] === 'p')) hits.push({ by: e.by, id: e.id, d: e.d, g: e.g, burst: e.burst });
+      if (e.t === 'hit' && (e.id === 'me' || e.id[0] === 'p')) hits.push({ by: e.by, id: e.id, d: e.d, g: e.g, burst: e.burst, of: e.of });
       if (e.t === 'tick' && e.id === 'me') hits.push({ by: e.k, id: 'me', d: e.d, g: 0 });
       if (e.t === 'due') hits.push({ by: 'debt', id: 'me', d: e.d, g: 0 });
       if (e.t === 'die') {
@@ -3313,6 +3326,42 @@ const FT = (() => {
       }
     }
     return { hits, fell, before, maw, N, all: diff(S, N), me: S.me.hp - Math.max(0, N.me.hp), dead: N.over === 'lost', won: N.over === 'won' || !!N.quiet };
+  };
+  // what the blows on you in H (hits of ahead) are made of, added up: [[what, how much]], his own first, then the largest. The parts add up to the blows
+  X.madeOf = H => {
+    const o = {};
+    let sum = 0;
+    for (const h of H) {
+      if (!h.of) continue;
+      sum += h.d;
+      for (const k in h.of) o[k] = (o[k] || 0) + h.of[k];
+    }
+    const L = Object.entries(o)
+      .map(([k, n]) => [k, Math.round(n)])
+      .filter(([k, n]) => n || k === 'own')
+      .sort((a, b) => (b[0] === 'own') - (a[0] === 'own') || Math.abs(b[1]) - Math.abs(a[1]));
+    if (L.length) L[0][1] += sum - L.reduce((a, q) => a + q[1], 0);
+    return L;
+  };
+  // out of the Listener's mouth on foot, as you stand now: null if you are not in it. { cost: breath for the nearest square outside (0: free), free: squares left that cost nothing, ok: you can pay for it, no: there is no way out at all }
+  X.wayOut = S => {
+    if (!S.rise || S.over) return null;
+    const M = new Set(X.riseCells(S).map(p => key(S, p[0], p[1])));
+    if (!M.has(key(S, S.me.y, S.me.c))) return null;
+    const out = p => p.n && !M.has(key(S, p.y, p.c)) && !at(S, p.y, p.c),
+      now = Object.values(X.steps(S)).filter(out).map(p => p.cost);
+    if (now.length) return { cost: Math.min(...now), free: S.free, ok: 1 };
+    const n = Math.min(...Object.values(walks(S, S.me, 40)).filter(out).map(p => p.n));
+    if (!isFinite(n)) return { no: 1, ok: 0, free: S.free, cost: 0 };
+    return { cost: Math.max(0, n - S.free), free: S.free, ok: 0 };
+  };
+  // whom a card that hits one more besides him would have found: null if it does, or is not such a card. Otherwise why the nearest of the others is not hit: { id, why: asleep | far, n: how far from you }
+  X.missed = (S, i, a) => {
+    const c = S.hand[i] && C(S, S.hand[i]),
+      e = a && at(S, a.y, a.c);
+    if (!c?.also || c.area !== 'one' || !e || e.side !== 'foe' || targets(S, c, a.y, a.c).length > c.also) return null;
+    const q = S.foes.filter(q => q.hp > 0 && !q.prop && q !== e && on(S, q.y, q.c) && !targets(S, c, a.y, a.c).includes(q)).sort((p, q) => gap(p, e) - gap(q, e))[0];
+    return q ? { id: q.id, why: q.slp ? 'asleep' : 'far', n: gap(q, S.me), of: c.rng || 1 } : null;
   };
   // does he fall before he has had his turn, if you end yours now? Burn, Poison and a fuse work after he has struck, so whoever only burns to death strikes first. A: FT.ahead(S), if it is there already
   X.diesBefore = (S, id, A = X.ahead(S)) => A.before.includes(id);

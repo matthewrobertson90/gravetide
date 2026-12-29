@@ -251,7 +251,7 @@ var GUIDE = (() => {
       r = c.getBoundingClientRect(),
       o = q('#cv')?.getBoundingClientRect(),
       R = [];
-    /* on a wide screen the words stand in a column of their own, with room over them */ if (!b || !o || I.right <= b.left + 4) return Math.max(50, I.bottom - q('#fight .g-info').scrollHeight - H - 8);
+    /* on a wide screen the words stand in a column of their own, with room over them */ if (!b || !o || I.right <= b.left + 4) return { y: Math.max(50, I.bottom - q('#fight .g-info').scrollHeight - H - 8), x: null, bad: 0 };
     if (F?.hero && F.geo) {
       const m = F.meAt();
       R.push([m.x - m.S * 0.4, m.y - m.S, m.x + m.S * 0.4, m.y + m.S * 0.3, 3]);
@@ -262,14 +262,36 @@ var GUIDE = (() => {
         R.push([p.x - p.s * 0.4, p.y - p.s * 0.9, p.x + p.s * 0.4, p.y + p.s * 0.35, v.slk > 0.5 ? 1 : 2]);
       }
     }
-    let best = I.top - H - 6,
-      least = 1e9;
-    for (let y = I.top - H - 6; y >= Math.max(46, b.top - 40); y -= 12) {
-      let s = (I.top - H - y) * 0.6;
-      for (const [x0, y0, x1, y1, k] of R) s += Math.max(0, Math.min(x1 + o.left, r.right) - Math.max(x0 + o.left, r.left)) * Math.max(0, Math.min(y1 + o.top, y + H) - Math.max(y0 + o.top, y)) * k * 0.1;
-      if (s < least) [least, best] = [s, y];
-    }
-    return best;
+    /* what is being read about somebody may have risen over the edge of the board */ const V = q('#fight .g-info.over')?.getBoundingClientRect();
+    if (V && V.height > I.height - 4) R.push([V.left - o.left, V.top - o.top, V.right - o.left, V.bottom - o.top, 9]);
+    let best = null;
+    const W = r.width || c.offsetWidth,
+      L0 = Math.max(10, b.left + 4),
+      L1 = Math.max(L0, b.right - W - 4),
+      mid = Math.min(L1, Math.max(L0, I.left + (I.width - W) / 2));
+    for (let y = I.top - H - 6; y >= Math.max(46, b.top - 40); y -= 12)
+      for (const x of [mid, L0, L1]) {
+        let s = (I.top - H - y) * 0.6 + (x === mid ? 0 : 12),
+          bad = 0;
+        for (const [x0, y0, x1, y1, k] of R) {
+          const l = Math.max(0, Math.min(x1 + o.left, x + W) - Math.max(x0 + o.left, x)) * Math.max(0, Math.min(y1 + o.top, y + H) - Math.max(y0 + o.top, y));
+          s += l * k * 0.1;
+          if (k > 4) bad += l;
+        }
+        if (!best || s < best.s) best = { s, x, y, bad };
+      }
+    return best || { x: mid, y: I.top - H - 6, bad: 0 };
+  };
+  // somebody has been touched, or things stand elsewhere: she moves out of the way, and if there is no such place she is not seen until there is
+  const move = () => {
+    const f = $('fight'),
+      I = q('#fight .g-info')?.getBoundingClientRect();
+    if (box.hidden || own || !I || !f || f.hidden) return;
+    const c = q('.gd-gc', box),
+      p = place(c, I);
+    if (p.x != null) c.style.left = p.x + 'px';
+    c.style.top = p.y + 'px';
+    box.style.visibility = p.bad > 260 && FIGHT.A.sel ? 'hidden' : '';
   };
   function dot(t, ms, still) {
     const c = q('.gd-gc', box),
@@ -278,8 +300,10 @@ var GUIDE = (() => {
     q('p', c).innerHTML = t;
     q('[data-a=gdstop]', c).hidden = maps() > 3;
     box.hidden = false;
-    c.style.left = Math.max(10, fight ? I.left + (I.width - c.offsetWidth) / 2 : (innerWidth - c.offsetWidth) / 2) + 'px';
-    c.style.top = (fight ? place(c, I) : innerHeight - c.offsetHeight - 90) + 'px';
+    box.style.visibility = '';
+    const at = fight ? place(c, I) : { x: null, y: innerHeight - c.offsetHeight - 90 };
+    c.style.left = (at.x ?? Math.max(10, fight ? I.left + (I.width - c.offsetWidth) / 2 : (innerWidth - c.offsetWidth) / 2)) + 'px';
+    c.style.top = at.y + 'px';
     /* in a fight never over the words under the board, over you or over what would hit you: just above the strip, or as far up as it must */ c.classList.remove('in');
     void c.offsetWidth;
     c.classList.add('in');
@@ -363,10 +387,10 @@ var GUIDE = (() => {
       ['hold1', 0, S => S.me.g > 0 && mySq(S) === 'safe' && onSq(S, 'hurt'), () => '<b>Guard keeps this square safe.</b> Step onto red and it stays behind.', 1],
       ['opts', 0, S => onSq(S, 'safe') && onSq(S, 'hurt'), () => '<b>Lit ground is safe.</b> End your turn in the dark: it costs life.', 1],
       ['falls', 1, S => !!FIGHT.A.I?.sign && [...FIGHT.A.I.sign].some(([id, q]) => q.k === 'skull' && q.good && /^e/.test(id)), () => '<b>Dies, over his head:</b> he falls when you end the turn.', 1],
-      ['eye', 6, S => FT.awake(S).length >= 6 && FIGHT.figs(), () => '<b>Too much to read?</b> The eye at the top shows less.', 1],
+      ['eye', 6, S => FIGHT.figs() && !FIGHT.A.sel && [...(FIGHT.A.I?.sign?.values() || [])].filter(q => q.to || q.m).length >= 7, () => '<b>Too much to read?</b> The eye at the top shows less.', 1],
       ['hand', 4, real, () => (h.cls === 'binder' ? '<b>Your dead act after you.</b>' : '<b>Your hired hand acts after you.</b>') + ' Tap them to give an order.'],
       // 12.0: companies and the ground they stand on. Nobody was told of these on the first maps, so everybody hears them, however far along
-      ['cap', 6, S => (S.cmds || []).some(o => S.foes.some(e => e.id === o.id && e.hp > 0 && seen(S, e.y, e.c))), () => '<b>The one marked Captain leads them.</b> His order ends when he falls.', 1],
+      ['cap', 6, S => (S.cmds || []).some(o => S.foes.some(e => e.id === o.id && e.hp > 0 && seen(S, e.y, e.c))), () => '<b>The one with the pennant leads them.</b> His order ends when he falls.', 1],
       ['foot', 2, S => FT.awake(S).some(e => e.foot > 0 && seen(S, e.y, e.c)), () => '<b>Captains and bosses have footing.</b> Tap one to see what shakes it.', 1],
       ['held', 0, S => S.foes.some(e => e.hp > 0 && e.held > 0), () => '<b>Footing held part of that back.</b> It lands once the footing is gone.', 1],
       ['hatch', 6, S => S.waves.some(w => w.L?.some(x => (S.w.hatch || []).some(q => q[0] === x.p[0] && q[1] === x.p[1]))), () => '<b>Somebody is coming up there.</b> Standing on the hatch stops him, but hurts.', 1],
@@ -574,7 +598,7 @@ var GUIDE = (() => {
     }
     save();
   };
-  return { due, heard, due1, QUEUE, MET, MINE, DID, task, once, behind, bossLine, lesson, offers, about, saw, st, shut, shown: k => !shut(k), drawn, reveal, next, tick, dot, up: () => !box.hidden, hush, skip, NAME };
+  return { due, heard, due1, QUEUE, MET, MINE, DID, task, once, behind, bossLine, lesson, offers, about, saw, st, shut, shown: k => !shut(k), drawn, reveal, next, tick, dot, move, up: () => !box.hidden, hush, skip, NAME };
 })();
 const FIRST = {
   once: (id, t) => GUIDE.once(id, t),

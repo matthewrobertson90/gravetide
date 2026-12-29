@@ -638,8 +638,8 @@ function uTchange(it, sl) {
       }
   const said = (x, K) => (x ? GEAR.lines(x, K.s) : []),
     now = said(it, K1),
-    was = said(old, K0),
-    c = { slot: sl, old, amounts, cards, gain: now.filter(l => !was.includes(l)), lose: was.filter(l => !now.includes(l)), K0, K1 };
+    was = said(old, K1),
+    c = { slot: sl, old, amounts, cards, gain: now.filter(l => !was.includes(l)), lose: GEAR.loses(h, sl, it), K0, K1 };
   cache.set(key, c);
   return c;
 }

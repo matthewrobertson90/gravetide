@@ -69,7 +69,7 @@ const DIN = {
   down: `${T10.din.breath} for each breath you keep, ${T10.din.held} for a turn in which you hold your square. ${SAYS.part(T10.din.rest).replace(/^./, c => c.toUpperCase())} of it goes when a company is beaten.`,
   hard: `Each bell adds ${Math.round(T10.din.blow * 100)}% of your life to every blow on you.`,
   d: `When it is full, the Listener opens under your feet at once. After their turn it swallows whoever still stands there. Monsters are gone. Captains, rivals and bosses lose ${SAYS.part(T10.din.lead)} of their life, you and yours ${SAYS.part(T10.din.me)}, Guard or not. Then the Din is empty.`,
-  out: `As it opens, ${T10.maw.slip > 1 ? T10.maw.slip + ' squares are' : 'one square is'} free for you to get out.`,
+  out: `As it opens, the first ${T10.maw.slip > 1 ? T10.maw.slip + ' squares' : 'square'} you walk ${T10.maw.slip > 1 ? 'cost' : 'costs'} nothing.`,
 };
 const PROPS = { keg: { n: 'Powder keg', hp: 1, mv: 0, pop: 17, blow: { k: 'shell' }, d: 'Goes off when anything hits it.' } };
 // what the raised keep of the monster they were
