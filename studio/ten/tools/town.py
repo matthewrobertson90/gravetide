@@ -13,7 +13,7 @@ def index():
     h=rd(G+'index.html'); L=''.join(re.findall(r'<script src=[^>]*></script>',h)); C=''.join(re.findall(r'<link rel="stylesheet"[^>]*>',h))
     if not NEWT(): L=re.sub(r'<script src="tree\.js[^>]*></script>','',L)
     L+='<script src="/bots.js"></script>'; t=rd(W+'index.tpl.html').replace('/*CSS*/',rd(W+'kit.css')+rd(W+'ui.css')).replace('<!--SCRIPTS-->',L); t=re.sub(r'<link rel="stylesheet"[^>]*>','',t); return t.replace('</head>',C+'</head>')
-BOTS=lambda: "(() => { const module = {}, require = () => ({}); "+rd(G+'studio/ten/tools/bot.js')+"\n; globalThis.BOTS = module.exports; })();"
+BOTS=lambda: "(() => { const module = {}, process = { env: {} }, require = () => ({}); "+rd(G+'studio/ten/tools/bot.js')+"\n; globalThis.BOTS = module.exports; })();"
 class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(self,*a): pass
     def do_GET(self):

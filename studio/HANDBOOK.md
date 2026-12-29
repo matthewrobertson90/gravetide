@@ -34,6 +34,7 @@ All scripts share one global scope: a top-level name may be declared only once (
 | Items, the tree, strength, what a map pays, blends | `build10.js` (`GEAR`) | itself |
 | **Somebody in danger**: who, where, what they give, what became of them | `people.js` (`PEOPLE`), screens `studio/ui/work/folk.js`, drawn by `studio/fx/src/6_soul.js` | itself, then build |
 | **Signatures of the classes**: words and figures `SIGS TAKES` (fight_data.js), rules `SIGX`, `FT.sig` (fight.js) | screen `studio/ui/work/sig.js` | itself, then build |
+| **Places of the tree that work again**, kept builds, practice, first win with a place | `WORKS` (fight_data.js), `works` (build10.js), `keepBuild practice firstWith` (engine.js), why: `studio/thirteen/BUILDS.md` | screens `studio/ui/work/b.js`, then build |
 | Dot's spoken lines | `voice.js`, `assets/voice/dot`, made by `studio/art/audio/dot.py --voice A` | itself |
 | One outing: Undo, saving in the middle, spoils, fights from before 12.0 (`Run.widen`) | `run10.js` (`Run`) | itself |
 | Charts that ask for something else than a boss | `aims.js`; how it stands, for every screen: `AIMS.look` and `say`; drawn by `studio/fx/src/6_aim.js` | itself, then build |
