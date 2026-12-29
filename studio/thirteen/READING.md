@@ -6,14 +6,11 @@ The owner: "at the moment it makes the board too messy and busy", then: "it's no
 
 | Thing | Means | Never |
 |---|---|---|
-| **Net line**: hemp with glass floats | The edge of safe ground | round anything else |
-| Ground in pale sea light | You can step there and it costs no life | |
+| Ground in pale light, brightest along its edge | You can step there and it costs no life | the green of water |
 | Dark ground, black where it is deadly | You can step there and it costs life, the darker the more | |
-| Lines of water beside the rope | Only drawing, as on a chart | |
 | **Tally**: a cast plate with a figure | Life you lose if you step there and end the turn, Guard counted | a range, or a guess |
 | Black token with a skull | You would fall there | |
 | Glass beads | Breath to get there, one each. No bead: free | |
-| Anchor | The nearest safe square of that stretch, while yours is not safe | |
 | Coals, spores, hooks | End there and you Burn, are Poisoned, Bleed | |
 | **Red plate over a head** | He hits you, for so much, and some gets through | |
 | Iron plate | He hits you and your Guard takes all of it. Or he hits one of yours | |
@@ -25,19 +22,28 @@ The owner: "at the moment it makes the board too messy and busy", then: "it's no
 | Pale chalk, broken, a number in a ring | A slam that lands later, in so many turns | |
 | Chalk round a field | Everywhere the monster you touched can strike. Broken: not this turn | at rest |
 | Wedges at a life bar | His footing: how many are left. Knocked out: hollow | |
-| Dark round stud, a sign in it | He helps the others | |
+| Dark round stud, a sign in it, over a head | He helps the others | |
+| The same stud beside a life bar, the sign of a pennant in it | The captain's order helps him | at rest: only while the captain is touched, and as they wake |
+| "Dies" on a sea plate | What is on him takes the last of his life when you end the turn | a skull |
+| Grate that glows and shakes | Somebody comes up there next turn. Two strokes of chalk: over the edge | |
+| Tarred cable | The winch's own | a chain: chains aim at you |
 | Dotted red way | How he walks before he strikes | at rest |
 Unchanged from 12: the hired hand's green way, "Falls", what a map asks for, a keg's box, "from behind", plaques on a base.
 
 ## When
-- **At rest, detailed**: rope, dark, tallies only on the squares next to you (not the one your own plate hangs over), one skull for each deadly stretch, one heap of each sore, anchors if you are not safe, plates, chains.
-- **Move open**: every square its own tally, beads and studs.
+- **At rest, detailed**: light, dark, one skull for each deadly stretch, one heap of each sore, plates, chains. No square tells a figure: what is written then is what each of them does to you, and what you lose.
+- **Move open**: every square its own tally, beads and studs. Not your own plate.
 - **Something touched or held**: as in 12. The ground is laid again as it would be, chains of whoever would miss lie cut.
-- **Simple** (the eye, V, `DB.fig` 0): rope, dark, plates, your own plate. No tallies, anchors or heaps, one depth of dark and black.
+- **Simple** (the eye, V, `DB.fig` 0): light, dark, plates, your own plate. No tallies or heaps, one depth of dark and black.
 - Nothing gets through: no plate of your own at rest. End turn says it.
 - Life bars of whoever is unhurt are a thread.
 
+## What flies (`studio/fx/src/6_say.js`)
+Whoever something happens to has one place over his head. In it one figure, large: blows add up in it, so it ends where the card, or End turn, said it would. Under it one line: the one or two words that weigh most (`RANK`). What a wedge, a shield or a life bar shows by itself gets no words. A place lies on no other, on no life, plate or banner: it moves aside, then loses its line, then is smaller, then waits. Use `tell` (a figure or words), `kept_` (Guard took it), `lays_` (a word laid on him), `pop` (a spot). Never write to `N` yourself.
+Plates (`signLay`, `weighLay`) keep off you, off life bars and off each other; one that had to move has a thread (`toHim`), and a finger on it means its owner. Banners go where nobody stands and are gone about a second after you may act, at once if they touch a plate.
+`GP=8212 python3 tests/crowd.py [sizes] [folder]` measures all this in the page, picture by picture. Run it after any change here.
+
 ## Where
-`studio/fx/src/6_sight.js`: `chartOf` (light and dark), `netLine`, `tallies`, `slams`, `seal cast haul stud` for the plates. `coast` and `trail` make loops with round corners from squares, `lay_` lays a strip along points, `plate_` draws a plate as long as it must be. All on the ground is painted into the sheet of marks (`MS` finer on a fine screen) and only when something changes; the rope is kept as a picture. Signs and your own plate: `signBox signs mineBox mineTag threads` in `6_ten.js`. Who is told what: `signs missing paint` in c.js.
+`studio/fx/src/6_sight.js`: `chartOf` (light and dark), `tallies`, `chalked` (a keg's field), `slams`, `seal cast haul stud` for the plates. `coast` and `trail` make loops with round corners from squares, `lay_` lays a strip along points, `plate_` draws a plate as long as it must be. All on the ground is painted into the sheet of marks (`MS` finer on a fine screen) and only when something changes. Signs and your own plate: `signBox signs mineBox mineTag threads` in `6_ten.js`. Who is told what: `signs missing paint` in c.js.
 A new thing: a function in `gear.py`, a width in `cut.py`, `python3 gear.py "name" final`, `python3 cut.py` (it needs all raw pictures in /tmp/gear).
 Every figure is `FT.stand`. `studio/ten/tools/field.py ground` holds it against what really happens.

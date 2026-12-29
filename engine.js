@@ -53,6 +53,8 @@ const newHero = cls => {
     picks: 0,
     cards0: [],
     cardPick: null,
+    // a new card taken along for one map to see what it is like: { k the card, out the one that made room, due: that map is over and he has not said which of the two stays, n how often he played it }
+    tryC: null,
     pending: null,
     open: null,
     down: null,
@@ -150,6 +152,10 @@ function mendHero(h) {
   const can = GEAR.cardsOf(h.cls, h.lvl, h);
   h.deck = [...new Set(A(h.deck).filter(k => can.includes(k)))].slice(0, GEAR.places(h.lvl));
   for (const k of f.deck) if (h.deck.length < 4 && !h.deck.includes(k)) h.deck.push(k);
+  {
+    const q = O(h.tryC);
+    h.tryC = h.deck.includes(q.k) && can.includes(q.out) && !h.deck.includes(q.out) ? { k: q.k, out: q.out, due: q.due ? 1 : 0, n: N(q.n, 0, 999, 0) | 0 } : null;
+  }
   {
     const b = O(h.rigbag),
       r = O(h.rigs),
@@ -368,6 +374,32 @@ function putCard(h, id, out) {
   return true;
 }
 
+// the new card goes along on the next map in place of out, and then he says which of the two stays (sayTry)
+function tryCard(h, k, out) {
+  if (!putCard(h, k, out)) return false;
+  h.tryC = { k, out, due: 0, n: 0 };
+  return true;
+}
+// the map is over (settle): it is time to ask, unless he has changed his deck himself or there is room for both by now
+function dueTry(h, n) {
+  const q = h.tryC;
+  if (!q || q.due) return;
+  if (!h.deck.includes(q.k) || h.deck.includes(q.out)) return void (h.tryC = null);
+  if (h.deck.filter(Boolean).length < GEAR.places(h.lvl)) {
+    h.deck = [...h.deck.filter(Boolean), q.out];
+    h.tryC = null;
+    return;
+  }
+  h.tryC = { ...q, due: 1, n };
+}
+function sayTry(h, k) {
+  const q = h.tryC;
+  if (!q || (k !== q.k && k !== q.out)) return false;
+  if (k === q.out && h.deck.includes(q.k)) putCard(h, q.out, q.k);
+  h.tryC = null;
+  return true;
+}
+
 // everything one level opens for this character, as things with a picture and a name: k is what sort of thing, id its picture where it has one. The moments (moments.js) and the end of a map both read this and nothing else
 function opensAt(h, lv) {
   const O = GEAR.OPENS[lv] || [],
@@ -558,6 +590,7 @@ function settle(h, C) {
     if (h.st.maps < 3) dealCards(h);
     res.cards = h.cardPick;
   }
+  dueTry(h, C.rec?.c?.[h.tryC?.k] || 0);
   h.last = Date.now();
   h.pending = null;
   if (typeof PEOPLE !== 'undefined') PEOPLE.settle(h, C, res);
@@ -602,6 +635,8 @@ if (typeof module !== 'undefined') {
     dealCards,
     takeCard,
     putCard,
+    tryCard,
+    sayTry,
     KEEPS,
     keepBuild,
     wearBuild,

@@ -40,7 +40,7 @@ def go(z,w,hh):
         t.js("()=>{C.S.over='won';FIGHT.over(0)}"); g.wait_for_function("()=>!$('ov').hidden&&/uhaul|grw/.test($('sheet').className)",timeout=30000); g.wait_for_timeout(3500); t.js("()=>{uSkip();if($('hnx'))acts.mnext();uSkip();acts._go?.()}"); g.wait_for_timeout(500); ok('Hetty Blythe is safe' in t.js("()=>$('sheet').innerText.replace(/\\s+/g,' ')"),f'{z}: the haul says so'); shot('7haul'); t.js("()=>{h.pick=null;acts.done()}"); g.wait_for_timeout(1900); ok(t.js("()=>!!document.querySelector('.gfk')&&document.querySelectorAll('.gfk .cp2').length===2"),f'{z}: two cards from her'); shot('8gift')
         t.js("()=>acts.glater()"); g.wait_for_timeout(400); ok('Hetty Blythe has something' in t.js("()=>$('gnext').innerText"),f'{z}: put off, and Next says so: '+t.js("()=>$('gnext').innerText")); ok(t.js("()=>!!h.folkGift"),f'{z}: still there'); ok(t.js("()=>HB.S.at")=='home',f'{z}: the window lights'); g.wait_for_timeout(1500); shot('9window')
         t.js("()=>{uPrize.auto=1}"); t.js("()=>acts.gnext()"); g.wait_for_timeout(500); c=t.js("()=>PEOPLE.gift(h).opts[0].id"); g.locator('.gfk .cp2').first.click(); g.wait_for_timeout(500)
-        if t.js("()=>!!document.querySelector('.cp4')"): g.locator('.cp4').first.click(); g.wait_for_timeout(500)
+        if t.js("()=>!!document.querySelector('.cp4')"): g.locator('.cp4').first.click(); g.wait_for_timeout(300); g.locator('.foot [data-a=cput][data-k]').click(); g.wait_for_timeout(500)
         ok(t.js("c=>h.cards0.includes(c)&&h.deck.includes(c)&&!h.folkGift",c),f'{z}: the card is his'); ok(t.js("()=>h.folk.hetty==='safe'&&!h.folkNew.length"),f'{z}: her window has been seen')
         # the other two kinds of gift
         for id,k in (('joseph','helper'),('elsie','favour')):

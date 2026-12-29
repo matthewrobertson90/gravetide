@@ -101,3 +101,20 @@ Rows with 45 maps have an error of about 2 on "real"; the ones with 90 about 1.3
 - Three values of what the bot thinks a loud turn is worth (`DINW` 0, 6, 14) gave 93 to 98% won on 45 maps: no clear best. 6 stays.
 - `flood` and `wakesAt` in `fight.js` are quicker, same results on the same luck: about 15% a map. Always run with `--max-semi-space-size=64`: that saves more.
 - `tests/companies_rules.js` fails on captains in the first WIP commit too: it does not know footing.
+
+## 7. The way out of the Listener's mouth (after two cold players)
+A grown player was swallowed six times, 62 life each, and never lured anybody. Tool: `tools/maw.js` (whole turns tried on copies; only turns in which the best line has it open). 45 maps a cell, tiers 6, 9, 13, all fifteen plans, level with the map unless it says otherwise. Errors are not worked out in that tool; from map set to map set the first column moved by 1.
+| | Stays in it | No way out found | Best line that stays / gets out costs, % of life | Staying is the cheapest | Gets out and it takes somebody | Life lost a map | Won |
+|---|---|---|---|---|---|---|---|
+| As it was | 57% | 23% | 40 / 29 | 29% | 26% | 156 | 87 |
+| `out`: outside it the bells add nothing to their blows | 56 | 23 | 40 / 29 | 28 | 26 | 156 | 87 |
+| `fed`: a breath more if it takes one of them and not you | 60 | 24 | 40 / 29 | 29 | 24 | 153 | 87 |
+| **`slip` 1: one square is free as it opens** (with `out` and `fed`) | **45** | **11** | 34 / 18 | **18** | 31 | 137 | 82 |
+| `slip` 2 (with both) | 27 | 5 | 35 / 10 | 9 | 39 | 107 | 93 |
+| Other maps: as it was | 56 | 28 | 33 / 26 | 28 | 26 | 119 | 93 |
+| Other maps: **`slip` 1 alone, chosen** | **44** | **9** | 35 / 23 | **22** | 33 | 109 | 89 |
+| Two tiers over it, 30 maps: as it was | 63 | 21 | 30 / 22 | 26 | 22 | 118 | 93 |
+| Two tiers over it, 30 maps: `slip` 1 | 42 | 12 | 32 / 12 | 13 | 30 | 75 | 100 |
+
+It was a flat fee because the way out is three steps, the free square is gone with the first card, and the breath with the cards that rang the bells. One free square makes it about an even question; two make leaving nearly automatic. The bot does not count a breath of the next turn as worth anything, so `fed` is not judged by this, only not shown to be needed.
+`weigh.js`, 45 maps level, without and with it: won 98 ± 2 and 96 ± 3, life lost 125 ± 8 and 131 ± 11, real choice 35 ± 2 and 36 ± 2, comes 5.2 and 5.2, finds him 2.5 and 2.3, takes 4.8 and 5.1. Level with the map nothing got easier that can be seen. Two tiers over it he loses less life (118 > 75, 30 maps, no error known): for the calibration to look at. `T10.maw.slip` is the lever.

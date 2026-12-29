@@ -148,7 +148,7 @@
 /* what a kind of play would cost is written over the picture, never over the figures of a short card */
 #fight:not(.g-side) .g-card.few>.wy.pr{bottom:auto;top:34px}
 /* 11.1: nothing on top of other words */
-#fight .g-info.t1 p{font-size:13px;line-height:1.2}#fight .g-info.t2 .gd,#fight .g-info.t3 .due{display:none}
+#fight .g-info.t1 p{font-size:13px;line-height:1.2}#fight .g-info.t2 .gd,#fight .g-info.t3 .due{display:none!important}
 #fight .g-info .g-do{padding:7px 14px 8px;line-height:1.1;height:auto}#fight .g-info .g-do small{display:block;margin-top:3px;line-height:1}
 #fight .g-end.go:has(small){border-image-width:12px 15px;gap:3px;padding-block:7px 9px}#fight .g-end.long small{line-height:1.05}
 #fight .g-info.over{max-height:min(56vh,370px)}#fight:not(.g-wide) .g-info.over:not(.hi){margin-bottom:9px}
@@ -199,7 +199,7 @@
 .cpk header p.cwn{margin:6px auto 0;max-width:none;color:#ffb27a;font-weight:600}
 
 /* 13.0: what is on you and what takes it off; his footing */
-#fight .g-sore{display:inline-block;margin:0 6px 2px 0;padding:1px 7px 1px 3px;border-left:3px solid var(--k,#ff8b3d);background:#05090b99;border-radius:3px}#fight .g-ways2{display:flex;flex-wrap:wrap;gap:4px;margin:3px 0}#fight .g-ways2 i{font:600 11.5px/1 "Gravetide Text",sans-serif;padding:4px 7px;border-radius:4px;color:#e8c98a;background:#05090bd9;border:1px solid #6b532b}#fight .g-ways2 i.on{color:#8d887c;border-color:#33302a;text-decoration:line-through}
+#fight .g-sore{display:inline-block;margin:0 6px 2px 0;padding:1px 7px 1px 3px;border-left:3px solid var(--k,#ff8b3d);background:#05090b99;border-radius:3px}#fight .g-ways2{display:flex;flex-wrap:wrap;gap:4px;margin:3px 0}#fight .g-ways2 button{font:600 12px/1 "Gravetide Text",sans-serif;padding:7px 8px;border-radius:4px;color:#e8c98a;background:#05090bd9;border:1px solid #6b532b}#fight .g-ways2 button.on{color:#8d887c;border-color:#33302a;text-decoration:line-through}
 
 /* 13.0: the Din, eight strokes of a sounding along the top of End turn */
 #fight .g-end{position:relative}
@@ -211,7 +211,7 @@
 #fight .g-din u.mid{margin-left:104px}
 #fight .g-din u.x{background-image:url(assets/ui/bronze/din1.webp);filter:drop-shadow(0 2px 2px #000) drop-shadow(0 3px calc(7px*var(--h)) #ff6a1e)}
 #fight .g-din u.x::before{content:"";position:absolute;inset:0;background:url(assets/ui/bronze/din2.webp) top/contain no-repeat;opacity:var(--h)}
-#fight .g-din.hot b{color:#ffb970}#fight .g-din.up b{color:#ff9a82}
+#fight .g-din.loud b{color:#ffb970}#fight .g-din.up b{color:#ff9a82}
 #fight .g-din.up u.x{animation:gtoll 1.7s calc(var(--i)*-.31s) infinite ease-in-out}
 #fight .g-din u.add{background-image:url(assets/ui/bronze/din1.webp);filter:drop-shadow(0 2px 2px #000);opacity:.6;animation:gtoll .9s calc(var(--i)*-.17s) infinite ease-in-out}#fight .g-din.call u{background-image:url(assets/ui/bronze/din2.webp)!important;opacity:1!important;filter:drop-shadow(0 2px 5px #ff4a1e)!important;animation:gtoll .7s calc(var(--i)*-.17s) infinite ease-in-out}
 #fight .g-din u.off{filter:brightness(.6) saturate(.85) drop-shadow(0 2px 2px #000)}
@@ -221,3 +221,9 @@
 @media(max-width:480px){#fight .g-din{--w:25px;left:-9px;right:-9px;top:-20px;gap:3px;height:33px;padding-top:3px}#fight .g-din b{display:none}#fight .g-din u.mid{margin-left:0}#fight.g-tall .g-end:has(.g-din){padding-top:15px}}
 #fight.g-wide.g-short .g-din{--w:17px;left:2px;right:2px;top:-12px;height:22px;padding-top:2px;gap:4px;z-index:2}#fight.g-wide.g-short .g-din b{display:none}#fight.g-wide.g-short .g-din u.mid{margin-left:0}#fight.g-wide.g-short .g-din::before{height:6px}#fight.g-wide.g-short .g-end:has(.g-din){padding-top:14px!important}
 @media(prefers-reduced-motion:reduce){#fight .g-din u{animation:none!important}}
+
+/* the rail of the bells hangs into the words above it: they end where it begins, or whole lines are left out (c.js) */
+#fight:has(.g-end .g-din):not(.g-wide) .g-info:not(.over){padding-bottom:3px}
+@media(max-width:480px){#fight:has(.g-end .g-din):not(.g-wide) .g-info:not(.over){padding-bottom:0}}
+/* a card that rings a bell whatever it does; hot if that is the last one */
+#fight .g-card .bl{position:absolute;right:5px;bottom:5px;width:20px;height:23px;background:url(assets/ui/bronze/din1.webp) center/contain no-repeat;filter:drop-shadow(0 1px 2px #000);pointer-events:none;z-index:2}#fight .g-card .bl.last{background-image:url(assets/ui/bronze/din2.webp);filter:drop-shadow(0 0 5px #ff4a1e)}
