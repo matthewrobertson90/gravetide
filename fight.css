@@ -224,4 +224,4 @@
 
 /* the rail of the bells hangs into the words above it: they end where it begins, or whole lines are left out (c.js) */
 #fight:has(.g-end .g-din):not(.g-wide) .g-info:not(.over){padding-bottom:3px}
-@media(max-width:480px){#fight:has(.g-end .g-din):not(.g-wide) .g-info:not(.over){padding-bottom:12px}}
+@media(max-width:480px){#fight:has(.g-end .g-din):not(.g-wide) .g-info:not(.over){padding-bottom:0}}
