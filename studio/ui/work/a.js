@@ -928,9 +928,17 @@ const uDue = () => {
   return n;
 };
 const uShutT = k => typeof GUIDE !== 'undefined' && GUIDE.shut(k);
-// what the numbers on the tabs count. Each leads to the screen where it can be dealt with, and is gone once it has been: Gear what is new in the bag and somebody to hire, Skills empty card places and rigs that would go on a card you play
+// what the numbers on the tabs count. Each leads to the screen where it can be dealt with, and is gone once it has been: Gear what is new in the bag and better than what is worn, and somebody to hire, Skills empty card places and rigs that would go on a card you play
 const uHireDue = () => (h.cls !== 'binder' && !uShutT('hand') && h.lvl >= 3 && !h.hand && Object.keys(HIRES).some(k => !hireOk(h, k)) ? 1 : 0),
-  uTnew = () => h.bag.filter(i => i.nw).length + uHireDue(),
+  // would it make him stronger, if he put it on: his own strength, or for the hired hand an empty place or better figures
+  uTup = it => {
+    const c = uTchange(it);
+    if (c.up == null) c.up = it.h ? (h.hand || h.cls === 'binder') && (!c.old || c.amounts.reduce((n, a) => n + (a.b - a.a) / Math.max(1, a.a), 0) > 0.02) : Math.round(GEAR.might({ ...h, gear: { ...h.gear, [c.slot]: it } }, c.K1) * 10) > Math.round((P0?.might || MIGHT.s(h)) * 10);
+    return c.up;
+  },
+  // worth calling him for: that, or a Named or Kept thing, whose rule no number tells
+  uTworth = it => it.r > 2 || uTup(it),
+  uTnew = () => h.bag.filter(i => i.nw && uTworth(i)).length + uHireDue(),
   uRigRoom = () => {
     let n = 0;
     const pl = GEAR.rigPlaces(h.lvl);
