@@ -37,9 +37,12 @@ def all_(L,m): ok(not L,f'{m}: '+' | '.join(L or [])[:900])
 for z in WANT:
     with Town(*SIZES[z],bot=False) as t:
         g=t.g; shot=lambda k: OUT and g.screenshot(path=f'{OUT}/{z}_{k}.png'); t.js(KIT)
-        def rest():
-            try: g.wait_for_function("()=>!C||$('fight').hidden||C.over||!FIGHT.A.busy&&!F.busy()",timeout=30000)
-            except Exception: ok(0,f'{z}: it never came to rest')
+        # at rest; what is held up on the way there is taken, but not what the hunted one had
+        def rest(take=True):
+            for _ in range(24):
+                try: g.wait_for_function("()=>!C||$('fight').hidden||C.over||!FIGHT.A.busy&&!F.busy()",timeout=2500); return
+                except Exception: take and t.js("()=>{const e=document.querySelector('#prize');if(e&&!/beaten/.test(e.innerText))e.querySelector('.go')?.click()}")
+            ok(0,f'{z}: it never came to rest')
         # ---- Set out, for three characters on both shores, with everybody, some and nobody left
         for cls,hero in (('reaver',(8,11,7,7,6)),('pyre',(16,30,11,11,13)),('binder',(8,8,5,5,3))):
             t.new(cls,HERO%hero); t.js(CLEAR); t.js("()=>acts.hbway(1)"); g.wait_for_timeout(500)

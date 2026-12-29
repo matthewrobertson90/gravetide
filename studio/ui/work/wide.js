@@ -70,7 +70,7 @@ const uShr = (() => {
         const p = t.k === 'pack' && R.w.packs.find(p => (t.id === 'hunt' ? p.kind === 6 : p.key === t.id));
         if (!p) return esc(t.s);
         const w = MIGHT.word(R.h, t === him ? H.S : p.S),
-          d = t === him ? (H.left ? `${H.left} with ${uHunt.pro(H.it)[1]}` : 'Alone') : uHunt.draws(H, did(t));
+          d = t === him ? (H.left ? `${H.left}\u00a0with\u00a0${uHunt.pro(H.it)[1]}` : 'Alone') : uHunt.draws(H, did(t));
         return `<em class="mw ${w.cls}">${w.n}</em>${d ? `. ${d}` : ''}`;
       },
       num = t => (t === him ? +MIGHT.fmt(H.S) : t.k === 'pack' ? R.w.packs.find(p => p.key === t.id).S : ''),
@@ -104,7 +104,7 @@ const uShr = (() => {
       go = v && two(`t:${v.y},${v.c}`, 'Walk there');
     // nothing tapped yet: how he stands, both ways to go about it, and the mission as a thing to know, not to do
     let b = him ? `<button class="bare g-b g-big" data-g="p:t:${him.y},${him.c}">Straight for ${esc(uThe(him.n))}</button>` : '',
-      t = `<h2>${esc(R.map.n)}</h2>${uHunt.whom(H, o.p)}<p class="g-tp">Tap a place to see who is there.</p>${OPEN.stepText(R.h) ? `<p class="g-ms"><small>${esc(OPEN.MISSIONS[m.id].n)}, for ${esc(OPEN.MISSIONS[m.id].who)}</small>${esc(OPEN.stepText(R.h))}</p>` : ''}`;
+      t = `<h2>${esc(R.map.n)}</h2>${uHunt.whom(H, o.p)}<p class="g-tp">Tap a place to see who is there.</p>${m && OPEN.MISSIONS[m.id].p === o.p && OPEN.stepText(R.h) ? `<p class="g-ms"><small>${esc(OPEN.MISSIONS[m.id].n)}, for ${esc(OPEN.MISSIONS[m.id].who)}</small>${esc(OPEN.stepText(R.h))}</p>` : ''}`;
     if (v?.p?.kind === 6) {
       t = `<h2>${esc(uHunt.who(H.it))} ${+MIGHT.fmt(H.S)}</h2>${uHunt.whom(H, o.p)}`;
       b = go;

@@ -1,4 +1,4 @@
-"""The sea goes back, and an open shore under Set out: nothing lies on anything else and nothing is cut off, on every screen. python3 tests/shores.py [pictures folder]   Port 8218, or GP."""
+"""The sea goes back, and an open shore under Set out: nothing lies on anything else and nothing is cut off, on every screen. python3 tests/shores.py [pictures folder] [sizes]   Port 8218, or GP."""
 import sys,os
 G=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0,G+'/studio/ten/tools')
 import town; town.PORT=int(os.environ.get('GP','8218')); from town import Town
@@ -9,17 +9,29 @@ CLEAR="()=>{if(!$('ov').hidden)shut();const T=STORY.state(h).told;for(const k of
 LAID="""([root,n])=>{const R=s=>{const e=document.querySelector(root+' '+s);return e&&e.offsetWidth?e.getBoundingClientRect():null},o=[];for(let i=0;i<n.length;i++){const a=R(n[i]);if(!a)continue;if(a.left<-1||a.right>innerWidth+1||a.top<-1||a.bottom>innerHeight+1)o.push(n[i]+' is cut off');for(let j=i+1;j<n.length;j++){const b=R(n[j]);if(b&&a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1)o.push(n[i]+' lies on '+n[j])}}return o}"""
 def ok(c,m):
     global bad
-    if not c: bad+=1; print('BAD ',m)
+    if not c: bad+=1; print('BAD ',m,flush=True)
 for z,(w,hh) in {'bars':(690,600),'fold':(690,735),'phone':(390,844),'tablet':(820,1180),'wide':(1280,720),'side':(844,390)}.items():
+    if len(sys.argv)>2 and z not in sys.argv[2].split(','): continue
     with Town(w,hh,bot=False) as t:
         g=t.g; t.new('reaver',HERO); g.wait_for_timeout(600); t.js(CLEAR); shot=lambda k: OUT and g.screenshot(path=f'{OUT}/shores_{z}_{k}.png')
-        for k,js in (('opens',"()=>uRise(-1,OPEN.up(h))"),('later',"()=>uRise(7,OPEN.up(h).filter(i=>{const r=OPEN.rung(i);return r.k!=='stair'&&r.S>7}))")):
+        for k,js in (('opens',"()=>uRise(-1,OPEN.up(h))"),('later',"()=>uRise(7,['ribs.N'])")):
             t.js("()=>{if(!$('ov').hidden)shut()}"); t.js(js); g.wait_for_timeout(3900); shot(k)
             L=t.js(LAID,['#sheet',['.rhd','.rmp figure','.rwy','.rbg','.rmo','.foot']]); ok(not L,f'{z}, {k}: {L}')
             T=t.js("()=>$('sheet').innerText"); ok(len(T)<620 and ('Choose a prize' if k=='opens' else 'Take me there') in T and 'undefined' not in T,f'{z}, {k}: {len(T)} letters: {T[:80]}'); ok(('You are ' in T)==(k=='opens'),f'{z}, {k}: says what the numbers mean only when a shore opens')
         t.js("()=>acts.risego()"); g.wait_for_timeout(900); shot('out')
-        ROOM="()=>{const e=document.querySelector('.ost'),r=e.getBoundingClientRect();return getComputedStyle(e).display==='contents'?document.querySelector('.ohw').getBoundingClientRect().bottom<=document.querySelector('.haul .go').getBoundingClientRect().top+8:e.scrollHeight-e.clientHeight<4&&r.width>120}"
+        ROOM="()=>{const e=document.querySelector('.ost'),r=e.getBoundingClientRect(),w=document.querySelector('.hwh').getBoundingClientRect();return w.bottom<=document.querySelector('.haul .go').getBoundingClientRect().top+(innerHeight<470?99:8)&&getComputedStyle(e).display==='contents'?document.querySelector('.ohw').getBoundingClientRect().bottom<=document.querySelector('.haul .go').getBoundingClientRect().top+8:e.scrollHeight-e.clientHeight<4&&r.width>120}"
         L=t.js(LAID,['.slip',['.flags','.wsw','.wsh','.osm','.ost','.haul .go']]); ok(not L,f'{z}, Set out: {L}'); ok(t.js("()=>{const e=document.querySelector('.ost'),r=e.getBoundingClientRect();return e.scrollHeight-e.clientHeight<4&&r.width>120}"),f'{z}, Set out: the words have room')
-        t.js("()=>acts.shrat('hunt')"); g.wait_for_timeout(700); shot('hunt'); L=t.js(LAID,['.slip',['.wsw','.wsh','.osm','.ohd2','.hqh','.hq3','.hqd','.hqb','.haul .go']]); ok(not L,f'{z}, the hunt: {L}'); ok(t.js(ROOM),f'{z}, the hunt: the words have room'); T=t.js("()=>document.querySelector('.ost').innerText"); ok('undefined' not in T and 'What do you want to win?' in T,f'{z}, the hunt: {T[:90]}'); ok(t.js("()=>{const a=[...document.querySelectorAll('.hq')];a[2].click();return h.open.hunt.on===2&&document.querySelectorAll('.hq.on').length===1&&/Go after/.test(document.querySelector('.haul').innerText)}"),f'{z}, the hunt: choosing')
+        # who has it, with everybody, some and nobody round him; a place that was tapped; nothing cut off, nothing on anything else
+        for left in (5,2,0):
+            t.js("n=>{const H=OPEN.hunt(h);h.open.hunt.n=H.need-n;acts.shrat('hunt')}",left); g.wait_for_timeout(700); shot(f'hunt{left}'); L=t.js(LAID,['.slip',['.wsw','.wsh','.osm','.ohd2','.hq3','.hqd','.hwh','.haul .go']]); ok(not L,f'{z}, the hunt, {left} left: {L}'); ok(t.js(ROOM),f'{z}, the hunt, {left} left: the words have room'); T=t.js("()=>document.querySelector('.ost').innerText"); ok('undefined' not in T and 'What do you want to win?' in T,f'{z}, the hunt: {T[:90]}')
+        ok(t.js("()=>{const a=[...document.querySelectorAll('.hq')];a[2].click();return h.open.hunt.on===2&&document.querySelectorAll('.hq.on').length===1&&/Go after/.test(document.querySelector('.haul').innerText)}"),f'{z}, the hunt: choosing')
+        t.js("()=>{h.open.hunt.n=0;acts.shrat(Object.keys(OPEN.all(OPEN.state(h).p)).find(k=>k!==OPEN.huntAt(h,OPEN.state(h).p)&&OPEN.prize(OPEN.state(h).p,k,h)&&OPEN.dry(h,OPEN.state(h).p,k)))}"); g.wait_for_timeout(500); shot('place'); L=t.js(LAID,['.slip',['.wsw','.wsh','.osm','.ost','.haul .go']]); ok(not L,f'{z}, a place: {L}'); ok(t.js("()=>{const e=document.querySelector('.ost');return e.scrollHeight-e.clientHeight<4}"),f'{z}, a place: the words have room')
+        # on the shore itself: the strip, the rows, the plan with nothing tapped and with a place, and the three again
+        t.js("()=>{acts.shrat('hunt');acts.ohunt()}"); g.wait_for_function("()=>typeof C!=='undefined'&&C&&!$('fight').hidden&&F&&F.g&&!FIGHT.A.busy",timeout=60000); g.wait_for_timeout(1500); shot('board')
+        L=t.js(LAID,['#fight',['.g-hunt','.g-place','.g-end','.g-life','.g-breath']]); ok(not L,f'{z}, the board: {L}'); ok(t.js("()=>{const i=document.querySelector('.g-info');return i.scrollHeight<=i.clientHeight+2}"),f'{z}, the board: the words under it have room'); ok(t.js("()=>[...document.querySelectorAll('.g-row')].every(b=>b.scrollHeight<=b.clientHeight+2&&b.getBoundingClientRect().bottom<=innerHeight)"),f'{z}, the rows have room')
+        WHOLE="()=>{const s=document.querySelector('.g-ask .g-sheet'),r=s.getBoundingClientRect();return r.top>=-1&&r.bottom<=innerHeight+1&&s.scrollHeight<=s.clientHeight+3&&[...s.querySelectorAll('button.g-b')].every(b=>b.getBoundingClientRect().bottom<=innerHeight)}"
+        for k in ('plan','at:F','at:K','hunt'):
+            t.js("k=>uShr.press(C,k)",k); g.wait_for_timeout(450); shot('sheet_'+k.replace(':','')); ok(t.js(WHOLE),f'{z}, {k}: the whole sheet is in view'); ok(t.js("()=>document.querySelectorAll('.g-ask button.go').length<2"),f'{z}, {k}: one lit button at most')
+            t.js("()=>{document.querySelector('.g-ask').hidden=true}")
         for x in t.errs[:3]: bad+=1; print('  ERR',z,str(x)[:300])
 print('shores:','%d BAD'%bad if bad else 'all well'); sys.exit(1 if bad else 0)
