@@ -27,7 +27,8 @@ const DOWN = (() => {
       key: 0.42, // a keeper's life and blows. On a chart a boss has T10.bossL times his life since 13.0; down here, where nothing is mended, he has less of it
       keyb: 0.9,
       ease: n => Math.min(1, 0.76 + n * 0.024), // up to floor 10 all of them hit a little softer, and a keeper has a little less life: those floors are for whoever has just seen the street open
-      xp: 0.35
+      xp: 0.35,
+      dare: 1.6 // he is offered the deepest start whose first floor is no more than this above his own strength. Landings lie 3.3 tiers apart, so the first floor is between a little easy and just Hard. Measured: studio/fourteen/tools/street.js
     });
   X.isKeeper = n => n > 0 && n % K.step === 0;
   X.isLanding = n => n % K.step === 0;
@@ -193,10 +194,6 @@ const DOWN = (() => {
     named: { n: 'A Named item', at: 18, deep: 1, d: 'One of two. You choose when you are home.' }
   };
   const PR = Object.keys(X.PRIZES).filter(k => !X.PRIZES[k].deep);
-  X.nextPrize = h => {
-    const id = PR.find(k => !X.state(h).had[k]);
-    return id ? { id, ...X.PRIZES[id] } : null;
-  };
   // what the landing on floor n pays: the first never had that is no deeper than this floor, else one you know
   const prizeAt = (h, n, bag) => {
     const d = X.state(h),
@@ -229,6 +226,16 @@ const DOWN = (() => {
       { id: 'named', n, L: [one, two].filter(i => i != null) }
     ];
   };
+  // what the next rope gives, said before he stakes the bag for it. n: its floor, k: how many in all, sure: those it is certain to be, the never had first, more: how many of those he knows, at random
+  X.offer = R => {
+    const W = R.way,
+      n = (Math.floor(W.n / K.step) + 1) * K.step,
+      k = W.ropes + 1 + W.more,
+      had = X.state(R.h).had,
+      sure = PR.filter(id => !had[id] && !W.bag.some(b => b.id === id) && X.PRIZES[id].at <= n).slice(0, k),
+      deep = n >= X.PRIZES.bell.at ? ['bell', 'named'] : [];
+    return { n, k: k + deep.length, sure: [...sure, ...deep], more: k - sure.length };
+  };
   // ================= what is remembered =================
   const fresh = () => ({ v: 10, deep: 0, had: {}, prz: [], deal: null, runs: 0, falls: 0, seen: {}, keeps: {}, bell: 0, builds: [] }),
     Ob = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : {}),
@@ -257,7 +264,7 @@ const DOWN = (() => {
     h.down = {
       v: 10,
       deep: num(d.deep, 0, 999),
-      had: Object.fromEntries(PR.filter(k => had[k]).map(k => [k, 1])),
+      had: Object.fromEntries(Object.keys(X.PRIZES).filter(k => had[k] || (k === 'bell' && num(d.bell, 0, 999) > 0)).map(k => [k, 1])), // bell and named are written down since 14.0
       prz: (Array.isArray(d.prz) ? d.prz : [])
         .filter(z => z && Object.hasOwn(X.PRIZES, z.id) && Number.isFinite(z.n))
         .slice(0, 60)
@@ -283,15 +290,16 @@ const DOWN = (() => {
   };
   X.mark = h => h.down?.deep || 0;
   X.opens = h => (OPEN.opens(h) && OPEN.dry(h, 'marsh', 'stair')) || X.mark(h) > 0;
-  // landings the rope reaches: those you have stood on, except the deepest, and those whose next floor would be easy for you
+  // landings the rope reaches: those he has stood on, except the deepest, and those whose next floor would not kill him. How far down he dares to begin is his to say
   X.landings = h => {
     const o = [0];
-    for (let n = K.step; n <= 60 && (n <= X.mark(h) - K.step || MIGHT.word(h, X.tier(n + 1)).k <= 1); n += K.step) o.push(n);
+    for (let n = K.step; n <= 60 && (n <= X.mark(h) - K.step || MIGHT.word(h, X.tier(n + 1)).k <= 3); n += K.step) o.push(n);
     return o;
   };
+  // where he is offered to start, on the very first run as well: as deep as it can be without being hopeless. What lies above is not lost: a rope gives the prizes of the floors over it first
   X.from = h =>
     X.landings(h)
-      .filter(n => MIGHT.word(h, X.tier(n + 1)).k <= 1)
+      .filter(n => K.tier(n + 1) - MIGHT.s(h) <= K.dare)
       .pop() || 0;
   // the powers dealt for the next run stay until a floor is won, so that nobody goes in and out for better ones
   X.deal = h => {
@@ -670,13 +678,14 @@ const DOWN = (() => {
       for (const b of W.bag) {
         if (b.id === 'bell') {
           d.bell++;
+          d.had.bell = 1;
           o.prizes.push(b);
           continue;
         }
         const z = { id: b.id, n: b.n, ...(b.id === 'keep' ? { pw: W.pw.slice() } : {}), ...(b.L ? { L: b.L.slice() } : {}) };
         d.prz.push(z);
         o.prizes.push(z);
-        if (!X.PRIZES[b.id].deep && !d.had[b.id]) {
+        if (!d.had[b.id]) {
           d.had[b.id] = 1;
           o.news.push(b.id);
         }
@@ -689,7 +698,6 @@ const DOWN = (() => {
     h.last = Date.now();
     h.pending = null;
     o.deal = X.deal(h);
-    o.next = X.nextPrize(h);
     return o;
   };
 
