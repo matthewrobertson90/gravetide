@@ -24,8 +24,8 @@ const DOWN = (() => {
       soft: 1.1,
       foot: 0.85, // the life and the blows of a company behind a door, as a share of what it has on a chart: down here nothing is mended after a fight
       fist: 0.72,
-      key: 0.68, // a keeper's life and blows, set so that he costs what he did on the smaller board
-      keyb: 0.77,
+      key: 0.42, // a keeper's life and blows. On a chart a boss has T10.bossL times his life since 13.0; down here, where nothing is mended, he has less of it
+      keyb: 0.9,
       ease: n => Math.min(1, 0.76 + n * 0.024), // up to floor 10 all of them hit a little softer, and a keeper has a little less life: those floors are for whoever has just seen the street open
       xp: 0.35
     });

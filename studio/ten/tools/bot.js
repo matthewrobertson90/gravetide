@@ -182,6 +182,31 @@ const BOT = {
     }
     endT(S);
   },
+  // point and click: whatever hits hardest now, and up to them if nobody is in reach. No thought of Guard, sores, footing or the Din. One look before the turn ends: if it would kill him he does it again with Guard first, and steps off the red if he can
+  careless: S => {
+    const hit = N => {
+      spam(N, hits);
+      if (!N.over && !N.quiet) {
+        nearer(N);
+        spam(N, hits);
+        spam(N, { nostep: 1, g: 0.5 }); /* what breath is left goes on whatever is left */
+      }
+    };
+    const N = X.copy(S);
+    hit(N);
+    if (N.over !== 'lost' && (N.over || N.quiet || !X.ahead(N).dead)) hit(S);
+    else {
+      const D = X.danger(S),
+        red = (y, c) => D[X.key(S, y, c)]?.d || 0,
+        L = Object.values(X.steps(S))
+          .filter(p => p.cost < 2 && red(p.y, p.c) < red(S.me.y, S.me.c))
+          .sort((a, b) => red(a.y, a.c) - red(b.y, b.c) || a.cost - b.cost)[0];
+      if (L) X.step(S, L.y, L.c);
+      spam(S, { nostep: 1, only: ['guard'], g: 1 });
+      spam(S, hits);
+    }
+    endT(S);
+  },
   wall: S => {
     spam(S, { nostep: 1, only: ['guard'], g: 1 });
     spam(S, { nostep: 1, only: ['set'] });

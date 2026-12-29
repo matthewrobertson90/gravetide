@@ -2,7 +2,7 @@
 // GRAVETIDE 10: everything a fight is made of, as plain data. The rules that read it are in fight.js. No screen, no save.
 // Numbers are written for somebody with Strike 10, Guard 10 and Craft 10 (level 1, bare hands). What is shown and dealt is n * stat / 10, rounded.
 // Strike: what your cards hit for, Might, and what a shove into something does. Guard: how much Guard you gain. Craft: Burn, Poison and Bleed.
-const T10 = { grow: 1.125, growL: 1.225, growB: 1.24, hump: { 3: 1.08 }, lifeAt1: .66, lifeAt5: 1.8, blowAt1: 1.2, blowAt5: 2.55, breath: 3, draw: 4, free: 1, rest: 2, back: 2, exposed: 1.5, weak: .7, shell: .3, bump: 4, deep: 14, freeze: 3, keepGuard: .5, wake: 3, most: 8, close: 3, mend: .12, rows: 10, cols: 9, pinch: 1.5, ranks: .67, grudge: 2, shields: 4, more: 3, moreMax: 4, pile: .25, pileMax: 3, sore: .03, soreMax: .15, foot: { cap: 2, capTo: 7, more: 3, rival: 3, boss: 3 }, footCap: 1 / 3, footBoss: 1 / 4, footBack: 1, corner: 1.5, chase: 2, din: { full: 4, soon: 3, kill: 1, card: 1, from: 3, breath: 1, held: 1, rest: .5, blow: .02, me: .3, foe: 1, lead: .4, r: 2, cut: 3, tier: 4, late: 9, lateBy: 2 }, bossBx: 1.2, bossL: 1.2, lid: 2, lidHit: 6, purse: 2, rush: 3, spread: 2, pass: 3, flask: .3, flasks: 2, life: 60, thunder: 4, store: 2, debt: .12, paid: .04, dry: 3, late: 12, last: 25, draws: 3, lone: .5, jumps: 2, later: .5, bite: .5, embers: .25, slams: 3, watch: 2, bossLow: .65, bossFlat: 5, bossTo: 9, spoil: [1 / 2, 1 / 3], spoilTo: 5 };
+const T10 = { grow: 1.125, growL: 1.225, growB: 1.24, hump: { 4: .88, 5: .88, 6: .9, 7: .92, 8: .92, 9: .96 }, lifeAt1: .66, lifeAt5: 2.02, steep: { from: 6, to: 13, life: 1.6, blow: 1.6 }, blowAt1: 1.2, blowAt5: 2.17, breath: 3, draw: 4, free: 1, rest: 2, back: 2, exposed: 1.5, weak: .7, shell: .3, bump: 4, deep: 14, freeze: 3, keepGuard: .5, wake: 3, most: 8, close: 3, mend: .12, rows: 10, cols: 9, pinch: 1.5, ranks: .67, grudge: 2, shields: 4, more: 3, moreMax: 4, pile: .25, pileMax: 3, sore: .03, soreMax: .15, foot: { cap: 2, capTo: 7, more: 3, rival: 3, boss: 4 }, footCap: 1 / 3, footBoss: 1 / 4, footBack: 1, corner: 1.5, chase: 2, din: { full: 4, soon: 3, kill: 1, card: 1, from: 3, breath: 1, held: 1, rest: .5, blow: .02, me: .25, foe: 1, lead: .2, r: 2, cut: 3, tier: 6, late: 9, lateBy: 2 }, bossBx: .8, bossL: 2.7, lid: 2, lidHit: 6, purse: 2, rush: 3, spread: 2, pass: 3, flask: .3, flasks: 2, life: 60, thunder: 5, store: 2, debt: .12, paid: .04, dry: 3, late: 12, last: 25, draws: 3, lone: .5, jumps: 2, later: .5, bite: .5, embers: .25, slams: 3, watch: 2, bossLow: 1.1, bossFlat: 5, bossTo: 9, spoil: [1 / 2, 1 / 3], spoilTo: 5 };
 // the mouth of the Listener. slip: squares you may walk for nothing once it opens, so that the way out does not hang on breath you no longer have. Why, with figures: studio/thirteen/BALANCE.md 7
 T10.maw = { slip: 1 };
 // what each begins with: those who stand in front have more of it
@@ -130,7 +130,7 @@ const CARDS = {
   belt: { n: 'Safety Belt', cls: 'storm', cost: 1, ty: 'guard', art: 'tidewall', look: 'bastion', aim: 'self', guard: 15, third: { guard: 9 }, tx: '{g} Guard, {g3} as your third card or later.' },
   rail: { n: 'Live Wire', cls: 'storm', cost: 1, ty: 'hit', el: 'light', art: 'railshot', aim: 'dir', area: 'line', len: 5, v: 4, fx: { shock: 1 }, third: { back: 1 }, tx: 'Hit everyone in a line of {len} for {v}. {shock} Shock. As your third card or later, behind you too.' },
   tick: { n: 'Quick Hands', cls: 'storm', cost: 0, ty: 'set', art: 'zeal', look: 'slipstream', aim: 'self', draw: 1, exh: 0, tx: 'Draw a card. It counts towards Thunder.' },
-  rod: { n: 'Plant a Rod', cls: 'storm', cost: 1, ty: 'set', art: 'cr_rod', look: 'hex', aim: 'far', rng: 3, area: 'spot', rad: 0, empty: 1, rod: 1, guard: 7, rung: 3, tx: 'Stand a rod within {rng}. Thunder also hits all next to it. {g} Guard. Two rods at most.' },
+  rod: { n: 'Plant a Rod', cls: 'storm', cost: 1, ty: 'set', art: 'cr_rod', look: 'hex', aim: 'far', rng: 3, area: 'spot', rad: 0, empty: 1, rod: 1, guard: 4, rung: 3, tx: 'Stand a rod within {rng}. Thunder also hits all next to it. {g} Guard. Two rods at most.' },
   clap: { n: 'Thunderclap', cls: 'storm', cost: 1, ty: 'move', el: 'light', art: 'thunderclap', look: 'thunderclap', aim: 'self', area: 'ring', rad: 1, v: 5, push: 1, third: { push: 1 }, rung: 6, tx: 'Hit everyone next to you for {v} and shove them {push}, one more as your third card or later.' },
   climb: { n: 'Up the Ladder', cls: 'storm', cost: 0, ty: 'move', art: 'slipstream', aim: 'step', rng: 2, rung: 9, tx: 'Walk up to {rng}. It counts towards Thunder.' },
   cloud: { n: 'Thunderhead', cls: 'storm', cost: 2, ty: 'hit', el: 'light', art: 'thunderhead', aim: 'far', rng: 3, area: 'spot', rad: 1, v: 7, fx: { shock: 1 }, guard: 10, rung: 12, tx: 'Hit everyone round a square for {v}. {shock} Shock. {g} Guard.' },
@@ -142,7 +142,7 @@ const CARDS = {
   gut: { n: 'Gutting Knife', cls: 'stalker', cost: 1, ty: 'hit', art: 'bonecyclone', look: 'venomfang', aim: 'near', area: 'one', v: 9, backX: 3, tx: 'Hit one next to you for {v}. From behind, three times as much, not twice.' },
   decoy: { n: 'Set a Decoy', cls: 'stalker', cost: 1, ty: 'move', art: 'cr_decoy', look: 'hex', aim: 'far', rng: 3, area: 'spot', rad: 0, empty: 1, decoy: 6, rung: 3, tx: 'Stand a decoy within {rng}. It has {decoy} life. Everyone within 3 of it goes for it. A boss turns to it.' },
   murk: { n: 'Murkbloom', cls: 'stalker', cost: 1, ty: 'hit', el: 'void', art: 'plaguebloom', aim: 'far', rng: 3, area: 'spot', rad: 1, v: 3, fx: { poison: 4 }, rung: 6, tx: 'Hit everyone round a square for {v}. {poison} Poison.' },
-  behind: { n: 'Round the Back', cls: 'stalker', cost: 1, ty: 'move', art: 'roundback', look: 'slipstream', aim: 'foe', rng: 4, blink: 1, draw: 1, guard: 14, rung: 9, tx: 'Come up behind one within {rng}. {g} Guard. Draw a card.' },
+  behind: { n: 'Round the Back', cls: 'stalker', cost: 1, ty: 'move', art: 'roundback', look: 'slipstream', aim: 'foe', rng: 4, blink: 1, draw: 1, guard: 7, rung: 9, tx: 'Come up behind one within {rng}. {g} Guard. Draw a card.' },
   callin: { n: 'Call It In', cls: 'stalker', cost: 1, ty: 'hit', el: 'void', art: 'callin', look: 'detonate', aim: 'foe', rng: 4, area: 'one', need: 'poison', by: 'poison', mul: 3, clear: 'poison', rung: 12, tx: 'One within {rng} takes {mul} times its Poison at once. Then it is gone.' },
   lampout: { n: 'Lamp Out', cls: 'stalker', cost: 1, ty: 'guard', art: 'malice', look: 'warhorn', aim: 'self', area: 'ring', rad: 2, face: 1, guard: 14, rung: 16, tx: 'Everyone within {rad} turns their back on you. {g} Guard.' },
   // the Wakekeeper: up to three named dead
@@ -441,13 +441,13 @@ for (const w of WARDS) { w.o = Object.keys(DOOR[w.id] || {}); for (const k of w.
 // A rule on a Named or Kept thing is as good as the stone it is named after. c: which cards go with it, ok: the same asked of a card as he has it, with its rigs and lines on (so a rig can make a card belong).
 // n: how many such cards, for the first step and the second (else WORKS.n). m, k and d: what it does where it is not simply more of the same. The kit does all of it (build10.js, works), so every figure on a card has it in
 const WORKS = {
-  st: [2, 5], n: [3, 4], x: [2, 3],
+  st: [2, 5], n: [3, 4], x: [2.5, 4.5], life: [1.25, 1.5],
   wall: { c: 'give Guard', n: [4, 5], ok: c => c.guard || c.guardHit || c.by === 'guard' },
   ledger: { c: 'leave or use Bleed', n: [2, 3], ok: c => c.fx?.bleed || c.backFx?.bleed || c.dbl === 'bleed' || c.by === 'bleed' },
   yard: { c: 'shove or drag', ok: c => c.push || c.pull },
   kiln: { c: 'leave or use Burn', ok: c => c.fire || c.trail || c.fx?.burn || [c.dbl, c.by, c.need].includes('burn') },
   lamp: { c: 'lure, turn, Weaken or Expose', ok: c => c.lure || c.fool || c.decoy || c.face || c.fx?.exposed || c.fx?.weak },
-  spire: { c: 'leave or use Shock', ok: c => c.fx?.shock || c.rod || c.guardPer?.k === 'shock' },
+  spire: { thunder: [1.5, 2], c: 'leave or use Shock', ok: c => c.fx?.shock || c.rod || c.guardPer?.k === 'shock' },
   count: { c: 'cost nothing or draw a card', ok: c => !c.cost || c.draw, all: 1 },
   marsh: { c: 'leave or use Poison', n: [2, 3], ok: c => c.fx?.poison || c.by === 'poison' || c.need === 'poison' },
   stairs: { c: 'walk, or hit harder from behind', n: [4, 5], ok: c => c.aim === 'step' || c.blink || c.swap || c.carry || c.steps || c.walk || c.face || c.backX || c.backFx },

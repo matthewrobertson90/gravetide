@@ -83,3 +83,24 @@ Running list. What was chosen, what else was considered, why.
 | 214 | Orders | A short line of their own (`ORDERS.s`), said in the first turn an order stands and first when touched | The long text at once | One for One said nothing |
 | 215 | The Slate | "Kill somebody within 3 turns, or lose 13 life", after borrowing and in its last turn | Always, while a mark is open | Two moments are enough |
 | 216 | Footing | One line first, the ways as buttons that say what counts, the rest below | A title on hover, as before | A finger does not hover |
+
+## The calibration (t-balance)
+| # | Decision | Chosen | Also considered | Why |
+|---|---|---|---|---|
+| 301 | When the Listener opens | In the very turn the bells are full, under you; it strikes after their turn | A turn's notice; before their turn | A price that comes next turn is walked away from. After their turn they can be lured into it |
+| 302 | What it takes | Ordinary monsters whole, 25% of you, 20% of a leader | Half of everybody; 30 and 40%; 60% of a leader | At 40% it killed bosses by itself |
+| 303 | What rings | Every death, whoever did it, and each card after the third; four bells | Only kills in your turn; five; six from the third card; a kill counts twice | The Wakekeeper and the Wrecklight kill outside their turn and were hardly heard |
+| 304 | What loudness does | Each bell adds 2% of your life to a blow | A share on the blow; 1%; 4% with softer blows | Nobody grows out of a share of his own life |
+| 305 | From when | Tier 6 | Tier 4 | At 4 careless play fell off a cliff. It now comes right after the first six maps |
+| 306 | What footing holds back | Is kept and lands when he goes down | Unused Poison and Burn stay on him; a payoff counts as a way | One rule for every build, and no payoff is lost |
+| 307 | A boss on the floor | Up after one turn, wants one more way each time | A limit on falls; a share per turn while down as well | A share while down would make a finished build take five turns for the first boss |
+| 308 | Bosses longer | 2.7 times the life from tier 9 on, softer blows, four ways | A smaller share per turn; five ways | Those only hurt whoever has no plan |
+| 309 | How a bad build falls short | Steeper monsters from tier 6 on, and a working place gives back damage, Guard and life | Steeper curve alone; bigger places alone; weaker items; four ways for captains | Everything else moved both down together |
+| 310 | No-plan players who find a working place | Count as builds | Making a place harder to find | They have done what the game asks |
+| 311 | Breadth | Not rewarded, said so | More tries with footing | Told to leave it. One-sided builds win as much |
+| 312 | The Steeplejack | Thunder 4 > 5, and his place lifts Thunder | More life | It was the one thing a place did not lift. The gain measured was within the error, and more life did nothing |
+| 317 | How steep | 1.6 times by tier 13 | 1.5; 1.65; 1.8 | One free square as the Listener opens had made everybody stronger. Beyond 1.65 it costs a plan more than it costs no plan |
+| 313 | Guard at a distance | The rod and Round the Back cut, and their lines | A limit on Guard from afar; dearer cards | The smallest change that takes the outliers |
+| 314 | Strength | Fitted again, so it drops for everybody from tier 6 on | Leave the figure, change the words | A figure on the screen is true |
+| 315 | The hint about a place | Names the nearest, from tier 7, at the first fall too, after a deck without Guard | Only when he is two steps away, as before | That is the wall an old character meets |
+| 316 | The way down | Keepers with less life than on charts | The same bosses everywhere | Nothing is mended down there |

@@ -557,10 +557,10 @@ const GEAR = (() => {
     ),
     p_rod1: P(
       'rod',
-      'Plant a Rod reaches 3 squares further and gives {9guard} more Guard.',
+      'Plant a Rod reaches 3 squares further and gives {5guard} more Guard.',
       c => {
         c.rng += 3;
-        c.guard += 9;
+        c.guard += 5;
       },
       'Tall'
     ),
@@ -743,9 +743,9 @@ const GEAR = (() => {
     ),
     p_behind2: P(
       'behind',
-      'Round the Back gives {9guard} more Guard.',
+      'Round the Back gives {5guard} more Guard.',
       c => {
-        c.guard += 9;
+        c.guard += 5;
       },
       'Padded'
     ),
@@ -1786,10 +1786,12 @@ const GEAR = (() => {
       const cd = ids.filter(k => W.ok(had[k])), n = W.n || WORKS.n, at = !g ? 0 : st >= WORKS.st[1] && cd.length >= n[1] ? 2 : st >= WORKS.st[0] && cd.length >= n[0] ? 1 : 0, x = at ? WORKS.x[at - 1] : 1;
       if (at) {
         if (W.life) s.life *= W.life[at - 1];
+        if (W.thunder) L.th = W.thunder[at - 1];
         for (const k of W.all ? ids : cd) W.all ? count(cards[k], at) : lift(cards[k], x);
       }
       L.push({ w: w.id, g, st, cd, at, x, need: [WORKS.st, n] });
     }
+    /* whoever has a place that works stands longer, once, however many he has */ s.life *= WORKS.life[Math.max(0, ...L.map(q => q.at)) - 1] || 1;
     return L;
   });
   // the Long Count is about how many cards you play, so there it is every card that gains
@@ -1797,12 +1799,13 @@ const GEAR = (() => {
     if (at > 1) lift(c, 1.5);
     if ((c.v || c.by || c.guard) && !c.swell) { c.swell = 1; c.tx += ' As your third card or later in a turn, it lands twice.'; }
   };
+  const lifeT = i => `You have ${Math.round((WORKS.life[i] - 1) * 100)}% more life, however many places work`;
   // what it does at the first step and the second, in words. more: only what the second adds
   X.worksText = (id, at, more) => {
     const W = WORKS[id], i = at - 1;
-    if (W.all) return more ? 'they do half as much again as well' : `Every card that hits or gives Guard lands twice as your third or later in a turn${i ? ', and does half as much again' : ''}.`;
-    const x = ['twice as much', 'three times as much'][i], and = W.life ? `, and you have ${Math.round((W.life[i] - 1) * 100)}% more life` : W.side ? ', and so does whoever fights beside you' : '';
-    return more ? `they do ${x}${and}` : `Cards that ${W.c} do ${x}${and}.`;
+    if (W.all) return more ? `they do half as much again as well. ${lifeT(i)}` : `Every card that hits or gives Guard lands twice as your third or later in a turn${i ? ', and does half as much again' : ''}. ${lifeT(i)}.`;
+    const n = WORKS.x[i], x = `${{ 1.5: 'half as much again', 2: 'twice as much', 2.5: 'two and a half times as much', 3: 'three times as much', 3.5: 'three and a half times as much', 4: 'four times as much', 4.5: 'four and a half times as much' }[n] || n + ' times as much'}`, and = W.life ? `, and you have ${Math.round((W.life[i] - 1) * 100)}% more life on top` : W.side ? ', and so does whoever fights beside you' : W.thunder ? `, and Thunder strikes ${{ 1.5: 'half as hard again', 2: 'twice as hard' }[W.thunder[i]]}` : '';
+    return more ? `they do ${x}${and}. ${lifeT(i)}` : `Cards that ${W.c} do ${x}${and}. ${lifeT(i)}.`;
   };
   const NM = { reaver: 'Tallyman', pyre: 'Wrecklight', storm: 'Steeplejack', stalker: 'Smuggler', binder: 'Wakekeeper' };
   // h -> K: everything a fight needs to know about you, added up once
@@ -1886,7 +1889,8 @@ const GEAR = (() => {
       s,
       ps,
       r,
-      wk,
+      wk: [...wk],
+      th: wk.th || 1, // how much harder Thunder strikes
       hooks: FT.hooks(r),
       cards,
       deck: list,
@@ -1898,7 +1902,15 @@ const GEAR = (() => {
     };
   };
   // your strength, on the same scale as the tiers. Fitted to what bots win: studio/ten/tools/fit.js
-  const FIT = (X.FIT = { a: 1, rule: 0.14, great: 0.45, rig: 0.1, line: 0.1, small: 0.05, base: 3.35, step: 1.215, works: [0, 1.8, 3] });
+  const FIT = (X.FIT = { a: 1, rule: 0.14, great: 0.45, rig: 0.1, line: 0.1, small: 0.05, base: 3.35, step: 1.215, works: [0, 2.4, 3.8], far: 0.85 }); // far: what a tier past T10.steep.from counts for. Fitted on 1100 fights so that the words of might.js are true for a careful player with a place and without one: easy 96 to 100% won, a fair match 71 to 80
+  // the monsters grow faster from T10.steep on, and a tier there is worth more than one: the tier whose monsters are as strong as you are
+  const onScale = n => {
+    const Q = T10.steep, f = t => t + Math.log(1 + (Q.life - 1) * Math.min(1, Math.max(0, (t - Q.from) / (Q.to - Q.from)))) / Math.log(1.23);
+    if (n <= Q.from) return n;
+    let a = Q.from, b = n;
+    for (let i = 0; i < 24; i++) f((a + b) / 2) > n ? (b = (a + b) / 2) : (a = (a + b) / 2);
+    return Q.from + (a - Q.from) * FIT.far;
+  };
   X.might = (h, K = X.kit(h)) => {
     const g = v => Math.log(Math.max(0.3, v / 10)) / Math.log(FIT.step),
       c = K.cls,
@@ -1909,7 +1921,7 @@ const GEAR = (() => {
     for (const id in h.rigs) n += Math.min(X.rigPlaces(h.lvl), h.rigs[id].filter(Boolean).length) * FIT.rig;
     for (const sl in h.gear) for (const l of h.gear[sl]?.l || []) if (PATCH[l]) n += h.deck.includes(PATCH[l].card) ? (PATCH[l].sm ? FIT.small : FIT.line) : 0;
     /* a place that works, in tiers, as measured by builds.js. A second one counts for half: they share cards */ K.wk.map(q => FIT.works[q.at]).sort((a, b) => b - a).forEach((v, i) => (n += i ? v / 2 : v));
-    return Math.max(0, FIT.base + FIT.a * (0.5 * off + 0.5 * def) + n);
+    return onScale(Math.max(0, FIT.base + FIT.a * (0.5 * off + 0.5 * def) + n));
   };
 
   // ---------- what a map pays. Set when you set out, by how dangerous it is, not by how many you kill ----------
