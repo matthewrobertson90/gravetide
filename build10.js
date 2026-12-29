@@ -735,9 +735,10 @@ const GEAR = (() => {
     ),
     p_behind1: P(
       'behind',
-      'Round the Back costs nothing.',
+      'Round the Back costs nothing and gives half.',
       c => {
         c.cost = 0;
+        c.guard = 4;
       },
       'Silent'
     ),
