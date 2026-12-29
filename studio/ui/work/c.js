@@ -1157,7 +1157,11 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
   // what a square does by itself
   const groundT = (y, c) => {
     const k = FT.oil(S, y, c) ? 'oil' : FT.shallow(S, y, c) ? 'shallow' : (S.w.hatch || []).some(q => q[0] === y && q[1] === c) ? 'hatch' : '';
-    return k ? `${k === 'hatch' ? underT(y, c) : ''}<p class="tx"><b>${GROUND[k].n}.</b> ${GROUND[k].d}</p>` : '';
+    // what the light, the dark and the heaps on it mean
+    const q = !S.quiet && !S.over && A.sel?.t === 'sq' && A.I?.ground?.L.find(q => q.y === y && q.c === c),
+      heap = { burn: ['Coals', 'you Burn'], poison: ['Spores', 'you are Poisoned'], bleed: ['Hooks', 'you Bleed'] },
+      li = !q || !q.k ? '' : q.k === 'safe' ? 'Pale ground: nothing gets through to you here.' : `Dark ground: they reach you here.${(q.sore || []).filter(s => heap[s]).map(s => ` ${heap[s][0]}: end the turn here and ${heap[s][1]}.`).join('')}`;
+    return `${li ? `<p class="tx">${li}</p>` : ''}${k ? `${k === 'hatch' ? underT(y, c) : ''}<p class="tx"><b>${GROUND[k].n}.</b> ${GROUND[k].d}</p>` : ''}`;
   };
   const loopT = e => {
     const L = FT.loop(e);
@@ -1393,7 +1397,7 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
     E.info.classList.toggle('dbb', yw >= 150);
     /* never cut in the middle of a sentence: smaller first, then without what your square and End turn say as well */ if (!sl && (A.mode !== 'wide' || E.f.classList.contains('g-short'))) for (const k of ['t1', 't2', 't3', 't4']) if (E.info.scrollHeight > E.info.clientHeight + 1) E.info.classList.add(k);
     /* still too much: whole sentences go, the last first (what stands first cannot wait), so that no line is ever cut in half */ if (!sl && E.info.classList.contains('t4')) for (const d = E.info.querySelector('p.do'); d && d.children.length > 1 && E.info.scrollHeight > E.info.clientHeight + 1; ) (d.lastElementChild.remove(), (E.info._h = null));
-    if (sl && E.info.scrollHeight > E.info.clientHeight + 6)
+    if (sl && E.info.scrollHeight > E.info.clientHeight + 1)
       E.info.classList.add('over'); /* what does not fit rises over the near edge of the board while it is asked for */
     if (sl && F?.geo && E.info.classList.contains('over') && A.mode !== 'wide') {
       const u = sl.id && byId(sl.id),

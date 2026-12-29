@@ -336,6 +336,12 @@ Object.assign(Field.prototype, {
       on = (v, y, c) => y >= v.y && y < v.y + v.h && c >= v.c && c < v.c + v.w,
       L = [...this.V.values()].filter(v => !v.dead && !v.leave && v.in > 0.5);
     if (!this.I.lit?.size) for (const v of L) if (v.wear && v.wx != null && Math.hypot(px - v.wx, py - v.wy_) < v.wS * 0.36) return [v.y, v.c];
+    /* a plate is as good as whoever it belongs to, wherever it had to go */ if (!this.I.lit?.size && !this.I.free && !this.busy() && this.sl?.I === this.I)
+      for (const q of this.sl.L)
+        if (px > q.x0 && px < q.x1 && py > q.y0 && py < q.y1) {
+          const v = q.mine ? this.hero : q.u?.v;
+          if (v && !v.dead) return [v.y, v.c];
+        }
     if (r > -0.05 && (L.some(v => on(v, y, x)) || this.I.lit?.has(y * this.wd + x))) return [y, x];
     let b = null;
     for (const v of L) {
@@ -1916,7 +1922,7 @@ Object.assign(Field.prototype, {
     hard.push(...this.aimBox(x, z)); // nor over what the winch, the wreck or the boat says (6_aim.js)
     if (this.so) hard.push(...this.soulBox(z)); // no sign over somebody in danger (6_soul.js)
     const pvL = this.weighLay(x, W, z, hard, soft, lap); /* what the card you hold would do to each: before any plate */
-    if (m && I.mine) {
+    /* while Move is open every square tells its own figure, and End turn says what staying costs */ if (m && I.mine && !I.free) {
       const q = this.mineBox(x, this.at(m.Y, m.X), z, hard, [...soft, ...(I.free && this.fgL ? this.fgL.map(q => ({ ...q, k: 7 })) : []), ...(I.ground?.ok ? I.ground.L.filter(q => q.k === 'safe' && !q.own).map(q => ((p => ({ x0: p.x - p.s * 0.48, x1: p.x + p.s * 0.48, y0: p.y - p.s * 0.35, y1: p.y + p.s * 0.25, k: I.mine.lose ? 2.2 : 0 }))(this.at(q.y, q.c)))) : []), /* a loss is not written on safe ground if there is another place */ ...L.map(v => this.place(v)).map(o => ({ x0: o.p.x - o.S * 0.2, x1: o.p.x + o.S * 0.2, y0: o.y - o.S * 0.8, y1: o.y, k: o === this.hero?.o ? 4 : 2 }))], lap);
       out.push(q);
       hard.push(q);
