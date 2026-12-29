@@ -10,6 +10,7 @@ Why: the owner: "a bit too easy still"; more genuine tradeoffs; no lethal Burn y
 - **Builds** (Skills, from level 5): keep six, put one on again whole, practise with nothing at stake, a reward for the first win with each place.
 - **The board is told by things**: a net line round safe ground, bronze tallies, coals, hooks and spores, chains, cast plates.
 - The last three of a company hit half as hard again; more come up on turn 2; whoever reached nobody walks further.
+Run on it: all node tests of the rules, the encyclopaedia, taps on the Fold, a Tallyman's first three maps through the real screen, all 13 bosses drawn, 110 turns of figures against the rules, a save of 12.1. Not run: the other four classes' first maps after the last fix, town, prize, shores, folk, gates.
 A later session must know: `studio/thirteen/` (`ORDERS.md`, `BALANCE.md`, `BUILDS.md`, `READING.md`, `DECISIONS.md`).
 
 ## 12.1 (28 Dec 2026): who leads them, what the map asks, and what tier a thing is
