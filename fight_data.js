@@ -3,6 +3,8 @@
 // Numbers are written for somebody with Strike 10, Guard 10 and Craft 10 (level 1, bare hands). What is shown and dealt is n * stat / 10, rounded.
 // Strike: what your cards hit for, Might, and what a shove into something does. Guard: how much Guard you gain. Craft: Burn, Poison and Bleed.
 const T10 = { grow: 1.125, growL: 1.225, growB: 1.24, hump: { 3: 1.08 }, lifeAt1: .66, lifeAt5: 1.8, blowAt1: 1.2, blowAt5: 2.55, breath: 3, draw: 4, free: 1, rest: 2, back: 2, exposed: 1.5, weak: .7, shell: .3, bump: 4, deep: 14, freeze: 3, keepGuard: .5, wake: 3, most: 8, close: 3, mend: .12, rows: 10, cols: 9, pinch: 1.5, ranks: .67, grudge: 2, shields: 4, more: 3, moreMax: 4, pile: .25, pileMax: 3, sore: .03, soreMax: .15, foot: { cap: 2, capTo: 7, more: 3, rival: 3, boss: 3 }, footCap: 1 / 3, footBoss: 1 / 4, footBack: 1, corner: 1.5, chase: 2, din: { full: 4, soon: 3, kill: 1, card: 1, from: 3, breath: 1, held: 1, rest: .5, blow: .02, me: .3, foe: 1, lead: .4, r: 2, cut: 3, tier: 4, late: 9, lateBy: 2 }, bossBx: 1.2, bossL: 1.2, lid: 2, lidHit: 6, purse: 2, rush: 3, spread: 2, pass: 3, flask: .3, flasks: 2, life: 60, thunder: 4, store: 2, debt: .12, paid: .04, dry: 3, late: 12, last: 25, draws: 3, lone: .5, jumps: 2, later: .5, bite: .5, embers: .25, slams: 3, watch: 2, bossLow: .65, bossFlat: 5, bossTo: 9, spoil: [1 / 2, 1 / 3], spoilTo: 5 };
+// the mouth of the Listener. slip: squares you may walk for nothing once it opens, so that the way out does not hang on breath you no longer have. Why, with figures: studio/thirteen/BALANCE.md 7
+T10.maw = { slip: 1 };
 // what each begins with: those who stand in front have more of it
 const LIFE = { reaver: 98, pyre: 64, storm: 53, stalker: 56, binder: 40 };
 
@@ -18,13 +20,14 @@ const SIGS = {
 const sigText = (cls, life) => SIGS[cls].d.replace(/\{(x|h)\}( life)?/g, (_, k, w) => { const v = k === 'x' ? T10.debt : T10.paid || 0; return life ? Math.max(1, Math.round(life * v)) + (w || '') : Math.round(v * 100) + '% of your life'; });
 // what the raised keep of the monster they were (p.trait = its kind). Kinds that are not here give a plain Husk. mv, atk (times), reach and on change the pal itself (def in fight.js), the rest is read by name
 // what a captain (cap) has told his company (12.0). While he stands it holds for everybody of his pack. d: one sentence, ask: how to answer it. The rules are in fight.js (under)
+// s: what it does in one short line, d: to the point, ask: what to do about it
 const ORDERS = {
-  ranks: { n: 'Close Ranks', ic: 'shell', d: 'Whoever stands next to another of them takes a third less from your hits.', ask: 'Shove them apart, or beat the captain first.' },
-  grudge: { n: 'One for One', ic: 'skull', d: 'Each of them who falls gives all the others {m} Might.', ask: 'Beat them all at once, or the captain first.' },
-  shields: { n: 'Shields Up', ic: 'shell', d: 'All but the captain gain {g} Guard after their turn. It is gone once they walk or are moved.', ask: 'Shove or drag them, or do not wait.' },
-  quick: { n: 'On the Double', ic: 'foot', d: 'Each of them walks a square further.', ask: 'Stand where only one can reach you.' },
-  more: { n: 'More to Come', ic: 'call', d: 'Every third turn he calls two more.', ask: 'Beat the captain, or stand on the hatches.' },
-  pile: { n: 'Pile In', ic: 'blade', d: 'Each blow that lands on you makes the next one that turn a quarter harder.', ask: 'Stand where few of them can reach you.' },
+  ranks: { n: 'Close Ranks', s: 'Side by side, they take a third less from you.', ic: 'shell', d: 'Whoever stands next to another of them takes a third less from your hits.', ask: 'Shove them apart, or beat the captain first.' },
+  grudge: { n: 'One for One', s: 'Each who falls makes the rest hit harder.', ic: 'skull', d: 'Each of them who falls gives all the others {m} Might.', ask: 'Beat them all at once, or the captain first.' },
+  shields: { n: 'Shields Up', s: 'Whoever stands still gains Guard each turn.', ic: 'shell', d: 'All but the captain gain {g} Guard after their turn. It is gone once they walk or are moved.', ask: 'Shove or drag them, or do not wait.' },
+  quick: { n: 'On the Double', s: 'They walk one square further.', ic: 'foot', d: 'Each of them walks a square further.', ask: 'Stand where only one can reach you.' },
+  more: { n: 'More to Come', s: 'He calls two more every third turn.', ic: 'call', d: 'Every third turn he calls two more.', ask: 'Beat the captain, or stand on the hatches.' },
+  pile: { n: 'Pile In', s: 'Each blow that lands makes the next one harder.', ic: 'blade', d: 'Each blow that lands on you makes the next one that turn a quarter harder.', ask: 'Stand where few of them can reach you.' },
 };
 const orderText = (k, S) => ORDERS[k].d.replace('{m}', S ? Math.max(1, Math.round(T10.grudge * S.B)) : 'some').replace('{g}', S ? Math.max(1, Math.round(T10.shields * S.L)) : 'some');
 // what the ground does, to you and to them. g: its number in w.g
@@ -65,7 +68,8 @@ const DIN = {
   up: `${T10.din.kill} for each of them who dies, ${T10.din.card} for each card after your ${SAYS.nth(T10.din.from)} in a turn. From turn ${T10.din.late} of a fight, ${T10.din.lateBy} a turn by itself.`,
   down: `${T10.din.breath} for each breath you keep, ${T10.din.held} for a turn in which you hold your square. ${SAYS.part(T10.din.rest).replace(/^./, c => c.toUpperCase())} of it goes when a company is beaten.`,
   hard: `Each bell adds ${Math.round(T10.din.blow * 100)}% of your life to every blow on you.`,
-  d: `When it is full, the Listener opens under your feet at once. After their turn it swallows whoever still stands there. Monsters are gone. Captains, rivals and bosses lose ${SAYS.part(T10.din.lead)} of their life, you and yours ${SAYS.part(T10.din.me)}, through Guard. Then the Din is empty.`,
+  d: `When it is full, the Listener opens under your feet at once. After their turn it swallows whoever still stands there. Monsters are gone. Captains, rivals and bosses lose ${SAYS.part(T10.din.lead)} of their life, you and yours ${SAYS.part(T10.din.me)}, Guard or not. Then the Din is empty.`,
+  out: `As it opens, ${T10.maw.slip > 1 ? T10.maw.slip + ' squares are' : 'one square is'} free for you to get out.`,
 };
 const PROPS = { keg: { n: 'Powder keg', hp: 1, mv: 0, pop: 17, blow: { k: 'shell' }, d: 'Goes off when anything hits it.' } };
 // what the raised keep of the monster they were
