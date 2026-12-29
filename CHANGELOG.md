@@ -1,6 +1,17 @@
 # Changelog
 Newest first. Every session that changes the game adds an entry here before it releases: what changed for the player, anything a later session must know, and what is still open.
 
+## 13.1 (29 Dec 2026): danger bites, and what cold players tripped over
+Why: three people who had never seen the game played 13.0 or what came just before it. One said "threats look huge and rarely land"; another gave tension, power and one more map 9 of 10 and clarity 5.
+- **Danger bites a little more, after a cold player.** Breath kept quiets one bell a turn, however much is kept. Where a place works Guard grows 2 and 3 times, not 2.5 and 4.5. Blows at tiers 2 to 4 are harder. On his first six maps a Wakekeeper has one of his dead beside him as a fight begins. "Easy" begins half a tier under you.
+- **While you choose a square, the square wins**: a tap on a lit square takes it, also under a tall monster.
+- **Less in a tight corner**: at rest plates only for blows on you, "Falls" over whoever of yours would die, chains only for what gets through your Guard, dots under life bars are signs.
+- **Why a blow is so large**: touch it for its parts; End turn names the largest reason.
+- The Din and leaders are told in three lines with a picture, the rest behind More. The way out of the Listener says what it really costs.
+- Finds do not repeat a line you wear while another is of use; "You lose" compares what you really have.
+@@LAST@@
+A later session must know: `T10.din.hush`, `WORKS.g`, tests `polish13.js` and `polish13.py`, tools `first8.js` (the first eight maps by class) and `guard.js`.
+
 ## 13.0 (29 Dec 2026): the Din, builds that come online, a board made of light
 Why: the owner: "a bit too easy still", "genuine tradeoffs", no lethal Burn one can do nothing about; the detailed board "too messy and busy"; "you quickly become a beast by default", he wants step changes as in Path of Exile; then: a planned build must still need skill, and "a bad build really shouldnt be able to win reliably"; tips after a death that point in a direction. 12.5 was the pre-release of the same day; everything of its entry below holds, with these changes. Characters carry on.
 - **The build decides, and so does play.** From tier 6 to 13 monsters grow up to 1.6 times on top of the old curve; a place of the tree that works gives it back: its cards do 2.5 times as much, 4.5 in full, and 25 or 50% more life. Bots on 60 characters never used for tuning, tiers 8 to 16, level with the map, maps won by a careful, an ordinary and a careless player: planned 91, 71, 24; two half plans 81, 64 (careless not run); no plan 52, 23 (12.1, other maps: planned 88, 53, 18, no plan 80, 48, 13).
@@ -8,7 +19,6 @@ Why: the owner: "a bit too easy still", "genuine tradeoffs", no lethal Burn one 
 - **After a fall Dot asks a question or two** made of that very fight, one about how it went and one about the build, each with a door to where something can be done (`hints.js`, record `Run.rec`). To be read again in Builds.
 - **The Listener says whom he will take**, before the card that rings the last bell, and what staying costs you, Guard or not. One square is free as he opens. He takes 25% of you, 20% of leaders, leaves no grave. Cards that ring by themselves carry a small bell. The bells begin at tier 5.
 - **The board again, after two cold players gave the crowded one 4 of 10**: safe ground is stone in the light, danger is dark water with a red lip. Rope, anchors, the captain's rays and figures on squares at rest are gone. Blows add up in one figure over each body, two words at most, plates keep off you and off each other (`tests/crowd.py` measures it).
-- **Danger bites a little more, after a cold player.** Breath kept quiets one bell a turn, however much is kept. Where a place works Guard grows 2 and 3 times, not 2.5 and 4.5. Blows at tiers 2 to 4 are harder. On his first six maps a Wakekeeper has one of his dead beside him as a fight begins. "Easy" begins half a tier under you.
 - **First bosses** last three turns or more. Bosses have more life and softer blows, and want four ways to be shaken.
 - **A new card with a full deck** comes along for one map, then you say which one stays.
 - Practise has words of its own; Back puts down what you hold, then closes, then goes up a page; captain's orders, the Slate and footing say in one line what they are.
