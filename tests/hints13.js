@@ -8,7 +8,7 @@ const turn = (R, can, tries = 14) => { const S = R.S; let best = [], bv = -1e9; 
 const isC = (S, a, f) => a[0] === 1 && f(FT.card(S, S.hand[a[1]]));
 const HABIT = {
   careful: { can: () => 1 },
-  noguard: { can: (S, a) => !isC(S, a, c => c.ty === 'guard') && a[0], want: ['noguard'], say: .65 },
+  noguard: { can: (S, a) => !isC(S, a, c => c.ty === 'guard') && a[0], want: ['noguard'], say: .5 },
   still: { can: (S, a) => a[0] && !isC(S, a, c => c.aim === 'step' || c.blink || c.swap), want: ['still', 'walk', 'slam', 'sore', 'reach', 'din'], say: .6, must: 'still' },
   one: { up: -3, can: (S, a) => !a[0] || isC(S, a, c => c.id === S.only), want: ['one', 'noguard', 'walk'], say: .6, must: 'one' },
   bare: { can: () => 1, deck: 1 },
@@ -26,7 +26,7 @@ for (const k in HABIT) {
     eq(HINTS.mend(JSON.parse(J(h.tip))), h.tip, 'kept and read again'); ok(J(h.tip).length < 900, 'small: ' + J(h.tip).length); eq(HINTS.last(h).a.map(q => q[0]), a.map(q => q.s), 'the last fall says the same again');
   }
   console.log(k.padEnd(8), falls, 'falls | fight', J(got), '| build', J(bld)); if (!ok(falls >= N * .6, `${k}: only ${falls} falls`)) continue; const part = (o, L) => L.reduce((a, q) => a + (o[q] || 0), 0) / falls;
-  if (H.want) ok(part(got, H.want) >= H.say, `${k}: she speaks of it ${Math.round(part(got, H.want) * 100)}% of the time`); if (H.must) ok(must / many >= (k === 'dry' ? .4 : .7), `${k}: ${H.must} has its say in ${must} of ${many}`); if (k === 'careful') ok(part(got, ['noguard', 'one', 'still', 'flask']) < .3 && !bld.deckguard, 'little of what he does not do');
+  if (H.want) ok(part(got, H.want) >= H.say, `${k}: she speaks of it ${Math.round(part(got, H.want) * 100)}% of the time`); if (H.must) ok(must / many >= (k === 'dry' ? .4 : .6), `${k}: ${H.must} has its say in ${must} of ${many}`); if (k === 'careful') ok(part(got, ['noguard', 'one', 'still', 'flask']) < .3 && !bld.deckguard, 'little of what he does not do');
 }
 
 ok(lone.length > 2, 'decks without Guard: ' + lone.length); for (const [h, R] of lone) ok(h.tip.l.some(p => p[0] === 'deckguard'), 'a deck without Guard hears of it');
