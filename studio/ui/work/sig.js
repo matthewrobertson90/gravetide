@@ -239,11 +239,18 @@ const uSig = (() => {
       chalk(marks);
     }
   };
+  // said without being asked: just after you have borrowed, and in the last turn before it is due
+  X.owes = S => {
+    const s = S.K.cls === 'reaver' && FT.sig(S);
+    if (!s || !s.val.length || !(S.lent || s.val.includes(1))) return '';
+    const n = Math.min(...s.val);
+    return `<b class="wrn">On the Slate:</b> ${n > 1 ? `kill somebody within ${turns(n)}` : 'kill somebody this turn'}, or lose ${s.cost} life. `;
+  };
   // how it stands, in a sentence
   function state(S, s) {
     if (s.k === 'borrow')
       return s.val.length
-        ? `${s.val.length > 1 ? 'Open marks' : 'One open mark'}: ${s.val.map(n => (n > 1 ? turns(n) : 'the last turn')).join(', ')}. ${s.val.includes(1) ? `End the turn without a kill and it costs ${s.cost} life.` : `Each one left unpaid costs ${s.cost} life.`}`
+        ? `${s.val.length > 1 ? 'Open marks' : 'One open mark'}: ${s.val.map(n => (n > 1 ? turns(n) : 'the last turn')).join(', ')}. ${s.val.includes(1) ? `Kill somebody this turn, or it costs ${s.cost} life.` : `Kill somebody and it is paid. Too late, and it costs ${s.cost} life.`}`
         : s.can
           ? 'No open marks. Tap it for 1 breath now.'
           : 'No open marks.';

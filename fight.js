@@ -582,7 +582,7 @@ const FT = (() => {
     if (!mine && t.side === 'us' && src.id) {
       if (pinch(S, src, t)) v *= R.pinch;
       if (!src.boss && cornered(S)) v *= R.corner; /* the last of them have nothing to lose (13.0) */
-      if (S.din && t === S.me && v > 0 && !(R.maw.out && S.rise && !inMaw(S, t))) v += R.din.blow * S.din * S.me.max; /* the louder it is, the harder they hit. A share of his life: nobody grows out of it */
+      if (S.din && t === S.me && v > 0) v += R.din.blow * S.din * S.me.max; /* the louder it is, the harder they hit. A share of his life: nobody grows out of it */
       if (t === S.me && S.struck && under(S, src, 'pile')) v *= 1 + R.pile * Math.min(R.pileMax, S.struck);
     }
     if (mine && foe && under(S, t, 'ranks') && near(S, t).some(e => !e.slp && e.pk === t.pk)) v *= R.ranks;
@@ -2456,8 +2456,6 @@ const FT = (() => {
       const q = S.rise;
       return q ? box(S, q.y, q.c, R.din.r).filter(p => Math.abs(p[0] - q.y) + Math.abs(p[1] - q.c) <= R.din.cut && !wall(S, ...p)) : [];
     }),
-    // the Listener is open: does this body stand in its mouth? Whoever has stepped out of it is hit as if no bell rang (R.maw.out, in amount): getting out must never be the dearer way because of the bells themselves
-    inMaw = (X.inMaw = (S, u) => !!S.rise && cellsOf(u).some(p => Math.max(Math.abs(p[0] - S.rise.y), Math.abs(p[1] - S.rise.c)) <= R.din.r && Math.abs(p[0] - S.rise.y) + Math.abs(p[1] - S.rise.c) <= R.din.cut)),
     riseD = (X.riseD = S => Math.max(1, Math.round(S.me.max * R.din.me))),
     // full in your own turn: under you, once the card or step that filled it has been played out (rest). What fills it once the turn is over opens when the next begins (start): you always have a turn, or the rest of one
     rise = S => {
@@ -2473,7 +2471,6 @@ const FT = (() => {
       emit(S, { t: 'risen', y: S.rise.y, c: S.rise.c, L });
       S.rise = null;
       S.din = 0;
-      let fed = 0;
       for (const u of T) {
         if (S.over) return;
         if (u.hp <= 0 || u.slp) continue;
@@ -2484,13 +2481,8 @@ const FT = (() => {
         const v = Math.max(1, Math.round(u.max * (u.side === 'us' ? R.din.me : u.boss || u.cap || D(u).rival ? R.din.lead : R.din.foe)));
         emit(S, { t: 'hit', id: u.id, by: 'din', d: v, g: 0, ty: 'void' });
         if (u === S.me) S.by = 'The Listener';
-        else if (u.side === 'foe') fed = 1;
         lose(S, u, v, 'din');
         if (u.foot > 0 && u.hp > 0) trouble(S, u, 'ground');
-      }
-      /* it has taken one of them and not you: lured. While it swallows the rest stand still, and you have a breath more for it */ if (fed && R.maw.fed && !T.includes(S.me)) {
-        S.nbreath += R.maw.fed;
-        emit(S, { t: 'fed', n: R.maw.fed });
       }
     };
   // Long Swell: on every other turn of a fight they only stand there
@@ -3304,9 +3296,13 @@ const FT = (() => {
     const hits = [],
       fell = [],
       before = [];
+    let maw = null; // the Listener, if it shuts at the end of this turn: whom it finds where they will stand by then. gone: swallowed whole, hurt: leaders, us: yours, me: what it takes from you, 0 if you are out of it
     for (const e of N.ev) {
       if (e.t === 'theirs') mine = 0;
       if (e.t === 'turn') break;
+      if (e.t === 'risen') maw = { gone: [], hurt: [], us: [], me: 0 };
+      if (maw && e.t === 'hit' && e.by === 'din') e.id === 'me' ? (maw.me = e.d) : e.id[0] === 'e' ? maw.hurt.push({ id: e.id, d: e.d }) : maw.us.push(e.id);
+      if (maw && e.t === 'die' && maw.hurt.some(q => q.id === e.id)) maw.hurt = maw.hurt.filter(q => q.id !== e.id), maw.gone.push(e.id);
       if (e.t === 'hit' && (e.id === 'me' || e.id[0] === 'p')) hits.push({ by: e.by, id: e.id, d: e.d, g: e.g, burst: e.burst });
       if (e.t === 'tick' && e.id === 'me') hits.push({ by: e.k, id: 'me', d: e.d, g: 0 });
       if (e.t === 'due') hits.push({ by: 'debt', id: 'me', d: e.d, g: 0 });
@@ -3315,7 +3311,7 @@ const FT = (() => {
         if (e.id[0] === 'e' && !e.did) before.push(e.id);
       }
     }
-    return { hits, fell, before, N, all: diff(S, N), me: S.me.hp - Math.max(0, N.me.hp), dead: N.over === 'lost', won: N.over === 'won' || !!N.quiet };
+    return { hits, fell, before, maw, N, all: diff(S, N), me: S.me.hp - Math.max(0, N.me.hp), dead: N.over === 'lost', won: N.over === 'won' || !!N.quiet };
   };
   // does he fall before he has had his turn, if you end yours now? Burn, Poison and a fuse work after he has struck, so whoever only burns to death strikes first. A: FT.ahead(S), if it is there already
   X.diesBefore = (S, id, A = X.ahead(S)) => A.before.includes(id);
@@ -3336,6 +3332,19 @@ const FT = (() => {
     const A = X.ahead(N);
     return { me: S.me.hp - Math.max(0, A.N.me.hp), dead: A.dead, sore: X.leaves(A.N, [...N.ev, ...A.N.ev]), hits: [...hits, ...A.hits.filter(h => h.id === 'me')] };
   };
+  // what an act has rung, from what happened (N: how it stands after it, S: before): { n bells, card: the card itself rang one, dead: how many deaths did, up: it opens the Listener }. What no longer fits on the rail is not counted
+  X.rang = (S, N) => {
+    const o = { n: 0, card: 0, dead: 0, up: !!N.rise && !S.rise };
+    for (const e of N.ev || [])
+      if (e.t === 'din' && e.d > 0) {
+        o.n += e.d;
+        if (e.why === 'card') o.card = 1;
+        else if (e.why === 'kill') o.dead += e.d;
+      }
+    return o;
+  };
+  // would the next card ring a bell by itself, whatever it does
+  X.rings = S => !S.quiet && !S.rise && loud(S) && S.nc + 1 > R.din.from;
   // who could reach you on each square you may step to, and on your own. No figures: the exact loss is stand().
   // strike: somebody who, moving as he would, could hit you there. slam: a square that is red now and struck when this turn ends. soon: red, but not struck yet
   X.threat = S => {

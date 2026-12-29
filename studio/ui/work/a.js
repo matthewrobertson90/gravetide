@@ -845,8 +845,8 @@ const U_KW = {
   craft: ['Craft', /\bCraft\b/, 'How much Burn, Poison and Bleed you leave.'],
   behind: ['From behind', /\bfrom behind\b/i, 'A hit from behind does double. Whoever is asleep counts as turned away.'],
   power: ['Strength', /\bStrength\b/, 'How strong they are, on the same scale as the tier of a map. Each one more gives them more life and harder blows.'],
-  din: [DIN.n, /\b[Tt]he Din\b/, `${DIN.hard} Louder: ${DIN.up} Quieter: ${DIN.down} When it is full, the Listener opens under your feet.`],
-  foot: ['Footing', /\b[Ff]ooting\b/, `While a captain, rival or boss has footing, one turn takes only a share of his life. Shake him in different ways and he goes down, and what was held back lands.`],
+  din: [DIN.n, /\b[Tt]he Din\b/, `${DIN.hard} Louder: ${DIN.up} Quieter: ${DIN.down} When it is full, the Listener opens under your feet and takes whoever is still there after their turn, Guard or not. ${DIN.out}`],
+  foot: ['Footing', /\b[Ff]ooting\b/, `Shake a captain, rival or boss in different ways and he goes down. Until then a turn takes only a share of his life, and the rest is held back until he falls.`],
   wave: ['More of them', /\bcome behind\b/, 'More of them than the company has by itself, shown a turn before they come.'],
   rig: ['Rig', /\brigs?\b/i, 'Changes how one card lands. It goes back in your box when you take it out.']
 };

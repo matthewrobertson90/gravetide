@@ -199,7 +199,7 @@
 .cpk header p.cwn{margin:6px auto 0;max-width:none;color:#ffb27a;font-weight:600}
 
 /* 13.0: what is on you and what takes it off; his footing */
-#fight .g-sore{display:inline-block;margin:0 6px 2px 0;padding:1px 7px 1px 3px;border-left:3px solid var(--k,#ff8b3d);background:#05090b99;border-radius:3px}#fight .g-ways2{display:flex;flex-wrap:wrap;gap:4px;margin:3px 0}#fight .g-ways2 i{font:600 11.5px/1 "Gravetide Text",sans-serif;padding:4px 7px;border-radius:4px;color:#e8c98a;background:#05090bd9;border:1px solid #6b532b}#fight .g-ways2 i.on{color:#8d887c;border-color:#33302a;text-decoration:line-through}
+#fight .g-sore{display:inline-block;margin:0 6px 2px 0;padding:1px 7px 1px 3px;border-left:3px solid var(--k,#ff8b3d);background:#05090b99;border-radius:3px}#fight .g-ways2{display:flex;flex-wrap:wrap;gap:4px;margin:3px 0}#fight .g-ways2 button{font:600 12px/1 "Gravetide Text",sans-serif;padding:7px 8px;border-radius:4px;color:#e8c98a;background:#05090bd9;border:1px solid #6b532b}#fight .g-ways2 button.on{color:#8d887c;border-color:#33302a;text-decoration:line-through}
 
 /* 13.0: the Din, eight strokes of a sounding along the top of End turn */
 #fight .g-end{position:relative}
