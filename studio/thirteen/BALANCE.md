@@ -1,6 +1,56 @@
-# Balance of 13.0: the shape of the Din and of footing (29 Dec 2026)
-Bots only: they judge balance, never fun. All of it with the characters of 12.1, before the builds branch. **The figures for each tier are not final**: they are to be set again on the new characters (target there: no plan 55 to 70% from tier 6 on, planned 85 to 95%).
-`±` is one standard error, from map to map. Tools: `tools/weigh.js` (everything in one pass, map by map), `tools/shape.js`, `tests/thirteen.js`.
+# Balance of 13.0: the calibration, the Din and footing (29 Dec 2026)
+Bots only: they judge balance, never fun. `±` is one standard error, from character to character. **Chapter 0 is the game as it is.** Chapters 1 to 6 are how the Din and footing got their shape, on characters of 12.1 and an earlier rule: their figures are history.
+
+## 0. Build by skill
+What the owner asked: a plan must still ask you to think; a bad build should not win reliably, though brains raise it a little.
+**Skill**: careful looks at 40 lines a turn, ordinary at 12, careless takes the biggest hit now, spends what breath is left, and looks once whether he would die (`SKILL=` in `tools/weigh.js`). **Build**: planned, two half plans, no plan (`tools/builds.js`, same number of maps behind each).
+30 characters and maps that were never used for tuning, level with the map, tiers 8 to 16, maps won in %.
+
+| | Careful | Ordinary | Careless |
+|---|---|---|---|
+| **Planned** | **86 ± 3** | **64 ± 4** | **20 ± 4** |
+| Two half plans | 77 ± 4 | 53 ± 5 | 17 ± 4 |
+| **No plan** | **46 ± 5** | **17 ± 4** | **6 ± 2** |
+| of these, no place of the tree works (131 maps) | 36 ± 5 | 10 ± 3 | 2 ± 1 |
+| of these, one does (49 maps) | 71 ± 10 | 37 ± 9 | 16 ± 6 |
+| Planned, two tiers over the map (120 maps) | 98 ± 1 | 88 ± 3 | 51 ± 5 |
+| 12.1, planned (other characters, 120 maps, tiers 8, 11, 14, 16) | 88 | 53 | 18 |
+| 12.1, no plan (the same) | 80 | 48 | 13 |
+
+180 maps a cell where nothing else is said (30 characters at tiers 8, 10, 11, 12, 14 and 16). In 12.1 a plan was worth 8 points to a careful player; now it is worth 40.
+Somebody without a plan about half of the time stumbles on a place that works by tier 16. He is a build in truth, and counted apart.
+Table by tier, class and plan: `tools/table.js`. Picture: `builds.png`.
+
+| Planned, careful, 36 maps each | Tallyman | Wrecklight | Steeplejack | Smuggler | Wakekeeper |
+|---|---|---|---|---|---|
+| Won | 89 ± 6 | 81 ± 11 | 72 ± 9 | 94 ± 4 | 94 ± 4 |
+
+The Steeplejack was the last on every fresh set. On 72 more maps of the same rules he won 83 ± 5 (a third of them maps used for tuning), so about ten behind the others. More life did nothing for him (60 of 72 won with 53, 62 and 70). The Thunder plan on ten fresh characters, one step of the curve earlier: 90 ± 4 (40 maps), like the Wall (90) and the Back Stairs (95).
+
+**The lever.** Steeper monsters alone, or bigger places alone, moved planned and no plan down together. What parted them is both at once, with **life** in what a place gives: monsters grow up to 1.6 times on top of the old curve between tiers 6 and 13 (`T10.steep`), and a working place gives it back (`WORKS.x` 2.5 and 4.5, `WORKS.life` 1.25 and 1.5). Whoever has none falls behind.
+
+**What did not come true**
+- **Breadth is not rewarded.** `tools/ways.js` counts twelve ways to be effective (seven to shake a leader, reach, many at once, feet, breath, life); one counts if two cards give it. At the same tier one way more is worth -2.7 ± 1.5 points to a careful planned build, -1.6 ± 2.3 to an ordinary one, -5.2 ± 2.1 to two halves, +3.4 ± 3.4 to no plan (30 characters each). One-sided builds win as much or more. Only careless players gain a little (+3.7 ± 1.8, no plan +5.0 ± 1.4). A boss who wants four ways in place of three did not change it. (A first count credited a card lifted by a working place as breadth and seemed to show +3 to +12: that was the place, not breadth.)
+- **Bosses** last 5.4 turns for a planned build, 4.6 two tiers over (aim 6): 6 to 9 only for whoever has no plan.
+- **Real choice** (one turn ahead, careful, planned): 29 ± 1 level, 19 ± 1 two tiers over; 12.1 on its own characters 22 and 16. The Din changes the best line in about three turns in ten.
+- **Life lost** a map, planned and careful: 139 level (12.1: 95), 89 two tiers over (aim 45 to 80).
+- **A step at tier 6**, where the Din begins: ordinary planned 100 > 63, careless 50 > 17. It was put off, not taken away.
+- **Two tiers over it careless play** wins 51, not the 70 to 85 first asked for.
+
+**Strength** (`GEAR.might`). With steeper monsters "a fair match" had come to mean 58% for a careful player. Fitted again, and checked on the maps of the table, which it had not seen: easy 97 to 100% won, a fair match 70 with no place and 81 with one, hard 35 and 40, beyond that 4. Everybody's figure is lower than in 12.1 from tier 6 on, most of all without a place. Old characters: the chart Dot makes sure of is always a fair match (looked at on five grown ones), and after a fall from tier 7 on the hint names the nearest place, or says that a deck has no Guard.
+
+**First bosses.** `T10.bossLow` .65 > 1.1 and blows x .8 at every tier: under three turns in 0 to 5% of fights (5 to 31 before), a careful beginner still wins every map of his first eight, one who knows two cards 73% (78 before, 69 in 12.1). Measured before the Din moved to tier 6. The exact Stand Fast and Keep the Count case was not replayed.
+
+**The Din from tier 6, not 4.** Between tiers 2 and 4 careless play fell from 90 to 17% won. With the Din from tier 6: 38 for 20 at tiers 4 and 5, ordinary 80 for 58 (60 maps each). Blows there are 12% softer as well.
+
+**Guard from one card at a distance**, planned and unplanned together, as a share of a life bar for one breath at tier 12: Round the Back 112% on average, Plant a Rod 46 (at most 124), Stand Fast 34. Cut: the rod 7 > 4, Round the Back 14 > 7, their lines +9 > +5. With the cards alone it was 78 and 39; with the lines it was not measured again. Round the Back is still high.
+
+**The way down** follows the same curve. Keepers have less life there (`DOWN.K.key` .68 > .42, `keyb` .77 > .9), as a boss has more. Floors beaten, middle of 5 runs, each version with its own characters: strength 9, 8 and 8; strength 16, 17 and 15.
+
+**Tuned on** J=0, 1, 2 and, in part, 4 to 9; the table is J=20, 21, never seen before it. The way down and the first bosses were measured one step of the curve earlier (1.5, not 1.6). To do it again: `J=20,21 TS=8,10,11,12,14,16 WHO=planned SKILL=careful OUT=f.jsonl node --max-semi-space-size=64 studio/thirteen/tools/weigh.js`, then `table.js f.jsonl`.
+
+# How the Din and footing got their shape
+With characters of 12.1, before places worked and before a square was free as it opens. `±` is one standard error, from map to map. Fresh maps meant fresh then.
 
 ## 1. Is the promise met?
 Promised: keep the Din only if turns with a real choice go from about 20% to about 30%, without feeling weaker.
@@ -93,14 +143,13 @@ Rows with 45 maps have an error of about 2 on "real"; the ones with 90 about 1.3
 ## 5. Footing
 - What a leader's footing holds back is kept (`e.held`) and all lands when he goes over. So Slow Fuse, Burn the Boats and Call It In lose nothing: set them off first, then trouble him. With it a boss lasted 5.0 turns, without 5.7, so all bosses from tier 5 on have a fifth more life.
 - Nobody can be kept on the floor: he gets up after one turn, not two, and each time he wants one more way. No boss went over more than 3 times; on average 1.7 times in 5.6 turns.
-- Bosses are under 6 turns still. `T10.bossL` is the lever for the calibration.
+- Bosses were under 6 turns still.
 
 ## 6. How far to trust it
 - `greed.js` picked the gentler line and judged it on the same play-outs, so it took luck for skill. `weigh.js` judges on others and also judges the same line twice. With 4 play-outs that alone gave 14 to 19% of turns "saved"; with 16 (`SEEDS=16`, used above) 8 to 9%. So the 15% of trades are partly noise in both versions; the difference in "doing the most is right" is not.
 - The one-turn measure has no play-outs and no noise of that kind, but it does not see what a line is worth later.
 - Three values of what the bot thinks a loud turn is worth (`DINW` 0, 6, 14) gave 93 to 98% won on 45 maps: no clear best. 6 stays.
 - `flood` and `wakesAt` in `fight.js` are quicker, same results on the same luck: about 15% a map. Always run with `--max-semi-space-size=64`: that saves more.
-- `tests/companies_rules.js` fails on captains in the first WIP commit too: it does not know footing.
 
 ## 7. The way out of the Listener's mouth (after two cold players)
 A grown player was swallowed six times, 62 life each, and never lured anybody. Tool: `tools/maw.js` (whole turns tried on copies; only turns in which the best line has it open). 45 maps a cell, tiers 6, 9, 13, all fifteen plans, level with the map unless it says otherwise. Errors are not worked out in that tool; from map set to map set the first column moved by 1.

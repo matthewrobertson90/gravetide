@@ -91,7 +91,8 @@ Running list. What was chosen, what else was considered, why.
 | 309 | How a bad build falls short | Steeper monsters from tier 6 on, and a working place gives back damage, Guard and life | Steeper curve alone; bigger places alone; weaker items; four ways for captains | Everything else moved both down together |
 | 310 | No-plan players who find a working place | Count as builds | Making a place harder to find | They have done what the game asks |
 | 311 | Breadth | Not rewarded, said so | More tries with footing | Told to leave it. One-sided builds win as much |
-| 312 | The Steeplejack | Thunder 4 > 5, and his place lifts Thunder | More life | It was the one thing a place did not lift. The gain measured was within the error |
+| 312 | The Steeplejack | Thunder 4 > 5, and his place lifts Thunder | More life | It was the one thing a place did not lift. The gain measured was within the error, and more life did nothing |
+| 317 | How steep | 1.6 times by tier 13 | 1.5; 1.65; 1.8 | One free square as the Listener opens had made everybody stronger. Beyond 1.65 it costs a plan more than it costs no plan |
 | 313 | Guard at a distance | The rod and Round the Back cut, and their lines | A limit on Guard from afar; dearer cards | The smallest change that takes the outliers |
 | 314 | Strength | Fitted again, so it drops for everybody from tier 6 on | Leave the figure, change the words | A figure on the screen is true |
 | 315 | The hint about a place | Names the nearest, from tier 7, at the first fall too, after a deck without Guard | Only when he is two steps away, as before | That is the wall an old character meets |
