@@ -1,5 +1,5 @@
 # Balance of 13.0: the calibration, the Din and footing (29 Dec 2026)
-Bots only: they judge balance, never fun. `±` is one standard error, from character to character. **Chapter 0 is the game as it is.** Chapters 1 to 6 are how the Din and footing got their shape, on characters of 12.1 and an earlier rule: their figures are history.
+Bots only: they judge balance, never fun. `±` is one standard error, from character to character. **Chapter 0 is the game as it is**, its second table first. Chapters 1 to 6 are how the Din and footing got their shape, on characters of 12.1 and an earlier rule: their figures are history.
 
 ## 0. Build by skill
 What the owner asked: a plan must still ask you to think; a bad build should not win reliably, though brains raise it a little.
@@ -27,6 +27,47 @@ Table by tier, class and plan: `tools/table.js`. Picture: `builds.png`.
 
 The Steeplejack was the last on every fresh set. On 72 more maps of the same rules he won 83 ± 5 (a third of them maps used for tuning), so about ten behind the others. More life did nothing for him (60 of 72 won with 53, 62 and 70). The Thunder plan on ten fresh characters, one step of the curve earlier: 90 ± 4 (40 maps), like the Wall (90) and the Back Stairs (95).
 
+**Checked again, and tiers 4 to 9 made a slope** (29 Dec 2026, by somebody else, after the table above). Characters and maps never used before: J=40 to 43, 60 characters, each at two tiers from 8 to 16, 120 maps a cell. This is the game as it is now.
+
+| | Careful | Ordinary | Careless |
+|---|---|---|---|
+| **Planned** | **91 ± 3** | **71 ± 4** | **24 ± 4** |
+| Two half plans | 81 ± 4 | 64 ± 5 | - |
+| **No plan** | **52 ± 5** | **23 ± 4** | - |
+| of these, no place works (91 maps) | 41 ± 6 | 15 ± 4 | - |
+
+All cells are 4 to 11 points above the first table: other characters, and a softer tier 8. The distance a plan makes is the same (39 and 48 points; 40 and 47 there).
+
+**The slope.** What fell together at tiers 6 to 8: the Din (17 points at tier 7), one more in every company (7), a third way for captains (7), the steep curve, bosses with 2.7 times the life; and a place works only at 8 to 9. Now: bells from tier 5, one more in a company from 8 (`T10.big`), `T10.hump` for blows and `T10.humpL` for life. Tiers 9 to 16 have the figures they had. Won in %, planned, 60 characters each. Before: J=30 to 33. Now: J=46 to 49, not used to choose the figures; careful on 16 or 17 characters.
+
+| Tier | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
+|---|---|---|---|---|---|---|---|
+| Ordinary, before | 97 ± 2 | 93 ± 3 | 95 ± 3 | 67 ± 6 | 43 ± 6 | 45 ± 6 | 70 ± 6 |
+| **Ordinary, now** | 92 ± 4 | 87 ± 4 | 75 ± 6 | 82 ± 5 | 67 ± 6 | 70 ± 6 | 58 ± 6 |
+| Careless, before | 67 ± 6 | 63 ± 6 | 58 ± 6 | 17 ± 5 | 7 ± 3 | 13 ± 4 | 23 ± 6 |
+| **Careless, now** | 53 ± 6 | 42 ± 6 | 30 ± 6 | 22 ± 5 | 20 ± 5 | 15 ± 5 | 18 ± 5 |
+| Careful, now | 100 | 100 | 100 | 94 ± 6 | 94 ± 6 | 94 ± 6 | 94 ± 6 |
+| No plan, ordinary, now | - | - | - | 82 ± 5 | 77 ± 6 | 43 ± 6 | 27 ± 6 |
+
+Without a plan the step is now at tier 8 to 9, where a place would have come.
+
+**What the bot does not do as a person does**
+- **It saw the cards it would draw, and the dice.** Its copies have the true pile. With a shuffled pile and other dice, looking again after each draw, on the same 120 maps: planned careful 91 > 87 (-4 ± 3), ordinary 71 > 67 (-4 ± 5); no plan 52 > 51 and 23 > 22 (± 5, 4). At most a few points, more for a plan.
+- It never lures with the Listener, never practises, never changes its build after a fall, drinks only under 30%. Not measured. All of it would help a person.
+- Its characters have won every map behind them. Whoever falls often stands at a tier with other things than they have.
+
+**The new player's case, replayed**: new Tallyman, Stand Fast, then Keep the Count while there is breath, a boss alone, full life. 12.1: 3.7, 2.7 and 2.9 turns at tiers 1, 2 and 3, under three turns in 79 of 279. Now 6.7, 5.0 and 4.9, under three in 1 of 276; life lost 22, 7 and 8% (12.1: 10, 7, 13). He won 137 of 147 at tier 1. Nothing changed for it. A careful beginner wins 319 of 320 of his first eight maps, one who knows two cards 73%; of these the Wakekeeper only 31%.
+
+**Guard for one breath, again** (tier 12, share of a life bar, no Named lines singled out): Sea Wall 73, Shroud 64, Shutter the Lamp 63, Stand Fast 40, Round the Back 30 (47 in decks that play it, 73 at most). The 78 was from before its cut. What stood out was the free one: with its line it cost nothing and gave 52, and a card, where a free Stand Fast gives 28. The line now says half, as Stand Fast's does: 39.
+
+**Did the ridiculous builds survive?** Tier 16, planned, 80 lines a turn, 30 characters each. No company falls in one or two turns in either version: the second lot comes on turn 3. So: companies in which four or more stood there and one turn killed them all.
+
+| | 12.1 | 13.0 |
+|---|---|---|
+| Level with the map | 13 ± 4 | **42 ± 6** |
+| Two tiers over it | 19 ± 5 | **51 ± 6** |
+| Done in three turns, the fewest there are, level / two over | 6 / 14 | 11 / 18 |
+
 **The lever.** Steeper monsters alone, or bigger places alone, moved planned and no plan down together. What parted them is both at once, with **life** in what a place gives: monsters grow up to 1.6 times on top of the old curve between tiers 6 and 13 (`T10.steep`), and a working place gives it back (`WORKS.x` 2.5 and 4.5, `WORKS.life` 1.25 and 1.5). Whoever has none falls behind.
 
 **What did not come true**
@@ -34,16 +75,16 @@ The Steeplejack was the last on every fresh set. On 72 more maps of the same rul
 - **Bosses** last 5.4 turns for a planned build, 4.6 two tiers over (aim 6): 6 to 9 only for whoever has no plan.
 - **Real choice** (one turn ahead, careful, planned): 29 ± 1 level, 19 ± 1 two tiers over; 12.1 on its own characters 22 and 16. The Din changes the best line in about three turns in ten.
 - **Life lost** a map, planned and careful: 139 level (12.1: 95), 89 two tiers over (aim 45 to 80).
-- **A step at tier 6**, where the Din begins: ordinary planned 100 > 63, careless 50 > 17. It was put off, not taken away.
+- **A step at tier 6**: ordinary planned 100 > 63, careless 50 > 17. Taken away since, see above.
 - **Two tiers over it careless play** wins 51, not the 70 to 85 first asked for.
 
 **Strength** (`GEAR.might`). With steeper monsters "a fair match" had come to mean 58% for a careful player. Fitted again, and checked on the maps of the table, which it had not seen: easy 97 to 100% won, a fair match 70 with no place and 81 with one, hard 35 and 40, beyond that 4. Everybody's figure is lower than in 12.1 from tier 6 on, most of all without a place. Old characters: the chart Dot makes sure of is always a fair match (looked at on five grown ones), and after a fall from tier 7 on the hint names the nearest place, or says that a deck has no Guard.
 
-**First bosses.** `T10.bossLow` .65 > 1.1 and blows x .8 at every tier: under three turns in 0 to 5% of fights (5 to 31 before), a careful beginner still wins every map of his first eight, one who knows two cards 73% (78 before, 69 in 12.1). Measured before the Din moved to tier 6. The exact Stand Fast and Keep the Count case was not replayed.
+**First bosses.** `T10.bossLow` .65 > 1.1 and blows x .8 at every tier: under three turns in 0 to 5% of fights (5 to 31 before), a careful beginner still wins every map of his first eight, one who knows two cards 73% (78 before, 69 in 12.1). Measured before the Din moved to tier 6. The exact Stand Fast and Keep the Count case: above.
 
-**The Din from tier 6, not 4.** Between tiers 2 and 4 careless play fell from 90 to 17% won. With the Din from tier 6: 38 for 20 at tiers 4 and 5, ordinary 80 for 58 (60 maps each). Blows there are 12% softer as well.
+**The Din from tier 6, not 4** (since then from 5, with softer blows). Between tiers 2 and 4 careless play fell from 90 to 17% won. With the Din from tier 6: 38 for 20 at tiers 4 and 5, ordinary 80 for 58 (60 maps each). Blows there are 12% softer as well.
 
-**Guard from one card at a distance**, planned and unplanned together, as a share of a life bar for one breath at tier 12: Round the Back 112% on average, Plant a Rod 46 (at most 124), Stand Fast 34. Cut: the rod 7 > 4, Round the Back 14 > 7, their lines +9 > +5. With the cards alone it was 78 and 39; with the lines it was not measured again. Round the Back is still high.
+**Guard from one card at a distance**, planned and unplanned together, as a share of a life bar for one breath at tier 12: Round the Back 112% on average, Plant a Rod 46 (at most 124), Stand Fast 34. Cut: the rod 7 > 4, Round the Back 14 > 7, their lines +9 > +5. With the cards alone it was 78 and 39; with the lines it was not measured again. Looked at again above.
 
 **The way down** follows the same curve. Keepers have less life there (`DOWN.K.key` .68 > .42, `keyb` .77 > .9), as a boss has more. Floors beaten, middle of 5 runs, each version with its own characters: strength 9, 8 and 8; strength 16, 17 and 15.
 

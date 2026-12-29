@@ -104,3 +104,14 @@ Running list. What was chosen, what else was considered, why.
 | 314 | Strength | Fitted again, so it drops for everybody from tier 6 on | Leave the figure, change the words | A figure on the screen is true |
 | 315 | The hint about a place | Names the nearest, from tier 7, at the first fall too, after a deck without Guard | Only when he is two steps away, as before | That is the wall an old character meets |
 | 316 | The way down | Keepers with less life than on charts | The same bosses everywhere | Nothing is mended down there |
+
+## The check of the calibration (t-check)
+| # | Decision | Chosen | Also considered | Why |
+|---|---|---|---|---|
+| 401 | The step at tiers 6 to 8 | A figure for each tier on top of the curve, blows and life (`hump`, `humpL`) | Steep from 7 or 8; a flatter curve; places that work sooner | The others move tiers 9 to 16 as well, which were right |
+| 402 | When the Din begins | Tier 5 (was 6: 305) | 6; 9 | One new thing a tier. It costs an ordinary player about 13 points there, softer blows give part of it back |
+| 403 | One more in every company | From tier 8 | 7, as before | At 7 it came together with a captain's third way |
+| 404 | First bosses | Left alone | More life at tiers 1 to 3 | The case that was reported now takes 5 to 7 turns |
+| 405 | Round the Back for nothing | Gives half | 7 > 5 on the card; no change | Only the free one stood out, and Stand Fast's line says the same |
+| 406 | The figures on the way down | Whole tiers only have a hump, as before | In between as well | Floors would jump by more than 1.4 times between tiers 8 and 9 |
+| 407 | The bot that sees its next cards | Said, not mended | Measuring everything again without it | About 4 points for a plan, 1 without: no conclusion changes |
