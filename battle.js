@@ -2598,7 +2598,12 @@ Object.assign(Field.prototype, {
     }
     this.aimPaint(x, I); // what a map without a boss asks for (6_aim.js)
     const M = I.me;
-    if (M && on(M[0])) edge([M], 'rgba(255,214,140,.85)', 5);
+    if (M && on(M[0])) {
+      /* your own square says by its rim what the ground beside you says, because you and your lamp cover it: pale where nothing gets through, dark with a red line where it does */ const own = I.ground?.ok && I.ground.L.find(q => q.own),
+        bad = own && own.k && own.k !== 'safe';
+      if (bad) edge([M], 'rgba(14,3,4,.92)', 15);
+      edge([M], bad ? '#ff6a48' : own ? '#fff4d6' : 'rgba(255,214,140,.85)', bad ? 5 : own ? 6 : 5);
+    }
     const R = (I.red || []).filter(p => on(p.y)),
       now = R.filter(p => p.d || !p.soon),
       soon = R.filter(p => !p.d && p.soon);
@@ -2736,6 +2741,7 @@ Object.assign(Field.prototype, {
       }
   },
   drawGrid(G, gl, B) {
+    this.tide(G, gl); /* where it is safe (6_ground.js) */
     this.lay(G);
     if (!this.mtx || this.mtg !== G) {
       this.mtx = G.tex(1, 1, false, true);
@@ -2863,6 +2869,7 @@ Object.assign(Field.prototype, {
       this.threads(x);
       this.lines(x);
     }
+    if (calm_) this.ownRim(x);
     if (calm_) this.tethers(x);
     for (const v of L) this.bar(x, v);
     if (calm_) this.onBodies(x);
@@ -3139,7 +3146,7 @@ Object.assign(Field.prototype, {
       out.push(q);
       hard.push(q);
     }
-    for (const p of this.fgL || []) soft.push(p);
+    for (const p of this.fgL || []) (I.free ? hard : soft).push(p); /* while Move is open the figures on the squares are what you asked for: no plate lies on one */
     const rank = u => (u.hot || u.s.warn ? 0 : u.s.to === 'me' ? 1 : u.s.to || u.s.miss ? 2 : u.s.idle ? 4 : 3);
     U.sort((a, b) => rank(a) - rank(b) || b.v.Y - a.v.Y);
     // near his head first, then in widening rings: beside it, over it, down his side
@@ -5530,7 +5537,7 @@ TALL.keg = 1.45;
       const o = this.place(v),
         s = o.p.s,
         S = v.boss ? this.geo.cw * 2.2 : Math.max(s * 1.95, 88), /* on a phone too its sign can be read */
-        right = v.wear ? o.p.x > this.R.x + this.R.w * 0.72 : o.p.x < this.R.x + this.R.w * 0.8,
+        right = v.wear ? o.p.x > this.R.x + this.R.w * 0.72 : o.p.x < this.R.x + this.R.w * 0.8 && !(this.hero && Math.abs(this.hero.X - v.X) < 0.5 && Math.abs(this.hero.Y - v.Y + 1) < 0.5), /* never before the shield at your side */
         d = right ? 1 : -1,
         x = o.p.x + d * (s * 0.2 + S * 0.17),
         y = o.p.y + s * 0.02,
@@ -5983,6 +5990,107 @@ const GEAR_AT = {
   chalk: [360, 342, 256, 22],
   lead: [0, 370, 256, 22]
 };
+// ================= 13.0: where it is safe. The light and the water that lie on the stones themselves =================
+// chartOf (6_sight.js) gives the shapes; they are painted small into one picture (red: safe, green: how deep the danger is, blue: safe, let out softly, so that it says how far the edge is).
+// Two strokes before the squares are drawn: the first multiplies the ground, so that light and dark take the relief of the stone; the second lays on what shines. The red where the dark meets the light is a line in the sheet of marks (chartOf). Without WebGL chartOf paints flat washes instead.
+const FS_TIDE = HEAD + NCR + `in vec2 vG; in vec2 vS; uniform sampler2D tS,tN; uniform float uT,uOf,uOy,uK,uPs; uniform vec3 uX;
+void main(){ vec2 g=vec2(vG.x-uX.x,vG.y-uOf); if(g.x<0.||g.x>NC||g.y<0.||g.y>NR) discard; vec2 w=vec2(g.x+uX.y,g.y+uOy); vec4 n=texture(tN,w*.19),n2=texture(tN,w*.61+.3); vec2 q=g+(n2.rb-.5)*.06+(n.rb-.5)*.04; vec4 s=texture(tS,vec2(q.x/NC,q.y/NR));
+ float sf=smoothstep(.40,.60,s.r),bd=smoothstep(.02,.16,s.g)*(1.-sf),dp=clamp((s.g-.25)/.75,0.,1.); 
+ float hx=texture(tN,w*.61+vec2(.318,.3)).r-n2.r,hy=texture(tN,w*.61+vec2(.3,.322)).r-n2.r; float up=clamp((hx+hy*1.4)*5.,-1.,1.);
+ float fl=texture(tN,w*vec2(.33,.42)+vec2(uT*.014,uT*.020)).r,fk=texture(tN,w*vec2(.47,.58)+vec2(-uT*.018,uT*.011)).r; vec3 m=vec3(1.),c=vec3(0.);
+ { /* stone in the light, water seeping in from where they reach */
+  vec2 bx=vec2(.05/NC,0.),by=vec2(0.,.05/NR),t=vec2(g.x/NC,g.y/NR)+(q-g)*.6/vec2(NC,NR); float e0=texture(tS,t).b; vec2 gr=vec2(texture(tS,t+bx).b-texture(tS,t-bx).b,texture(tS,t+by).b-texture(tS,t-by).b)*10.; float d=(e0-.5)/max(length(gr),.40); /* how many squares from the edge, below nought where they reach you */
+  float r1=texture(tN,w*.30+vec2(.012,.02)).r-texture(tN,w*.30).r; float u2=clamp(r1*7.+up*.35,-1.,1.),fall=mix(.45,1.,exp(-max(d,0.)*1.1));
+  m+=sf*(vec3(.66,.61,.47)*fall+u2*.15*fall); c+=vec3(1.,.93,.76)*pow(max(0.,u2),3.)*sf*.12*fall; c+=vec3(.050,.046,.035)*sf*(.5+.5*fall)*(1.+u2*.5);
+  m*=mix(vec3(1.),mix(mix(vec3(.74,.60,.57),vec3(.54,.36,.35),smoothstep(0.,.66,dp)),vec3(.15,.08,.10),smoothstep(.75,1.,dp)),bd); float sw=pow(max(0.,1.-abs(fl+fk-1.)*3.4),6.); c+=vec3(.24,.25,.27)*sw*bd*.16; }
+ if(uPs<.5){ m=mix(vec3(1.),m,uK); float a=1.-min(1.,min(m.r,min(m.g,m.b))); o=vec4(max(vec3(0.),m-1.+a),a); } else o=vec4(c,0.)*uK; }`;
+Object.assign(Field.prototype, {
+  // the shapes as chartOf has them, small. sea: paths of what is at least so deep
+  tideMask(safe, sea) {
+    const k = 4,
+      W = (COLS * PQ) / k,
+      H = (ROWS * PQ) / k,
+      mk = () => Object.assign(document.createElement('canvas'), { width: W, height: H }),
+      A = (this.tdA ||= [mk(), mk(), mk()]),
+      [a, b, o] = A.map(c => c.getContext('2d'));
+    const fresh = (x, col) => {
+      x.setTransform(1, 0, 0, 1, 0, 0);
+      x.globalCompositeOperation = 'source-over';
+      x.globalAlpha = 1;
+      x.filter = 'none';
+      x.fillStyle = col;
+      x.fillRect(0, 0, W, H);
+      x.setTransform(1 / k, 0, 0, 1 / k, 0, 0);
+    };
+    fresh(a, '#000');
+    a.fillStyle = '#f00';
+    if (safe) a.fill(safe);
+    sea.forEach((p, i) => {
+      a.fillStyle = `rgb(0,${Math.round((255 * (i + 1)) / 4)},0)`;
+      if (p) a.fill(p);
+    });
+    // how far the edge is: the safe ground made small and large again
+    fresh(b, '#000');
+    b.fillStyle = '#00f';
+    if (safe) b.fill(safe);
+    fresh(o, '#000');
+    o.setTransform(1, 0, 0, 1, 0, 0);
+    const s = (this.tdS ||= Object.assign(document.createElement('canvas'), { width: COLS * 5, height: ROWS * 5 })),
+      z = s.getContext('2d');
+    z.imageSmoothingQuality = o.imageSmoothingQuality = 'high';
+    z.filter = 'blur(1.6px)';
+    z.drawImage(A[1], 0, 0, s.width, s.height);
+    z.filter = 'none';
+    o.drawImage(s, 0, 0, W, H);
+    o.globalCompositeOperation = 'lighter';
+    o.drawImage(A[0], 0, 0);
+    this.tdC = 1;
+  },
+  tide(G, gl) {
+    if (this.tdBad) return;
+    if (this.tdG !== G) {
+      this.tdG = G;
+      this.tdP = G.prog(VS_GRID, FS_TIDE, ['tS', 'tN']);
+      this.tdT = G.tex(1, 1, false, false);
+      this.tdC = 1;
+      this.tdL = 0;
+      return; /* linked in a later picture, so that the driver has time */
+    }
+    if (!this.tdL) {
+      try {
+        G.link(this.tdP);
+        this.tdL = 1;
+      } catch (e) {
+        this.tdBad = 1;
+        console.warn('GRAVETIDE: safe ground is painted flat,', e.message);
+        return this.paint(this.I);
+      }
+    }
+    if (!this.td || !this.tdA) return;
+    if (this.tdC) {
+      this.tdC = 0;
+      gl.bindTexture(gl.TEXTURE_2D, this.tdT);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this.tdA[2]);
+    }
+    const u = G.use(this.tdP, [this.tdT, G.fx.noise]),
+      V = G.view;
+    gl.uniform4f(u.uV, 1 / G.W, 1 / G.H, V.z, 0);
+    gl.uniform4f(u.uW, 0, 0, V.x * (1 - V.z) + V.sx, V.y * (1 - V.z) + V.sy);
+    gl.uniform1f(u.uOf, this.top - this.cy);
+    gl.uniform3f(u.uX, this.left - this.cx, this.left, this.wd);
+    gl.uniform1f(u.uOy, ((this.top % WR) + WR) % WR);
+    gl.uniform1f(u.uT, this.cm ? 0 : this.t % 600);
+    gl.uniform1f(u.uK, this.td * (this.mkA ?? 1));
+    gl.bindVertexArray(G.gva);
+    for (const p of [0, 1]) {
+      if (p) gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      else gl.blendFunc(gl.DST_COLOR, gl.ONE_MINUS_SRC_ALPHA);
+      gl.uniform1f(u.uPs, p);
+      gl.drawArrays(gl.TRIANGLES, 0, G.gn);
+    }
+  }
+});
 // ================= 12.0: reading the board. What each square would cost you, how far one of them reaches, who finds you where you point =================
 // The grammar and the reasons: studio/thirteen/READING.md. In I: ground { L: [{ y, c, cost, own, k: safe | hurt | fall, n }], ok, done, after } (the same object is filled while it is shown; ground_() says that there is more of it),
 // figs (the soundings too), free (Move is open: every square to the point), plain (the simple view), faint (somebody is touched: his field lies over it), reach { cells, now }, tracks [[[y, c], ...]] how they walk, ghost { y, c } you where you would stand.
@@ -6188,6 +6296,7 @@ const GEAR_AT = {
         A0 = this.left || 0,
         Q = PQ,
         on = p => p.y >= T && p.y < T + ROWS && p.c >= A0 && p.c < A0 + COLS;
+      this.td = 0;
       if (g?.ok) this.chartOf(x, g, I, on);
       if (I.rise) this.maw(x, I.rise, T, A0); // the Listener (6_din.js)
       const r = I.reach;
@@ -6305,6 +6414,30 @@ const GEAR_AT = {
       x.save();
       x.lineCap = 'round';
       x.lineJoin = 'round';
+      if (this.g && !this.lost && !this.tdBad) {
+        /* on the stones themselves */ this.tideMask(D.safe.size ? safe : null, D.bad.size ? (I.plain ? [bad, null, null, full(D.sea[3])] : [bad, full(D.sea[1]), full(D.sea[2]), full(D.sea[3])]) : []);
+        this.td = dim;
+        x.save();
+        x.clip(safe);
+        for (const [w, l] of [[16, 0.1], [5, 0.42]]) {
+          x.strokeStyle = `rgba(255,243,212,${l * dim})`;
+          x.lineWidth = w;
+          x.beginPath();
+          lay(x, D.shore, 0, 1);
+          x.stroke();
+        }
+        x.restore();
+        /* the lip of the water, on its own side only: the one red there is */ x.save();
+        x.clip(bad);
+        for (const [w, l] of [[30, 0.1], [14, 0.2], [5.5, 0.75]]) {
+          x.strokeStyle = `rgba(206,52,32,${l * dim})`;
+          x.lineWidth = w;
+          x.beginPath();
+          lay(x, D.shore, 0, 1);
+          x.stroke();
+        }
+        x.restore();
+      } else {
       // each depth lies over the one before it, so it darkens step by step
       if (D.bad.size) wash(safe, 1, (I.plain ? [['160,62,36,.26', 0], ['34,2,6,.6', 3]] : [['74,24,16,.42', 0], ['66,14,10,.26', 1], ['58,9,8,.3', 2], ['10,0,3,.62', 3]]).map(([c, i]) => [c, i ? full(D.sea[i]) : bad]));
       if (D.safe.size) {
@@ -6324,6 +6457,7 @@ const GEAR_AT = {
         x.beginPath();
         lay(x, D.shore, -1, 1);
         x.stroke();
+      }
       }
       if (I.free) {
         /* how far you can go */ x.strokeStyle = 'rgba(150,226,214,.4)';
@@ -6480,7 +6614,7 @@ const GEAR_AT = {
       if (this.fgT === L && Math.abs(this.fgA - at) < 0.02) return;
       this.fgT = L;
       this.fgA = at;
-      this.fgL = L.map(q => (p => ({ x0: p.x - p.s * 0.42, x1: p.x + p.s * 0.42, y0: p.y - p.s * 0.36, y1: p.y + p.s * 0.2, k: 6 }))(this.at(q.y, q.c)));
+      this.fgL = L.map(q => (p => ({ x0: p.x - p.s * 0.42, x1: p.x + p.s * 0.42, y0: p.y - p.s * 0.36, y1: p.y + p.s * 0.2, k: 14 }))(this.at(q.y, q.c)));
     },
     // a sore: its sign on lit glass, set in bronze. out: it would be left, and your Guard keeps it off, so the glass is dark
     seal(x, k, X, Y, r, out) {
@@ -7879,7 +8013,7 @@ function dinTone(v) {
         /* where nobody stands */ y = (b.y ??= bs ? Math.min(H * 0.6, this.head(this.hero).y - this.hero.o.S * 0.95 - 30) : this.free_(MX, w / 0.84, hh, b) + z),
         e = eo(Math.min(1, b.t * 2.2)),
         g = Glyph.get(b.s, b.c, z, 700, FG);
-      b.box = { x0: MX - w / 2, x1: MX + w / 2, y0: y - z, y1: y - z + hh + 2 };
+      b.box = { x0: MX - w / 2, x1: MX + w / 2, y0: y - z, y1: y - z + hh + 9 };
       this.soft(x, MX, y + hh / 2 - z * 0.7, Math.min(W * 0.62, 420), hh * 1.15, 0.86 * a);
       x.globalAlpha = a;
       const s = 1 + (1 - e) * 0.16;
@@ -7919,6 +8053,27 @@ function dinTone(v) {
         x.arc(x1, y1, 2.6 * z, 0, 7);
         x.fillStyle = col;
         x.fill();
+      }
+    },
+    // the near half of the rim of your own square, before your feet and over your lamp: pale where nothing gets through, red on dark where it does. The far half lies on the ground (paint, 6_ten.js)
+    ownRim(x) {
+      const g = this.I.ground,
+        m = this.hero,
+        q = g?.ok && m && !g.after && g.L.find(q => q.own);
+      if (!q?.k || q.y !== m.y || q.c !== m.c) return;
+      const G = this.geo,
+        r = q.y + this.off,
+        c = q.c - this.cx,
+        at = (a, b) => [G.xr(c + a, r + b), G.yr(r + b)],
+        z = this.big_(),
+        bad = q.k !== 'safe';
+      x.lineCap = x.lineJoin = 'round';
+      for (const [w, col] of bad ? [[6.5, 'rgba(18,2,3,.9)'], [2.8, '#ff5638']] : [[5, 'rgba(8,12,12,.55)'], [2.4, '#fff3d2']]) {
+        x.lineWidth = w * z;
+        x.strokeStyle = col;
+        x.beginPath();
+        [at(0.05, 0.42), at(0.05, 0.94), at(0.95, 0.94), at(0.95, 0.42)].forEach((p, i) => (i ? x.lineTo(...p) : x.moveTo(...p)));
+        x.stroke();
       }
     },
     // moved aside: a thread to whose it is. Under the life bars and shields, so that it strikes no figure out

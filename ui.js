@@ -3803,7 +3803,7 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
     // what the light, the dark and the heaps on it mean
     const q = !S.quiet && !S.over && A.sel?.t === 'sq' && A.I?.ground?.L.find(q => q.y === y && q.c === c),
       heap = { burn: ['Coals', 'you Burn'], poison: ['Spores', 'you are Poisoned'], bleed: ['Hooks', 'you Bleed'] },
-      li = !q || !q.k ? '' : q.k === 'safe' ? 'Pale ground: nothing gets through to you here.' : `Dark ground: they reach you here.${(q.sore || []).filter(s => heap[s]).map(s => ` ${heap[s][0]}: end the turn here and ${heap[s][1]}.`).join('')}`;
+      li = !q || !q.k ? '' : q.k === 'safe' ? 'Lit ground: nothing gets through to you here.' : `Dark ground: they reach you here.${(q.sore || []).filter(s => heap[s]).map(s => ` ${heap[s][0]}: end the turn here and ${heap[s][1]}.`).join('')}`;
     return `${li ? `<p class="tx">${li}</p>` : ''}${k ? `${k === 'hatch' ? underT(y, c) : ''}<p class="tx"><b>${GROUND[k].n}.</b> ${GROUND[k].d}</p>` : ''}`;
   };
   const loopT = e => {
