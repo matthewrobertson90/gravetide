@@ -11,10 +11,11 @@ Promised: keep the Din only if turns with a real choice go from about 20% to abo
 | Doing the most is right, over three turns, level | 62 ± 4 | 49 ± 4 |
 | A trade, over three turns, level | 15 ± 3 | 15 ± 3 |
 | Holding back is simply better, over three turns, level | 23 ± 4 | 36 ± 4 |
-| Doing the most is right / a trade / holding back better, two over | @O | @N |
+| Doing the most is right / a trade / holding back better, two over | 69 / 12 / 19 (± 4 to 5) | 61 / 16 / 24 (± 4 to 5) |
 | Nobody asks anything of him, level / two over | 37 / 51 | 25 / 36 |
 
-**Yes level with the map, by the measure it was promised in. Two tiers over it, no: it rises by half, to 23, not to 30.** And the three-turn look says what kind of choice it is: the greedy line is wrong more often, so he has to think first. It does not say that there are more turns in which both ways are equally good.
+**Yes level with the map, by the measure it was promised in. Two tiers over it, no: it rises by half, to 23, not to 30.** And the three-turn look says what kind of choice it is. Level with the map the greedy line is wrong more often (62 > 49%), so he has to think first; there are not more turns in which one good thing is given up for another. Two tiers over it the three-turn figures lean the same way but are within the error.
+Played again with other luck the same maps gave 21 > 31 and 15 > 23, and 13.0 won 92 and 96%.
 Not weaker: no card, stone or combination was touched, what a leader's footing holds back is no longer lost, and the Listener takes monsters for him.
 
 ## 2. Does the Din matter?
@@ -98,5 +99,5 @@ Rows with 45 maps have an error of about 2 on "real"; the ones with 90 about 1.3
 - `greed.js` picked the gentler line and judged it on the same play-outs, so it took luck for skill. `weigh.js` judges on others and also judges the same line twice. With 4 play-outs that alone gave 14 to 19% of turns "saved"; with 16 (`SEEDS=16`, used above) 8 to 9%. So the 15% of trades are partly noise in both versions; the difference in "doing the most is right" is not.
 - The one-turn measure has no play-outs and no noise of that kind, but it does not see what a line is worth later.
 - Three values of what the bot thinks a loud turn is worth (`DINW` 0, 6, 14) gave 93 to 98% won on 45 maps: no clear best. 6 stays.
-- `fight.js` was made faster to ask (`flood`, `wakesAt`), same results on the same luck; with `--max-semi-space-size=64` a map takes about a third of the time it did.
+- `flood` and `wakesAt` in `fight.js` are quicker, same results on the same luck: about 15% a map. Always run with `--max-semi-space-size=64`: that saves more.
 - `tests/companies_rules.js` fails on captains in the first WIP commit too: it does not know footing.
