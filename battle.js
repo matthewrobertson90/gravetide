@@ -3503,7 +3503,7 @@ Object.assign(Field.prototype, {
           L.push([j * j * ax + 2 * j * k * mx + k * k * bx, j * j * ay + 2 * j * k * my + k * k * by + sag]);
         }
         x.globalAlpha = cut ? 0.7 : pv ? 0.5 : 1;
-        this.haul(x, L, 'chain', q.s * 0.15, cut ? '' : 'harp');
+        this.haulLine(x, L, 'chain', q.s * 0.15, cut ? '' : 'harp');
         x.globalAlpha = 1;
         continue;
       }
@@ -6638,7 +6638,7 @@ const GEAR_AT = {
       if (l) plate_(x, l, k, x0, y0, w, h);
       return !!l;
     },
-    haul(x, L, k, h, end) {
+    haulLine(x, L, k, h, end) {
       const l = this.gear();
       if (!l) return;
       lay_(x, l, k, L, h, 0, 5);
