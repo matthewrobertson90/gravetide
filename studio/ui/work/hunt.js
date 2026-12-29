@@ -115,7 +115,7 @@ const uHunt = (() => {
   // the same over the board: to change your mind, and after a win. won: what was just won
   X.sheet = (R, ask, won) => {
     const H = OPEN.hunt(R.h);
-    ask.innerHTML = `<div class="g-sheet g-hs"><div class="ohd2"><h2>${won ? 'Who is next?' : 'What do you want to win?'}</h2></div>${three(H, 1)}${whom(H, R.w.o.p)}<div class="g-hb">${won ? '<button class="bare g-b g-big" data-g="p:home">Go home</button>' : ''}<button class="bare g-b g-big go" data-g="close">${won ? after(H) : 'Go on'}</button></div></div>`;
+    ask.innerHTML = `<div class="g-sheet g-hs"><div class="ohd2"><h2>${won ? 'Who is next?' : 'What do you want to win?'}</h2></div>${three(H, 1)}${whom(H, R.w.o.p)}<div class="g-hb">${won ? '<button class="bare g-b g-big" data-g="p:home">Go home</button>' : ''}<button class="bare g-b g-big go" data-g="close">Go on</button></div></div>`;
     ask.hidden = false; X.won = won;
   };
   X.pick = (R, i, ask) => { if (OPEN.huntPick(R.h, i, R)) { sfx('card'); FIGHT.paint(); } X.sheet(R, ask, X.won); };
@@ -124,7 +124,7 @@ const uHunt = (() => {
     let keep = 0; const it = q.k === 'item' && R.h.bag.find(x => x.id === q.it.id), won = `${who(q)} ${pro(q)[3]} beaten`, to = () => document.querySelector('#fight .g-pack'),
       next = () => { if (it && !keep && R.quiet) { uTwear(it); R.kit(); FT.refit(R.S, R.K); FIGHT.hand(); } pend(); FIGHT.paint(); X.sheet(R, ask, 1); };
     (R.w.o.hz ??= []).push(it ? { k: 'item', it: { ...it } } : q.k === 'rig' ? { k: 'rig', r: q.r, n: 1 } : { k: 'ember', c: q.c, n: q.n });
-    const p = it ? uPrize.item(it) : q.k === 'rig' ? { r: 2, z: 3, art: art(q), n: name(q), lines: [RIGS[q.r].d] } : { r: 2, z: 3, art: art(q), n: name(q), lines: ['Embers change something you have found, for good. In Gear, touch what you wear, then Embers.'] };
+    const p = q.k === 'item' ? uPrize.item(it || q.it) : q.k === 'rig' ? { r: 2, z: 3, art: art(q), n: name(q), lines: [RIGS[q.r].d] } : { r: 2, z: 3, art: art(q), n: name(q), lines: ['Embers change something you have found, for good. In Gear, touch what you wear, then Embers.'] };
     p.kind = p.kind ? `${won}. ${p.kind}` : won;
     uPrize.show(p, { to, done: next, ...(it ? { go: 'Wear it now', alt: ['Keep it for later', () => { keep = 1; }] } : {}) });
   };
@@ -132,7 +132,11 @@ const uHunt = (() => {
   let due = null;
   X.ev = e => {
     if (e.won) due = e.won;
-    else if (e.gone) sfx('drop1');
+    else if (e.gone) {
+      const q = OPEN.hunt(h).it;
+      sfx('drop1');
+      if (!e.left) F?.big?.(`${cap(who(q))} ${pro(q)[3]} alone`, '#f3b561', '', 0);
+    }
   };
   // said in the line under the board until he does something else
   X.told = R => {

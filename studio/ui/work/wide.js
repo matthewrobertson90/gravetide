@@ -2,7 +2,7 @@
 const uShr = (() => {
   const X = {}, q = (s, r = document) => r.querySelector(s), low = n => String(n).replace(/^The /, 'the '), up = s => String(s).replace(/^./, c => c.toUpperCase()), nt = e => `${e.n ? `<b>${esc(e.n)}.</b> ` : ''}${esc(e.s)}${/[.\u201d]$/.test(e.s) ? '' : '.'}`;
   const O = R => R.w.o, open = R => !!R.map.open, unsafe = R => R.S.got.slice(O(R).bank).filter(g => g.k !== 'salt').length;
-  const COL = { amber: '#f3b561' }, seaOf = R => O(R).sea, sunkSay = (p, k) => (OPEN.shutSay ? OPEN.shutSay(h, p, k) : '') || `Under water. Win a tier ${OPEN.need(p, k)} chart.`;
+  const COL = { amber: '#f3b561' }, seaOf = R => O(R).sea, sunkSay = (p, k) => (s => (s ? s + '.' : ''))(OPEN.shutSay(h, p, k));
   // ---------- what c.js asks for ----------
   X.note = L => L.slice(-2).map(e => `<b class="${e.way ? 'wrn g-nt' : 'ok'}">${nt(e)}</b>`).join(' '); X.callable = R => open(R) && !R.quiet ? OPEN.canCall(R) : null;
   // under the strip: what has just happened, what he would lose, and on the first trips the choice and how to walk. Nothing here sends him anywhere
@@ -11,7 +11,9 @@ const uShr = (() => {
       gone = uHunt.told(R),
       n = unsafe(R),
       new_ = (R.h.open.trips || 0) < 2 && !OPEN.hunt(R.h).w;
-    if (gone || L.length) return `${strip}<p class="do">${[gone, ...L.slice(gone ? -1 : -2).map(nt)].filter(Boolean).join(' ')}</p>`;
+    /* what they have done to the hunt first, and then the rest in brief: two lines are all there is */
+    if (gone) L = L.slice(-1).flatMap(e => (e.b == null ? [e] : e.b ? [{ n: e.n, s: e.b }] : []));
+    if (gone || L.length) return `${strip}<p class="do">${[gone, ...L.slice(-2).map(nt)].filter(Boolean).join(' ')}</p>`;
     const t = n ? `${n} ${n === 1 ? 'thing' : 'things'} you carry ${n === 1 ? 'is' : 'are'} only safe at a landing.` : new_ && !O(R).fights ? `${uHunt.choice(OPEN.hunt(R.h))} Tap a square to walk.` : new_ ? 'A fight won gives back a little life, a landing all of it.' : '';
     return strip + (t ? `<p class="do">${t.trim()}</p>` : '');
   };
@@ -61,7 +63,9 @@ const uShr = (() => {
       on = O(R).to,
       him = all.find(t => t.id === 'hunt'),
       did = t => (t.k === 'pack' && t.id !== 'hunt' ? OPEN.worth(R.h, O(R).p, R.w.packs.find(p => p.key === t.id)) : 0),
-      rest = all.filter(t => t !== him).sort((a, b) => (b.k === 'land' && b.v < 0) - (a.k === 'land' && a.v < 0) || (H.left ? !!did(b) - !!did(a) : 0) || a.v - b.v),
+      // where he would only get by waking somebody else comes after what he can walk to, what does nothing for the hunt after what does, and where the hunted one himself lies across the way comes last
+      stop = t => { const p = across(R, t.y, t.c); return !p ? 0 : p.kind === 6 ? 3 : 1; },
+      rest = all.filter(t => t !== him).map(t => ({ ...t, a: stop(t), w: H.left ? +!did(t) : 0, l: +!(t.k === 'land' && t.v < 0) })).sort((a, b) => a.l - b.l || (a.a > 2) - (b.a > 2) || a.w - b.w || a.a - b.a || a.v - b.v),
       say = t => {
         const p = t.k === 'pack' && R.w.packs.find(p => (t.id === 'hunt' ? p.kind === 6 : p.key === t.id));
         if (!p) return esc(t.s);
@@ -145,7 +149,7 @@ const uShr = (() => {
     ask.hidden = false;
     const cv = q('canvas', ask),
       wide = innerWidth > 560;
-    paint(cv, R, Math.min((wide ? Math.min(innerWidth, 900) * 0.5 : innerWidth - 70) / R.w.w, (innerHeight - (wide ? 90 : 330)) / R.w.h), v && !v.p && !v.bell && [v.y, v.c], 1);
+    paint(cv, R, Math.min((wide ? Math.min(innerWidth, 900) * 0.5 : innerWidth - 70) / R.w.w, (innerHeight - (wide ? 90 : v ? 330 : 440)) / R.w.h), v && !v.p && !v.bell && [v.y, v.c], 1);
     cv.onclick = e => {
       const r = cv.getBoundingClientRect(),
         y = (e.clientY - r.top) / cv._s - 0.5,

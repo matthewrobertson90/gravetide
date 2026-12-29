@@ -363,7 +363,7 @@ const FIGHT = (() => {
       else if (e.t === 'scroll' && S.w.open) e.units = S.foes.filter(x => x.slp && x.hp > 0 && FT.on(S, x.y, x.c)).map(unitOf);
       else if (e.t === 'things') e.L = thingsOf();
       else if (e.t === 'note') notes.push(e);
-      else if (e.t === 'first') notes.push({ n: e.prize ? `${uCap(e.n)}, the first time` : uCap(e.n), s: `${e.prize ? uCap(e.prize) + '. ' : ''}${e.line.replace(/\.$/, '')}` });
+      else if (e.t === 'first') notes.push({ n: e.prize ? `${uCap(e.n)}, the first time` : uCap(e.n), s: `${e.prize ? uCap(e.prize) + '. ' : ''}${e.line.replace(/\.$/, '')}`, b: e.prize ? uCap(e.prize) : '' });
       else if (e.t === 'wake' && S.w.open && uHunt.met(C, e)) Object.assign(e, { n: uHunt.met(C, e) }, ORDERS[e.order] ? { on: ORDERS[e.order].n, os: orderText(e.order, S), ic: ORDERS[e.order].ic } : {});
       else if (e.t === 'wake' && (ORDERS[e.order] || e.way)) Object.assign(e, ORDERS[e.order] ? { on: ORDERS[e.order].n, os: orderText(e.order, S), ic: ORDERS[e.order].ic } : {});
       else if (e.t === 'wake' && e.pk === 0 && S.aim && AIMS.ok(S.aim.k)) Object.assign(e, (q => ({ n: q.n, on: q.how, os: q.do, ic: 'blade' }))(AIMS.INFO[S.aim.k]));
