@@ -363,7 +363,8 @@ const FIGHT = (() => {
       else if (e.t === 'scroll' && S.w.open) e.units = S.foes.filter(x => x.slp && x.hp > 0 && FT.on(S, x.y, x.c)).map(unitOf);
       else if (e.t === 'things') e.L = thingsOf();
       else if (e.t === 'note') notes.push(e);
-      else if (e.t === 'first') notes.push({ n: `${uCap(e.n)}, the first time`, s: `${uCap(e.prize)}. ${e.line.replace(/\.$/, '')}` });
+      else if (e.t === 'first') notes.push({ n: e.prize ? `${uCap(e.n)}, the first time` : uCap(e.n), s: `${e.prize ? uCap(e.prize) + '. ' : ''}${e.line.replace(/\.$/, '')}` });
+      else if (e.t === 'wake' && S.w.open && uHunt.met(C, e)) Object.assign(e, { n: uHunt.met(C, e) }, ORDERS[e.order] ? { on: ORDERS[e.order].n, os: orderText(e.order, S), ic: ORDERS[e.order].ic } : {});
       else if (e.t === 'wake' && (ORDERS[e.order] || e.way)) Object.assign(e, ORDERS[e.order] ? { on: ORDERS[e.order].n, os: orderText(e.order, S), ic: ORDERS[e.order].ic } : {});
       else if (e.t === 'wake' && e.pk === 0 && S.aim && AIMS.ok(S.aim.k)) Object.assign(e, (q => ({ n: q.n, on: q.how, os: q.do, ic: 'blade' }))(AIMS.INFO[S.aim.k]));
       else if (e.t === 'broke') e.on = ORDERS[e.k].n;
@@ -1791,7 +1792,7 @@ return q && !['din', 'pinch'].includes(q[0]) ? `<b class="wrn">${q[1]} of what h
         .find(q => T[FT.key(S, ...q)] && !Object.keys(FT.wakesAt(S, ...q)).length && !trial(...q).up.length);
     },
     walkOn = R => {
-      const t = OPEN.targets(R, 9)[0];
+      const t = uShr.dest(R); // only to where he said he is going
       let q,
         did = false;
       for (let g = 0; g < 12 && t && S.quiet && !R.ask && (q = farOn(t)) && R.step(...q); g++) did = true;
@@ -1801,9 +1802,10 @@ return q && !['din', 'pinch'].includes(q[0]) ? `<b class="wrn">${q[1]} of what h
       if (!S.quiet || S.over || C.ask) return null;
       if (!S.w.open) return (w => (w?.wake ? { t: 'Wake them', s: w.wake, go: 1 } : null))(nextWalk()); // whom you can see by name, whoever lies further up not yet
       if (A.on?.n === C.n && A.on.C === C) return A.on.v;
-      const t = OPEN.targets(C, 9)[0],
+      const t = uShr.dest(C),
+        none = !t && !OPEN.targets(C, 9).length,
         [, a, b] = uShr.end(C, 1);
-      return (A.on = { n: C.n, C, v: t && farOn(t) ? null : { t: !t ? a : t.k === 'pack' ? 'Wake them' : 'Go on', s: b } }).v;
+      return (A.on = { n: C.n, C, v: none ? { t: a, s: b } : !t || farOn(t) ? null : { t: t.k === 'pack' ? 'Wake them' : 'Go on', s: b } }).v;
     },
     onBtn = () => (w => (w ? `<button class="bare g-b g-do g-on" data-g="on">${w.t}</button><p class="do"><b>${esc_(w.s)}.</b>${w.go ? ' You walk the marked way, and they wake.' : ''}</p>` : ''))(onNext());
   // what you would lose stands in the line along the top: in few words if there is no room for all of them, then instead of the name of the shore, and at the narrowest the count on the pack alone says it
@@ -2355,7 +2357,7 @@ return q && !['din', 'pinch'].includes(q[0]) ? `<b class="wrn">${q[1]} of what h
     if (k === 'on' || (k === 'end' && S.quiet)) {
       if (!S.quiet) return;
       if (k === 'end' && onNext()) return word(dull(b || E.end), midOf(E.end));
-      if (S.w.open) return k === 'on' ? uShr.go(C) : act(walkOn); /* End turn's place walks only as far as wakes nobody */
+      if (S.w.open) return k === 'on' || !uShr.dest(C) ? uShr.go(C) : act(walkOn); /* End turn's place walks only as far as wakes nobody */
       const w = nextWalk();
       if (w) walkTo(w.y, w.c);
     } else if (k === 'end') {

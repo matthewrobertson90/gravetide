@@ -18,13 +18,12 @@
 .wsh{display:flex;justify-content:center;gap:6px}.hb .wsh button{min-height:44px;padding:0 14px;background:none!important;border:0!important;border-image:none!important;box-shadow:none!important;color:#b3ad9c;font-weight:600}.hb .wsh button.on{color:#fff3dc;text-decoration:underline;text-decoration-color:#a8783a;text-underline-offset:6px}
 .otr{display:flex;align-items:center;justify-content:center;gap:16px;margin:12px auto}.otr button{width:52px;height:48px;font-size:24px}.otr>div{min-width:150px}.otr b{display:block;font:700 22px/1.1 "Gravetide Display",serif}.otr small{font-size:15px}
 .oli{margin:0 auto 14px;max-width:32em;color:#d8cfbc}.oli b{color:#fff3dc}
-.oms{padding:12px 16px;background:#05090bb8;border-radius:4px;text-align:left}.oms>small{color:#f3b561;font-size:14px;font-weight:600}.oms>b{display:block;font:700 19px/1.2 "Gravetide Text",sans-serif;margin:2px 0}.oms p{margin:4px 0 0;color:#cfc7b4}.oms .orw{color:#fff3dc}.oms button{margin-top:10px}.omt{color:#b3ad9c;font-size:14px}
-.oslip .oms{margin-top:4px}@media(max-height:860px){.oslip .owh{display:none}}
+@media(max-height:860px){.oslip .owh{display:none}}
 /* the shore from above on Set out, and one place read beside it */
 .osg{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:center;text-align:left;margin-top:8px}.osm{position:relative;height:clamp(230px,calc(100vh - 408px),500px);line-height:0;box-shadow:0 0 0 1px #000,0 6px 24px #000a}.osm canvas,.g-map canvas{width:100%;height:100%;display:block}.osm .pbt,.g-map .pbt{line-height:1.1;z-index:2}.hb .osm .pbt,#fight .g-map .pbt{background:none!important;border:0!important;border-image:none!important;box-shadow:none!important;min-height:0;padding:0;cursor:pointer;color:#eee3cd}
-.g-map{position:relative}.ost h2{font:400 30px/1.05 "Gravetide Display",serif;margin:0}.ost h2 em{font-style:normal;color:#f3b561}.ost p{margin:5px 0;color:#cfc7b4}.ost .opz b{color:#fff3dc;font-weight:600}.ost .oln{color:#e6dcc6}.ost .oms{margin:12px 0 0;padding:10px 12px}.ost .omt{margin-top:12px}.ost .lso{font-size:16px}
+.g-map{position:relative}.ost h2{font:400 30px/1.05 "Gravetide Display",serif;margin:0}.ost h2 em{font-style:normal;color:#f3b561}.ost p{margin:5px 0;color:#cfc7b4}.ost .opz b{color:#fff3dc;font-weight:600}.ost .oln{color:#e6dcc6}.ost .lso{font-size:16px}
 .osm .pmk>span,.g-map .pmk>span{font-size:12.5px;line-height:1.05}
-@media(max-width:599px){.osg{gap:12px;grid-template-columns:auto minmax(0,1fr);align-items:start}.osm{height:min(44vh,370px)}.osm .pmk>span{display:none}.ost h2{font-size:24px}.ost p{font-size:14.5px}.ost .oms{padding:8px 10px}.ost .oms>b{font-size:16px}.g-map .pmk:not(.on)>span{display:none}}
+@media(max-width:599px){.osg{gap:12px;grid-template-columns:auto minmax(0,1fr);align-items:start}.osm{height:min(44vh,370px)}.osm .pmk>span{display:none}.ost h2{font-size:24px}.ost p{font-size:14.5px}.g-map .pmk:not(.on)>span{display:none}}
 .unt.sea b{color:#8fd3cb}.lrg.flr::before{filter:brightness(.7)}.rnw b{color:#f3b561}
 #sheet.urise .foot .go{flex:1;white-space:nowrap;padding-inline:8px}
 @media(max-width:899px),(max-height:819px){.osm .pmk:not(.on)>span{display:none}}
@@ -36,3 +35,9 @@
 #fight .g-info:is(.t1,.t2,.t3) .g-nt{display:none}#fight .g-info.t4 .g-do[data-g=call] small{display:none}
 @media(max-width:480px){#fight.g-ords .g-name span:has(button){font-size:0}#fight.g-ords .g-name span button{font-size:13px}}
 @media(max-width:480px){#fight .g-info.t4{padding-block:2px 0}#fight .g-info.t4:has(.g-do[data-g=call]) p{font-size:12px;line-height:1.14}#fight .g-info.t4 .g-do[data-g=call]{max-width:112px;font-size:14px;padding:2px 9px 3px;margin:0 0 0 6px}}
+
+/* the rows beside the plan: a place, its number, how hard it is and what it does for the hunt */
+#fight .g-hunt{padding-right:10px}#fight .g-hunt .hcr{--z:36px;margin:-4px 0 -2px}.g-hunt .ght small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.g-hs .hcr{--z:50px}.g-plans .hcr{--z:44px}.g-plans .hwh{display:block}.g-plans .hcr{margin-bottom:4px}
+#fight .g-row .g-rs{font-style:normal;color:#cfc7b4;font-weight:600}#fight .g-row.goal{box-shadow:inset 0 0 0 1px #f3b56155}#fight .g-row.sel b::after{content:"";display:inline-block;width:7px;height:7px;margin-left:7px;border-radius:50%;background:#f3b561;vertical-align:2px}
+.g-dw{color:#fff3dc;font-weight:600}.g-tp{color:#a59f8f}.g-ms{margin-top:12px!important;padding-top:9px;border-top:1px solid #ffffff1c;color:#b3ad9c;font-size:14.5px}.g-ms small{display:block;color:#8b8676;font-size:13px}
+@media(max-width:599px){#fight .g-hunt .hcr{--z:32px}.g-plans .hqc{display:none}}

@@ -1,4 +1,4 @@
-// ================= the hunt on the screen: who has what, whom you go after, how far it is, and the three others when it is won. Rules: open.js (OPEN.hunt). Set out and the plan are wide.js. Styles: further.css =================
+// ================= the hunt on the screen: who has what, where he is, how hard he is with the people he has left, and the three others when it is won. Rules: open.js (OPEN.hunt). Set out and the plan are wide.js. Styles: further.css =================
 const uHunt = (() => {
   const X = {},
     face = q => `mon/${q.who}`,
@@ -27,53 +27,132 @@ const uHunt = (() => {
       m1 = Math.max(1, Math.round(GEAR.might({ ...h, gear: { ...h.gear, [c.slot]: q.it } }, c.K1) * 10) / 10);
     return `${m1 > m0 ? `<b class="hqs">Strength ${MIGHT.fmt(m0)} to ${MIGHT.fmt(m1)}.</b> ` : ''}${esc(say)}${am ? ` <em>${am}.</em>` : ''}`;
   };
-  const pips = H => `<span class="hpp" role="img" aria-label="${H.n} of ${H.need}">${Array.from({ length: H.need }, (_, i) => `<i class="${i < H.n ? 'on' : ''}"></i>`).join('')}</span>`;
-  X.pips = pips;
-  const till = H => (H.big ? 'This time all three have a Named item.' : H.till === 1 ? 'Win this one, and next time all three have a Named item.' : `After ${H.till} hunts, all three have a Named item.`);
-  X.how = H => {
-    const q = H.it, left = H.need - H.n;
-    return H.out ? `<b>${esc(who(q))} ${q.who === 'r_twins' ? 'are' : 'is'} out on the shore.</b> Win, and it is yours.` : `<b>Beat ${left}${H.n ? ' more' : ''} place${left > 1 ? 's' : ''}</b> and ${OPEN.huntHas(q, 'comes').replace(/^./, c => c.toLowerCase())} out to fight you for it.${q.k === 'item' && q.it.t > OPEN.sea(h) ? ` <span class="hqx">It is tier ${q.it.t}, a tier above your best chart.</span>` : ''}`;
+  // ---------- the same few facts everywhere: who, where, how hard now, how many with him. Every figure is asked of OPEN.hunt ----------
+  const PRO = { r_twins: ['they', 'them', 'their', 'are', 'have'], r_widow: ['she', 'her', 'her', 'is', 'has'] },
+    pro = q => PRO[q.who] || ['he', 'him', 'his', 'is', 'has'],
+    NUM = ['nobody', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'],
+    num = n => NUM[n] ?? String(n),
+    lower = s => String(s).replace(/^./, c => c.toLowerCase());
+  X.num = num;
+  X.pro = pro;
+  X.who = who;
+  // how he stands to you, as the end of a sentence: "she is hard for you", "he would kill you"
+  const stands = (q, S) => {
+    const w = MIGHT.word(h, S),
+      [s, , , is] = pro(q);
+    return `${s} ${w.k === 4 ? `<em class="mw ${w.cls}">would kill you</em>` : `${is} <em class="mw ${w.cls}">${lower(w.n)}</em> for you`}`;
+  };
+  X.place = (H, p) => {
+    const k = OPEN.huntAt(h, p);
+    return k ? uThe(OPEN.PLACES[p].spots[k][0]) : '';
+  };
+  // where he is, who is with him, and what that makes of him now and alone. Two short sentences
+  X.truth = (H, p) => {
+    const q = H.it,
+      [s, , his, is] = pro(q),
+      at = X.place(H, p),
+      a = MIGHT.word(h, H.S),
+      b = MIGHT.word(h, H.S0),
+      em = w => `<em class="mw ${w.cls}">${lower(w.n)}</em>`,
+      alone = !H.left || a.k === b.k ? '' : a.k === 4 ? `, and ${is} ${em(b)} alone` : `, ${em(b)} alone`;
+    return `<b>${esc(who(q))}</b> ${is} ${H.left ? '' : 'alone '}${at ? `at ${esc(at)}` : 'out there'}${H.left ? ` with ${num(H.left)} of ${his} people` : ''}. ${cap(stands(q, H.S))} now${alone}.`;
+  };
+  // the one choice there is, said until he has won somebody's thing once
+  X.choice = H => {
+    const [, o, his] = pro(H.it);
+    return H.w || !H.left ? '' : `Go straight for ${o}, or beat other places first: each draws some of ${his} people away.`;
+  };
+  // himself and whoever is still with him, as small figures. Nothing marks where one stood: it is a crowd, and it gets thinner. off: those who are leaving just now, drawn once more on their way out
+  let left_ = null,
+    seen_ = null;
+  X.crowd = (H, off = []) => {
+    const L = [...(H.with || []).slice(0, H.left).map(k => [k, 0]), ...off.map(k => [k, 1])];
+    return `<span class="hcr ${L.length > 5 ? 'many' : ''}" role="img" aria-label="${esc(who(H.it))}, with ${num(H.left)}"><b>${uPic(face(H.it))}</b>${L.map(([k, x], i) => `<i class="${x ? 'off' : ''}" style="--i:${i}">${uPic('mon/' + k)}</i>`).join('')}</span>`;
+  };
+  // what a place does for the hunt, never more than there are people left
+  X.draws = (H, n, long) => {
+    const k = Math.min(n, H.left);
+    if (!H.left) return '';
+    if (long) return k ? `Beat it, and ${num(k)} ${k > 1 ? 'leave' : 'leaves'} ${uThe(who(H.it))}.` : `It draws nobody away from ${uThe(who(H.it))}. It is far below you.`;
+    return k ? `Draws ${num(k)} away` : 'Draws nobody away';
   };
   // the three of them. in a fight's window the same buttons speak to it (data-g) and not to the town (data-a)
   const three = (H, on) =>
-    `<div class="hq3 ${H.out ? 'out' : ''}">${H.L.map((q, i) => `<button class="bare hq r${rar(q)} ${i === H.on ? 'on' : ''}" ${on ? `data-g="p:hq:${i}"` : `data-a="hq" data-v="${i}"`} aria-pressed="${i === H.on}" ${H.out && i !== H.on ? 'disabled' : ''}><span class="hqa"><span class="it r${rar(q)}">${art(q)}</span><span class="hqf">${uPic(face(q))}</span></span><span class="hqt"><small>${kind(q)}</small><b>${esc(name(q))}</b><small class="hqw">${esc(who(q))}</small></span></button>`).join('')}</div><p class="hqd r${rar(H.it)}">${does(H.it)}</p>`;
-  // Set out: the right side of the shore, when no place on it has been tapped
-  X.out = (p, also) => {
+      `<div class="hq3">${H.L.map((q, i) => `<button class="bare hq r${rar(q)} ${i === H.on ? 'on' : ''}" ${on ? `data-g="p:hq:${i}"` : `data-a="hq" data-v="${i}"`} aria-pressed="${i === H.on}"><span class="hqa"><span class="it r${rar(q)}">${art(q)}</span><span class="hqf">${uPic(face(q))}</span></span><span class="hqt"><small>${kind(q)}</small><b>${esc(name(q))}</b><small class="hqw">${esc(who(q))}</small></span></button>`).join('')}</div><p class="hqd r${rar(H.it)}">${does(H.it)}</p>`,
+    whom = (H, p) => `<div class="hwh">${X.crowd(H)}<p class="hqh">${X.truth(H, p)}${(c => (c ? ` <span class="hqc">${c}</span>` : ''))(X.choice(H))}</p></div>`;
+  X.whom = whom;
+  // Set out: the right side of the shore, when no other place on it has been tapped
+  X.out = p => {
     const H = OPEN.hunt(h);
-    return `<div class="ohd2"><h2>${H.out ? `${esc(who(H.it))} ${H.it.who === 'r_twins' ? 'are' : 'is'} waiting` : 'What do you want to win?'}</h2>${pips(H)}</div><p class="hqh">${X.how(H)}</p><div class="ohw">${three(H)}<p class="hqb">${till(H)}</p>${also || ''}</div>`;
+    return `<div class="ohd2"><h2>What do you want to win?</h2></div><div class="ohw">${three(H)}</div>${whom(H, p)}`;
   };
-  // the first sight of a shore: the three things themselves
-  X.first = () => `<div class="hf3">${OPEN.hunt(h).L.map(q => `<span><span class="it r${rar(q)}">${art(q)}</span><b>${esc(name(q))}</b></span>`).join('')}</div>`;
-  X.button = () => { const H = OPEN.hunt(h); return `<button class="go hd2" data-a="ohunt">Go after ${esc(uThe(who(H.it)))}</button>`; };
+  // the first sight of a shore: the three things themselves, and who has them
+  X.first = () => `<div class="hf3">${OPEN.hunt(h).L.map(q => `<span><span class="hqa"><span class="it r${rar(q)}">${art(q)}</span><span class="hqf">${uPic(face(q))}</span></span><b>${esc(name(q))}</b></span>`).join('')}</div>`;
+  const after = H => `Go after ${esc(uThe(who(H.it)))}`;
+  X.button = () => `<button class="go hd2" data-a="ohunt">${after(OPEN.hunt(h))}</button>`;
   acts.hq = i => { if (OPEN.huntPick(h, +i)) { sfx('card'); save(); HB.open('slip'); } };
-  // ---------- while he walks: one line that is always there, with the thing itself ----------
-  X.strip = R => {
-    const H = OPEN.hunt(R.h), q = H.it, p = OPEN.huntUp(R);
-    return `<button class="bare g-hunt ${p ? 'out' : ''}" data-g="p:hunt"><span class="it r${rar(q)}">${art(q)}</span><span class="ght"><b>${p ? `${esc(who(q))} ${q.who === 'r_twins' ? 'are' : 'is'} at ${esc(uThe(OPEN.PLACES[R.w.o.p].spots[p.at][0]))}` : esc(name(q))}</b><small>${p ? `Win, and it is yours: ${esc(name(q))}` : `${esc(who(q))} ${q.who === 'r_twins' ? 'have' : 'has'} it. ${H.need - H.n} to go`}</small></span>${p ? `<span class="hqf">${uPic(face(q))}</span>` : pips(H)}</button>`;
+  // where he stands on the map of the shore, over the place he has taken
+  X.mark = (p, a, on) => {
+    const H = OPEN.hunt(h),
+      k = OPEN.huntAt(h, p),
+      P = OPEN.PLACES[p];
+    if (!k) return '';
+    const [y, c] = P.at[k];
+    return `<button class="bare pbt hmk ${on ? 'on' : ''}" ${a} style="left:${(((c + 0.5) / P.w) * 100).toFixed(2)}%;top:${(((y + 0.5) / P.h) * 100).toFixed(2)}%" aria-label="${esc(who(H.it))}, strength ${H.S}"><span class="hqf">${uPic(face(H.it))}</span><b class="mw ${MIGHT.word(h, H.S).cls}">${+MIGHT.fmt(H.S)}</b></button>`;
   };
-  // the same three over the board: to change your mind, and after a win. won: what was just won
+  // ---------- while he walks: one line that is always there. The thing, who has it, where, how hard now, and the figures ----------
+  X.strip = R => {
+    const H = OPEN.hunt(R.h),
+      q = H.it,
+      w = MIGHT.word(h, H.S),
+      at = X.place(H, R.w.o.p);
+    // whoever stood here the last time this was drawn and is missing now has gone
+    if (seen_ && seen_.R === R && seen_.w === H.w && H.left < seen_.L.length) left_ = { R, n: R.n, who: seen_.L.slice(H.left), t: performance.now() };
+    seen_ = { R, w: H.w, L: (H.with || []).slice() };
+    const off = left_ && left_.R === R && left_.n === R.n && performance.now() - left_.t < 2200 ? left_.who : [];
+    return `<button class="bare g-hunt" data-g="p:hunt"><span class="it r${rar(q)}">${art(q)}</span><span class="ght"><b>${esc(who(q))}</b><small><em class="mw ${w.cls}">${w.n}</em>${at ? `, at ${esc(at)}` : ''}</small></span>${X.crowd(H, off)}</button>`;
+  };
+  // the same over the board: to change your mind, and after a win. won: what was just won
   X.sheet = (R, ask, won) => {
     const H = OPEN.hunt(R.h);
-    ask.innerHTML = `<div class="g-sheet g-hs"><div class="ohd2"><h2>${won ? 'Who is next?' : H.out ? `${esc(who(H.it))} ${H.it.who === 'r_twins' ? 'are' : 'is'} waiting` : 'What do you want to win?'}</h2>${won ? '' : pips(H)}</div><p class="hqh">${X.how(H)}</p>${three(H, 1)}<p class="hqb">${till(H)}</p><div class="g-hb">${won ? '<button class="bare g-b g-big" data-g="p:home">Go home</button>' : ''}<button class="bare g-b g-big go" data-g="close">Go on</button></div></div>`;
+    ask.innerHTML = `<div class="g-sheet g-hs"><div class="ohd2"><h2>${won ? 'Who is next?' : 'What do you want to win?'}</h2></div>${three(H, 1)}${whom(H, R.w.o.p)}<div class="g-hb">${won ? '<button class="bare g-b g-big" data-g="p:home">Go home</button>' : ''}<button class="bare g-b g-big go" data-g="close">${won ? after(H) : 'Go on'}</button></div></div>`;
     ask.hidden = false; X.won = won;
   };
-  X.pick = (R, i, ask) => { if (OPEN.huntPick(R.h, i)) { sfx('card'); FIGHT.paint(); } X.sheet(R, ask, X.won); };
+  X.pick = (R, i, ask) => { if (OPEN.huntPick(R.h, i, R)) { sfx('card'); FIGHT.paint(); } X.sheet(R, ask, X.won); };
   // the moment itself: the thing, alone, and put on here if it is something to wear. Only then the next three
   X.prize = (R, ask, q) => {
-    let keep = 0; const it = q.k === 'item' && R.h.bag.find(x => x.id === q.it.id), won = `${who(q)} ${q.who === 'r_twins' ? 'are' : 'is'} beaten`, to = () => document.querySelector('#fight .g-pack'),
+    let keep = 0; const it = q.k === 'item' && R.h.bag.find(x => x.id === q.it.id), won = `${who(q)} ${pro(q)[3]} beaten`, to = () => document.querySelector('#fight .g-pack'),
       next = () => { if (it && !keep && R.quiet) { uTwear(it); R.kit(); FT.refit(R.S, R.K); FIGHT.hand(); } pend(); FIGHT.paint(); X.sheet(R, ask, 1); };
     (R.w.o.hz ??= []).push(it ? { k: 'item', it: { ...it } } : q.k === 'rig' ? { k: 'rig', r: q.r, n: 1 } : { k: 'ember', c: q.c, n: q.n });
     const p = it ? uPrize.item(it) : q.k === 'rig' ? { r: 2, z: 3, art: art(q), n: name(q), lines: [RIGS[q.r].d] } : { r: 2, z: 3, art: art(q), n: name(q), lines: ['Embers change something you have found, for good. In Gear, touch what you wear, then Embers.'] };
     p.kind = p.kind ? `${won}. ${p.kind}` : won;
     uPrize.show(p, { to, done: next, ...(it ? { go: 'Wear it now', alt: ['Keep it for later', () => { keep = 1; }] } : {}) });
   };
-  // what the picture is told: he comes out, and it is won
+  // ---------- what happens on the board: some of them leave him, he is met, he is beaten ----------
   let due = null;
-  X.ev = e => { due = e.out ? 'out' : e.won || due; if (!e.out && !e.won) sfx('drop1'); };
+  X.ev = e => {
+    if (e.won) due = e.won;
+    else if (e.gone) sfx('drop1');
+  };
+  // said in the line under the board until he does something else
+  X.told = R => {
+    if (!left_ || left_.R !== R || left_.n !== R.n) return '';
+    const H = OPEN.hunt(R.h),
+      q = H.it,
+      [, o] = pro(q),
+      n = left_.who.length;
+    return `<b class="ok">${cap(num(n))} ${n > 1 ? 'leave' : 'leaves'} ${esc(uThe(who(q)))}.</b> ${H.left ? `${cap(num(H.left))} ${H.left > 1 ? 'are' : 'is'} still with ${o}` : `Nobody is with ${o} any more`}, and ${stands(q, H.S)} now.`;
+  };
+  // he wakes: his name, and what he has on him
+  X.met = (R, e) => {
+    const H = OPEN.hunt(R.h);
+    return H && R.w.packs[e.pk]?.kind === 6 ? `${cap(who(H.it))}, with ${OPEN.huntThing(H.it)}` : '';
+  };
   X.rest = (R, ask) => {
-    const d = due; due = null; if (!d || R.over) return;
-    if (d === 'out') { const q = OPEN.hunt(R.h).it; F?.big?.(`${who(q)} ${q.who === 'r_twins' ? 'are' : 'is'} out`, '#f3b561', cap(OPEN.huntThing(q))); sfx('a_bell'); buzz('rare'); }
-    else setTimeout(() => { if (C === R && R.quiet && !R.over && ask.hidden) { X.prize(R, ask, d); } }, calm() ? 200 : 700);
+    const d = due;
+    due = null;
+    if (!d || R.over) return;
+    setTimeout(() => { if (C === R && R.quiet && !R.over && ask.hidden) X.prize(R, ask, d); }, calm() ? 200 : 700);
   };
   return X;
 })();
