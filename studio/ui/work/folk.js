@@ -104,7 +104,7 @@ const FOLK = (() => {
     if (sl?.t === 'foe') {
       const e = S.foes.find(e => e.id === sl.id),
         w = e && X.worn(e),
-        i = s.search(/<ol class="g-loop"|<p class="tx"/);
+        i = s.search(/<ol class="g-loop"|<p class="tx"|<button class="bare g-b g-ways"/);
       return w ? (i < 0 ? s + w : s.slice(0, i) + w + s.slice(i)) : s;
     }
     if (sl || S.w.open || R.ask || S.over || (S.aim && S.quiet)) return s;

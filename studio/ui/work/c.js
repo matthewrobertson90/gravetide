@@ -1145,8 +1145,8 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
       if (i >= 0 && L.length > 1) o.push(`<b>Strikes ${['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth'][i] || 'last'} of ${L.length}.</b>`);
     }
     const p = !S.quiet && !e.slp && pins(now_()).find(p => p.ids.includes(e.id));
-    if (p) o.push(`<b class="red">${pinT(p)}</b>`);
-    if (!e.slp && !e.boss && !e.run && FT.closing(S)) o.push('<b>Close in.</b> Few of them are left: they walk a square further and do not keep away from you.');
+    if (p && !FT.madeOf(onMe(now_()).filter(h => h.by === e.id)).some(q => q[0] === 'pinch')) o.push(`<b class="red">${pinT(p)}</b>`); /* the line of what his blow is made of says it already */
+    if (!e.slp && !e.boss && !e.run && !e.cap && FT.closing(S)) o.push('<b>Close in.</b> Few of them are left: they walk a square further and do not keep away from you.');
     return o.length ? `<p class="tx g-co">${o.join(' ')}</p>` : '';
   };
   // who is under a hatch, when he comes, and what comes of it if somebody of yours stands there
@@ -1387,7 +1387,7 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
       const L = FT.madeOf(H),
         n = L.reduce((a, q) => a + q[1], 0),
         b = L.slice(1).find(q => q[1] > 0);
-      return b && b[1] >= n * 0.15 ? b : null;
+      return b && b[1] >= n * 0.25 ? b : null;
     },
     onMe = P => (P?.hits || []).filter(h => h.id === 'me');
   function info() {
@@ -1395,7 +1395,7 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
       i = selI();
     let s = '';
     if (sl?.t === 'sig') s = uSig.info(C);
-    else if (sl?.t === 'din') s = `<h3>${DIN.n}<small>${S.din || 0} of ${FT.dinFull(S)}</small></h3>${dinPic()}${S.rise ? `<p class="do"><b>The Listener is open. Leave the marked ground, and let them follow you in.</b></p><p class="do">${mawT(now_())}</p><p class="do">${outT()}</p>` : `<p class="do"><b>${DIN.hard}</b></p><p class="do"><b class="wrn">Louder:</b> ${DIN.up.split('. ')[0].replace(/\.$/, '')}.</p><p class="do"><b class="ok">Quieter:</b> ${DIN.down.split('. ')[0].replace(/\.$/, '')}.</p>`}${moreB('din', `${S.rise ? '' : `${DIN.up.split('. ').slice(1).join('. ')} `}${S.rise ? '' : `${DIN.down.split('. ').slice(1).join('. ')} `}${S.rise ? DIN.hard + ' ' : ''}${DIN.d} ${S.rise ? '' : DIN.out}`)}`;
+    else if (sl?.t === 'din') s = `<h3>${DIN.n}<small>${S.din || 0} of ${FT.dinFull(S)}</small></h3>${dinPic()}${S.rise ? `<p class="do"><b>The Listener is open. Leave the marked ground, and let them follow you in.</b></p><p class="do">${mawT(now_())}</p><p class="do">${outT()}</p>` : `<p class="do"><b>${DIN.hard}</b></p><p class="do"><b class="wrn">Louder:</b> a death, or a card after your ${SAYS.nth(T10.din.from)} in a turn.</p><p class="do"><b class="ok">Quieter:</b> breath you keep, or a turn on your square.</p>`}${moreB('din', `${S.rise ? DIN.hard + ' ' : ''}<b class="wrn">Louder:</b> ${DIN.up} <b class="ok">Quieter:</b> ${DIN.down} ${DIN.d} ${S.rise ? '' : DIN.out}`)}`;
     else if (sl?.t === 'cmd') {
       const e = byId(sl.id);
       s = `<h3>${ORDERS[sl.k].n}${e ? `<small>${esc_(nm(e))}\u2019s order</small>` : ''}</h3><p class="do"><b>${ORDERS[sl.k].s}</b> <u>${ORDERS[sl.k].ask}</u></p><p class="tx">${orderText(sl.k, S)}</p><p class="tx">It holds while the captain stands. When he falls, all of them are Weakened. ${e ? purseT(e) : ''}</p>`;

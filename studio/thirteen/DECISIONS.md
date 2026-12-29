@@ -129,7 +129,7 @@ Running list. What was chosen, what else was considered, why.
 | 608 | The picture for the Din | Bells and the open jaws | A small board; no picture | Both are on the screen already |
 | 609 | Why Eel Knives found only one | The rule stays (within 3 of you, awake). The preview names the nearest one it leaves and why | Counting from the one who is hit | The card says "within 3", and every other card counts from you |
 | 610 | Wake them | The way he will walk is drawn before it is pressed. Straight on before to the side | No walk at all; asking first | He has to come near for them to wake. It went left only because that square was looked at first |
-| 611 | What a blow is made of | One line on touch, his own blow first, then the rest by size. End turn names the largest if it is at least 15% | Only on touch; all of them on End turn | One reason fits on the button, and it is the one to act on |
+| 611 | What a blow is made of | One line on touch, his own blow first, then the rest by size. End turn names the largest if it is at least a quarter | Only on touch; all of them on End turn | One reason fits on the button, and it is the one to act on |
 | 612 | Two finds with one line | A new line that helps a card he owns comes before one he has. The second prize of a map knows of the first | Changing the prize when it is won | It was seen on the monster, so it cannot change later |
 | 613 | You lose | Only what the kit no longer has with the new thing on | Comparing the texts, as before | The same line on another thing, or with another figure, is no loss |
 | 614 | Dots under life bars | The sign of each word in its colour | Shapes; letters; larger dots | The same signs stand on plates and in the hand |

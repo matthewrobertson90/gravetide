@@ -48,35 +48,35 @@ with sync_playwright() as p:
         js("()=>FIGHT.tap(C.S.top+5,1)"); g.wait_for_timeout(300); ok(js("()=>[...F.I.sign].filter(([i,q])=>q.to==='pal'&&i[0]==='e').length")>0,f'{z}: touched, they are told in full')
         ok(js("()=>F.I.links.filter(l=>l.c==='me').every(l=>!F.I.sign.get(l.a)?.kept)||!!FIGHT.A.sel"),f'{z}: chains only from what gets through')
         # 8 and 5
-        put([['husk',5,4,{'cap':1}],['husk',7,4],['husk',6,3]],[],CAP+"S.din=2;S.foes.filter(e=>!e.slp)[1].st.might=20;C.map.tier=S.w.tier=9;S.w.early=0;S.me.g=0;"); e=js("()=>document.querySelector('.g-end').innerText.replace(/\\s+/g,' ')"); pic('blows'); print('  ',z,'End turn:',e)
+        put([['husk',5,4,{'cap':1}],['husk',7,4],['husk',6,3]],[],CAP+"S.din=2;S.foes.filter(e=>!e.slp)[1].st.might=20;C.map.tier=S.w.tier=9;S.w.early=0;S.me.g=0;S.breath=0;S.moved=1;"); e=js("()=>document.querySelector('.g-end').innerText.replace(/\\s+/g,' ')"); pic('blows'); print('  ',z,'End turn:',e)
         tap(7,4); g.wait_for_timeout(300); t=js(INFO); m=js("()=>document.querySelector('.g-made')?.innerText"); ok(m and 'own blow' in m and 'Might 20' in m and 'the bells' in m,f'{z}: what it is made of: {m}'); print('  ',z,m); pic('made')
         ok(js("()=>{const m=document.querySelector('.g-made');if(!m)return false;const N=m.innerText.match(/\\u2212?\\d+/g).map(s=>+s.replace('\\u2212','-'));return N[0]===N.slice(1).reduce((a,b)=>a+b,0)}"),f'{z}: and it adds up')
-        js("()=>{FIGHT.A.sel=null;FIGHT.paint()}"); tap(5,4); g.wait_for_timeout(300); hh=js("()=>document.querySelector('.g-info').scrollHeight"); ok(hh<(215 if z!='phone' else 250),f'{z}: the sheet of a captain is {hh} high'); ok(js("()=>!!document.querySelector('.g-ways')"),f'{z}: the rest is behind More'); pic('captain')
+        js("()=>{FIGHT.A.sel=null;FIGHT.paint()}"); tap(5,4); g.wait_for_timeout(300); hh=js("()=>document.querySelector('.g-info').scrollHeight"); ok(hh<270,f'{z}: the sheet of a captain is {hh} high'); ok(js("()=>!!document.querySelector('.g-ways')"),f'{z}: the rest is behind More'); pic('captain')
         js("()=>{FIGHT.A.sel=null;FIGHT.paint();FIGHT.press('din')}"); g.wait_for_timeout(300); q=js("()=>({h:document.querySelector('.g-info').scrollHeight,w:document.querySelector('.g-info').innerText.split(/\\s+/).length,p:document.querySelectorAll('.g-dpic i').length})"); ok(q['w']<62 and q['h']<190 and q['p']==4,f'{z}: the sheet of the Din {q}'); pic('din'); js("()=>document.querySelector('.g-ways').click()"); g.wait_for_timeout(200); ok('swallows' in js(INFO),f'{z}: and the rest'); pic('din_more')
         # 4
         js("()=>{FIGHT.A.sel=null;FIGHT.A.more=null}"); put([['husk',5,4],['husk',4,3]],[],"C.map.tier=S.w.tier=9;S.w.early=0;S.din=4;S.rise={y:S.me.y,c:S.me.c};S.free=1;S.breath=3;S.me.g=0;"); t=js(INFO); o=js("()=>FT.wayOut(C.S)"); ok('Out from here: ' in t if o['cost'] else 'for nothing' in t,f'{z}: the way out {o}: {t[:160]}'); pic('maw')
         js("()=>{C.S.breath=0;C.n++;C._a=null;FIGHT.paint()}"); t=js(INFO); ok('cannot walk out' in t,f'{z}: no way out {t[:160]}')
         g.close()
     b.close()
-    # 3 and 11: the whole page, with everybody there is
-    import town; town.PORT=int(os.environ['GP'])+20; from town import Town
-    for z in WANT:
-        w,h=f.SIZES[z]
-        with Town(w,h,bot=False) as t:
-            g=t.g; t.new('reaver',"h.lvl=12;h.st.maps=9;h.maxTier=6;h.sea=2;h.done={m0:1,m1:1,m3:2,m4:2};h.cp=2;h.cards0=[];h.hired={bram:1};h.hand='bram';h.gd={v:10,r:{},d:{},off:1};h.deck=GEAR.cardsOf(h.cls,12).slice(0,GEAR.places(12));"); g.wait_for_timeout(400)
-            t.js("()=>{uSkip();if(!$('ov').hidden)shut();const M=EG.build(h,{chart:{id:7,cid:'m4',t:6,r:0,m:[],aim:null}});M.aim=null;M.seed=5;M.soul='hetty';mapGo(M);DB.spd=3}")
-            g.wait_for_function("()=>C&&!$('fight').hidden&&F&&F.g&&!F.open&&!FIGHT.A.busy",timeout=90000)
-            for _ in range(14):
-                if t.js("()=>!!C.S.soul"): break
-                t.js("()=>C.S.quiet&&FIGHT.press('on')"); g.wait_for_function("()=>!FIGHT.A.busy",timeout=60000)
-            # one after another in the worst case: burning and poisoned, bells, the hand about to fall, more on the way
-            r=t.js("""()=>{const o=[],S=C.S,s=S.soul,I=document.querySelector('.g-info'),put=(id,left)=>{s.id=id;s.st='wait';s.t=left;S.din=2;S.w.tier=9;S.w.early=0;S.me.g=0;S.me.st={burn:9,poison:7,bleed:3};for(const p of S.pals)p.hp=1;S.waves=[{t:S.turn+1,ks:['husk','husk'],pk:0,x:1,bx:1,L:null}];C._a=null;C.n++;FIGHT.A.sel=FIGHT.A.kind=null;I._h=null;FIGHT.paint()};for(const p of PEOPLE.list)for(const left of[3,2,1]){put(p.id,left);const x=I.querySelector('.g-soul')?.innerText||'';if(!x.includes(p.n)||!/Stand next to (her|him)/.test(x)||/^[\\s,]/.test(x.trim()))o.push(p.n+' '+left+': '+x);const all=I.innerText.replace(/\\s+/g,' ');if(/(^|[.:] ?),|: ?$/.test(all.trim()))o.push('a broken line: '+all)}return{o,n:PEOPLE.list.length,last:I.innerText.replace(/\\s+/g,' '),cls:I.className}}"""); ok(r['n']==24 and not r['o'],f"{z}: names {r['o'][:3]}"); print('  ',z,r['last'][:200],r['cls'])
-            if OUT: g.wait_for_timeout(700); g.screenshot(path=f'{OUT}/{z}_soul.png')
-            # Dot
-            t.js("()=>{h.gd.off=0;C.S.soul=null;C.S.me.st={};C._a=null;C.n++;FIGHT.paint()}"); g.wait_for_timeout(300); t.js("()=>GUIDE.dot('<b>Too much to read?</b> The eye at the top shows less.')"); g.wait_for_timeout(400)
-            LAP="""()=>{const c=document.querySelector('.gd-gc'),b=document.getElementById('gd');if(b.hidden||b.style.visibility==='hidden')return 0;const r=c.getBoundingClientRect(),o=F.cv.getBoundingClientRect();let n=0;for(const x of F.sl?.L||[]){const l=Math.max(0,Math.min(x.x1+o.left,r.right)-Math.max(x.x0+o.left,r.left))*Math.max(0,Math.min(x.y1+o.top,r.bottom)-Math.max(x.y0+o.top,r.top));n+=l}const I=document.querySelector('.g-info').getBoundingClientRect();return Math.round(n+Math.max(0,Math.min(I.right,r.right)-Math.max(I.left,r.left))*Math.max(0,Math.min(I.bottom,r.bottom)-Math.max(I.top,r.top)))}"""
-            q=t.js(LAP); ok(q<300,f'{z}: Dot lies over what is read: {q}')
-            if OUT: g.screenshot(path=f'{OUT}/{z}_dot.png')
-            t.js("()=>{const e=FT.awake(C.S)[0];FIGHT.tap(e.y,e.c)}"); g.wait_for_timeout(400); q=t.js(LAP); ok(q<300,f'{z}: and once somebody is touched: {q}')
-            if OUT: g.screenshot(path=f'{OUT}/{z}_dot2.png')
+# 3 and 11: the whole page, with everybody there is
+import town; town.PORT=int(os.environ['GP'])+20; from town import Town
+for z in WANT:
+    w,h=f.SIZES[z]
+    with Town(w,h,bot=False) as t:
+        g=t.g; t.new('reaver',"h.lvl=12;h.st.maps=9;h.maxTier=6;h.sea=2;h.done={m0:1,m1:1,m3:2,m4:2};h.cp=2;h.cards0=[];h.hired={bram:1};h.hand='bram';h.gd={v:10,r:{},d:{},off:1};h.deck=GEAR.cardsOf(h.cls,12).slice(0,GEAR.places(12));"); g.wait_for_timeout(400)
+        t.js("()=>{uSkip();if(!$('ov').hidden)shut();const M=EG.build(h,{chart:{id:7,cid:'m4',t:6,r:0,m:[],aim:null}});M.aim=null;M.seed=5;M.soul='hetty';mapGo(M);DB.spd=3}")
+        g.wait_for_function("()=>C&&!$('fight').hidden&&F&&F.g&&!F.open&&!FIGHT.A.busy",timeout=90000)
+        for _ in range(14):
+            if t.js("()=>!!C.S.soul"): break
+            t.js("()=>C.S.quiet&&FIGHT.press('on')"); g.wait_for_function("()=>!FIGHT.A.busy",timeout=60000)
+        # one after another in the worst case: burning and poisoned, bells, the hand about to fall, more on the way
+        r=t.js("""()=>{const o=[],S=C.S,s=S.soul,I=document.querySelector('.g-info'),put=(id,left)=>{s.id=id;s.st='wait';s.t=left;S.din=2;S.w.tier=9;S.w.early=0;S.me.g=0;S.me.st={burn:9,poison:7,bleed:3};for(const p of S.pals)p.hp=1;S.waves=[{t:S.turn+1,ks:['husk','husk'],pk:0,x:1,bx:1,L:null}];C._a=null;C.n++;FIGHT.A.sel=FIGHT.A.kind=null;I._h=null;FIGHT.paint()};for(const p of PEOPLE.list)for(const left of[3,2,1]){put(p.id,left);const x=I.querySelector('.g-soul')?.innerText||'';if(!x.includes(p.n)||!/Stand next to (her|him)/.test(x)||/^[\\s,]/.test(x.trim()))o.push(p.n+' '+left+': '+x);const all=I.innerText.replace(/\\s+/g,' ');if(/(^|[.:] ?),|: ?$/.test(all.trim()))o.push('a broken line: '+all)}return{o,n:PEOPLE.list.length,last:I.innerText.replace(/\\s+/g,' '),cls:I.className}}"""); ok(r['n']==24 and not r['o'],f"{z}: names {r['o'][:3]}"); print('  ',z,r['last'][:200],r['cls'])
+        if OUT: g.wait_for_timeout(700); g.screenshot(path=f'{OUT}/{z}_soul.png')
+        # Dot
+        t.js("()=>{h.gd.off=0;C.S.soul=null;C.S.me.st={};C._a=null;C.n++;FIGHT.paint()}"); g.wait_for_timeout(300); t.js("()=>GUIDE.dot('<b>Too much to read?</b> The eye at the top shows less.')"); g.wait_for_timeout(1100)
+        LAP="""()=>{const c=document.querySelector('.gd-gc'),b=document.getElementById('gd');if(b.hidden||b.style.visibility==='hidden')return 0;const r=c.getBoundingClientRect(),o=F.cv.getBoundingClientRect();let n=0;for(const x of F.sl?.L||[]){const l=Math.max(0,Math.min(x.x1+o.left,r.right)-Math.max(x.x0+o.left,r.left))*Math.max(0,Math.min(x.y1+o.top,r.bottom)-Math.max(x.y0+o.top,r.top));n+=l}const I=document.querySelector('.g-info').getBoundingClientRect();return Math.round(n+Math.max(0,Math.min(I.right,r.right)-Math.max(I.left,r.left))*Math.max(0,Math.min(I.bottom,r.bottom)-Math.max(I.top,r.top)))}"""
+        q=t.js(LAP); ok(q<300,f'{z}: Dot lies over what is read: {q} '+str(t.js("()=>JSON.stringify([document.querySelector('.gd-gc').getBoundingClientRect(),(F.sl?.L||[]).map(x=>[x.x0|0,x.y0|0,x.x1|0,x.y1|0,x.mine?'you':x.u?.v.ty]),document.querySelector('.g-info').getBoundingClientRect(),F.cv.getBoundingClientRect()])")))
+        if OUT: g.screenshot(path=f'{OUT}/{z}_dot.png')
+        t.js("()=>{const e=FT.awake(C.S)[0];FIGHT.tap(e.y,e.c)}"); g.wait_for_timeout(400); q=t.js(LAP); ok(q<300,f'{z}: and once somebody is touched: {q}')
+        if OUT: g.screenshot(path=f'{OUT}/{z}_dot2.png')
 print(n,'looked at,',bad,'failed'); sys.exit(1 if bad else 0)

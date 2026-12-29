@@ -308,6 +308,7 @@ var GUIDE = (() => {
     void c.offsetWidth;
     c.classList.add('in');
     own = still;
+    /* the plates may still be finding their places */ if (fight) for (const n of [120, 500]) setTimeout(move, n);
     /* one thing at a time: what else is pointed at waits until she has gone */ if (fight && !still && FIGHT.A.I?.prize && !FIGHT.A.busy) FIGHT.paint();
     if (!still) sfx('dot');
     clearTimeout(T);
