@@ -582,7 +582,7 @@ const FT = (() => {
     if (!mine && t.side === 'us' && src.id) {
       if (pinch(S, src, t)) v *= R.pinch;
       if (!src.boss && cornered(S)) v *= R.corner; /* the last of them have nothing to lose (13.0) */
-      if (S.din && t === S.me && v > 0) v += R.din.blow * S.din * S.me.max; /* the louder it is, the harder they hit. A share of his life: nobody grows out of it */
+      if (S.din && t === S.me && v > 0 && !(R.maw.out && S.rise && !inMaw(S, t))) v += R.din.blow * S.din * S.me.max; /* the louder it is, the harder they hit. A share of his life: nobody grows out of it */
       if (t === S.me && S.struck && under(S, src, 'pile')) v *= 1 + R.pile * Math.min(R.pileMax, S.struck);
     }
     if (mine && foe && under(S, t, 'ranks') && near(S, t).some(e => !e.slp && e.pk === t.pk)) v *= R.ranks;
@@ -2456,11 +2456,14 @@ const FT = (() => {
       const q = S.rise;
       return q ? box(S, q.y, q.c, R.din.r).filter(p => Math.abs(p[0] - q.y) + Math.abs(p[1] - q.c) <= R.din.cut && !wall(S, ...p)) : [];
     }),
+    // the Listener is open: does this body stand in its mouth? Whoever has stepped out of it is hit as if no bell rang (R.maw.out, in amount): getting out must never be the dearer way because of the bells themselves
+    inMaw = (X.inMaw = (S, u) => !!S.rise && cellsOf(u).some(p => Math.max(Math.abs(p[0] - S.rise.y), Math.abs(p[1] - S.rise.c)) <= R.din.r && Math.abs(p[0] - S.rise.y) + Math.abs(p[1] - S.rise.c) <= R.din.cut)),
     riseD = (X.riseD = S => Math.max(1, Math.round(S.me.max * R.din.me))),
     // full in your own turn: under you, once the card or step that filled it has been played out (rest). What fills it once the turn is over opens when the next begins (start): you always have a turn, or the rest of one
     rise = S => {
       if (S.quiet || S.over || S.clear || S.rise || !loud(S) || (S.din || 0) < dinFull(S)) return;
       S.rise = { y: S.me.y, c: S.me.c };
+      S.free += R.maw.slip; /* the ground gives way towards the edge: you need not have kept breath for all of the way out */
       emit(S, { t: 'rising', y: S.rise.y, c: S.rise.c, L: riseCells(S) });
     },
     breaks = S => {
@@ -2470,6 +2473,7 @@ const FT = (() => {
       emit(S, { t: 'risen', y: S.rise.y, c: S.rise.c, L });
       S.rise = null;
       S.din = 0;
+      let fed = 0;
       for (const u of T) {
         if (S.over) return;
         if (u.hp <= 0 || u.slp) continue;
@@ -2480,8 +2484,13 @@ const FT = (() => {
         const v = Math.max(1, Math.round(u.max * (u.side === 'us' ? R.din.me : u.boss || u.cap || D(u).rival ? R.din.lead : R.din.foe)));
         emit(S, { t: 'hit', id: u.id, by: 'din', d: v, g: 0, ty: 'void' });
         if (u === S.me) S.by = 'The Listener';
+        else if (u.side === 'foe') fed = 1;
         lose(S, u, v, 'din');
         if (u.foot > 0 && u.hp > 0) trouble(S, u, 'ground');
+      }
+      /* it has taken one of them and not you: lured. While it swallows the rest stand still, and you have a breath more for it */ if (fed && R.maw.fed && !T.includes(S.me)) {
+        S.nbreath += R.maw.fed;
+        emit(S, { t: 'fed', n: R.maw.fed });
       }
     };
   // Long Swell: on every other turn of a fight they only stand there
