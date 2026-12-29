@@ -1902,14 +1902,14 @@ const GEAR = (() => {
     };
   };
   // your strength, on the same scale as the tiers. Fitted to what bots win: studio/ten/tools/fit.js
-  const FIT = (X.FIT = { a: 1, rule: 0.14, great: 0.45, rig: 0.1, line: 0.1, small: 0.05, base: 3.35, step: 1.215, works: [0, 2.9, 5] });
+  const FIT = (X.FIT = { a: 1, rule: 0.14, great: 0.45, rig: 0.1, line: 0.1, small: 0.05, base: 3.35, step: 1.215, works: [0, 2.4, 3.8], far: 0.85 }); // far: what a tier past T10.steep.from counts for. Fitted on 1100 fights so that the words of might.js are true for a careful player with a place and without one: easy 96 to 100% won, a fair match 71 to 80
   // the monsters grow faster from T10.steep on, and a tier there is worth more than one: the tier whose monsters are as strong as you are
   const onScale = n => {
     const Q = T10.steep, f = t => t + Math.log(1 + (Q.life - 1) * Math.min(1, Math.max(0, (t - Q.from) / (Q.to - Q.from)))) / Math.log(1.23);
     if (n <= Q.from) return n;
     let a = Q.from, b = n;
     for (let i = 0; i < 24; i++) f((a + b) / 2) > n ? (b = (a + b) / 2) : (a = (a + b) / 2);
-    return a;
+    return Q.from + (a - Q.from) * FIT.far;
   };
   X.might = (h, K = X.kit(h)) => {
     const g = v => Math.log(Math.max(0.3, v / 10)) / Math.log(FIT.step),
