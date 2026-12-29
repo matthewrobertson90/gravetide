@@ -753,7 +753,7 @@ Object.assign(Field.prototype, {
             (v.me ? '-' : '') + l,
             KC[e.k] || (v.me ? 'ouch' : 'phys'),
             v.me ? 22 : [17, 17, 27, 36][z],
-            WN[e.k] || (e.k === 'spike' ? 'spikes' : e.k === 'deep' ? 'deep water' : e.k === 'pay' ? 'paid' : '')
+            WN[e.k] || (e.k === 'spike' ? 'spikes' : e.k === 'deep' ? 'deep water' : e.k === 'pay' ? 'paid' : e.k === 'held' ? 'held back' : '')
           );
           if (v.me) this.hurt = Math.max(this.hurt, 0.4);
           sfx(/burn|poison|bleed/.test(e.k) ? e.k : 'hit', { ty: 'phys', ...pan });
@@ -878,7 +878,7 @@ Object.assign(Field.prototype, {
       case 'firm':
         if (v && this.t - (v.fmT ?? -9) > 1.2) {
           v.fmT = this.t;
-          this.tell(v, 'footing holds', '#c9c0aa', 14, '', 10);
+          this.tell(v, 'footing holds', '#c9c0aa', 14, e.n ? `${e.n} held back` : '', 10);
           w = 30;
         }
         break;
