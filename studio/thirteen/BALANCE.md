@@ -1,6 +1,6 @@
 # Balance of 13.0: the shape of the Din and of footing (29 Dec 2026)
 Bots only: they judge balance, never fun. All of it with the characters of 12.1, before the builds branch. **The figures for each tier are not final**: they are to be set again on the new characters (target there: no plan 55 to 70% from tier 6 on, planned 85 to 95%).
-`±` is one standard error, from map to map. Tools: `tools/weigh.js` (everything in one pass, map by map), `tools/shape.js`, `tools/din_test.js`.
+`±` is one standard error, from map to map. Tools: `tools/weigh.js` (everything in one pass, map by map), `tools/shape.js`, `tests/thirteen.js`.
 
 ## 1. Is the promise met?
 Promised: keep the Din only if turns with a real choice go from about 20% to about 30%, without feeling weaker.
