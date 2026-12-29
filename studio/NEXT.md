@@ -1,5 +1,5 @@
-# START HERE: after 13.0 (29 Dec 2026)
-13.0 made the build decide and gave danger that does not go away: the Din and its Listener, sores you can answer, footing, places of the tree that work again, tips after a fall, a board of light and dark (`CHANGELOG.md`). Why and how: `studio/thirteen/`. To go back: `release-12.1` (before all of it), `release-12.5` (pre-release).
+# START HERE: after 13.1 (29 Dec 2026)
+13.0 made the build decide and gave danger that does not go away: the Din and its Listener, sores you can answer, footing, places of the tree that work again, tips after a fall, a board of light and dark (`CHANGELOG.md`). Why and how: `studio/thirteen/`. To go back: `release-12.1` (before all of it), `release-12.5` (pre-release), `release-13.0`.
 **Ask the owner first:**
 1. Does he ever hold back a kill or a card because of the bells, or ring them on purpose to have monsters swallowed? If neither, the Din does not matter.
 2. Did he feel the step when a place of the tree began to work? Does he still feel powerful, and does he try other builds (Builds, Practise)?
@@ -19,7 +19,8 @@ Figures always true. Readable on his Fold (690x735, with browser bars 690x600). 
 
 ## Next, in this order
 1. What he says after playing, above all on a real phone: speed, light, sound have only been measured here, never seen or heard on one.
-1b. 13.0, known and left: a build with more different ways in it does not win more than one with few (`BALANCE.md`); real choice two tiers over a map is 19%; bosses last about 5 turns, not 6 to 9; the Steeplejack is about ten points behind the others; the new ground has not been timed on a phone.
+1b. Dot's line on leaving the wreck with monsters standing has no recording yet (`python3 studio/art/audio/dot.py`). A new player who only knows two cards still loses half of his first eight maps as a Wakekeeper. The careful Steeplejack loses 17% of a bar a map early on. Named finds may repeat a card change he already has.
+1c. 13.0, known and left: a build with more different ways in it does not win more than one with few (`BALANCE.md`); real choice two tiers over a map is 19%; bosses last about 5 turns, not 6 to 9; the Steeplejack is about ten points behind the others; the new ground has not been timed on a phone.
 2. The Wrecklight: tension 5 for a player at an even match, yet only 39% two tiers over it. The Steeplejack won 100% of 24 even maps with a careful bot. The proposals of the class experts for shared rules (One for One once a card, kegs hurt you less) are in `studio/twelve/classes/`.
 3. Named by the last players and not changed: tall monsters hide you and one another in the upper rows; Dot's or the hired hand's words cover figures when a fight opens; Weakened, Might and Bleed are not explained when a new player first meets them; a square that is struck a turn later is red and says safe; a full-screen find in the middle of an early fight.
 4. Ideas from `studio/twelve/RESEARCH.md` not built: a lit square in the middle worth a breath, a captain who changes once when half of his company are down. High ground is the next kind of ground (`DECISIONS.md`, 10).
