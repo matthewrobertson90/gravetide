@@ -1891,7 +1891,7 @@ Object.assign(Field.prototype, {
       hot = this.I.look === v.id || this.I.pv?.get(v.id)?.d,
       st = Object.keys(v.st).some(k => v.st[k] > 0 && k !== 'guard'),
       low = st && this.lowMe(v, y, z);
-    return { x0: p.x - w / 2 - (v.g && !v.me ? 11 * z : 2), x1: p.x + w / 2 + (v.g && v.me ? 14 * z : 2), y0: y - (low ? 19 * z : v.g ? 6 * z : 2), y1: y + (hot ? 12 : v.boss ? 9 : 6.5) * z + (st && !low ? (hot || v.me ? 19 : 11) * z : 0), bar: v.id };
+    return { x0: p.x - w / 2 - (v.g && !v.me ? 11 * z : 2), x1: p.x + w / 2 + (v.g && v.me ? 14 * z : 2), y0: y - (low ? 19 * z : v.g ? 6 * z : 2), y1: y + (hot ? 12 : v.boss ? 9 : 6.5) * z + (st && !low ? (hot || v.me ? 19 : 14) * z : 0), bar: v.id };
   },
   signLay(x) {
     const I = this.I,
