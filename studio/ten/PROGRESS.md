@@ -1,3 +1,5 @@
+13.0 (29 Dec 2026) changed the rules, the monsters' growth and what builds do: the figures now are in `studio/thirteen/BALANCE.md`, chapter 0. Everything below is older.
+
 12.1 (28 Dec 2026) changed what is shown, not the rules: see CHANGELOG.md. Nothing below was measured again.
 
 # 12.0: where it stands (28 Dec 2026)

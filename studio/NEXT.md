@@ -1,15 +1,14 @@
-# START HERE: after 12.1 (28 Dec 2026)
-12.1 made three things plain to see: who the captain is, what a chart without a boss asks for, and what tier an item is (`CHANGELOG.md`). **Ask him:** does he know at a glance what to do at the winch, the wreck and the runner? Is the bell worth it the tenth time? Is the captain clear on his Fold in a full crowd? Do the lit, bronze and iron tags help, or does he read iron as "bad"?
-12.0 changed the fight: a board of 9 by 10, written companies with captains and orders, hatches, kegs, oil and shallows, six kinds of ground, and a board that says what each square costs. Why: `studio/twelve/DESIGN.md`. What was decided without asking him: `studio/twelve/DECISIONS.md`. How to add to it: `studio/HANDBOOK.md`. Win rates and what the last players said: `CHANGELOG.md`, 12.0. To go back: branch `release-11.3`, if the release made it (step 3 of the release).
+# START HERE: after 13.0 (29 Dec 2026)
+13.0 made the build decide and gave danger that does not go away: the Din and its Listener, sores you can answer, footing, places of the tree that work again, tips after a fall, a board of light and dark (`CHANGELOG.md`). Why and how: `studio/thirteen/`. To go back: `release-12.1` (before all of it), `release-12.5` (pre-release).
 **Ask the owner first:**
-1. Do they now get to work together before they die, and does he stop to think? Does he still feel powerful?
-2. Does he go for the captain, and is it always right to? If so, the orders do not matter.
-3. Can he see at a glance where it is safe? Does he play detailed or simple, and is the figure on every square a help or too much?
-4. Is 9 by 10 large enough, and are the squares large enough for his thumb on the Fold?
-5. Are the fights too long, or the monsters' turn too slow with eight awake?
-6. Do the kinds of ground feel different, and does he choose a chart for its ground?
-7. Which of the decisions in `DECISIONS.md` would he have made differently?
-Still unanswered from 11: is one button for each find right or one too many the twentieth time, and does he use the pack? Does he go to the open shore by himself, and is five places the right length of a hunt? Did he try to reach somebody in danger, and was it worth it? How do the sounds and the buzz feel on his phone? Which of Dot's four voices? Has he a Suno theme?
+1. Does he ever hold back a kill or a card because of the bells, or ring them on purpose to have monsters swallowed? If neither, the Din does not matter.
+2. Did he feel the step when a place of the tree began to work? Does he still feel powerful, and does he try other builds (Builds, Practise)?
+3. Is it a wall anywhere, above all at tiers 6 to 8, or for a character without a working place?
+4. Can he read the crowded board at a glance on his Fold? Does he miss the rope?
+5. Do Dot's questions after a fall make him want to change something, or do they nag?
+6. How do the bells and the Listener sound? Nobody has heard them.
+7. Which of the decisions in `studio/thirteen/DECISIONS.md` would he have made differently?
+Still unanswered from 12: does he go for the captain; is the bell of the winch worth it the tenth time; do the iron tags read as "bad"; is 9 by 10 large enough for his thumb. From 11: is one button for each find right the twentieth time; does he go to the open shore by himself; which of Dot's four voices.
 
 ## Waiting for him
 1. **The Suno theme.** `studio/art/key/MUSIC.md`, "Dropping in the theme": file names, key, tempo, prompts. `studio/art/key/theme.py` puts it in.
@@ -20,6 +19,7 @@ Figures always true. Readable on his Fold (690x735, with browser bars 690x600). 
 
 ## Next, in this order
 1. What he says after playing, above all on a real phone: speed, light, sound have only been measured here, never seen or heard on one.
+1b. 13.0, known and left: a build with more different ways in it does not win more than one with few (`BALANCE.md`); real choice two tiers over a map is 19%; bosses last about 5 turns, not 6 to 9; the Steeplejack is about ten points behind the others; the new ground has not been timed on a phone.
 2. The Wrecklight: tension 5 for a player at an even match, yet only 39% two tiers over it. The Steeplejack won 100% of 24 even maps with a careful bot. The proposals of the class experts for shared rules (One for One once a card, kegs hurt you less) are in `studio/twelve/classes/`.
 3. Named by the last players and not changed: tall monsters hide you and one another in the upper rows; Dot's or the hired hand's words cover figures when a fight opens; Weakened, Might and Bleed are not explained when a new player first meets them; a square that is struck a turn later is red and says safe; a full-screen find in the middle of an early fight.
 4. Ideas from `studio/twelve/RESEARCH.md` not built: a lit square in the middle worth a breath, a captain who changes once when half of his company are down. High ground is the next kind of ground (`DECISIONS.md`, 10).
