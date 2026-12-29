@@ -1018,7 +1018,7 @@ const OPEN = (() => {
       }
     }
     while (h.bag.length > BAG) {
-      const Q = h.bag.filter(x => x.r < 3 && !x.lock && !T.items.includes(x.id));
+      const Q = h.bag.filter(x => x.r < 3 && !x.lock && !inBuild(h, x).length && !T.items.includes(x.id));
       if (!Q.length) break;
       const x = Q.reduce((a, b) => (b.t < a.t ? b : a));
       h.bag.splice(h.bag.indexOf(x), 1);
