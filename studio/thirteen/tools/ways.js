@@ -1,12 +1,12 @@
 // How many of the ways to be effective does a build give? And do builds with more of them win more? node studio/thirteen/tools/ways.js [file of weigh.js with WHO= in it]
-// It asks the cards as he has them (rigs, lines, stones and places on), not their names. Nine of them: six ways to shake a leader he can call on himself, then the rest
+// It asks the cards as he has them (rigs, lines, stones and places on), not their names. Twelve of them: seven ways to shake a leader, then reach, many at once, feet, breath, life. One counts when two of his cards give it, or one that a working place lifts: a single weak card is not access
 const R = require('path').resolve(process.env.ROOT || __dirname + '/../../..') + '/', fs = require('fs'), { C } = require(R + 'studio/ten/tools/par.js');
 const WAYS = {
   back: (c, k, S) => c.backX || c.backFx || c.swap || c.blink || c.face || (c.aim === 'step' && !c.guard), move: c => c.push || c.pull || c.lure || c.face, word: c => Object.keys(c.fx || {}).some(k => k !== 'might') || c.fire || c.trail || c.backFx,
   third: (c, k) => k.deck.filter(q => q.cost <= 1).length >= 4 || c.draw || c.breath, hand: (c, k) => k.pal, block: c => c.guard || c.guardHit, ground: c => (c.push || c.pull || c.fire),
   reach: c => (c.v || c.by) && (c.rng >= 3 || c.len >= 3 || c.aim === 'far'), many: c => (c.v || c.by) && !['one', 'nearest', undefined].includes(c.area), feet: c => c.aim === 'step' || c.steps || c.walk || c.carry || c.blink || c.swap, breath: c => !c.cost || c.breath, heal: c => c.heal || c.latch
 };
-const ways = h => { const K = GEAR.kit(h), D = h.deck.map(k => K.cards[k]).filter(Boolean), k = { deck: D, pal: !!K.hire || !!h.hand || D.some(c => c.raise) }; return Object.keys(WAYS).filter(w => D.some(c => WAYS[w](c, k))); };
+const ways = h => { const K = GEAR.kit(h), D = h.deck.map(k => K.cards[k]).filter(Boolean), k = { deck: D, pal: !!K.hire || !!h.hand || D.some(c => c.raise) }; const lift = new Set((K.wk || []).filter(w => w.at).flatMap(w => w.cd)), F = ['third', 'hand']; return Object.keys(WAYS).filter(w => { const L = h.deck.filter(q => K.cards[q] && WAYS[w](K.cards[q], k)); return F.includes(w) ? L.length > 0 : L.length > 1 || L.some(q => lift.has(q)); }); };
 module.exports = { ways, WAYS };
 if (require.main === module) {
   const dir = (process.env.HEROES || '/tmp/heroes13') + '/', rows = fs.readFileSync(process.argv[2], 'utf8').trim().split('\n').map(JSON.parse), H = {}, W = {};
