@@ -80,9 +80,9 @@ async def main():
          await js("(C.S.me.hp=C.S.me.max,1)") # he has to get as far as the second rope
          await pg.click('#deep .ddr'); await pg.wait_for_timeout(700); await rest(); await play('down',2)
          if f==1: await shot('down_room'); await again('a room') if await js("!!C&&!C.ask&&!C.over") else None
-         # the first room is fought out. The others are only cleared: what is looked at here lies between the floors, and he has to get as far as the second rope
-         if f<1: await play('down',120)
-         elif await js("!!C&&!C.ask&&!C.over"): await js("FIGHT.act(R=>{for(const e of R.S.foes)e.hp=0;R.S.foes=[];R.S.waves=[];R.S.quiet=1;DOWN.after(R);return 1},1),1"); await rest()
+         # a few acts in every room, then it is cleared by the rules: what is looked at here lies between the floors, and he has to get as far as the second rope. Fights are played out by the other tests
+         if f<1: await play('down',4)
+         if await js("!!C&&!C.ask&&!C.over"): await js("FIGHT.act(R=>{for(const e of R.S.foes)e.hp=0;R.S.foes=[];R.S.waves=[];R.S.quiet=1;DOWN.after(R);return 1},1),1"); await rest()
      await pg.wait_for_timeout(2200); await shot('down_end'); ok(await js("!C&&!!$('deep')&&!/undefined|NaN/.test($('deep').innerText)"),'how it ended'); ok(await js("!/Next:|at floor/.test($('deep').innerText)"),'and no next errand')
      await js("h.down.prz=[{id:'nail',n:6},{id:'keep',n:3,pw:['p_run','p_bell']},{id:'pen',n:6},{id:'chisel',n:9}],h.charts[0]&&(h.charts[0].m=['full']),$('deep')?.remove(),delete h.news,acts.prizes(),1"); await shot('prizes')
      for i,w in enumerate(('nail','keep','pen','chisel')):
