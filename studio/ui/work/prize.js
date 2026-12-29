@@ -12,11 +12,6 @@ const uPrize = (() => {
     return b > a ? [a, b] : null;
   };
   X.strong = strong;
-  // would he put it on? Then it stops everything. A find that is no better than what is worn there is shown, smaller, and goes by itself
-  const better = it => {
-    const o = uTchange(it).old;
-    return it.r > 2 || !o || (it.h ? it.t > o.t : !!strong(it, 1));
-  };
   // everything the stage says about an item. The figures are those he would have with it on, the same as on every other screen
   X.item = it => {
     const c = uTchange(it),
@@ -27,7 +22,6 @@ const uPrize = (() => {
     return {
       r: it.r,
       z: it.r > 3 ? 5 : it.r > 2 ? 4 : 3,
-      plain: !better(it),
       it,
       art: itArt(it),
       ks: uArtList(it),
@@ -50,15 +44,14 @@ const uPrize = (() => {
     const done = () => o.done?.();
     if (X.auto || !q) return done();
     if (q.z === 5 && q.it) return (cur = { z: 5 }), uKept(q.it, () => ((cur = null), done()));
-    if (q.plain) o = { ...o, auto: 1 };
-    const T = q.plain ? { ...BEATS.T[3], gather: 0.35, held: 2.7 } : BEATS.T[q.z],
+    const T = BEATS.T[q.z],
       still = calm(),
       sp = DB.spd > 2 ? 0.6 : DB.spd > 1 ? 0.8 : 1,
       e = document.createElement('div'),
       t = [],
       at = (f, s) => t.push(setTimeout(f, still ? 0 : s * 1000 * sp));
     e.id = 'prize';
-    e.className = `z${q.z} r${q.r} ${still ? 'still' : ''} ${q.cl || ''} ${q.plain ? 'plain' : ''}`;
+    e.className = `z${q.z} r${q.r} ${still ? 'still' : ''} ${q.cl || ''}`;
     e.tabIndex = -1;
     e.setAttribute('role', 'dialog');
     e.setAttribute('aria-modal', 'true');
@@ -85,8 +78,8 @@ const uPrize = (() => {
       if (me.st) return;
       me.st = 1;
       e.classList.add('s2');
-      BEATS.land(q.plain ? 2 : q.z);
-      if (!still) sparks(e, q.plain ? 1 : q.z);
+      BEATS.land(q.z);
+      if (!still) sparks(e, q.z);
       const g = T.lines,
         n = i;
       at(() => e.classList.add('s3'), 0.22);
@@ -101,7 +94,7 @@ const uPrize = (() => {
     };
     e.style.setProperty('--g', T.lines * sp + 's');
     requestAnimationFrame(() => e.classList.add('s1'));
-    if (!q.plain) BEATS.gather(q.z);
+    BEATS.gather(q.z);
     if (q.z > 3 && !still) {
       at(BEATS.beat, 0.35);
       at(BEATS.beat, 0.95);
@@ -273,14 +266,90 @@ const uPack = (() => {
     saw = '',
     at = 0,
     N = -1;
-  const things = R => [...(R.w.o?.hz || []), ...(R.way?.bag || []).map(z => ({ k: 'deep', z })), ...R.S.got.filter(g => g.k !== 'salt')],
+  const things = R => [...(R.w.o?.hz || []), ...(R.way?.bag || []).map(z => ({ k: 'deep', z })), ...R.S.got.filter(g => g.k !== 'salt' && !g.hz)],
     salt = R => R.S.got.reduce((a, g) => a + (g.k === 'salt' ? g.n : 0), 0);
   X.things = things;
   X.salt = salt;
-  // the button in the header of the fight: how many things there are in it
-  X.badge = (R, b) => {
+  // what a thing is to HIM: does it beat what he wears there, and whatever this trip has already given him for the same place? up, by how much (a to b, or null), and the few words the slim line has for it
+  const wearer = () => (h.hand && HIRES[h.hand] ? HIRES[h.hand].n.split(' ')[0] : h.cls === 'binder' ? 'your dead' : ''),
+    lower = s => s.replace(/^./, c => c.toLowerCase());
+  X.rank = (R, w) => {
+    if (w.k === 'rig') return { up: 1, say: w.r ? 'A rig for one of your cards' : 'You choose it at home' };
+    if (w.k !== 'item') return { up: 0, say: w.k === 'ember' ? 'For your gear' : w.k === 'chart' && w.c ? `A chart, tier ${w.c.t}` : '' };
+    const it = w.it,
+      c = uTchange(it),
+      L = (R?.S.got || []).slice(0, R ? R.S.got.indexOf(w) : 0).filter(g => g.k === 'item' && g.it.id !== it.id && uTchange(g.it).slot === c.slot),
+      kind = U_KN[GEAR.kind(it)].replace(/ for your hired hand/, '');
+    if (it.h) {
+      const who = wearer(),
+        up = !!who && it.t > Math.max(c.old?.t || 0, ...L.map(g => g.it.t));
+      return { up: +up, who, say: up ? `Better for ${who}` : `${kind}${who ? ` for ${who}` : ''}` };
+    }
+    const s = uPrize.strong(it, 1),
+      m = s?.[1] || 0,
+      up = it.r > 2 || (m > Math.max(0, ...L.map(g => uPrize.strong(g.it, 1)?.[1] || 0)) && !!m) || (!c.old && !L.length);
+    return { up: +up, ab: s, say: s && up && uMightOn() ? `Strength ${MIGHT.fmt(s[0])} to ${MIGHT.fmt(s[1])}` : !c.old && up ? `Your first ${lower(kind)}` : up ? 'Better than what you wear' : 'No better than yours' };
+  };
+  // ---------- the slim line: out of the pack, along the top, for what has just gone in. Several in a row stand in it together. It lies in the header, where nobody stands and nothing is written on the board; what it covers there comes back when it goes. A finger goes through it ----------
+  let row = [],
+    gone = 0;
+  const put = E => {
+    let e = E.f.querySelector('.g-got');
+    if (!e) {
+      e = document.createElement('div');
+      e.className = 'g-got';
+      e.setAttribute('role', 'status');
+      E.f.append(e);
+    }
+    const best = row.reduce((a, b) => (b.v >= a.v ? b : a)),
+      most = innerWidth < 480 || E.f.classList.contains('g-short') ? 3 : 5,
+      L = row.slice(-most),
+      more = row.length - L.length; /* those there is no room for are a number */
+    e.innerHTML = `<span class="gtx ${best.up ? 'up' : ''} r${best.r}"><b>${esc(best.s)}</b><small><em>${esc(best.sub)}</em></small></span><span class="gti">${more ? `<u>+${more}</u>` : ''}${L.map((q, i) => `<span class="it r${q.r} ${q.up ? 'up' : ''} ${q === row[row.length - 1] ? 'in' : ''}" style="z-index:${i}">${q.pic}</span>`).join('')}</span>`;
+    e.classList.toggle('up', !!best.up);
+    e.classList.remove('off');
+    // from the pack to the left, as far as it needs. Only if there is no room does it cover what stands there
+    const o = E.f.getBoundingClientRect(),
+      k = E.pack.getBoundingClientRect(),
+      m = E.menu.getBoundingClientRect(),
+      top = E.f.querySelector('.g-top'),
+      T = top.getBoundingClientRect(),
+      room = k.left - m.right - 6,
+      from = room < 190 ? T.left : m.right + 4;
+    Object.assign(e.style, { top: T.top - o.top + 'px', height: T.height + 'px', right: o.right - k.left + 'px', maxWidth: Math.min(430, k.left - from) + 'px' });
+    const x = e.getBoundingClientRect().left;
+    for (const q of [E.menu, E.name, E.cmd, E.way]) {
+      const r = q.getBoundingClientRect(),
+        in_ = q === E.name ? Math.max(r.left, ...[...q.children].map(c => c.getBoundingClientRect().right)) : q === E.cmd ? Math.max(r.left, ...[...q.children].map(c => c.getBoundingClientRect().right)) : r.right;
+      q.classList.toggle('g-und', r.width > 0 && in_ > x + 2);
+    }
+    clearTimeout(gone);
+    gone = setTimeout(X.hush, BEATS.LINE[row.some(q => q.up) ? 1 : 0] * 1000);
+  };
+  X.hush = () => {
+    clearTimeout(gone);
+    row = [];
+    const e = document.querySelector('#fight .g-got');
+    for (const q of document.querySelectorAll('#fight .g-und')) q.classList.remove('g-und');
+    if (!e || e.classList.contains('off')) return;
+    e.classList.add('off');
+    setTimeout(() => e.classList.contains('off') && e.remove(), 260);
+  };
+  X.tell = (e, E) => {
+    row.push({ s: e.s, sub: e.sub, r: e.what.k === 'item' ? e.what.it.r : e.r, up: e.up, v: (e.up ? 100 : 0) + (e.what.k === 'item' ? 10 + (e.what.it.h ? 0 : 5) : 0) + e.r, pic: e.what.k === 'item' ? itArt(e.what.it) : uPicL(e.ks, icon('gem')) });
+    put(E);
+  };
+  // a level reached at a landing: said where everything else he has got is said. What it opened is held up at the end of the trip
+  X.level = (R, from, E) => {
+    const L = uGains(R.w.o?.tot?.opens).filter(uBigGain);
+    row.push({ s: `Level ${h.lvl}`, sub: L.length ? 'You see what it opened when you are home' : 'You are stronger now', r: 2, up: 1, v: 999, pic: `<i class="glv">${h.lvl}</i>` });
+    BEATS.pack(1);
+    put(E);
+  };
+  // the button in the header of the fight: how many things there are in it. air: found, and not there yet
+  X.badge = (R, b, air = 0) => {
     const n = things(R).length + (salt(R) ? 1 : 0),
-      c = things(R).length,
+      c = Math.max(0, things(R).length - air),
       seen = !!(h.st?.maps || n);
     b.hidden = !seen;
     if (N === c + '.' + b.dataset.k) return;
@@ -302,9 +371,16 @@ const uPack = (() => {
     return `It is yours whatever happens, even if you fall. Win this map for <b>${num(w)} more salt</b>, experience and a new chart.`;
   };
   const found = R => {
-    const L = things(R)
-        .map((g, i) => ({ g, i, q: told(g) }))
-        .sort((a, b) => (b.g.k === 'item') - (a.g.k === 'item') || b.q.r - a.q.r || b.i - a.i),
+    const on_ = it => Object.values({ ...h.gear, ...h.hgear }).some(x => x && x.id === it.id),
+      L = things(R)
+        .map((g, i) => {
+          const it = g.k === 'item' && g.it,
+            s = it && !it.h && !on_(it) ? uPrize.strong(it, 1) : null,
+            old = it && uTchange(it).old;
+          /* v: how much better than what he wears. His own first, by strength, then what is better for whom he has hired */
+          return { g, i, q: told(g), v: !it || on_(it) ? 0 : it.h ? (wearer() && it.t > (old?.t || 0) ? 0.001 * (it.t - (old?.t || 0)) : 0) : s ? s[1] - s[0] : old ? 0 : 0.01 };
+        })
+        .sort((a, b) => b.v - a.v || (b.g.k === 'item') - (a.g.k === 'item') || b.q.r - a.q.r || b.i - a.i),
       s = salt(R),
       c = L[at] || L[0];
     at = Math.max(0, L.indexOf(c));
@@ -313,7 +389,7 @@ const uPack = (() => {
       up = it && !on && uPrize.strong(it);
     return `<div class="pkf"><header><h2>Found so far</h2><p class="pks"><b class="k-num">${num(s)}</b> salt</p><p class="pkw">${fate(R)}</p></header>${
       L.length
-        ? `<div class="pkl">${L.map((x, i) => `<button class="bare pki r${x.q.r}" data-a="pkat" data-v="${i}" aria-pressed="${i === at}"><span class="it r${x.q.r}">${x.q.pic}${x.g.n > 1 ? `<b class="n k-num">${x.g.n}</b>` : ''}</span><em>${esc(x.q.s)}</em></button>`).join('')}</div>
+        ? `<div class="pkl">${L.map((x, i) => `${x.v && !i ? '<h3>Better than what is worn now</h3>' : !x.v && i && L[i - 1].v ? '<h3>Everything else</h3>' : ''}<button class="bare pki r${x.q.r}" data-a="pkat" data-v="${i}" aria-pressed="${i === at}"><span class="it r${x.q.r}">${x.q.pic}${x.g.n > 1 ? `<b class="n k-num">${x.g.n}</b>` : ''}</span><em>${esc(x.q.s)}</em></button>`).join('')}</div>
       <section class="pkd find"><header><span class="sp"><b class="nmx r${c.q.r}">${esc(c.q.s)}</b>${it ? `<small>${uKindH(it)}</small>${on ? '<small>You are wearing it</small>' : uTchange(it).old ? `<small>In place of ${esc(GEAR.itemName(uTchange(it).old))}</small>` : ''}` : ''}</span>${up ? `<p class="pzs">Strength <i>${MIGHT.fmt(up[0])}</i> to <b>${MIGHT.fmt(up[1])}</b></p>` : ''}</header>${on ? GEAR.lines(it, P0.K.s).map(l => `<p>${esc(l)}</p>`).join('') : it ? uChgHtml(uTchange(it), it) : `<p>${esc(c.q.sub || '')}</p>`}</section>`
         : `<div class="pk0">${uSvg('M5 9.500h14l1 10.500H4zM8.500 9.500V7.500a3.500 3.500 0 0 1 7 0v2')}<p>${s ? 'Only salt so far.' : 'Nothing yet.'} Chests, captains and the boss have the rest.</p></div>`
     }</div>`;
@@ -333,7 +409,7 @@ const uPack = (() => {
   const gear = R =>
     withK(R, () => {
       const H = Object.keys(h.hgear).some(s => h.hgear[s]),
-        w = h.hand && HIRES[h.hand] ? HIRES[h.hand].n : h.cls === 'binder' ? 'Your dead' : 'Your hired hand';
+        w = h.hand && HIRES[h.hand] ? HIRES[h.hand].n.split(' ')[0] : h.cls === 'binder' ? 'Your dead' : 'Your hired hand';
       return mute(
         `<div class="pkg"><div class="doll">${Object.keys(GEAR.SLOT)
           .map(s => uSlotB(s, h.gear))
