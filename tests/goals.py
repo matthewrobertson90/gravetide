@@ -1,6 +1,6 @@
 """The charts without a boss, and who leads a company, on the fight's screen (12.1). GP=8210 python3 tests/goals.py [folder for pictures] [sizes=bars,fold,phone,side,tablet,wide]
 Staged states of the winch, the wreck and the runner: the plate at the top, the words on the thing, the line under the board and End turn must all say what the rules then do; the count goes up on the screen as it does in the rules; nothing lies over the line along the top; a win and an escape end the map; no picture is black.
-Then a captain: his plate, his base, the lines to his people when his order is read."""
+Then a captain: his plate, his base, the sign of his order beside the life of each of his people when it is read."""
 import sys,os,io
 G=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path[:0]=[G+'/studio/ten/tools',G+'/tests']; os.environ.setdefault('GP','8210')
 import field as f, companies as co

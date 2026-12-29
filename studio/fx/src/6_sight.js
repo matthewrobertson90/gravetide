@@ -264,7 +264,7 @@
         safe = some(v => !v),
         bad = some(v => v > 0);
       g.bdT = key;
-      return (g.bd = { M, lv, R, safe, bad, all: coast(new Set(M.keys())), sea: [1, 2, 3, 4].map(n => coast(some(v => v >= n))), shore: coast(safe, bad), pools: patch(safe) });
+      return (g.bd = { M, lv, R, safe, bad, all: coast(new Set(M.keys())), sea: [1, 2, 3, 4].map(n => coast(some(v => v >= n))), shore: coast(safe, bad) });
     },
     // a soft shade: drawn small, made smaller, and let out again
     shade_(draw) {
@@ -323,21 +323,22 @@
       // each depth lies over the one before it, so it darkens step by step
       if (D.bad.size) wash(safe, 1, (I.plain ? [['160,62,36,.26', 0], ['34,2,6,.6', 3]] : [['74,24,16,.42', 0], ['66,14,10,.26', 1], ['58,9,8,.3', 2], ['10,0,3,.62', 3]]).map(([c, i]) => [c, i ? full(D.sea[i]) : bad]));
       if (D.safe.size) {
-        wash(bad, 0.8, [['140,206,190,.24', safe]]);
-        if (!I.plain) {
-          // lines of water along the coast, fainter the farther out, as they were engraved
-          x.save();
-          x.clip(bad);
-          for (const [o, w, a] of [[11, 2.6, 0.42], [22, 2.2, 0.26], [34, 2, 0.14]]) {
-            x.strokeStyle = `rgba(190,226,214,${a * dim})`;
-            x.lineWidth = w;
-            x.beginPath();
-            lay(x, D.shore, o, 1);
-            x.stroke();
-          }
-          x.restore();
+        /* safe ground lies in light: dry and pale, never the green of water. It is brightest along the edge, where it is decided */ wash(bad, 1, [['250,232,188,.115', safe]]);
+        x.save();
+        x.clip(safe);
+        for (const [w, a] of [[84, 0.045], [50, 0.055], [26, 0.08], [10, 0.16]]) {
+          x.strokeStyle = `rgba(250,238,204,${a * dim})`;
+          x.lineWidth = w;
+          x.beginPath();
+          lay(x, D.shore, 0, 1);
+          x.stroke();
         }
-        this.netLine(x, D, dim, lay);
+        x.restore();
+        x.strokeStyle = `rgba(255,246,218,${0.62 * dim})`;
+        x.lineWidth = 2.6;
+        x.beginPath();
+        lay(x, D.shore, -1, 1);
+        x.stroke();
       }
       if (I.free) {
         /* how far you can go */ x.strokeStyle = 'rgba(150,226,214,.4)';
@@ -347,58 +348,6 @@
         x.stroke();
       }
       x.restore();
-    },
-    // the edge of safe ground: a net line, hemp with glass floats, laid on the stones. Kept as a picture for as long as the ground is the same
-    netLine(x, D, dim, lay) {
-      const l = this.gear();
-      if (!l) {
-        for (const [w, col] of [[10, `rgba(3,12,13,${0.5 * dim})`], [4.2, `rgba(208,240,230,${dim})`]]) {
-          x.lineWidth = w;
-          x.strokeStyle = col;
-          x.beginPath();
-          lay(x, D.shore, 0, 1);
-          x.stroke();
-        }
-        return;
-      }
-      const cv = (this.rpC ||= Object.assign(document.createElement('canvas'), { width: this.mcv.width, height: this.mcv.height }));
-      if (this.rpD !== D) {
-        this.rpD = D;
-        const c = cv.getContext('2d'),
-          k = cv.width / (COLS * PQ);
-        c.setTransform(k, 0, 0, k, 0, 0);
-        c.clearRect(0, 0, COLS * PQ, ROWS * PQ);
-        c.lineCap = c.lineJoin = 'round';
-        const L = points(D.shore, (this.left || 0) * PQ, this.top * PQ, 0, 26, 1);
-        for (const [w, a, o] of [[17, 0.34, 4], [11, 0.5, 2]]) {
-          c.lineWidth = w;
-          c.strokeStyle = `rgba(2,8,9,${a})`;
-          c.beginPath();
-          for (const p of L) p.forEach(([X, Y], i) => (i ? c.lineTo(X + o * 0.6, Y + o) : c.moveTo(X + o * 0.6, Y + o)));
-          c.stroke();
-        }
-        for (const p of L) lay_(c, l, 'rope', p, 13);
-        // a float at every end, and one for every two or three squares between
-        for (const p of L) {
-          let d = 0;
-          const all = p.reduce((a, q, i) => (i ? a + Math.hypot(q[0] - p[i - 1][0], q[1] - p[i - 1][1]) : 0), 0),
-            open = Math.hypot(p[0][0] - p[p.length - 1][0], p[0][1] - p[p.length - 1][1]) > 2,
-            n = Math.max(1, Math.round(all / (PQ * 2.4))),
-            at = Array.from({ length: n + (open ? 1 : 0) }, (_, i) => clamp((i * all) / n, open ? 9 : 0, all - 9));
-          for (let i = 1, j = 0; i < p.length && j < at.length; i++) {
-            const e = Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]);
-            while (j < at.length && d + e >= at[j]) {
-              const k = e ? (at[j] - d) / e : 0;
-              thing_(c, l, 'float', p[i - 1][0] + (p[i][0] - p[i - 1][0]) * k, p[i - 1][1] + (p[i][1] - p[i - 1][1]) * k, 36);
-              j++;
-            }
-            d += e;
-          }
-        }
-      }
-      x.globalAlpha = dim;
-      x.drawImage(cv, 0, 0, COLS * PQ, ROWS * PQ);
-      x.globalAlpha = 1;
     },
     // where a slam lands: a line with teeth that point inward, as a chart marks ground to keep out of. Whole: when you end the turn. Broken: later
     slams(x, L, late, known) {
@@ -428,8 +377,30 @@
           }
       x.restore();
     },
-    // what lies on the ground: a cast tally with the figure in it, a black token with a skull where you would fall, glass beads for the breath it costs to step there, an anchor on the nearest safe ground, and what would open, burn or poison you.
-    // At rest only the squares next to you tell their price; while Move is open all of them do. Painted into the ground, so whoever stands before it hides it
+    // other fields, drawn on the stones by hand (a keg's, 6_mob.js); two strokes where somebody comes over the edge
+    chalked(x, L, k, fill, broken) {
+      const l = this.gear(),
+        Q = PQ;
+      if (!l) return 0;
+      if (!L.length) return 1;
+      const E = coast(new Set(L.map(([y, c]) => y * 100 + c))),
+        X0 = (this.left || 0) * Q,
+        Y0 = this.top * Q;
+      x.fillStyle = fill;
+      x.beginPath();
+      trail(x, E, X0, Y0, -7, 16);
+      x.fill('evenodd');
+      scored(x, l, k, points(E, X0, Y0, -7, 16), 8, broken);
+      return 1;
+    },
+    chevrons(x, c, r) {
+      const l = this.gear(),
+        X = (c + 0.5) * PQ,
+        Y = (r + 0.5) * PQ;
+      if (l) for (const o of [-13, 9]) lay_(x, l, 'chalk', [[X - 20, Y + o - 8], [X, Y + o + 8], [X + 20, Y + o - 8]], 9, o + 20, 10);
+    },
+    // what lies on the ground: a cast tally with the figure in it, a black token with a skull where you would fall, glass beads for the breath it costs to step there, and what would open, burn or poison you.
+    // At rest no square tells its price: light and dark do. The only figures then are what each of them does to you, and what you lose. While Move is open all of them tell it. Painted into the ground, so whoever stands before it hides it
     tallies(x, g, I) {
       this.tlL = [];
       const l = this.gear();
@@ -464,8 +435,9 @@
           const [X, Y0] = P_(q),
             f = this.figAt(q);
           if (f.front) return 0;
-          const b = lv.get(q.y * 100 + q.c),
-            n = b === 4 ? 0 : q.cost,
+          const b = lv.get(q.y * 100 + q.c);
+          if (b && b < 4 && !(q.n > 0)) return 0; /* not worked out yet: it comes with the next stroke */
+          const n = b === 4 ? 0 : q.cost,
             Y = Y0 + (n ? -7 : 0) + (f.hid ? 8 : 0) + (q.c === me.c && q.y === me.y + 1 ? 9 : 0), /* clear of what hangs at your feet */
             S = (q.sore || []).filter(k => hz[k]).slice(0, 2);
           up(X, Y0, () => {
@@ -497,7 +469,6 @@
       const here = q => q.own || (G && G.y === q.y && G.c === q.c);
       if (I.free) for (const q of M.values()) !here(q) && (lv.get(q.y * 100 + q.c) || q.cost) && put(q);
       else {
-        for (const q of M.values()) if (!here(q) && lv.get(q.y * 100 + q.c) && Math.abs(q.y - me.y) + Math.abs(q.c - me.c) === 1 && !(I.mine && q.y > me.y)) put(q); /* below you hangs your own plate */
         const far = q => Math.hypot(q.y - me.y, q.c - me.c),
           one = (K, f) => K.filter(q => !here(q) && !this.figAt(q).front && !this.figAt(q).hid && !L.some(p => p.y === q.y && p.c === q.c)).sort((a, b) => a.cost - b.cost || far(a) - far(b)).some(f);
         // one skull for each stretch where you would fall, and once what else lies in wait on the way
@@ -512,17 +483,6 @@
               return 1;
             });
         }
-        if (lv.get(me.y * 100 + me.c))
-          for (const K of D.pools.map(p => p.map(k => M.get(k))).slice(0, 3))
-            one(K, q => {
-              const [X, Y] = P_(q);
-              up(X, Y, () => {
-                thing_(x, l, 'anchor', X, Y - (q.cost ? 6 : 0), 58 / Math.sqrt(ky));
-                if (q.cost) beads(q.cost, X, Y + 31 / Math.sqrt(ky));
-              });
-              L.push({ y: q.y, c: q.c });
-              return 1;
-            });
       }
       x.restore();
       this.mch = 1;

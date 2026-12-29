@@ -32,3 +32,27 @@ Running list. What was chosen, what else was considered, why.
 | 27 | How many | One about the fight, one about the build | The two most telling, whatever they are | Either half alone can be the reason |
 | 28 | Where its button leads | To the page of the book, the tree, the gear | To Practise every time | It should answer the question |
 | 29 | Where it can be read again | In Builds, beside Practise | The character page; a list of all falls | That is where something can be done about it |
+
+## The board after two cold players (29 December)
+| # | Decision | Chosen | Also considered | Why |
+|---|---|---|---|---|
+| 101 | Blows on one body | They add up in one figure | Each its own figure, in a queue; each its own place | The sum is what the card promised. A queue lags behind a burst |
+| 102 | What your turn's end cost | The sum stays over you until they are done, with "N blocked" under it | One figure for each blow; "Held all N" afterwards | It ends on the figure End turn had shown. "Held all" said it a second time, over other pieces |
+| 103 | Words that fly | Two at most in one line under the figure, by weight | All in a line; none at all; signs instead of words | Two can be read in a second |
+| 104 | Footing in play | A wedge is knocked out and flies, no words | "Moved, footing 1"; a bar | Asked for so. What shakes him is said when he is touched |
+| 105 | Guard you gain | The shield's own figure rises and leaps | "+8" beside it, added up | The shield stands there already |
+| 106 | The rope with floats | Taken out. Safe ground lies in pale light with a bright edge | Whole rings round safe ground; rope only for long stretches; rope only while Move is open | Neither player understood it, and with open ground it was the loudest thing after the captain's lines. It cost a branded object: the plates, wedges, chains, studs and bells remain |
+| 107 | Colour of safe ground | Warm and pale | Sea green, as before; lamp gold; moon blue | Green and blue are water here, gold is what a card aims at |
+| 108 | Anchors | Taken out | Only while you would fall; larger | The light says where |
+| 109 | Figures on squares at rest | None. Light and dark; figures when Move is open or a square is touched | The four next to you, as before; only the best one | In a crowd they were taken for blows |
+| 110 | Your own plate while Move is open | Hidden, End turn says it | Moved aside | It lay over the figures you had asked for |
+| 111 | Whom a captain helps | The sign of his pennant on a stud beside each life, when he is touched and as they wake | Small pennants; light on the ground; quieter lines | Same casting as the other studs, and it says which order |
+| 112 | Somebody who will die by himself | The word "Dies" on a sea plate | The pale skull; a life bar that blinks | The skull was taken for a threat |
+| 113 | The winch | A tarred cable | A thicker or darker chain; no link at all | A chain now always means somebody aims at you |
+| 114 | Arrivals | The grate itself glows and shakes; chalk strokes at an edge | Orange brackets and arrows, as before; a figure on the grate | One sign, not two |
+| 115 | A keg's field | The red lead of slams, broken | A new sign | It is a field that will be hit like any other |
+| 116 | Names of companies | A longer pause before you may act (1.25 s, a tap hastens it), then gone within a second | Shorter names; words only at the top; no pause | Read first, then play. It costs a second for each company |
+| 117 | Oil, wards | Bronze sheen on oil, two pale tones on a ward | Fainter rainbow | Rainbow on fine grain looked like a broken picture |
+| 118 | Wreckage and sleepers | Wreckage a fifth darker, sleepers in a stronger pale light | A sign over sleepers; warm wreckage | Nothing new on the board |
+| 119 | Text under the board that is too long | Smaller, then without the Guard sum, then without blow by blow, then whole sentences from the end | Scrolling; a third line | Half a line is worse than none, and the plates say the blows |
+| 120 | A finger on a plate | Means its owner | The square under it | The plate may now hang away from him |

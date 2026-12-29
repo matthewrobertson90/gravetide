@@ -160,7 +160,8 @@
           q[i * 2] = lerp(w.x, b.x, u) + (go && !this.cm ? Math.sin(T * 50 + i * 2) * 1.1 : 0) + Math.sin(u * 3.14) * sag;
           q[i * 2 + 1] = lerp(y0, top, u);
         }
-        this.chain(LG, q, w.s * 0.17, -this.wa * w.s * 0.34, 0.95, 60);
+        /* a tarred cable, not a chain: chains are what they aim at you with */ X.strip(LG, q, () => w.s * 0.085, () => 1, [0.02, 0.014, 0.01], M.TENDRIL, -0.99, 0.2, 1);
+        X.strip(LG, q, () => w.s * 0.05, () => 1, [0.34, 0.25, 0.15], M.TENDRIL, -0.95, 0.4, 0.1);
         const c = st === 'jam' ? RED : AMB,
           f = 0.9 + 0.1 * Math.sin(T * 2.2);
         if (this.aim) X.light(w.x, w.y - w.s * 0.5, w.s * (go ? 3.4 : 2.3), c, (go ? 1.3 : st === 'on' ? 0.95 : st === 'jam' ? 0.8 : 0.55) * f);
@@ -340,7 +341,8 @@
       const w = x.measureText(t.tag).width + 14 * z,
         h = 19 * z,
         cx = clamp(q.x, this.R.x + w / 2 + 2, this.R.x + this.R.w - w / 2 - 2),
-        cy = o.k === 'hold' ? q.y + 0.1 * q.s : (q.y + this.at(p.y + 1, p.c).y) / 2; /* between two rows, so that it lies on no figure */
+        /* on its base, or on its head if somebody stands before it */ front = o.k === 'hold' && [...this.V.values()].some(v => !v.dead && !v.leave && v.c <= o.c && v.c + v.w > o.c && v.y > o.y && v.y <= o.y + 1),
+        cy = o.k === 'hold' ? q.y + (front ? -1.12 : 0.1) * q.s : (q.y + this.at(p.y + 1, p.c).y) / 2; /* between two rows, so that it lies on no figure */
       return [{ x0: cx - w / 2, x1: cx + w / 2, y0: cy - h / 2, y1: cy + h / 2, f, aim: 1 }];
     },
     plate(x, b, s, [bg, edge, ink], f) {
@@ -392,39 +394,30 @@
       x.setTransform(d, 0, 0, d, 0, 0);
       if (V) x.setTransform(d * V.z, 0, 0, d * V.z, d * (V.x + V.sx - V.x * V.z), d * (V.y + V.sy - V.y * V.z));
       if (!this.busy()) for (const b of this.aimBox(x, this.big_())) this.plate(x, b, this.I.aimT.tag, SAY[this.I.aimT.st] || SAY.off, b.f);
-      // from the captain to each of his: while his order is read, and for a moment when they wake
-      const co = this.I.co || this.capT;
-      if (co) {
-        const c = this.V.get(co.cap ?? co.id),
-          k = this.I.co ? 1 : Math.min(1, co.t * 2.5) * Math.min(1, (2.6 - co.t) * 2);
-        if (c && !c.dead && k > 0) {
-          const p = this.at(c.Y, c.X);
-          x.lineCap = 'round';
-          for (const id of co.ids || []) {
-            const v = this.V.get(id);
-            if (!v || v === c || v.dead || v.leave) continue;
-            const q = this.at(v.Y, v.X),
-              e = this.I.co ? 1 : eo(Math.min(1, co.t * 1.6)),
-              X = lerp(p.x, q.x, e),
-              Y = lerp(p.y, q.y, e);
-            for (const [w, s, a] of [[6, '#140b04', 0.6], [2.6, '#f3b561', 0.95]]) {
-              x.globalAlpha = a * k;
-              x.lineWidth = w;
-              x.strokeStyle = s;
-              x.beginPath();
-              x.moveTo(p.x, p.y);
-              x.lineTo(X, Y);
-              x.stroke();
-            }
-            x.beginPath();
-            x.ellipse(X, Y, q.s * 0.17, q.s * 0.09, 0, 0, 7);
-            x.fillStyle = '#f3b561';
-            x.fill();
-          }
+      // whom his order helps: the sign from his pennant on a stud beside the life of each of them. While he or his order is touched, and for a moment when they wake, the nearest first
+      const co = this.I.co || this.capT,
+        c = co && this.V.get(co.cap ?? co.id),
+        z = this.big_();
+      if (c && !c.dead && c.cap)
+        for (const id of co.ids || []) {
+          const v = this.V.get(id);
+          if (!v || v === c || v.dead || v.leave || v.in < 0.5) continue;
+          const k = this.I.co ? 1 : clamp((co.t - Math.hypot(v.X - c.X, v.Y - c.Y) * 0.09) * 5, 0, 1) * clamp((2.6 - co.t) * 2.5, 0, 1);
+          if (k <= 0) continue;
+          const b = was.barBox.call(this, v, z),
+            r = 9.5 * z * (1 + 0.5 * (1 - k)),
+            X = b.x0 - 8 * z,
+            Y = this.at(v.Y, v.X).y + this.at(v.Y, v.X).s * (v.boss ? 0.36 : 0.23) + 3 * z;
+          x.globalAlpha = k;
+          this.stud(x, 'cab_out', X, Y, r * 2.4);
+          x.save();
+          x.translate(X - r * 0.62, Y - r * 0.62);
+          x.scale((r * 1.24) / 64, (r * 1.24) / 64);
+          x.fillStyle = '#ffdf9e';
+          x.fill(sgp(c.cap), 'evenodd');
+          x.restore();
           x.globalAlpha = 1;
-          if (c.tag) this.bar(x, c);
         }
-      }
       x.setTransform(d, 0, 0, d, 0, 0);
     },
     // ---------- what happens ----------

@@ -1157,7 +1157,11 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
   // what a square does by itself
   const groundT = (y, c) => {
     const k = FT.oil(S, y, c) ? 'oil' : FT.shallow(S, y, c) ? 'shallow' : (S.w.hatch || []).some(q => q[0] === y && q[1] === c) ? 'hatch' : '';
-    return k ? `${k === 'hatch' ? underT(y, c) : ''}<p class="tx"><b>${GROUND[k].n}.</b> ${GROUND[k].d}</p>` : '';
+    // what the light, the dark and the heaps on it mean
+    const q = !S.quiet && !S.over && A.sel?.t === 'sq' && A.I?.ground?.L.find(q => q.y === y && q.c === c),
+      heap = { burn: ['Coals', 'you Burn'], poison: ['Spores', 'you are Poisoned'], bleed: ['Hooks', 'you Bleed'] },
+      li = !q || !q.k ? '' : q.k === 'safe' ? 'Pale ground: nothing gets through to you here.' : `Dark ground: they reach you here.${(q.sore || []).filter(s => heap[s]).map(s => ` ${heap[s][0]}: end the turn here and ${heap[s][1]}.`).join('')}`;
+    return `${li ? `<p class="tx">${li}</p>` : ''}${k ? `${k === 'hatch' ? underT(y, c) : ''}<p class="tx"><b>${GROUND[k].n}.</b> ${GROUND[k].d}</p>` : ''}`;
   };
   const loopT = e => {
     const L = FT.loop(e);
@@ -1392,7 +1396,8 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
     E.info.classList.toggle('dbr', yw > 0 && yw < 150);
     E.info.classList.toggle('dbb', yw >= 150);
     /* never cut in the middle of a sentence: smaller first, then without what your square and End turn say as well */ if (!sl && (A.mode !== 'wide' || E.f.classList.contains('g-short'))) for (const k of ['t1', 't2', 't3', 't4']) if (E.info.scrollHeight > E.info.clientHeight + 1) E.info.classList.add(k);
-    if (sl && E.info.scrollHeight > E.info.clientHeight + 6)
+    /* still too much: whole sentences go, the last first (what stands first cannot wait), so that no line is ever cut in half */ if (!sl && E.info.classList.contains('t4')) for (const d = E.info.querySelector('p.do'); d && d.children.length > 1 && E.info.scrollHeight > E.info.clientHeight + 1; ) (d.lastElementChild.remove(), (E.info._h = null));
+    if (sl && E.info.scrollHeight > E.info.clientHeight + 1)
       E.info.classList.add('over'); /* what does not fit rises over the near edge of the board while it is asked for */
     if (sl && F?.geo && E.info.classList.contains('over') && A.mode !== 'wide') {
       const u = sl.id && byId(sl.id),
@@ -1597,7 +1602,7 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
     const call = !up && q?.rise, // what you hold would fill it: it would open there and then
       mid = Math.ceil(f / 2);
     // they hang in two halves with room for the words between them. The more are rung the hotter all of them are: so much harder are you hit
-    return `<i class="g-din${up ? ' up' : n >= f - 1 ? ' hot' : ''}${call ? ' call' : ''}" style="--n:${f};--h:${up ? 1 : f > 1 ? (Math.max(0, n - 1) / (f - 1)).toFixed(2) : 0}" data-g="din" role="img" aria-label="${up ? 'The Listener is coming up' : `The Din, ${n} of ${f}`}"><b>${up ? 'It comes' : 'Din'}</b>${Array.from({ length: f }, (_, i) => `<u class="${up ? 'x' : i < n ? (end != null && i >= end ? 'x off' : i >= was ? 'x new' : 'x') : i < to || call ? 'add' : ''}${i === mid ? ' mid' : ''}" style="--i:${i}"></u>`).join('')}</i>`;
+    return `<i class="g-din${up ? ' up' : n >= f - 1 ? ' loud' : ''}${call ? ' call' : ''}" style="--n:${f};--h:${up ? 1 : f > 1 ? (Math.max(0, n - 1) / (f - 1)).toFixed(2) : 0}" data-g="din" role="img" aria-label="${up ? 'The Listener is coming up' : `The Din, ${n} of ${f}`}"><b>${up ? 'It comes' : 'Din'}</b>${Array.from({ length: f }, (_, i) => `<u class="${up ? 'x' : i < n ? (end != null && i >= end ? 'x off' : i >= was ? 'x new' : 'x') : i < to || call ? 'add' : ''}${i === mid ? ' mid' : ''}" style="--i:${i}"></u>`).join('')}</i>`;
   };
   function endText() {
     if (A.busy) return ['', 'Wait', ''];
@@ -2621,7 +2626,6 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
     if (A.turned && w && w.hit > 0 && S.me.hp >= w.hp && !S.over) {
       say('ward', { v: 1.1 });
       say('a_chime', { v: 0.9, w: 0.12 });
-      if (F?.hero && w.n > 1) F.tell(F.hero, `Held all ${w.hit}`, '#e8b46a', 20);
       hap('good');
     }
     if (A.turned && P?.dead) say('charge', { v: 0.8, rate: 0.7 });
