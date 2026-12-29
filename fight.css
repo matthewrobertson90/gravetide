@@ -222,4 +222,4 @@
 #fight.g-wide.g-short .g-din{--w:17px;left:2px;right:2px;top:-12px;height:22px;padding-top:2px;gap:4px;z-index:2}#fight.g-wide.g-short .g-din b{display:none}#fight.g-wide.g-short .g-din u.mid{margin-left:0}#fight.g-wide.g-short .g-din::before{height:6px}#fight.g-wide.g-short .g-end:has(.g-din){padding-top:14px!important}
 @media(prefers-reduced-motion:reduce){#fight .g-din u{animation:none!important}}
 /* a card that rings a bell whatever it does; hot if that is the last one */
-#fight .g-card .bl{position:absolute;left:5px;bottom:5px;width:20px;height:23px;background:url(assets/ui/bronze/din1.webp) center/contain no-repeat;filter:drop-shadow(0 1px 2px #000);pointer-events:none;z-index:2}#fight .g-card .bl.last{background-image:url(assets/ui/bronze/din2.webp);filter:drop-shadow(0 0 5px #ff4a1e)}
+#fight .g-card .bl{position:absolute;right:5px;bottom:5px;width:20px;height:23px;background:url(assets/ui/bronze/din1.webp) center/contain no-repeat;filter:drop-shadow(0 1px 2px #000);pointer-events:none;z-index:2}#fight .g-card .bl.last{background-image:url(assets/ui/bronze/din2.webp);filter:drop-shadow(0 0 5px #ff4a1e)}

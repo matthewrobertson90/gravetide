@@ -1648,7 +1648,7 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
       f = fell.length ? `${fell.join(' and ')} ${fell.length > 1 ? 'fall' : 'falls'}` : '';
     /* what you hold would open the Listener: then this button speaks of that */ {
       const q = !S.rise && (selI() >= 0 ? A.pre : A.sel?.t === 'sq' && A.there?.rise ? { N: A.there, then: A.walk } : null);
-      if (q?.N?.rise && q.then) return ['', 'End turn', q.then.dead ? 'then: you fall' : (s => `${s ? '' : 'then: '}${mawS(q.then, s)}${q.then.me ? `${s ? '' : 'you '}lose ${q.then.me}` : s ? 'not you' : 'and you lose nothing'}`)(slim_()), q.then.dead || q.then.me ? 'red' : 'ok'];
+      if (q?.N?.rise && q.then) return ['', 'End turn', q.then.dead ? 'then: you fall' : (s => `${s ? '' : 'then: '}${mawS(q.then, s)}${q.then.me ? (s ? (q.then.maw?.gone.length + q.then.maw?.hurt.length ? '-' : 'lose ') : 'you lose ') + q.then.me : s ? 'not you' : 'and you lose nothing'}`)(slim_()), q.then.dead || q.then.me ? 'red' : 'ok'];
     }
     if (P.N.away) return ['dead', 'End turn', 'He gets away'];
     if (P.dead) {
@@ -1670,7 +1670,7 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
       last = S.aim?.k === 'strip' && S.aim.n < S.aim.need && N?.n >= S.aim.need; /* the crate that is enough */
     if (last && !as) return ['', 'End turn', `${slim ? 'Last crate' : 'Last crate: then leave and win, or stay'}${P.me ? `. Lose ${P.me}` : ''}${f ? `. ${f}` : ''}`, P.me || f ? 'red' : 'ok'];
     /* lit only when nothing useful is left: no card, and no step while something would still find you */ const out = !S.hand.some((k, i) => FT.aims(S, i).length) && !(P.me > 0 && Object.keys(FT.steps(S)).length);
-    return [out ? 'go' : '', 'End turn', as + (!slim && !as && S.aim && AIMS.ok(S.aim.k) && AIMS.look(S, P)?.st === 'on' ? (S.aim.k === 'hold' ? 'winch turns, ' : 'crate comes up, ') : '') + (P.maw && !as ? mawS(P, slim) : '') + (P.me > 0 ? `lose ${P.me}${(k => (k.length && !(slim && P.maw) ? `, ${k.map(q => WORDS[q].n).join(' and ')}` : ''))(Object.keys(FT.leaves(P.N, P.N.ev)))}` : as ? 'nothing' : P.maw ? 'not you' : slim ? 'lose nothing' : 'nothing gets through') + (f ? `. ${f}` : ''), P.me > 0 || f ? 'red' : 'ok'];
+    return [out ? 'go' : '', 'End turn', as + (!slim && !as && S.aim && AIMS.ok(S.aim.k) && AIMS.look(S, P)?.st === 'on' ? (S.aim.k === 'hold' ? 'winch turns, ' : 'crate comes up, ') : '') + (P.maw && !as ? mawS(P, slim) : '') + (P.me > 0 ? `${slim && !as && mawS(P, 1) ? '-' : 'lose '}${P.me}${(k => (k.length && !(slim && P.maw) ? `, ${k.map(q => WORDS[q].n).join(' and ')}` : ''))(Object.keys(FT.leaves(P.N, P.N.ev)))}` : as ? 'nothing' : P.maw ? 'not you' : slim ? 'lose nothing' : 'nothing gets through') + (f ? `. ${f}` : ''), P.me > 0 || f ? 'red' : 'ok'];
   }
   // what ending the turn would cost for good: you, or the one you hired. One of the raised dead does not count
   const risk = () => {
