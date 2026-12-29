@@ -8,11 +8,7 @@ import field as f
 from playwright.sync_api import sync_playwright
 WANT=(sys.argv[1] if len(sys.argv)>1 and sys.argv[1] else 'fold,phone,wide,bars').split(','); OUT=sys.argv[2] if len(sys.argv)>2 else ''
 if OUT: os.makedirs(OUT,exist_ok=True)
-# whoever stands where, by hand, on open ground
-SET="""([foes,hand,what,at])=>{const S=C.S,w=S.w;FIGHT.A.late=FIGHT.A.sel=FIGHT.A.sure=FIGHT.A.kind=null;FIGHT.A.free=FIGHT.A.shut=0;for(let y=S.top;y<S.top+w.rows;y++)for(let c=0;c<w.w;c++)w.g[y][c]=0;w.hatch=[];w.kegs=[];S.cmds=[];w.things=[];
-S.me.y=S.top+at[0];S.me.c=at[1];S.me.max=S.me.hp=900;S.me.g=12;S.me.st={};S.pals=[];S.waves=[];S.fire={};S.clear=0;S.quiet=0;S.turn=2;S.breath=9;S.free=1;S.nc=0;S.order=null;S.moved=0;S.over=null;S.graves=[];S.din=0;S.rise=null;
-S.foes=S.foes.filter(e=>e.slp&&!e.boss);foes.forEach(([k,y,c,q])=>{const e=FT.foe(S,k,S.top+y,c,{pk:0,...q});S.foes.push(e);e.f=FT.way(e,S.me);FT.next(S,e);});S.n0=9;S.hand=[];hand.forEach((id,i)=>S.hand.push({id,u:900+i+(C.n%50)*20}));for(const id of hand)S.K.cards[id]??=FT.make(id);eval(what||'');
-C.past=[];C._a=null;C.n++;S.ev.length=0;F.q.length=0;F.wait=0;F.N.length=0;F.B=F.co=null;F.start({units:[S.me,...S.pals,...S.foes].filter(u=>u.hp>0&&u.y>=S.top-2).map(FIGHT.unitOf),top:S.top,left:S.col,fire:{},things:[],bio:0,cls:S.K.cls,h:w.h,g:w.g,w:w.w,pre:[]});for(const v of F.V.values())v.in=1;F.unseen=()=>false;FIGHT.A.busy=false;document.getElementById('fight').classList.remove('g-busy');FIGHT.hand();FIGHT.paint();}"""
+from crowd_set import SET
 HOOK="""()=>{const X=F.x,t0=F.text;window.CROWD={n:0,T:0,L:0,P:0,W:{}};let R=null,kind='';
 const say=(k,m)=>{CROWD.W[k+' '+m]=(CROWD.W[k+' '+m]||0)+1},put=(s,x,y,w,h)=>{if(!R||X.globalAlpha<.2||w<2)return;const m=X.getTransform(),d=F.d,a=m.a,b=m.d;const q={s:String(s),x0:(m.e+a*x-a*w/2)/d,x1:(m.e+a*x+a*w/2)/d,y0:(m.f+b*y)/d,y1:(m.f+b*(y+h))/d,k:kind};if(!R.some(o=>o.s===q.s&&Math.abs(o.x0-q.x0)<4&&Math.abs(o.y0-q.y0)<5))R.push(q)};
 const ft=X.fillText;X.fillText=function(s,x,y,m){if(R&&String(s).trim()){const M=X.measureText(s),w=M.width,al=X.textAlign,cx=al==='left'||al==='start'?x+w/2:x;put(s,cx,y-M.actualBoundingBoxAscent,w,M.actualBoundingBoxAscent+M.actualBoundingBoxDescent)}return ft.apply(this,arguments)};

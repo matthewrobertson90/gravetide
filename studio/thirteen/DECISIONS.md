@@ -115,3 +115,23 @@ Running list. What was chosen, what else was considered, why.
 | 405 | Round the Back for nothing | Gives half | 7 > 5 on the card; no change | Only the free one stood out, and Stand Fast's line says the same |
 | 406 | The figures on the way down | Whole tiers only have a hump, as before | In between as well | Floors would jump by more than 1.4 times between tiers 8 and 9 |
 | 407 | The bot that sees its next cards | Said, not mended | Measuring everything again without it | About 4 points for a plan, 1 without: no conclusion changes |
+
+## The last screens before release (t-polish)
+| # | Decision | Chosen | Also considered | Why |
+|---|---|---|---|---|
+| 601 | A finger on a lit square under a tall figure | The square, with Move open, a card or an order in hand, or once that square is chosen. Otherwise the figure | The square always; smaller figures; the figure's lower half only | At rest a figure is what is asked about. While choosing, only squares are |
+| 602 | Blows on your helpers | No plate at rest. "Falls" over him if he would, the figures when he or the striker is touched | Smaller iron plates; one sum over the helper | He asked nothing about them, and the one thing worth acting on is that somebody falls |
+| 603 | The plaque "Captain" | While they wake, when touched, or with no plate within two squares | Taken out; only the first time | The pennant is always there. Dot's line names the pennant now |
+| 604 | Chains | Only from a blow that gets through your Guard | From all who strike from afar, as before | An iron plate says already that nothing comes of it |
+| 605 | Words under the board that do not fit | Whole sentences go, the last first. A name never goes, the place where they cling goes before it | Smaller type; scrolling | The name was cut because only the bold part of a sentence had been taken away |
+| 606 | The way out of the Listener | What it costs from where you stand now, or that you cannot walk out and what it would take | Only "one square is free"; the cheapest square marked | The free square is true and did not get him out |
+| 607 | The sheets of the Din, leaders and bosses | What counts now, the rest behind More, closed again for whoever is touched next | A second page; everything shorter for good; only the encyclopaedia | Nobody loses a rule, and it is read once |
+| 608 | The picture for the Din | Bells and the open jaws | A small board; no picture | Both are on the screen already |
+| 609 | Why Eel Knives found only one | The rule stays (within 3 of you, awake). The preview names the nearest one it leaves and why | Counting from the one who is hit | The card says "within 3", and every other card counts from you |
+| 610 | Wake them | The way he will walk is drawn before it is pressed. Straight on before to the side | No walk at all; asking first | He has to come near for them to wake. It went left only because that square was looked at first |
+| 611 | What a blow is made of | One line on touch, his own blow first, then the rest by size. End turn names the largest if it is at least 15% | Only on touch; all of them on End turn | One reason fits on the button, and it is the one to act on |
+| 612 | Two finds with one line | A new line that helps a card he owns comes before one he has. The second prize of a map knows of the first | Changing the prize when it is won | It was seen on the monster, so it cannot change later |
+| 613 | You lose | Only what the kit no longer has with the new thing on | Comparing the texts, as before | The same line on another thing, or with another figure, is no loss |
+| 614 | Dots under life bars | The sign of each word in its colour | Shapes; letters; larger dots | The same signs stand on plates and in the hand |
+| 615 | Dot's box in a fight | Left, middle or right, wherever least is covered. It moves when something is touched, and is not seen if there is no such place | Always under the board | Under the board stand the words that are being read |
+| 616 | "Too much to read?" | Only with seven plates or more on the board | Taken out; from six awake, as before | After 602 to 604 six awake is often quiet |
