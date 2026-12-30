@@ -424,6 +424,8 @@ const uSig = (() => {
     else if (c.by) t(`${ico('blade')}${c.mul > 1 ? c.mul + 'x ' : ''}${WORDS[c.by].n}`, 'hit w-' + c.by);
     if (c.guard) t(ico('shell') + v.g, 'w-guard');
     for (const k in c.fx || {}) if (c.fx[k]) t(k === 'weak' || k === 'exposed' ? WORDS[k].n : `${v[k]} ${WORDS[k].n}`, 'w-' + k);
+    if (c.each) t('a card played');
+    if (c.per) t(`more for ${WORDS[c.per].n}`, 'w-' + c.per);
     if (c.fire) t(`${v.fire} Burn`, 'w-burn');
     if (c.dbl) t(`2x ${WORDS[c.dbl].n}`, 'w-' + c.dbl);
     if (c.raise) t(`Raise ${v.rl}`);

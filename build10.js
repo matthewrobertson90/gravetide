@@ -1034,11 +1034,42 @@ const GEAR = (() => {
       leash far|leash shove|leash first|belt first|belt ring shock 1|rail long|rail first|rail leave bleed 2|tick guard 3|tick steps|rod far|rod guard 4|clap leave chill 1|clap guard 4|climb walk|climb guard 3|cloud far|cloud guard 5|earth guard 5
       knives far|knives leave poison 2|knives first|slipby walk|slipby guard 3|coat first|coat ring poison 2|gut leave poison 2|gut first|gut shove|decoy far|decoy first|murk far|murk guard 4|behind far|behind guard 4|callin far|callin guard 4|lampout wide|lampout guard 4
       raise far|raise first|raise guard 5|toll first|toll leave bleed 2|toll shove|shroud first|shroud ring chill 1|kiss long|kiss leave poison 2|kiss first|hound far|hound guard 5|bury shove|bury leave burn 2|swap guard 4|choir guard 8|grave far|grave guard 4
-      stride walk|stride guard 3|rime far|rime shove|eye far|eye leave bleed 2|bottle far|bottle guard 3|turn far|turn guard 4|volley body|volley leave bleed 2|let guard 5|brace shove|brace guard 4|digin steps|whistle guard 5|wave long|wave guard 5|stars body|stars guard 5|sweepup guard 4|ledge far|ledge shove`.split(/[|\n]/)) {
+      stride walk|stride guard 3|rime far|rime shove|eye far|eye leave bleed 2|bottle far|bottle guard 3|turn far|turn guard 4|volley body|volley leave bleed 2|let guard 5|brace shove|brace guard 4|digin steps|whistle guard 5|wave long|wave guard 5|stars body|stars guard 5|sweepup guard 4|ledge far|ledge shove
+      rooffrost wide|rooffrost guard 4|looseslate shove|looseslate leave bleed 2|icerope guard 3|icerope wide|icebreak far|icebreak guard 4|tapping far|tapping first`.split(/[|\n]/)) {
       const [card, k, a, n] = l.trim().split(' ');
       k === 'guard' ? M.guard(card, +a) : M[k](card, a, +n);
     }
   }
+  // 15.0, the Steeplejack's
+  Object.assign(PATCH, {
+    p_rooffrost1: P('rooffrost', 'Frost on the Roofs draws a card.', c => {
+      c.draw = 1;
+      c.tx += ' Draw a card.';
+    }, 'Early'),
+    p_looseslate1: P('looseslate', 'Loose Slate leaves 1 Shock.', c => {
+      c.fx = { ...c.fx, shock: (c.fx?.shock || 0) + 1 };
+    }, 'Live'),
+    p_looseslate2: P('looseslate', 'Loose Slate reaches 3 squares.', c => {
+      c.aim = 'foe';
+      c.rng = 3;
+      c.tx = 'Hit one within {rng} for {v}.';
+    }, 'Thrown'),
+    p_icerope1: P('icerope', 'Frozen Rope leaves 1 Shock as well.', c => {
+      c.fx = { ...c.fx, shock: (c.fx?.shock || 0) + 1 };
+    }, 'Live'),
+    p_icebreak1: P('icebreak', 'Break the Ice also hits everyone next to its target.', c => {
+      c.area = 'spot';
+      c.rad = 1;
+      c.tx = 'Hit one within {rng} and everyone round it for {v}, and each for as much again for each Chill on it. Then the Chill is gone.';
+    }, 'Bursting'),
+    p_icebreak2: P('icebreak', 'Break the Ice leaves 1 Chill behind.', c => {
+      c.fx = { ...c.fx, chill: (c.fx?.chill || 0) + 1 };
+    }, 'Black'),
+    p_tapping1: P('tapping', 'Tap It Out lands once more.', c => {
+      c.each++;
+      c.tx = c.tx.replace('this one too', 'this one twice');
+    }, 'Long')
+  });
   // ---------- Named items. [name, base, tier, rules, card changes, the line, whose]. The number is the picture and never changes ----------
   const NAMED = (X.NAMED = {}),
     N_ = (i, n, b, t, r, p, say, cls, d) => {
@@ -1447,6 +1478,7 @@ const GEAR = (() => {
     'Change Places also gives {12guard} Guard.'
   );
   N_(76, 'The Parish Register', 'Grave Idol', 13, { fourdead: 1, hguard: 1 }, 0, 'Six hundred and twelve names. Mr Pellow left room for more.', 'binder');
+  N_(79, 'The Night Operator', 'Circlet', 9, { x_spire_count: 1 }, { tapping: c => void (c.cost = 0) }, 'She worked the wire alone from ten until six, and answered every ship.', 'storm', 'Tap It Out costs nothing.');
   // the nine Kept: what somebody plays a hundred maps for
   const KEPT_ = (X.KEPT_ = [
     { n: "The Harbourmaster's Chain", b: 23, r: { moor: 1, spike: 1, keep: 1 } },
@@ -1671,6 +1703,7 @@ const GEAR = (() => {
       X.START[CLS[id]] = s.id;
       [0, 2, 10].forEach((n, i) => (ring[id].L[n].r = W[id].o[i])); // the first is the door: an amount and a rule
     });
+    /* 15.0: the second and the third place of a class have doors too */ OUT.forEach(id => W[id].o.forEach((o, i) => (ring[id].L[[0, 2, 10][i]].r = o)));
     const road = (w, a) => add({ k: 'small', w, x: 0, y: 0, a });
     IN.forEach((id, i) => [OUT[i * 2], OUT[i * 2 + 1], IN[(i + 1) % 5]].forEach(q => J.push(road(id, W[q].s))));
     OUT.forEach((id, i) => J.push(road(id, W[OUT[(i + 1) % 10]].s)));
@@ -1838,7 +1871,7 @@ const GEAR = (() => {
   X.PICKS = {
     reaver: [['lastcall', 'volley'], ['turn', 'eye']], // in among them for Might, or hit three from where you stand; let one hit another, or open a crowd to every blow
     pyre: [['slip', 'turn'], ['volley', 'eye']], // keep moving, or let one hit another; three small hits, or one opening
-    storm: [['clap', 'volley'], ['bottle', 'eye']], // stand close and shove, or hit three from a distance; a light one that hurries Thunder, or an opening
+    storm: [['looseslate', 'rooffrost'], ['bottle', 'eye']], // a card for nothing and the Long Count, or cold and the Ice House; a light one that hurries Thunder, or an opening
     stalker: [['murk', 'turn'], ['rime', 'eye']], // poison them all from afar, or let them do it to each other; slow one down, or open a crowd
     binder: [['bury', 'eye'], ['volley', 'rime']] // spend your dead, or open a crowd to them; three small hits, or one that slows. One of the second two always hits: without one he fell on maps 5 and 6
   };
@@ -1981,7 +2014,7 @@ const GEAR = (() => {
         H.push += L.push || 0;
       }
     }
-    for (const w of wk) if (WORKS[w.w].side && w.x > 1) for (const k in ps) ps[k] *= w.x;
+    for (const w of wk) if (WORKS[w.w]?.side /* a crossing has no line there */ && w.x > 1) for (const k in ps) ps[k] *= w.x;
     if (ex.length)
       for (const [k, q] of ex) {
         const id = 'w_' + k;
