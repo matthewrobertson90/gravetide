@@ -1,7 +1,7 @@
 """The open shore, the three aims and the way down in a real browser: goes there through the screens, plays, closes the page in between, and looks for errors, broken words and a picture that does not agree with the rules.
 python3 tests/places.py [690x735] [out folder] [shore, aims or down]"""
 import asyncio,json,sys,os,subprocess
-ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); SZ=sys.argv[1] if len(sys.argv)>1 else '690x735'; OUT=sys.argv[2] if len(sys.argv)>2 else '/tmp/places'; W,H=map(int,SZ.split('x')); PORT=8140
+ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); SZ=sys.argv[1] if len(sys.argv)>1 else '690x735'; OUT=sys.argv[2] if len(sys.argv)>2 else '/tmp/places'; W,H=map(int,SZ.split('x')); PORT=int(os.environ.get('GP','8140'))
 from playwright.async_api import async_playwright
 os.makedirs(OUT,exist_ok=True); save=f'{OUT}/hero.json'; subprocess.run(['node',ROOT+'/studio/ten/tools/mkcold.js',save,'yard','10'],check=True,stdout=subprocess.DEVNULL)
 bad=[]; n=0; AIM=('strip','run','hold'); PART=sys.argv[3] if len(sys.argv)>3 else '' # shore, aims or down: only that
@@ -55,9 +55,9 @@ async def main():
      if await js("!!C&&!C.over"):
          await play('shore',60,"C.quiet"); await rest(); await js("FIGHT.press('p:plan'),1"); await shot('shore_plan'); cv=await pg.query_selector('.g-map canvas'); bx=await cv.bounding_box(); await pg.mouse.click(bx['x']+bx['width']*.2,bx['y']+bx['height']*.82); await shot('shore_plan2'); await js("document.querySelector('.g-ask').hidden=true")
          await js("FIGHT.press('p:town:gear'),1"); await shot('shore_town'); ok(await js("!!h.pending&&!$('uback').hidden&&!$('town').hidden"),'in town, and the way back is there'); await pg.click('#uback'); await pg.wait_for_function("C&&!$('fight').hidden",timeout=30000); await rest(); r=await js(CHECK); ok(not r,'back from town '+r); await js("FIGHT.press('p:home'),1"); await pg.wait_for_timeout(1200)
-     await pg.wait_for_timeout(2500); await shot('shore_home'); ok(await js("!C&&!h.pending"),'home'); ok(await js("!/undefined|NaN/.test($('sheet').innerText)"),'words at home'); await js("takeGem(),shut(),1")
+     await pg.wait_for_timeout(2500); await shot('shore_home'); ok(await js("!C&&!h.pending"),'home '+str(await js("[!!C,!!h.pending,C?.over,C?.quiet,FIGHT.A.busy]"))); ok(await js("!/undefined|NaN/.test($('sheet').innerText)"),'words at home'); await js("takeGem(),shut(),1")
      # the sea goes back: shown once, by name, and the ladder and the Next line agree
-     await js("h.sea=3,h.rose={was:3,L:[]},(()=>{const w=OPEN.up(h);h.sea=6;h.rose={was:3,L:OPEN.rise(h,w).map(r=>r.p+'.'+r.k)};uRoseShow();return 1})()"); await pg.wait_for_timeout(1800); await shot('sea_rise'); ok(await js("['The Wreck','Cooper'].every(n=>$('sheet').innerText.includes(n.replace('The ','')))&&!/undefined|NaN/.test($('sheet').innerText)"),'the places that rose are named'); await js("acts.riseno(),1"); ok(await js("!h.rose"),'and shown once')
+     await js("h.sea=3,h.rose={was:3,L:[]},(()=>{const w=OPEN.up(h);h.sea=6;h.rose={was:3,L:OPEN.rise(h,w).map(r=>r.p+'.'+r.k)};uOpen1=-1;uRoseShow();return 1})()"); await pg.wait_for_timeout(1800); await shot('sea_rise'); ok(await js("/The Ribs are open/.test($('sheet').innerText)&&!/The Wreck|way down/.test($('sheet').innerText)&&!/undefined|NaN/.test($('sheet').innerText)"),'the shore that opened is told, and nothing smaller'); await js("acts.riseno(),1"); ok(await js("!h.rose"),'and shown once')
      await js("acts.ladder(),1"); await shot('sea_ladder'); ok(await js("$('sheet').innerText.includes(GOAL.next(h).rung.n.replace(/^The /,''))"),'the ladder holds the next goal'); await js("shut(),1")
     # the three aims
     for a in (AIM if PART in ('','aims') else ()):
