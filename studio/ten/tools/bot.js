@@ -73,6 +73,7 @@ const acts = (S, o) => {
       const id = a.dir ? 'd' + a.dir : a.id || a.y * 99 + a.c;
       if (seen.has(id)) continue;
       seen.add(id);
+      if (c.keg && !S.foes.some(e => e.hp > 0 && !e.slp && !e.prop && X.gap(e, { y: a.y, c: a.c, s: 1 }) <= 2)) continue; /* a keg where nobody is or will be */
       if (
         c.aim === 'far' &&
         !c.empty &&
