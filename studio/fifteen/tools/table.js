@@ -1,0 +1,3 @@
+// won by plan, class and tier out of files of weigh.js: node studio/fifteen/tools/table.js file ...
+const fs=require('fs');const r=process.argv.slice(2).flatMap(f=>fs.readFileSync(f,'utf8').trim().split('\n').map(JSON.parse));const ts=[...new Set(r.map(x=>x.t))].sort((a,b)=>a-b);const g={};for(const x of r){(g[x.cls+' '+x.nm]??=[]).push(x);(g['~ '+x.cls]??=[]).push(x);(g['~~ all']??=[]).push(x)}
+const m=L=>L.length?Math.round(100*L.reduce((a,x)=>a+x.won,0)/L.length):'-';for(const k in g){const L=g[k];console.log(k.padEnd(20),...ts.map(t=>String(m(L.filter(x=>x.t===t))).padStart(4)),'|',String(m(L)).padStart(4),'n',L.length,'boss turns',(L.filter(x=>x.bw).reduce((a,x)=>a+x.bt,0)/Math.max(1,L.filter(x=>x.bw).length)).toFixed(1))}

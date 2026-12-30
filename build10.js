@@ -2129,10 +2129,11 @@ const GEAR = (() => {
     return more ? `they do ${x}${gd}${and}. ${lifeT(i)}` : `Cards that ${W.c} do ${x}${gd}${and}. ${lifeT(i)}.`;
   };
   // which cards a place still asks for, as words after "cards that". A crossing with cards of one kind only asks for the other
-  X.asksFor = q => {
+  X.asksFor = (q, short) => {
     const c = CROSS.find(c => c.id === q.w);
     if (!c) return WORKS[q.w].c;
     const L = [c.a, c.b].filter(w => q.both || !(q.kinds || []).includes(w));
+    /* short: by the names of its places */ if (short) return 'go with ' + (L.length ? L : [c.a, c.b]).map(w => WARDS.find(z => z.id === w).n.replace(/^The /, 'the ')).join(' or ');
     return (L.length ? L : [c.a, c.b]).map(w => WORKS[w].c).join(', or ');
   };
   // how far each place is that he has anything of, and each crossing whose two places he has begun, the nearest first. st: stones it still wants, its great one with them, cd: cards

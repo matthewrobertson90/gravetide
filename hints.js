@@ -223,10 +223,10 @@ const HINTS = (() => {
         /* places and crossings alike (GEAR.near) */ const L = c.K.wk && GEAR.near(c.K)[0];
         if (!L || L.st + L.cd > 2) return 0;
         const W = PLACE(L.q.w);
-        c.v = { w: W.id, n: W.n, card: !L.st, c: GEAR.asksFor(L.q) };
+        c.v = { w: W.id, n: W.n, card: !L.st, c: GEAR.asksFor(L.q, 1) };
         return c.tier >= 6 ? 0.72 : 0.55;
       },
-      s: [({ v }) => (v.card ? `${v.n} nearly works again. It wants more cards that ${v.c}. Do you know any?` : `${v.n} nearly works again. How far is it to the next stone there?`), ({ v }) => (v.card ? `You have the stones for ${v.n.replace(/^The /, 'the ')}, but few cards that ${v.c}. Is there one you have never tried?` : `You aren’t far from ${v.n.replace(/^The /, 'the ')}. What would your cards do if that place worked?`), ({ v }) => `${v.n} is close to working. What does it still ask for?`]
+      s: [({ v }) => (v.card ? `${v.n} nearly works. It wants more cards that ${v.c}. Do you know any?` : `${v.n} nearly works. How far is it to the next stone there?`), ({ v }) => (v.card ? `You have the stones for ${v.n.replace(/^The /, 'the ')}, but few cards that ${v.c}. Is there one you have never tried?` : `You aren’t far from ${v.n.replace(/^The /, 'the ')}. What would your cards do if that place worked?`), ({ v }) => `${v.n} is close to working. What does it still ask for?`]
     },
     /* from tier 8 on this comes before all but a deck without Guard, at the first fall too: without a place he wins one map in three */ works: {
       go: () => 'tree',

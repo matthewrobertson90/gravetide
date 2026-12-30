@@ -4,7 +4,7 @@ os.environ.setdefault('GP','8214')
 G=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0,G+'/studio/ten/tools')
 import field as f
 from playwright.sync_api import sync_playwright
-H=json.loads(subprocess.check_output(['node','-e',"const {hero,C}=require('%s/studio/ten/tools/par.js');console.log(JSON.stringify(hero(C.PLANS.thunder,6,3)))"%G]))
+H=json.loads(subprocess.check_output(['node','-e',"const {hero,C}=require('%s/studio/ten/tools/par.js');console.log(JSON.stringify(hero(C.PLANS.thunder,6,3)))"%G])); H['deck']=['leash','belt','tick','climb','rod','bottle']
 SEAL="()=>{const e=document.querySelector('.g-sig');return [e.querySelectorAll('b i.on').length,e.classList.contains('lit'),e.querySelector('em').textContent,e.querySelector('.gl').textContent]}"
 GIVE="(ids)=>{const S=C.S;let u=9000+S.turn*10;S.hand=ids.map(id=>({id,u:u++}));S.breath=9;S.me.hp=S.me.max=900;for(const e of S.foes)e.hp=e.max=900;C._a=null;C.n++;FIGHT.paint();FIGHT.hand()}"
 PLAY="()=>{const a=FT.aims(C.S,0)[0];FIGHT.act(R=>R.play(0,a))}"
