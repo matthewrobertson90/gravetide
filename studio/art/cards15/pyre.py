@@ -57,7 +57,7 @@ def rocks():
     rn=random.Random(4)
     for i in range(16): a=rn.uniform(.2,2.9); d=rn.uniform(.5,1.5); o=plate([(-.05,-.26),(.05,-.22),(.03,.30),(-.02,.22)],wo,.025,.012); o.data.transform(T_((math.cos(a)*d,-.7,.0+math.sin(a)*d*.8),(rn.uniform(0,360),rn.uniform(0,360),rn.uniform(0,360)),rn.uniform(.5,1.3)))
     tube([(.12,.10,.70),(.16,.10,1.4),(.10,.08,2.25)],[.055,.05,.04],wo); tube([(.10,.08,2.18),(-.20,.0,2.30),(-.50,-.05,2.24)],.035,wo); tube([(-.48,-.05,2.24),(-.48,-.05,2.08)],.012,ir); lantern(ir,None,T_((-.48,-.06,1.70),(0,0,25)),.30); pt((-.48,-.35,1.7),60,'#ffb050',.1)
-    crownsplash((-.1,-.35,-1.35),1.35,.6,30,w,.4,1.5,.6,.08,3,.028); lights(260,820,380,20,1.2,(0,0,.2)); cam0(4.25,el=6,at=(.02,0,.52)); print('LAN',onscreen((-.48,-.06,1.66)),'SEA',onscreen((0,0,-1.1))); shootc('rocks')
+    crownsplash((-.1,-.35,-1.35),1.35,.6,30,w,.4,1.5,.6,.08,3,.028); lights(260,820,380,0,1.2,(0,0,.2)); cam0(4.25,el=6,at=(.02,0,.52)); print('LAN',onscreen((-.48,-.06,1.66)),'SEA',onscreen((0,0,-1.1))); shootc('rocks')
 def moth(m,gl,M_,s=1.,op=30,seed=0):
     """thick-bodied moth seen from its back, wings in XZ, head up"""
     with group(M_@Matrix.Scale(s,4)):

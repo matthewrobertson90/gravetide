@@ -61,9 +61,12 @@ def drops(P,m,r=.04,seed=1,n=1,sp=.0):
     for p in P:
         for _ in range(n): ball(V3(p)+V3((rn.uniform(-sp,sp),rn.uniform(-sp,sp),rn.uniform(-sp,sp))),r*rn.uniform(.6,1.2),m,s=(1,1,1.5),seg=14)
 
-def foamwater(a='#0f4a58',b='#eef8f6',scale=2.2,lo=.46,hi=.60):
+def foamwater(a='#0f4a58',b='#eef8f6',scale=2.2,lo=.46,hi=.60,crest=None):
     """sea thrown into the air: dark green body with torn white lace on it"""
-    m=M('fw',b,a,0,.12,None,0,cav='#03181e',camt=.5,bump=.35,scale=scale,wet=.9); N,K,q=m.node_tree.nodes,m.node_tree.links,m.node_tree.nodes['Principled BSDF']; tc=N.new('ShaderNodeTexCoord'); n=N.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value=scale*1.6; n.inputs['Detail'].default_value=9; n.inputs['Roughness'].default_value=.7; n.inputs['Distortion'].default_value=1.2; mp=N.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value=(1,1,.35); K.new(tc.outputs['Object'],mp.inputs[0]); K.new(mp.outputs[0],n.inputs['Vector']); r=N.new('ShaderNodeValToRGB'); E=r.color_ramp.elements; E[0].position=lo; E[0].color=rgb(a); E[1].position=hi; E[1].color=rgb(b); K.new(n.outputs['Fac'],r.inputs[0]); K.new(r.outputs[0],q.inputs['Base Color']); q.inputs['Emission Strength'].default_value=.10; K.new(r.outputs[0],q.inputs['Emission Color']); return m
+    m=M('fw',b,a,0,.12,None,0,cav='#03181e',camt=.5,bump=.35,scale=scale,wet=.9); N,K,q=m.node_tree.nodes,m.node_tree.links,m.node_tree.nodes['Principled BSDF']; tc=N.new('ShaderNodeTexCoord'); n=N.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value=scale*1.6; n.inputs['Detail'].default_value=9; n.inputs['Roughness'].default_value=.7; n.inputs['Distortion'].default_value=1.2; mp=N.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value=(1,1,.35); K.new(tc.outputs['Object'],mp.inputs[0]); K.new(mp.outputs[0],n.inputs['Vector']); r=N.new('ShaderNodeValToRGB'); E=r.color_ramp.elements; E[0].position=lo; E[0].color=rgb(a); E[1].position=hi; E[1].color=rgb(b); src_=n.outputs['Fac']
+    if crest: # white gathers towards the lip: crest is (z where it starts, z where it is full, how much)
+        g=N.new('ShaderNodeNewGeometry'); se=N.new('ShaderNodeSeparateXYZ'); K.new(g.outputs['Position'],se.inputs[0]); mr=N.new('ShaderNodeMapRange'); K.new(se.outputs[2],mr.inputs[0]); mr.inputs[1].default_value=crest[0]; mr.inputs[2].default_value=crest[1]; mr.inputs[4].default_value=crest[2]; ad=N.new('ShaderNodeMath'); K.new(src_,ad.inputs[0]); K.new(mr.outputs[0],ad.inputs[1]); src_=ad.outputs[0]
+    K.new(src_,r.inputs[0]); K.new(r.outputs[0],q.inputs['Base Color']); q.inputs['Emission Strength'].default_value=.10; K.new(r.outputs[0],q.inputs['Emission Color']); return m
 def surge(prof,y0,y1,hy,m,ny=90,nt=70,seed=1,lip=.25,th=.07):
     """a wall of water: an XZ profile carried along Y, its height scaled by hy(y), its lip torn"""
     q=spl([V3((x,0,z)) for x,z in prof],12); q=[q[min(len(q)-1,int(i/(nt-1)*(len(q)-1)))] for i in range(nt)]; z0=prof[0][1]; V=[]

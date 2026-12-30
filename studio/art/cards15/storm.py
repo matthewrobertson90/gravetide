@@ -10,7 +10,7 @@ def icicle(m,p,l,r,seed=0):
     rn=random.Random(seed); p=V3(p); return tube([p+V3((0,0,.03)),p+V3((rn.uniform(-.01,.01),0,-l*.3)),p+V3((rn.uniform(-.02,.02),0,-l*.7)),p+V3((0,0,-l))],[r,r*.8,r*.4,.004],m,10)
 def frostm(name='fr'): return M(name,'#eef8fa','#a8cfdc',0,.35,'#ffffff',.5,cav='#3a6a80',bump=.9,scale=14,sss=.25,wet=.5)
 def clearice(): 
-    m=M('cice','#bfe8f4','#4f9fc0',0,.06,'#ffffff',.6,cav='#0c3a54',bump=.35,scale=5,sss=.2,wet=1,emit='#4fb0d8',estr=.05); m.node_tree.nodes['Principled BSDF'].inputs['Transmission Weight'].default_value=.55; m.node_tree.nodes['Principled BSDF'].inputs['IOR'].default_value=1.3; return m
+    m=M('cice','#e4f6fb','#9fd0e2',0,.06,'#ffffff',.6,cav='#0c3a54',bump=.35,scale=5,sss=.2,wet=1,emit='#4fb0d8',estr=.05); m.node_tree.nodes['Principled BSDF'].inputs['Transmission Weight'].default_value=.55; m.node_tree.nodes['Principled BSDF'].inputs['IOR'].default_value=1.3; return m
 def slate(m,w,h,t,M_,seed=0,brk=0):
     """one hung slate, w by h, its foot chipped"""
     rn=random.Random(seed); n=7; P=[(-w/2,h/2),(w/2,h/2)]+[(w/2-w*i/n,-h/2+rn.uniform(-.02,.035)*h) for i in range(n+1)]
@@ -39,18 +39,18 @@ def rooffrost():
         plate([(-.52,-.40),(.52,-.40),(.52,.40),(-.52,.40)],bk,.07,.03,p=(0,0,1.02),rot=(-pi/2,0,0)); lathe([(.20,0),(.17,.45),(.21,.47),(.21,.56),(.15,.56)],bk,28,(0,0,1.07)); skin([ball((rn.uniform(-.5,.5),rn.uniform(-.38,.38),1.10),rn.uniform(.10,.2),s=(1.4,1.2,.45),seg=14) for _ in range(26)],fr,.03,3,.03,10); [icicle(ice,(x,-.41,1.0),rn.uniform(.12,.40),.035,int(x*40)) for x in np.arange(-.46,.5,.11)]; [icicle(ice,(-.53,y,1.0),rn.uniform(.12,.40),.035,int(y*40)) for y in np.arange(-.36,.4,.11)]
     lamp((-3.2,-3,3.2),150,'#ffcf90',1.1); lamp((3,3,3),900,'#9fd8e6',1.,(0,0,.5)); lamp((-3,2.4,2.4),420,'#9fd8e6',1.,(0,0,.5)); lamp((0,-4,4),90,'#a8d8ee',2.); cam0(4.0,el=14,at=(.0,0,.62)); shootc('rooffrost')
 def looseslate():
-    L=start(); sl=M('sl','#5f7280','#222d36',0,.28,'#d4e6ee',1,cav='#030608',bump=1.,scale=3.2,wet=.7,radius=.05); dk=M('dk','#1a2329','#080c10',0,.4,'#5a7480',.6,cav='#010203',bump=.7,scale=4,wet=.6); ir=iron_('nl',.6); rn=random.Random(6)
-    with group(T_((.05,-.5,.18),(18,34,30))):
-        P=[(-.78,1.10),(.40,1.12),(.46,.86),(.66,.80),(.80,.52),(.80,-.62),(.72,-.72),(.60,-.70),(.40,-1.02),(.18,-1.06),(-.06,-1.16),(-.36,-1.08),(-.60,-1.14),(-.80,-1.02)]
-        for i,(dx,q) in enumerate(((0,1),(.02,.985),(-.015,.97),(.02,.95))): pl_=plate([(x*q+dx,z*q) for x,z in P],sl,.045,.022,p=(0,(i-1.5)*.066,0),holes=([(-.42+.05*math.cos(a),.86+.05*math.sin(a)) for a in np.linspace(0,2*pi,13)[:-1]],)); rough(pl_,.012,5,i)
-        tube([(-.42,-.28,.92),(-.42,-.10,.865),(-.42,.2,.80)],[.075,.036,.01],ir,10); barnacles((.35,-.13,-.55),.22,9,L['barn'],(0,-1,0),.05,4)
+    L=start(); sl=M('sl','#41586a','#16212b',0,.24,'#c4d6e0',.3,cav='#030608',bump=1.,scale=3.2,wet=.7,radius=.05); dk=M('dk','#0c1216','#04070a',0,.5,'#24343c',.6,cav='#010203',bump=.7,scale=4,wet=.6); ir=iron_('nl',.6); rn=random.Random(6)
+    with group(T_((.10,-.5,.16),(-14,30,-26))):
+        P=[(-.80,1.12),(.80,1.12),(.82,-.34),(.70,-.42),(.62,-.40),(.44,-.62),(.36,-.60),(.12,-.86),(-.02,-.84),(-.20,-1.02),(-.44,-1.06),(-.60,-1.14),(-.82,-1.10)]
+        for i,(dx,q) in enumerate(((0,1),(.02,.985),(-.015,.97),(.02,.95))): pl_=plate([(x*q+dx,z*q) for x,z in P],sl,.045,.022,p=(0,(i-1.5)*.066,0),holes=[[(hx+.05*math.cos(a),.86+.05*math.sin(a)) for a in np.linspace(0,2*pi,13)[:-1]] for hx in(-.50,.50)]); rough(pl_,.012,5,i)
+        tube([(-.50,-.28,.92),(-.50,-.10,.865),(-.50,.2,.80)],[.075,.036,.01],ir,10); barnacles((-.45,-.13,-.62),.22,9,L['barn'],(0,-1,0),.05,4)
     for i in range(46):
-        a=rn.uniform(-.6,1.9); d=rn.uniform(1.0,2.3); r=rn.uniform(.03,.15)*(1.25-d*.3); o=hull([(rn.uniform(-1,1)*r*1.6,rn.uniform(-.3,.3)*r,rn.uniform(-1,1)*r) for _ in range(9)],sl); xf(o,(.1+math.cos(a)*d,rn.uniform(-1.2,.2),.25+math.sin(a)*d),(rn.uniform(0,6),rn.uniform(0,6),rn.uniform(0,6)))
+        a=rn.uniform(-.6,1.9); d=rn.uniform(1.0,2.3); r=rn.uniform(.03,.15)*(1.25-d*.3); o=hull([(rn.uniform(-1,1)*r*1.6,rn.uniform(-.3,.3)*r,rn.uniform(-1,1)*r) for _ in range(9)],sl); a-=.75; xf(o,(.1+math.cos(a)*d,rn.uniform(-1.2,.2),.25+math.sin(a)*d),(rn.uniform(0,6),rn.uniform(0,6),rn.uniform(0,6)))
     # the gable it came off
     with group(T_((-1.35,2.2,1.05),(0,38,0))):
         for r in range(4):
             for c in range(-5,6): slate(dk,.52,.62,.04,T_((c*.55+.27*(r%2),-.03*r,-r*.42),(-8,0,rn.uniform(-3,3))),r*9+c)
-    lights(420,900,380,30,1.05); cam0(3.7,el=0,at=(0,0,.10)); shootc('looseslate')
+    lights(120,1000,460,0,1.05); cam0(3.7,el=0,at=(0,0,.10)); shootc('looseslate')
 def icerope():
     L=start(); rp=M('rp','#b08a58','#54381c',0,.5,'#e8d0a0',.5,cav='#140a04',bump=.7,scale=12,wet=.4); ice=clearice(); fr=frostm(); bk=M('brick','#6a4032','#2a1a16',0,.45,'#c89a80',.8,cav='#0a0604',bump=.9,scale=5,wet=.4); rn=random.Random(2)
     f=lambda t:V3((-2.6+5.2*t,-.55+.9*t*0,.95-.55*t+.0-.34*math.sin(pi*t))); P=[f(t) for t in np.linspace(-.05,1.05,14)]; twist(P,.20,rp,13,3,10)
@@ -66,16 +66,16 @@ def icerope():
     for sg,x0,t in ((-1,-1.72,.17),(1,1.90,.865)): c=f(t)
     lights(300,980,460,30,1.1,(0,0,.2)); cam0(3.7,el=-3,at=(0,0,.05)); shootc('icerope')
 def icebreak():
-    L=start(); ice=icem(2.0); ir=iron_('hm',.4); wo=grain(M('hl','#a8703c','#3c2010',0,.42,'#f0c890',.9,cav='#0c0603',kind='wood',bump=.9,scale=5,wet=.5),(3,3,.3)); rn=random.Random(5); hit=V3((0,-.1,-.12))
+    L=start(); ice=icem(2.0); cic=clearice(); ir=iron_('hm',.4); wo=grain(M('hl','#a8703c','#3c2010',0,.42,'#f0c890',.9,cav='#0c0603',kind='wood',bump=.9,scale=5,wet=.5),(3,3,.3)); rn=random.Random(5); hit=V3((0,-.1,-.12))
     with group(T_((-.42,-.15,.50),(0,-38,14))): # head lies along X, handle goes up and left
         lathe([(0,-.62),(.24,-.62),(.29,-.56),(.29,-.36),(.21,-.28),(.21,.22),(.24,.28),(.20,.40),(.05,.72),(0,.72)],ir,8,rot=(0,pi/2,pi),ang=20); torus((0,0,0),.23,.03,ir,(0,pi/2,0),(1.3,1,1)); tube([(0,0,-.30),(0,0,.4),(.02,0,1.4),(.0,0,2.9)],[.095,.10,.085,.10],wo,14); wrap([(0,0,1.4),(0,0,2.6)],[.10,.10],L['rope'],12,.03)
     for i in range(58):
         a=rn.uniform(-.25,pi+.25) if i%4 else rn.uniform(0,6.28); d=V3((math.cos(a),rn.uniform(-.9,.35),math.sin(a)*.95-.08)).normalized(); l=rn.uniform(.45,1.5)*(1.2 if i%3 else .7); shard(ice,hit+d*rn.uniform(.12,.35)+V3((0,.2,-.2)),d,rn.uniform(.06,.17),l,i)
-    for x,y,z,r,s in((-.75,.25,-.95,.72,1),(.62,.2,-.95,.80,2),(-.05,.45,-1.05,.75,3),(1.45,.35,-1.2,.45,4),(-1.5,.3,-1.2,.45,5),(.1,-.5,-1.25,.42,6)): q=random.Random(s); V=[]; o=hull([(x+r*q.choice((-1,1))*q.uniform(.6,1),y+r*q.choice((-1,1))*q.uniform(.5,.8),z+r*q.choice((-1,1))*q.uniform(.6,1)) for _ in range(18)],ice); paint(o,s,.6)
+    for x,y,z,r,s in((-.75,.25,-.95,.72,1),(.62,.2,-.95,.80,2),(-.05,.45,-1.05,.75,3),(1.45,.35,-1.2,.45,4),(-1.5,.3,-1.2,.45,5),(.1,-.5,-1.25,.42,6)): q=random.Random(s); V=[]; o=hull([(x+r*q.choice((-1,1))*q.uniform(.6,1),y+r*q.choice((-1,1))*q.uniform(.5,.8),z+r*q.choice((-1,1))*q.uniform(.6,1)) for _ in range(18)],cic); paint(o,s,.6)
     for i in range(50): a=rn.uniform(0,pi); d=rn.uniform(1.,2.2); shard(ice,(math.cos(a)*d,rn.uniform(-1,.3),-.1+math.sin(a)*d),(rn.gauss(0,1),rn.gauss(0,1),rn.gauss(0,1)),.035,.14,i+90,4)
     pt(hit+V3((0,.25,-.25)),70,'#8fdcff',.1); lights(360,900,420,30,1.05); cam0(3.75,el=6,at=(0,0,.10)); print('HIT',onscreen(hit)); shootc('icebreak')
 def tapping():
-    L=start(); br=M('kb','#d0a050','#6a4218',1,.24,'#ffeab8',1,cav='#140a04',grime='#3da893',gamt=.4,bump=.25,scale=6); wo=woodm('kb2','#8a5a34','#341c0e',(.3,3,3),.7); bk=M('ebon','#1a1614','#0a0807',0,.15,'#8a7a70',.6,bump=.1,wet=1); co=M('cw','#e08a4a','#7a3a18',1,.26,'#ffe0b0',1,cav='#1a0a04',bump=.2,scale=6); ir=iron_('ks',.3); st=pool(woodm('ds','#3a2a1e','#100a06',(.3,3,3),.5),1.6,3.4)
+    L=start(); br=M('kb','#d0a050','#6a4218',1,.24,'#ffeab8',1,cav='#140a04',grime='#3da893',gamt=.4,bump=.25,scale=6); wo=woodm('kb2','#8a5a34','#341c0e',(.3,3,3),.7); bk=M('ebon','#1a1614','#0a0807',0,.15,'#8a7a70',.6,bump=.1,wet=1); co=M('cw','#e08a4a','#7a3a18',1,.26,'#ffe0b0',1,cav='#1a0a04',bump=.2,scale=6); ir=iron_('ks',.3); st=pool(M('ds','#1c1612','#080605',0,.55,None,0,bump=.6,scale=5,wet=.1),1.6,3.4)
     with group(T_((.05,0,0),(0,0,-24))):
         block(wo,(0,0,.14),(2.9,1.5,.28),(0,0,0),1,.012); plate([(-1.15,-.42),(1.15,-.42),(1.25,0),(1.15,.42),(-1.15,.42),(-1.25,0)],br,.04,.025,p=(0,0,.32),rot=(-pi/2,0,0),smooth=0)
         for y in (-.34,.34): lathe([(.13,.34),(.12,.42),(.07,.46),(.065,.80),(.10,.84),(.10,1.0),(.05,1.06),(0,1.06)],br,28,(.15,y,0))
