@@ -545,6 +545,9 @@ function finish(run = C) {
     ex = !left && run.over === 'won' && run.S.aim?.k === 'strip' ? run.S.aim.n - run.S.aim.need : 0, // crates past what the map asked, and what they paid (AIMS.pay)
     best0 = P0?.might;
   uEnded = run;
+  // how near it was, before the map is put away
+  const fell = !left && run.over !== 'won' && !run.S.away && !M.open ? Run.left(run) : null,
+    by = run.S.by;
   const r = settle(h, run);
   h.failed = r.won || M.open ? null : M.id;
   music(r.won ? 'win' : 'lose');
@@ -568,7 +571,7 @@ function finish(run = C) {
     keepA = r.won && !M.open && typeof FRONT !== 'undefined' && FRONT.mayKeep();
   const bigs = uGains(r.opens).filter(uBigGain),
     top = n =>
-      `<header><p class="k-lab">${M.open ? (r.won ? 'Home again' : left ? 'You left the fight' : 'You fell') : r.won ? 'Map cleared' : run.S.away ? 'He got away' : left ? 'You left the map' : 'You fell'}</p><h1>${esc(M.n)}</h1><p class="hf"><span>${r.turns} turn${r.turns === 1 ? '' : 's'}</span><span>${r.kills} beaten</span><span class="t-salt"><b class="k-num" id="ht">${num(n)}</b> salt</span></p>`;
+      `<header><p class="k-lab">${M.open ? (r.won ? 'Home again' : left ? 'You left the fight' : 'You fell') : r.won ? 'Map cleared' : run.S.away ? 'He got away' : left ? 'You left the map' : 'You fell'}</p><h1>${esc(M.n)}</h1><p class="hf"><span>${r.turns} turn${r.turns === 1 ? '' : 's'}</span><span>${r.kills} beaten</span><span class="t-salt"><b class="k-num" id="ht">${num(n)}</b> salt</span></p>${fell ? `<p class="felt">${esc(uLeftT(fell, by))}</p>${uLeftB(fell)}` : ''}`;
   // the first page: the result, the bar filling, a level held up when there is one (moments.js), and then everything he brings home laid out under it. One button, and only then what to do with it
   acts._first = () => {
     const V = r.lv;
@@ -635,6 +638,7 @@ function finish(run = C) {
       trk = (n, a, b, art, cl = '', x = '') =>
         `<div class="set ${cl}" ${x}>${art}<span class="sp"><span class="sr"><b>${esc(n)}</b><em class="k-num">${a}</em></span><span class="k-track"><i style="width:${b}%"></i></span></span></div>`,
       /* a shore, a corner or the bell has a page of its own in the harbour (uRise), the way down its own sight: this is for the rest */ back = GOAL.big(r.rise).length ? '' : GOAL.back(r.rise),
+      next = r.won || M.open || left || h.cardPick || h.tryC?.due ? null : uStraight?.(g), // straight back into a fight, and which
       rose = back ? `<p class="unt sea"><b>${esc(uCap1(back))}.</b></p>` : '',
       notes = r.notes.filter(n => !(/letter from/.test(n) && !post) && !(/Soundings/.test(n) && uShutT('sound'))),
       near = EG.nearly(h)
@@ -683,7 +687,7 @@ function finish(run = C) {
             .join('')}</section>`
         : ''
     }${pickN || !uMightOn() || !g ? '' : `<p class="nxg"><small>Next</small>${esc(g.say)}</p>`}${pickN || !uMightOn() ? '' : `<div class="hlw">${uDrw('hl', 'Progress')}<section class="near">${near.map(n => trk(n.n, n.done && n.go === 'letters' ? 'Ready' : `${num(n.have)} of ${num(n.need)}`, Math.min(100, (n.have / n.need) * 100), n.art ? uPicL([n.art], '') : '')).join('')}</section></div>`}</div></div>
-    <div class="foot endr">${it ? uFdo(it) : ''}${pickN ? (fi === 'rig' ? `<span class="rgtk">${uRgTake('gp')}</span>` : '<button class="go sp" data-a="fst" data-v="rig">Choose a rig</button>') : `${(r.won && r.first) || (h.st.maps < 3 && r.won) ? '' : `<button class="k-text" data-a="again">${M.open ? 'Go out again' : r.won ? 'Run it again' : 'Try again'}</button>`}<button class="go sp" data-a="done">${h.cardPick ? 'Choose a card' : 'To the harbour'}</button>`}</div>`,
+    <div class="foot endr">${it ? uFdo(it) : ''}${pickN ? (fi === 'rig' ? `<span class="rgtk">${uRgTake('gp')}</span>` : '<button class="go sp" data-a="fst" data-v="rig">Choose a rig</button>') : `${(r.won && r.first) || (h.st.maps < 3 && r.won) ? '' : `<button class="k-text" data-a="${next ? 'straight' : 'again'}"${next ? ` aria-label="${esc(`${next.say}: ${next.n}`)}"` : ''}>${next ? next.say : M.open ? 'Go out again' : r.won ? 'Run it again' : 'Try again'}</button>`}<button class="go sp" data-a="done">${h.cardPick ? 'Choose a card' : 'To the harbour'}</button>`}</div>`,
       `full uhaul ${r.won ? '' : 'lost'} ${uOpen('hl') ? 'more' : ''}`,
       1
     );
@@ -702,6 +706,17 @@ function finish(run = C) {
   acts._first();
   queueMicrotask(uDrain); // after whoever called this has finished, because leaving for the title closes the haul again
 }
+// how near a fall was, in a sentence or two (Run.left), and what a boss had left as a bar
+const uLeftT = (l, by) => {
+    if (!l) return '';
+    const some = (n, one, many) => (n === 1 ? one : `${SAYS.num(n)} ${many}`),
+      how = l.k === 'strip' ? `${l.aim} of ${l.of} crates were up.` : l.k === 'hold' ? `The winch had turned ${l.aim} of ${l.of} times.` : l.boss ? `${l.boss} had ${l.pc}% life left.` : l.n === 1 ? `Only ${l.one ? `the ${l.one}` : 'one'} was left, at ${l.pc}%${l.late ? `, with ${l.late} more on the way` : ''}.` : l.n ? `${l.n} of them were still standing${l.late ? `, with ${l.late} more on the way` : ''}.` : '',
+      ahead = [l.more ? some(l.more, 'one more company', 'more companies') : '', l.end.replace(/^The /, 'the ')].filter(Boolean).join(' and ');
+    /* a monster of a kind is one of many, whoever has a name of his own is not */ const kind = [...Object.values(FOES).filter(f => !f.rival), ...Object.values(PROPS)].some(f => f.n === by),
+      who = by && (kind ? (/^[AEIOU]/.test(by) ? 'An ' : 'A ') + by : by);
+    return [who && `${who} struck last.`, how, ahead && `Still ahead: ${ahead}.`].filter(Boolean).join(' ');
+  },
+  uLeftB = l => (l?.boss ? `<div class="felb" role="img" aria-label="${esc(l.boss)}, ${l.pc}% life left"><i style="width:${l.pc}%"></i></div>` : '');
 // draws the same sheet again without losing its place
 const uSameEnd = f => {
   const y = $('sheet').querySelector('.hw')?.scrollTop || 0,
@@ -866,6 +881,13 @@ acts.again = () => {
   town('atlas');
   if (acts._r?.M.open) return HB.open('slip');
   if (typeof uAgain === 'function') uAgain(acts._r);
+};
+// from the page after a fall straight into the next fight: the chart its button names (uStraight, harbour.js)
+acts.straight = () => {
+  takeGem();
+  shut();
+  town('atlas');
+  uStraight.go?.();
 };
 acts.nextm = () => {
   takeGem();

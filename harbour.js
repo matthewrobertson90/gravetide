@@ -2612,6 +2612,27 @@ const HB = (() => {
     S.laid = 1;
     draw();
   };
+  // after a fall, one button that is a fight again. The same place at the same tier if he still holds a chart for it (a chart is spent when you set out), or else the one the road asks for: g, uGoal.
+  // Only a chart without dangers, and no lures: what costs him something, or makes it harder, is looked at on Set out first. null: the old way, by Set out
+  globalThis.uStraight = g => {
+    const s = h.hb?.set,
+      ok = c => c && h.charts.includes(c) && !c.m.length && !c.kp && ATL[c.cid] && !ATL[c.cid].g,
+      same = s && !s.free && !s.key && h.charts.find(c => ok(c) && c.cid === s.cid && c.t === s.t),
+      c = same || (ok(g?.chart) && g.chart);
+    uStraight.go = null;
+    if (!c) return null;
+    uStraight.go = () => {
+      S.h = h;
+      S.at = 'slip';
+      S.sel = S.crs = null;
+      put(c);
+      S.l = [];
+      S.laid = 1;
+      draw();
+      launch();
+    };
+    return { c, say: same ? 'Try again' : `Straight to tier ${c.t}`, n: ATL[c.cid].n };
+  };
   // on to a new place: its chart if you hold one, a plain walk if not
   acts.nextm = id => {
     takeGem();

@@ -17,7 +17,8 @@ let DB = { heroes: [], cur: 0, snd: true, spd: 1, at: 0, seen: 0 },
 // hooks harbour.js fills in: the bell shop, the fog prompt, and running the same chart again
 var uBell = null,
   uFog = null,
-  uAgain = null;
+  uAgain = null,
+  uStraight = null;
 
 // ---------- saving: this browser first, then the account when the page is hosted on Claude ----------
 let cloud = null,
@@ -3038,6 +3039,7 @@ const FIGHT = (() => {
       else if (e.t === 'wake' && (ORDERS[e.order] || e.way)) Object.assign(e, ORDERS[e.order] ? { on: ORDERS[e.order].n, os: orderText(e.order, S), ic: ORDERS[e.order].ic } : {});
       else if (e.t === 'wake' && e.pk === 0 && S.aim && AIMS.ok(S.aim.k)) Object.assign(e, (q => ({ n: q.n, on: q.how, os: q.do, ic: 'blade' }))(AIMS.INFO[S.aim.k]));
       else if (e.t === 'broke') e.on = ORDERS[e.k].n;
+      else if (e.t === 'act' || e.t === 'told') Object.assign(e, { on: ORDERS[e.k].n, os: orderText(e.k, S), ic: ORDERS[e.k].ic });
       else if (e.t === 'turnto') e.f = byId(e.id)?.f;
       else if (e.t === 'loot') weigh(e, won);
       else if (e.t === 'floor' && e.gift?.k === 'power') e.ks = ['skill/' + RULES[e.gift.id].art];
@@ -3836,6 +3838,8 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
     return `${when}, ${amt(e, b.d)} to ${whereT(b) || 'the red squares'}.${b.cage ? ` You draw ${b.cage} less.` : ''}${fx}`;
   }
   // what he does because of the others: the order he is under, or has given, how few of them are left, and who stands across from him
+  // half of them are down: what he orders when this turn is over
+  const soonT = o => (o?.then ? `<p class="do"><b class="wrn">Half of them are down. When you end the turn he orders ${ORDERS[o.then].n}:</b> ${orderText(o.then, S)} <u>${ORDERS[o.then].ask}</u></p>` : '');
   const coT = e => {
     const k = e.slp ? S.w.packs[e.pk]?.order : S.cmds?.find(o => o.pk === e.pk)?.k,
       o = [];
@@ -4091,8 +4095,8 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
     // bells, then what comes when all of them are rung
     dinPic = () => `<p class="g-dpic" aria-hidden="true">${Array.from({ length: FT.dinFull(S) }, (_, i) => `<i${S.rise || i < (S.din || 0) ? ' class="x"' : ''}></i>`).join('')}<s></s><em></em></p>`;
   // what the blows on you are made of, in one line. H: hits of ahead(). short: the largest thing besides his own strength, in two or three words, if it is worth a word
-  const MADE = { might: 'Might', weak: 'Weakened', exposed: 'you are Exposed', pinch: 'caught between two', corner: 'one of the last of them', din: 'the bells', pile: 'striking in turn', swell: 'the Long Swell', else: 'the rest' },
-    FROM = { ...MADE, exposed: 'Exposed', pinch: 'two sides', corner: 'the last of them' },
+  const MADE = { might: 'Might', weak: 'Weakened', exposed: 'you are Exposed', pinch: 'caught between two', corner: 'one of the last of them', din: 'the bells', pile: 'striking in turn', lead: 'the captain beside him', all: 'all at once', swell: 'the Long Swell', else: 'the rest' },
+    FROM = { ...MADE, exposed: 'Exposed', pinch: 'two sides', corner: 'the last of them', lead: 'the captain' },
     madeT = (e, H) => {
       const L = FT.madeOf(H),
         n = L.reduce((a, q) => a + q[1], 0);
@@ -4113,7 +4117,7 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
     else if (sl?.t === 'din') s = `<h3>${DIN.n}<small>${S.din || 0} of ${FT.dinFull(S)}</small></h3>${dinPic()}${S.rise ? `<p class="do"><b>The Listener is open. Leave the marked ground, and let them follow you in.</b></p><p class="do">${mawT(now_())}</p><p class="do">${outT()}</p>` : `<p class="do"><b>${DIN.hard}</b></p><p class="do"><b class="wrn">Louder:</b> a death, or a card after your ${SAYS.nth(T10.din.from)} in a turn.</p><p class="do"><b class="ok">Quieter:</b> a turn in which you keep breath, or hold your square.</p>`}${moreB('din', `${S.rise ? DIN.hard + ' ' : ''}<b class="wrn">Louder:</b> ${DIN.up} <b class="ok">Quieter:</b> ${DIN.down} ${DIN.d} ${S.rise ? '' : DIN.out}`)}`;
     else if (sl?.t === 'cmd') {
       const e = byId(sl.id);
-      s = `<h3>${ORDERS[sl.k].n}${e ? `<small>${esc_(nm(e))}\u2019s order</small>` : ''}</h3><p class="do"><b>${ORDERS[sl.k].s}</b> <u>${ORDERS[sl.k].ask}</u></p><p class="tx">${orderText(sl.k, S)}</p><p class="tx">It holds while the captain stands. When he falls, all of them are Weakened. ${e ? purseT(e) : ''}</p>`;
+      s = `<h3>${ORDERS[sl.k].n}${e ? `<small>${esc_(nm(e))}\u2019s order</small>` : ''}</h3><p class="do"><b>${ORDERS[sl.k].s}</b> <u>${ORDERS[sl.k].ask}</u></p><p class="tx">${orderText(sl.k, S)}</p>${soonT(S.cmds?.find(o => o.id === sl.id))}<p class="tx">It holds while the captain stands. When he falls, all of them are Weakened. ${e ? purseT(e) : ''}</p>`;
     }
     else if (sl?.t === 'aim' && S.aim && AIMS.ok(S.aim.k)) {
       const q = AIMS.INFO[S.aim.k],
@@ -4173,7 +4177,7 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
         cl = S.w.open && uShr.callable(C);
       const three = uSig.more(S) ? '<b class="ok">One more kill this turn gives 1 breath and a card.</b> ' : '';
       /* what his order means, in the turn it is first heard */ for (const q of S.cmds || []) (A.told_ ??= {})[q.id + q.k] ??= S.fights + '.' + S.turn;
-      const orderT_ = (S.cmds || []).filter(q => A.told_[q.id + q.k] === S.fights + '.' + S.turn && byId(q.id)?.hp > 0).map(q => `<b class="wrn">${ORDERS[q.k].n}:</b> ${ORDERS[q.k].s.replace(/^./, c => c.toLowerCase())} `).join('');
+      const orderT_ = (S.cmds || []).filter(q => q.then && byId(q.id)?.hp > 0).map(q => `<b class="wrn">Half of them are down. Next turn, ${ORDERS[q.then].n}:</b> ${ORDERS[q.then].s.replace(/^./, c => c.toLowerCase())} `).join('') || (S.cmds || []).filter(q => A.told_[q.id + q.k] === S.fights + '.' + S.turn && byId(q.id)?.hp > 0).map(q => `<b class="wrn">${ORDERS[q.k].n}:</b> ${ORDERS[q.k].s.replace(/^./, c => c.toLowerCase())} `).join('');
       const goes = A.I?.go,
         deep = S.aim?.k === 'down' && typeof DOWN !== 'undefined' && DOWN.drift(S);
       const wk = wokenBy(P0.N.ev, 1);
@@ -4541,7 +4545,7 @@ return q && !['din', 'pinch'].includes(q[0]) ? `<b class="wrn">${q[1]} of what h
         E.cmd,
         (A.cmds || [])
           .slice(0, 2)
-          .map(o => `<button class="bare g-b g-ord${A.sel?.t === 'cmd' && A.sel.id === o.id ? ' on' : ''}" data-g="cmd" data-v="${o.id}" aria-label="${ORDERS[o.k].n}, the captain's order">${(u => (u ? `<img class="fc" src="assets/mon/${u.k}.webp" alt="">` : ''))(byId(o.id))}<svg viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="${F?.signOf(ORDERS[o.k].ic) || ''}"/></svg><b>${ORDERS[o.k].n}</b></button>`)
+          .map(o => `<button class="bare g-b g-ord${A.sel?.t === 'cmd' && A.sel.id === o.id ? ' on' : ''}${o.then ? ' soon' : ''}" data-g="cmd" data-v="${o.id}" aria-label="${ORDERS[o.k].n}, the captain's order${o.then ? `. Next turn: ${ORDERS[o.then].n}` : ''}">${(u => (u ? `<img class="fc" src="assets/mon/${u.k}.webp" alt="">` : ''))(byId(o.id))}<svg viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="${F?.signOf(ORDERS[o.then || o.k].ic) || ''}"/></svg><b>${o.then ? 'Next: ' : ''}${ORDERS[o.then || o.k].n}</b></button>`)
           .join('')
       );
     const aq = aimOn() && (!S.over || A.busy) ? (A.busy ? A.aq : (A.aq = aimT_(S.quiet ? null : now_()))) : null;
@@ -5570,6 +5574,11 @@ return q && !['din', 'pinch'].includes(q[0]) ? `<b class="wrn">${q[1]} of what h
       A.cmds = [...(A.cmds || []).filter(o => o.pk !== e.pk), { k: e.order, id: e.cap, pk: e.pk }];
       hud();
       E.cmd.lastElementChild?.classList.add('new');
+    } else if (e.t === 'told' || e.t === 'act') {
+      A.cmds = (A.cmds || []).map(o => (o.id !== e.id ? o : e.t === 'told' ? { ...o, then: e.k } : { k: e.k, id: o.id, pk: o.pk, was: o.k }));
+      hud();
+      if (e.t === 'act') E.cmd.querySelector(`[data-v="${e.id}"]`)?.classList.add('new');
+      hap('good');
     } else if (e.t === 'broke') {
       // his plate gives way, and is gone a moment later
       const b = E.cmd.querySelector(`[data-v="${e.id}"]`);
@@ -6793,6 +6802,9 @@ function finish(run = C) {
     ex = !left && run.over === 'won' && run.S.aim?.k === 'strip' ? run.S.aim.n - run.S.aim.need : 0, // crates past what the map asked, and what they paid (AIMS.pay)
     best0 = P0?.might;
   uEnded = run;
+  // how near it was, before the map is put away
+  const fell = !left && run.over !== 'won' && !run.S.away && !M.open ? Run.left(run) : null,
+    by = run.S.by;
   const r = settle(h, run);
   h.failed = r.won || M.open ? null : M.id;
   music(r.won ? 'win' : 'lose');
@@ -6816,7 +6828,7 @@ function finish(run = C) {
     keepA = r.won && !M.open && typeof FRONT !== 'undefined' && FRONT.mayKeep();
   const bigs = uGains(r.opens).filter(uBigGain),
     top = n =>
-      `<header><p class="k-lab">${M.open ? (r.won ? 'Home again' : left ? 'You left the fight' : 'You fell') : r.won ? 'Map cleared' : run.S.away ? 'He got away' : left ? 'You left the map' : 'You fell'}</p><h1>${esc(M.n)}</h1><p class="hf"><span>${r.turns} turn${r.turns === 1 ? '' : 's'}</span><span>${r.kills} beaten</span><span class="t-salt"><b class="k-num" id="ht">${num(n)}</b> salt</span></p>`;
+      `<header><p class="k-lab">${M.open ? (r.won ? 'Home again' : left ? 'You left the fight' : 'You fell') : r.won ? 'Map cleared' : run.S.away ? 'He got away' : left ? 'You left the map' : 'You fell'}</p><h1>${esc(M.n)}</h1><p class="hf"><span>${r.turns} turn${r.turns === 1 ? '' : 's'}</span><span>${r.kills} beaten</span><span class="t-salt"><b class="k-num" id="ht">${num(n)}</b> salt</span></p>${fell ? `<p class="felt">${esc(uLeftT(fell, by))}</p>${uLeftB(fell)}` : ''}`;
   // the first page: the result, the bar filling, a level held up when there is one (moments.js), and then everything he brings home laid out under it. One button, and only then what to do with it
   acts._first = () => {
     const V = r.lv;
@@ -6883,6 +6895,7 @@ function finish(run = C) {
       trk = (n, a, b, art, cl = '', x = '') =>
         `<div class="set ${cl}" ${x}>${art}<span class="sp"><span class="sr"><b>${esc(n)}</b><em class="k-num">${a}</em></span><span class="k-track"><i style="width:${b}%"></i></span></span></div>`,
       /* a shore, a corner or the bell has a page of its own in the harbour (uRise), the way down its own sight: this is for the rest */ back = GOAL.big(r.rise).length ? '' : GOAL.back(r.rise),
+      next = r.won || M.open || left || h.cardPick || h.tryC?.due ? null : uStraight?.(g), // straight back into a fight, and which
       rose = back ? `<p class="unt sea"><b>${esc(uCap1(back))}.</b></p>` : '',
       notes = r.notes.filter(n => !(/letter from/.test(n) && !post) && !(/Soundings/.test(n) && uShutT('sound'))),
       near = EG.nearly(h)
@@ -6931,7 +6944,7 @@ function finish(run = C) {
             .join('')}</section>`
         : ''
     }${pickN || !uMightOn() || !g ? '' : `<p class="nxg"><small>Next</small>${esc(g.say)}</p>`}${pickN || !uMightOn() ? '' : `<div class="hlw">${uDrw('hl', 'Progress')}<section class="near">${near.map(n => trk(n.n, n.done && n.go === 'letters' ? 'Ready' : `${num(n.have)} of ${num(n.need)}`, Math.min(100, (n.have / n.need) * 100), n.art ? uPicL([n.art], '') : '')).join('')}</section></div>`}</div></div>
-    <div class="foot endr">${it ? uFdo(it) : ''}${pickN ? (fi === 'rig' ? `<span class="rgtk">${uRgTake('gp')}</span>` : '<button class="go sp" data-a="fst" data-v="rig">Choose a rig</button>') : `${(r.won && r.first) || (h.st.maps < 3 && r.won) ? '' : `<button class="k-text" data-a="again">${M.open ? 'Go out again' : r.won ? 'Run it again' : 'Try again'}</button>`}<button class="go sp" data-a="done">${h.cardPick ? 'Choose a card' : 'To the harbour'}</button>`}</div>`,
+    <div class="foot endr">${it ? uFdo(it) : ''}${pickN ? (fi === 'rig' ? `<span class="rgtk">${uRgTake('gp')}</span>` : '<button class="go sp" data-a="fst" data-v="rig">Choose a rig</button>') : `${(r.won && r.first) || (h.st.maps < 3 && r.won) ? '' : `<button class="k-text" data-a="${next ? 'straight' : 'again'}"${next ? ` aria-label="${esc(`${next.say}: ${next.n}`)}"` : ''}>${next ? next.say : M.open ? 'Go out again' : r.won ? 'Run it again' : 'Try again'}</button>`}<button class="go sp" data-a="done">${h.cardPick ? 'Choose a card' : 'To the harbour'}</button>`}</div>`,
       `full uhaul ${r.won ? '' : 'lost'} ${uOpen('hl') ? 'more' : ''}`,
       1
     );
@@ -6950,6 +6963,17 @@ function finish(run = C) {
   acts._first();
   queueMicrotask(uDrain); // after whoever called this has finished, because leaving for the title closes the haul again
 }
+// how near a fall was, in a sentence or two (Run.left), and what a boss had left as a bar
+const uLeftT = (l, by) => {
+    if (!l) return '';
+    const some = (n, one, many) => (n === 1 ? one : `${SAYS.num(n)} ${many}`),
+      how = l.k === 'strip' ? `${l.aim} of ${l.of} crates were up.` : l.k === 'hold' ? `The winch had turned ${l.aim} of ${l.of} times.` : l.boss ? `${l.boss} had ${l.pc}% life left.` : l.n === 1 ? `Only ${l.one ? `the ${l.one}` : 'one'} was left, at ${l.pc}%${l.late ? `, with ${l.late} more on the way` : ''}.` : l.n ? `${l.n} of them were still standing${l.late ? `, with ${l.late} more on the way` : ''}.` : '',
+      ahead = [l.more ? some(l.more, 'one more company', 'more companies') : '', l.end.replace(/^The /, 'the ')].filter(Boolean).join(' and ');
+    /* a monster of a kind is one of many, whoever has a name of his own is not */ const kind = [...Object.values(FOES).filter(f => !f.rival), ...Object.values(PROPS)].some(f => f.n === by),
+      who = by && (kind ? (/^[AEIOU]/.test(by) ? 'An ' : 'A ') + by : by);
+    return [who && `${who} struck last.`, how, ahead && `Still ahead: ${ahead}.`].filter(Boolean).join(' ');
+  },
+  uLeftB = l => (l?.boss ? `<div class="felb" role="img" aria-label="${esc(l.boss)}, ${l.pc}% life left"><i style="width:${l.pc}%"></i></div>` : '');
 // draws the same sheet again without losing its place
 const uSameEnd = f => {
   const y = $('sheet').querySelector('.hw')?.scrollTop || 0,
@@ -7114,6 +7138,13 @@ acts.again = () => {
   town('atlas');
   if (acts._r?.M.open) return HB.open('slip');
   if (typeof uAgain === 'function') uAgain(acts._r);
+};
+// from the page after a fall straight into the next fight: the chart its button names (uStraight, harbour.js)
+acts.straight = () => {
+  takeGem();
+  shut();
+  town('atlas');
+  uStraight.go?.();
 };
 acts.nextm = () => {
   takeGem();
@@ -8654,15 +8685,14 @@ acts.dout = (v, b) => { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent
 let uDEnd = null;
 function uDownEnd(R) {
   const why = R.way.quit ? '' : uTips(uTipsOf(R).map(w => [w.s, w.go, w.t])), r = DOWN.settle(h, R); if (r.opens.length) h.news = { from: r.lv.from, to: h.lvl, opens: r.opens }; C = null; F.stop(); $('fight').hidden = true; changed(); save(1); music(r.up ? 'win' : 'lose'); buzz(r.up ? 'rare' : 'deny'); town('atlas'); uDEnd = r;
-  const l = r.left,
-    near = !l || r.quit ? '' : l.boss ? `${l.boss} had ${l.pc}% life left.` : l.n === 1 ? `Only ${l.one ? `the ${l.one}` : 'one'} was left, at ${l.pc}%.` : l.n ? `${l.n} of them were still standing.` : '',
+  const
     // how far, and against what: his own record, or that of this build if he has taken more than one down
     mark = r.better ? `<b>Your deepest yet: floor ${r.mark}.</b>${r.was ? ` It was ${r.was}.` : ''}` : r.mine && DOWN.state(h).builds.length > 1 ? `Floor ${r.mine} is the deepest for this build, ${esc(r.build)}.` : r.mark ? `Your deepest is floor ${r.mark}.` : '';
   uDPick = [];
   uDFrom = DOWN.from(h);
   uDeep().className = 'end ' + (r.up ? 'up' : 'lost');
   uDeep().innerHTML = `${uStreet(uDeepLit(r.mark), {})}<header><p class="k-lab">${r.up ? 'Up by the rope from' : r.quit ? 'You gave up on' : 'You fell on'}</p><h1>Floor ${Math.max(1, r.n)}</h1><p class="dl">${mark}</p></header>
-  <section class="des">${r.up ? `<h2>You brought up</h2>${uDPzs(r.prizes)}${U_MORE1}${r.prizes.every(z => z.id === 'bell') ? '' : `<button class="k-text" data-a="dprz">Use ${r.prizes.length > 1 ? 'them' : 'it'} now</button>`}` : `${r.quit ? '' : `<p class="dby">${esc([R.S.by && `${R.S.by} struck last.`, near].filter(Boolean).join(' '))}</p>`}${why}${r.lost.length ? `<div class="dlo"><span>Lost with the bag</span>${uDKinds(r.lost).map(([id, n]) => `<i title="${esc(DOWN.PRIZES[id].n)}">${uZPic(id)}${n > 1 ? `<em>${n}</em>` : ''}</i>`).join('')}</div>` : ''}`}</section>
+  <section class="des">${r.up ? `<h2>You brought up</h2>${uDPzs(r.prizes)}${U_MORE1}${r.prizes.every(z => z.id === 'bell') ? '' : `<button class="k-text" data-a="dprz">Use ${r.prizes.length > 1 ? 'them' : 'it'} now</button>`}` : `${r.quit ? '' : `<p class="dby">${esc(uLeftT(r.left, R.S.by))}</p>${uLeftB(r.left)}`}${why}${r.lost.length ? `<div class="dlo"><span>Lost with the bag</span>${uDKinds(r.lost).map(([id, n]) => `<i title="${esc(DOWN.PRIZES[id].n)}">${uZPic(id)}${n > 1 ? `<em>${n}</em>` : ''}</i>`).join('')}</div>` : ''}`}</section>
   <section class="dch"><button class="side" data-a="dhome"><span>To the harbour</span></button><button class="go" data-a="dagain"><span>Go down again</span></button></section>`;
   uDeepBind();
   uMoreCue($('deep').querySelector('.dbl'));

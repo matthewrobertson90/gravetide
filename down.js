@@ -453,7 +453,7 @@ const DOWN = (() => {
       L[0].r = 1;
       L[0].tr = ra(Object.keys(TRAITS));
     }
-    return { L: [...L, ...P.waves.flatMap(w => w.ks.map(m => ({ ...own(m), late: w.t })))], name: P.n, d: P.d, order: P.order };
+    return { L: [...L, ...P.waves.flatMap(w => w.ks.map(m => ({ ...own(m), late: w.t })))], name: P.n, d: P.d, order: P.order, act: P.act };
   };
   const doors = (R, start) => {
     const h = R.h,
@@ -517,7 +517,7 @@ const DOWN = (() => {
       for (const { o, late, ...m } of now) o === 'C' || (!o && !P.C) ? (P.C = m) : P[o || SHORE.ROLE(m.k)].push(m);
       const W = {};
       for (const { late, o, ...m } of q.L.filter(m => m.late)) (W[late] ??= { t: +late, ks: [] }).ks.push(m);
-      w = room(h, n, T, SHORE.seat(Q, P, rn), { waves: Object.values(W), name: q.name || '', d: q.d, order: q.order || null }, Q);
+      w = room(h, n, T, SHORE.seat(Q, P, rn), { waves: Object.values(W), name: q.name || '', d: q.d, order: q.order || null, act: q.act || null }, Q);
     }
     w.d = Object.fromEntries(deep.map(k => [k, 1]));
     w.aim.deep = deep;
@@ -622,25 +622,7 @@ const DOWN = (() => {
       order: Object.hasOwn(ORDERS, q.order || '') ? { k: q.order, n: ORDERS[q.order].n, d: orderText(q.order, { L: X.life(n), B: X.blow(n) }) } : null
     };
   };
-  // how a fall stood: who was left, and how near it was
-  X.left = R => {
-    const L = FT.awake(R.S),
-      b = L.find(e => e.boss);
-    return b
-      ? { boss: BOSS[b.k].n, pc: Math.max(1, Math.round((b.hp / b.max) * 100)) }
-      : {
-          n: L.length,
-          pc: Math.round(
-            (L.reduce((a, e) => a + e.hp, 0) /
-              Math.max(
-                1,
-                L.reduce((a, e) => a + e.max, 0)
-              )) *
-              100
-          ),
-          one: L.length === 1 ? FOES[L[0].k].n : ''
-        };
-  };
+  X.left = R => Run.left(R); // how a fall stood (run10.js)
   // home again: up with the bag, or hauled up without it. The mark stays, and so does what you learned
   X.settle = (h, R) => {
     const d = X.state(h),

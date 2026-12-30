@@ -133,15 +133,14 @@ acts.dout = (v, b) => { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent
 let uDEnd = null;
 function uDownEnd(R) {
   const why = R.way.quit ? '' : uTips(uTipsOf(R).map(w => [w.s, w.go, w.t])), r = DOWN.settle(h, R); if (r.opens.length) h.news = { from: r.lv.from, to: h.lvl, opens: r.opens }; C = null; F.stop(); $('fight').hidden = true; changed(); save(1); music(r.up ? 'win' : 'lose'); buzz(r.up ? 'rare' : 'deny'); town('atlas'); uDEnd = r;
-  const l = r.left,
-    near = !l || r.quit ? '' : l.boss ? `${l.boss} had ${l.pc}% life left.` : l.n === 1 ? `Only ${l.one ? `the ${l.one}` : 'one'} was left, at ${l.pc}%.` : l.n ? `${l.n} of them were still standing.` : '',
+  const
     // how far, and against what: his own record, or that of this build if he has taken more than one down
     mark = r.better ? `<b>Your deepest yet: floor ${r.mark}.</b>${r.was ? ` It was ${r.was}.` : ''}` : r.mine && DOWN.state(h).builds.length > 1 ? `Floor ${r.mine} is the deepest for this build, ${esc(r.build)}.` : r.mark ? `Your deepest is floor ${r.mark}.` : '';
   uDPick = [];
   uDFrom = DOWN.from(h);
   uDeep().className = 'end ' + (r.up ? 'up' : 'lost');
   uDeep().innerHTML = `${uStreet(uDeepLit(r.mark), {})}<header><p class="k-lab">${r.up ? 'Up by the rope from' : r.quit ? 'You gave up on' : 'You fell on'}</p><h1>Floor ${Math.max(1, r.n)}</h1><p class="dl">${mark}</p></header>
-  <section class="des">${r.up ? `<h2>You brought up</h2>${uDPzs(r.prizes)}${U_MORE1}${r.prizes.every(z => z.id === 'bell') ? '' : `<button class="k-text" data-a="dprz">Use ${r.prizes.length > 1 ? 'them' : 'it'} now</button>`}` : `${r.quit ? '' : `<p class="dby">${esc([R.S.by && `${R.S.by} struck last.`, near].filter(Boolean).join(' '))}</p>`}${why}${r.lost.length ? `<div class="dlo"><span>Lost with the bag</span>${uDKinds(r.lost).map(([id, n]) => `<i title="${esc(DOWN.PRIZES[id].n)}">${uZPic(id)}${n > 1 ? `<em>${n}</em>` : ''}</i>`).join('')}</div>` : ''}`}</section>
+  <section class="des">${r.up ? `<h2>You brought up</h2>${uDPzs(r.prizes)}${U_MORE1}${r.prizes.every(z => z.id === 'bell') ? '' : `<button class="k-text" data-a="dprz">Use ${r.prizes.length > 1 ? 'them' : 'it'} now</button>`}` : `${r.quit ? '' : `<p class="dby">${esc(uLeftT(r.left, R.S.by))}</p>${uLeftB(r.left)}`}${why}${r.lost.length ? `<div class="dlo"><span>Lost with the bag</span>${uDKinds(r.lost).map(([id, n]) => `<i title="${esc(DOWN.PRIZES[id].n)}">${uZPic(id)}${n > 1 ? `<em>${n}</em>` : ''}</i>`).join('')}</div>` : ''}`}</section>
   <section class="dch"><button class="side" data-a="dhome"><span>To the harbour</span></button><button class="go" data-a="dagain"><span>Go down again</span></button></section>`;
   uDeepBind();
   uMoreCue($('deep').querySelector('.dbl'));

@@ -190,3 +190,35 @@ What the orders did not settle, what was chosen, and what else was weighed.
 | Left a map early | "Tier 8 is not won yet". On the first turn it does not count at all | "was too much", as after a fall | It was not true |
 | Powers on the way down, small screens | One button with their number, all of them at a tap | Smaller pictures in a row | Three of them covered the turn |
 | Named and left alone | Walking drops Guard, so builds on Guard stand still; the last archers hit very hard; two taps to aim | | Rules of the fight from 12 and 13, not part of this |
+
+# 14.1: how near it was, water that carries, a captain's second order (30 Dec 2026)
+Decisions of taste that were not in what he asked for. Asked: show how close a fall was and get back into a fight quicker; ground that matters to Poison and Bleed; a captain who changes once, said a turn ahead.
+
+## A fall on a chart
+| Decision | Chosen | Also considered | Why |
+|---|---|---|---|
+| Where it is said | Under the name of the map, on both pages after a fall | A page of its own; only on the second page; in Dot's words | It is the first thing you ask yourself. Dot asks questions, she does not keep the score |
+| What is said | Who struck last, what the boss had left, or who was still standing, and what still lay ahead | Only the percent; only when it was close | A figure that is only shown when it flatters is a trick. With companies still ahead "one was left" alone would make it look nearer than it was |
+| A bar | Only for a boss, in the red of his life in the fight | A bar for the whole map with "you fell here"; the best attempt marked on it | Charts differ each time, so a best attempt compares things that are not alike. The boss's bar is read already |
+| The quick button | "Try again" if a chart for the same place and tier is still held, or else "Straight to tier 5", the chart the road asks for. It goes straight into the fight | Always the same map again, free; the old way by Set out with a shorter path; a second amber button | A chart is spent when you set out, so the same one is often gone. A free copy would take the price off a fall. After a fall the road asks for a tier lower (14.0), and this is that step in one tap |
+| What it never spends unasked | No lures, and never a chart with dangers on it: then the button leads to Set out as before | The same lures again | What costs something, or makes it harder, is looked at first |
+
+## Water
+| Decision | Chosen | Also considered | Why |
+|---|---|---|---|
+| Which ground | Shallows, for both | A new kind of ground; mud for Bleed and shallows for Poison; deep water that draws something to whoever bleeds beside it | One lesson, "water carries". It already answers Burn and Shock, and it lies on a third of the scenes, so nothing had to be drawn or laid out anew |
+| Poison | Every monster in the same water has as much as the one who has most, settled after each card and at the end of a round | It spreads as each card lands; half of it spreads; it flows only when somebody dies | While a card lands, one that hits five would feed itself five times over. Levelled afterwards it can be worked out in the head |
+| Do you catch it | No, neither you nor yours | Yes, as with a blast on oil | Oil and your own fire do not burn you either until you walk in, and you must stand somewhere |
+| Bleed | A step out of shallows counts as two, for Bleed as well, for you too | Double in the water all the time; more Bleed while standing in it | It follows from a rule he knows, and it makes a shove, a drag and your own step worth a thought |
+| Bosses | Poison reaches them in water, Bleed does not count double | Neither; both | Water does not slow a boss, so a step of his is one step |
+
+## The captain's second order
+| Decision | Chosen | Also considered | Why |
+|---|---|---|---|
+| How many | Two: Follow Me and All at Once, always the same one for the same company | Three, with "he calls two more up"; any of the six first orders; drawn by lot | More to Come calls two already, and more bodies make a long fight longer. One for a company can be learned |
+| Follow Me | He comes himself, a square further each turn, and whoever stands next to him hits a quarter harder | He only gains Might; he stays back and heals | The one you could not reach walks into reach: a danger and a chance at once |
+| All at Once | They hit a quarter harder, and take a quarter more from you | They walk two squares further; only the harder blows | By then most of them stand next to you already, so walking says nothing. Both ways makes the end shorter and sharper instead of longer |
+| The first order | Is replaced | Both hold | One order on the board, never two (`studio/twelve/RESEARCH.md`) |
+| When | At the end of the round in which half are down it is said; it holds a round later | At once; at half of his own life | You have one whole turn to beat him, and then it never comes. Frozen he cannot give it |
+| From which tier | 6 | 3, with captains; 8 | At 3 captains are new, at 5 the bells begin |
+| How it is shown | His plate says "Next: ..." and glows, one line under the board, his name for it across the board when it comes | A page; a second plate | The plate is where the order is read already |

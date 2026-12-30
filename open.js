@@ -741,7 +741,7 @@ const OPEN = (() => {
     p.B = SHORE.blow(p.S);
     p.weak = GEAR.might(R.h) - p.S >= K.weak || (p.kind === 1 && GEAR.might(R.h) >= p.S) ? 1 : 0;
     p.waves = [];
-    if (p.kind !== 2) p.name = p.order = null;
+    if (p.kind !== 2) p.name = p.order = p.act = null;
     p.mem = at.map((s, i) => ({ r: 0, ...ks[i], y: s[0], c: s[1] }));
     if (p.mem[0]) p.mem[0].lead = 1;
     p.done = 0;
@@ -780,7 +780,7 @@ const OPEN = (() => {
       ks[0].tr = ra(Object.keys(TRAITS));
       ks[0].x = 0.9;
       ks[0].purse = Math.ceil(GEAR.salt(t) * K.purse * X.pay(h, t));
-      Object.assign(p, { name: q.n, d: q.d, order: q.order, later: q.waves });
+      Object.assign(p, { name: q.n, d: q.d, order: q.order, act: q.act, later: q.waves });
     } else {
       const B = P0[o.p].boss;
       ks = [{ k: B.id, x: 1.1 }, ...SHORE.band(rnd, t, 2.2 * K.band.w, {}).map(k => ({ k, x: K.band.x + 0.1, bx: K.band.bx }))];

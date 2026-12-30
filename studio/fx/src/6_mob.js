@@ -458,6 +458,40 @@ TALL.keg = 1.45;
           more(520);
           return this.on(e);
         }
+        // half of his company are down: he turns to them, and a turn later he has them doing something else
+        case 'told':
+          if (v) {
+            v.B.strike('cast');
+            this.tell(v, 'rallies them', '#ffb27a', 17);
+            sfx('a_cry', { v: 0.8, rate: 0.7 });
+            more(300);
+          }
+          return this.on(e);
+        case 'act': {
+          const p = v ? this.foot(v) : null;
+          sfx('a_bell', { v: 1, rate: 0.62 });
+          if (v) {
+            v.cap = e.ic;
+            v.B.strike('cast');
+          }
+          if (g && p) for (const i of [0, 1]) X.ev(0.9, k => X.ring(LG, p.x, p.y, p.s * (0.5 + eo(k) * 3), [1, 0.74, 0.36], (1 - k) * 1.1, 0.9, 0.05, 0.3, 0.7), i * 0.18);
+          this.co = { n: e.on, o: '', ic: e.ic, s: '', way: 'The captain changes his order', t: -0.05, d: 1.9 };
+          for (const id of e.ids || []) this.V.get(id)?.B?.hit(0, 0.6, 0.5, 1);
+          more(1050);
+          return this.on(e);
+        }
+        // Poison runs through the water it stands in: one ring from square to square, from whoever has most
+        case 'seep':
+          if (g && v) {
+            const o = this.foot(v);
+            for (const [y, c] of e.L || []) {
+              const p = this.at(y, c);
+              X.ev(0.75, k => X.ring(LF, p.x, p.y, p.s * (0.15 + eo(k) * 0.45), LC.dot, (1 - k) * 0.8, 0.9, 0.06, 0.4, 0.7), Math.min(0.5, Math.hypot(p.x - o.x, p.y - o.y) / (this.geo.cw * 9)));
+            }
+          }
+          sfx('step', { v: 0.7, rate: 0.6 });
+          more(e.ids?.length ? 220 : 60);
+          return this.on(e);
         case 'called':
           if (v) {
             v.B.strike('cast');

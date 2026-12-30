@@ -248,6 +248,19 @@ Run.rec = (q, old) => {
   if (O(q.hand) && Object.hasOwn(HIRES, q.hand.k)) o.hand = { k: q.hand.k, t: +q.hand.t || 0 };
   return o;
 };
+// how a fall stood, for the page after it: who was left and how near it was. boss, pc: his life in percent. n, one: how many others, pc theirs. late: who was still on his way. aim, of, k: what a map without a boss had come to.
+// more: companies not met yet, end: the boss who still waited behind them. Only what was so: nothing here is made to look closer than it was
+Run.left = R => {
+  const S = R.S,
+    L = FT.awake(S),
+    b = L.find(e => e.boss),
+    ahead = R.w?.open || R.way ? [] : (R.w?.packs || []).filter((p, i) => !p.opt && p.mem.length && S.ps[i] !== 2),
+    him = ahead.find(p => p.boss)?.mem.find(m => BOSS[m.k]),
+    pc = q => Math.max(1, Math.round((q.reduce((a, e) => a + e.hp, 0) / Math.max(1, q.reduce((a, e) => a + e.max, 0))) * 100)),
+    o = { more: ahead.filter(p => !p.boss).length, end: him ? BOSS[him.k].n : '', late: S.waves.reduce((a, w) => a + w.ks.length, 0) };
+  if (S.aim?.need && S.ps[0] === 2) return { ...o, k: S.aim.k, aim: S.aim.n || 0, of: S.aim.need };
+  return b ? { ...o, boss: BOSS[b.k].n, pc: pc([b]) } : { ...o, n: L.length, pc: L.length ? pc(L) : 0, one: L.length === 1 ? FOES[L[0].k].n : '' };
+};
 // S0: how it stood before the act, S after it, L what happened
 Run.see = (R, S0, S, L) => {
   const foe = id => S.foes.find(e => e.id === id) || S0.foes.find(e => e.id === id),

@@ -17,7 +17,8 @@ let DB = { heroes: [], cur: 0, snd: true, spd: 1, at: 0, seen: 0 },
 // hooks harbour.js fills in: the bell shop, the fog prompt, and running the same chart again
 var uBell = null,
   uFog = null,
-  uAgain = null;
+  uAgain = null,
+  uStraight = null;
 
 // ---------- saving: this browser first, then the account when the page is hosted on Claude ----------
 let cloud = null,

@@ -262,14 +262,15 @@ const FT = (() => {
     froze = (X.froze = e => (e.st.chill || 0) >= R.freeze || e.ice > 0);
 
   // ---------- companies (12.0) ----------
-  // S.cmds: [{ k, id, pk }] the orders that hold now, k in ORDERS, id the captain. Objects in it are never changed, only taken out
+  // S.cmds: [{ k, id, pk }] the orders that hold now, k in ORDERS, id the captain. Objects in it are never changed, only taken out or replaced.
+  // then: what he will order when your turn ends, was: what he ordered before (14.1, turns_)
   // further off than this, a boss walks a square more, and walks while he winds up as well: nobody shoots him from the far end for nothing
   const AFAR = 3;
   const under = (X.under = (S, e, k) => (S.cmds || []).some(o => o.k === k && o.pk === e.pk)),
     /* three or fewer left and nobody on his way: they do not run and do not hang back, they close in */
     closing = (X.closing = S => !S.quiet && !S.waves.length && ((L => L.length > 0 && L.length <= R.close && !L.some(e => e.boss))(awake(S)))),
     cornered = (X.cornered = S => S.w.tier >= 3 && closing(S)),
-    pace = (X.pace = (S, e) => (e.mv ? e.mv + (under(S, e, 'quick') || (!e.run && closing(S)) || (e.boss && gap(e, prey(S, e)) > AFAR) ? 1 : 0) + (S.w.tier >= 3 ? Math.min(R.chase, e.dry || 0) : 0) : 0));
+    pace = (X.pace = (S, e) => (e.mv ? e.mv + (under(S, e, 'quick') || (e.cap && under(S, e, 'lead')) || (!e.run && closing(S)) || (e.boss && gap(e, prey(S, e)) > AFAR) ? 1 : 0) + (S.w.tier >= 3 ? Math.min(R.chase, e.dry || 0) : 0) : 0));
   // the gap in the mill wheel: along the columns and back again
   const lane = (S, n) => ((w, p) => (p < w ? p : 2 * w - 2 - p))(CN(S), n % (2 * CN(S) - 2));
   // the other one of two who have somebody between them: straight across from e, as seen from t
@@ -298,6 +299,24 @@ const FT = (() => {
       emit(S, { t: 'broke', id: u.id, k: o.k, ids: L.map(e => e.id) });
       for (const e of L) give(S, e, 'weak', 2, 1);
     }
+  };
+  // how many of a captain's company still stand, himself not counted, with those on their way
+  const stand = (S, u) => awake(S).filter(e => e !== u && e.pk === u.pk).length + S.waves.flatMap(w => w.ks.filter(k => (k.u ? k.u.pk : w.pk) === u.pk)).length;
+  // half of them are down: he says what comes next, and a turn later that is his order in place of the first. Once a captain. A frozen one has to wait
+  const turns_ = S => {
+    S.cmds = (S.cmds || []).map(o => {
+      const u = S.foes.find(e => e.id === o.id && e.hp > 0),
+        a = S.w.packs[o.pk]?.act;
+      if (!u || froze(u) || o.was || !a) return o;
+      if (o.then) {
+        emit(S, { t: 'act', id: u.id, k: o.then, pk: o.pk, ids: awake(S).filter(e => e !== u && e.pk === o.pk).map(e => e.id) });
+        return { k: o.then, id: o.id, pk: o.pk, was: o.k };
+      }
+      const n = stand(S, u);
+      if (!u.of || !n || n * 2 > u.of - 1) return o;
+      emit(S, { t: 'told', id: u.id, k: a });
+      return { ...o, then: a };
+    });
   };
   const grudge = (S, u) => {
     if (u.cap || !under(S, u, 'grudge')) return;
@@ -594,8 +613,13 @@ const FT = (() => {
       by?.('din');
       if (t === S.me && S.struck && under(S, src, 'pile')) v *= 1 + R.pile * Math.min(R.pileMax, S.struck);
       by?.('pile');
+      if (!src.cap && under(S, src, 'lead') && near(S, src).some(e => e.cap && e.pk === src.pk)) v *= R.lead;
+      by?.('lead');
+      if (under(S, src, 'all')) v *= R.all;
+      by?.('all');
     }
     if (mine && foe && under(S, t, 'ranks') && near(S, t).some(e => !e.slp && e.pk === t.pk)) v *= R.ranks;
+    if (mine && foe && under(S, t, 'all')) v *= R.all;
     if (o.from && foe) {
       sd = side(t, ...o.from);
       if (t.slp) sd = dng(S, 'light') ? 0 : -1;
@@ -760,7 +784,7 @@ const FT = (() => {
   // what somebody had on him: what he wears (an item) and what he carries
   const drops = (S, u) => {
     /* a captain's purse: double if at least half of his company still stand */
-    const half = u.cap && u.of && awake(S).filter(e => e !== u && e.pk === u.pk).length + S.waves.flatMap(w => w.ks.filter(k => (k.u ? k.u.pk : w.pk) === u.pk)).length >= (u.of - 1) / 2;
+    const half = u.cap && u.of && stand(S, u) >= (u.of - 1) / 2;
     for (const g of [u.wears && { k: 'item', it: u.wears }, u.carry, u.purse && { k: 'salt', n: Math.round(u.purse * (half ? R.purse : 1)), purse: half ? 2 : 1 }])
       if (g) {
         S.got.push(g);
@@ -993,6 +1017,38 @@ const FT = (() => {
     }
     return o;
   });
+  // Poison runs through shallows: whoever stands in water that hangs together has as much of it as the one who has most. After a card and at the end of a round, never in the middle of one: a card that hits several would feed itself
+  const pool = (X.pool = (S, y, c) => {
+    const o = shallow(S, y, c) ? [[y, c]] : [],
+      seen = new Set(o.map(p => key(S, ...p)));
+    for (let i = 0; i < o.length; i++)
+      for (const [a, b] of DIR) {
+        const p = [o[i][0] + a, o[i][1] + b],
+          k = key(S, ...p);
+        if (!shallow(S, ...p) || seen.has(k)) continue;
+        seen.add(k);
+        o.push(p);
+      }
+    return o;
+  });
+  const seep = S => {
+    if (S.over || S.quiet) return;
+    for (const u of awake(S).filter(e => e.st.poison).sort((a, b) => b.st.poison - a.st.poison)) {
+      if (u.hp <= 0) continue;
+      const n = u.st.poison,
+        P = cellsOf(u).flatMap(p => pool(S, ...p)),
+        L = P.length ? awake(S).filter(e => e !== u && (e.st.poison || 0) < n && P.some(p => is(e, ...p))) : [];
+      if (!L.length) continue;
+      emit(S, { t: 'seep', id: u.id, L: P, ids: L.map(e => e.id) });
+      for (const e of L) {
+        const d = n - (e.st.poison || 0);
+        e.st.poison = n;
+        emit(S, { t: 'st', id: e.id, k: 'poison', n: d });
+        if (S.mine && e.foot > 0) trouble(S, e, 'word');
+        if (S.over) return;
+      }
+    }
+  };
   const light = (X.light = (S, L, n = 2, foe, own) => {
     const done = [];
     L = slick(S, L);
@@ -1060,8 +1116,10 @@ const FT = (() => {
       }
     }
     if (u.st.bleed && how !== 'swap' && !(u === S.me && how === 'walk' && has(S, 'stairs'))) {
-      const v = u.st.bleed - (u.raw?.bleed || 0); /* dragged along by whoever has just cut you: not yet */
-      if (v > 0) {
+      /* out of shallows a step counts as two, for this as well. Not for a boss, whom water does not hold, nor for whoever leaps */
+      for (let i = shallow(S, y0, c0) && u.s !== 2 && how !== 'blink' ? 2 : 1; i > 0 && u.hp > 0 && u.st.bleed && !S.over; i--) {
+        const v = u.st.bleed - (u.raw?.bleed || 0); /* dragged along by whoever has just cut you: not yet */
+        if (v <= 0) break;
         emit(S, { t: 'tick', id: u.id, k: 'bleed', d: v });
         lose(S, u, v, 'bleed');
       }
@@ -1704,6 +1762,7 @@ const FT = (() => {
     pay_(S);
     /* nobody is awake and it was only a keg: no turn will end, so a lit one goes off now, and you have your hand and your breath back */
     if (S.quiet) for (const e of S.foes) if (e.prop && e.lit && e.hp > 0 && !S.over) lose(S, e, 1, 'burn');
+    seep(S);
     S.mine = 0;
     rest(S);
     if (S.quiet && S.nc && !S.over) {
@@ -2596,7 +2655,8 @@ const FT = (() => {
       c0 = e.c,
       f0 = e.f,
       abs = FREE.includes(b.k),
-      near3 = !e.boss && closing(S);
+      near3 = !e.boss && closing(S),
+      led = !!e.cap && under(S, e, 'lead'); /* he comes himself, whatever he does for a living */
     let best = null;
     for (const p of W) {
       e.y = p.y;
@@ -2614,7 +2674,7 @@ const FT = (() => {
       for (const f of abs ? [way(e, t)] : DIR) {
         e.f = f;
         let v = base;
-        if (abs) v += e.boss ? (b.k === 'ring' ? g * 2 : b.k === 'outer' ? 0 : Math.max(0, g - AFAR) * 2) : b.k === 'burst' ? g * 2 : Math.abs(g - (near3 ? 2 : e.cap ? 5 : 4)) * 1.2;
+        if (abs) v += e.boss ? (b.k === 'ring' ? g * 2 : b.k === 'outer' ? 0 : Math.max(0, g - AFAR) * 2) : b.k === 'burst' ? g * 2 : Math.abs(g - (led ? 1 : near3 ? 2 : e.cap ? 5 : 4)) * 1.2;
         else {
           const L = blowCells(S, e);
           let h = 0;
@@ -2624,7 +2684,7 @@ const FT = (() => {
             for (const u of bodies(S, L, e)) if (u.side === 'foe' && u !== t) v += 3;
             if (!t.thing && !e.boss && g === 1 && pinch(S, e, t)) v -= 2.5; /* across from a friend: caught between */
           }
-          if (b.k === 'shot') v += g < 2 ? 2 : e.boss || near3 ? 0 : -0.3 * Math.min(g, 5);
+          if (b.k === 'shot') v += led ? g : g < 2 ? 2 : e.boss || near3 ? 0 : -0.3 * Math.min(g, 5);
         }
         if (!best || v < best.v - 1e-9) best = { v, p, f };
       }
@@ -3282,6 +3342,8 @@ const FT = (() => {
         S.waves.push({ t: S.turn + 2, L: null, pk: o.pk, x: 0.6, bx: 0.7, ks: S.mores % 2 ? ['husk', 'hound'] : ['husk', 'husk'] });
         emit(S, { t: 'called', id: o.id });
       }
+    turns_(S);
+    seep(S);
     S.turn++;
     arrive(S);
     waveSpots(S);
