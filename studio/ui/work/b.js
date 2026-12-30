@@ -181,12 +181,12 @@ function uWorks(K = P0.K) {
       x = { n: c.n, id };
     for (const w in c.fx || {}) put(w, 'a', x);
     if (c.fire) put('burn', 'a', x);
-    if (c.push || c.pull) put('shove', 'a', x);
+    if (c.push || c.pull || c.brk) put('shove', 'a', x);
     if (c.guard || c.guardHit) put('guard', 'a', x);
     if (c.mightPer) put('might', 'a', x);
     if (c.face || c.blink) put('behind', 'a', x);
     if (c.backFx) put('bleed', 'a', x);
-    for (const w of [c.dbl, c.need, c.by, c.guardPer?.k, c.clear]) if (w) put(w, 'b', x);
+    for (const w of [c.dbl, c.need, c.by, c.guardPer?.k, c.guardOf, c.clear]) if (w) put(w, 'b', x);
     if (c.backX || c.drawIf === 'back' || c.backFx) put('behind', 'b', x);
     if (c.guard && K.r.loud) put('might', 'b', { n: RULES.loud.n || 'Heard for Miles', r: 'loud' });
   }

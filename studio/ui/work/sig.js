@@ -429,7 +429,9 @@ const uSig = (() => {
     if (c.raise) t(`Raise ${v.rl}`);
     if (c.decoy) t(`Decoy ${v.decoy}`);
     if (c.rod) t('Rod');
-    if (c.push) t(`Shove ${c.push}`);
+    if (c.guardOf) t(`+ ${WORDS[c.guardOf].n}`, 'w-' + c.guardOf);
+    if (c.push) t(c.push > 8 ? 'Shove away' : `Shove ${c.push}`);
+    if (c.brk) t('Shove back');
     if (c.pull) t('Drag');
     if (c.lure) t(`Lure ${c.lure}`);
     if (c.aim === 'step') t(`Walk ${c.rng}`);
