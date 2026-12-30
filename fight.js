@@ -1644,7 +1644,7 @@ const FT = (() => {
     return [n, T];
   };
   // no card gives more than about half a life of Guard for one breath
-  const guardCap = S => Math.round(S.me.max / 2);
+  const guardCap = S => Math.round(S.K.s.life / 2);
   const play = (X.play = (S, i, a) => {
     const h = S.hand[i],
       k = h?.hid ? { id: h.id, u: h.u } : h,
