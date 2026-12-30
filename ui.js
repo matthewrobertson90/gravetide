@@ -8282,7 +8282,7 @@ const uShr = (() => {
   // ---------- what c.js asks for ----------
   X.note = L => L.slice(-2).map(e => `<b class="${e.way ? 'wrn g-nt' : 'ok'}">${nt(e)}</b>`).join(' '); X.callable = R => open(R) && !R.quiet ? OPEN.canCall(R) : null;
   // under the strip: what has just happened, what he would lose, and on the first trips the choice and how to walk. Nothing here sends him anywhere
-  const safeSay = (R, n) => { const g = R.S.got.slice(O(R).bank).filter(g => g.k !== 'salt'), l = OPEN.nearLand(R); return `${n === 1 ? uCap1(OPEN.the1(g[0])) : `${n} things in your pack`} ${n === 1 ? 'is' : 'are'} yours for good at ${l ? `the next landing, ${uThe(l.n)}` : 'a landing'}. Fall before that and ${n === 1 ? 'it is' : 'they are'} lost.`; };
+  const safeSay = (R, n) => { const g = R.S.got.slice(O(R).bank).filter(g => g.k !== 'salt'), l = OPEN.nearLand(R); const one = n === 1 && !/[^s]s$/.test(OPEN.the1(g[0])); return `${n === 1 ? uCap1(OPEN.the1(g[0])) : `${n} things in your pack`} ${one ? 'is' : 'are'} yours for good at ${l ? `the next landing, ${uThe(l.n)}` : 'a landing'}. Fall before that and ${one ? 'it is' : 'they are'} lost.`; };
   X.say = (R, L, bare) => {
     const strip = bare ? '' : uHunt.strip(R),
       gone = uHunt.told(R),
