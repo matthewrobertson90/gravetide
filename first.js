@@ -416,7 +416,7 @@ var GUIDE = (() => {
       ['falls', 1, S => !!FIGHT.A.I?.sign && [...FIGHT.A.I.sign].some(([id, q]) => q.k === 'skull' && q.good && /^e/.test(id)), () => '<b>Dies, over his head:</b> he falls when you end the turn.', 1],
       ['hand', 4, real, () => (h.cls === 'binder' ? '<b>Your dead act after you.</b>' : '<b>Your hired hand acts after you.</b>') + ' Tap them to give an order.'],
       // 12.0: companies and the ground they stand on. Nobody was told of these on the first maps, so everybody hears them, however far along
-      ['act', 0, S => (S.cmds || []).some(o => o.then), () => '<b>Half of them are down.</b> Beat the captain now, or his order changes.', 1],
+      ['act', 0, S => (S.cmds || []).some(o => o.then), () => '<b>Half are down.</b> Beat the captain this turn, or his order changes.', 1],
       ['cap', 6, S => (S.cmds || []).some(o => S.foes.some(e => e.id === o.id && e.hp > 0 && seen(S, e.y, e.c))), () => '<b>The one with the pennant leads them.</b> His order ends when he falls.', 1],
       ['foot', 2, S => FT.awake(S).some(e => e.foot > 0 && seen(S, e.y, e.c)), () => '<b>Captains and bosses have footing.</b> Tap one to see what shakes it.', 1],
       ['held', 0, S => S.foes.some(e => e.hp > 0 && e.held > 0), () => '<b>Footing held part of that back.</b> It lands once the footing is gone.', 1],
@@ -426,7 +426,7 @@ var GUIDE = (() => {
       ['oil', 6, S => ground(S, FT.oil), () => '<b>That is oil.</b> Fire on one square runs through all of it.', 1],
       ['shallow', 6, S => ground(S, FT.shallow, 2), () => '<b>Those are shallows.</b> A step out of them counts as two.', 1],
       ['seep', 0, S => FT.awake(S).some(e => e.st.poison && FT.cellsOf(e).some(p => { const P = FT.pool(S, ...p); return P.length && FT.awake(S).some(x => x !== e && x.st.poison && FT.cellsOf(x).some(c => P.some(q => q[0] === c[0] && q[1] === c[1]))); })), () => '<b>Poison runs through shallows.</b> Every monster in that water has it.', 1],
-      ['wade', 0, S => FT.awake(S).some(e => e.st.bleed && e.s !== 2 && FT.shallow(S, e.y, e.c)), () => '<b>One bleeds in the shallows.</b> Shoving it out hurts it twice.', 1]
+      ['wade', 0, S => FT.awake(S).some(e => e.st.bleed && e.s !== 2 && FT.shallow(S, e.y, e.c)), () => '<b>One of them is bleeding in the shallows.</b> Shoved out, it bleeds twice.', 1]
     ],
     MINE = {
       reaver: 'One more breath now. Kill somebody and it costs nothing.',

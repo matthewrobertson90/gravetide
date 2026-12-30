@@ -6038,7 +6038,7 @@ TALL.keg = 1.45;
         case 'told':
           if (v) {
             v.B.strike('cast');
-            this.tell(v, 'rallies them', '#ffb27a', 17);
+            this.tell(v, 'new order next turn', '#ffb27a', 17);
             sfx('a_cry', { v: 0.8, rate: 0.7 });
             more(300);
           }

@@ -29,14 +29,14 @@ const ORDERS = {
   more: { n: 'More to Come', s: 'He calls two more every third turn.', ic: 'call', d: 'Every third turn he calls two more.', ask: 'Beat the captain, or stand on the hatches.' },
   pile: { n: 'Pile In', s: 'Each blow that lands makes the next one harder.', ic: 'blade', d: 'Each blow that lands on you makes the next one that turn a quarter harder.', ask: 'Stand where few of them can reach you.' },
   // act: 1 a second order (14.1). When half of his company are down he gives it in place of the first, said a turn ahead. Which of the two is fixed for each company (a in COMPANY, shore10.js)
-  lead: { n: 'Follow Me', act: 1, s: 'He comes for you himself.', ic: 'foot', d: 'He comes for you himself, and walks a square further. Whoever stands next to him hits {l}.', ask: 'He is in reach now: beat him, or shove them away from him.' },
-  all: { n: 'All at Once', act: 1, s: 'They hit harder, and so do you.', ic: 'skull', d: 'Each of them hits {a}, and takes that much more from you.', ask: 'Finish them quickly, and keep Guard for the blows.' },
+  lead: { n: 'Follow Me', act: 1, s: 'The captain comes for you himself.', ic: 'foot', d: 'He comes for you himself, and walks a square further. Whoever stands next to him hits {l}.', ask: 'Beat him as he comes, or shove the others away from him.' },
+  all: { n: 'All at Once', act: 1, s: 'They hit harder, and so do you.', ic: 'skull', d: 'Each of them hits {a}, and so do you when you hit them.', ask: 'Finish them quickly, and keep Guard for the blows.' },
 };
 const orderText = (k, S) => ORDERS[k].d.replace('{m}', S ? Math.max(1, Math.round(T10.grudge * S.B)) : 'some').replace('{g}', S ? Math.max(1, Math.round(T10.shields * S.L)) : 'some').replace('{l}', SAYS.more(T10.lead)).replace('{a}', SAYS.more(T10.all));
 // what the ground does, to you and to them. g: its number in w.g
 const GROUND = {
   oil: { n: 'Oil', g: 3, d: 'Fire on one square of it runs through all of it, and burns whoever stands there. Fire from your own cards burns you only if you walk into it.' },
-  shallow: { n: 'Shallows', g: 4, d: 'A step out of it counts as two, for Bleed as well. No fire takes on it, and it puts out Burn on you. Poison runs through the water: every monster in it has as much as the one who has most.' },
+  shallow: { n: 'Shallows', g: 4, d: 'A step out of it counts as two, for Bleed too. No fire takes on it, and it puts out Burn on you. Poison runs through it: every monster in the same water has as much as the one who has most. You do not catch it.' },
   hatch: { n: 'Hatch', d: 'Those who come later come up here. End your turn on it, or have one of yours do it, and he stays down, but his blows hurt whoever stands there. Two turns in a row, and he drowns. A rod or a decoy holds him once, then breaks.' },
   keg: { n: 'Powder keg', d: 'Goes off when anything hits it, and hurts everyone next to it, you too. It can be shoved and dragged.' },
 };
@@ -62,7 +62,7 @@ const FOOT = {
 // what is on you, and what takes it off you (13.0). Each asks for something else: to walk, to stand, to keep a breath
 const SORE = {
   burn: { n: 'Burn', way: 'Walk', d: 'Takes this much life at the end of each turn, through Guard, and stays. Each square you walk halves it, and shallows put it out.' },
-  bleed: { n: 'Bleed', way: 'Hold your square', d: 'Takes this much life for each square you move. Hold your square for a turn and it closes.' },
+  bleed: { n: 'Bleed', way: 'Hold your square', d: 'Takes this much life for each square you move, twice for a step out of shallows. Hold your square for a turn and it closes.' },
   poison: { n: 'Poison', way: 'Keep breath', d: 'Takes this much life at the end of each turn, through Guard, then falls by a quarter. Each breath you keep halves it first.' },
 };
 // 13.0. The Din: what you do is heard below. hush: the most that kept breath quiets in a turn. What fills it, what quiets it, and what comes up. The rules: hear, rise and breaks in fight.js. Words here, figures in T10.din

@@ -710,11 +710,21 @@ function finish(run = C) {
 const uLeftT = (l, by) => {
     if (!l) return '';
     const some = (n, one, many) => (n === 1 ? one : `${SAYS.num(n)} ${many}`),
-      how = l.k === 'strip' ? `${l.aim} of ${l.of} crates were up.` : l.k === 'hold' ? `The winch had turned ${l.aim} of ${l.of} times.` : l.boss ? `${l.boss} had ${l.pc}% life left.` : l.n === 1 ? `Only ${l.one ? `the ${l.one}` : 'one'} was left, at ${l.pc}%${l.late ? `, with ${l.late} more on the way` : ''}.` : l.n ? `${l.n} of them were still standing${l.late ? `, with ${l.late} more on the way` : ''}.` : '',
-      ahead = [l.more ? some(l.more, 'one more company', 'more companies') : '', l.end.replace(/^The /, 'the ')].filter(Boolean).join(' and ');
-    /* a monster of a kind is one of many, whoever has a name of his own is not */ const kind = [...Object.values(FOES).filter(f => !f.rival), ...Object.values(PROPS)].some(f => f.n === by),
-      who = by && (kind ? (/^[AEIOU]/.test(by) ? 'An ' : 'A ') + by : by);
-    return [who && `${who} struck last.`, how, ahead && `Still ahead: ${ahead}.`].filter(Boolean).join(' ');
+      low = s => s.replace(/^The /, 'the '),
+      /* a monster of a kind is one of many, whoever has a name of his own is not */ kind = n => Object.values(FOES).some(f => !f.rival && f.n === n),
+      one = l.one && (kind(l.one) ? 'the ' + l.one : low(l.one)),
+      late = l.late ? `, and ${l.late} more ${l.late === 1 ? 'was' : 'were'} on the way` : '',
+      same = l.boss && l.boss === by,
+      who = !by || same ? '' : by === PROPS.keg.n ? 'A powder keg went off last.' : `${kind(by) ? (/^[AEIOU]/.test(by) ? 'An ' : 'A ') : ''}${by} struck last.`,
+      how =
+        l.k === 'strip' ? (l.aim >= l.of ? `${l.aim} crates were up, and ${l.of} were enough.` : `${l.aim} of ${l.of} crates were up.`)
+        : l.k === 'hold' ? `The winch had turned ${l.aim} of ${l.of} times.`
+        : l.boss ? (same ? `${l.boss} struck last, and had ${l.pc}% life left.` : `${l.boss} had ${l.pc}% life left.`)
+        : one ? (late ? `${uCap1(one)} had ${l.pc}% life left${late}.` : `Only ${one} was left, with ${l.pc}% life.`)
+        : l.n ? `${l.n} of them were still standing${late}.`
+        : '',
+      ahead = [l.more ? some(l.more, 'one more company', 'more companies') : '', l.end && low(l.end)].filter(Boolean).join(' and ');
+    return [who, how, ahead && `Still ahead: ${ahead}.`].filter(Boolean).join(' ');
   },
   uLeftB = l => (l?.boss ? `<div class="felb" role="img" aria-label="${esc(l.boss)}, ${l.pc}% life left"><i style="width:${l.pc}%"></i></div>` : '');
 // draws the same sheet again without losing its place

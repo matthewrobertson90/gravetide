@@ -257,7 +257,7 @@ Run.left = R => {
     ahead = R.w?.open || R.way ? [] : (R.w?.packs || []).filter((p, i) => !p.opt && p.mem.length && S.ps[i] !== 2),
     him = ahead.find(p => p.boss)?.mem.find(m => BOSS[m.k]),
     pc = q => Math.max(1, Math.round((q.reduce((a, e) => a + e.hp, 0) / Math.max(1, q.reduce((a, e) => a + e.max, 0))) * 100)),
-    o = { more: ahead.filter(p => !p.boss).length, end: him ? BOSS[him.k].n : '', late: S.waves.reduce((a, w) => a + w.ks.length, 0) };
+    o = { more: ahead.filter(p => !p.boss).length, end: him ? BOSS[him.k].n : (S.aim && ahead.some(p => p.boss) && { strip: 'the wreck', run: 'the runner', hold: 'the winch' }[S.aim.k]) || '', late: S.waves.reduce((a, w) => a + w.ks.length, 0) };
   if (S.aim?.need && S.ps[0] === 2) return { ...o, k: S.aim.k, aim: S.aim.n || 0, of: S.aim.need };
   return b ? { ...o, boss: BOSS[b.k].n, pc: pc([b]) } : { ...o, n: L.length, pc: L.length ? pc(L) : 0, one: L.length === 1 ? FOES[L[0].k].n : '' };
 };

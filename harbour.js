@@ -2617,7 +2617,7 @@ const HB = (() => {
   globalThis.uStraight = g => {
     const s = h.hb?.set,
       ok = c => c && h.charts.includes(c) && !c.m.length && !c.kp && ATL[c.cid] && !ATL[c.cid].g,
-      same = s && !s.free && !s.key && h.charts.find(c => ok(c) && c.cid === s.cid && c.t === s.t),
+      same = s && !s.free && !s.key && h.charts.find(c => ok(c) && c.cid === s.cid && c.t === s.t && (c.r || 0) === (s.r || 0)),
       c = same || (ok(g?.chart) && g.chart);
     uStraight.go = null;
     if (!c) return null;
@@ -2626,10 +2626,13 @@ const HB = (() => {
       S.at = 'slip';
       S.sel = S.crs = null;
       put(c);
+      const was = (h.hb?.l || []).slice();
       S.l = [];
       S.laid = 1;
       draw();
       launch();
+      h.hb.l = was; /* what he had set for another time stays set */
+      save();
     };
     return { c, say: same ? 'Try again' : `Straight to tier ${c.t}`, n: ATL[c.cid].n };
   };

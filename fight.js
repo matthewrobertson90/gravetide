@@ -307,7 +307,7 @@ const FT = (() => {
     S.cmds = (S.cmds || []).map(o => {
       const u = S.foes.find(e => e.id === o.id && e.hp > 0),
         a = S.w.packs[o.pk]?.act;
-      if (!u || froze(u) || o.was || !a) return o;
+      if (!u || froze(u) || u.thaw /* he has just missed his turn */ || o.was || !ORDERS[a]?.act) return o;
       if (o.then) {
         emit(S, { t: 'act', id: u.id, k: o.then, pk: o.pk, ids: awake(S).filter(e => e !== u && e.pk === o.pk).map(e => e.id) });
         return { k: o.then, id: o.id, pk: o.pk, was: o.k };
@@ -765,6 +765,7 @@ const FT = (() => {
       for (const t of bodies(S, box(S, u.y, u.c, 1), u)) {
         if (t.hp <= 0) continue;
         if (t.slp) wake(S, t.pk, 'hit');
+        if (t === S.me) S.by = D(u).n;
         const [w] = amount(S, { side: 'foe', st: {} }, t, gas && t.side === 'foe' ? Math.round(v / 3) : v);
         emit(S, { t: 'hit', id: t.id, by: u.id, d: w, g: Math.min(t.g, w), ty: 'fire', burst: 1 });
         const gone = lose(S, t, w, 'hit');
@@ -1041,6 +1042,7 @@ const FT = (() => {
       if (!L.length) continue;
       emit(S, { t: 'seep', id: u.id, L: P, ids: L.map(e => e.id) });
       for (const e of L) {
+        if (e.hp <= 0) continue;
         const d = n - (e.st.poison || 0);
         e.st.poison = n;
         emit(S, { t: 'st', id: e.id, k: 'poison', n: d });
@@ -1117,11 +1119,13 @@ const FT = (() => {
     }
     if (u.st.bleed && how !== 'swap' && !(u === S.me && how === 'walk' && has(S, 'stairs'))) {
       /* out of shallows a step counts as two, for this as well. Not for a boss, whom water does not hold, nor for whoever leaps */
+      const s0 = S.saved, p0 = S.psaved; /* whoever has just been saved is not killed by the same step */
       for (let i = shallow(S, y0, c0) && u.s !== 2 && how !== 'blink' ? 2 : 1; i > 0 && u.hp > 0 && u.st.bleed && !S.over; i--) {
         const v = u.st.bleed - (u.raw?.bleed || 0); /* dragged along by whoever has just cut you: not yet */
         if (v <= 0) break;
         emit(S, { t: 'tick', id: u.id, k: 'bleed', d: v });
         lose(S, u, v, 'bleed');
+        if (S.saved !== s0 || S.psaved !== p0) break;
       }
     }
     /* walked off: every square takes half of the fire off you, and shallows put it out */
@@ -1763,6 +1767,7 @@ const FT = (() => {
     /* nobody is awake and it was only a keg: no turn will end, so a lit one goes off now, and you have your hand and your breath back */
     if (S.quiet) for (const e of S.foes) if (e.prop && e.lit && e.hp > 0 && !S.over) lose(S, e, 1, 'burn');
     seep(S);
+    pay_(S); /* what shakes somebody there may win you a card */
     S.mine = 0;
     rest(S);
     if (S.quiet && S.nc && !S.over) {
@@ -2307,6 +2312,9 @@ const FT = (() => {
   const rest = S => {
     if (S.over || S.quiet) return;
     S.yet = S.acts = 0;
+    seep(S); /* after a step and as a turn begins as well */
+    if (S.owe > 0) pay_(S);
+    if (S.over) return;
     crowd(S);
     if (S.call) {
       const L = S.call;
@@ -2330,6 +2338,7 @@ const FT = (() => {
     /* a company beaten: a breather. w.mend is the share of your life it gives back */
     if (S.w.mend) heal(S, m, Math.round(m.max * S.w.mend));
     S.quiet = 1;
+    S.by = null; /* who struck last is a question about this fight */
     S.turns += S.turn;
     S.turn = 0;
     S.waves = [];
@@ -2656,7 +2665,7 @@ const FT = (() => {
       f0 = e.f,
       abs = FREE.includes(b.k),
       near3 = !e.boss && closing(S),
-      led = !!e.cap && under(S, e, 'lead'); /* he comes himself, whatever he does for a living */
+      led = !!e.cap && under(S, e, 'lead'); /* he comes himself, whatever he does for a living, right up to you */
     let best = null;
     for (const p of W) {
       e.y = p.y;
@@ -2674,7 +2683,7 @@ const FT = (() => {
       for (const f of abs ? [way(e, t)] : DIR) {
         e.f = f;
         let v = base;
-        if (abs) v += e.boss ? (b.k === 'ring' ? g * 2 : b.k === 'outer' ? 0 : Math.max(0, g - AFAR) * 2) : b.k === 'burst' ? g * 2 : Math.abs(g - (led ? 1 : near3 ? 2 : e.cap ? 5 : 4)) * 1.2;
+        if (abs) v += e.boss ? (b.k === 'ring' ? g * 2 : b.k === 'outer' ? 0 : Math.max(0, g - AFAR) * 2) : b.k === 'burst' ? g * 2 : Math.abs(g - (near3 ? 2 : e.cap ? 5 : 4)) * 1.2;
         else {
           const L = blowCells(S, e);
           let h = 0;
@@ -2684,8 +2693,9 @@ const FT = (() => {
             for (const u of bodies(S, L, e)) if (u.side === 'foe' && u !== t) v += 3;
             if (!t.thing && !e.boss && g === 1 && pinch(S, e, t)) v -= 2.5; /* across from a friend: caught between */
           }
-          if (b.k === 'shot') v += led ? g : g < 2 ? 2 : e.boss || near3 ? 0 : -0.3 * Math.min(g, 5);
+          if (b.k === 'shot') v += g < 2 ? 2 : e.boss || near3 ? 0 : -0.3 * Math.min(g, 5);
         }
+        if (led) v = (v < -10 ? -20 : 0) + base + g * 2 + (g > 2 ? fl : 0); /* near first, and a line to you if there is one from there */
         if (!best || v < best.v - 1e-9) best = { v, p, f };
       }
     }
@@ -3264,7 +3274,7 @@ const FT = (() => {
         e.int.n--;
         if (e.int.n > 1 || !['broad', 'roll'].includes(e.int.k)) reaim(S, e);
         else e.f = e.f;
-        if (e.int.k === 'burst') approach(S, e);
+        if (e.int.k === 'burst' || (e.cap && PLACED.includes(e.int.k) && under(S, e, 'lead'))) approach(S, e); /* what is meant for a square does not hold him where he is */
         emit(S, { t: 'wind', id: e.id });
       } else if (e.run) {
         mode(S, 'act', e);
@@ -3337,7 +3347,7 @@ const FT = (() => {
     mode(S, 'end');
     if (S.over) return;
     for (const o of S.cmds || [])
-      if (o.k === 'more' && S.turn % R.more === 0 && (S.mores || 0) < R.moreMax && S.foes.some(e => e.id === o.id && e.hp > 0 && !froze(e))) {
+      if (o.k === 'more' && S.turn % R.more === 0 && (S.mores || 0) < R.moreMax && S.foes.some(e => e.id === o.id && e.hp > 0 && !froze(e) && !e.thaw)) {
         S.mores = (S.mores || 0) + 1;
         S.waves.push({ t: S.turn + 2, L: null, pk: o.pk, x: 0.6, bx: 0.7, ks: S.mores % 2 ? ['husk', 'hound'] : ['husk', 'husk'] });
         emit(S, { t: 'called', id: o.id });

@@ -1186,11 +1186,11 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
   }
   // what he does because of the others: the order he is under, or has given, how few of them are left, and who stands across from him
   // half of them are down: what he orders when this turn is over
-  const soonT = o => (o?.then ? `<p class="do"><b class="wrn">Half of them are down. When you end the turn he orders ${ORDERS[o.then].n}:</b> ${orderText(o.then, S)} <u>${ORDERS[o.then].ask}</u></p>` : '');
+  const soonT = o => (o?.then ? `<p class="do"><b class="wrn">Half of them are down. Next turn his order is ${ORDERS[o.then].n}:</b> ${orderText(o.then, S)} <u>${ORDERS[o.then].ask}</u></p>` : '');
   const coT = e => {
     const k = e.slp ? S.w.packs[e.pk]?.order : S.cmds?.find(o => o.pk === e.pk)?.k,
       o = [];
-    if (e.cap && ORDERS[k]) o.push(`<b class="wrn">Captain. ${ORDERS[k].n}:</b> ${ORDERS[k].s.replace(/^./, c => c.toLowerCase())} <u>${ORDERS[k].ask}</u>`);
+    if (e.cap && ORDERS[k]) o.push(`<b class="wrn">Captain. ${ORDERS[k].n}:</b> ${ORDERS[k].s.replace(/^./, c => c.toLowerCase())} <u>${ORDERS[k].ask}</u>${(o => (o?.then ? ` <b class="wrn">Next turn: ${ORDERS[o.then].n}.</b>` : ''))(S.cmds?.find(o => o.id === e.id))}`);
     else if (ORDERS[k]) o.push((c => `<b class="wrn">${ORDERS[k].n}${c ? `, ordered by the captain (${esc_(nm(c))})` : ''}.</b> ${orderText(k, S)}`)(S.foes.find(x => x.cap && x.pk === e.pk && x.hp > 0)));
     if (!S.quiet && !e.slp && S.cmds?.some(o => o.pk === e.pk && o.k === 'pile')) {
       const L = [...new Set((now_()?.hits || []).filter(h => h.id === 'me' && h.by[0] === 'e').map(h => h.by))],
@@ -1442,8 +1442,8 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
     // bells, then what comes when all of them are rung
     dinPic = () => `<p class="g-dpic" aria-hidden="true">${Array.from({ length: FT.dinFull(S) }, (_, i) => `<i${S.rise || i < (S.din || 0) ? ' class="x"' : ''}></i>`).join('')}<s></s><em></em></p>`;
   // what the blows on you are made of, in one line. H: hits of ahead(). short: the largest thing besides his own strength, in two or three words, if it is worth a word
-  const MADE = { might: 'Might', weak: 'Weakened', exposed: 'you are Exposed', pinch: 'caught between two', corner: 'one of the last of them', din: 'the bells', pile: 'striking in turn', lead: 'the captain beside him', all: 'all at once', swell: 'the Long Swell', else: 'the rest' },
-    FROM = { ...MADE, exposed: 'Exposed', pinch: 'two sides', corner: 'the last of them', lead: 'the captain' },
+  const MADE = { might: 'Might', weak: 'Weakened', exposed: 'you are Exposed', pinch: 'caught between two', corner: 'one of the last of them', din: 'the bells', pile: 'striking in turn', lead: 'next to the captain', all: ORDERS.all.n, swell: 'the Long Swell', else: 'the rest' },
+    FROM = { ...MADE, exposed: 'Exposed', pinch: 'two sides', corner: 'the last of them', lead: ORDERS.lead.n },
     madeT = (e, H) => {
       const L = FT.madeOf(H),
         n = L.reduce((a, q) => a + q[1], 0);
@@ -1464,7 +1464,7 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
     else if (sl?.t === 'din') s = `<h3>${DIN.n}<small>${S.din || 0} of ${FT.dinFull(S)}</small></h3>${dinPic()}${S.rise ? `<p class="do"><b>The Listener is open. Leave the marked ground, and let them follow you in.</b></p><p class="do">${mawT(now_())}</p><p class="do">${outT()}</p>` : `<p class="do"><b>${DIN.hard}</b></p><p class="do"><b class="wrn">Louder:</b> a death, or a card after your ${SAYS.nth(T10.din.from)} in a turn.</p><p class="do"><b class="ok">Quieter:</b> a turn in which you keep breath, or hold your square.</p>`}${moreB('din', `${S.rise ? DIN.hard + ' ' : ''}<b class="wrn">Louder:</b> ${DIN.up} <b class="ok">Quieter:</b> ${DIN.down} ${DIN.d} ${S.rise ? '' : DIN.out}`)}`;
     else if (sl?.t === 'cmd') {
       const e = byId(sl.id);
-      s = `<h3>${ORDERS[sl.k].n}${e ? `<small>${esc_(nm(e))}\u2019s order</small>` : ''}</h3><p class="do"><b>${ORDERS[sl.k].s}</b> <u>${ORDERS[sl.k].ask}</u></p><p class="tx">${orderText(sl.k, S)}</p>${soonT(S.cmds?.find(o => o.id === sl.id))}<p class="tx">It holds while the captain stands. When he falls, all of them are Weakened. ${e ? purseT(e) : ''}</p>`;
+      s = `<h3>${ORDERS[sl.k].n}${e ? `<small>${esc_(nm(e))}\u2019s order</small>` : ''}</h3><p class="do"><b>${ORDERS[sl.k].s}</b> <u>${ORDERS[sl.k].ask}</u></p><p class="tx">${orderText(sl.k, S)}</p>${soonT(S.cmds?.find(o => o.id === sl.id))}<p class="tx">${(o => (o && S.w.packs[o.pk]?.act && !o.was ? (o.then ? '' : 'When half of them are down he changes it. ') : 'It holds while the captain stands. '))(S.cmds?.find(o => o.id === sl.id))}When he falls, all of them are Weakened. ${e ? purseT(e) : ''}</p>`;
     }
     else if (sl?.t === 'aim' && S.aim && AIMS.ok(S.aim.k)) {
       const q = AIMS.INFO[S.aim.k],
@@ -1892,7 +1892,7 @@ return q && !['din', 'pinch'].includes(q[0]) ? `<b class="wrn">${q[1]} of what h
         E.cmd,
         (A.cmds || [])
           .slice(0, 2)
-          .map(o => `<button class="bare g-b g-ord${A.sel?.t === 'cmd' && A.sel.id === o.id ? ' on' : ''}${o.then ? ' soon' : ''}" data-g="cmd" data-v="${o.id}" aria-label="${ORDERS[o.k].n}, the captain's order${o.then ? `. Next turn: ${ORDERS[o.then].n}` : ''}">${(u => (u ? `<img class="fc" src="assets/mon/${u.k}.webp" alt="">` : ''))(byId(o.id))}<svg viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="${F?.signOf(ORDERS[o.then || o.k].ic) || ''}"/></svg><b>${o.then ? 'Next: ' : ''}${ORDERS[o.then || o.k].n}</b></button>`)
+          .map(o => `<button class="bare g-b g-ord${A.sel?.t === 'cmd' && A.sel.id === o.id ? ' on' : ''}${o.then ? ' soon' : ''}" data-g="cmd" data-v="${o.id}" aria-label="${ORDERS[o.k].n}, the captain's order${o.then ? `. Next turn: ${ORDERS[o.then].n}` : ''}">${(u => (u ? `<img class="fc" src="assets/mon/${u.k}.webp" alt="">` : ''))(byId(o.id))}<svg viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="${F?.signOf(ORDERS[o.then || o.k].ic) || ''}"/></svg><b>${o.then ? '<i>Next: </i>' : ''}${ORDERS[o.then || o.k].n}</b></button>`)
           .join('')
       );
     const aq = aimOn() && (!S.over || A.busy) ? (A.busy ? A.aq : (A.aq = aimT_(S.quiet ? null : now_()))) : null;

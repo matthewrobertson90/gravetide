@@ -23,7 +23,7 @@ with Town(690,735,bot=False) as t:
             if how=='won': ok(not x,f'{z}: a win says no such thing: {x}'); t.js("()=>{h.pick=null;shut()}"); continue
             ok(x.startswith('A Tidehound struck last.'),f'{z}: who: {x}')
             if how=='boss': ok(f"{l['boss']} had 12% life left." in x and 'Still ahead' not in x,f'{z}: {x}'); ok(t.js("()=>(b=>b&&Math.abs(b.firstChild.offsetWidth/b.offsetWidth-.12)<.02)(document.querySelector('.felb'))"),f'{z}: the bar')
-            if how=='one': ok(f"Only the Shellback was left, at {l['pc']}%." in x and l['end'].replace('The ','the ') in x and 'Still ahead' in x,f'{z}: {x}')
+            if how=='one': ok(f"Only the Shellback was left, with {l['pc']}% life." in x and l['end'].replace('The ','the ') in x and 'Still ahead' in x,f'{z}: {x}')
             if how=='some': ok('4 of them were still standing.' in x,f'{z}: {x}')
             if how=='aim': ok('The winch had turned 3 of 5 times.' in x,f'{z}: {x}')
             r=t.js("()=>{const S=document.querySelector('.hw');return [S.scrollHeight-S.clientHeight,$('hnx').hidden]}"); ok(r[0]<2 and not r[1],f'{z}: the first page fits {r}')
