@@ -5593,6 +5593,7 @@ TALL.keg = 1.45;
       this.hx = (v.hatch || []).map(([y, c]) => ({ thing: 1, k: 'hatch', wy: y, c, ph: y * 1.7 + c, sh: 0, on: 0 }));
       this.co = this.pf = null;
       this.HL = 0;
+      this.snares(v.traps);
       was.start.call(this, v);
       this.first([...(this.hx.length ? ['prop/hatch', 'prop/hatch_on'] : []), ...(v.units.some(u => u.cap != null) ? ['prop/pennon'] : []), 'prop/keg']);
       for (const k of ['hatch', 'hatch_on', 'pennon', 'keg']) ART.get('prop/' + k);
@@ -5606,8 +5607,15 @@ TALL.keg = 1.45;
     unseen(v) {
       return !KEG(v) && was.unseen.call(this, v);
     },
+    // eel traps (15.0). L: their squares as keys. They lie flat, under whoever stands there
+    snares(L) {
+      const old = this.sn || [];
+      this.sn = (L || []).map(k => old.find(p => p.n === k) || { thing: 1, k: 'eeltrap', n: k, wy: Math.floor(k / this.wd), c: k % this.wd, t0: this.t || 0 });
+      if (this.sn.length) this.first(['prop/eeltrap']);
+    },
     rest(w) {
       was.rest.call(this, w);
+      if (w.traps) this.snares(w.traps);
       for (const u of w.units) {
         const v = this.V.get(u.id);
         if (v) Object.assign(v, { fuse: u.fuse, cap: u.cap });
@@ -5634,7 +5642,7 @@ TALL.keg = 1.45;
         w.key = v.key - 0.004;
         L.push(w);
       }
-      for (const p of this.hx || []) {
+      for (const p of [...(this.hx || []), ...(this.sn || [])]) {
         const r = p.wy - this.oy + this.off;
         if (r < -2.2 || r > ROWS + 0.2) continue;
         p.y = r;
@@ -5645,6 +5653,11 @@ TALL.keg = 1.45;
     },
     still(G, p, B) {
       if (p.k === 'pennon') return this.pennon(G, p.v, B);
+      if (p.k === 'eeltrap') {
+        const q = this.at(p.wy, p.c),
+          z = this.cm ? 1 : Math.min(1, (this.t - p.t0) * 5);
+        return this.soulPut(G, B, ['prop/eeltrap'], q.x, q.y + q.s * 0.2, q.s * 0.86 * (0.6 + 0.4 * z), 0, { br: 1.05, rim: [0.6, 0.9, 0.4], rimK: 0.3, a: z, haze: 0.04 });
+      }
       if (p.k !== 'hatch') return was.still.call(this, G, p, B);
       const r = p.wy + this.off,
         a = this.geo.yr(Math.max(-3, r + 0.03)),
@@ -6057,6 +6070,20 @@ TALL.keg = 1.45;
           return this.on(e);
         }
         // Poison runs through the water it stands in: one ring from square to square, from whoever has most
+        case 'trap':
+          this.snares(e.L);
+          sfx('step', { v: 0.8, rate: 0.7 });
+          more(120);
+          return this.on(e);
+        case 'snap':
+          this.snares(e.L);
+          if (g) {
+            const p = this.at(e.y, e.c);
+            X.ev(0.5, k => X.ring(LF, p.x, p.y, p.s * (0.7 - eo(k) * 0.45), LC.dot, (1 - k) * 0.9, 0.9, 0.06, 0.4, 0.7));
+          }
+          sfx('block', { v: 0.8, rate: 0.8 });
+          more(180);
+          return this.on(e);
         case 'seep':
           if (g && v) {
             const o = this.foot(v);

@@ -13,6 +13,11 @@ Made by `node studio/ten/tools/tables.js`. Do not edit. Figures are for level 1:
 | Tallyman | Open the Book | 1 | set | Hit one within 2 for 4 and double its Bleed, once a turn for each. A boss or a captain also takes its Bleed at once. | 9 |
 | Tallyman | Gravequake | 2 | hit | Hit everyone next to you for 12 and shove them 1. 8 Guard. | 12 |
 | Tallyman | Sea Wall | 2 | guard | 55 Guard. | 16 |
+| Tallyman | Set the Line | 1 | hit | Hit everyone in a line of 4 for 3. 4 Bleed. | 5 |
+| Tallyman | Haul In | 1 | move | Hit everyone within 3 for 2 and drag them 2 squares to you. | 5 |
+| Tallyman | Down the Slip | 1 | move | Hit one next to you for 3. 3 Bleed. Then shove it until something is in the way. | 7 |
+| Tallyman | Breakwater | 1 | guard | 17 Guard. Until your next turn, whoever strikes you from next to you is shoved 2. | 8 |
+| Tallyman | Blood Money | 1 | guard | 10 Guard, and as much more as those next to you have Bleed, 49 in all at most. | 11 |
 | Wrecklight | Emberlob | 1 | hit | Hit a square within 3 for 4 and set it on fire: 3 Burn. | 1 |
 | Wrecklight | Shutter the Lamp | 1 | guard | 29 Guard. | 1 |
 | Wrecklight | False Light | 1 | move | Everyone within 3 of the light walks 2 squares to it. A boss turns to it. | 1 |
@@ -22,6 +27,11 @@ Made by `node studio/ten/tools/tables.js`. Do not edit. Figures are for level 1:
 | Wrecklight | Wet Smoke | 1 | guard | Weaken everyone round a square for 2 turns. 14 Guard. | 9 |
 | Wrecklight | Stoke | 1 | set | Double the Burn on one within 4, once a turn for each monster. Draw a card. | 12 |
 | Wrecklight | Tar Barrel | 1 | move | First in a line of 5: 4, 2 Exposed, shoved 2. Its Burn doubles, once a turn for each. | 16 |
+| Wrecklight | It Was Him | 1 | hit | Hit one within 4 for 4 and leave it Exposed. Then everyone next to it strikes it for 4 too. | 5 |
+| Wrecklight | Mind the Keg | 2 | set | Stand a lit keg within 3. After their turn, or when anything hits it: 22 to every monster next to it. | 7 |
+| Wrecklight | Onto the Rocks | 2 | hit | Everyone within 3 of a square walks 2 to it. Then hit whoever is within 1 of it for 11. A boss turns to it. | 5 |
+| Wrecklight | Come and See | 1 | move | Everyone within 4 walks 2 to you. 2 Burn. 1 breath for each who ends next to you, 2 at most. | 8 |
+| Wrecklight | Up Goes the Quay | 2 | hit | Every fire on the ground goes up: 7 to whoever stands in it or next to it, from 3 fires at most. Then they are out. | 10 |
 | Steeplejack | Stormleash | 1 | hit | Hit one within 3 for 5. 1 Shock. | 1 |
 | Steeplejack | Safety Belt | 1 | guard | 15 Guard, 24 as your third card or later. | 1 |
 | Steeplejack | Live Wire | 1 | hit | Hit everyone in a line of 5 for 4. 1 Shock. As your third card or later, behind you too. | 1 |
@@ -31,6 +41,11 @@ Made by `node studio/ten/tools/tables.js`. Do not edit. Figures are for level 1:
 | Steeplejack | Up the Ladder | 0 | move | Walk up to 2. It counts towards Thunder. | 9 |
 | Steeplejack | Thunderhead | 2 | hit | Hit everyone round a square for 7. 1 Shock. 10 Guard. | 12 |
 | Steeplejack | Earth It | 1 | guard | 12 Guard, and 6 for each Shocked monster. | 16 |
+| Steeplejack | Frost on the Roofs | 1 | guard | 13 Guard. Everyone next to you: 1 Chill. | 2 |
+| Steeplejack | Loose Slate | 0 | hit | Hit one next to you for 4. | 2 |
+| Steeplejack | Frozen Rope | 0 | move | Walk a square. Everyone next to you then: 1 Chill. | 8 |
+| Steeplejack | Break the Ice | 1 | hit | Hit one within 2 for 7, and as much again for each Chill on it. Then its Chill is gone. | 6 |
+| Steeplejack | Tap It Out | 1 | hit | Hit one within 3 for 3, once for each card you have played this turn, this one too. 1 Shock each time. | 10 |
 | Smuggler | Eel Knives | 1 | hit | Hit one within 3 for 4. 3 Poison. | 1 |
 | Smuggler | Slip By | 0 | move | Walk up to 2. Draw a card if you end beside somebody who is not facing you. | 1 |
 | Smuggler | Collar Up | 1 | guard | 24 Guard. It comes with you if you walk this turn. | 1 |
@@ -40,6 +55,11 @@ Made by `node studio/ten/tools/tables.js`. Do not edit. Figures are for level 1:
 | Smuggler | Round the Back | 1 | move | Come up behind one within 4. 7 Guard. Draw a card. | 9 |
 | Smuggler | Call It In | 1 | hit | One within 4 takes 3 times its Poison at once. Then it is gone. | 12 |
 | Smuggler | Lamp Out | 1 | guard | Everyone within 2 turns their back on you. 14 Guard. | 16 |
+| Smuggler | Round of Drinks | 1 | move | Walk up to 2. Then everyone next to you: 5 Poison. | 5 |
+| Smuggler | Duck Gun | 1 | hit | First in a line of 6: 7. From 3 squares away or more, three times as much. | 5 |
+| Smuggler | Eel Trap | 1 | set | Set a trap within 4. Whoever of them steps into it, and everyone next to it, stops there with 5 Poison. Two traps at most. 10 Guard. | 6 |
+| Smuggler | Nobody Saw | 2 | hit | Hit everyone within 4 who is unhurt or has their back to you for 6. | 10 |
+| Smuggler | Every Last Drop | 2 | hit | Hit one within 5 for as much as all the Poison there is, on everybody. | 13 |
 | Wakekeeper | Raise Husk | 1 | set | One of the dead gets up within 3, where somebody fell or out of a hatch. The first in a fight may get up anywhere: 9 life, hits for 4. If three stand, the weakest is healed. | 1 |
 | Wakekeeper | Toll the Bell | 1 | hit | Hit one within 5 for 3. Your dead go and strike it now, and walk a square further for it. | 1 |
 | Wakekeeper | Shroud | 1 | guard | 17 Guard for you, 14 for each of your dead within 2 squares of you. | 1 |
@@ -49,6 +69,11 @@ Made by `node studio/ten/tools/tables.js`. Do not edit. Figures are for level 1:
 | Wakekeeper | Change Places | 0 | move | Change places with one of your dead. Draw a card. | 9 |
 | Wakekeeper | Bone Choir | 2 | set | Your dead gain 4 Might. | 12 |
 | Wakekeeper | Open Grave | 1 | move | Everyone round a square: 3, 1 Chill, Weakened. One of your dead can get up in the middle. | 16 |
+| Wakekeeper | Hand Bell | 1 | hit | Hit the 3 squares in front for 6. 1 Might for each, 3 of them at most. | 5 |
+| Wakekeeper | Stitch It Up | 1 | guard | 13 Guard. Win back half of the life you lost since your last turn. | 5 |
+| Wakekeeper | Something Warm | 0 | guard | Lose 4 life. Your dead heal 4 and gain 7 Guard, wherever they stand. | 6 |
+| Wakekeeper | Dead Reckoning | 1 | hit | Hit one within 3 for 7, and half as much again for each of your dead next to it. | 9 |
+| Wakekeeper | High Water | 1 | guard | Hit everyone next to you for 5, twice as hard if you have less than half your life. 12 Guard. | 12 |
 | Anybody | Long Stride | 0 | move | Walk up to 2. Draw a card if you end next to a monster. | 4 |
 | Anybody | Rime Harpoon | 1 | hit | Hit one within 4 for 5. 1 Chill. | 5 |
 | Anybody | Evil Eye | 1 | set | One within 5 and everyone next to it are Exposed for 2 turns. | 5 |
@@ -67,28 +92,28 @@ Made by `node studio/ten/tools/tables.js`. Do not edit. Figures are for level 1:
 ## Rigs: how one card lands
 | Rig | What | Cards it fits |
 |---|---|---|
-| Long Handle | Reaches 2 squares further. | 28 |
-| Spread Net | Takes in one square more all round. | 16 |
-| Double Handful | Takes one more body. | 14 |
-| Bodkin | Goes through everybody in its line. | 2 |
-| The Narrows | Takes only one body, twice as hard. | 14 |
-| Weather Board | Shoves what it hits a square. | 25 |
-| Tow Line | Drags what it hits a square towards you. | 17 |
-| Tap on the Shoulder | What it hits turns its back on you. | 30 |
-| Echoing | Lands again at the start of your next turn, on the same ones, for half. | 23 |
-| Rising Swell | As your third card or later in a turn, it lands twice. | 39 |
-| Shallow Breath | As your first card in a turn, it costs 1 less. | 7 |
-| Dead Weight | Costs 1 more and lands twice. | 39 |
-| Bad Company | Your hired hand strikes what it hits, if they can reach. | 30 |
-| Comes Back | If it kills, it comes back to your hand. Once a turn. | 26 |
-| Old Hand | Stays in your hand until you play it, without using your keep. | 59 |
-| Sure Feet | After it, you may walk a square for free. | 55 |
-| Copper Wire | Jumps to one more next to the first, for half. | 9 |
-| Kindle | Leaves fire on the squares it hits. | 21 |
-| Gutting | From behind, it also leaves 5 Bleed. | 26 |
-| Rimebind | Leaves 1 Chill. | 26 |
-| Lamprey | You gain 3 Guard for each one it hits. | 30 |
-| Whetted | Against somebody unhurt, counts as from behind. | 26 |
+| Long Handle | Reaches 2 squares further. | 38 |
+| Spread Net | Takes in one square more all round. | 23 |
+| Double Handful | Takes one more body. | 20 |
+| Bodkin | Goes through everybody in its line. | 3 |
+| The Narrows | Takes only one body, twice as hard. | 21 |
+| Weather Board | Shoves what it hits a square. | 38 |
+| Tow Line | Drags what it hits a square towards you. | 29 |
+| Tap on the Shoulder | What it hits turns its back on you. | 49 |
+| Echoing | Lands again at the start of your next turn, on the same ones, for half. | 37 |
+| Rising Swell | As your third card or later in a turn, it lands twice. | 59 |
+| Shallow Breath | As your first card in a turn, it costs 1 less. | 12 |
+| Dead Weight | Costs 1 more and lands twice. | 59 |
+| Bad Company | Your hired hand strikes what it hits, if they can reach. | 49 |
+| Comes Back | If it kills, it comes back to your hand. Once a turn. | 41 |
+| Old Hand | Stays in your hand until you play it, without using your keep. | 84 |
+| Sure Feet | After it, you may walk a square for free. | 78 |
+| Copper Wire | Jumps to one more next to the first, for half. | 16 |
+| Kindle | Leaves fire on the squares it hits. | 35 |
+| Gutting | From behind, it also leaves 5 Bleed. | 41 |
+| Rimebind | Leaves 1 Chill. | 41 |
+| Lamprey | You gain 3 Guard for each one it hits. | 49 |
+| Whetted | Against somebody unhurt, counts as from behind. | 41 |
 
 ## Stones
 | Place | Stone | Rule |
@@ -517,6 +542,22 @@ One or two amounts, sometimes a word, and always exactly one line that changes a
 | Steep | Mind the Edge costs nothing. |
 | Stout | Put Your Back In also hits for 4. |
 | Rooted | Dig In costs nothing. |
+| Wide | Hand Bell hits everyone next to you, all the way round. |
+| Calling | Hand Bell also sends your dead to strike one of those it hits. |
+| Neat | Stitch It Up wins back all of it, not half. |
+| Shared | Stitch It Up also gives 10 Guard to each of your dead within 2 squares. |
+| Strong | Something Warm also gives your dead 1 Might. |
+| Far-sighted | Dead Reckoning counts your dead within 2 squares. |
+| Ebbing | High Water wins back a quarter of the life you lost since your last turn. |
+| Loud | It Was Him is heard by everyone within 2 squares of him, and they all strike him. |
+| Glib | It Was Him draws a card. |
+| Tarred | Whoever Mind the Keg catches also burns: 6 Burn. |
+| Rash | Mind the Keg does half as much again, and hurts you as well. |
+| Broad | Onto the Rocks lands on everyone within 2 squares of the light. |
+| Crowded | Come and See gives up to 3 breath, not 2. |
+| Blinding | Come and See leaves them Weakened. |
+| Slow | Up Goes the Quay leaves the fires burning. |
+| Long | Up Goes the Quay counts up to 5 fires for each of them, not 3. |
 | Ready | Flensing Sweep costs nothing the first time you play it in a fight. (small) |
 | Padded | Flensing Sweep gives 4 more Guard. (small) |
 | Barbed | Flensing Sweep leaves 2 more Bleed. (small) |
@@ -594,6 +635,16 @@ One or two amounts, sometimes a word, and always exactly one line that changes a
 | Padded | Call It In gives 4 Guard. (small) |
 | Wide | Lamp Out reaches a square further. (small) |
 | Padded | Lamp Out gives 4 more Guard. (small) |
+| Striding | Round of Drinks goes a square further. (small) |
+| Tainted | Round of Drinks leaves 2 more Poison. (small) |
+| Long | Duck Gun reaches a square further. (small) |
+| Ready | Duck Gun costs nothing the first time you play it in a fight. (small) |
+| Reaching | Eel Trap reaches a square further. (small) |
+| Tainted | Eel Trap leaves 2 more Poison. (small) |
+| Wide | Nobody Saw reaches a square further. (small) |
+| Padded | Nobody Saw gives 4 Guard. (small) |
+| Reaching | Every Last Drop reaches a square further. (small) |
+| Padded | Every Last Drop gives 4 Guard. (small) |
 | Reaching | Raise Husk reaches a square further. (small) |
 | Ready | Raise Husk costs nothing the first time you play it in a fight. (small) |
 | Padded | Raise Husk gives 5 Guard. (small) |
@@ -613,6 +664,15 @@ One or two amounts, sometimes a word, and always exactly one line that changes a
 | Padded | Bone Choir gives 8 Guard. (small) |
 | Reaching | Open Grave reaches a square further. (small) |
 | Padded | Open Grave gives 4 Guard. (small) |
+| Ready | Hand Bell costs nothing the first time you play it in a fight. (small) |
+| Shoving | Hand Bell also shoves a square. (small) |
+| Ready | Stitch It Up costs nothing the first time you play it in a fight. (small) |
+| Cool | Stitch It Up also leaves 1 Chill on everyone next to you. (small) |
+| Cool | Something Warm also leaves 1 Chill on everyone next to you. (small) |
+| Reaching | Dead Reckoning reaches a square further. (small) |
+| Ready | Dead Reckoning costs nothing the first time you play it in a fight. (small) |
+| Padded | High Water gives 4 more Guard. (small) |
+| Cool | High Water leaves 1 Chill. (small) |
 | Striding | Long Stride goes a square further. (small) |
 | Padded | Long Stride gives 3 Guard. (small) |
 | Reaching | Rime Harpoon reaches a square further. (small) |
@@ -637,6 +697,62 @@ One or two amounts, sometimes a word, and always exactly one line that changes a
 | Padded | Second Look gives 4 Guard. (small) |
 | Reaching | Mind the Edge reaches a square further. (small) |
 | Shoving | Mind the Edge shoves a square further. (small) |
+| Reaching | It Was Him reaches a square further. (small) |
+| Singed | It Was Him leaves 2 Burn. (small) |
+| Reaching | Mind the Keg reaches a square further. (small) |
+| Nimble | Mind the Keg also gives a free square to walk. (small) |
+| Reaching | Onto the Rocks reaches a square further. (small) |
+| Shoving | Onto the Rocks also shoves a square. (small) |
+| Padded | Come and See gives 5 Guard. (small) |
+| Nimble | Come and See also gives a free square to walk. (small) |
+| Padded | Up Goes the Quay gives 5 Guard. (small) |
+| Singed | Up Goes the Quay leaves 2 Burn. (small) |
+| Ready | Set the Line costs nothing the first time you play it in a fight. (small) |
+| Long | Set the Line reaches a square further. (small) |
+| Ready | Haul In costs nothing the first time you play it in a fight. (small) |
+| Padded | Haul In gives 3 Guard. (small) |
+| Ready | Down the Slip costs nothing the first time you play it in a fight. (small) |
+| Padded | Down the Slip gives 4 Guard. (small) |
+| Ready | Breakwater costs nothing the first time you play it in a fight. (small) |
+| Padded | Breakwater gives 4 more Guard. (small) |
+| Barbed | Breakwater also leaves 2 Bleed on everyone next to you. (small) |
+| Ready | Blood Money costs nothing the first time you play it in a fight. (small) |
+| Padded | Blood Money gives 4 more Guard. (small) |
+| Wide | Frost on the Roofs reaches a square further. (small) |
+| Padded | Frost on the Roofs gives 4 more Guard. (small) |
+| Shoving | Loose Slate also shoves a square. (small) |
+| Barbed | Loose Slate leaves 2 Bleed. (small) |
+| Padded | Frozen Rope gives 3 Guard. (small) |
+| Wide | Frozen Rope reaches a square further. (small) |
+| Reaching | Break the Ice reaches a square further. (small) |
+| Padded | Break the Ice gives 4 Guard. (small) |
+| Reaching | Tap It Out reaches a square further. (small) |
+| Ready | Tap It Out costs nothing the first time you play it in a fight. (small) |
+| Broad | Set the Line is three squares wide and one shorter. |
+| Taut | Set the Line also drags them a square to you. |
+| Barbed | Haul In first leaves 3 Bleed. |
+| Braced | Haul In gives 3 Guard for each one it hits. |
+| Red | Down the Slip leaves twice the Bleed and does no damage. |
+| Quick | Down the Slip draws a card. |
+| Heaving | Breakwater shoves them 2 squares further. |
+| Reaching | Blood Money counts everyone within 2 squares of you. |
+| Early | Frost on the Roofs draws a card. |
+| Live | Loose Slate leaves 1 Shock. |
+| Thrown | Loose Slate reaches 3 squares. |
+| Live | Frozen Rope leaves 1 Shock as well. |
+| Bursting | Break the Ice also hits everyone next to its target. |
+| Black | Break the Ice leaves 1 Chill behind. |
+| Long | Tap It Out lands once more. |
+| Rolling | Round of Drinks goes 2 squares further. |
+| Merry | Round of Drinks also turns their backs on you. |
+| Tainted | Duck Gun also leaves 3 Poison. |
+| Double | Duck Gun takes one more in its line. |
+| Cheap | Eel Trap costs nothing. |
+| Baited | Whoever an Eel Trap catches is also Exposed for 2 turns. |
+| Quiet | Nobody Saw reaches 2 squares further. |
+| Quick | Nobody Saw costs 1 less and hits for half. |
+| Thirsty | Every Last Drop costs 1 less. |
+| Double | Every Last Drop takes one more. |
 
 ## Named
 | Item | Base | From tier | What it does | Whose |
@@ -718,6 +834,11 @@ One or two amounts, sometimes a word, and always exactly one line that changes a
 | Sunday Best | Robe | 7 | Your Might is theirs too, whoever fights beside you. When a fight begins: 2 Might. | Wakekeeper |
 | Ferryman's Coin | Tooth Amulet | 8 | When one of yours falls: 2 Might and draw a card. Once a turn. Change Places also gives {12guard} Guard. | Wakekeeper |
 | The Parish Register | Grave Idol | 13 | Four of the dead can stand with you, not three. When whoever fights beside you hits: 3 Guard. 3 times a turn. | Wakekeeper |
+| The Gutting Apron | Leathers | 8 | When you shove somebody into something, everyone next to them bleeds as much as they do. When you shove or drag somebody: 2 Bleed on them. 4 times a turn. | Tallyman |
+| The Donkey's Lantern | Tide Focus | 8 | Cards that cost 2 or more hit twice as hard whoever another card lured, turned, Weakened or Exposed this turn. Cards that cost 2 give 5 Guard. Onto the Rocks draws them a square further. | Wrecklight |
+| The Night Operator | Circlet | 9 | Each card that costs nothing adds 1 Shock to your next card that hits this turn, 3 at most. Tap It Out costs nothing. | Steeplejack |
+| Yellow Jack | Vial Sash | 9 | When your card hits a poisoned monster 3 squares away or more, it takes twice its Poison at once, and keeps it. | Smuggler |
+| The Barber’s Basin | Iron Helm | 9 | Your first card that hits each turn takes a tenth of your life, never your last, and hits twice as hard. A Guard card after it in the same turn gives it back, and so does the end of the fight. When a monster hurts you: 5 Guard. Once a turn. | Wakekeeper |
 
 ## Kept
 | Item | What it does |

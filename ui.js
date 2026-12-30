@@ -1364,7 +1364,7 @@ function uMarks(id, G = h.gear) {
       if (N?.p?.[id]) o.push({ it, d: uCut(N.d, id) });
     }
   }
-  if (G === h.gear) for (const q of P0?.K.wk || []) if (q.at && (WORKS[q.w].all || q.cd.includes(id))) o.push({ it: null, w: q.w, n: uWard(q.w).n, d: GEAR.worksText(q.w, q.at) });
+  if (G === h.gear) for (const q of P0?.K.wk || []) if (q.at && (WORKS[q.w]?.all || q.cd.includes(id))) o.push({ it: null, w: q.w, n: uWard(q.w).n, d: GEAR.worksText(q.w, q.at) });
   if (id === 'count' && P0?.K.r.keep) {
     const it = Object.values(G).find(i => i && GEAR.rulesOf(i).keep);
     o.push({ it, n: it ? '' : RULES.keep.n, d: 'hits everyone next to you.' });
@@ -1454,12 +1454,12 @@ function uWorks(K = P0.K) {
       x = { n: c.n, id };
     for (const w in c.fx || {}) put(w, 'a', x);
     if (c.fire) put('burn', 'a', x);
-    if (c.push || c.pull) put('shove', 'a', x);
+    if (c.push || c.pull || c.brk) put('shove', 'a', x);
     if (c.guard || c.guardHit) put('guard', 'a', x);
     if (c.mightPer) put('might', 'a', x);
     if (c.face || c.blink) put('behind', 'a', x);
     if (c.backFx) put('bleed', 'a', x);
-    for (const w of [c.dbl, c.need, c.by, c.guardPer?.k, c.clear]) if (w) put(w, 'b', x);
+    for (const w of [c.dbl, c.need, c.by, c.guardPer?.k, c.guardOf, c.clear]) if (w) put(w, 'b', x);
     if (c.backX || c.drawIf === 'back' || c.backFx) put('behind', 'b', x);
     if (c.guard && K.r.loud) put('might', 'b', { n: RULES.loud.n || 'Heard for Miles', r: 'loud' });
   }
@@ -1495,20 +1495,31 @@ const uWkSay = q =>
     : `<b>${q.n}</b><span>From ${uJoinN(q.a.map(x => esc(x.n)))}. Used by ${uJoinN(q.b.map(x => esc(x.n)))}.</span>`;
 // ---------- places that work again (WORKS in fight_data.js): the great stone, the stones beside it and the cards that go with it, as they are on the tree and in the hand ----------
 const uLow = s => String(s).replace(/^./, c => c.toLowerCase()),
-  uWard = w => WARDS.find(q => q.id === w),
+  uWard = w => WARDS.find(q => q.id === w) || CROSS.find(q => q.id === w), // a place of the tree, or a crossing between two
   uNode = (k, on) => `<img src="assets/ui/node_${k}${on ? '_on' : ''}.webp" alt="" draggable="false">`,
-  uSign = (w, on) => `<i class="wsg ${on ? 'on' : ''}">${uNode('key', on)}<svg viewBox="0 0 64 64" aria-hidden="true"><path fill-rule="evenodd" d="${UT.sign(uWard(w).r[0])}"/></svg></i>`;
+  uIsX = w => CROSS.some(q => q.id === w),
+  uSign = (w, on) => `<i class="wsg ${on ? 'on' : ''} ${uIsX(w) ? 'x' : ''}">${uNode(uIsX(w) ? 'socket' : 'key', on)}<svg viewBox="0 0 64 64" aria-hidden="true">${UT.mark(w)}</svg></i>`;
 // those worth telling of: what works, then what is nearest to it
 const uPlaces = (K = P0.K) =>
   K.wk
     .filter(q => q.at || q.g || q.st > 1)
     .sort((a, b) => b.at - a.at || !!b.g - !!a.g || b.st + b.cd.length - a.st - a.cd.length);
+// how far it is: what he has of what the next step asks for, a crossing with cards of both kinds. And which cards those are
+const uPlaceHas = q => {
+  const [st, cd] = q.need,
+    i = Math.min(1, q.at),
+    c = q.cd.map(k => esc(CARDS[k].n));
+  if (q.at > 1) return `${c.length ? `Your cards for it: ${uJoinN(c)}.` : ''}`;
+  return `${q.g ? '' : `Its ${q.cross ? '' : 'great '}stone is not yours. `}${i ? 'To work in full: ' : ''}${Math.min(q.st, st[i])} of ${st[i]} stones, ${Math.min(q.cd.length, cd[i])} of ${cd[i]} cards${q.cross && q.cd.length ? (q.both ? ', of both kinds' : `, but none that ${GEAR.asksFor(q)}`) : ''}.${c.length ? ` Your cards for it: ${uJoinN(c)}.` : ''}`;
+};
+const uPlaceDoes = q => GEAR.worksText(q.w, Math.max(1, q.at)) + (q.at === 1 ? ` In full, ${GEAR.worksText(q.w, 2, 1)}.` : '');
 const uPlaceSay = q => {
   const [st, cd] = q.need,
     i = Math.min(1, q.at),
     a = Math.max(0, st[i] - q.st),
-    b = Math.max(0, cd[i] - q.cd.length),
-    L = [q.g ? '' : 'its great stone', a ? uPl(a, 'more stone') : '', b ? uPl(b, 'more card') : ''].filter(Boolean),
+    n = Math.max(0, cd[i] - q.cd.length),
+    b = Math.max(q.cross && !q.both ? 1 : 0, n),
+    L = [q.g ? '' : q.cross ? 'its own stone' : 'its great stone', a ? uPl(a, 'more stone') : '', b ? `${uPl(b, 'more card')}${q.cross && !q.both && q.cd.length ? `${b > 1 ? ', one of them' : ''} for ${uLow(uWard([uWard(q.w).a, uWard(q.w).b].find(w => !q.kinds.includes(w))).n)}` : ''}` : ''].filter(Boolean),
     say = GEAR.worksText(q.w, Math.max(1, q.at));
   if (q.at > 1) return say;
   return q.at ? `${say} <span class="nx1">${uCap1(uJoinN(L))} to go, then ${GEAR.worksText(q.w, 2, 1)}.</span>` : `<span class="nx1">${uCap1(uJoinN(L))} to go.</span> ${say}`;
@@ -1521,7 +1532,7 @@ const uPlaceRow = q => {
 acts.toplace = w => {
   shut();
   town('tree');
-  acts.node(GEAR.TREE.find(n => n.r === uWard(w).r[0]).id);
+  acts.node(UT.great(w));
 };
 // the first time a place works, and the first time it works in full, it is held up like a great stone. After that a line is enough: trying things out should not be stopped
 let uWkWas = null;
@@ -1540,7 +1551,7 @@ function uWorksTell() {
       if (C || uWkWas?.h !== h) return;
       if (uPrize.up() || UT.busy()) return setTimeout(say, 300);
       if (!first) return toast(`${uWard(q.w).n} ${q.at > 1 ? 'works in full' : 'works again'}`);
-      uPrize.show({ r: 2, z: 4, cl: 'stn', art: uSign(q.w, 1), kind: q.at > 1 ? 'Works in full' : 'Works again', n: uWard(q.w).n, lines: [GEAR.worksText(q.w, q.at)], more: `Changes ${uJoinN((WORKS[q.w].all ? uDeckIds() : q.cd).slice(0, 4).map(k => CARDS[k].n))}` }, { go: 'Good', done: () => tab === 'skills' && !$('town').hidden && town() });
+      uPrize.show({ r: 2, z: 4, cl: 'stn', art: uSign(q.w, 1), kind: q.at > 1 ? 'Works in full' : 'Works again', n: uWard(q.w).n, lines: [GEAR.worksText(q.w, q.at)], more: `Changes ${uJoinN((WORKS[q.w]?.all ? uDeckIds() : q.cd).slice(0, 4).map(k => CARDS[k].n))}` }, { go: 'Good', done: () => tab === 'skills' && !$('town').hidden && town() });
     };
   for (const x of up) told[x.w] = Math.max(told[x.w] || 0, x.at);
   setTimeout(say, 350);
@@ -1566,6 +1577,7 @@ function uBuilds() {
     on = L.findIndex((b, i) => wornBuild(h, i)),
     top = Math.min(16, h.maxTier),
     n = Object.keys(h.wins).length,
+    all = [...WARDS, ...CROSS],
     wk = P0.K.wk.filter(q => q.at),
     fresh = wk.filter(q => !h.wins[q.w]),
     n0 = wk.length ? uWard(wk[0].w).n : 'Build';
@@ -1576,7 +1588,7 @@ function uBuilds() {
     return `<div class="blr ${i === on ? 'cur' : ''}"><span class="bsg">${q.sign}</span><span class="sp"><b>${esc(b.n)}</b><small>${esc(q.say)}. Strength ${MIGHT.fmt(q.m)}${q.r.gone ? `. ${uPl(q.r.gone, 'thing')} gone` : ''}</small></span>${bdS.ask === i ? `<button data-a="bldrop" data-v="${i}">Forget it</button><button data-a="blask" data-v="">Keep it</button>` : `<button class="bare blx" data-a="blask" data-v="${i}" aria-label="Forget ${esc(b.n)}">&times;</button>${i === on ? '<em>On now</em>' : `<button data-a="blwear" data-v="${i}">Put it on</button>`}`}</div>`;
   }).join('')}${L.length < KEEPS && !L.some((b, i) => wornBuild(h, i, 1)) ? `<div class="blr new"><span class="bsg">${wk.length ? uSign(wk[0].w, 1) : uSign(uWard(GEAR.TREE[h.tree[0]].w).id, 0)}</span><span class="sp"><b>What you have on now</b><small>${wk.length ? uJoinN(wk.map(q => uWard(q.w).n)) : 'No place works yet'}. ${L.some(b => b.n === n0) ? `Not the one you kept as ${esc(n0)}. It will be called ${esc(uBuildN())}` : 'Not kept yet'}</small></span><button data-a="blkeep">Keep it</button></div>` : ''}</div>
   <section class="prc"><h3>Try it out</h3><p>One company, with you as you are now. Nothing is won and nothing is lost.</p><div class="row"><button class="bare prs" data-a="prt" data-v="-1" ${bdS.t <= 1 ? 'disabled' : ''} aria-label="A tier lower">&minus;</button><span class="prv">Tier <b class="k-num">${bdS.t}</b></span><button class="bare prs" data-a="prt" data-v="1" ${bdS.t >= top ? 'disabled' : ''} aria-label="A tier higher">+</button><button class="go sp" data-a="prgo">Practise</button></div></section>${(q => (q ? `<section class="prc"><h3>Your last fall</h3><p>${esc(q.n)}, tier ${q.t}.</p>${uTips(q.a, 'sm')}</section>` : ''))(HINTS.last(h))}
-  <section class="fwn"><h3>Won with <b class="k-num">${n}</b> of ${WARDS.length} places</h3><p>The first map you win with a place working pays ${FIRSTWITH.graft} Graft Embers and a rig. Once for each.${fresh.length ? ` <b>${uCap1(uJoinN(fresh.map(q => uLow(uWard(q.w).n))))} ${fresh.length > 1 ? 'are' : 'is'} next.</b>` : ''}</p><div class="fws">${WARDS.map(w => `<button class="bare ${h.wins[w.id] ? 'won' : ''} ${fresh.some(q => q.w === w.id) ? 'nxt' : ''}" data-a="toplace" data-v="${w.id}" aria-label="${esc(w.n)}${h.wins[w.id] ? ', won with' : ''}" title="${esc(w.n)}">${uSign(w.id, h.wins[w.id])}</button>`).join('')}</div></section>`,
+  <section class="fwn"><h3>Won with <b class="k-num">${n}</b> of ${all.length} places</h3><p>The first map you win with a place or a crossing working pays ${FIRSTWITH.graft} Graft Embers and a rig. Once for each.${fresh.length ? ` <b>${uCap1(uJoinN(fresh.map(q => uLow(uWard(q.w).n))))} ${fresh.length > 1 ? 'are' : 'is'} next.</b>` : ''}</p><div class="fws">${Object.keys(CLASSW).sort((a, b) => (b === h.cls) - (a === h.cls)).flatMap(c => [...CLASSW[c].map(uWard), ...CROSS.filter(x => x.cls === c)]).map(w => `<button class="bare ${h.wins[w.id] ? 'won' : ''} ${fresh.some(q => q.w === w.id) ? 'nxt' : ''}" data-a="toplace" data-v="${w.id}" aria-label="${esc(w.n)}${h.wins[w.id] ? ', won with' : ''}" title="${esc(w.n)}">${uSign(w.id, h.wins[w.id])}</button>`).join('')}</div></section>`,
     'wks1 blds'
   );
 }
@@ -2969,7 +2981,7 @@ const FIGHT = (() => {
     uList_ = L => (L.length > 2 ? `${L.slice(0, 2).join(', ')} and others` : L.join(' and ')),
     aimSay = P => AIMS.say(S, P, jamT(AIMS.look(S, P)));
   const unitsOf = () => [S.me, ...S.pals, ...S.foes].filter(u => u.hp > 0 && (S.w.open ? FT.on(S, u.y, u.c) : u.y >= S.top - 2 && u.y < S.top + S.w.rows)).map(unitOf),
-    view = () => ({ units: unitsOf(), top: S.top, left: S.col, fire: { ...S.fire }, soul: folk_('soul', C), aim: goalOf() }),
+    view = () => ({ units: unitsOf(), top: S.top, left: S.col, fire: { ...S.fire }, traps: (S.traps || []).map(q => q.k), soul: folk_('soul', C), aim: goalOf() }),
     byId = id => (id === 'me' ? S.me : S.pals.find(p => p.id === id) || S.foes.find(e => e.id === id));
   // the rules' events as they are, with what the field cannot know from them alone
   // what the picture is told about a thing won: its name, what it does for you, its pictures, its worth (r) and how great the moment is (z, 6_take.js)
@@ -4067,6 +4079,10 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
       else if (r.then.hits.some(x => x.id === born.id && x.by === 'lid')) o.push('It holds the hatch down this turn, then breaks');
       else if (c.decoy) o.push('Nobody strikes it this turn');
     }
+    /* an eel trap: who steps into it, as the rules played it */ if (c.trap && r.then) {
+      const e = r.then.N.ev.find(x => x.t === 'snap' && r.a && x.y === r.a.y && x.c === r.a.c), u = e && byId(e.id);
+      o.push(u ? `<b class="ok">${esc_(nm(u))} steps into it</b>` : 'Nobody steps into it this turn');
+    }
     const come = r.N.over || r.N.quiet || FT.awake(r.N).length || !FT.awake(S).length ? 0 : first1(r.N.waves);
     if (come) o.push(`<b class="wrn">That is all of them, and the rest come now: ${come} more when you end the turn</b>`);
     if (!o.filter(Boolean).length && r.a?.cells) {
@@ -4331,7 +4347,7 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
     if (k.hid && n > S.breath) return [`Needs ${n}`, `Needs ${n} breath, or somebody in reach with his back to you.`];
     if (n > S.breath) return [`Needs ${n}`, `Needs ${n} breath. You have ${S.breath}.`];
     if (FT.has(S, 'd_once') && S.used.includes(c.id)) return ['Once a turn', 'On this map you cannot play the same card twice in a turn.'];
-    if (S.quiet) return ['', S.foes.some(e => e.hp > 0 && e.slp) && (c.v || c.by || c.fx) && !c.fool ? nearT(c) || 'Nobody in reach.' : 'Nobody is awake. It is for a fight.'];
+    if (S.quiet) return ['', S.foes.some(e => e.hp > 0 && e.slp) && (c.v || c.by || c.fx) && !c.fool && !c.empty && c.aim !== 'step' ? nearT(c) || 'Nobody in reach.' : 'Nobody is awake. It is for a fight.'];
     if (c.redraw) return ['No other card', 'There is no other card in your hand to put back.'];
     if (FT.whyNot(S, i)) return ['Next turn', FT.whyNot(S, i)];
     if (c.aim === 'pal') return S.K.cls === 'binder' ? ['Raise one first', 'None of your dead is standing. Raise one first.'] : ['None of yours', 'Nobody of yours is standing.'];
@@ -4344,6 +4360,7 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
     if (c.empty) return ['No room', 'There is no free square for it.'];
     if (!up) return ['No one awake', 'Nobody is awake.'];
     const near = FT.awake(S).filter(e => FT.gap(e, S.me) <= (c.aim === 'near' ? 1 : c.rng || 0));
+    if (c.pot && !FT.awake(S).some(e => e.st.poison)) return ['No Poison', 'Nobody has Poison.'];
     if (c.need && !near.some(e => e.st[c.need])) return FT.awake(S).some(e => e.st[c.need]) ? ['Too far', `Whoever has ${WORDS[c.need].n} is out of reach.`] : [`No ${WORDS[c.need].n}`, `Nobody has ${WORDS[c.need].n}.`];
     if (c.blink && near.length) return ['No room behind', near.length > 1 ? 'No free square behind anybody in reach.' : `There is no free square behind ${named(near[0]) ? '' : 'the '}${nm(near[0])}.`];
     return c.aim === 'dir' ? ['No one in line', 'Nobody stands in line with you.'] : ['Too far', nearT(c) || 'Nobody in reach from here.'];
@@ -6135,23 +6152,34 @@ const uSig = (() => {
     },
     ico = k => `<svg viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="${FIG[k]}"/></svg>`;
   X.figures = (S, c) => {
-    const Ks = ['v', 'g', 'pg', 'pm', 'ph', 'mp', 'rl', 'ra', 'decoy', 'fire', ...Object.keys(c.fx || {})],
+    const Ks = ['v', 'g', 'pg', 'pm', 'ph', 'mp', 'keg', 'pay', 'rl', 'ra', 'decoy', 'fire', ...Object.keys(c.fx || {})],
       V = FT.text(S, { ...c, tx: Ks.map(k => `{${k}}`).join('~') + '~ Guard Draw draw Shove shove' }).split('~'),
       v = Object.fromEntries(Ks.map((k, i) => [k, V[i]])),
       o = [],
       t = (s, cl = '') => o.push(`<i${cl ? ` class="${cl}"` : ''}>${s}</i>`);
     if (c.v || c.by === 'guard') t(ico('blade') + v.v + (c.rep > 1 ? ` x${c.rep}` : ''), 'hit');
-    else if (c.by) t(`${ico('blade')}${c.mul > 1 ? c.mul + 'x ' : ''}${WORDS[c.by].n}`, 'hit w-' + c.by);
+    else if (c.by) t(`${ico('blade')}${c.mul > 1 ? c.mul + 'x ' : ''}${c.pot ? 'all ' : ''}${WORDS[c.by].n}`, 'hit w-' + c.by);
     if (c.guard) t(ico('shell') + v.g, 'w-guard');
     for (const k in c.fx || {}) if (c.fx[k]) t(k === 'weak' || k === 'exposed' ? WORDS[k].n : `${v[k]} ${WORDS[k].n}`, 'w-' + k);
+    if (c.each) t('a card played');
+    if (c.per) t(`more for ${WORDS[c.per].n}`, 'w-' + c.per);
     if (c.fire) t(`${v.fire} Burn`, 'w-burn');
     if (c.dbl) t(`2x ${WORDS[c.dbl].n}`, 'w-' + c.dbl);
     if (c.raise) t(`Raise ${v.rl}`);
     if (c.decoy) t(`Decoy ${v.decoy}`);
     if (c.rod) t('Rod');
-    if (c.push) t(`Shove ${c.push}`);
+    if (c.guardOf) t(`+ ${WORDS[c.guardOf].n}`, 'w-' + c.guardOf);
+    if (c.trap) t('Trap');
+    if (c.farX) t(`${c.farX}x from ${T10.far}`);
+    if (c.area === 'backs') t('Backs, unhurt');
+    if (c.push) t(c.push > 8 ? 'Shove away' : `Shove ${c.push}`);
+    if (c.brk) t('Shove back');
     if (c.pull) t('Drag');
     if (c.lure) t(`Lure ${c.lure}`);
+    if (c.keg) t(`${ico('blade')}${v.keg} Keg`, 'hit');
+    if (c.crowd) t('Friends too');
+    if (c.flare) t('a fire');
+    if (c.breathPer) t('Breath each', 'br');
     if (c.aim === 'step') t(`Walk ${c.rng}`);
     if (c.blink) t('Get behind');
     if (c.swap) t('Swap');
@@ -6160,6 +6188,10 @@ const uSig = (() => {
     if (c.palMight) t(`${v.pm} Might`, 'w-might');
     if (c.mightPer) t(`${v.mp} Might each`, 'w-might');
     if (c.palHeal) t(`Mend ${v.ph}`);
+    if (c.pay) t(`Lose ${v.pay}`);
+    if (c.win) t(c.win < 1 ? 'Win life back' : 'Win it all back');
+    if (c.throng) t('More with yours');
+    if (c.low) t('2x under half');
     if (c.draw) t(c.draw > 1 ? `${c.draw} cards` : 'Card');
     if (c.breath) t(`${c.breath} breath`, 'br');
     return o.join('') || `<i class="say">${FT.text(S, c).split('. ')[0].replace(/\.$/, '')}</i>`;
