@@ -49,7 +49,7 @@
 | Dot on Sea chart and Harbour (Soundings, letters) | When there is something to spend | Unchanged |
 | Number on Gear | Everything new | What is better, and hiring |
 | Numbers on Skills and Tree | What can be used | Unchanged |
-| The ladder | About 45 rungs, Next anywhere | About 25, Next on the road |
+| The ladder | 49 rungs, Next anywhere | 24, Next on the road |
 | Character page | Three goals | One |
 | Dot's lines in fights | Teach the fight | Unchanged, none sends him anywhere |
 | Toasts | Answers to a tap | Unchanged |
@@ -60,11 +60,11 @@
 
 | | 13.1 | 14.0 |
 |---|---|---|
-| Separate asks a visit to the harbour | 4.1 | 3.0 |
-| of these his own things to use (finds, points, rigs, letters) | 0.9 | 1.2 |
+| Separate asks a visit to the harbour | 4.1 | 2.8 |
+| of these his own things to use (finds, points, rigs, letters) | 0.9 | 1.0 |
 | the next step on the road | 1.0 | 1.0 |
-| everything else (errands, pages, cards, dots, what comes up) | 2.3 | 0.8 |
+| everything else (errands, pages, cards, dots, what comes up) | 2.3 | 0.7 |
 | Next leads off the road | 101 of 125 visits | never |
-| Charts won | 56 of 156 | 95 of 156 |
+| Charts won | 56 of 156 | 88 of 156 |
 
 The bot plays far worse than a careful person, so the last row only compares the two. In the new version it has more things to use because it wins more. The 13.1 bot never got past ten maps.

@@ -4846,16 +4846,21 @@ Object.assign(Field.prototype, {
   }
 });
 // ================= what you win is felt: it comes out of the body or the chest, is held up in its own light, and lands in you with weight =================
-// Every 'loot' event comes here, and a floor of the way down that gives a power. c.js says what it is: e.ks its pictures, e.s its name, e.sub what it does for you, e.n how many, e.z how great.
-// z 1 salt: grains burst out, hang, and fly into you one after another while the sum counts up. 2 a plain find or an ember, 3 a fine one, 4 Named or Kept: the shore goes dark behind it.
-// How much is made of each: worth.js, the same for everything a player is given. What is worth stopping for (z 3 and up: a find, a rig) only comes out of the body here, as a light in its colour: this.give(e, where, done) holds it up over the screen (prize.js) and the turn waits for "Take it" (this.pin). Without a screen over it, it is held up here.
-// The turn waits for it (this.wait); a tap hastens it like everything else (hurry). With calm motion it is shown and handed over, and nothing shakes
+// Every 'loot' event comes here, and a floor of the way down that gives a power. c.js says what it is: e.ks its pictures, e.s its name, e.n how many, e.z how great (worth.js), e.up that it is better than what he wears, e.stage that it is held up.
+// Salt: grains burst out, hang, and fly into you one after another while the sum counts up over your head.
+// Whatever goes into the pack (e.pack): a light with the thing in it leaves the body and flies to the pack at the top (this.sack says where that is), pale and quick for what is no better than his own, warm and with a moment's hanging for what is. Several leave one after another and arrive as a run of notes. When it is there, this.got(e) lets the pack answer.
+// What is great (e.stage: Named, Kept, the first find of a life) only comes out of the body here: this.give(e, where, done) holds it up over the screen (prize.js) and the turn waits for "Take it" (this.pin).
+// Nothing else is waited for: the turn goes on as soon as the thing has been seen to leave the body (BEATS.SEE). A tap hastens it like everything else (hurry). With calm motion it flies straight, and nothing sparks.
 {
   const was = { run: Field.prototype.run, text: Field.prototype.text, start: Field.prototype.start, rest: Field.prototype.rest },
     TINT = [[0.75, 0.72, 0.64], [0.7, 0.82, 0.92], [1, 0.76, 0.26], [1, 0.46, 0.16], [0.72, 1, 1]],
     HEX = ['#e4dcc8', '#dbe6ee', '#ffd968', '#ffa45c', '#dffcff'],
     // seconds: up out of the body, held, down into you
     TIME = { 2: [0.3, BEATS.T[2].held, 0.26], 3: [0.32, BEATS.T[3].held, 0.26], 4: [0.4, BEATS.T[4].held, 0.28] },
+    // into the pack, plain and better, seconds: up out of the body, hanging, the flight
+    FLY = [[0.16, 0, 0.42], [0.22, 0.24, 0.46]],
+    PALE = [0.74, 0.86, 0.9],
+    WARM = [1, 0.74, 0.28],
     RISE = 0.5,
     LAST = 1.1, // the sum stays to be read after the last grain; the turn does not wait for that
     GRAIN = [[22, 311, 32, 33], [283, 318, 80, 59]], // two loose lumps cut from the picture of the sack
@@ -4905,8 +4910,21 @@ Object.assign(Field.prototype, {
       if (e.ks) ART.load(e.ks);
       let late = 0;
       if (e.chest) late = this.lid({ y: e.y, c: e.c }) ? 0.22 : 0;
-      this.take(e, 0.4, late);
+      if (e.pack && this.sack) this.stow(e, late);
+      else this.take(e, 0.4, late);
       this.on(e);
+    },
+    // out of the body and into the pack, each a little after the one before
+    stow(e, late = 0) {
+      const v = e.id != null && this.V.get(e.id),
+        a = this.at(e.y, e.c),
+        up = e.up ? 1 : 0,
+        l = this.tk.findLast(q => q.fly),
+        gap = l ? Math.max(0, BEATS.RUN - l.t) : 0,
+        n = l && l.t < l.d + 0.35 ? l.i + 1 : 0,
+        T = FLY[up].map(t => (this.cm ? t * 0.8 : t));
+      this.tk.push({ e, fly: 1, up, i: n, T, d: T[0] + T[1] + T[2], t: -Math.max(late, gap), x: v?.wx ?? a.x, y: v?.wy_ ?? a.y - this.geo.cw * 0.4, c: up ? WARM : PALE, L: [] });
+      this.wait += (late + (n ? 0.04 : BEATS.SEE[up])) * 1000 * this.pc;
     },
     take(e, h = 0.4, late = 0) {
       const v = e.id != null && this.V.get(e.id),
@@ -4926,13 +4944,13 @@ Object.assign(Field.prototype, {
         const T = TIME[z].map(t => (cm ? t * 0.8 : t));
         q.T = T;
         q.d = T[0] + T[1] + T[2];
-        if (z > 2 && this.give && e.what) {
+        if (e.stage && this.give) {
           q.give = this.pin = 1;
           q.d = RISE;
         }
       }
       this.tk.push(q);
-      if (!q.give) this.wait += (late + (z === 1 ? 1.2 : q.d + 0.06)) * 1000;
+      /* the salt flies while the turn goes on */ if (!q.give) this.wait += (late + (z === 1 ? 0.06 : q.d + 0.06)) * 1000;
     },
     // the moment it leaves the ground
     leaves(q) {
@@ -4961,8 +4979,8 @@ Object.assign(Field.prototype, {
         z = q.z,
         c = z === 1 ? LC.gold : q.c,
         pan = { x: p.x / this.W };
-      this.kick([0, 3, 7, 11, 15][z]);
-      if (this.hero && !this.hero.dead) this.hero.B.hit(0, -1, (this.cm ? 0.15 : 0.5) + z * 0.2, 1);
+      this.kick([0, 0, 7, 11, 15][z]);
+      if (this.hero && !this.hero.dead && !(z === 1 && this.busy())) this.hero.B.hit(0, -1, (this.cm ? 0.15 : 0.5) + z * 0.2, 1);
       BEATS.mine(z, pan);
       if (z === 1) sfx('dropc', { ...pan, v: 1.2 });
       this.got?.(q.e);
@@ -4995,9 +5013,8 @@ Object.assign(Field.prototype, {
         if (k >= 1) {
           g.in = 1;
           q.got++;
-          q.pu = 1;
           BEATS.tick(q.got, n, { x: p.x / this.W });
-          if (this.hero && !this.cm) this.hero.B.hit(rnd(-0.3, 0.3), -0.3, 0.12, 1);
+          /* he is only jogged by it when he is not in the middle of something */ if (this.hero && !this.cm && !this.busy()) this.hero.B.hit(rnd(-0.3, 0.3), -0.3, 0.12, 1);
           if (this.g && q.got % 2) this.FX.sparks(p.x, my, 3, 130, LC.gold);
           if (q.got === n) this.lands(q);
           continue;
@@ -5019,13 +5036,32 @@ Object.assign(Field.prototype, {
         }
         x.restore();
       }
-      const sum = Math.round(((q.e.n || 0) * q.got) / n);
-      if (sum) {
-        /* a small find is under one until enough of it has landed: nothing is counted before there is something */ q.pu = Math.max(0, (q.pu || 0) - (this.ddt || 0) * 7);
-        const a = clamp((q.d + LAST - q.t) * 3.5, 0, 1),
-          f = Math.round(27 * this.big_() * (1 + 0.22 * q.pu));
-        this.word(x, `+${sum} salt`, clamp(p.x, this.R.x + 70, this.R.x + this.R.w - 70), Math.max(this.R.y + f, p.y - p.S * 1.08), f, '#ffe3a6', a);
+    },
+    // one sum for all the salt that is in the air, in the place over your head where everything about you is written (6_say.js), so that it lies on nothing
+    purse() {
+      const L = this.tk.filter(q => q.z === 1 && q.t > 0);
+      if (!L.length) return (this.sum = null);
+      const p = (this.sum ??= { n: 0, s: '' });
+      for (const q of L) {
+        const a = Math.round(((q.e.n || 0) * q.got) / q.g.length);
+        p.n += a - (q.had || 0);
+        q.had = a;
       }
+      if (!p.n || !this.hero || this.hero.dead) return;
+      const s = `+${p.n} salt`;
+      if (s === p.s) return;
+      const n = this.slot_(this.hero);
+      n.W.delete(p.s);
+      n.W.set(s, 5);
+      if (!n.fig && !n.bl) {
+        n.wz = Math.round(21 * this.big_());
+        n.wr = 5;
+        n.ws = '#ffe3a6';
+      }
+      n.t = Math.min(n.t, 0.12);
+      n.d = Math.max(n.d, LAST);
+      n.txt = null;
+      p.s = s;
     },
     // you stand on it, so the chest is thrown open above you for a moment
     chestUp(x, q) {
@@ -5040,8 +5076,6 @@ Object.assign(Field.prototype, {
         Y = q.y - U * 0.75 - eo(a) * U * 0.35,
         r = U * 2.6,
         g = x.createRadialGradient(X, Y - U * 0.2, 0, X, Y - U * 0.2, r);
-      x.fillStyle = `rgba(3,7,9,${0.34 * out * a})`;
-      x.fillRect(0, 0, this.W, this.H);
       g.addColorStop(0, `rgba(255,190,92,${0.6 * out})`);
       g.addColorStop(0.5, `rgba(255,160,64,${0.18 * out})`);
       g.addColorStop(1, 'rgba(255,150,60,0)');
@@ -5092,6 +5126,80 @@ Object.assign(Field.prototype, {
       x.fillStyle = g;
       x.fillRect(X - r, Y - r, r * 2, r * 2);
       if (this.g && !this.cm) this.FX.sparks(X, Y, 1, 60, q.c);
+    },
+    // the light on its way to the pack, with the thing itself in the middle of it for as long as it is near enough to be seen
+    flight(x, q) {
+      const [a, b, c] = q.T,
+        U = this.geo.cw,
+        t = q.t,
+        to = this.sack() || { x: q.x, y: 0 },
+        rise = eo(clamp(t / a, 0, 1)),
+        k = clamp((t - a - b) / c, 0, 1),
+        e = k * k * (1.6 - 0.6 * k),
+        x0 = q.x,
+        y0 = q.y - rise * U * (q.up ? 0.95 : 0.6),
+        /* a bow, not a line: it leans outwards before it turns up */ side = x0 < to.x ? -1 : 1,
+        X = lerp(x0, to.x, e) + side * Math.sin(k * 3.14) * U * (q.up ? 0.7 : 0.4) * (1 - k),
+        Y = lerp(y0, to.y, e),
+        hang = q.up ? clamp((t - a * 0.5) / (a + b), 0, 1) * (1 - k) : 0,
+        r = U * (q.up ? 0.8 + 0.75 * hang : 0.46) * (0.5 + 0.5 * rise) * (1 - 0.35 * e),
+        glow = (R, s) => {
+          const g = x.createRadialGradient(X, Y, 0, X, Y, R);
+          g.addColorStop(0, `rgba(255,250,236,${0.9 * s})`);
+          g.addColorStop(0.22, rgba(q.c, 0.75 * s));
+          g.addColorStop(0.55, rgba(q.c, 0.2 * s));
+          g.addColorStop(1, rgba(q.c, 0));
+          x.fillStyle = g;
+          x.fillRect(X - R, Y - R, R * 2, R * 2);
+        };
+      x.save();
+      x.globalCompositeOperation = 'lighter';
+      // the tail
+      if (k > 0) q.L.push([X, Y]);
+      if (q.L.length > (q.up ? 12 : 8)) q.L.shift();
+      x.lineCap = 'round';
+      for (let i = 1; i < q.L.length; i++) {
+        const w = i / q.L.length;
+        x.strokeStyle = rgba(q.c, w * w * (q.up ? 0.7 : 0.45));
+        x.lineWidth = U * w * (q.up ? 0.32 : 0.16);
+        x.beginPath();
+        x.moveTo(...q.L[i - 1]);
+        x.lineTo(...q.L[i]);
+        x.stroke();
+      }
+      if (hang > 0.02) {
+        const L = U * 2.5 * hang;
+        x.translate(X, Y);
+        x.rotate(this.cm ? 0 : t * 0.5);
+        x.globalAlpha = 0.85 * hang;
+        x.drawImage(shafts(0, q.c), -L, -L, L * 2, L * 2);
+        x.rotate(this.cm ? 0 : -t * 0.5);
+        x.globalAlpha = 1;
+        x.translate(-X, -Y);
+      }
+      glow(r, 1);
+      x.restore();
+      let im = null;
+      for (const s of q.e.ks || []) if ((im = ART.get(s))) break;
+      if (im && k < 0.8) {
+        const s = U * (q.up ? 0.95 : 0.66) * (0.45 + 0.55 * rise) * (1 - 0.6 * e),
+          h = (s * im.height) / im.width;
+        x.globalAlpha = 1 - clamp((k - 0.5) / 0.3, 0, 1);
+        x.drawImage(im, X - s / 2, Y - h / 2, s, h);
+        x.globalAlpha = 1;
+      }
+      if (q.up && this.g && !this.cm && k > 0 && k < 0.95) this.FX.sparks(X, Y, 1, 70, q.c);
+    },
+    // out of the body
+    out(q) {
+      const X = this.FX,
+        U = this.geo.cw,
+        pan = { x: q.x / this.W };
+      BEATS.leave(q.up, pan);
+      if (!this.g) return;
+      X.lum(q.x, q.y, U * (q.up ? 2.1 : 1.2), q.c, q.up ? 1.3 : 0.7, q.up ? 0.7 : 0.4);
+      X.sparks(q.x, q.y, q.up ? 22 : 7, q.up ? 330 : 190, q.c);
+      if (q.up) X.shock(q.x, q.y + U * 0.35, U * 1.25, q.c, 0.5, 0.9, 0.07, 0);
     },
     held(x, q) {
       const [up, st, dn] = q.T,
@@ -5174,6 +5282,7 @@ Object.assign(Field.prototype, {
       if (!this.tk?.length || this.open) return;
       const x = this.x,
         d = this.d;
+      this.purse();
       x.setTransform(d, 0, 0, d, 0, 0);
       x.textAlign = 'center';
       x.lineJoin = 'round';
@@ -5183,11 +5292,18 @@ Object.assign(Field.prototype, {
         if (q.t < 0) continue;
         if (t0 <= 0 && !q.on) {
           q.on = 1;
-          this.leaves(q);
+          q.fly ? this.out(q) : this.leaves(q);
         }
-        if (q.z === 1) {
+        if (q.fly) {
+          if (q.t < q.d) this.flight(x, q);
+          else {
+            this.tk.splice(this.tk.indexOf(q), 1);
+            BEATS.pack(q.up, q.i, { x: (this.sack()?.x ?? this.W) / this.W });
+            this.got?.(q.e, q.i);
+          }
+        } else if (q.z === 1) {
           this.grains(x, q);
-          if (q.t >= q.d + LAST) this.tk.splice(this.tk.indexOf(q), 1);
+          if (q.t >= q.d + 0.1) this.tk.splice(this.tk.indexOf(q), 1);
         } else if (q.give) {
           if (q.t >= q.d) {
             if (!q.up) {

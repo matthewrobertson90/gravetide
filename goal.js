@@ -142,7 +142,7 @@ const GOAL = (() => {
     delete g.r;
     g.head = g.short + '.';
     g.say = `${g.head} ${g.why}`.trim();
-    g.btn = g.chart ? `Take ${ATL[g.chart.cid].n}` : g.floor ? 'Go down' : 'Open the sea chart';
+    g.btn = g.chart ? 'Take the chart' : g.floor ? 'Go down' : 'Open the sea chart';
     g.sub = g.chart ? `tier ${g.chart.t}` : '';
     return g;
   };
