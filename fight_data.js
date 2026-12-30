@@ -5,6 +5,8 @@
 const T10 = { grow: 1.125, growL: 1.225, growB: 1.24, hump: { 2: 1.2, 3: 1.15, 4: 1.03, 5: .9, 6: .86, 7: .72, 8: .81, 9: .96 }, humpL: { 6: .96, 7: .9, 8: .94 }, big: [8, 13], lifeAt1: .66, lifeAt5: 2.02, steep: { from: 6, to: 13, life: 1.6, blow: 1.6 }, blowAt1: 1.2, blowAt5: 2.17, breath: 3, draw: 4, free: 1, rest: 2, back: 2, exposed: 1.5, weak: .7, shell: .3, bump: 4, deep: 14, freeze: 3, keepGuard: .5, wake: 3, most: 8, close: 3, mend: .12, rows: 10, cols: 9, pinch: 1.5, ranks: .67, grudge: 2, shields: 4, more: 3, moreMax: 4, act: 6, lead: 1.5, leadR: 2, all: 1.5, allMe: 1.25, pile: .25, pileMax: 3, sore: .03, soreMax: .15, foot: { cap: 2, capTo: 7, more: 3, rival: 3, boss: 4 }, footCap: 1 / 3, footBoss: 1 / 4, footBack: 1, corner: 1.5, chase: 2, din: { full: 4, soon: 3, kill: 1, card: 1, from: 3, breath: 1, hush: 1, held: 1, rest: .5, blow: .02, me: .25, foe: 1, lead: .2, r: 2, cut: 3, tier: 5, late: 9, lateBy: 2 }, bossBx: .8, bossL: 2.7, lid: 2, lidHit: 6, purse: 2, rush: 3, spread: 2, pass: 3, flask: .3, flasks: 2, life: 60, thunder: 5, store: 2, debt: .12, paid: .04, dry: 3, late: 12, last: 25, draws: 3, lone: .5, jumps: 2, later: .5, bite: .5, embers: .25, slams: 3, watch: 2, bossLow: 1.1, bossFlat: 5, bossTo: 9, spoil: [1 / 2, 1 / 3], spoilTo: 5 };
 // the mouth of the Listener. slip: squares you may walk for nothing once it opens, so that the way out does not hang on breath you no longer have. Why, with figures: studio/thirteen/BALANCE.md 7
 T10.maw = { slip: 1 };
+// from how many squares away the Duck Gun and the Quarantine Dock count as far (15.0)
+T10.far = 3;
 // what each begins with: those who stand in front have more of it
 const LIFE = { reaver: 98, pyre: 64, storm: 53, stalker: 56, binder: 40 };
 
@@ -148,6 +150,12 @@ const CARDS = {
   behind: { n: 'Round the Back', cls: 'stalker', cost: 1, ty: 'move', art: 'roundback', look: 'slipstream', aim: 'foe', rng: 4, blink: 1, draw: 1, guard: 7, rung: 9, tx: 'Come up behind one within {rng}. {g} Guard. Draw a card.' },
   callin: { n: 'Call It In', cls: 'stalker', cost: 1, ty: 'hit', el: 'void', art: 'callin', look: 'detonate', aim: 'foe', rng: 4, area: 'one', need: 'poison', by: 'poison', mul: 3, clear: 'poison', rung: 12, tx: 'One within {rng} takes {mul} times its Poison at once. Then it is gone.' },
   lampout: { n: 'Lamp Out', cls: 'stalker', cost: 1, ty: 'guard', art: 'malice', look: 'warhorn', aim: 'self', area: 'ring', rad: 2, face: 1, guard: 14, rung: 16, tx: 'Everyone within {rad} turns their back on you. {g} Guard.' },
+  // 15.0: one for the Marsh, one for the Gate, a trap, and two that do more the better the rest of the build is
+  drinks: { n: 'Round of Drinks', cls: 'stalker', cost: 1, ty: 'move', el: 'void', art: 'drinks', look: 'plaguebloom', aim: 'step', rng: 2, area: 'ring', rad: 1, fx: { poison: 3 }, rung: 2, tx: 'Walk up to {rng}. Then everyone next to you: {poison} Poison.' },
+  duckgun: { n: 'Duck Gun', cls: 'stalker', cost: 1, ty: 'hit', art: 'duckgun', look: 'splitvolley', aim: 'foe', rng: 5, area: 'one', v: 6, farX: 2, rung: 2, tx: 'Hit one within {rng} for {v}. From 3 squares away or more, twice as much.' },
+  eeltrap: { n: 'Eel Trap', cls: 'stalker', cost: 1, ty: 'set', el: 'void', art: 'eeltrap', look: 'hex', aim: 'far', rng: 4, area: 'spot', rad: 0, empty: 1, trap: 1, fx: { poison: 5 }, rung: 6, tx: 'Set a trap within {rng}. The first of them to step into it stops there, with {poison} Poison. Two traps at most.' },
+  nosaw: { n: 'Nobody Saw', cls: 'stalker', cost: 2, ty: 'hit', art: 'nosaw', look: 'splitvolley', aim: 'self', area: 'backs', rad: 4, v: 8, rung: 10, tx: 'Hit everyone within {rad} who has their back to you for {v}.' },
+  drop: { n: 'Every Last Drop', cls: 'stalker', cost: 2, ty: 'hit', el: 'void', art: 'drop', look: 'detonate', aim: 'foe', rng: 5, area: 'one', by: 'allpoison', rung: 13, tx: 'Hit one within {rng} for {mulx} all the Poison there is, on everybody: {v}.' },
   // the Wakekeeper: up to three named dead
   raise: { n: 'Raise Husk', cls: 'binder', cost: 1, ty: 'set', art: 'raisehusk', look: 'raisehusk', aim: 'far', rng: 3, area: 'spot', rad: 0, empty: 1, raise: 'husk', tx: 'One of the dead gets up within {rng}, where somebody fell or out of a hatch. The first in a fight may get up anywhere: {rl} life, hits for {ra}. If three stand, the weakest is healed.' },
   toll: { n: 'Toll the Bell', cls: 'binder', cost: 1, ty: 'hit', art: 'bonechoir', look: 'warhorn', aim: 'foe', rng: 5, area: 'one', v: 3, call: 1, tx: 'Hit one within {rng} for {v}. Your dead go and strike it now, and walk a square further for it.' },
@@ -185,12 +193,12 @@ const RIGS = {
   narrow: { n: 'The Narrows', ic: 'focus', d: 'Takes only one body, twice as hard.', ok: c => c.v && c.area !== 'one' && !c.stop, m: c => { c.only = 1; c.v *= 2; c.tx += ' Only one is hit.'; } },
   shove: { n: 'Weather Board', ic: 'arcane', d: 'Shoves what it hits a square.', ok: c => (c.v || c.by) && !c.pull, m: c => { c.push = (c.push || 0) + 1; } },
   tow: { n: 'Tow Line', ic: 'horde', d: 'Drags what it hits a square towards you.', ok: c => (c.v || c.by) && !c.push && !c.pull && c.aim !== 'near', m: c => { c.pull = 1; } },
-  face: { n: 'Tap on the Shoulder', ic: 'frailty', d: 'What it hits turns its back on you.', ok: c => c.v || c.by || c.fx, m: c => { c.face = 1; } },
+  face: { n: 'Tap on the Shoulder', ic: 'frailty', d: 'What it hits turns its back on you.', ok: c => (c.v || c.by || c.fx) && !c.trap, m: c => { c.face = 1; } },
   echo: { n: 'Echoing', ic: 'echoing', d: 'Lands again at the start of your next turn, on the same ones, for half.', ok: c => c.v, m: c => { c.late = .5; } },
   swell: { n: 'Rising Swell', ic: 'frenzy', d: 'As your third card or later in a turn, it lands twice.', ok: c => c.v || c.by || c.guard, m: c => { c.swell = 1; } },
   early: { n: 'Shallow Breath', ic: 'thrift', d: 'As your first card in a turn, it costs 1 less.', ok: c => c.cost > 1, m: c => { c.early = 1; } },
   slow: { n: 'Dead Weight', ic: 'brutality', d: 'Costs 1 more and lands twice.', ok: c => (c.v || c.by || c.guard) && c.cost < 3, m: c => { c.cost++; c.rep = (c.rep || 1) + 1; } },
-  hand: { n: 'Bad Company', ic: 'savagery', d: 'Your hired hand strikes what it hits, if they can reach.', ok: c => c.v || c.by || c.fx, m: c => { c.follow = 1; } },
+  hand: { n: 'Bad Company', ic: 'savagery', d: 'Your hired hand strikes what it hits, if they can reach.', ok: c => (c.v || c.by || c.fx) && !c.trap, m: c => { c.follow = 1; } },
   back: { n: 'Comes Back', ic: 'multiplicity', d: 'If it kills, it comes back to your hand. Once a turn.', ok: c => c.v || c.by, m: c => { c.ret = 1; } },
   hold: { n: 'Old Hand', ic: 'ascendant', d: 'Stays in your hand until you play it, without using your keep.', ok: () => 1, m: c => { c.stay = 1; } },
   walk: { n: 'Sure Feet', ic: 'thrift', d: 'After it, you may walk a square for free.', ok: c => c.aim !== 'step', m: c => { c.walk = 1; } },
@@ -198,7 +206,7 @@ const RIGS = {
   lit: { n: 'Kindle', ic: 'kindle', d: 'Leaves fire on the squares it hits.', ok: c => c.v && !c.fire, m: c => { c.fire = 1; } },
   gut: { n: 'Gutting', ic: 'lacerate', d: 'From behind, it also leaves 5 Bleed.', ok: c => c.v || c.by, m: c => { c.backFx = { bleed: 5 }; } },
   rime: { n: 'Rimebind', ic: 'rimebind', d: 'Leaves 1 Chill.', ok: c => c.v || c.by, m: c => { c.fx = { ...c.fx, chill: (c.fx?.chill || 0) + 1 }; } },
-  wall: { n: 'Lamprey', ic: 'vampiric', d: 'You gain 3 Guard for each one it hits.', ok: c => c.v || c.by || c.fx, m: c => { c.guardHit = (c.guardHit || 0) + 3; } },
+  wall: { n: 'Lamprey', ic: 'vampiric', d: 'You gain 3 Guard for each one it hits.', ok: c => (c.v || c.by || c.fx) && !c.trap, m: c => { c.guardHit = (c.guardHit || 0) + 3; } },
   first: { n: 'Whetted', ic: 'keen', d: 'Against somebody unhurt, counts as from behind.', ok: c => c.v || c.by, m: c => { c.fresh = 1; } },
 };
 for (const k in RIGS) RIGS[k].id = k;
@@ -443,9 +451,9 @@ const CROSS = [
   { id: 'x_spire_count', cls: 'storm', a: 'spire', b: 'count', n: 'TODO spire count', s: '', r: 'x_spire_count' },
   { id: 'x_count_ice', cls: 'storm', a: 'count', b: 'ice', n: 'TODO count ice', s: '', r: 'x_count_ice' },
   { id: 'x_ice_spire', cls: 'storm', a: 'ice', b: 'spire', n: 'TODO ice spire', s: '', r: 'x_ice_spire' },
-  { id: 'x_stairs_marsh', cls: 'stalker', a: 'stairs', b: 'marsh', n: 'TODO stairs marsh', s: '', r: 'x_stairs_marsh' },
-  { id: 'x_marsh_gate', cls: 'stalker', a: 'marsh', b: 'gate', n: 'TODO marsh gate', s: '', r: 'x_marsh_gate' },
-  { id: 'x_gate_stairs', cls: 'stalker', a: 'gate', b: 'stairs', n: 'TODO gate stairs', s: '', r: 'x_gate_stairs' },
+  { id: 'x_stairs_marsh', cls: 'stalker', a: 'stairs', b: 'marsh', n: 'The Eel Steps', s: 'Poison turns their backs', r: 'x_stairs_marsh' },
+  { id: 'x_marsh_gate', cls: 'stalker', a: 'marsh', b: 'gate', n: 'The Quarantine Dock', s: 'Poison them, then keep away', r: 'x_marsh_gate' },
+  { id: 'x_gate_stairs', cls: 'stalker', a: 'gate', b: 'stairs', n: 'The Blind Alley', s: 'one in the back, then the next', r: 'x_gate_stairs' },
   { id: 'x_parish_bell', cls: 'binder', a: 'parish', b: 'bell', n: 'TODO parish bell', s: '', r: 'x_parish_bell' },
   { id: 'x_bell_infirm', cls: 'binder', a: 'bell', b: 'infirm', n: 'TODO bell infirm', s: '', r: 'x_bell_infirm' },
   { id: 'x_infirm_parish', cls: 'binder', a: 'infirm', b: 'parish', n: 'TODO infirm parish', s: '', r: 'x_infirm_parish' },
@@ -459,9 +467,9 @@ RULES.x_winch_kiln = { f: 1, d: 'TODO.' };
 RULES.x_spire_count = { f: 1, d: 'TODO.' };
 RULES.x_count_ice = { f: 1, d: 'TODO.' };
 RULES.x_ice_spire = { f: 1, d: 'TODO.' };
-RULES.x_stairs_marsh = { f: 1, d: 'TODO.' };
-RULES.x_marsh_gate = { f: 1, d: 'TODO.' };
-RULES.x_gate_stairs = { f: 1, d: 'TODO.' };
+RULES.x_stairs_marsh = { f: 1, d: 'Whoever you leave Poison on in your turn turns their back on you. Once a turn for each.' };
+RULES.x_marsh_gate = { f: 1, d: 'When your card hits a poisoned monster 3 squares away or more, its Poison works at once, and stays. Once a turn for each.' };
+RULES.x_gate_stairs = { f: 1, d: 'When a card of yours kills from behind, your next card this turn costs nothing and lands twice. Once a turn.' };
 RULES.x_parish_bell = { f: 1, d: 'TODO.' };
 RULES.x_bell_infirm = { f: 1, d: 'TODO.' };
 RULES.x_infirm_parish = { f: 1, d: 'TODO.' };
@@ -472,6 +480,8 @@ const DOOR = {
   kiln: { o_warm: ['Warm Side', 'word:burn', 'guard', 3], o_singe: ['Singed Sleeves', 'short', 'burn', 2, 'it'], o_quick: ['Out of the Smoke', 'kill', 'step', 1] },
   spire: { o_land: ['Safe Landing', 'third', 'guard', 3], o_feet: ['Quick Feet', 'kill', 'step', 1], o_daze: ['Ringing Ears', 'jump', 'weak', 1, 'it'] },
   stairs: { o_gone: ['Gone Again', 'back', 'step', 1], o_dose: ['Careful Dose', 'word:poison', 'guard', 2], o_look: ['Look Over There', 'kill', 'exposed', 1, 'by'] },
+  marsh: { o_reeds: ['Into the Reeds', 'word:poison', 'step', 1], o_air: ['Sour Air', 'kill', 'poison', 2, 'by'], o_food: ['Off His Food', 'hurt', 'poison', 3, 'it'] },
+  gate: { o_latch: ['Off the Latch', 'fight', 'draw', 1], o_less: ['One Less at the Door', 'kill', 'guard', 3], o_key: ['Through the Keyhole', 'short', 'exposed', 1, 'it'] },
   parish: { o_cold: ['Cold Hands', 'mstrike', 'weak', 1, 'it'], o_blanket: ['Shared Blanket', 'guard', 'mheal', 3], o_after: ['Stand Behind Me', 'mfall', 'guard', 4] },
 };
 for (const w of WARDS) { w.o = Object.keys(DOOR[w.id] || {}); for (const k of w.o) { const [n, on, ...a] = DOOR[w.id][k]; RULES[k] = { on, do: [a], lim: 1, n, w: w.id, small: 1 }; } }
@@ -488,8 +498,8 @@ const WORKS = {
   lamp: { c: 'lure, turn, Weaken or Expose', ok: c => c.lure || c.fool || c.decoy || c.face || c.fx?.exposed || c.fx?.weak },
   spire: { thunder: [1.5, 2], c: 'leave or use Shock', ok: c => c.fx?.shock || c.rod || c.guardPer?.k === 'shock' },
   count: { c: 'cost nothing or draw a card', ok: c => !c.cost || c.draw, all: 1 },
-  marsh: { c: 'leave or use Poison', n: [2, 3], ok: c => c.fx?.poison || c.by === 'poison' || c.need === 'poison' },
-  stairs: { c: 'walk, or hit harder from behind', n: [4, 5], ok: c => c.aim === 'step' || c.blink || c.swap || c.carry || c.steps || c.walk || c.face || c.backX || c.backFx },
+  marsh: { c: 'leave or use Poison', n: [2, 3], ok: c => c.fx?.poison || c.by === 'poison' || c.by === 'allpoison' || c.need === 'poison' },
+  stairs: { c: 'walk, or hit harder from behind', n: [4, 5], ok: c => c.aim === 'step' || c.blink || c.swap || c.carry || c.steps || c.walk || c.face || c.backX || c.backFx || c.area === 'backs' },
   parish: { c: 'call on whoever fights beside you', n: [5, 6], ok: c => c.raise || c.call || c.palGuard || c.palHeal || c.palMight || c.bury || c.swap || c.order || c.follow, side: 1 },
   ice: { c: 'leave Chill', n: [2, 3], ok: c => c.fx?.chill },
   bell: { c: 'hit', n: [4, 5], ok: c => c.v || c.by },
