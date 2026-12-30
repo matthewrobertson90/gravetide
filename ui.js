@@ -3925,7 +3925,7 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
       const who = m.U.length ? packT(m.U) : '',
         of = m.H.map(q => `<b>${q.d}</b> of ${/^[A-Z]/.test(nm(q.u)) && named(q.u) ? esc_(nm(q.u)) + '\u2019s' : 'the ' + esc_(nm(q.u)) + '\u2019s'} life`),
         them = m.n ? `<b class="ok">The Listener takes ${m.n === 1 ? 'one' : m.n} of them</b>: ${[who && esc_(who), ...of].filter(Boolean).join(' and ')}.` : 'The Listener takes none of them.';
-      return `${them} ${m.me ? `<b class="red">${tried ? 'You would stand in it too' : 'Stay and it takes you too'}: ${m.me} life, Guard or not.</b>` : P.dead ? '' : `<b class="ok">It misses you.</b>`} `;
+      /* what it costs you is what counts: that it takes nobody else is only said when there is nothing else to say */ return `${m.n || !m.me ? them + ' ' : ''}${m.me ? `<b class="red">${tried ? 'There you lose' : 'Stay and you lose'} ${m.me} life, Guard or not.</b>` : P.dead ? '' : `<b class="ok">It misses you.</b>`} `;
     },
     // how to get out of it on foot, as things stand this moment
     outT = () => {
@@ -7859,7 +7859,7 @@ const FOLK = (() => {
   X.due = () => !!h?.folkGift && !later;
   X.wait = () => (later = 1);
   X.name = () => PEOPLE.gift(h)?.n || '';
-  X.next = () => (h?.folkGift && has() ? { t: `${X.name()} has something for you`, go: () => ((later = 0), uOwed()) } : null);
+  X.next = () => (h?.folkGift && has() ? { t: `${X.name()} has something for you`, go: () => { later = 0; if ($('ov').hidden) X.gift(); } } : null);
   // one line where the map is told
   X.after = r => {
     const p = r.folk && PEOPLE.by[r.folk.id],

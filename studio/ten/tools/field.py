@@ -19,7 +19,7 @@ class Srv(http.server.ThreadingHTTPServer):
 def serve():
     s=Srv(('127.0.0.1',PORT),functools.partial(Q,directory=G)); s.daemon_threads=True; threading.Thread(target=s.serve_forever,daemon=True).start(); return s
 def page(b,w,h_,touch=True):
-    c=b.new_context(viewport={'width':w,'height':h_},device_scale_factor=float(os.environ.get('DS',1)),has_touch=touch); g=c.new_page(); g.on('console',lambda m: m.type=='error' and 'favicon' not in m.text and print('  console',m.text[:300])); g.goto(f'http://127.0.0.1:{PORT}/studio/ten/tools/field.html'); return g
+    c=b.new_context(viewport={'width':w,'height':h_},device_scale_factor=float(os.environ.get('DS',1)),has_touch=touch); g=c.new_page(); os.environ.get('PACK') and g.add_init_script("window.uPack={rank:()=>({up:0,say:'',tiny:''}),badge(){},tell(){},level(){},hush(){},shut(){},up:()=>0,open(){},tip:()=>''};window.uPrize={up:()=>0,kill(){},hush(){}};window.uHunt={same:()=>0}"); g.on('console',lambda m: m.type=='error' and 'favicon' not in m.text and print('  console',m.text[:300])); g.goto(f'http://127.0.0.1:{PORT}/studio/ten/tools/field.html'); return g
 START="([h0,M,wake])=>{h=h0;OVER=null;fight(M);}"
 IDLE="()=>!FIGHT.A.busy"
 def idle(g,ms=40000):

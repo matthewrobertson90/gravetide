@@ -3,7 +3,7 @@ Every picture of the overlay is measured in the page, not looked at: each word a
 At rest, in crowds set out by hand (three round you, a boss, a captain, the winch). In bursts: cards with many hits on many bodies and the whole of their turn, picture by picture.
 T words or figures on each other. L something that flies over a plate or over somebody's life. P plates on each other, or on you. Counted in pictures, two are let pass; the worst are named. Also: no line of words under the board is cut, and nothing lies over End turn."""
 import sys,os,json
-G=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path[:0]=[G+'/studio/ten/tools',G+'/tests']; os.environ.setdefault('GP','8212')
+G=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path[:0]=[G+'/studio/ten/tools',G+'/tests']; os.environ.setdefault('GP','8212'); os.environ['PACK']='1' # there is a pack, as in the game: what is won flies into it
 import field as f
 from playwright.sync_api import sync_playwright
 WANT=(sys.argv[1] if len(sys.argv)>1 and sys.argv[1] else 'fold,phone,wide,bars').split(','); OUT=sys.argv[2] if len(sys.argv)>2 else ''

@@ -119,7 +119,7 @@ const FOLK = (() => {
   X.due = () => !!h?.folkGift && !later;
   X.wait = () => (later = 1);
   X.name = () => PEOPLE.gift(h)?.n || '';
-  X.next = () => (h?.folkGift && has() ? { t: `${X.name()} has something for you`, go: () => ((later = 0), uOwed()) } : null);
+  X.next = () => (h?.folkGift && has() ? { t: `${X.name()} has something for you`, go: () => { later = 0; if ($('ov').hidden) X.gift(); } } : null);
   // one line where the map is told
   X.after = r => {
     const p = r.folk && PEOPLE.by[r.folk.id],

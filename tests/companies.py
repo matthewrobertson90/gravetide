@@ -93,7 +93,7 @@ def main():
                 ok(js("()=>HL[0]===Math.round(C.S.me.max*T10.mend)"),f'{z}: what it gives back'); f.idle(g); ok(js("()=>C.S.quiet"),f'{z}: and it is quiet'); check('mend')
             if go('salt'):
                 # a small find is never counted as nothing
-                put('salt',OPEN,[['husk',1,3]],me=[6,4]); js("()=>{window.WD=[];const w=F.word;F.word=function(x,s,...a){WD.push(s);return w.call(this,x,s,...a)};F.skip=0;F.send([{t:'loot',what:{k:'salt',n:3},s:'Salt',n:3,z:1,ks:['item/x_salt'],y:C.S.me.y,c:C.S.me.c}])}"); g.wait_for_function("()=>WD.includes('+3 salt')",timeout=60000); ok(not js("()=>WD.includes('+0 salt')"),f'{z}: +0 salt'); js("()=>{delete F.word;F.skip=1}"); f.idle(g)
+                put('salt',OPEN,[['husk',1,3]],me=[6,4]); js("()=>{F.skip=0;F.send([{t:'loot',what:{k:'salt',n:3},s:'Salt',n:3,z:1,ks:['item/x_salt'],y:C.S.me.y,c:C.S.me.c}]);window.WD=[];window.WI=setInterval(()=>F.sum?.s&&!WD.includes(F.sum.s)&&WD.push(F.sum.s),8)}"); g.wait_for_function("()=>WD.includes('+3 salt')",timeout=60000); ok(not js("()=>WD.includes('+0 salt')"),f'{z}: +0 salt'); js("()=>{clearInterval(WI);F.skip=1}"); f.idle(g)
             if go('boom'):
                 # a keg that is hit is gone, and the picture agrees with the rules
                 put('boom',YARD,SHIELD,me=[5,5],order='pile',hand=['shoulder']); js("()=>{const S=C.S,e=S.foes.find(e=>e.prop),a=FT.aims(S,0).find(a=>a.id===e.id||a.cells.some(p=>p[0]===e.y&&p[1]===e.c));window.HAS=!!a;if(a)FIGHT.playCard(S.hand[0].u,a)}"); ok(js("()=>HAS"),f'{z}: a card may be aimed at a keg'); f.idle(g); ok(js("()=>!C.S.foes.some(e=>e.prop&&e.hp>0)&&![...F.V.values()].some(v=>v.ty==='keg')"),f'{z}: it has gone off'); check('boom')
