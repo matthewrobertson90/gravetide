@@ -1120,7 +1120,8 @@ const GEAR = (() => {
       raise far|raise first|raise guard 5|toll first|toll leave bleed 2|toll shove|shroud first|shroud ring chill 1|kiss long|kiss leave poison 2|kiss first|hound far|hound guard 5|bury shove|bury leave burn 2|swap guard 4|choir guard 8|grave far|grave guard 4
       stride walk|stride guard 3|rime far|rime shove|eye far|eye leave bleed 2|bottle far|bottle guard 3|turn far|turn guard 4|volley body|volley leave bleed 2|let guard 5|brace shove|brace guard 4|digin steps|whistle guard 5|wave long|wave guard 5|stars body|stars guard 5|sweepup guard 4|ledge far|ledge shove
       itwas far|itwas leave burn 2|keg far|keg steps|rocks far|rocks shove|come guard 5|come steps|quay guard 5|quay leave burn 2
-      longline first|longline long|haulin first|haulin guard 3|slipway first|slipway guard 4|breakwater first|breakwater guard 4|breakwater ring bleed 2|bloodmoney first|bloodmoney guard 4`.split(/[|\n]/)) {
+      longline first|longline long|haulin first|haulin guard 3|slipway first|slipway guard 4|breakwater first|breakwater guard 4|breakwater ring bleed 2|bloodmoney first|bloodmoney guard 4
+      rooffrost wide|rooffrost guard 4|looseslate shove|looseslate leave bleed 2|icerope guard 3|icerope wide|icebreak far|icebreak guard 4|tapping far|tapping first`.split(/[|\n]/)) {
       const [card, k, a, n] = l.trim().split(' ');
       k === 'guard' ? M.guard(card, +a) : M[k](card, a, +n);
     }
@@ -1159,6 +1160,36 @@ const GEAR = (() => {
     p_bloodmoney1: P('bloodmoney', 'Blood Money counts everyone within 2 squares of you.', c => {
       c.ofR = 2;
     }, 'Reaching')
+  });
+  // 15.0, the Steeplejack's
+  Object.assign(PATCH, {
+    p_rooffrost1: P('rooffrost', 'Frost on the Roofs draws a card.', c => {
+      c.draw = 1;
+      c.tx += ' Draw a card.';
+    }, 'Early'),
+    p_looseslate1: P('looseslate', 'Loose Slate leaves 1 Shock.', c => {
+      c.fx = { ...c.fx, shock: (c.fx?.shock || 0) + 1 };
+    }, 'Live'),
+    p_looseslate2: P('looseslate', 'Loose Slate reaches 3 squares.', c => {
+      c.aim = 'foe';
+      c.rng = 3;
+      c.tx = 'Hit one within {rng} for {v}.';
+    }, 'Thrown'),
+    p_icerope1: P('icerope', 'Frozen Rope leaves 1 Shock as well.', c => {
+      c.fx = { ...c.fx, shock: (c.fx?.shock || 0) + 1 };
+    }, 'Live'),
+    p_icebreak1: P('icebreak', 'Break the Ice also hits everyone next to its target.', c => {
+      c.area = 'spot';
+      c.rad = 1;
+      c.tx = 'Hit one within {rng} and everyone round it for {v}, and each for as much again for each Chill on it. Then the Chill is gone.';
+    }, 'Bursting'),
+    p_icebreak2: P('icebreak', 'Break the Ice leaves 1 Chill behind.', c => {
+      c.fx = { ...c.fx, chill: (c.fx?.chill || 0) + 1 };
+    }, 'Black'),
+    p_tapping1: P('tapping', 'Tap It Out lands once more.', c => {
+      c.each++;
+      c.tx = c.tx.replace('this one too', 'this one twice');
+    }, 'Long')
   });
   // ---------- Named items. [name, base, tier, rules, card changes, the line, whose]. The number is the picture and never changes ----------
   const NAMED = (X.NAMED = {}),
@@ -1585,6 +1616,7 @@ const GEAR = (() => {
     'Onto the Rocks draws them a square further.'
   );
   N_(77, 'The Gutting Apron', 'Leathers', 8, { x_ledger_yard: 1, bshove: 1 }, 0, 'Stiff with salt. Peg Ansty wore it for thirty winters and said washing it would only upset it.', 'reaver');
+  N_(79, 'The Night Operator', 'Circlet', 9, { x_spire_count: 1 }, { tapping: c => void (c.cost = 0) }, 'She worked the wire alone from ten until six, and answered every ship.', 'storm', 'Tap It Out costs nothing.');
   // the nine Kept: what somebody plays a hundred maps for
   const KEPT_ = (X.KEPT_ = [
     { n: "The Harbourmaster's Chain", b: 23, r: { moor: 1, spike: 1, keep: 1 } },
@@ -1992,7 +2024,7 @@ const GEAR = (() => {
   X.PICKS = {
     reaver: [['longline', 'haulin'], ['turn', 'eye']], // make them bleed on their way to you, or drag them all in: the Counting House or the Breaker's Yard, from the second map on; let one hit another, or open a crowd to every blow
     pyre: [['itwas', 'rocks'], ['volley', 'eye']], // 15.0: the Lamp Room or the Winch: have his friends strike him, or draw them together for one great blow; three small hits, or one opening
-    storm: [['clap', 'volley'], ['bottle', 'eye']], // stand close and shove, or hit three from a distance; a light one that hurries Thunder, or an opening
+    storm: [['bottle', 'rime'], ['volley', 'eye']], // a card for nothing that brings Shock (the Long Count), or cold from a distance (the Ice House). Loose Slate and Frost on the Roofs come to everybody with level 2; three small hits, or an opening
     stalker: [['murk', 'turn'], ['rime', 'eye']], // poison them all from afar, or let them do it to each other; slow one down, or open a crowd
     binder: [['bury', 'eye'], ['volley', 'rime']] // spend your dead, or open a crowd to them; three small hits, or one that slows. One of the second two always hits: without one he fell on maps 5 and 6
   };
@@ -2031,6 +2063,7 @@ const GEAR = (() => {
   // how far each place is: g has he its great stone, st how many of its others, cd which of his cards go with it, at: 0 not yet, 1 works again, 2 works in full. x: how much its cards do now
   // cross: a crossing (CROSS), which asks for stones and cards of both of its places. A card that goes with several takes the strongest whole, and each further one does WORKS.more on top
   const works = (X.works = (r, cards, s) => {
+    let all = 0; // the Long Count, which lifts every card. Last, because it does less for one that another place has lifted
     const L = [], ids = Object.keys(cards), had = Object.fromEntries(ids.map(k => [k, { ...cards[k] }])), up = {},
       stones = w => WARDS.find(q => q.id === w).r;
     for (const w of [...WARDS, ...CROSS]) {
@@ -2045,24 +2078,27 @@ const GEAR = (() => {
       if (at) {
         if (W.life) s.life *= W.life[at - 1];
         if (W.thunder) L.th = W.thunder[at - 1];
-        for (const k of W.all ? ids : cd) W.all ? count(cards[k], at) : (up[k] ??= []).push([x, (W.g || WORKS.g)[at - 1]]);
+        if (W.all) all = at;
+        else for (const k of cd) (up[k] ??= []).push([x, (W.g || WORKS.g)[at - 1]]);
       }
       L.push({ w: w.id, ...(w.a ? { cross: 1, both, kinds } : {}), g, st, cd, at, x, need: [WORKS.st, n] });
     }
     for (const k in up) { const m = up[k].length - 1, top = i => Math.max(...up[k].map(q => q[i])); lift(cards[k], top(0) * WORKS.more ** m, top(1) * WORKS.moreG ** m); }
+    if (all) for (const k of ids) count(cards[k], all, up[k]);
     /* whoever has a place that works stands longer, once, however many he has */ s.life *= WORKS.life[Math.max(0, ...L.map(q => q.at)) - 1] || 1;
     return L;
   });
   // the Long Count is about how many cards you play, so there it is every card that gains
-  const count = (c, at) => {
-    if (at > 1) lift(c, 1.5);
+  // 15.0: half as much again at once and twice as much in full (it was nothing, then half as much again): what lands twice only late in a turn came to much less than any other place gave
+  const count = (c, at, had) => {
+    lift(c, had ? WORKS.more ** (at - 1) : WORKS.all[at - 1], at > 1 ? WORKS.more : 1);
     if ((c.v || c.by || c.guard) && !c.swell) { c.swell = 1; c.tx += ' As your third card or later in a turn, it lands twice.'; }
   };
   const lifeT = i => `You have ${Math.round((WORKS.life[i] - 1) * 100)}% more life, however many places work`;
   // what it does at the first step and the second, in words. more: only what the second adds
   X.worksText = (id, at, more) => {
     const X_ = CROSS.find(c => c.id === id), W = X_ ? { c: `go with either of its two places`, ok: c => WORKS[X_.a].ok(c) || WORKS[X_.b].ok(c) } : WORKS[id], i = at - 1;
-    if (W.all) return more ? `they do half as much again as well. ${lifeT(i)}` : `Every card that hits or gives Guard lands twice as your third or later in a turn${i ? ', and does half as much again' : ''}. ${lifeT(i)}.`;
+    if (W.all) return more ? `they do twice as much (Guard half as much again). ${lifeT(i)}` : `Every card that hits or gives Guard lands twice as your third or later in a turn${i ? ', and does twice as much (Guard half as much again)' : ', and does half as much again (Guard as before)'}. ${lifeT(i)}.`;
     const n = WORKS.x[i], x = `${{ 1.5: 'half as much again', 2: 'twice as much', 2.5: 'two and a half times as much', 3: 'three times as much', 3.5: 'three and a half times as much', 4: 'four times as much', 4.5: 'four and a half times as much' }[n] || n + ' times as much'}`, and = W.life ? `, and you have ${Math.round((W.life[i] - 1) * 100)}% more life on top` : W.side ? ', and so does whoever fights beside you' : W.thunder ? `, and Thunder strikes ${{ 1.5: 'half as hard again', 2: 'twice as hard' }[W.thunder[i]]}` : '';
     /* most of these places have a card with Guard on it, and that grows by WORKS.g */ const g = (W.g || WORKS.g)[i], gd = Object.values(CARDS).some(c => W.ok(c) && (c.guard || c.guardHit || c.palGuard)) ? ` (Guard ${{ 1.5: 'half as much again', 2: 'twice', 2.5: 'two and a half times', 3: 'three times', 3.5: 'three and a half times', 4: 'four times' }[g] || g + ' times'})` : '';
     return more ? `they do ${x}${gd}${and}. ${lifeT(i)}` : `Cards that ${W.c} do ${x}${gd}${and}. ${lifeT(i)}.`;

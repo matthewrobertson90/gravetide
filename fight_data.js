@@ -150,6 +150,12 @@ const CARDS = {
   climb: { n: 'Up the Ladder', cls: 'storm', cost: 0, ty: 'move', art: 'slipstream', aim: 'step', rng: 2, rung: 9, tx: 'Walk up to {rng}. It counts towards Thunder.' },
   cloud: { n: 'Thunderhead', cls: 'storm', cost: 2, ty: 'hit', el: 'light', art: 'thunderhead', aim: 'far', rng: 3, area: 'spot', rad: 1, v: 7, fx: { shock: 1 }, guard: 10, rung: 12, tx: 'Hit everyone round a square for {v}. {shock} Shock. {g} Guard.' },
   earth: { n: 'Earth It', cls: 'storm', cost: 1, ty: 'guard', art: 'stormherald', look: 'bastion', aim: 'self', guard: 12, guardPer: { k: 'shock', n: 6 }, rung: 16, tx: '{g} Guard, and {gp} for each Shocked monster.' },
+  // 15.0. For the Long Count and the Ice House. per: hits for as much again for each of this word on them. use: and then the word is gone. each: lands once for each card played this turn
+  rooffrost: { n: 'Frost on the Roofs', cls: 'storm', cost: 1, ty: 'guard', el: 'cold', art: 'rooffrost', look: 'warhorn', aim: 'self', area: 'ring', rad: 1, fx: { chill: 1 }, guard: 13, rung: 2, tx: '{g} Guard. Everyone next to you: {chill} Chill.' },
+  looseslate: { n: 'Loose Slate', cls: 'storm', cost: 0, ty: 'hit', art: 'looseslate', look: 'splitvolley', aim: 'near', area: 'one', v: 4, rung: 2, tx: 'Hit one next to you for {v}.' },
+  icerope: { n: 'Frozen Rope', cls: 'storm', cost: 0, ty: 'move', el: 'cold', art: 'icerope', look: 'warhorn', aim: 'step', rng: 1, area: 'ring', rad: 1, fx: { chill: 1 }, rung: 8, tx: 'Walk a square. Everyone next to you then: {chill} Chill.' },
+  icebreak: { n: 'Break the Ice', cls: 'storm', cost: 1, ty: 'hit', el: 'cold', art: 'icebreak', look: 'glacierspike', aim: 'foe', rng: 2, area: 'one', v: 7, per: 'chill', use: 1, rung: 6, tx: 'Hit one within {rng} for {v}, and as much again for each Chill on it. Then its Chill is gone.' },
+  tapping: { n: 'Tap It Out', cls: 'storm', cost: 1, ty: 'hit', el: 'light', art: 'tapping', look: 'stormleash', aim: 'foe', rng: 3, area: 'one', v: 3, each: 1, fx: { shock: 1 }, rung: 10, tx: 'Hit one within {rng} for {v}, once for each card you have played this turn, this one too. {shock} Shock each time.' },
   // the Smuggler: Poison, decoys, getting behind
   knives: { n: 'Eel Knives', cls: 'stalker', cost: 1, ty: 'hit', el: 'void', art: 'venomfang', aim: 'foe', rng: 3, area: 'one', v: 4, fx: { poison: 3 }, tx: 'Hit one within {rng} for {v}. {poison} Poison.' },
   slipby: { n: 'Slip By', cls: 'stalker', cost: 0, ty: 'move', art: 'slipstream', aim: 'step', rng: 2, draw: 1, drawIf: 'back', tx: 'Walk up to {rng}. Draw a card if you end beside somebody who is not facing you.' },
@@ -457,9 +463,9 @@ const CROSS = [
   { id: 'x_kiln_lamp', cls: 'pyre', a: 'kiln', b: 'lamp', n: 'The Chandlery', s: 'set one alight, and he turns on his friends', r: 'x_kiln_lamp' },
   { id: 'x_lamp_winch', cls: 'pyre', a: 'lamp', b: 'winch', n: 'Wreckers’ Slip', s: 'draw them in, then the heavy blow', r: 'x_lamp_winch' },
   { id: 'x_winch_kiln', cls: 'pyre', a: 'winch', b: 'kiln', n: 'The Boiler House', s: 'heavy cards that hit for the Burn as well', r: 'x_winch_kiln' },
-  { id: 'x_spire_count', cls: 'storm', a: 'spire', b: 'count', n: 'TODO spire count', s: '', r: 'x_spire_count' },
-  { id: 'x_count_ice', cls: 'storm', a: 'count', b: 'ice', n: 'TODO count ice', s: '', r: 'x_count_ice' },
-  { id: 'x_ice_spire', cls: 'storm', a: 'ice', b: 'spire', n: 'TODO ice spire', s: '', r: 'x_ice_spire' },
+  { id: 'x_spire_count', cls: 'storm', a: 'spire', b: 'count', n: 'The Telegraph Office', s: 'Small cards charge the next hit', r: 'x_spire_count' },
+  { id: 'x_count_ice', cls: 'storm', a: 'count', b: 'ice', n: 'The Skating Pond', s: 'Chill that makes cards free', r: 'x_count_ice' },
+  { id: 'x_ice_spire', cls: 'storm', a: 'ice', b: 'spire', n: 'The Fish Market', s: 'One spark through all the ice', r: 'x_ice_spire' },
   { id: 'x_stairs_marsh', cls: 'stalker', a: 'stairs', b: 'marsh', n: 'TODO stairs marsh', s: '', r: 'x_stairs_marsh' },
   { id: 'x_marsh_gate', cls: 'stalker', a: 'marsh', b: 'gate', n: 'TODO marsh gate', s: '', r: 'x_marsh_gate' },
   { id: 'x_gate_stairs', cls: 'stalker', a: 'gate', b: 'stairs', n: 'TODO gate stairs', s: '', r: 'x_gate_stairs' },
@@ -473,9 +479,9 @@ RULES.x_yard_wall = { f: 1, d: 'Every Guard card you play also shoves everyone n
 RULES.x_kiln_lamp = { f: 1, d: 'When you end your turn, whoever has most Burn strikes a friend in reach, not you. A burning monster who strikes a friend leaves as much Burn on him, once a turn.' };
 RULES.x_lamp_winch = { f: 1, d: 'Cards that cost 2 or more hit twice as hard whoever another card lured, turned, Weakened or Exposed this turn.' };
 RULES.x_winch_kiln = { f: 1, d: 'Cards that cost 2 or more also hit each burning monster for as much as its Burn. The Burn stays.' };
-RULES.x_spire_count = { f: 1, d: 'TODO.' };
-RULES.x_count_ice = { f: 1, d: 'TODO.' };
-RULES.x_ice_spire = { f: 1, d: 'TODO.' };
+RULES.x_spire_count = { f: 1, d: 'Each card that costs nothing adds 1 Shock to your next card that hits this turn, 3 at most.' };
+RULES.x_count_ice = { f: 1, d: 'Chill somebody who is Chilled already, and your next card that asks for breath this turn is free. Twice a turn.' };
+RULES.x_ice_spire = { f: 1, d: 'Shock on a Chilled monster jumps to everyone who is Chilled, however far, and always in full. With nobody to jump to, it strikes the same one again in full.' };
 RULES.x_stairs_marsh = { f: 1, d: 'TODO.' };
 RULES.x_marsh_gate = { f: 1, d: 'TODO.' };
 RULES.x_gate_stairs = { f: 1, d: 'TODO.' };
@@ -492,6 +498,8 @@ const DOOR = {
   lamp: { o_dazzle: ['Dazzled', 'short', 'weak', 1, 'it'], o_quarrel: ['Not My Quarrel', 'own', 'guard', 4], o_spots: ['Seeing Spots', 'word:weak', 'hit', 2, 'it'] },
   winch: { o_plant: ['Set Your Feet', 'held', 'guard', 4], o_clear: ['Stand Clear', 'heavy', 'step', 1], o_rivet: ['Loose Rivets', 'heavy', 'hit', 2, 'near'] },
   spire: { o_land: ['Safe Landing', 'third', 'guard', 3], o_feet: ['Quick Feet', 'kill', 'step', 1], o_daze: ['Ringing Ears', 'jump', 'weak', 1, 'it'] },
+  count: { o_breather: ['Catch Your Breath', 'third', 'step', 1], o_crumbs: ['Crumbs in the Pocket', 'empty', 'guard', 5], o_knuckles: ['Cracked Knuckles', 'kill', 'guard', 3] },
+  ice: { o_cough: ['Cold Breath', 'word:chill', 'weak', 1, 'it'], o_frosted: ['Frosted Coat', 'guard', 'chill', 1, 'near'], o_black: ['Black Ice', 'kill', 'chill', 1, 'by'] },
   stairs: { o_gone: ['Gone Again', 'back', 'step', 1], o_dose: ['Careful Dose', 'word:poison', 'guard', 2], o_look: ['Look Over There', 'kill', 'exposed', 1, 'by'] },
   parish: { o_cold: ['Cold Hands', 'mstrike', 'weak', 1, 'it'], o_blanket: ['Shared Blanket', 'guard', 'mheal', 3], o_after: ['Stand Behind Me', 'mfall', 'guard', 4] },
 };
@@ -501,18 +509,18 @@ for (const w of WARDS) { w.o = Object.keys(DOOR[w.id] || {}); for (const k of w.
 // A rule on a Named or Kept thing is as good as the stone it is named after. c: which cards go with it, ok: the same asked of a card as he has it, with its rigs and lines on (so a rig can make a card belong).
 // n: how many such cards, for the first step and the second (else WORKS.n). m, k and d: what it does where it is not simply more of the same. The kit does all of it (build10.js, works), so every figure on a card has it in
 const WORKS = {
-  st: [2, 5], n: [3, 4], cn: [4, 5], x: [2.5, 4.5], g: [2, 3], more: 1.5, moreG: 1.25, life: [1.25, 1.5], // more: what a second place does to a card that goes with both
+  st: [2, 5], n: [3, 4], cn: [4, 5], x: [2.5, 4.5], g: [2, 3], more: 1.5, moreG: 1.25, all: [1.5, 2], life: [1.25, 1.5], // more: what a second place does to a card that goes with both. all: what the Long Count does to every card (15.0)
   wall: { c: 'give Guard', n: [4, 5], ok: c => c.guard || c.guardHit || c.by === 'guard' },
   ledger: { c: 'leave or use Bleed', n: [2, 3], ok: c => c.fx?.bleed || c.backFx?.bleed || c.dbl === 'bleed' || c.by === 'bleed' || c.guardOf === 'bleed' },
   yard: { c: 'shove or drag', ok: c => c.push || c.pull || c.brk },
   kiln: { c: 'leave or use Burn', ok: c => c.fire || c.trail || c.flare || c.fx?.burn || [c.dbl, c.by, c.need].includes('burn') },
   lamp: { c: 'lure, turn, Weaken or Expose', ok: c => c.lure || c.fool || c.decoy || c.face || c.fx?.exposed || c.fx?.weak },
   spire: { thunder: [1.5, 2], c: 'leave or use Shock', ok: c => c.fx?.shock || c.rod || c.guardPer?.k === 'shock' },
-  count: { c: 'cost nothing or draw a card', ok: c => !c.cost || c.draw, all: 1 },
+  count: { c: 'cost nothing, draw a card or count your cards', ok: c => !c.cost || c.draw || c.each, all: 1 },
   marsh: { c: 'leave or use Poison', n: [2, 3], ok: c => c.fx?.poison || c.by === 'poison' || c.need === 'poison' },
   stairs: { c: 'walk, or hit harder from behind', n: [4, 5], ok: c => c.aim === 'step' || c.blink || c.swap || c.carry || c.steps || c.walk || c.face || c.backX || c.backFx },
   parish: { c: 'call on whoever fights beside you', n: [5, 6], ok: c => c.raise || c.call || c.palGuard || c.palHeal || c.palMight || c.bury || c.swap || c.order || c.follow, side: 1 },
-  ice: { c: 'leave Chill', n: [2, 3], ok: c => c.fx?.chill },
+  ice: { c: 'leave or use Chill', n: [2, 3], ok: c => c.fx?.chill || c.per === 'chill' },
   bell: { c: 'hit', n: [4, 5], ok: c => c.v || c.by },
   gate: { c: 'reach 4 squares or more', ok: c => c.aim !== 'step' && c.aim !== 'pal' && (c.rng >= 4 || c.len >= 4 || c.rad >= 4) },
   infirm: { c: 'are Guard cards', n: [2, 3], ok: c => c.ty === 'guard', life: [1.2, 1.45] },

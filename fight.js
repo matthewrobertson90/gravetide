@@ -934,16 +934,18 @@ const FT = (() => {
       if (n > 0) {
         t.st.shock -= n;
         if (!t.st.shock) delete t.st.shock;
-        const far = has(S, 'arc');
-        const to = S.foes.filter(e => e.hp > 0 && !e.slp && !e.prop && e !== t && (far || gap(e, t) <= 2));
+        const far = has(S, 'arc'),
+          ice = has(S, 'x_ice_spire') ? e => e.st.chill > 0 || e.ice > 0 : () => false, /* 15.0, the Fish Market: Chilled ones carry it to each other */
+          cold = ice(t);
+        const to = S.foes.filter(e => e.hp > 0 && !e.slp && !e.prop && e !== t && (far || gap(e, t) <= 2 || (cold && ice(e))));
         /* a card jumps to nobody twice */
         const J = to
           .filter(e => !(S.jumped || []).includes(e.id))
           .sort((a, b) => (far ? leads(S, b) - leads(S, a) : 0) || gap(a, t) - gap(b, t))
-          .slice(0, n);
+          .filter((e, i) => i < n || (cold && ice(e)));
         /* nobody to jump to: it strikes the same one again */
         if (!to.length && t.hp > 0) {
-          const w = Math.round(v * (far ? 1 : R.lone));
+          const w = Math.round(v * (far || cold ? 1 : R.lone));
           emit(S, { t: 'hit', id: t.id, by: src.id, d: w, g: Math.min(t.g, w), ty: 'light' });
           lose(S, t, w, 'hit', src);
           if (S.over) return l;
@@ -953,7 +955,7 @@ const FT = (() => {
           /* a card's first two jumps (R.jumps), and any to somebody who leads it, are whole. Every other does R.later of it */
           const on_ = leads(S, e),
             bk = far && on_ === 2,
-            w = Math.round((bk ? v * 2 : v) * (S.jumped?.length >= R.jumps && !on_ ? R.later : 1));
+            w = Math.round((bk ? v * 2 : v) * (S.jumped?.length >= R.jumps && !on_ && !(cold && ice(e)) ? R.later : 1));
           S.jumped = [...(S.jumped || []), e.id];
           emit(S, { t: 'hit', id: e.id, by: src.id, d: w, g: Math.min(e.g, w), back: bk, ty: 'light' });
           lose(S, e, w, 'hit', src);
@@ -1002,6 +1004,10 @@ const FT = (() => {
     if (u.foot > 0 && mine && k !== 'might') trouble(S, u, 'word');
     emit(S, { t: 'st', id: u.id, k, n });
     if (mine && u.side === 'foe') fire_(S, 'word', u, k);
+    if (k === 'chill' && old && mine && S.mine && u.side === 'foe' && has(S, 'x_count_ice') && !S.slip && count(S, 'x_count_ice', 2)) {
+      S.slip = 1; /* 15.0, the Slipway */
+      emit(S, { t: 'slip' });
+    }
   });
   const catches = (S, u) => give(S, u, 'burn', Math.max(1, Math.round((S.foefire && !S.mineFire ? S.B * 2 : sc(S, 'craft', 3)) * (u.st.burn ? 0.5 : 1))), 1);
   // fire on one square of oil is fire on all of it that hangs together
@@ -1321,6 +1327,7 @@ const FT = (() => {
   const cost = (X.cost = (S, k) => {
     if (k.u && k.u === S.nil) return 0;
     const c = C(S, k);
+    if (S.slip) return 0; /* the Slipway: the next one that asks for breath is free */
     let n = c.cost;
     if (c.sit && S.walked && !S.quiet) n++;
     if (!S.nc && c.early) n--;
@@ -1497,7 +1504,8 @@ const FT = (() => {
   // what a card hits for, before what stands on them
   const base = (X.base = (S, c, e) => {
     let v = c.by === 'guard' ? S.me.g : c.by ? ((e && e.st[c.by]) || 0) * (c.mul || 1) : c.v ? sc(S, 'strike', c.v) : 0;
-    return c.by && c.v ? v + sc(S, 'strike', c.v) : v;
+    if (c.by && c.v) v += sc(S, 'strike', c.v);
+    return c.per ? v * (1 + ((e && e.st[c.per]) || 0)) : v; /* 15.0, Break the Ice */
   });
   // 15.0: what a card that costs 2 or more does with a crossing. led: another card lured, turned, Weakened or Exposed him this turn (Wreckers' Slip). His Burn on top (The Boiler House)
   const weigh = (S, e, v, self) => (v + (has(S, 'x_winch_kiln') && e.st.burn ? bite(e, e.st.burn) : 0)) * (has(S, 'x_lamp_winch') && e.led === S.turn && !(self && e.ledn === S.nc) ? 2 : 1);
@@ -1665,6 +1673,11 @@ const FT = (() => {
           S.own++;
           fire_(S, 'own', e);
         }
+      if (c.use && e.st[c.per]) {
+        const q = e.st[c.per] - (c.fx?.[c.per] || 0); /* what this card has just left stays */
+        if (q > 0) e.st[c.per] -= q;
+        if (!e.st[c.per]) delete e.st[c.per];
+      }
       if (e.hp > 0 && !S.over) {
         /* doubled once a turn, each monster */ if (c.dbl && e.st[c.dbl] && count(S, '_dbl' + e.id, 1)) give(S, e, c.dbl, e.st[c.dbl], 1);
         if (c.cash && (e.boss || e.cap) && e.st[c.dbl]) {
@@ -1719,11 +1732,17 @@ const FT = (() => {
   const play = (X.play = (S, i, a) => {
     const h = S.hand[i],
       k = h?.hid ? { id: h.id, u: h.u } : h,
-      c = k && C(S, k),
       pay = k && costOf(S, h, a);
+    let c = k && C(S, k);
     if (S.over || !a || !c || pay > S.breath || (has(S, 'd_once') && S.used.includes(c.id))) return false;
     const free1 = has(S, 'first') && S.turn <= 1 && !S.nc && !S.firstDone;
     S.breath -= pay;
+    const wired = S.wire && (c.v || c.by) ? S.wire : 0; /* 15.0, the Telegraph Office: what waits goes with this hit */
+    if (wired) S.wire = 0;
+    if (S.slip) {
+      S.slip = 0;
+      if (!cost(S, k)) S.slip = 1; /* it would have cost nothing anyway */
+    }
     S.hand.splice(i, 1);
     S.spent[c.ty] = (S.spent[c.ty] || 0) + Math.max(0.5, pay);
     S.used = [...S.used, c.id];
@@ -1746,7 +1765,7 @@ const FT = (() => {
     if (c.carry) S.carry = 1;
     if (c.fast) S.fast = 1;
     if (c.brk) S.brk = Math.max(S.brk || 0, c.brk); /* Breakwater: land */
-    let rep = (c.rep || 1) + (free1 ? 1 : 0) + (c.swell && S.nc >= 3 ? 1 : 0) + (S.nc === 1 && has(S, 'p_pair') ? 1 : 0),
+    let rep = (c.rep || 1) + (free1 ? 1 : 0) + (c.swell && S.nc >= 3 ? 1 : 0) + (c.each ? S.nc - 2 + c.each : 0) + (S.nc === 1 && has(S, 'p_pair') ? 1 : 0),
       T = [];
     if (c.aim === 'step') {
       if (c.trail) S.trail = 1;
@@ -1774,7 +1793,7 @@ const FT = (() => {
     }
     for (let r = 0; r < rep && !S.over; r++) {
       if (c.area && !c.empty) {
-        const [n, L] = once(S, c, a);
+        const [n, L] = once(S, wired && !r ? { ...c, fx: { ...c.fx, shock: (c.fx?.shock || 0) + wired } } : c, a);
         if (n) T = L;
       } else if (!c.area && c.aim === 'self') emit(S, { t: 'cast', id: c.id, look: c.look || c.art, y: m.y, c: m.c, cells: [[m.y, m.c]], ty: 'rite', ids: [] });
       if (S.over) break;
@@ -1836,6 +1855,7 @@ const FT = (() => {
         emit(S, { t: 'gain', k: 'step', n: 1 });
       }
       if (has(S, 'p_crew')) for (const p of pals(S)) palHit(S, p);
+      if (!pay && has(S, 'x_spire_count')) S.wire = Math.min(3, (S.wire || 0) + 1);
       if (c.steps) S.free += c.steps;
       if (c.late && T.length) S.late.push({ id: c.id, ids: T.map(e => e.id), a, f: c.late });
       if (has(S, 'czero') && !c.cost) give(S, m, 'guard', sc(S, 'guard', 3));
@@ -2528,6 +2548,7 @@ const FT = (() => {
     S.back1 = 0;
     S.keep = 0;
     S.nil = 0;
+    S.wire = S.slip = 0;
     S.breath = maxBreath(S);
     S.tk = S.rushed = 0;
     feet(S);
@@ -3157,6 +3178,7 @@ const FT = (() => {
     S.breath = Math.max(0, maxBreath(S) + low + S.nbreath + (has(S, 'save') ? Math.min(1, S.saveB || 0) : 0) + (has(S, 'bheld') && S.stood >= 2 ? 1 : 0));
     S.order = null;
     S.nil = 0;
+    S.wire = S.slip = 0; /* 15.0: Shock waiting for the next hit (the Telegraph Office), a free card waiting (the Slipway) */
     S.moved = 0;
     S.tug = 0;
     S.walked = 0;
@@ -4073,7 +4095,7 @@ const FT = (() => {
   // a: where it is aimed. Raise then says what that one keeps
   X.text = (S, c, a) => {
     const s = (k, n) => sc(S, k, n || 0),
-      f = c.fx || {};
+      f = S.wire && (c.v || c.by) ? { ...c.fx, shock: (c.fx?.shock || 0) + S.wire } : c.fx || {};
     const v = c.by === 'guard' ? S.me.g : c.v ? s('strike', c.v) + (S.me.st.might || 0) : 0,
       D_ = c.raise && DEAD[c.raise];
     const M = {
@@ -4112,6 +4134,7 @@ const FT = (() => {
     for (const k in f)
       if (f[k] && no(new RegExp(WORDS[k].n.replace(/ed$/, ''))))
         t += k === 'weak' || k === 'exposed' ? ` ${f[k] > 1 ? f[k] + ' ' : ''}${WORDS[k].n}.` : ` ${M[k]} ${WORDS[k].n}.`;
+    if (c.use && f[c.per]) t = t.replace(/Then (its|the) Chill is gone/, `Then ${f[c.per]} Chill is left`);
     if (c.push && no(/[Ss]hove/)) t += ` Shoved ${c.push}.`;
     if (c.draw && no(/[Dd]raw/)) t += c.draw > 1 ? ` Draw ${c.draw} cards.` : ' Draw a card.';
     if (c.guard && no(/Guard/)) t += ` ${M.g} Guard.`;
@@ -4128,6 +4151,7 @@ const FT = (() => {
       t = t
         .replace(/ takes (.+?) its Poison/, ' each take $1 their Poison')
         .replace(' strikes a friend within 2 squares of it', ' each strike a friend within 2 squares of them')
+        .replace('for each Chill on it. Then its Chill is gone', 'for each Chill on them. Then their Chill is gone')
         .replace('double its Bleed', 'double their Bleed')
         .replace('Your dead go and strike it now', 'Your dead go and strike the first of them now')
         .replace('It turns its back', 'They turn their backs')
