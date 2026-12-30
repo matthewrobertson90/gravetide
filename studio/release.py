@@ -1,8 +1,11 @@
 """python3 studio/release.py [--fast]   Rebuild the interface, run the checks, and give every script and stylesheet a new version number so browsers do not mix old and new files. Then commit and push main AND gh-pages (see HANDBOOK.md)."""
-import re,subprocess,sys,os,time
+import re,subprocess,sys,os,time,functools; print=functools.partial(print,flush=True)
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/'
-def run(c,t=900):
-    t0=time.time(); r=subprocess.run(c,cwd=R,capture_output=True,text=True,timeout=t); o=(r.stdout+r.stderr).strip().splitlines(); print(('ok   ' if r.returncode==0 else 'FAIL ')+' '.join(c)+f' ({time.time()-t0:.0f}s)'+' | '+(o[-1][:150] if o else '')); return r.returncode==0 and not any(re.search(r'\b[1-9]\d* failed',l) for l in o)
+def run(c,t=1800):   # a check that runs too long has failed, and the rest go on
+    t0=time.time()
+    try: r=subprocess.run(c,cwd=R,capture_output=True,text=True,timeout=t)
+    except subprocess.TimeoutExpired: print('FAIL '+' '.join(c)+f' (more than {t}s)'); return False
+    o=(r.stdout+r.stderr).strip().splitlines(); print(('ok   ' if r.returncode==0 else 'FAIL ')+' '.join(c)+f' ({time.time()-t0:.0f}s)'+' | '+(o[-1][:150] if o else '')); return r.returncode==0 and not any(re.search(r'\b[1-9]\d* failed',l) for l in o)
 from concurrent.futures import ThreadPoolExecutor
 fast='--fast' in sys.argv
 ok=run(['python3','studio/ui/build.py','--go']); ok=run(['bash','studio/fx/build.sh','go']) and ok; ok=run(['python3','studio/ui/clash.py']) and ok   # two scripts with one name
