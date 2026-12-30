@@ -130,8 +130,8 @@ const CARDS = {
   barrel: { n: 'Tar Barrel', cls: 'pyre', cost: 1, ty: 'move', art: 'tar', look: 'tar', aim: 'dir', area: 'line', len: 5, stop: 1, v: 4, fx: { exposed: 2 }, push: 2, dbl: 'burn', rung: 16, tx: 'First in a line of {len}: {v}, 2 Exposed, shoved {push}. Its Burn doubles, once a turn for each.' },
   // 15.0: the Lamp Room and the Winch have cards of their own. crowd: its friends strike it too. keg: a lit one is put down. gather: whoever it lures comes first, then it lands within so many squares. breathPer: breath for each who ends next to you. flare: fires on the ground go up, that many at most for each monster
   itwas: { n: 'It Was Him', cls: 'pyre', cost: 1, ty: 'hit', art: 'itwas', look: 'hex', aim: 'foe', rng: 4, area: 'one', v: 4, fx: { exposed: 1 }, crowd: 1, rung: 4, tx: 'Hit one within {rng} for {v} and leave it Exposed. Then everyone next to it strikes it for {v} too.' },
-  keg: { n: 'Mind the Keg', cls: 'pyre', cost: 2, ty: 'set', el: 'fire', art: 'keg', look: 'detonate', aim: 'far', rng: 3, area: 'spot', rad: 1, empty: 1, keg: 22, rung: 4, tx: 'Stand a lit keg within {rng}. After their turn, or when anything hits it: {keg} to everyone next to it, you too.' },
-  rocks: { n: 'Onto the Rocks', cls: 'pyre', cost: 2, ty: 'hit', art: 'rocks', look: 'gravequake', aim: 'far', rng: 4, area: 'spot', rad: 3, lure: 2, gather: 1, v: 11, rung: 7, tx: 'Everyone within {rad} of a square walks {lure} to it. Then hit whoever is within 1 of it for {v}. A boss turns to it.' },
+  keg: { n: 'Mind the Keg', cls: 'pyre', cost: 2, ty: 'set', el: 'fire', art: 'keg', look: 'detonate', aim: 'far', rng: 3, area: 'spot', rad: 1, empty: 1, keg: 22, rung: 7, tx: 'Stand a lit keg within {rng}. After their turn, or when anything hits it: {keg} to every monster next to it.' },
+  rocks: { n: 'Onto the Rocks', cls: 'pyre', cost: 2, ty: 'hit', art: 'rocks', look: 'gravequake', aim: 'far', rng: 4, area: 'spot', rad: 3, lure: 2, gather: 1, v: 11, rung: 4, tx: 'Everyone within {rad} of a square walks {lure} to it. Then hit whoever is within 1 of it for {v}. A boss turns to it.' },
   come: { n: 'Come and See', cls: 'pyre', cost: 1, ty: 'move', el: 'fire', art: 'come', look: 'pyrehound', aim: 'self', area: 'ring', rad: 4, lure: 2, gather: 4, fx: { burn: 2 }, breathPer: 1, breathMax: 2, rung: 8, tx: 'Everyone within {rad} walks {lure} to you. {burn} Burn. 1 breath for each who ends next to you, 2 at most.' },
   quay: { n: 'Up Goes the Quay', cls: 'pyre', cost: 2, ty: 'hit', el: 'fire', art: 'quay', look: 'cindernova', aim: 'self', area: 'fires', flare: 3, v: 7, rung: 10, tx: 'Every fire on the ground goes up: {v} to whoever stands in it or next to it, from {flare} fires at most. Then they are out.' },
   // the Steeplejack: Shock, lines, rods. The third card in a turn brings Thunder
@@ -459,7 +459,7 @@ const CROSS = [
 RULES.x_wall_ledger = { f: 1, d: 'TODO.' };
 RULES.x_ledger_yard = { f: 1, d: 'TODO.' };
 RULES.x_yard_wall = { f: 1, d: 'TODO.' };
-RULES.x_kiln_lamp = { f: 1, d: 'When you end your turn, whoever has most Burn strikes a friend in reach, not you. A burning monster who strikes a friend leaves as much Burn on him, 3 times a turn.' };
+RULES.x_kiln_lamp = { f: 1, d: 'When you end your turn, whoever has most Burn strikes a friend in reach, not you. A burning monster who strikes a friend leaves as much Burn on him, once a turn.' };
 RULES.x_lamp_winch = { f: 1, d: 'Cards that cost 2 or more hit twice as hard whoever another card lured, turned, Weakened or Exposed this turn.' };
 RULES.x_winch_kiln = { f: 1, d: 'Cards that cost 2 or more also hit each burning monster for as much as its Burn. The Burn stays.' };
 RULES.x_spire_count = { f: 1, d: 'TODO.' };

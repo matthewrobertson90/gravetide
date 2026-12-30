@@ -1537,7 +1537,7 @@ const FT = (() => {
   };
   // a burning monster has struck a friend: the friend burns as well
   const spreads = (S, e, t) => {
-    if (e.st.burn && t.hp > 0 && has(S, 'x_kiln_lamp') && count(S, '_wick', 3)) give(S, t, 'burn', e.st.burn, 1);
+    if (e.st.burn && t.hp > 0 && has(S, 'x_kiln_lamp') && count(S, '_wick', 1)) give(S, t, 'burn', e.st.burn, 1);
   };
   // why he cannot be made to strike a friend. '' if he can
   X.whyFool = (S, e) =>
@@ -1780,7 +1780,7 @@ const FT = (() => {
         const e = mk(S, 'keg', a.y, a.c);
         e.pw = sc(S, 'strike', c.keg) + (m.st.might || 0);
         e.lit = 1;
-        if (c.spare) e.spare = 1; /* it does nothing to you and yours */
+        if (!c.rash) e.spare = 1; /* it does nothing to you and yours */
         if (c.fx) e.pfx = Object.fromEntries(Object.keys(c.fx).map(k => [k, wordN(S, k, c.fx[k])]));
         S.foes.push(e);
         emit(S, { t: 'spawn', id: e.id, how: 'called' });

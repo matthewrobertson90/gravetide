@@ -36,8 +36,8 @@ const text = (S, id) => FT.text(S, S.K.cards[id]);
 
 // ---------- Mind the Keg ----------
 { const S = play(board([['husk', 5, 4], ['husk', 3, 4], ['husk', 5, 7]], ['keg']), 'keg', 6, 4), k = S.foes.find(e => e.prop); ok(k?.lit && k.y === 6 && k.pw === KEG, 'a lit one stands there'); eq(lost(S), [0, 0, 0], 'nothing yet'); ends(S, 'keg'); eq(lost(S), [KEG, 0, 0], 'after their turn it goes off'); eq(S.me.hp, S.me.max, 'two squares away you are out of it'); ok(!S.foes.some(e => e.prop && e.hp > 0), 'and it is gone'); }
-{ const S = play(board([['husk', 5, 4]], ['keg']), 'keg', 7, 4); S.breath = 0; ends(S, 'too near'); eq(S.me.max - S.me.hp, 17, 'next to it, it hurts you as any keg does'); }
-{ const S = play(board([['husk', 5, 4]], ['keg'], { lines: { keg: [GEAR.PATCH.p_keg2.m, GEAR.PATCH.p_keg1.m] } }), 'keg', 6, 5); S.me.y = 7; S.me.c = 4; ends(S, 'careful'); eq([S.me.max - S.me.hp, lost(S)[0], burn(S)[0]], [0, KEG, 6], 'the careful one spares you, the tarred one leaves Burn'); }
+{ const S = play(board([['husk', 5, 4]], ['keg']), 'keg', 7, 4); S.breath = 0; ends(S, 'near'); eq(S.me.max, S.me.hp, 'your own keg spares you'); }
+{ const S = play(board([['husk', 5, 4]], ['keg'], { lines: { keg: [GEAR.PATCH.p_keg2.m, GEAR.PATCH.p_keg1.m] } }), 'keg', 6, 5); S.me.y = 7; S.me.c = 4; S.breath = 0; ends(S, 'rash'); eq([S.me.max - S.me.hp, lost(S)[0], burn(S)[0]], [17, KEG * 1.5, 6], 'the rash one hurts you as any keg does, the tarred one leaves Burn'); }
 { const S = play(play(board([['husk', 5, 4], ['husk', 5, 5]], ['keg', 'lob']), 'keg', 6, 4), 'lob', 6, 4); eq(lost(S), [KEG, KEG], 'hit by a card it goes off at once'); ends(S, 'and not again'); }
 { const S = board([['husk', 5, 4]], ['keg']); eq(FT.aims(S, 0).some(a => a.y === 5 && a.c === 4), false, 'not on top of somebody'); const N = FT.copy(S); FT.play(N, 0, FT.aims(N, 0)[0]); eq(S.foes.length, 1, 'the copy has the keg, you have not: Undo'); ok(!JSON.stringify(N).includes('undefined') && JSON.parse(J({ ...N, K: 0, w: 0 })).foes.some(e => e.pw), 'it is saved with the fight'); }
 { const S = play(board([['husk', 5, 4]], ['keg'], { r: ['triple'] }), 'keg', 6, 4); ends(S, 'yours'); eq(lost(S), [KEG], 'your keg is not one of them: Crossed Lines leaves it alone'); }
@@ -60,7 +60,7 @@ const text = (S, id) => FT.text(S, S.K.cards[id]);
 
 // ---------- The Chandlery ----------
 { const S = board([['husk', 5, 4], ['husk', 5, 5], ['husk', 2, 0]], [], { r: ['x_kiln_lamp'], walk: 1 }); S.foes[0].st.burn = 6; S.foes[2].st.burn = 4; const m = FT.mad(S); eq(m?.id, S.foes[0].id, 'the one who burns most, if he has a friend in reach'); const T = FT.threat(S); ok(!Object.values(T).some(q => q.strike.includes(m.id)), 'the board does not say he comes for you'); ok(FT.reach(S, m) && !S.foes[0].fool, 'a question leaves him as he is'); const h = S.foes[1].hp; ends(S, 'mad'); ok(S.foes[1].hp < h && S.foes[1].st.burn > 0, 'he strikes his friend, who burns now: ' + J(S.foes[1].st)); }
-{ const S = board([['husk', 5, 4], ['husk', 5, 5], ['husk', 4, 4], ['husk', 6, 4], ['husk', 5, 3]], ['itwas'], { r: ['x_kiln_lamp'] }); for (const e of S.foes.slice(1)) e.st.burn = 5; play(S, 'itwas', 5, 4); eq(burn(S)[0], 15, 'burning friends who strike him leave theirs, three times a turn'); }
+{ const S = board([['husk', 5, 4], ['husk', 5, 5], ['husk', 4, 4], ['husk', 6, 4], ['husk', 5, 3]], ['itwas'], { r: ['x_kiln_lamp'] }); for (const e of S.foes.slice(1)) e.st.burn = 5; play(S, 'itwas', 5, 4); eq(burn(S)[0], 5, 'a burning friend who strikes him leaves his, once a turn'); }
 { const S = board([['husk', 5, 4], ['husk', 1, 0]], [], { r: ['x_kiln_lamp'] }); S.foes[0].st.burn = 6; eq(FT.mad(S), null, 'alone he keeps his head'); }
 { const S = board([['b_crab', 2, 3], ['husk', 5, 4]], [], { r: ['x_kiln_lamp'] }); S.foes[0].st.burn = 9; eq(FT.mad(S), null, 'a boss has no friends'); }
 
@@ -90,5 +90,5 @@ for (const w of ['lamp', 'winch']) { const T = GEAR.TREE.filter(q => q.w === w &
 for (const [w, k] of [['kiln', 9], ['lamp', 8], ['winch', 6]]) ok(Object.values(CARDS).filter(c => (!c.cls || c.cls === 'pyre') && WORKS[w].ok(c)).length >= k, w + ' has cards enough');
 for (const id of X3) { const c = CROSS.find(c => c.id === id); ok(c.n && c.s && !/TODO/.test(c.n + RULES[c.r].d), id + ' has its words'); }
 { const h = GEAR.fresh('pyre'); h.lvl = 30; h.gear.off = GEAR.named(78, 9); ok(GEAR.rulesOf(h.gear.off).x_lamp_winch, "the Donkey's Lantern carries a crossing"); h.deck = ['rocks', 'keg', 'itwas', 'smoke', 'lob', 'shutter']; const K = GEAR.kit(h); eq(K.cards.rocks.lure, 3, 'and draws them further'); ok(!/undefined/.test(J(GEAR.lines(h.gear.off, K.s))), 'its words'); }
-{ const h = GEAR.fresh('pyre'); eq(GEAR.PICKS.pyre[0], ['itwas', 'keg'], 'one for the Lamp Room, one for the Winch'); ok(GEAR.PICKS.pyre[0].every(k => !GEAR.cardsOf('pyre', 2, h).includes(k)), 'the choice is one: neither is there anyway'); }
+{ const h = GEAR.fresh('pyre'); eq(GEAR.PICKS.pyre[0], ['itwas', 'rocks'], 'one for the Lamp Room, one for the Winch'); ok(GEAR.PICKS.pyre[0].every(k => !GEAR.cardsOf('pyre', 2, h).includes(k)), 'the choice is one: neither is there anyway'); }
 console.log(n, 'checks', bad ? bad + ' failed' : 'all well'); process.exitCode = bad ? 1 : 0;

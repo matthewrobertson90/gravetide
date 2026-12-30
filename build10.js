@@ -1017,18 +1017,19 @@ const GEAR = (() => {
       'Whoever Mind the Keg catches also burns: {6burn} Burn.',
       c => {
         c.fx = { ...c.fx, burn: (c.fx?.burn || 0) + 6 };
-        c.tx += ' {burn} Burn on monsters.';
+        c.tx += ' It leaves {burn} Burn on them.';
       },
       'Tarred'
     ),
     p_keg2: P(
       'keg',
-      'Mind the Keg does nothing to you or yours.',
+      'Mind the Keg does half as much again, and hurts you as well.',
       c => {
-        c.spare = 1;
-        c.tx = c.tx.replace('you too', 'but not you or yours');
+        c.rash = 1;
+        c.keg *= 1.5;
+        c.tx = c.tx.replace('every monster next to it', 'everyone next to it, you too');
       },
-      'Careful'
+      'Rash'
     ),
     p_rocks1: P(
       'rocks',
@@ -1938,7 +1939,7 @@ const GEAR = (() => {
   // nothing that opens at level 9 or later: those are what a class is built round, and two of them together beat every boss on the first maps
   X.PICKS = {
     reaver: [['lastcall', 'volley'], ['turn', 'eye']], // in among them for Might, or hit three from where you stand; let one hit another, or open a crowd to every blow
-    pyre: [['itwas', 'keg'], ['volley', 'eye']], // 15.0: the Lamp Room or the Winch: set them on one of their own, or save up for one great blow; three small hits, or one opening
+    pyre: [['itwas', 'rocks'], ['volley', 'eye']], // 15.0: the Lamp Room or the Winch: have his friends strike him, or draw them together for one great blow; three small hits, or one opening
     storm: [['clap', 'volley'], ['bottle', 'eye']], // stand close and shove, or hit three from a distance; a light one that hurries Thunder, or an opening
     stalker: [['murk', 'turn'], ['rime', 'eye']], // poison them all from afar, or let them do it to each other; slow one down, or open a crowd
     binder: [['bury', 'eye'], ['volley', 'rime']] // spend your dead, or open a crowd to them; three small hits, or one that slows. One of the second two always hits: without one he fell on maps 5 and 6
