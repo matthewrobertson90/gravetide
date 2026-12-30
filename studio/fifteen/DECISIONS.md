@@ -28,7 +28,10 @@
 | The first point | Three plates like the choice of two cards: sign, name, what it is like, great stone, your cards for it | A line of Dot's; three marks on the tree; a page of text | Same gesture as the card choice after maps 1 and 2 |
 | What a tap on a plate does | Shows the way on the tree with the card of its great stone. Nothing is taken | Take the first stone at once | "Nothing is locked" has to be felt, not only said |
 | When it comes | Once, 0.7 seconds after the tree was first seen with a point to spend; later behind "Places" in the bar | Before the tree; at level 1; every time until a stone is taken | First the place, then the question |
-| No card for a place yet | Says which cards it wants | Leave the line out; mark the place as harder | True, and no recommendation |
+| Cards for a place he has none for yet | Under each place "Later:" with the next two cards of his class for it | Saying which kind of card it wants (built first: a new player read it as "not for you"); leaving the line out | The first point was half a choice while one place listed three cards and another none |
+| A crossing on that page | One line with one of them as an example | All three written out (too long for the Fold); a general sentence (built first: "told me nothing") | A crossing is understood the moment one is read |
+| Which card makes room for a new one, at first | The one that least of his things, stones and other cards go with | The last of the same sort, as it was: it offered to throw out his best card | He still chooses |
+| "You fall by N" | Everybody who would strike this turn is in N | Up to the blow that takes the last of him, as it was | More Guard seemed to make it worse |
 | Order of the three | As in the class's list | By how many cards he has for it | An order by cards would be a recommendation |
 | How far a place is | "1 of 2 stones, 3 of 4 cards, of both kinds" and the names of his cards | Only what is missing (as Skills says it) | On the tree the question is how near it is; Skills keeps the shorter line with its pips |
 | Changed tree | A card at the foot of the tree, one button; the harbour's Next line leads there until it is read | A sheet over the harbour; a letter from Dot | One thing at a time, and he sees his tree while he reads it |
