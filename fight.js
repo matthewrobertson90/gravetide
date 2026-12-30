@@ -613,13 +613,13 @@ const FT = (() => {
       by?.('din');
       if (t === S.me && S.struck && under(S, src, 'pile')) v *= 1 + R.pile * Math.min(R.pileMax, S.struck);
       by?.('pile');
-      if (!src.cap && under(S, src, 'lead') && near(S, src).some(e => e.cap && e.pk === src.pk)) v *= R.lead;
+      if (under(S, src, 'lead') && S.foes.some(e => e.cap && e.hp > 0 && e.pk === src.pk && gap(e, src) <= R.leadR)) v *= R.lead;
       by?.('lead');
       if (under(S, src, 'all')) v *= R.all;
       by?.('all');
     }
     if (mine && foe && under(S, t, 'ranks') && near(S, t).some(e => !e.slp && e.pk === t.pk)) v *= R.ranks;
-    if (mine && foe && under(S, t, 'all')) v *= R.all;
+    if (mine && foe && under(S, t, 'all')) v *= R.allMe;
     if (o.from && foe) {
       sd = side(t, ...o.from);
       if (t.slp) sd = dng(S, 'light') ? 0 : -1;
@@ -1018,7 +1018,7 @@ const FT = (() => {
     }
     return o;
   });
-  // Poison runs through shallows: whoever stands in water that hangs together has as much of it as the one who has most. After a card and at the end of a round, never in the middle of one: a card that hits several would feed itself
+  // Poison runs through shallows: whoever stands in water that hangs together, or next to it, has as much of it as the one who has most. After a card and at the end of a round, never in the middle of one: a card that hits several would feed itself
   const pool = (X.pool = (S, y, c) => {
     const o = shallow(S, y, c) ? [[y, c]] : [],
       seen = new Set(o.map(p => key(S, ...p)));
@@ -1032,13 +1032,20 @@ const FT = (() => {
       }
     return o;
   });
+  // all of the water somebody stands in or next to
+  const shores = (X.shores = (S, u) => {
+    const o = [],
+      seen = new Set();
+    for (const [y, c] of cellsOf(u).flatMap(([y, c]) => box(S, y, c, 1))) if (!seen.has(key(S, y, c))) for (const p of pool(S, y, c)) if (!seen.has(key(S, ...p))) seen.add(key(S, ...p)), o.push(p);
+    return o;
+  });
   const seep = S => {
     if (S.over || S.quiet) return;
     for (const u of awake(S).filter(e => e.st.poison).sort((a, b) => b.st.poison - a.st.poison)) {
       if (u.hp <= 0) continue;
       const n = u.st.poison,
-        P = cellsOf(u).flatMap(p => pool(S, ...p)),
-        L = P.length ? awake(S).filter(e => e !== u && (e.st.poison || 0) < n && P.some(p => is(e, ...p))) : [];
+        P = shores(S, u),
+        L = P.length ? awake(S).filter(e => e !== u && (e.st.poison || 0) < n && P.some(p => gapTo(e, ...p) <= 1)) : [];
       if (!L.length) continue;
       emit(S, { t: 'seep', id: u.id, L: P, ids: L.map(e => e.id) });
       for (const e of L) {

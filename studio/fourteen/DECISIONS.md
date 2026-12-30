@@ -206,8 +206,9 @@ Decisions of taste that were not in what he asked for. Asked: show how close a f
 ## Water
 | Decision | Chosen | Also considered | Why |
 |---|---|---|---|
-| Which ground | Shallows, for both | A new kind of ground; mud for Bleed and shallows for Poison; deep water that draws something to whoever bleeds beside it | One lesson, "water carries". It already answers Burn and Shock, and it lies on a third of the scenes, so nothing had to be drawn or laid out anew |
-| Poison | Every monster in the same water has as much as the one who has most, settled after each card and at the end of a round | It spreads as each card lands; half of it spreads; it flows only when somebody dies | While a card lands, one that hits five would feed itself five times over. Levelled afterwards it can be worked out in the head |
+| Which ground | Shallows, for both | A new kind of ground; mud for Bleed and shallows for Poison; deep water that draws something to whoever bleeds beside it | One lesson, "water carries". It already answers Burn and Shock, and it lies on a third of the scenes, so nothing new had to be drawn or explained |
+| More of it | Shallows on seven more scenes: the causeway, the yards, the islands | Leaving the scenes alone; water on every kind of ground | With 2% of the ground under water a rule about water is decoration. The wharf keeps its oil and the streets stay dry, so the kinds of ground stay different |
+| Poison | Every monster in or next to the same water has as much as the one who has most, settled after each card and at the end of a round | Only those standing in it (built first: it happened once in 25 maps); it spreads as each card lands; half of it spreads; it flows only when somebody dies | While a card lands, one that hits five would feed itself five times over. Levelled afterwards it can be worked out in the head |
 | Do you catch it | No, neither you nor yours | Yes, as with a blast on oil | Oil and your own fire do not burn you either until you walk in, and you must stand somewhere |
 | Bleed | A step out of shallows counts as two, for Bleed as well, for you too | Double in the water all the time; more Bleed while standing in it | It follows from a rule he knows, and it makes a shove, a drag and your own step worth a thought |
 | Bosses | Poison reaches them in water, Bleed does not count double | Neither; both | Water does not slow a boss, so a step of his is one step |
@@ -216,8 +217,8 @@ Decisions of taste that were not in what he asked for. Asked: show how close a f
 | Decision | Chosen | Also considered | Why |
 |---|---|---|---|
 | How many | Two: Follow Me and All at Once, always the same one for the same company | Three, with "he calls two more up"; any of the six first orders; drawn by lot | More to Come calls two already, and more bodies make a long fight longer. One for a company can be learned |
-| Follow Me | He comes himself, a square further each turn, and whoever stands next to him hits a quarter harder | He only gains Might; he stays back and heals | The one you could not reach walks into reach: a danger and a chance at once |
-| All at Once | They hit a quarter harder, and take a quarter more from you | They walk two squares further; only the harder blows | By then most of them stand next to you already, so walking says nothing. Both ways makes the end shorter and sharper instead of longer |
+| Follow Me | He comes himself, a square further each turn. He and whoever is within 2 squares hit half as hard again | Whoever is next to him hits a quarter harder (built first: measured, it did nothing and even helped the player); he only gains Might; he stays back and heals | The one you could not reach walks into reach: a danger and a chance at once |
+| All at Once | They hit half as hard again, and you hit them a quarter harder | A quarter both ways (built first: it cancelled itself out); three quarters harder (3 to 4 more fights lost in 100); they walk two squares further | By then most of them stand next to you already, so walking says nothing. Both ways makes the end shorter and sharper instead of longer |
 | The first order | Is replaced | Both hold | One order on the board, never two (`studio/twelve/RESEARCH.md`) |
 | When | At the end of the round in which half are down it is said; it holds a round later | At once; at half of his own life | You have one whole turn to beat him, and then it never comes. Frozen he cannot give it |
 | From which tier | 6 | 3, with captains; 8 | At 3 captains are new, at 5 the bells begin |

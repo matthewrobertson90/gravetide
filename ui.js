@@ -4095,7 +4095,7 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
     // bells, then what comes when all of them are rung
     dinPic = () => `<p class="g-dpic" aria-hidden="true">${Array.from({ length: FT.dinFull(S) }, (_, i) => `<i${S.rise || i < (S.din || 0) ? ' class="x"' : ''}></i>`).join('')}<s></s><em></em></p>`;
   // what the blows on you are made of, in one line. H: hits of ahead(). short: the largest thing besides his own strength, in two or three words, if it is worth a word
-  const MADE = { might: 'Might', weak: 'Weakened', exposed: 'you are Exposed', pinch: 'caught between two', corner: 'one of the last of them', din: 'the bells', pile: 'striking in turn', lead: 'next to the captain', all: ORDERS.all.n, swell: 'the Long Swell', else: 'the rest' },
+  const MADE = { might: 'Might', weak: 'Weakened', exposed: 'you are Exposed', pinch: 'caught between two', corner: 'one of the last of them', din: 'the bells', pile: 'striking in turn', lead: ORDERS.lead.n, all: ORDERS.all.n, swell: 'the Long Swell', else: 'the rest' },
     FROM = { ...MADE, exposed: 'Exposed', pinch: 'two sides', corner: 'the last of them', lead: ORDERS.lead.n },
     madeT = (e, H) => {
       const L = FT.madeOf(H),

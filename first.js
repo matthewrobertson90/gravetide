@@ -425,7 +425,7 @@ var GUIDE = (() => {
       ['keg', 6, S => S.foes.some(k => k.prop && k.k === 'keg' && k.hp > 0 && seen(S, k.y, k.c) && FT.awake(S).some(e => FT.gap(e, k) <= 1)), () => '<b>A powder keg.</b> Hit it, and everyone next to it is hurt.', 1],
       ['oil', 6, S => ground(S, FT.oil), () => '<b>That is oil.</b> Fire on one square runs through all of it.', 1],
       ['shallow', 6, S => ground(S, FT.shallow, 2), () => '<b>Those are shallows.</b> A step out of them counts as two.', 1],
-      ['seep', 0, S => FT.awake(S).some(e => e.st.poison && FT.cellsOf(e).some(p => { const P = FT.pool(S, ...p); return P.length && FT.awake(S).some(x => x !== e && x.st.poison && FT.cellsOf(x).some(c => P.some(q => q[0] === c[0] && q[1] === c[1]))); })), () => '<b>Poison runs through shallows.</b> Every monster in that water has it.', 1],
+      ['seep', 0, S => FT.awake(S).some(e => e.st.poison && (P => P.length && FT.awake(S).some(x => x !== e && x.st.poison && P.some(([y, c]) => FT.gap(x, { y, c, s: 1 }) <= 1)))(FT.shores(S, e))), () => '<b>Poison runs through shallows.</b> Every monster in or by that water has it.', 1],
       ['wade', 0, S => FT.awake(S).some(e => e.st.bleed && e.s !== 2 && FT.shallow(S, e.y, e.c)), () => '<b>One of them is bleeding in the shallows.</b> Shoved out, it bleeds twice.', 1]
     ],
     MINE = {

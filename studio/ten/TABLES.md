@@ -316,8 +316,8 @@ When he falls: the rest Weakened for 2 turns, his purse yours, times 2 if at lea
 | On the Double | Each of them walks a square further. | Stand where only one can reach you. |  | 5 |
 | More to Come | Every third turn he calls two more. | Beat the captain, or stand on the hatches. |  | 5 |
 | Pile In | Each blow that lands on you makes the next one that turn a quarter harder. | Stand where few of them can reach you. |  | 6 |
-| Follow Me | He comes for you himself, and walks a square further. Whoever stands next to him hits a quarter harder. | He is in reach now: beat him, or shove them away from him. |  | 16 |
-| All at Once | Each of them hits a quarter harder, and takes that much more from you. | Finish them quickly, and keep Guard for the blows. |  | 14 |
+| Follow Me | He comes for you himself, and walks a square further. He and whoever is within 2 squares of him hit half as hard again. | Beat him as he comes, or shove the others away from him. |  | 16 |
+| All at Once | Each of them hits half as hard again, and you hit them a quarter harder. | Finish them quickly, and keep Guard for the blows. |  | 14 |
 
 ## The ground
 The board is 9 wide and 10 deep. 1 free squares before the first card. Caught between two: both hit 1.5 times as hard. 3 or fewer left and nobody on his way: they walk a square further.
@@ -325,7 +325,7 @@ The board is 9 wide and 10 deep. 1 free squares before the first card. Caught be
 | What | What it does |
 |---|---|
 | Oil | Fire on one square of it runs through all of it, and burns whoever stands there. Fire from your own cards burns you only if you walk into it. |
-| Shallows | A step out of it counts as two, for Bleed as well. No fire takes on it, and it puts out Burn on you. Poison runs through the water: every monster in it has as much as the one who has most. |
+| Shallows | A step out of it counts as two, for Bleed too. No fire takes on it, and it puts out Burn on you. Poison runs through it: every monster in or next to the same water has as much as the one who has most. You do not catch it. |
 | Hatch | Those who come later come up here. End your turn on it, or have one of yours do it, and he stays down, but his blows hurt whoever stands there. Two turns in a row, and he drowns. A rod or a decoy holds him once, then breaks. |
 | Powder keg | Goes off when anything hits it, and hurts everyone next to it, you too. It can be shoved and dragged. |
 
@@ -337,9 +337,9 @@ A chart has one of these, by its number, and always the same. How many of its sc
 | Kind | What it says | Scenes | Hatches | Kegs | Oil | Shallows | Deep water |
 |---|---|---|---|---|---|---|---|
 | Streets | House fronts and alleys. Few of them can reach you at a time, but shots carry far. | 5 | 5 | 5 | 0 | 0 | 0 |
-| The causeway | A road with deep water on both sides. Anyone small shoved off it drowns. | 5 | 5 | 2 | 0 | 2 | 5 |
-| Open yards | Room to walk, and no wall at your back. Hatches on either side. | 5 | 5 | 5 | 0 | 0 | 0 |
-| Islands | Ground in pieces, with water between. Every crossing is narrow. | 5 | 5 | 1 | 0 | 3 | 5 |
+| The causeway | A road with deep water on both sides. Anyone small shoved off it drowns. | 5 | 5 | 2 | 0 | 5 | 5 |
+| Open yards | Room to walk, and no wall at your back. Hatches on either side. | 5 | 5 | 5 | 0 | 2 | 0 |
+| Islands | Ground in pieces, with water between. Every crossing is narrow. | 5 | 5 | 1 | 0 | 5 | 5 |
 | The wharf | Powder kegs and spilt oil. Fire and blasts hurt you as well as them. | 5 | 5 | 5 | 5 | 0 | 4 |
 | Among the wrecks | Broken hulls and shallows. A step out of the shallows counts as two. | 5 | 5 | 2 | 0 | 5 | 0 |
 
