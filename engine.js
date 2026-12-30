@@ -79,7 +79,9 @@ const newHero = cls => {
     folkOwe: [],
     folkAt: { n: 0, last: 0, lost: {} },
     // what Dot said after the last falls (hints.js)
-    tip: { l: [], r: null }
+    tip: { l: [], r: null },
+    // how the tree lies that he knows: 15 since 15.0 (mendHero)
+    tv: 15
   };
   if (typeof EG !== 'undefined') EG.migrate(h);
   return h;
@@ -97,6 +99,7 @@ function mendHero(h) {
   /* made before the sea was written down */
   // made before 14.0: whoever is made since has h.opn from the start, so this is asked once in a character's life
   if (h.opn === undefined && typeof OPEN !== 'undefined') h.opn = OPEN.was(h);
+  /* a save from before 15.0 does not say how its tree lies */ if (h.tv === undefined) h.tv = 0;
   for (const k in f) if (h[k] === undefined || (h[k] === null && f[k] !== null)) h[k] = f[k];
   for (const k in f) if (typeof f[k] === 'number' && k !== 'at') h[k] = N(h[k], 0, 1e12, f[k]);
   h.v = 10;
@@ -376,7 +379,7 @@ const practice = (h, t) => {
   t = clamp(Math.round(t), 1, Math.min(16, Math.max(1, h.maxTier)));
   return { id: 'practice', practice: 1, n: 'Practice', tier: t, bio: 0, packs: 1, fork: 0, danger: {}, rules: {}, seed: Math.floor(rng() * 2147483647) };
 };
-// the first map won with a place that works: once for each of the fifteen
+// the first map won with a place that works: once for each of the fifteen, and for each crossing
 const FIRSTWITH = { graft: 2, rig: 1 };
 function firstWith(h, K) {
   const L = K.wk.filter(w => w.at && !h.wins[w.w]).map(w => w.w);

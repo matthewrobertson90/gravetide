@@ -4,7 +4,7 @@ if (process.env.E) (0, eval)(process.env.E);
 if (process.env.TUNE) { const [gl, gb, x, bo] = process.env.TUNE.split(',').map(Number); T10.growL = gl; T10.growB = gb; const n = GEAR.need; GEAR.need = l => Math.round(n(l) * x); if (bo) { GEAR.PAY.boss = bo; } }
 let sd = 1; globalThis.rng = () => { sd = (sd * 48271) % 2147483647; return sd / 2147483647; };
 const T = GEAR.TREE, bossA = ['b_crab', 'b_brute', 'b_saint', 'b_dredge'], ALLB = Object.keys(BOSS).filter(b => !['b_harbour', 'b_tide'].includes(b)); if (process.env.A) SHORE.full = 0;
-const pathTo = (h, r) => { const G = T.find(n => n.r === r); if (!G || h.tree.includes(G.id)) return []; const from = {}, q = [...h.tree]; for (const x of q) from[x] = -1; while (q.length) { const x = q.shift(); if (x === G.id) { const o = []; let p = x; while (from[p] !== -1) { o.unshift(p); p = from[p]; } return o; } for (const a of T[x].adj) if (!(a in from)) { from[a] = x; q.push(a); } } return []; };
+const pathTo = (h, r) => { const G = T.find(n => n.r === r); if (!G || h.tree.includes(G.id)) return []; const from = {}, q = [...h.tree]; for (const x of q) from[x] = -1; while (q.length) { const x = q.shift(); if (x === G.id) { const o = []; let p = x; while (from[p] !== -1) { o.unshift(p); p = from[p]; } return o; } for (const a of T[x].adj) if (!(a in from) && T[a].k !== 'start') { from[a] = x; q.push(a); } } return []; };
 // what he plays now: his own plan, or the one before it while its place is out of reach (early in plans.js)
 const stage = (h, P) => (P.early && h.lvl < P.early[1] ? PLANS[P.early[0]] : P);
 // spends everything it can on its plan. Changing over is free: the stones come back, the rigs come out, and the line on a card he no longer plays is only an amount until something better is found
