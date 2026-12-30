@@ -1,4 +1,5 @@
-# START HERE: after 14.0 (30 Dec 2026)
+# START HERE: after 14.1 (30 Dec 2026)
+14.1: how near a fall was and a short way back, water that carries Poison and tears a Bleed open, a second order at half a company (`CHANGELOG.md`, `studio/fourteen/DECISIONS.md` at the end). To go back: `release-14.0`. **Ask him:** does he use the water on purpose; is a second order felt as a turn of the fight or as one more sign; does he press Try again?
 14.0 took the errands away: Next follows the charts, the shore and the way down are temptations with a stake, finds go into the pack (`CHANGELOG.md`). Why and how: `studio/fourteen/`. To go back: `release-13.1`, `release-13.0`, `release-12.1`.
 **Ask the owner first:**
 1. Does he now go to the shore or down the street by himself, or does he forget that they are there? If he forgets: make the temptation larger, never bring the errands back.

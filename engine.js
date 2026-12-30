@@ -189,7 +189,8 @@ function mendHero(h) {
         }
     const as = A(h.tree);
     L.sort((a, b) => (a === s ? -1 : b === s ? 1 : as.indexOf(a) - as.indexOf(b)));
-    while (L.length > h.lvl + h.bonusPts) {
+    /* a stone whose rule he also wears has given its point back (GEAR.points) */
+    while (L.length > h.lvl + h.bonusPts + GEAR.doubled({ tree: L, gear: h.gear }).length) {
       const i = L.findLastIndex(x => GEAR.canDrop({ tree: L }, x));
       if (i < 1) break;
       L.splice(i, 1);
