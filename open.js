@@ -1575,7 +1575,10 @@ const OPEN = (() => {
   // whom you go after, at any time while he sleeps, and on a trip as well (R): the new one stands where the old one stood, among the same people
   X.huntPick = (h, i, R) => {
     const H = X.hunt(h),
-      p = R && huntPack(R.w);
+      p = R && huntPack(R.w),
+      P = !R && h.pending?.map?.open && h.pending.w,
+      u = P && huntPack(P);
+    if (u && u.mem.length && !u.done && h.pending.S.ps[u.i] === 2) return false; // the fight with him is only waiting
     if (!H?.L[i] || (R && (R.over || (p.mem.length && !p.done && R.S.ps[p.i] === 2)))) return false;
     h.open.hunt.on = i;
     if (R) {
@@ -1872,7 +1875,7 @@ const OPEN = (() => {
   X.stepText = h => {
     const s = step(h),
       m = h.open?.ms;
-    if (!s) return '';
+    if (!s || know(h)) return ''; // all of it is done already, and it pays at the next place he beats
     const p = MS[m.id].p,
       A = L => (L.length > 1 ? L.slice(0, -1).join(', ') + ' and ' + L[L.length - 1] : L[0]);
     if (s.chart) return `${s.t}${ATL[m.cid || s.cid] ? ` at ${ATL[m.cid || s.cid].n}` : ''}. The chart is in your case`;

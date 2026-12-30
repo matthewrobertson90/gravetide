@@ -120,9 +120,12 @@ const uHunt = (() => {
   };
   X.pick = (R, i, ask) => { if (OPEN.huntPick(R.h, i, R)) { sfx('card'); FIGHT.paint(); } X.sheet(R, ask, X.won); };
   // the moment itself: the thing, alone, and put on here if it is something to wear. Only then the next three
+  // is what was found (w) what he hunted for (q)
+  X.same = (w, q) => !!q && w.k === q.k && (w.k === 'item' ? w.it.id === q.it.id : w.k === 'rig' ? w.r === q.r : w.c === q.c && w.n === q.n);
   X.prize = (R, ask, q) => {
     let keep = 0; const it = q.k === 'item' && R.h.bag.find(x => x.id === q.it.id), won = `${who(q)} ${pro(q)[3]} beaten`, to = () => document.querySelector('#fight .g-pack'),
       next = () => { if (it && !keep && R.quiet) { uTwear(it); R.kit(); FT.refit(R.S, R.K); FIGHT.hand(); } pend(); FIGHT.paint(); X.sheet(R, ask, 1); };
+    const g = R.S.got.findLast(g => X.same(g, q)); if (g) g.sh = g.hz = 1; /* held up here: neither the pack nor the end of the trip has it a second time */
     (R.w.o.hz ??= []).push(it ? { k: 'item', it: { ...it } } : q.k === 'rig' ? { k: 'rig', r: q.r, n: 1 } : { k: 'ember', c: q.c, n: q.n });
     const p = q.k === 'item' ? uPrize.item(it || q.it) : q.k === 'rig' ? { r: 2, z: 3, art: art(q), n: name(q), lines: [RIGS[q.r].d] } : { r: 2, z: 3, art: art(q), n: name(q), lines: ['Embers change something you have found, for good. In Gear, touch what you wear, then Embers.'] };
     p.kind = p.kind ? `${won}. ${p.kind}` : won;
@@ -156,7 +159,13 @@ const uHunt = (() => {
     const d = due;
     due = null;
     if (!d || R.over) return;
-    setTimeout(() => { if (C === R && R.quiet && !R.over && ask.hidden) X.prize(R, ask, d); }, calm() ? 200 : 700);
+    // it waits for whatever is open just then, or for a fight he has walked into, and is never dropped
+    const show = () => {
+      if (C !== R || R.over) return;
+      if (!R.quiet || !ask.hidden || !$('ov').hidden || uPrize.up()) return void setTimeout(show, 250);
+      X.prize(R, ask, d);
+    };
+    setTimeout(show, calm() ? 200 : 700);
   };
   return X;
 })();

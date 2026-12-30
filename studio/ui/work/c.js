@@ -338,8 +338,7 @@ const FIGHT = (() => {
     const w = e.what;
     Object.assign(e, lootT(w));
     if (w.k === 'salt' || typeof uPack === 'undefined') return;
-    const same = won && w.k === won.k && (w.k === 'item' ? w.it.id === won.it.id : w.k === 'rig' ? w.r === won.r : w.c === won.c && w.n === won.n);
-    if (same) w.sh = w.hz = 1; /* what he hunted for: it is held up by itself in a moment (hunt.js) */
+    const same = uHunt.same(w, won); /* what he hunted for: it is held up by itself in a moment (hunt.js) */
     const q = uPack.rank(C, w);
     e.stage = !same && w.k === 'item' && (w.it.r > 2 || once_('find', h.st?.maps > 2)) ? 1 : 0;
     e.pack = !e.stage;
