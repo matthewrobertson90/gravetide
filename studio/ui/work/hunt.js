@@ -162,7 +162,7 @@ const uHunt = (() => {
     // it waits for whatever is open just then, or for a fight he has walked into, and is never dropped
     const show = () => {
       if (C !== R || R.over) return;
-      if (!R.quiet || !ask.hidden || !$('ov').hidden || uPrize.up()) return void setTimeout(show, 250);
+      if (!R.quiet || !ask.hidden || !$('ov').hidden || uPack.up() || uPrize.up()) return void setTimeout(show, 250);
       X.prize(R, ask, d);
     };
     setTimeout(show, calm() ? 200 : 700);

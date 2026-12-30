@@ -52,6 +52,16 @@ with Town(690,735,bot=False) as t:
     # a great stone uses the stage, and after it the tree can be used
     t.js("()=>{C.map.left=1;C.S.over='lost';FIGHT.over(0)}"); g.wait_for_function("()=>!$('ov').hidden",timeout=30000); t.js("()=>{uSkip();acts._go?.();h.pick=null;shut();h.tree=[h.tree[0]];changed();town('tree')}"); g.wait_for_timeout(500)
     t.js("()=>{let b=null;for(const q of GEAR.TREE.filter(q=>q.k==='great')){const p=UT.route(q.id);if(p.length&&(!b||p.length<b.length))b=p}UT.take(b)}"); g.wait_for_function("()=>$('prize')?.classList.contains('s4')",timeout=60000); ok('great stone' in t.js("()=>$('prize').innerText"),'a great stone is held up'); g.wait_for_timeout(400); g.locator('#prize .go').click(); g.wait_for_timeout(1800); ok(t.js("()=>!UT.state().anim&&!$('prize')"),'and then it is lit')
+    # what is next: the end of a map and the harbour say the same, although the chart for it is not in the case yet
+    t.js("()=>{h.st.maps=9;h.sea=h.maxTier=6;h.done={m0:6,m1:6,m3:6};h.charts=[EG.mk('m0',2)];h.log=[];save();shut();const M=EG.build(h,{chart:{id:7,cid:'m4',t:6,r:0,m:[],aim:null}});M.aim=null;M.soul=null;mapGo(M)}"); g.wait_for_function("()=>C&&!$('fight').hidden&&F&&!F.open&&!FIGHT.A.busy",timeout=90000); t.js("()=>{C.map.left=1;C.S.over='lost';FIGHT.over(0)}"); g.wait_for_function("()=>!$('ov').hidden",timeout=30000)
+    for i in range(20):
+        if t.js("()=>!!document.querySelector('.nxg')"): break
+        t.js("()=>{uSkip();acts._go?.()}"); g.wait_for_timeout(300)
+    a=t.js("()=>document.querySelector('.nxg')?.innerText.replace(/^Next\\s*/i,'')"); b=t.js("()=>{h.pick=null;shut();HB.open('slip');return uGoal(h).say}"); ok(a and a.strip()==b,f'the end of the map says {a}, the harbour {b}')
+    # the one he hunted falls, and he opens his pack in the same moment: the thing waits until he has closed it, and is still held up
+    t.js("()=>{h.sea=h.maxTier=8;h.st.maps=30;h.pending=null;h.log=[];OPEN.hunt(h);mapGo(OPEN.go(h,'marsh'))}"); g.wait_for_function("()=>C&&!$('fight').hidden&&F&&!F.open&&!FIGHT.A.busy",timeout=90000)
+    t.js("()=>FIGHT.act(R=>{const S=R.S,p=R.w.packs.find(p=>p.kind===6);for(const m of p.mem)for(const w of [m.wears&&{k:'item',it:m.wears},m.carry])if(w){S.got.push(w);S.ev.push({t:'loot',what:w,y:S.me.y-1,c:S.me.c})}S.foes=S.foes.filter(e=>e.pk!==p.i);S.ps[p.i]=2;OPEN.after(R);return 1})"); g.wait_for_function("()=>!FIGHT.A.busy",timeout=30000); t.js("()=>uPack.open('found')"); g.wait_for_timeout(2000)
+    a=t.js("()=>[!uPrize.up(),uPack.up(),uPack.things(C).length]"); ok(a==[True,True,1],f'nothing over the open pack, and the thing is in it {a}'); t.js("()=>uPack.shut()"); g.wait_for_function("()=>uPrize.up()",timeout=15000); ok(t.js("()=>uPack.things(C).length")==1,'held up once he has closed it, and it counts once'); t.js("()=>{uPrize.kill();C.S.over='home';FIGHT.over(0)}"); g.wait_for_timeout(1500); t.js("()=>{uSkip();shut()}")
     # the opening waits on every picture
     t.js("()=>{window.O=0;DB.gdone=0;const m=mapGo;guideStart(h)}"); g.wait_for_timeout(6500); ok(t.js("()=>$('gopen')?.dataset.i")=='0','the first picture stays')
     for i in range(1,4): g.locator('#gopen .go').click(); g.wait_for_timeout(500); ok(t.js("()=>$('gopen')?.dataset.i")==str(i),f'picture {i+1}')

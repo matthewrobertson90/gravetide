@@ -361,6 +361,7 @@ function uLayOut(P, seen, done) {
       revealT = [];
       for (const b of [...small, ...rest.map(at)]) b?.classList.add('sh', 'fast');
       BEATS.land(2);
+      for (const it of P.stage) if (!at(it)?.classList.contains('sh')) at(it)?.classList.add('due'); // tapped before their places were lit
       const i = P.stage.findIndex(it => !at(it)?.classList.contains('sh'));
       i < 0 ? end() : later(() => stage(i), 0.15);
     }
@@ -630,7 +631,7 @@ function finish(run = C) {
       pickN = !!h.pick?.length && !uJust,
       post = !uShutT('post'),
       sets = post ? Object.keys(r.letters).map(id => ({ id, L: LETTER[id], have: h.letters[id] || 0, n: r.letters[id] })) : [],
-      g = uGoal(h),
+      g = (GOAL.ensure(h), uGoal(h)) /* the harbour would find him the same chart a moment later, and then say another step */,
       trk = (n, a, b, art, cl = '', x = '') =>
         `<div class="set ${cl}" ${x}>${art}<span class="sp"><span class="sr"><b>${esc(n)}</b><em class="k-num">${a}</em></span><span class="k-track"><i style="width:${b}%"></i></span></span></div>`,
       /* a shore, a corner or the bell has a page of its own in the harbour (uRise), the way down its own sight: this is for the rest */ back = GOAL.big(r.rise).length ? '' : GOAL.back(r.rise),
