@@ -488,7 +488,7 @@ for (const w of WARDS) { w.o = Object.keys(DOOR[w.id] || {}); for (const k of w.
 // A rule on a Named or Kept thing is as good as the stone it is named after. c: which cards go with it, ok: the same asked of a card as he has it, with its rigs and lines on (so a rig can make a card belong).
 // n: how many such cards, for the first step and the second (else WORKS.n). m, k and d: what it does where it is not simply more of the same. The kit does all of it (build10.js, works), so every figure on a card has it in
 const WORKS = {
-  st: [2, 5], n: [3, 4], cn: [4, 5], x: [2.5, 4.5], g: [2, 3], more: 1.5, moreG: 1.25, life: [1.25, 1.5], // more: what a second place does to a card that goes with both
+  st: [2, 5], n: [3, 4], cn: [4, 5], x: [2.5, 4.5], g: [2, 3], more: 1.5, moreG: 1.25, all: [1.5, 2.5], life: [1.25, 1.5], // more: what a second place does to a card that goes with both. all: what the Long Count does to every card (15.0)
   wall: { c: 'give Guard', n: [4, 5], ok: c => c.guard || c.guardHit || c.by === 'guard' },
   ledger: { c: 'leave or use Bleed', n: [2, 3], ok: c => c.fx?.bleed || c.backFx?.bleed || c.dbl === 'bleed' || c.by === 'bleed' },
   yard: { c: 'shove or drag', ok: c => c.push || c.pull },

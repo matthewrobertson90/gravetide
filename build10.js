@@ -1910,6 +1910,7 @@ const GEAR = (() => {
   // how far each place is: g has he its great stone, st how many of its others, cd which of his cards go with it, at: 0 not yet, 1 works again, 2 works in full. x: how much its cards do now
   // cross: a crossing (CROSS), which asks for stones and cards of both of its places. A card that goes with several takes the strongest whole, and each further one does WORKS.more on top
   const works = (X.works = (r, cards, s) => {
+    let all = 0; // the Long Count, which lifts every card. Last, because it does less for one that another place has lifted
     const L = [], ids = Object.keys(cards), had = Object.fromEntries(ids.map(k => [k, { ...cards[k] }])), up = {},
       stones = w => WARDS.find(q => q.id === w).r;
     for (const w of [...WARDS, ...CROSS]) {
@@ -1923,24 +1924,27 @@ const GEAR = (() => {
       if (at) {
         if (W.life) s.life *= W.life[at - 1];
         if (W.thunder) L.th = W.thunder[at - 1];
-        for (const k of W.all ? ids : cd) W.all ? count(cards[k], at) : (up[k] ??= []).push([x, (W.g || WORKS.g)[at - 1]]);
+        if (W.all) all = at;
+        else for (const k of cd) (up[k] ??= []).push([x, (W.g || WORKS.g)[at - 1]]);
       }
       L.push({ w: w.id, ...(w.a ? { cross: 1, both } : {}), g, st, cd, at, x, need: [WORKS.st, n] });
     }
     for (const k in up) { const m = up[k].length - 1, top = i => Math.max(...up[k].map(q => q[i])); lift(cards[k], top(0) * WORKS.more ** m, top(1) * WORKS.moreG ** m); }
+    if (all) for (const k of ids) count(cards[k], all, up[k]);
     /* whoever has a place that works stands longer, once, however many he has */ s.life *= WORKS.life[Math.max(0, ...L.map(q => q.at)) - 1] || 1;
     return L;
   });
   // the Long Count is about how many cards you play, so there it is every card that gains
-  const count = (c, at) => {
-    if (at > 1) lift(c, 1.5);
+  // 15.0: half as much again at once and two and a half times in full (it was nothing, then half as much again): what lands twice only late in a turn came to much less than any other place gave
+  const count = (c, at, had) => {
+    lift(c, had ? WORKS.more ** (at - 1) : WORKS.all[at - 1], at > 1 ? WORKS.more : 1);
     if ((c.v || c.by || c.guard) && !c.swell) { c.swell = 1; c.tx += ' As your third card or later in a turn, it lands twice.'; }
   };
   const lifeT = i => `You have ${Math.round((WORKS.life[i] - 1) * 100)}% more life, however many places work`;
   // what it does at the first step and the second, in words. more: only what the second adds
   X.worksText = (id, at, more) => {
     const X_ = CROSS.find(c => c.id === id), W = X_ ? { c: `go with either of its two places`, ok: c => WORKS[X_.a].ok(c) || WORKS[X_.b].ok(c) } : WORKS[id], i = at - 1;
-    if (W.all) return more ? `they do half as much again as well. ${lifeT(i)}` : `Every card that hits or gives Guard lands twice as your third or later in a turn${i ? ', and does half as much again' : ''}. ${lifeT(i)}.`;
+    if (W.all) return more ? `they do two and a half times as much (Guard half as much again). ${lifeT(i)}` : `Every card that hits or gives Guard lands twice as your third or later in a turn${i ? ', and does two and a half times as much (Guard half as much again)' : ', and does half as much again (Guard as before)'}. ${lifeT(i)}.`;
     const n = WORKS.x[i], x = `${{ 1.5: 'half as much again', 2: 'twice as much', 2.5: 'two and a half times as much', 3: 'three times as much', 3.5: 'three and a half times as much', 4: 'four times as much', 4.5: 'four and a half times as much' }[n] || n + ' times as much'}`, and = W.life ? `, and you have ${Math.round((W.life[i] - 1) * 100)}% more life on top` : W.side ? ', and so does whoever fights beside you' : W.thunder ? `, and Thunder strikes ${{ 1.5: 'half as hard again', 2: 'twice as hard' }[W.thunder[i]]}` : '';
     /* most of these places have a card with Guard on it, and that grows by WORKS.g */ const g = (W.g || WORKS.g)[i], gd = Object.values(CARDS).some(c => W.ok(c) && (c.guard || c.guardHit || c.palGuard)) ? ` (Guard ${{ 1.5: 'half as much again', 2: 'twice', 2.5: 'two and a half times', 3: 'three times', 3.5: 'three and a half times', 4: 'four times' }[g] || g + ' times'})` : '';
     return more ? `they do ${x}${gd}${and}. ${lifeT(i)}` : `Cards that ${W.c} do ${x}${gd}${and}. ${lifeT(i)}.`;
