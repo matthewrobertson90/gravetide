@@ -431,7 +431,7 @@ const uSig = (() => {
     if (c.rod) t('Rod');
     if (c.trap) t('Trap');
     if (c.farX) t(`${c.farX}x from ${T10.far}`);
-    if (c.area === 'backs') t('Backs only');
+    if (c.area === 'backs') t('Backs, unhurt');
     if (c.push) t(`Shove ${c.push}`);
     if (c.pull) t('Drag');
     if (c.lure) t(`Lure ${c.lure}`);

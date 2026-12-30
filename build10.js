@@ -1033,7 +1033,7 @@ const GEAR = (() => {
       lob far|lob first|lob shove|shutter first|shutter ring burn 2|false_ far|false_ leave burn 2|runfire long|runfire shove|runfire first|boats guard 6|slip walk|smoke far|smoke leave burn 2|stoke far|stoke guard 4|barrel shove|barrel long
       leash far|leash shove|leash first|belt first|belt ring shock 1|rail long|rail first|rail leave bleed 2|tick guard 3|tick steps|rod far|rod guard 4|clap leave chill 1|clap guard 4|climb walk|climb guard 3|cloud far|cloud guard 5|earth guard 5
       knives far|knives leave poison 2|knives first|slipby walk|slipby guard 3|coat first|coat ring poison 2|gut leave poison 2|gut first|gut shove|decoy far|decoy first|murk far|murk guard 4|behind far|behind guard 4|callin far|callin guard 4|lampout wide|lampout guard 4
-      drinks walk|drinks leave poison 2|duckgun far|duckgun first|eeltrap far|eeltrap leave poison 2|nosaw wide|nosaw guard 4|drop far|drop guard 4
+      drinks walk|drinks leave poison 2|duckgun long|duckgun first|eeltrap far|eeltrap leave poison 2|nosaw wide|nosaw guard 4|drop far|drop guard 4
       raise far|raise first|raise guard 5|toll first|toll leave bleed 2|toll shove|shroud first|shroud ring chill 1|kiss long|kiss leave poison 2|kiss first|hound far|hound guard 5|bury shove|bury leave burn 2|swap guard 4|choir guard 8|grave far|grave guard 4
       stride walk|stride guard 3|rime far|rime shove|eye far|eye leave bleed 2|bottle far|bottle guard 3|turn far|turn guard 4|volley body|volley leave bleed 2|let guard 5|brace shove|brace guard 4|digin steps|whistle guard 5|wave long|wave guard 5|stars body|stars guard 5|sweepup guard 4|ledge far|ledge shove`.split(/[|\n]/)) {
       const [card, k, a, n] = l.trim().split(' ');
@@ -1045,9 +1045,9 @@ const GEAR = (() => {
     p_drinks1: P('drinks', 'Round of Drinks goes 2 squares further.', c => void (c.rng += 2), 'Rolling'),
     p_drinks2: P('drinks', 'Round of Drinks also turns their backs on you.', c => { c.face = 1; c.tx += ' They turn their backs on you.'; }, 'Merry'),
     p_duck1: P('duckgun', 'Duck Gun also leaves {3poison} Poison.', c => { c.fx = { ...c.fx, poison: (c.fx?.poison || 0) + 3 }; }, 'Tainted'),
-    p_duck2: P('duckgun', 'Duck Gun takes one more.', c => { c.also = (c.also || 0) + 1; }, 'Double'),
+    p_duck2: P('duckgun', 'Duck Gun takes one more in its line.', c => { if (c.stop) c.stop++; }, 'Double'),
     p_trap1: P('eeltrap', 'Eel Trap costs nothing.', c => { c.cost = 0; }, 'Cheap'),
-    p_trap2: P('eeltrap', 'Whoever steps into an Eel Trap is also Exposed for 2 turns.', c => { c.fx = { ...c.fx, exposed: 2 }; }, 'Baited'),
+    p_trap2: P('eeltrap', 'Whoever an Eel Trap catches is also Exposed for 2 turns.', c => { c.fx = { ...c.fx, exposed: 2 }; }, 'Baited'),
     p_nosaw1: P('nosaw', 'Nobody Saw reaches 2 squares further.', c => void (c.rad += 2), 'Quiet'),
     p_nosaw2: P('nosaw', 'Nobody Saw costs 1 less and hits for half.', c => { c.cost = 1; c.v = 4; }, 'Quick'),
     p_drop1: P('drop', 'Every Last Drop costs 1 less.', c => { c.cost = 1; }, 'Thirsty'),

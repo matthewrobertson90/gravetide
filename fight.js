@@ -881,14 +881,14 @@ const FT = (() => {
     }
     if (foe && o.card && src === S.me && !S.over) {
       /* the Quarantine Dock (15.0): what is on him already bites, not what this card brings */
-      if (t.hp > 0 && t.st.poison && has(S, 'x_marsh_gate') && gap(src, t) >= R.far && count(S, '_dock' + t.id, 1)) {
-        const q = bite(t, t.st.poison);
+      if (t.hp > 0 && t.st.poison && has(S, 'x_marsh_gate') && gap(src, t) >= R.far) {
+        const q = bite(t, 2 * t.st.poison);
         emit(S, { t: 'tick', id: t.id, k: 'poison', d: q });
         lose(S, t, q, 'poison');
         if (S.over) return l;
       }
       /* the Blind Alley (15.0) */
-      if (sd < 0 && t.hp <= 0 && l > 0 && has(S, 'x_gate_stairs') && count(S, '_alley', 1)) S.alley = 1;
+      if (!globalThis.NOAL && sd < 0 && t.hp <= 0 && l > 0 && has(S, 'x_gate_stairs') && count(S, '_alley', 1)) S.alley = 1;
     }
     if (o.cid && foe && D(t).learn) t.knows = [...(t.knows || []), o.cid];
     if (l > 0 && src.trait && TAKES[src.trait].latch) heal(S, src, l);
@@ -1013,7 +1013,7 @@ const FT = (() => {
     if (u.foot > 0 && mine && k !== 'might') trouble(S, u, 'word');
     emit(S, { t: 'st', id: u.id, k, n });
     if (mine && u.side === 'foe') fire_(S, 'word', u, k);
-    if (k === 'poison' && mine && S.mine && u.side === 'foe' && !u.slp && u.hp > 0 && !S.over && has(S, 'x_stairs_marsh') && count(S, '_eel' + u.id, 1)) about(S, u); /* the Eel Steps (15.0) */
+    if (k === 'poison' && mine && S.mine && u.side === 'foe' && !u.slp && u.hp > 0 && !globalThis.NOEEL && !S.over && has(S, 'x_stairs_marsh') && count(S, '_eel' + u.id, 1)) about(S, u); /* the Eel Steps (15.0) */
   });
   const catches = (S, u) => give(S, u, 'burn', Math.max(1, Math.round((S.foefire && !S.mineFire ? S.B * 2 : sc(S, 'craft', 3)) * (u.st.burn ? 0.5 : 1))), 1);
   // fire on one square of oil is fire on all of it that hangs together
@@ -1091,7 +1091,7 @@ const FT = (() => {
       }
     emit(S, { t: 'fire', L, on: 1 });
   });
-  // an eel trap (15.0): S.traps = [{ k: its square, fx: what it leaves }], oldest first. Whoever of them comes onto it by whatever way walks no further until their next turn is over. A boss only takes the Poison
+  // an eel trap (15.0): S.traps = [{ k: its square, fx: what it leaves }], oldest first. Whoever of them comes onto it by whatever way, and those beside him, walk no further until their next turn is over. A boss only takes the Poison
   const snap = (S, u) => {
     for (const [y, c] of cellsOf(u)) {
       const k = key(S, y, c),
@@ -1099,8 +1099,10 @@ const FT = (() => {
       if (!q || u.hp <= 0) continue;
       S.traps = S.traps.filter(x => x !== q);
       emit(S, { t: 'snap', id: u.id, y, c, L: S.traps.map(x => x.k) });
-      if (u.s !== 2) u.stuck = 1;
-      for (const w in q.fx) give(S, u, w, q.fx[w], 1);
+      for (const e of [u, ...near(S, u).filter(e => !e.slp)]) {
+        if (e.s !== 2) e.stuck = 1;
+        for (const w in q.fx) give(S, e, w, q.fx[w], 1);
+      }
     }
   };
   // one square further: Guard is lost (yours: half of it once a round, if somebody else moves you), a bleeder bleeds, fire catches
@@ -1396,8 +1398,9 @@ const FT = (() => {
       .filter(e => gap(e, S.me) <= c.rad)
       .sort((a, b) => gap(a, S.me) - gap(b, S.me) || a.hp - b.hp)
       .slice(0, c.most);
-  // Nobody Saw: everyone who has his back to you, sleepers too
-  const turned = (S, c) => S.foes.filter(e => e.hp > 0 && !e.prop && on(S, e.y, e.c) && gap(e, S.me) <= c.rad && (e.slp ? !dng(S, 'light') : side(e, S.me.y, S.me.c) < 0)).sort((a, b) => gap(a, S.me) - gap(b, S.me));
+  // Nobody Saw: everyone who is unhurt or has his back to you, sleepers too
+  const away = (S, e) => (e.slp ? !dng(S, 'light') : side(e, S.me.y, S.me.c) < 0),
+    turned = (S, c) => S.foes.filter(e => e.hp > 0 && !e.prop && on(S, e.y, e.c) && gap(e, S.me) <= c.rad && (e.hp === e.max || away(S, e))).sort((a, b) => gap(a, S.me) - gap(b, S.me));
   const targets = (S, c, y, x, d) => {
     if (c.area === 'nearest') return targetsNear(S, c);
     if (c.area === 'backs') return turned(S, c);
@@ -1567,7 +1570,8 @@ const FT = (() => {
       ids: T.map(e => e.id),
       swing: c.aim === 'near' || c.area === 'front' || c.area === 'horse'
     });
-    const slept = T.some(e => e.slp);
+    const slept = T.some(e => e.slp),
+      B = c.area === 'backs' ? T.filter(e => away(S, e)) : []; /* who had his back to you when it was played: the first blow wakes the rest and turns them round */
     let n = 0,
       kegs_ = 0;
     for (const e of T) {
@@ -1591,7 +1595,7 @@ const FT = (() => {
               emit(S, { t: 'tick', id: x.id, k: 'burn', d: Math.round(w / 2) });
               lose(S, x, Math.round(w / 2), 'burn');
             }
-      } else if (c.v || c.by) hit(S, m, e, v, { card: 1, from, fx, ty: c.el, backX: c.backX, farX: c.farX, bk: c.area === 'backs', fresh: c.fresh, backFx: c.backFx, cid: c.id });
+      } else if (c.v || c.by) hit(S, m, e, v, { card: 1, from, fx, ty: c.el, backX: c.backX, farX: c.farX, bk: B.includes(e), fresh: c.fresh, backFx: c.backFx, cid: c.id });
       else {
         if (e.slp) wake(S, e.pk, 'hit');
         if (c.fool) {
@@ -1697,7 +1701,7 @@ const FT = (() => {
     }
     if (c.carry) S.carry = 1;
     if (c.fast) S.fast = 1;
-    let rep = (c.rep || 1) + (free1 ? 1 : 0) + free2 + (c.swell && S.nc >= 3 ? 1 : 0) + (S.nc === 1 && has(S, 'p_pair') ? 1 : 0),
+    let rep = (c.rep || 1) + (free1 ? 1 : 0) + (globalThis.NOTW ? 0 : free2) + (c.swell && S.nc >= 3 ? 1 : 0) + (S.nc === 1 && has(S, 'p_pair') ? 1 : 0),
       T = [];
     if (c.aim === 'step') {
       if (c.trail) S.trail = 1;
