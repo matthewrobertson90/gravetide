@@ -12,3 +12,5 @@
 | Dead Reckoning | Half as much again for each of the dead beside it | As much again for each | With as much again it was four times the card, and a finished Parish beats bosses fast enough |
 | The Named item | The Barber's Basin, a helmet, carries the Barber Surgeon | A bell for the Lychgate | He has things for the dead already (Sunday Best, the Register) and nothing for the two new places |
 | Whoever fights beside him in a crossing | Gains as the cards do, as in the Parish (`side` in `CROSS`). With the Parish as well: the stronger whole, the other half as much again on top | Only the cards gain; both multiplied | Without it the dead of a crossing are left behind from tier 8 on. Multiplied they would do six times as much |
+| Stitch It Up | 13 Guard | 16 | With 16 the Barber Surgeon won 79% (70 maps) and his fights went on and on. With 13: 74% |
+| The Bell Loft's plan | Two Guard cards beside four that hit, the Barber Surgeon soon after Heard for Miles | Six that hit; one of the dead as cover | 38 to 50% without them. With 40 life he cannot only strike |
