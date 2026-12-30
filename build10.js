@@ -1119,11 +1119,47 @@ const GEAR = (() => {
       knives far|knives leave poison 2|knives first|slipby walk|slipby guard 3|coat first|coat ring poison 2|gut leave poison 2|gut first|gut shove|decoy far|decoy first|murk far|murk guard 4|behind far|behind guard 4|callin far|callin guard 4|lampout wide|lampout guard 4
       raise far|raise first|raise guard 5|toll first|toll leave bleed 2|toll shove|shroud first|shroud ring chill 1|kiss long|kiss leave poison 2|kiss first|hound far|hound guard 5|bury shove|bury leave burn 2|swap guard 4|choir guard 8|grave far|grave guard 4
       stride walk|stride guard 3|rime far|rime shove|eye far|eye leave bleed 2|bottle far|bottle guard 3|turn far|turn guard 4|volley body|volley leave bleed 2|let guard 5|brace shove|brace guard 4|digin steps|whistle guard 5|wave long|wave guard 5|stars body|stars guard 5|sweepup guard 4|ledge far|ledge shove
-      itwas far|itwas leave burn 2|keg far|keg steps|rocks far|rocks shove|come guard 5|come steps|quay guard 5|quay leave burn 2`.split(/[|\n]/)) {
+      itwas far|itwas leave burn 2|keg far|keg steps|rocks far|rocks shove|come guard 5|come steps|quay guard 5|quay leave burn 2
+      longline first|longline long|haulin first|haulin guard 3|slipway first|slipway guard 4|breakwater first|breakwater guard 4|breakwater ring bleed 2|bloodmoney first|bloodmoney guard 4`.split(/[|\n]/)) {
       const [card, k, a, n] = l.trim().split(' ');
       k === 'guard' ? M.guard(card, +a) : M[k](card, a, +n);
     }
   }
+  // 15.0, the Tallyman's five
+  Object.assign(PATCH, {
+    p_longline1: P('longline', 'Set the Line is three squares wide and one shorter.', c => {
+      c.area = 'wide';
+      c.len -= 1;
+      c.tx = 'Hit everyone in 3 rows of {len} squares for {v}. {bleed} Bleed.';
+    }, 'Broad'),
+    p_longline2: P('longline', 'Set the Line also drags them a square to you.', c => {
+      c.pull = 1;
+      c.tx += ' Drags them a square to you.';
+    }, 'Taut'),
+    p_haulin1: P('haulin', 'Haul In first leaves {3bleed} Bleed.', c => {
+      c.fx = { bleed: 3 };
+      c.tx = 'Hit everyone within {rad} for {v}. {bleed} Bleed. Then drag them {pull} squares to you.';
+    }, 'Barbed'),
+    p_haulin2: P('haulin', 'Haul In gives {3guard} Guard for each one it hits.', c => {
+      c.guardHit = (c.guardHit || 0) + 3;
+      c.sayHit = 1;
+    }, 'Braced'),
+    p_slipway1: P('slipway', 'Down the Slip leaves twice the Bleed and does no damage.', c => {
+      c.v = 0;
+      c.fx = { ...c.fx, bleed: 6 };
+      c.tx = 'Leave {bleed} Bleed on one next to you. Then shove it until something is in the way.';
+    }, 'Red'),
+    p_slipway2: P('slipway', 'Down the Slip draws a card.', c => {
+      c.draw = 1;
+      c.tx += ' Draw a card.';
+    }, 'Quick'),
+    p_breakwater1: P('breakwater', 'Breakwater shoves them 2 squares further.', c => {
+      c.brk += 2;
+    }, 'Heaving'),
+    p_bloodmoney1: P('bloodmoney', 'Blood Money counts everyone within 2 squares of you.', c => {
+      c.ofR = 2;
+    }, 'Reaching')
+  });
   // ---------- Named items. [name, base, tier, rules, card changes, the line, whose]. The number is the picture and never changes ----------
   const NAMED = (X.NAMED = {}),
     N_ = (i, n, b, t, r, p, say, cls, d) => {
@@ -1548,6 +1584,7 @@ const GEAR = (() => {
     'pyre',
     'Onto the Rocks draws them a square further.'
   );
+  N_(77, 'The Gutting Apron', 'Leathers', 8, { x_ledger_yard: 1, bshove: 1 }, 0, 'Stiff with salt. Peg Ansty wore it for thirty winters and said washing it would only upset it.', 'reaver');
   // the nine Kept: what somebody plays a hundred maps for
   const KEPT_ = (X.KEPT_ = [
     { n: "The Harbourmaster's Chain", b: 23, r: { moor: 1, spike: 1, keep: 1 } },
@@ -1953,7 +1990,7 @@ const GEAR = (() => {
   // after the first map won, and after the second, one of two cards to keep (engine.js dealCards). The two never do the same job
   // nothing that opens at level 9 or later: those are what a class is built round, and two of them together beat every boss on the first maps
   X.PICKS = {
-    reaver: [['lastcall', 'volley'], ['turn', 'eye']], // in among them for Might, or hit three from where you stand; let one hit another, or open a crowd to every blow
+    reaver: [['longline', 'haulin'], ['turn', 'eye']], // make them bleed on their way to you, or drag them all in: the Counting House or the Breaker's Yard, from the second map on; let one hit another, or open a crowd to every blow
     pyre: [['itwas', 'rocks'], ['volley', 'eye']], // 15.0: the Lamp Room or the Winch: have his friends strike him, or draw them together for one great blow; three small hits, or one opening
     storm: [['clap', 'volley'], ['bottle', 'eye']], // stand close and shove, or hit three from a distance; a light one that hurries Thunder, or an opening
     stalker: [['murk', 'turn'], ['rime', 'eye']], // poison them all from afar, or let them do it to each other; slow one down, or open a crowd
@@ -2118,7 +2155,7 @@ const GEAR = (() => {
         H.push += L.push || 0;
       }
     }
-    for (const w of wk) if (WORKS[w.w]?.side && w.x > 1) for (const k in ps) ps[k] *= w.x;
+    for (const w of wk) if (WORKS[w.w]?.side /* a crossing has no line there */ && w.x > 1) for (const k in ps) ps[k] *= w.x;
     if (ex.length)
       for (const [k, q] of ex) {
         const id = 'w_' + k;

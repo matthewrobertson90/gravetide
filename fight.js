@@ -1205,6 +1205,19 @@ const FT = (() => {
       emit(S, { t: 'turnto', id: e.id, f, how: 'felt' });
     }
   };
+  // 15.0, the Gutting Shed: whoever stands next to somebody shoved into something bleeds as much as he does. As much, never more: it cannot run away
+  const spill = (S, u) => {
+    const n = u.st.bleed || 0;
+    if (!n || u.hp <= 0 || S.over || !has(S, 'x_ledger_yard')) return;
+    for (const e of near(S, u)) {
+      const d = n - (e.st.bleed || 0);
+      if (d <= 0 || e.slp || e.side !== 'foe') continue;
+      e.st.bleed = n;
+      emit(S, { t: 'st', id: e.id, k: 'bleed', n: d });
+      if (e.foot > 0) trouble(S, e, 'word');
+      if (S.over) return;
+    }
+  };
   const push = (X.push = (S, u, [a, b], n, mine, from) => {
     if (u.hp <= 0 || S.over || (u === S.me && has(S, 'moor'))) return;
     if (mine && has(S, 'yfar')) n++;
@@ -1215,6 +1228,8 @@ const FT = (() => {
       fire_(S, 'shove', u);
       swing(S, u, [a, b], from || S.me);
       if (u.hp <= 0) return; /* what his footing held back has taken him */
+      spill(S, u);
+      if (u.hp <= 0 || S.over) return;
       emit(S, { t: 'bump', id: u.id, y: u.y + 0.5, c: u.c + 0.5, d: v });
       lose(S, u, v, 'bump');
       if (!S.over) fire_(S, 'bump', u);
@@ -1241,6 +1256,8 @@ const FT = (() => {
         return give(S, u, 'chill', 1, mine);
       }
       if (wall(S, y, c) || w) {
+        if (mine && u.side === 'foe' && !u.prop) spill(S, u);
+        if (u.hp <= 0 || S.over) return;
         const v = u.side === 'foe' ? bumpV(S) : Math.round(R.bump * S.B);
         emit(S, { t: 'bump', id: u.id, y: u.y + a / 2, c: u.c + b / 2, d: v });
         lose(S, u, v, 'bump');
@@ -1697,6 +1714,8 @@ const FT = (() => {
     if (c.mightPer) give(S, m, 'might', Math.max(n > kegs_ ? 1 : 0, sc(S, 'strike', c.mightPer * Math.min(c.mightMax, n - kegs_))));
     return [n, T];
   };
+  // no card gives more than about half a life of Guard for one breath
+  const guardCap = S => Math.round(S.K.s.life / 2);
   const play = (X.play = (S, i, a) => {
     const h = S.hand[i],
       k = h?.hid ? { id: h.id, u: h.u } : h,
@@ -1726,6 +1745,7 @@ const FT = (() => {
     }
     if (c.carry) S.carry = 1;
     if (c.fast) S.fast = 1;
+    if (c.brk) S.brk = Math.max(S.brk || 0, c.brk); /* Breakwater: land */
     let rep = (c.rep || 1) + (free1 ? 1 : 0) + (c.swell && S.nc >= 3 ? 1 : 0) + (S.nc === 1 && has(S, 'p_pair') ? 1 : 0),
       T = [];
     if (c.aim === 'step') {
@@ -1764,6 +1784,7 @@ const FT = (() => {
         let v = sc(S, 'guard', g);
         if (c.guardPer) v += sc(S, 'guard', c.guardPer.n) * awake(S).filter(e => e.st[c.guardPer.k]).length;
         if (has(S, 'loud')) v += m.st.might || 0;
+        if (c.guardOf) v = Math.max(v, Math.min(guardCap(S), v + awake(S).filter(e => gap(e, m) <= c.ofR).reduce((n, e) => n + (e.st[c.guardOf] || 0), 0)));
         give(S, m, 'guard', v);
       }
       if (c.palGuard) for (const p of pals(S)) if (!c.palNear || gap(p, m) <= c.palNear) give(S, p, 'guard', sc(S, 'guard', c.palGuard));
@@ -1834,6 +1855,7 @@ const FT = (() => {
             if (p.oaths && p.oaths.includes('word')) palHit(S, p);
           }
         fire_(S, 'guard', m);
+        /* 15.0, the Lock Gates */ if (has(S, 'x_yard_wall')) for (const e of near(S, m).filter(e => !e.slp)) if (!S.over) push(S, e, way(m, e), 1, 1);
       }
       if (S.nc === 2 && has(S, 'thunder2') && S.K.cls === 'storm') thunder(S);
       if (S.nc === 3) {
@@ -2322,7 +2344,7 @@ const FT = (() => {
       S.psaved = 0;
       S.held = 0;
       S.walked1 = 0;
-      S.paces = S.fast = 0;
+      S.paces = S.fast = S.brk = 0;
       S.tug = 0;
       S.pw = {};
       S.dead1 = null;
@@ -2825,6 +2847,15 @@ const FT = (() => {
     }
     if (n > 0) S.waves.push({ t: S.turn + 2, L: null, full: 1, ks: Array(n).fill({ k, x: 0.6 }) }); /* no room: they are shown next turn and come after it */
   };
+  // 15.0, the Customs Quay: a bleeding monster pays before its blow lands. A boss, who bleeds for every blow he strikes, pays then and not again after
+  const duty = (S, e) => {
+    if (!e.st.bleed || !has(S, 'x_wall_ledger')) return 0;
+    const q = bite(e, e.st.bleed);
+    emit(S, { t: 'tick', id: e.id, k: 'bleed', d: q });
+    const l = lose(S, e, q, 'bleed');
+    if (!S.over) give(S, S.me, 'guard', l);
+    return 1;
+  };
   const land = (X.land = (S, e) => {
     const b = e.int;
     if (!b) return;
@@ -2857,6 +2888,8 @@ const FT = (() => {
     }
     if (b.k === 'shell') return;
     if (b.k === 'pull') {
+      if (b.d) duty(S, e);
+      if (e.hp <= 0 || S.over) return;
       emit(S, { t: 'blow', id: e.id, k: 'pull', L: [] });
       const L = [S.me, ...pals(S), ...(b.all ? friends() : [])].sort((p, q) => gap(p, e) - gap(q, e));
       for (const u of L) {
@@ -2875,6 +2908,8 @@ const FT = (() => {
       return fire_(S, 'short', e);
     }
     if (b.go) e.dry = 0;
+    const paid = b.d && b.k !== 'burst' && T.includes(S.me) && duty(S, e);
+    if (e.hp <= 0 || S.over) return;
     emit(S, { t: 'blow', id: e.id, k: b.k, L, d: b.d, f: e.f });
     let any = 0;
     if (b.k === 'burst') {
@@ -2911,13 +2946,14 @@ const FT = (() => {
       S.foefire = 1;
       light(S, L, 2, 1);
     }
-    if (e.st.bleed && (e.boss || has(S, 'bcut')) && e.hp > 0) {
+    if (!paid && e.st.bleed && (e.boss || has(S, 'bcut')) && e.hp > 0) {
       const q = bite(e, e.st.bleed);
       emit(S, { t: 'tick', id: e.id, k: 'bleed', d: q });
       lose(S, e, q, 'bleed');
     }
     if (b.k === 'broad' || b.k === 'roll')
       for (let i = 0; i < 8 && e.hp > 0 && !S.over && fits(S, e, e.y + e.f[0], e.c + e.f[1]); i++) shift(S, e, e.y + e.f[0], e.c + e.f[1], 'walk');
+    if (S.brk && b.d && T.includes(S.me) && e.hp > 0 && !S.over && gap(e, S.me) <= 1) push(S, e, way(S.me, e), S.brk, 1); /* Breakwater */
     if (b.k === 'broad' && D(e).crash && !any && e.hp > 0 && !S.over) give(S, e, 'exposed', 2);
   });
 
@@ -3124,7 +3160,7 @@ const FT = (() => {
     S.moved = 0;
     S.tug = 0;
     S.walked = 0;
-    S.paces = S.fast = 0;
+    S.paces = S.fast = S.brk = 0;
     S.nc = 0;
     feet(S, S.nfree);
     for (const e of S.foes) {
@@ -4055,6 +4091,10 @@ const FT = (() => {
       rng: c.rng,
       len: c.len,
       push: c.push,
+      pull: c.pull,
+      brk: c.brk,
+      near: c.ofR > 1 ? `within ${c.ofR} of you` : 'next to you',
+      cap: c.guardOf && Math.max(guardCap(S), s('guard', c.guard) + (has(S, 'loud') ? S.me.st.might || 0 : 0)),
       lure: c.lure,
       most: c.most,
       mul: c.mul,
@@ -4075,6 +4115,7 @@ const FT = (() => {
     if (c.push && no(/[Ss]hove/)) t += ` Shoved ${c.push}.`;
     if (c.draw && no(/[Dd]raw/)) t += c.draw > 1 ? ` Draw ${c.draw} cards.` : ' Draw a card.';
     if (c.guard && no(/Guard/)) t += ` ${M.g} Guard.`;
+    if (c.sayHit && c.guardHit) t += ` ${s('guard', c.guardHit)} Guard for each one it hits.`;
     const T = c.raise && a && X.takesAt(S, a.y, a.c);
     if (T) t += ` From a ${T.who}: ${T.d}`;
     if (c.steps && no(/free square/)) t += ` ${c.steps} free ${c.steps > 1 ? 'squares' : 'square'} to walk.`;

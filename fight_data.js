@@ -118,6 +118,12 @@ const CARDS = {
   open: { n: 'Open the Book', cls: 'reaver', cost: 1, ty: 'set', art: 'bonecyclone', look: 'reapersarc', aim: 'foe', rng: 2, area: 'one', v: 4, dbl: 'bleed', cash: 1, rung: 9, tx: 'Hit one within {rng} for {v} and double its Bleed, once a turn for each. A boss or a captain also takes its Bleed at once.' },
   quake: { n: 'Gravequake', cls: 'reaver', cost: 2, ty: 'hit', art: 'gravequake', aim: 'self', area: 'ring', rad: 1, v: 12, push: 1, guard: 8, rung: 12, tx: 'Hit everyone next to you for {v} and shove them {push}.' },
   seawall: { n: 'Sea Wall', cls: 'reaver', cost: 2, ty: 'guard', art: 'bastion', look: 'bastion', aim: 'self', guard: 55, rung: 16, tx: '{g} Guard.' },
+  // 15.0: Bleed and shoves from the second map on, and what they are for later
+  longline: { n: 'Set the Line', cls: 'reaver', cost: 1, ty: 'hit', art: 'longline', look: 'bloodletting', aim: 'dir', area: 'line', len: 4, v: 3, fx: { bleed: 4 }, rung: 3, tx: 'Hit everyone in a line of {len} for {v}. {bleed} Bleed.' },
+  haulin: { n: 'Haul In', cls: 'reaver', cost: 1, ty: 'move', art: 'haulin', look: 'undertow', aim: 'self', area: 'ring', rad: 3, v: 2, pull: 2, rung: 3, tx: 'Hit everyone within {rad} for {v} and drag them {pull} squares to you.' },
+  slipway: { n: 'Down the Slip', cls: 'reaver', cost: 1, ty: 'move', art: 'slipway', look: 'undertow', aim: 'near', area: 'one', v: 3, fx: { bleed: 3 }, push: 9, rung: 7, tx: 'Hit one next to you for {v}. {bleed} Bleed. Then shove it until something is in the way.' }, // push 9: as far as it goes, and every square of it bleeds
+  breakwater: { n: 'Breakwater', cls: 'reaver', cost: 1, ty: 'guard', art: 'breakwater', look: 'bastion', aim: 'self', guard: 17, brk: 2, rung: 8, tx: '{g} Guard. Until your next turn, whoever strikes you from next to you is shoved {brk}.' }, // brk: how far (S.brk, land)
+  bloodmoney: { n: 'Blood Money', cls: 'reaver', cost: 1, ty: 'guard', art: 'bloodmoney', look: 'bastion', aim: 'self', guard: 10, guardOf: 'bleed', ofR: 1, rung: 11, tx: '{g} Guard, and as much more as those {near} have Bleed, {cap} in all at most.' }, // guardOf, ofR: which word is counted, and how far away
   // the Wrecklight: fire on the ground, lures, Burn
   lob: { n: 'Emberlob', cls: 'pyre', cost: 1, ty: 'hit', el: 'fire', art: 'emberlob', aim: 'far', rng: 3, area: 'spot', rad: 0, v: 4, fire: 1, tx: 'Hit a square within {rng} for {v} and set it on fire: {fire} Burn.' },
   shutter: { n: 'Shutter the Lamp', cls: 'pyre', cost: 1, ty: 'guard', art: 'cinderherald', look: 'bastion', aim: 'self', guard: 29, tx: '{g} Guard.' },
@@ -189,7 +195,7 @@ const RIGS = {
   two: { n: 'Double Handful', ic: 'multishot', d: 'Takes one more body.', ok: c => c.stop || c.most || c.area === 'one' && c.aim === 'foe', m: c => { if (c.stop) { c.stop++; c.tx = c.tx.replace('First in a line', 'First two in a line').replace('drag it', 'drag them'); } else if (c.most) c.most++; else { c.also = (c.also || 0) + 1; c.tx = c.tx.replace(/\b(Hit one|One) within/, (m, w) => w === 'One' ? 'Two within' : 'Hit two within'); } } },
   through: { n: 'Bodkin', ic: 'forking', d: 'Goes through everybody in its line.', ok: c => c.stop, m: c => { c.stop = 0; c.tx = c.tx.replace('First in a line', 'Everyone in a line').replace('drag it', 'drag them'); } },
   narrow: { n: 'The Narrows', ic: 'focus', d: 'Takes only one body, twice as hard.', ok: c => c.v && c.area !== 'one' && !c.stop, m: c => { c.only = 1; c.v *= 2; c.tx += ' Only one is hit.'; } },
-  shove: { n: 'Weather Board', ic: 'arcane', d: 'Shoves what it hits a square.', ok: c => (c.v || c.by) && !c.pull, m: c => { c.push = (c.push || 0) + 1; } },
+  shove: { n: 'Weather Board', ic: 'arcane', d: 'Shoves what it hits a square.', ok: c => (c.v || c.by) && !c.pull && (c.push || 0) < 9, m: c => { c.push = (c.push || 0) + 1; } },
   tow: { n: 'Tow Line', ic: 'horde', d: 'Drags what it hits a square towards you.', ok: c => (c.v || c.by) && !c.push && !c.pull && c.aim !== 'near', m: c => { c.pull = 1; } },
   face: { n: 'Tap on the Shoulder', ic: 'frailty', d: 'What it hits turns its back on you.', ok: c => !c.keg && (c.v || c.by || c.fx), m: c => { c.face = 1; } },
   echo: { n: 'Echoing', ic: 'echoing', d: 'Lands again at the start of your next turn, on the same ones, for half.', ok: c => c.v, m: c => { c.late = .5; } },
@@ -445,9 +451,9 @@ WARDS.forEach(w => w.r.forEach((k, i) => { RULES[k].n = w.nm[i]; RULES[k].w = w.
 // n: its name, s: the archetype in a few words, r: its rule in RULES (cross: its id). cn: how many cards for the first step and the second, if not WORKS.cn
 const CLASSW = { reaver: ['wall', 'ledger', 'yard'], pyre: ['kiln', 'lamp', 'winch'], storm: ['spire', 'count', 'ice'], stalker: ['stairs', 'marsh', 'gate'], binder: ['parish', 'bell', 'infirm'] };
 const CROSS = [
-  { id: 'x_wall_ledger', cls: 'reaver', a: 'wall', b: 'ledger', n: 'TODO wall ledger', s: '', r: 'x_wall_ledger' },
-  { id: 'x_ledger_yard', cls: 'reaver', a: 'ledger', b: 'yard', n: 'TODO ledger yard', s: '', r: 'x_ledger_yard' },
-  { id: 'x_yard_wall', cls: 'reaver', a: 'yard', b: 'wall', n: 'TODO yard wall', s: '', r: 'x_yard_wall' },
+  { id: 'x_wall_ledger', cls: 'reaver', a: 'wall', b: 'ledger', n: 'The Customs Quay', s: 'Bleed that pays for your Guard', r: 'x_wall_ledger' },
+  { id: 'x_ledger_yard', cls: 'reaver', a: 'ledger', b: 'yard', n: 'The Gutting Shed', s: 'one bleeds, then all of them', r: 'x_ledger_yard' },
+  { id: 'x_yard_wall', cls: 'reaver', a: 'yard', b: 'wall', n: 'The Lock Gates', s: 'Guard that shoves', r: 'x_yard_wall' },
   { id: 'x_kiln_lamp', cls: 'pyre', a: 'kiln', b: 'lamp', n: 'The Chandlery', s: 'set one alight, and he turns on his friends', r: 'x_kiln_lamp' },
   { id: 'x_lamp_winch', cls: 'pyre', a: 'lamp', b: 'winch', n: 'Wreckers’ Slip', s: 'draw them in, then the heavy blow', r: 'x_lamp_winch' },
   { id: 'x_winch_kiln', cls: 'pyre', a: 'winch', b: 'kiln', n: 'The Boiler House', s: 'heavy cards that hit for the Burn as well', r: 'x_winch_kiln' },
@@ -461,9 +467,9 @@ const CROSS = [
   { id: 'x_bell_infirm', cls: 'binder', a: 'bell', b: 'infirm', n: 'TODO bell infirm', s: '', r: 'x_bell_infirm' },
   { id: 'x_infirm_parish', cls: 'binder', a: 'infirm', b: 'parish', n: 'TODO infirm parish', s: '', r: 'x_infirm_parish' },
 ];
-RULES.x_wall_ledger = { f: 1, d: 'TODO.' };
-RULES.x_ledger_yard = { f: 1, d: 'TODO.' };
-RULES.x_yard_wall = { f: 1, d: 'TODO.' };
+RULES.x_wall_ledger = { f: 1, d: 'A bleeding monster that strikes you takes its Bleed first, and the life that costs it you have as Guard.' }; // duty (fight.js)
+RULES.x_ledger_yard = { f: 1, d: 'When you shove somebody into something, everyone next to them bleeds as much as they do.' }; // spill (fight.js)
+RULES.x_yard_wall = { f: 1, d: 'Every Guard card you play also shoves everyone next to you a square.' };
 RULES.x_kiln_lamp = { f: 1, d: 'When you end your turn, whoever has most Burn strikes a friend in reach, not you. A burning monster who strikes a friend leaves as much Burn on him, once a turn.' };
 RULES.x_lamp_winch = { f: 1, d: 'Cards that cost 2 or more hit twice as hard whoever another card lured, turned, Weakened or Exposed this turn.' };
 RULES.x_winch_kiln = { f: 1, d: 'Cards that cost 2 or more also hit each burning monster for as much as its Burn. The Burn stays.' };
@@ -480,6 +486,8 @@ for (const c of CROSS) Object.assign(RULES[c.r], { n: c.n, cross: c.id, w: c.a, 
 // where each class begins, the three small stones nearest to its start also hold a small rule, so that a first point is never only an amount. o: the rules, the first of them at the door. Small rules count for less in GEAR.might
 const DOOR = {
   wall: { o_hooks: ['Bared Hooks', 'guard', 'bleed', 1, 'near'], o_follow: ['Follow Through', 'shove', 'step', 1], o_rail: ['Cut on the Rail', 'block', 'bleed', 2, 'it'] },
+  ledger: { o_open: ['Opening Balance', 'fight', 'bleed', 1, 'all'], o_late: ['Late Fees', 'held', 'bleed', 1, 'near'], o_round: ['Rounded Up', 'wordkill:bleed', 'guard', 4] },
+  yard: { o_off: ['Off Balance', 'shove', 'weak', 1, 'it'], o_brick: ['Loose Bricks', 'bump', 'guard', 4], o_glass: ['Broken Glass', 'bump', 'bleed', 2, 'it'] },
   kiln: { o_warm: ['Warm Side', 'word:burn', 'guard', 3], o_singe: ['Singed Sleeves', 'short', 'burn', 2, 'it'], o_quick: ['Out of the Smoke', 'kill', 'step', 1] },
   lamp: { o_dazzle: ['Dazzled', 'short', 'weak', 1, 'it'], o_quarrel: ['Not My Quarrel', 'own', 'guard', 4], o_spots: ['Seeing Spots', 'word:weak', 'hit', 2, 'it'] },
   winch: { o_plant: ['Set Your Feet', 'held', 'guard', 4], o_clear: ['Stand Clear', 'heavy', 'step', 1], o_rivet: ['Loose Rivets', 'heavy', 'hit', 2, 'near'] },
@@ -487,7 +495,7 @@ const DOOR = {
   stairs: { o_gone: ['Gone Again', 'back', 'step', 1], o_dose: ['Careful Dose', 'word:poison', 'guard', 2], o_look: ['Look Over There', 'kill', 'exposed', 1, 'by'] },
   parish: { o_cold: ['Cold Hands', 'mstrike', 'weak', 1, 'it'], o_blanket: ['Shared Blanket', 'guard', 'mheal', 3], o_after: ['Stand Behind Me', 'mfall', 'guard', 4] },
 };
-for (const w of WARDS) { w.o = Object.keys(DOOR[w.id] || {}); for (const k of w.o) { const [n, on, ...a] = DOOR[w.id][k]; RULES[k] = { on, do: [a], lim: 1, n, w: w.id, small: 1 }; } }
+for (const w of WARDS) { w.o = Object.keys(DOOR[w.id] || {}); for (const k of w.o) { const [n, on, ...a] = DOOR[w.id][k]; RULES[k] = { on, do: [a], lim: /^(fight|held)$/.test(on) ? 0 : 1 /* those come once anyway */, n, w: w.id, small: 1 }; } }
 
 // ---------- a place that works again. Its great stone, some of its other stones and some cards that go with it: then those cards do more, twice over ----------
 // A rule on a Named or Kept thing is as good as the stone it is named after. c: which cards go with it, ok: the same asked of a card as he has it, with its rigs and lines on (so a rig can make a card belong).
@@ -495,8 +503,8 @@ for (const w of WARDS) { w.o = Object.keys(DOOR[w.id] || {}); for (const k of w.
 const WORKS = {
   st: [2, 5], n: [3, 4], cn: [4, 5], x: [2.5, 4.5], g: [2, 3], more: 1.5, moreG: 1.25, life: [1.25, 1.5], // more: what a second place does to a card that goes with both
   wall: { c: 'give Guard', n: [4, 5], ok: c => c.guard || c.guardHit || c.by === 'guard' },
-  ledger: { c: 'leave or use Bleed', n: [2, 3], ok: c => c.fx?.bleed || c.backFx?.bleed || c.dbl === 'bleed' || c.by === 'bleed' },
-  yard: { c: 'shove or drag', ok: c => c.push || c.pull },
+  ledger: { c: 'leave or use Bleed', n: [2, 3], ok: c => c.fx?.bleed || c.backFx?.bleed || c.dbl === 'bleed' || c.by === 'bleed' || c.guardOf === 'bleed' },
+  yard: { c: 'shove or drag', ok: c => c.push || c.pull || c.brk },
   kiln: { c: 'leave or use Burn', ok: c => c.fire || c.trail || c.flare || c.fx?.burn || [c.dbl, c.by, c.need].includes('burn') },
   lamp: { c: 'lure, turn, Weaken or Expose', ok: c => c.lure || c.fool || c.decoy || c.face || c.fx?.exposed || c.fx?.weak },
   spire: { thunder: [1.5, 2], c: 'leave or use Shock', ok: c => c.fx?.shock || c.rod || c.guardPer?.k === 'shock' },
