@@ -282,7 +282,7 @@ const uPack = (() => {
       kind = U_KN[GEAR.kind(it)].replace(/ for your hired hand/, '');
     if (it.h) {
       const who = wearer(),
-        up = !!who && it.t > Math.max(c.old?.t || 0, ...L.map(g => g.it.t));
+        up = !!who && OPEN.good(it) > Math.max(...[c.old, ...L.map(g => g.it)].map(q => (q ? OPEN.good(q) : 0)));
       return { up: +up, who, tiny: up ? `For ${who}` : 'No better', say: up ? `Better for ${who}` : `${kind}${who ? ` for ${who}` : ''}` };
     }
     const s = uPrize.strong(it, 1),
@@ -379,7 +379,7 @@ const uPack = (() => {
             s = it && !it.h && !on_(it) ? uPrize.strong(it, 1) : null,
             old = it && uTchange(it).old;
           /* v: how much better than what he wears. His own first, by strength, then what is better for whom he has hired */
-          return { g, i, q: told(g), v: !it || on_(it) ? 0 : it.h ? (wearer() && it.t > (old?.t || 0) ? 0.001 * (it.t - (old?.t || 0)) : 0) : s ? s[1] - s[0] : old ? 0 : 0.01 };
+          return { g, i, q: told(g), v: !it || on_(it) ? 0 : it.h ? (wearer() && uHandUp(it, old) ? 0.0001 * OPEN.good(it) : 0) : s ? s[1] - s[0] : old ? 0 : 0.01 };
         })
         .sort((a, b) => b.v - a.v || (b.g.k === 'item') - (a.g.k === 'item') || b.q.r - a.q.r || b.i - a.i),
       s = salt(R),

@@ -264,7 +264,7 @@ const uLayPlan = (R, seen) => {
         const s = it.h ? null : uPrize.strong(it, 1),
           c = uTchange(it),
           who = !!(h.hand && HIRES[h.hand]) || h.cls === 'binder',
-          up = it.h ? who && it.t > (c.old?.t || 0) : !!s || !c.old;
+          up = it.h ? who && uHandUp(it, c.old) : !!s || !c.old;
         return [it, { up, v: (it.r > 2 ? 1000 * it.r : 0) + (it.h ? (up ? 0.001 * it.t : 0) : s ? 10 + s[1] - s[0] : c.old ? 1 : 9) }];
       })
     ),

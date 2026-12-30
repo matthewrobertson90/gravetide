@@ -798,6 +798,7 @@ const OPEN = (() => {
   };
   // a piece for the hired hand, or its price in salt if he wears (or you carry) one in that place that is as good
   const good = it => Object.entries(GEAR.amounts(it)).reduce((a, [k, n]) => a + n * (k === 'life' ? 1 / 6 : 1), it.l.length ? 1 : 0);
+  X.good = good; // the one measure of what is better for the hired hand: the drops, the slim line, the pack, the end of an outing and the number on Gear all ask it
   X.handBetter = (h, it, got = []) => {
     const k = GEAR.kind(it);
     return ![h.hgear?.[k], ...h.bag, ...(got || []).map(g => g.it)].some(q => q && q.h && GEAR.kind(q) === k && good(q) >= good(it));
