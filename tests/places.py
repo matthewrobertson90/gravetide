@@ -57,11 +57,7 @@ async def main():
          await js("FIGHT.press('p:town:gear'),1"); await shot('shore_town'); ok(await js("!!h.pending&&!$('uback').hidden&&!$('town').hidden"),'in town, and the way back is there'); await pg.click('#uback'); await pg.wait_for_function("C&&!$('fight').hidden",timeout=30000); await rest(); r=await js(CHECK); ok(not r,'back from town '+r); await js("FIGHT.press('p:home'),1"); await pg.wait_for_timeout(1200)
      await pg.wait_for_timeout(2500); await shot('shore_home'); ok(await js("!C&&!h.pending"),'home '+str(await js("[!!C,!!h.pending,C?.over,C?.quiet,FIGHT.A.busy]"))); ok(await js("!/undefined|NaN/.test($('sheet').innerText)"),'words at home'); await js("takeGem(),shut(),1")
      # the sea goes back: shown once, by name, and the ladder and the Next line agree
-<<<<<<< HEAD
-     await js("h.sea=3,h.rose={was:3,L:[]},(()=>{const w=OPEN.up(h);h.sea=6;h.rose={was:3,L:OPEN.rise(h,w).map(r=>r.p+'.'+r.k)};uRoseShow();return 1})()"); await pg.wait_for_timeout(1800); await shot('sea_rise'); ok(await js("$('ov').hidden||/ open|bell|out of the water/i.test($('sheet').innerText)&&!/undefined|NaN/.test($('sheet').innerText)"),'a page only for a shore, a corner or the bell'); await js("acts.riseno(),1"); ok(await js("!h.rose"),'and shown once')
-=======
      await js("h.sea=3,h.rose={was:3,L:[]},(()=>{const w=OPEN.up(h);h.sea=6;h.rose={was:3,L:OPEN.rise(h,w).map(r=>r.p+'.'+r.k)};uOpen1=-1;uRoseShow();return 1})()"); await pg.wait_for_timeout(1800); await shot('sea_rise'); ok(await js("/The Ribs are open/.test($('sheet').innerText)&&!/The Wreck|way down/.test($('sheet').innerText)&&!/undefined|NaN/.test($('sheet').innerText)"),'the shore that opened is told, and nothing smaller'); await js("acts.riseno(),1"); ok(await js("!h.rose"),'and shown once')
->>>>>>> w-road
      await js("acts.ladder(),1"); await shot('sea_ladder'); ok(await js("$('sheet').innerText.includes(GOAL.next(h).rung.n.replace(/^The /,''))"),'the ladder holds the next goal'); await js("shut(),1")
     # the three aims
     for a in (AIM if PART in ('','aims') else ()):
