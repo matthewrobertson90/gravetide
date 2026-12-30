@@ -1283,7 +1283,7 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
       const o = FT.wayOut(S);
       if (!o) return '';
       const br = `${o.cost}${o.free > 0 ? ' more' : ''} breath`;
-      return o.no ? '<b class="red">There is no way out on foot.</b> ' : o.ok ? `<b class="ok">${o.cost ? `${o.free > 0 ? `The first ${o.free > 1 ? o.free + ' squares cost' : 'square costs'} nothing. ` : ''}Out from here: ${br}.` : 'You can walk out for nothing.'}</b> ` : `<b class="red">You cannot walk out: it takes ${br}, and you have ${S.breath}.</b> `;
+      return o.no ? '<b class="red">There is no way out on foot.</b> ' : o.ok ? `<b class="ok">${o.cost ? `${o.free > 0 ? `The first ${o.free > 1 ? o.free + ' squares cost' : 'square costs'} nothing. ` : ''}Out from here: ${br}.` : 'The way out costs no breath.'}</b> ` : `<b class="red">On foot you cannot get out: it takes ${br}, and you have ${S.breath}.</b> `;
     },
     // the same in three or four words, for the button
     mawS = (P, slim) => (m => (!m || (slim && !m.n) ? '' : `${slim ? '' : 'it '}takes ${m.n || 'none'}, `))(mawL(P)),
@@ -1478,7 +1478,7 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
       const c = FT.card(S, S.hand[i]),
         L = A.aims,
         no = why(i)?.[1] || '';
-      s = `${book('card', c.id || S.hand[i].id, c.n)}<h3>${c.n}</h3>${A.pre && !L[0]?.self ? '' : `<p class="tx">${told(FT.text(S, c))}</p>`}<p class="do">${no ? `<b class="red">${no}</b>` : A.pre ? `${seen()}${L[0]?.self ? '' : '<u>Tap there again to do it</u>, or the card to put it back'}` : `${c.draw && !(c.cost > 0) && S.used.includes('+' + c.id) ? `<b class="wrn">${uSig.noDraw(S, c, S)}.</b> ` : ''}${FT.rings(S) ? `<b class="wrn">Your ${SAYS.nth(S.nc + 1)} card this turn rings a bell${(S.din || 0) + 1 >= FT.dinFull(S) ? ', the last one' : ''}.</b> ` : ''}${reachT(i) ? `<b class="red">${reachT(i)}</b> You can still play it: tap a lit square` : '<u>Tap a lit square</u>'}${A.I?.two?.length ? `. \u00d7${A.I.twoN} is behind somebody: hits from there do ${A.I.twoN === 2 ? 'twice' : A.I.twoN + ' times'} as much` : ''}`}</p>${!no && L[0]?.self ? '<button class="bare g-b g-do" data-g="play">Play it</button>' : ''}`;
+      s = `${book('card', c.id || S.hand[i].id, c.n)}<h3>${c.n}</h3>${A.pre && !L[0]?.self ? '' : `<p class="tx">${told(FT.text(S, c))}</p>`}<p class="do">${no ? `<b class="red">${no}</b>` : A.pre ? `${L[0]?.self && reachT(i) ? `<b class="red">${reachT(i)}</b> ` : ''}${seen()}${L[0]?.self ? '' : '<u>Tap there again to do it</u>, or the card to put it back'}` : `${c.draw && !(c.cost > 0) && S.used.includes('+' + c.id) ? `<b class="wrn">${uSig.noDraw(S, c, S)}.</b> ` : ''}${FT.rings(S) ? `<b class="wrn">Your ${SAYS.nth(S.nc + 1)} card this turn rings a bell${(S.din || 0) + 1 >= FT.dinFull(S) ? ', the last one' : ''}.</b> ` : ''}${reachT(i) ? `<b class="red">${reachT(i)}</b> You can still play it: tap a lit square` : '<u>Tap a lit square</u>'}${A.I?.two?.length ? `. \u00d7${A.I.twoN} is behind somebody: hits from there do ${A.I.twoN === 2 ? 'twice' : A.I.twoN + ' times'} as much` : ''}`}</p>${!no && L[0]?.self ? '<button class="bare g-b g-do" data-g="play">Play it</button>' : ''}`;
     } else if (sl?.t === 'flask') {
       const n = Math.min(S.me.max - S.me.hp, Math.round(S.me.max * (S.K.flask || T10.flask))),
         L = Object.keys(SORE).filter(k => S.me.st[k] > 0).map(k => SORE[k].n),

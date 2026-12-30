@@ -1,5 +1,8 @@
 13.0 (29 Dec 2026) changed the rules, the monsters' growth and what builds do: the figures now are in `studio/thirteen/BALANCE.md`, chapter 0. Everything below is older.
 
+## 14.1 (30 Dec 2026)
+Two cold players at tiers 7 to 10 (before the last figures). Clarity 6 and 6, tension 9 and 8, power 8 and 9, one more map 8 and 8. One met the captain's second order twice: noticed, understood, answered ("very satisfying"). One fell: believed the page, three taps to the next map. Both called the first turn of a fight a wall of signs.
+
 ## 14.0 (30 Dec 2026)
 Three cold players at levels 5, 7 and 9, one review of the whole change. Marks (clarity, tension, reward, freedom, one more): first chart to the opening of the shore 7 8 9 8 9; the shore 6 8 3 8 7 (gear for himself, salt kept and risk by name were added after it, nobody new has played that yet); the way down 7 9 7 8 8. Next was a goal for one of them and "a mild chore" for two, the shore and the way down "a real temptation" for both who went. Most named: walking drops Guard, tips over the board, pages after a win.
 
