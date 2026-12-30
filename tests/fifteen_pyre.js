@@ -2,7 +2,7 @@
 Object.assign(globalThis, require('../endgame.js'), require('../might.js'), require('../aims.js'));
 let bad = 0, n = 0;
 const J = JSON.stringify, ok = (c, m) => { n++; if (!c && ++bad < 30) console.log('BAD', m); return c; }, eq = (a, b, m) => ok(J(a) === J(b), `${m}: ${J(a)} not ${J(b)}`);
-const FLAT = Array(10).fill('.........').join(' '), NEW = ['itwas', 'keg', 'rocks', 'come', 'quay'], X3 = ['x_kiln_lamp', 'x_lamp_winch', 'x_winch_kiln'];
+const FLAT = Array(10).fill('.........').join(' '), NEW = ['itwas', 'keg', 'rocks', 'come', 'quay'], X3 = ['x_kiln_lamp', 'x_lamp_winch', 'x_winch_kiln'], KEG = CARDS.keg.keg, FIRE = CARDS.quay.v;
 const board = (foes, hand, o = {}) => {
   const Q = SHORE.scene(FLAT.split(' ')), h = GEAR.fresh('pyre'); h.lvl = 20; h.hand = null;
   const K = GEAR.kit(h); K.r = Object.fromEntries((o.r || []).map(k => [k, 1])); K.hooks = FT.hooks(K.r); K.s = { life: 5000, strike: 10, guard: 10, craft: 10 };
@@ -35,12 +35,12 @@ const text = (S, id) => FT.text(S, S.K.cards[id]);
 { const S = board([['husk', 5, 4], ['husk', 5, 5]], ['itwas']); S.foes[0].hp = 9; play(S, 'itwas', 5, 4); ok(S.foes.every(e => e.hp > 0 || e.id === S.foes[0].id) && S.tk === 1, 'whoever falls to a friend counts as yours: ' + S.tk); }
 
 // ---------- Mind the Keg ----------
-{ const S = play(board([['husk', 5, 4], ['husk', 3, 4], ['husk', 5, 7]], ['keg']), 'keg', 6, 4), k = S.foes.find(e => e.prop); ok(k?.lit && k.y === 6 && k.pw === 18, 'a lit one stands there'); eq(lost(S), [0, 0, 0], 'nothing yet'); ends(S, 'keg'); eq(lost(S), [18, 0, 0], 'after their turn it goes off'); eq(S.me.hp, S.me.max, 'two squares away you are out of it'); ok(!S.foes.some(e => e.prop && e.hp > 0), 'and it is gone'); }
+{ const S = play(board([['husk', 5, 4], ['husk', 3, 4], ['husk', 5, 7]], ['keg']), 'keg', 6, 4), k = S.foes.find(e => e.prop); ok(k?.lit && k.y === 6 && k.pw === KEG, 'a lit one stands there'); eq(lost(S), [0, 0, 0], 'nothing yet'); ends(S, 'keg'); eq(lost(S), [KEG, 0, 0], 'after their turn it goes off'); eq(S.me.hp, S.me.max, 'two squares away you are out of it'); ok(!S.foes.some(e => e.prop && e.hp > 0), 'and it is gone'); }
 { const S = play(board([['husk', 5, 4]], ['keg']), 'keg', 7, 4); S.breath = 0; ends(S, 'too near'); eq(S.me.max - S.me.hp, 17, 'next to it, it hurts you as any keg does'); }
-{ const S = play(board([['husk', 5, 4]], ['keg'], { lines: { keg: [GEAR.PATCH.p_keg2.m, GEAR.PATCH.p_keg1.m] } }), 'keg', 6, 5); S.me.y = 7; S.me.c = 4; ends(S, 'careful'); eq([S.me.max - S.me.hp, lost(S)[0], burn(S)[0]], [0, 18, 6], 'the careful one spares you, the tarred one leaves Burn'); }
-{ const S = play(play(board([['husk', 5, 4], ['husk', 5, 5]], ['keg', 'lob']), 'keg', 6, 4), 'lob', 6, 4); eq(lost(S), [18, 18], 'hit by a card it goes off at once'); ends(S, 'and not again'); }
+{ const S = play(board([['husk', 5, 4]], ['keg'], { lines: { keg: [GEAR.PATCH.p_keg2.m, GEAR.PATCH.p_keg1.m] } }), 'keg', 6, 5); S.me.y = 7; S.me.c = 4; ends(S, 'careful'); eq([S.me.max - S.me.hp, lost(S)[0], burn(S)[0]], [0, KEG, 6], 'the careful one spares you, the tarred one leaves Burn'); }
+{ const S = play(play(board([['husk', 5, 4], ['husk', 5, 5]], ['keg', 'lob']), 'keg', 6, 4), 'lob', 6, 4); eq(lost(S), [KEG, KEG], 'hit by a card it goes off at once'); ends(S, 'and not again'); }
 { const S = board([['husk', 5, 4]], ['keg']); eq(FT.aims(S, 0).some(a => a.y === 5 && a.c === 4), false, 'not on top of somebody'); const N = FT.copy(S); FT.play(N, 0, FT.aims(N, 0)[0]); eq(S.foes.length, 1, 'the copy has the keg, you have not: Undo'); ok(!JSON.stringify(N).includes('undefined') && JSON.parse(J({ ...N, K: 0, w: 0 })).foes.some(e => e.pw), 'it is saved with the fight'); }
-{ const S = play(board([['husk', 5, 4]], ['keg'], { r: ['triple'] }), 'keg', 6, 4); ends(S, 'yours'); eq(lost(S), [18], 'your keg is not one of them: Crossed Lines leaves it alone'); }
+{ const S = play(board([['husk', 5, 4]], ['keg'], { r: ['triple'] }), 'keg', 6, 4); ends(S, 'yours'); eq(lost(S), [KEG], 'your keg is not one of them: Crossed Lines leaves it alone'); }
 
 // ---------- Onto the Rocks ----------
 { const S = play(board([['husk', 2, 4], ['husk', 5, 2], ['husk', 5, 7], ['husk', 0, 0]], ['rocks']), 'rocks', 5, 4); eq(ats(S), [[4, 4], [5, 4], [5, 5], [0, 0]], 'they come'); eq(lost(S), [11, 11, 11, 0], 'then it lands on them'); }
@@ -54,7 +54,7 @@ const text = (S, id) => FT.text(S, S.K.cards[id]);
 { const S = play(board([['husk', 5, 4], ['husk', 8, 1], ['husk', 8, 7]], ['come'], { lines: { come: [GEAR.PATCH.p_come1.m, GEAR.PATCH.p_come2.m] } }), 'come'); eq([S.breath, S.foes[0].st.weak], [11, 1], 'three with the line, and Weakened with the other'); }
 
 // ---------- Up Goes the Quay ----------
-{ const S = play(play(board([['husk', 5, 4], ['husk', 4, 6], ['husk', 7, 3], ['husk', 1, 1]], ['runfire', 'quay']), 'runfire', 5, 4, [-1, 0]), 'quay'); eq(lost(S), [3 + 18, 0, 12, 0], 'as many fires as stand next to him, three at most'); eq(Object.keys(S.fire).length, 0, 'and the ground is dark'); }
+{ const S = play(play(board([['husk', 5, 4], ['husk', 4, 6], ['husk', 7, 3], ['husk', 1, 1]], ['runfire', 'quay']), 'runfire', 5, 4, [-1, 0]), 'quay'); eq(lost(S), [3 + 3 * FIRE, 0, 2 * FIRE, 0], 'as many fires as stand next to him, three at most'); eq(Object.keys(S.fire).length, 0, 'and the ground is dark'); }
 { const S = play(play(board([['husk', 5, 4]], ['runfire', 'quay'], { lines: { quay: [GEAR.PATCH.p_quay1.m] } }), 'runfire', 5, 4, [-1, 0]), 'quay'); eq(Object.keys(S.fire).length, 4, 'with the line they burn on'); }
 { const S = play(board([['husk', 5, 4]], ['quay']), 'quay'); eq(lost(S), [0], 'no fire, no blow'); }
 
@@ -66,20 +66,20 @@ const text = (S, id) => FT.text(S, S.K.cards[id]);
 
 // ---------- Wreckers' Slip ----------
 { const S = play(play(board([['husk', 5, 4], ['husk', 5, 6]], ['itwas', 'rocks'], { r: ['x_lamp_winch'] }), 'itwas', 5, 4), 'rocks', 5, 5); eq(lost(S), [4 + 33, 11], 'twice as hard whom another card has shown up (Exposed as well), once whoever this one drew itself'); }
-{ const S = play(play(board([['husk', 5, 4]], ['false_', 'keg'], { r: ['x_lamp_winch'] }), 'false_', 5, 5), 'keg', 6, 4); ends(S, 'led to the keg'); eq(lost(S), [36], 'the keg as well'); }
-{ const S = play(board([['husk', 5, 4]], ['false_', 'keg'], { r: ['x_lamp_winch'] }), 'false_', 5, 5); ends(S, 'a turn later'); S.breath = 9; S.hand = [{ id: 'keg', u: 1 }]; play(S, 'keg', 6, 4); ends(S, 'too late'); eq(lost(S), [18], 'only in the same turn'); }
+{ const S = play(play(board([['husk', 5, 4]], ['false_', 'keg'], { r: ['x_lamp_winch'] }), 'false_', 5, 5), 'keg', 6, 4); ends(S, 'led to the keg'); eq(lost(S), [2 * KEG], 'the keg as well'); }
+{ const S = play(board([['husk', 5, 4]], ['false_', 'keg'], { r: ['x_lamp_winch'] }), 'false_', 5, 5); ends(S, 'a turn later'); S.breath = 9; S.hand = [{ id: 'keg', u: 1 }]; play(S, 'keg', 6, 4); ends(S, 'too late'); eq(lost(S), [KEG], 'only in the same turn'); }
 { const S = play(play(board([['husk', 5, 4]], ['itwas', 'lob'], { r: ['x_lamp_winch'] }), 'itwas', 5, 4), 'lob', 5, 4); eq(lost(S), [4 + 6], 'a card that costs 1 is as it was'); }
 
 // ---------- The Boiler House ----------
 { const S = board([['husk', 5, 4], ['husk', 5, 6]], ['rocks'], { r: ['x_winch_kiln'] }); S.foes[0].st.burn = 7; play(S, 'rocks', 5, 5); eq([lost(S), burn(S)], [[18, 11], [7, 0]], 'the Burn on top, and it stays'); }
 { const S = board([['husk', 5, 4]], ['boats'], { r: ['x_winch_kiln'] }); S.foes[0].st.burn = 7; play(S, 'boats'); eq([lost(S), burn(S)], [[21], [0]], 'three times, not two, for Burn the Boats, which still puts it out'); }
-{ const S = board([['husk', 5, 4]], ['keg'], { r: ['x_winch_kiln'] }); S.foes[0].st.burn = 7; play(S, 'keg', 6, 4); ends(S, 'boiler keg'); ok(lost(S)[0] >= 18 + 7 + 7, 'a keg takes it as well: ' + lost(S)); }
+{ const S = board([['husk', 5, 4]], ['keg'], { r: ['x_winch_kiln'] }); S.foes[0].st.burn = 7; play(S, 'keg', 6, 4); ends(S, 'boiler keg'); ok(lost(S)[0] >= KEG + 7 + 7, 'a keg takes it as well: ' + lost(S)); }
 
 // ---------- doors ----------
 { const S = play(board([['husk', 7, 4]], ['quay'], { r: ['o_clear', 'o_rivet'] }), 'quay'); eq([S.free, lost(S)], [1, [2]], 'Stand Clear and Loose Rivets with a card that costs 2'); }
 { const S = play(board([['husk', 7, 4]], ['itwas'], { r: ['o_clear', 'o_rivet'] }), 'itwas', 7, 4); eq([S.free, lost(S)], [0, [4]], 'not with one that costs 1'); }
 { const S = play(board([['husk', 5, 4]], ['smoke'], { r: ['o_spots'] }), 'smoke', 6, 4); eq(lost(S), [2], 'Seeing Spots'); }
-{ const S = board([['husk', 0, 0]], [], { r: ['o_dazzle', 'o_feet'] }); ends(S, 'doors'); eq([S.foes[0].st.weak > 0, S.me.g >= 4], [true, true], 'Dazzled and Set Your Feet'); }
+{ const S = board([['husk', 0, 0]], [], { r: ['o_dazzle', 'o_plant'] }); ends(S, 'doors'); eq([S.foes[0].st.weak > 0, S.me.g >= 4], [true, true], 'Dazzled and Set Your Feet'); }
 for (const w of ['lamp', 'winch']) { const T = GEAR.TREE.filter(q => q.w === w && q.k === 'small' && RULES[q.r]?.small); eq(T.length, 3, w + ' has its three small rules on the tree'); for (const q of T) ok(!/undefined|TODO/.test(ruleText(q.r)), ruleText(q.r)); }
 
 // ---------- words, figures, places ----------

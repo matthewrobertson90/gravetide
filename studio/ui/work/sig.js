@@ -415,7 +415,7 @@ const uSig = (() => {
     },
     ico = k => `<svg viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="${FIG[k]}"/></svg>`;
   X.figures = (S, c) => {
-    const Ks = ['v', 'g', 'pg', 'pm', 'ph', 'mp', 'rl', 'ra', 'decoy', 'fire', ...Object.keys(c.fx || {})],
+    const Ks = ['v', 'g', 'pg', 'pm', 'ph', 'mp', 'keg', 'rl', 'ra', 'decoy', 'fire', ...Object.keys(c.fx || {})],
       V = FT.text(S, { ...c, tx: Ks.map(k => `{${k}}`).join('~') + '~ Guard Draw draw Shove shove' }).split('~'),
       v = Object.fromEntries(Ks.map((k, i) => [k, V[i]])),
       o = [],
@@ -432,6 +432,10 @@ const uSig = (() => {
     if (c.push) t(`Shove ${c.push}`);
     if (c.pull) t('Drag');
     if (c.lure) t(`Lure ${c.lure}`);
+    if (c.keg) t(`${ico('blade')}${v.keg} Keg`, 'hit');
+    if (c.crowd) t('Friends too');
+    if (c.flare) t('a fire');
+    if (c.breathPer) t('Breath each', 'br');
     if (c.aim === 'step') t(`Walk ${c.rng}`);
     if (c.blink) t('Get behind');
     if (c.swap) t('Swap');
