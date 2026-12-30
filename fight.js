@@ -1091,7 +1091,7 @@ const FT = (() => {
       }
     emit(S, { t: 'fire', L, on: 1 });
   });
-  // an eel trap (15.0): S.traps = [{ k: its square, n: its Poison }], oldest first. Whoever of them comes onto it by whatever way walks no further until their next turn is over. A boss only takes the Poison
+  // an eel trap (15.0): S.traps = [{ k: its square, fx: what it leaves }], oldest first. Whoever of them comes onto it by whatever way walks no further until their next turn is over. A boss only takes the Poison
   const snap = (S, u) => {
     for (const [y, c] of cellsOf(u)) {
       const k = key(S, y, c),
@@ -1100,7 +1100,7 @@ const FT = (() => {
       S.traps = S.traps.filter(x => x !== q);
       emit(S, { t: 'snap', id: u.id, y, c, L: S.traps.map(x => x.k) });
       if (u.s !== 2) u.stuck = 1;
-      give(S, u, 'poison', q.n, 1);
+      for (const w in q.fx) give(S, u, w, q.fx[w], 1);
     }
   };
   // one square further: Guard is lost (yours: half of it once a round, if somebody else moves you), a bleeder bleeds, fire catches
@@ -1748,8 +1748,9 @@ const FT = (() => {
       if (c.pit && !wet(S, a.y, a.c) && !wall(S, a.y, a.c) && !S.graves.includes(key(S, a.y, a.c))) S.graves.push(key(S, a.y, a.c));
       if (c.rod) thing(S, 'rod', a.y, a.c, 2);
       if (c.trap) {
-        const q = key(S, a.y, a.c), n = wordN(S, 'poison', c.fx.poison), old = S.traps?.find(x => x.k === q);
-        S.traps = [...(S.traps || []).filter(x => x !== old).slice(old ? 0 : -1), { k: q, n: n + (old?.n || 0) }];
+        const q = key(S, a.y, a.c), old = S.traps?.find(x => x.k === q), fx = { ...old?.fx };
+        for (const w in c.fx) fx[w] = (fx[w] || 0) + wordN(S, w, c.fx[w]);
+        S.traps = [...(S.traps || []).filter(x => x !== old).slice(old ? 0 : -1), { k: q, fx }];
         emit(S, { t: 'trap', y: a.y, c: a.c, L: S.traps.map(x => x.k) });
       }
       if (c.decoy) {
