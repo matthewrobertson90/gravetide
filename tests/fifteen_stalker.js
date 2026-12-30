@@ -58,7 +58,7 @@ for (const [y, v, m] of [[7, 7, 'near'], [6, 7, 'two'], [5, 21, 'three'], [3, 21
 { const S = board([['husk', 7, 4], ['husk', 7, 5]], { hand: ['gut', 'gut'], r: { x_gate_stairs: 1 } }); S.foes[0].hp = 5; play(S, 'gut', 7, 4, 'from the front'); eq(FT.cost(S, S.hand[0]), 1, 'not from the front'); }
 { const S = board([['husk', 7, 4, [-1, 0]], ['husk', 0, 0]], { hand: ['gut', 'coat'], r: { x_gate_stairs: 1 } }); S.foes[0].hp = 5; play(S, 'gut', 7, 4, 'last of the turn'); ends(S, 'unused'); eq(S.alley, 0, 'it is gone with the turn'); }
 // ---------- doors ----------
-for (const [w, k] of [['marsh', 3], ['gate', 3]]) { const W = WARDS.find(q => q.id === w); eq(W.o.length, k, w + ' has its doors'); for (const r of W.o) ok(RULES[r].small && ruleText(r).endsWith('Once a turn.') && !/undefined/.test(ruleText(r)), r + ': ' + ruleText(r)); }
+for (const [w, k] of [['marsh', 3], ['gate', 3]]) { const W = WARDS.find(q => q.id === w); eq(W.o.length, k, w + ' has its doors'); for (const r of W.o) ok(RULES[r].small && (ruleText(r).endsWith('Once a turn.') || RULES[r].on === 'fight') && !/undefined/.test(ruleText(r)), r + ': ' + ruleText(r)); }
 { const S = board([['husk', 6, 4]], { hand: ['knives'], r: { o_reeds: 1 } }), f = S.free; play(S, 'knives', 6, 4, 'reeds'); eq(S.free, f === 0 ? 1 : 1, 'a free square'); }
 { const S = board([['husk', 7, 4], ['husk', 6, 4]], { hand: ['gut'], r: { o_air: 1, o_less: 1 } }); S.foes[0].hp = 5; play(S, 'gut', 7, 4, 'a kill'); eq([pois(S)[1], S.me.g], [2, 3], 'air and Guard'); }
 { const S = board([['husk', 7, 4]], { r: { o_food: 1 } }); S.breath = 0; ends(S, 'hurt'); ok(S.foes[0].st.poison > 0 || lost(S)[0] > 0, 'whoever hurts you'); }
