@@ -557,6 +557,7 @@ const FT = (() => {
       return give(S, S.me, 'might', v);
     }
     if (k === 'heal') return heal(S, S.me, sc(S, 'life', n));
+    if (k === 'win') return winBack(S, sc(S, 'life', n));
     if (k === 'mheal') {
       for (const p of pals(S)) heal(S, p, sc(S, 'life', n));
       return;
@@ -589,12 +590,44 @@ const FT = (() => {
     }
   };
 
+  // 15.0: S.bled is the life he lost since his last turn ended, by a blow or by his own hand. Whatever wins it back takes it off again, so nobody gains by waiting
+  const winBack = (S, n) => {
+    const v = Math.min(S.bled || 0, Math.round(n));
+    if (v <= 0) return;
+    S.bled -= v;
+    heal(S, S.me, v);
+  };
+  // the Barber Surgeon: the first card that hits each turn takes a tenth of his life (S.lentB) and hits twice as hard (S.hard, for this card only). repay: it comes back
+  const lend = (S, c) => {
+      S.hard = 0;
+      if (!(c.v || c.by) || c.clear || !has(S, 'x_bell_infirm') || !count(S, '_lend', 1)) return;
+      S.hard = 1;
+      const v = Math.min(S.me.hp - 1, Math.round(S.me.max / 10));
+      if (v <= 0) return;
+      S.me.hp -= v;
+      S.lentB = (S.lentB || 0) + v;
+      emit(S, { t: 'tick', id: 'me', k: 'pay', d: v });
+    },
+    repay = (S, v) => {
+      if (!v) return;
+      S.lentB = Math.max(0, (S.lentB || 0) - v);
+      heal(S, S.me, v);
+    };
+  // the Lychgate: Might that comes to him in his own turn sends his dead, twice a turn, if one of them reaches anybody
+  const rung = S => {
+    if (!S.mine || S.over || !has(S, 'x_parish_bell')) return;
+    const L = pals(S).filter(p => reachOf(S, p).length);
+    if (L.length && count(S, '_rung', 2)) for (const p of L) palHit(S, p);
+  };
+
   // ---------- who gets hurt, and how much ----------
   // o.from: where the blow comes from. o.card: it is one of yours. Gives [damage, 1 front | -1 behind | 0]
   const amount = (X.amount = (S, src, t, d, o = {}) => {
     let v = d + (src.st.might || 0) + (src.pal && has(S, 'mhired') ? S.me.st.might || 0 : 0),
       sd = 0,
       was = d;
+    /* 15.0 */ if (src.pal && src.g > 0 && has(S, 'x_infirm_parish')) v += Math.floor(src.g / 3);
+    if (o.card && src === S.me && S.hard) v *= 2;
     /* what a blow on you is made of, for whoever asks (o.of: { own, might, pinch ... }, adding up to it) */ const of = o.of,
       by = of && (k => (v !== was && (of[k] = (of[k] || 0) + v - was), (was = v)));
     if (of) (of.own = d), by('might');
@@ -703,6 +736,7 @@ const FT = (() => {
     u.hp = Math.max(0, u.hp - l);
     if (u === S.me && l) {
       S.hurt += l;
+      S.bled = (S.bled || 0) + l;
       if (why === 'hit' && !S.mine) S.hitme = 1;
     }
     if (u.hp <= 0) dies(S, u, why, src);
@@ -1016,6 +1050,7 @@ const FT = (() => {
     }
     if (u.foot > 0 && mine && k !== 'might') trouble(S, u, 'word');
     emit(S, { t: 'st', id: u.id, k, n });
+    if (k === 'might' && u === S.me) rung(S);
     if (mine && u.side === 'foe') fire_(S, 'word', u, k);
     if (k === 'chill' && old && mine && S.mine && u.side === 'foe' && has(S, 'x_count_ice') && !S.slip && count(S, 'x_count_ice', 2)) {
       S.slip = 1; /* 15.0, the Slipway */
@@ -1544,6 +1579,8 @@ const FT = (() => {
   const base = (X.base = (S, c, e) => {
     let v = c.by === 'guard' ? S.me.g : c.pot ? allPoison(S) * (c.mul || 1) : c.by ? ((e && e.st[c.by]) || 0) * (c.mul || 1) : c.v ? sc(S, 'strike', c.v) : 0;
     if (c.by && c.v) v += sc(S, 'strike', c.v);
+    if (c.throng && e) v = Math.round(v * (1 + c.throng.n * pals(S).filter(p => gap(p, e) <= c.throng.r).length));
+    if (c.low && S.me.hp * 2 < S.me.max) v *= c.low;
     return c.per ? v * (1 + ((e && e.st[c.per]) || 0)) : v; /* 15.0, Break the Ice */
   });
   // 15.0: what a card that costs 2 or more does with a crossing. led: another card lured, turned, Weakened or Exposed him this turn (Wreckers' Slip). His Burn on top (The Boiler House)
@@ -1806,8 +1843,12 @@ const FT = (() => {
     S.mine = 1;
     if (c.pay) {
       emit(S, { t: 'tick', id: 'me', k: 'pay', d: sc(S, 'life', c.pay) });
+      const was = m.hp;
       m.hp = Math.max(1, m.hp - sc(S, 'life', c.pay));
+      S.bled = (S.bled || 0) + was - m.hp;
     }
+    const owed = c.ty === 'guard' ? S.lentB : 0; /* what is owed before this card. The Guard card that strikes first does not pay for itself */
+    lend(S, c);
     if (c.carry) S.carry = 1;
     if (c.fast) S.fast = 1;
     if (c.brk) S.brk = Math.max(S.brk || 0, c.brk); /* Breakwater: land */
@@ -1852,6 +1893,7 @@ const FT = (() => {
         if (c.guardOf) v = Math.max(v, Math.min(guardCap(S), v + awake(S).filter(e => gap(e, m) <= c.ofR).reduce((n, e) => n + (e.st[c.guardOf] || 0), 0)));
         give(S, m, 'guard', v);
       }
+      if (c.win) winBack(S, Math.ceil((S.bled || 0) * c.win));
       if (c.palGuard) for (const p of pals(S)) if (!c.palNear || gap(p, m) <= c.palNear) give(S, p, 'guard', sc(S, 'guard', c.palGuard));
       if (c.palHeal && (T.length || c.always)) for (const p of pals(S)) heal(S, p, Math.round((c.palHeal * S.K.ps.life) / 10));
       if (c.palMight) for (const p of pals(S)) give(S, p, 'might', Math.round((c.palMight * S.K.ps.strike) / 10));
@@ -1884,6 +1926,8 @@ const FT = (() => {
       if (c.order) for (const p of pals(S)) palHit(S, p);
       if (c.pw) S.pw[c.pw] = (S.pw[c.pw] || 0) + 1;
     }
+    S.hard = 0;
+    if (!S.over) repay(S, owed);
     if (!S.over && c.by === 'guard' && T.length && m.g && !has(S, 'keep')) {
       m.g = Math.floor(m.g / 2);
       emit(S, { t: 'drop', id: 'me', n: m.g });
@@ -1963,6 +2007,8 @@ const FT = (() => {
     S.me.g = 0;
     S.me.st = {};
     S.me.raw = null;
+    repay(S, S.lentB);
+    S.bled = 0;
     S.fire = {};
     S.traps = [];
     S.alley = 0;
@@ -3133,6 +3179,10 @@ const FT = (() => {
       for (const e of L) hit(S, p, e, L.length > 1 ? v : Math.round(v / 2), { fx: L.length > 1 ? fx : {}, ty: 'fire', card: 1 });
     } else hit(S, p, t, v, { from, fx, card: 1, ty: d.on?.burn ? 'fire' : 'phys' });
     if (S.over) return;
+    if (p.g > 2 && has(S, 'x_infirm_parish')) {
+      p.g -= Math.floor(p.g / 3); /* the Dead House: it went into the blow */
+      emit(S, { t: 'drop', id: p.id, n: p.g });
+    }
     if (t.hp > 0) fire_(S, 'mstrike', t);
     const n = pst(S, p, 'push') - (d.ask && !(S.order && S.order.pal === p.id && S.order.id === t.id) ? d.push : 0);
     if (t.hp > 0 && n > 0 && !S.over) push(S, t, dir, n);
@@ -3230,6 +3280,7 @@ const FT = (() => {
     S.turn++;
     const low = has(S, 'lastrope') && S.me.hp < S.me.max / 2 ? 1 : 0;
     S.stood = S.held ? (S.stood || 0) + 1 : 0;
+    S.lentB = 0; /* the Barber Surgeon: what no Guard card gave back in its turn is gone */
     S.breath = Math.max(0, maxBreath(S) + low + S.nbreath + (has(S, 'save') ? Math.min(1, S.saveB || 0) : 0) + (has(S, 'bheld') && S.stood >= 2 ? 1 : 0));
     S.order = null;
     S.nil = 0;
@@ -3405,6 +3456,7 @@ const FT = (() => {
   const end = (X.end = S => {
     if (S.over || S.quiet) return;
     S.saveB = S.breath;
+    S.bled = 0;
     if (has(S, 'wbehind') || has(S, 'yface')) for (const e of awake(S)) if (gap(e, S.me) <= 3 && side(e, S.me.y, S.me.c) < 0) give(S, e, 'weak', 1, 1);
     /* breath you do not spend goes into your stance */ if (S.breath > 0) give(S, S.me, 'guard', sc(S, 'guard', R.rest * S.breath));
     if (has(S, 'p_hands')) {
@@ -4206,6 +4258,7 @@ const FT = (() => {
     if (c.steps && no(/free square/)) t += ` ${c.steps} free ${c.steps > 1 ? 'squares' : 'square'} to walk.`;
     if (c.aim === 'far' && c.rng > CARDS[c.id].rng && no(/\{rng\}/)) t += ` Reaches ${c.rng} squares.`;
     if (c.once0 && c.cost) t += ' The first in a fight costs nothing.';
+    if (c.win && S.bled) t += ` Now ${Math.ceil(S.bled * c.win)}.`;
     // how many bodies it takes is counted, never written
     if (c.also && c.area === 'one' && c.aim === 'foe') t = t.replace(/\b(one|two|three|four)(?= within)/i, w => ((w[0] < 'a' ? q => q[0].toUpperCase() + q.slice(1) : q => q)(NUM[1 + c.also] || 1 + c.also + '')));
     // and what is said of one is said of several
@@ -4215,6 +4268,8 @@ const FT = (() => {
         .replace(' strikes a friend within 2 squares of it', ' each strike a friend within 2 squares of them')
         .replace('for each Chill on it. Then its Chill is gone', 'for each Chill on them. Then their Chill is gone')
         .replace('double its Bleed', 'double their Bleed')
+        .replace('of your dead next to it', 'of your dead next to them')
+        .replace('of your dead within 2 squares of it', 'of your dead within 2 squares of them')
         .replace('Your dead go and strike it now', 'Your dead go and strike the first of them now')
         .replace('It turns its back', 'They turn their backs')
         .replace('Drags it a square', 'Drags them a square')

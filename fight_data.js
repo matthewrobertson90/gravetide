@@ -184,6 +184,12 @@ const CARDS = {
   swap: { n: 'Change Places', cls: 'binder', cost: 0, ty: 'move', art: 'slipstream', aim: 'pal', rng: 9, swap: 1, draw: 1, rung: 9, tx: 'Change places with one of your dead. Draw a card.' },
   choir: { n: 'Bone Choir', cls: 'binder', cost: 2, ty: 'set', art: 'bonechoir', look: 'bonechoir', aim: 'self', palMight: 4, rung: 12, tx: 'Your dead gain {pm} Might.' },
   grave: { n: 'Open Grave', cls: 'binder', cost: 1, ty: 'move', art: 'gravequake', look: 'gravequake', aim: 'far', rng: 3, area: 'spot', rad: 1, v: 3, fx: { chill: 1, weak: 1 }, rung: 16, pit: 1, tx: 'Everyone round a square: {v}, 1 Chill, Weakened. One of your dead can get up in the middle.' },
+  // 15.0. win: that share of the life you lost since your last turn comes back. throng: so much more for each of your dead within so many squares of it. low: times as hard under half of your life
+  handbell: { n: 'Hand Bell', cls: 'binder', cost: 1, ty: 'hit', art: 'handbell', look: 'reapersarc', aim: 'dir', area: 'front', v: 6, mightPer: 1, mightMax: 3, rung: 2, tx: 'Hit the 3 squares in front for {v}. {mp} Might for each, 3 of them at most.' },
+  stitch: { n: 'Stitch It Up', cls: 'binder', cost: 1, ty: 'guard', art: 'stitch', look: 'bastion', aim: 'self', guard: 13, win: .5, rung: 2, tx: '{g} Guard. Win back half of the life you lost since your last turn.' },
+  broth: { n: 'Something Warm', cls: 'binder', cost: 0, ty: 'guard', art: 'broth', look: 'bloodletting', aim: 'self', pay: 6, palHeal: 5, palGuard: 7, always: 1, rung: 6, tx: 'Lose {pay} life. Your dead heal {ph} and gain {pg} Guard, wherever they stand.' },
+  reckon: { n: 'Dead Reckoning', cls: 'binder', cost: 1, ty: 'hit', art: 'reckon', look: 'soulrend', aim: 'foe', rng: 3, area: 'one', v: 7, throng: { n: .5, r: 1 }, rung: 9, tx: 'Hit one within {rng} for {v}, and half as much again for each of your dead next to it.' },
+  highwater: { n: 'High Water', cls: 'binder', cost: 1, ty: 'guard', art: 'highwater', look: 'undertow', aim: 'self', area: 'ring', rad: 1, v: 5, low: 2, guard: 12, rung: 12, tx: 'Hit everyone next to you for {v}, twice as hard if you have less than half your life. {g} Guard.' },
   // anybody's
   stride: { n: 'Long Stride', cost: 0, ty: 'move', art: 'slipstream', aim: 'step', rng: 2, draw: 1, drawIf: 'near', rung: 4, tx: 'Walk up to {rng}. Draw a card if you end next to a monster.' },
   rime: { n: 'Rime Harpoon', cost: 1, ty: 'hit', el: 'cold', art: 'glacierspike', aim: 'foe', rng: 4, area: 'one', v: 5, fx: { chill: 1 }, rung: 5, tx: 'Hit one within {rng} for {v}. {chill} Chill.' },
@@ -462,7 +468,7 @@ const WARDS = [
 }
 WARDS.forEach(w => w.r.forEach((k, i) => { RULES[k].n = w.nm[i]; RULES[k].w = w.id; if (!i) RULES[k].great = 1; }));
 // 15.0: the three places each class begins between, and what stands where two of them meet: a great stone with a rule that makes the one kind of card feed the other. It works as a place does (works, build10.js), with stones and cards of both.
-// n: its name, s: the archetype in a few words, r: its rule in RULES (cross: its id). cn: how many cards for the first step and the second, if not WORKS.cn
+// n: its name, s: the archetype in a few words, side: whoever fights beside you gains as the cards do, r: its rule in RULES (cross: its id). cn: how many cards for the first step and the second, if not WORKS.cn
 const CLASSW = { reaver: ['wall', 'ledger', 'yard'], pyre: ['kiln', 'lamp', 'winch'], storm: ['spire', 'count', 'ice'], stalker: ['stairs', 'marsh', 'gate'], binder: ['parish', 'bell', 'infirm'] };
 const CROSS = [
   { id: 'x_wall_ledger', cls: 'reaver', a: 'wall', b: 'ledger', n: 'The Customs Quay', s: 'Bleed that pays for your Guard', r: 'x_wall_ledger' },
@@ -477,9 +483,9 @@ const CROSS = [
   { id: 'x_stairs_marsh', cls: 'stalker', a: 'stairs', b: 'marsh', n: 'The Eel Steps', s: 'Poison turns their backs', r: 'x_stairs_marsh' },
   { id: 'x_marsh_gate', cls: 'stalker', a: 'marsh', b: 'gate', n: 'The Quarantine Dock', s: 'Poison them, then keep away', r: 'x_marsh_gate' },
   { id: 'x_gate_stairs', cls: 'stalker', a: 'gate', b: 'stairs', n: 'The Blind Alley', s: 'one in the back, then the next', r: 'x_gate_stairs' },
-  { id: 'x_parish_bell', cls: 'binder', a: 'parish', b: 'bell', n: 'TODO parish bell', s: '', r: 'x_parish_bell' },
-  { id: 'x_bell_infirm', cls: 'binder', a: 'bell', b: 'infirm', n: 'TODO bell infirm', s: '', r: 'x_bell_infirm' },
-  { id: 'x_infirm_parish', cls: 'binder', a: 'infirm', b: 'parish', n: 'TODO infirm parish', s: '', r: 'x_infirm_parish' },
+  { id: 'x_parish_bell', cls: 'binder', a: 'parish', b: 'bell', n: 'The Lychgate', s: 'your Might sends the dead', r: 'x_parish_bell', side: 1 },
+  { id: 'x_bell_infirm', cls: 'binder', a: 'bell', b: 'infirm', n: 'The Barber Surgeon', s: 'blood lent to a blow', r: 'x_bell_infirm' },
+  { id: 'x_infirm_parish', cls: 'binder', a: 'infirm', b: 'parish', n: 'The Dead House', s: 'the dead strike with their Guard', r: 'x_infirm_parish', side: 1 },
 ];
 RULES.x_wall_ledger = { f: 1, d: 'A bleeding monster that strikes you takes its Bleed first, and the life that costs it you have as Guard.' }; // duty (fight.js)
 RULES.x_ledger_yard = { f: 1, d: 'When you shove somebody into something, everyone next to them bleeds as much as they do.' }; // spill (fight.js)
@@ -493,9 +499,9 @@ RULES.x_ice_spire = { f: 1, d: 'Shock on a Chilled monster jumps to everyone who
 RULES.x_stairs_marsh = { f: 1, d: 'Whoever you leave Poison on in your turn turns their back on you. Twice a turn.' };
 RULES.x_marsh_gate = { f: 1, d: 'When your card hits a poisoned monster 3 squares away or more, it takes twice its Poison at once, and keeps it.' };
 RULES.x_gate_stairs = { f: 1, d: 'When a card of yours kills from behind, your next card this turn costs nothing and lands twice. Once a turn.' };
-RULES.x_parish_bell = { f: 1, d: 'TODO.' };
-RULES.x_bell_infirm = { f: 1, d: 'TODO.' };
-RULES.x_infirm_parish = { f: 1, d: 'TODO.' };
+RULES.x_parish_bell = { f: 1, d: 'When you gain Might on your turn, your dead strike at once if anybody is in reach. Twice a turn.' }; // rung (fight.js)
+RULES.x_bell_infirm = { f: 1, d: 'Your first card that hits each turn takes a tenth of your life, never your last, and hits twice as hard. A Guard card after it in the same turn gives it back, and so does the end of the fight.' }; // lend (fight.js)
+RULES.x_infirm_parish = { f: 1, d: 'Your dead put a third of their Guard into each blow: it hits for that much more, and that Guard is spent.' }; // amount, palBlow (fight.js)
 for (const c of CROSS) Object.assign(RULES[c.r], { n: c.n, cross: c.id, w: c.a, great: 1 });
 // where each class begins, the three small stones nearest to its start also hold a small rule, so that a first point is never only an amount. o: the rules, the first of them at the door. Small rules count for less in GEAR.might
 const DOOR = {
@@ -512,6 +518,8 @@ const DOOR = {
   marsh: { o_reeds: ['Into the Reeds', 'word:poison', 'step', 1], o_air: ['Sour Air', 'kill', 'poison', 2, 'by'], o_food: ['Off His Food', 'hurt', 'poison', 3, 'it'] },
   gate: { o_latch: ['Off the Latch', 'fight', 'draw', 1], o_less: ['One Less at the Door', 'kill', 'guard', 3], o_key: ['Through the Keyhole', 'short', 'exposed', 1, 'it'] },
   parish: { o_cold: ['Cold Hands', 'mstrike', 'weak', 1, 'it'], o_blanket: ['Shared Blanket', 'guard', 'mheal', 3], o_after: ['Stand Behind Me', 'mfall', 'guard', 4] },
+  bell: { o_rope: ['Hand on the Rope', 'hit', 'tmight', 1], o_swing: ['Back Swing', 'third', 'guard', 4], o_sill: ['Stone Sill', 'block', 'might', 1] },
+  infirm: { o_basin: ['Clean Basin', 'guard', 'win', 3], o_salts: ['Smelling Salts', 'hurt', 'step', 1], o_draught: ['Bitter Draught', 'hurt', 'weak', 1, 'it'] },
 };
 for (const w of WARDS) { w.o = Object.keys(DOOR[w.id] || {}); for (const k of w.o) { const [n, on, ...a] = DOOR[w.id][k]; RULES[k] = { on, do: [a], lim: /^(fight|held)$/.test(on) ? 0 : 1 /* those come once anyway */, n, w: w.id, small: 1 }; } }
 
@@ -529,7 +537,7 @@ const WORKS = {
   count: { c: 'cost nothing, draw a card or count your cards', ok: c => !c.cost || c.draw || c.each, all: 1 },
   marsh: { c: 'leave or use Poison', n: [2, 3], ok: c => c.fx?.poison || c.by === 'poison' || c.need === 'poison' },
   stairs: { c: 'walk, or hit harder from behind', n: [4, 5], ok: c => c.aim === 'step' || c.blink || c.swap || c.carry || c.steps || c.walk || c.face || c.backX || c.backFx || c.area === 'backs' },
-  parish: { c: 'call on whoever fights beside you', n: [5, 6], ok: c => c.raise || c.call || c.palGuard || c.palHeal || c.palMight || c.bury || c.swap || c.order || c.follow, side: 1 },
+  parish: { c: 'call on whoever fights beside you', n: [5, 6], ok: c => c.raise || c.call || c.palGuard || c.palHeal || c.palMight || c.bury || c.swap || c.order || c.follow || c.throng, side: 1 },
   ice: { c: 'leave or use Chill', n: [2, 3], ok: c => c.fx?.chill || c.per === 'chill' },
   bell: { c: 'hit', n: [4, 5], ok: c => c.v || c.by },
   gate: { c: 'reach 4 squares or more', ok: c => c.aim !== 'step' && c.aim !== 'pal' && (c.rng >= 4 || c.len >= 4 || c.rad >= 4) },
@@ -557,7 +565,7 @@ const ruleText = (k, x = (s, n) => n) => {
   const C = R.if && W[R.if] ? { hit: `When you hit ${{ burn: 'a burning', bleed: 'a bleeding' }[R.if] || 'a ' + W[R.if].n + 'ed'} monster`, kill: `When you kill ${{ burn: 'a burning', bleed: 'a bleeding', poison: 'a poisoned', shock: 'a Shocked', chill: 'a Chilled' }[R.if]} monster` }[on] : 0;
   const on_ = C || { kill: 'Each kill on your turn', hit: 'When your card hits', back: 'When you hit from behind', guard: 'When you play a Guard card', walk: 'For each square you walk', held: 'At the start of a turn, if you held your square', start: R.per ? `At the start of your turn, for each monster with ${W[R.per].n}` : R.if === 'alone' ? 'At the start of your turn, if nobody is next to you' : 'At the start of your turn', fight: 'When a fight begins', shove: 'When you shove or drag somebody', bump: 'When you shove somebody into something or into deep water', word: `When you leave ${W[w]?.n} on somebody`, third: 'With your third card in a turn', heavy: 'When you play a card that costs 2 or more', empty: 'When your hand is empty', hurt: 'When a monster hurts you', block: 'When your Guard stops a whole blow', short: 'When a strike falls short of you', mstrike: 'When whoever fights beside you hits', mkill: 'When whoever fights beside you kills', wordkill: `When ${W[w]?.n} kills`, own: 'When a monster hits one of its own', jump: 'When Shock jumps', mfall: 'When one of yours falls', behindwalk: 'When you walk past somebody’s back', wakes: 'When a company wakes', packdown: 'When a company is beaten' }[on];
   const who = { it: 'them', by: `everyone within ${T10.spread} of them`, near: 'everyone next to you', all: 'everyone awake', rods: 'everyone next to you or to a rod', lead: 'the boss or captain, or else on whoever has most life' };
-  const L = R.do.map(([a, n, t]) => { const q = x({ guard: 'guard', mguard: 'guard', hit: 'strike', might: 'strike', tmight: 'strike', heal: 'life', mheal: 'life', burn: 'craft', poison: 'craft', bleed: 'craft' }[a] || '', n); return { breath: `${q} breath`, nbreath: `${q} breath next turn`, draw: q > 1 ? `draw ${q} cards` : 'draw a card', guard: `${q} Guard`, might: `${q} Might`, tmight: `${q} Might until your next turn`, heal: `heal ${q}`, flask: 'a flask fills again', mheal: `they heal ${q}`, step: `${q} free ${q > 1 ? 'squares' : 'square'} to walk`, hit: `${q} damage to ${who[t]}`, mstrike: 'they strike at once if anybody is in reach' }[a] || (W[a] ? `${q} ${W[a].n} on ${who[t]}` : a); });
+  const L = R.do.map(([a, n, t]) => { const q = x({ guard: 'guard', mguard: 'guard', hit: 'strike', might: 'strike', tmight: 'strike', heal: 'life', win: 'life', mheal: 'life', burn: 'craft', poison: 'craft', bleed: 'craft' }[a] || '', n); return { breath: `${q} breath`, nbreath: `${q} breath next turn`, draw: q > 1 ? `draw ${q} cards` : 'draw a card', guard: `${q} Guard`, might: `${q} Might`, tmight: `${q} Might until your next turn`, heal: `heal ${q}`, win: `win back ${q} of the life you lost since your last turn`, flask: 'a flask fills again', mheal: `they heal ${q}`, step: `${q} free ${q > 1 ? 'squares' : 'square'} to walk`, hit: `${q} damage to ${who[t]}`, mstrike: 'they strike at once if anybody is in reach' }[a] || (W[a] ? `${q} ${W[a].n} on ${who[t]}` : a); });
   if (R.if === 'third') return 'If a Guard card is your third card in a turn, ' + L.join(' and ') + '.' + (R.also ? ' ' + R.also : ''); return `${on_}: ${L.join(' and ')}.` + (R.lim ? ` ${R.lim === 1 ? 'Once' : R.lim === 2 ? 'Twice' : R.lim + ' times'} a turn.` : '');
 };
 if (typeof module !== 'undefined') module.exports = { T10, CROSS, CLASSW, WORKS, ORDERS, orderText, GROUND, PROPS, SAYS, FOOT, DIN, SORE, SIGS, sigText, TAKES, LIFE, WORDS, CARDS, RIGS, FOES, BOSS, BOSSWAYS, TRAITS, HIRES, OATHS, RULES, WARDS, ruleText };
