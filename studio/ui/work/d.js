@@ -823,12 +823,16 @@ acts.ctake = k => {
 };
 // the deck is full: which card makes room
 const uIsGuard = k => CARDS[k]?.ty === 'guard';
-// Which makes room is his choice: at first the one of the same sort, or else the last, but never his only Guard card. What goes out and what comes in is written out below, and after the next map he says which of the two stays (engine.js: tryCard, sayTry)
+// Which makes room is his choice: at first the one least of what he wears and has taken goes with (lines on his things, rigs, places of the tree, other cards of the same place), among equals the same sort, then the last, and never his only Guard card. What goes out and what comes in is written out below, and after the next map he says which of the two stays (engine.js: tryCard, sayTry)
 let uTryOut = null;
 const uTryFirst = k => {
     const G = h.deck.filter(uIsGuard),
       L = h.deck.filter(d => uIsGuard(k) || G.length > 1 || !uIsGuard(d));
-    return L.findLast(d => CARDS[d].ty === CARDS[k].ty) || L.at(-1) || h.deck.at(-1);
+    const tied = d => Object.values(h.gear).filter(it => it && (it.l?.some(x => GEAR.PATCH[x]?.card === d) || GEAR.uOf(it).some(u => GEAR.NAMED[u]?.p?.[d]))).length + (h.rigs?.[d]?.length || 0) + (P0?.K.wk || []).filter(q => q.at && q.cd.includes(d)).length +
+        [...h.deck, k].filter(x => x && x !== d && CLASSW[h.cls].some(w => WORKS[w].ok(FT.make(x)) && WORKS[w].ok(FT.make(d)))).length,
+      few = Math.min(...L.map(tied)),
+      F = L.filter(d => tied(d) === few);
+    return F.findLast(d => CARDS[d].ty === CARDS[k].ty) || F.at(-1) || h.deck.at(-1);
   },
   uTryRow = (k, w) => {
     const x = GEAR.kit({ ...h, deck: [k], cards0: [...(h.cards0 || []), k] });

@@ -9,7 +9,7 @@ Made by `node studio/ten/tools/tables.js`. Do not edit. Figures are for level 1:
 | Tallyman | Boathook | 1 | move | First in a line of 5: 8, and drag it to you. | 1 |
 | Tallyman | Keep the Count | 1 | hit | Hit one next to you for as much as your Guard (0). Half of your Guard goes. | 1 |
 | Tallyman | Shoulder | 1 | move | Hit one next to you for 7 and shove it 2. | 1 |
-| Tallyman | Last Call | 0 | set | Everyone within 2 is Weakened. 1 Might for each, 3 of them at most. | 6 |
+| Tallyman | Last Call | 0 | set | Everyone within 2 is Weakened. You gain 1 Might for each, 3 at most. | 6 |
 | Tallyman | Open the Book | 1 | set | Hit one within 2 for 4 and double its Bleed, once a turn for each. A boss or a captain also takes its Bleed at once. | 9 |
 | Tallyman | Gravequake | 2 | hit | Hit everyone next to you for 12 and shove them 1. 8 Guard. | 12 |
 | Tallyman | Sea Wall | 2 | guard | 55 Guard. | 16 |
@@ -31,7 +31,7 @@ Made by `node studio/ten/tools/tables.js`. Do not edit. Figures are for level 1:
 | Wrecklight | Mind the Keg | 2 | set | Stand a lit keg within 3. After their turn, or when anything hits it: 22 to every monster next to it. | 7 |
 | Wrecklight | Onto the Rocks | 2 | hit | Everyone within 3 of a square walks 2 to it. Then hit whoever is within 1 of it for 11. A boss turns to it. | 5 |
 | Wrecklight | Come and See | 1 | move | Everyone within 4 walks 2 to you. 2 Burn. 1 breath for each who ends next to you, 2 at most. | 8 |
-| Wrecklight | Up Goes the Quay | 2 | hit | Every fire on the ground goes up: 7 to whoever stands in it or next to it, from 3 fires at most. Then they are out. | 10 |
+| Wrecklight | Up Goes the Quay | 2 | hit | Every fire on the ground goes up: 7 to whoever stands in it or next to it, for each fire, 3 at most. Then the fires are out. | 10 |
 | Steeplejack | Stormleash | 1 | hit | Hit one within 3 for 5. 1 Shock. | 1 |
 | Steeplejack | Safety Belt | 1 | guard | 15 Guard, 24 as your third card or later. | 1 |
 | Steeplejack | Live Wire | 1 | hit | Hit everyone in a line of 5 for 4. 1 Shock. As your third card or later, behind you too. | 1 |
@@ -44,7 +44,7 @@ Made by `node studio/ten/tools/tables.js`. Do not edit. Figures are for level 1:
 | Steeplejack | Frost on the Roofs | 1 | guard | 13 Guard. Everyone next to you: 1 Chill. | 2 |
 | Steeplejack | Loose Slate | 0 | hit | Hit one next to you for 4. | 2 |
 | Steeplejack | Frozen Rope | 0 | move | Walk a square. Everyone next to you then: 1 Chill. | 8 |
-| Steeplejack | Break the Ice | 1 | hit | Hit one within 2 for 7, and as much again for each Chill on it. Then its Chill is gone. | 6 |
+| Steeplejack | Break the Ice | 1 | hit | Hit one within 2 for 8, and as much again for each Chill on it. Then its Chill is gone. | 6 |
 | Steeplejack | Tap It Out | 1 | hit | Hit one within 3 for 3, once for each card you have played this turn, this one too. 1 Shock each time. | 10 |
 | Smuggler | Eel Knives | 1 | hit | Hit one within 3 for 4. 3 Poison. | 1 |
 | Smuggler | Slip By | 0 | move | Walk up to 2. Draw a card if you end beside somebody who is not facing you. | 1 |
@@ -56,8 +56,8 @@ Made by `node studio/ten/tools/tables.js`. Do not edit. Figures are for level 1:
 | Smuggler | Call It In | 1 | hit | One within 4 takes 3 times its Poison at once. Then it is gone. | 12 |
 | Smuggler | Lamp Out | 1 | guard | Everyone within 2 turns their back on you. 14 Guard. | 16 |
 | Smuggler | Round of Drinks | 1 | move | Walk up to 2. Then everyone next to you: 5 Poison. | 5 |
-| Smuggler | Duck Gun | 1 | hit | First in a line of 6: 7. From 3 squares away or more, three times as much. | 5 |
-| Smuggler | Eel Trap | 1 | set | Set a trap within 4. Whoever of them steps into it, and everyone next to it, stops there with 5 Poison. Two traps at most. 10 Guard. | 6 |
+| Smuggler | Duck Gun | 1 | hit | First in a line of 6: hit for 7. From 3 squares away or more, three times as much. | 5 |
+| Smuggler | Eel Trap | 1 | set | Set a trap within 4, two at most. Whoever steps into it, and everyone next to it, is held for this turn with 5 Poison. 10 Guard. | 6 |
 | Smuggler | Nobody Saw | 2 | hit | Hit everyone within 4 who is unhurt or has their back to you for 6. | 10 |
 | Smuggler | Every Last Drop | 2 | hit | Hit one within 5 for as much as all the Poison there is, on everybody. | 13 |
 | Wakekeeper | Raise Husk | 1 | set | One of the dead gets up within 3, where somebody fell or out of a hatch. The first in a fight may get up anywhere: 9 life, hits for 4. If three stand, the weakest is healed. | 1 |
@@ -69,7 +69,7 @@ Made by `node studio/ten/tools/tables.js`. Do not edit. Figures are for level 1:
 | Wakekeeper | Change Places | 0 | move | Change places with one of your dead. Draw a card. | 9 |
 | Wakekeeper | Bone Choir | 2 | set | Your dead gain 4 Might. | 12 |
 | Wakekeeper | Open Grave | 1 | move | Everyone round a square: 3, 1 Chill, Weakened. One of your dead can get up in the middle. | 16 |
-| Wakekeeper | Hand Bell | 1 | hit | Hit the 3 squares in front for 6. 1 Might for each, 3 of them at most. | 5 |
+| Wakekeeper | Hand Bell | 1 | hit | Hit the 3 squares in front for 6. You gain 1 Might for each, 3 at most. | 5 |
 | Wakekeeper | Stitch It Up | 1 | guard | 13 Guard. Win back half of the life you lost since your last turn. | 5 |
 | Wakekeeper | Something Warm | 0 | guard | Lose 4 life. Your dead heal 4 and gain 7 Guard, wherever they stand. | 6 |
 | Wakekeeper | Dead Reckoning | 1 | hit | Hit one within 3 for 7, and half as much again for each of your dead next to it. | 9 |
@@ -100,16 +100,16 @@ Made by `node studio/ten/tools/tables.js`. Do not edit. Figures are for level 1:
 | Weather Board | Shoves what it hits a square. | 38 |
 | Tow Line | Drags what it hits a square towards you. | 29 |
 | Tap on the Shoulder | What it hits turns its back on you. | 49 |
-| Echoing | Lands again at the start of your next turn, on the same ones, for half. | 37 |
-| Rising Swell | As your third card or later in a turn, it lands twice. | 59 |
+| Echoing | Lands again at the start of your next turn, on the same ones, for half. | 36 |
+| Rising Swell | As your third card or later in a turn, it lands twice. | 58 |
 | Shallow Breath | As your first card in a turn, it costs 1 less. | 12 |
-| Dead Weight | Costs 1 more and lands twice. | 59 |
+| Dead Weight | Costs 1 more and lands twice. | 58 |
 | Bad Company | Your hired hand strikes what it hits, if they can reach. | 49 |
 | Comes Back | If it kills, it comes back to your hand. Once a turn. | 41 |
 | Old Hand | Stays in your hand until you play it, without using your keep. | 84 |
 | Sure Feet | After it, you may walk a square for free. | 78 |
 | Copper Wire | Jumps to one more next to the first, for half. | 16 |
-| Kindle | Leaves fire on the squares it hits. | 35 |
+| Kindle | Leaves fire on the squares it hits. | 34 |
 | Gutting | From behind, it also leaves 5 Bleed. | 41 |
 | Rimebind | Leaves 1 Chill. | 41 |
 | Lamprey | You gain 3 Guard for each one it hits. | 49 |
@@ -255,7 +255,7 @@ Made by `node studio/ten/tools/tables.js`. Do not edit. Figures are for level 1:
 | Magistrate Quill | 5 | 36 | 1 | a cross on you, 5, slam, 3 Exposed / Might 2 for all / shoots in a line, 18, STRIKE. Reads the charge, then passes sentence on you. The second is much worse if you are still Exposed. | Do you interrupt him? |
 | Wilf | 5 | 26 | 4 | your square, 8, slam / your square, 13, slam. Throws what he finds, and keeps away from you. Drive him into a corner. | Is he worth chasing? |
 
-Life is multiplied by 0.7 at tier 1, 1.5 at tier 4, 4.1 at tier 8, 12.7 at tier 12, 30.1 at tier 16; blows by 1.2, 1.9, 3.9, 14.8, 37.0.
+Life is multiplied by 0.7 at tier 1, 1.5 at tier 4, 4.1 at tier 8, 12.7 at tier 12, 30.1 at tier 16; blows by 1.2, 1.9, 3.9, 14.5, 37.0.
 
 ## Bosses
 | Who | Life | Walks | His round | The question |
@@ -750,7 +750,7 @@ One or two amounts, sometimes a word, and always exactly one line that changes a
 | Cheap | Eel Trap costs nothing. |
 | Baited | Whoever an Eel Trap catches is also Exposed for 2 turns. |
 | Quiet | Nobody Saw reaches 2 squares further. |
-| Quick | Nobody Saw costs 1 less and hits for half. |
+| Quick | Nobody Saw costs 1 less and hits a third less hard. |
 | Thirsty | Every Last Drop costs 1 less. |
 | Double | Every Last Drop takes one more. |
 
@@ -838,7 +838,7 @@ One or two amounts, sometimes a word, and always exactly one line that changes a
 | The Donkey's Lantern | Tide Focus | 8 | Cards that cost 2 or more hit twice as hard whoever another card lured, turned, Weakened or Exposed this turn. Cards that cost 2 give 5 Guard. Onto the Rocks draws them a square further. | Wrecklight |
 | The Night Operator | Circlet | 9 | Each card that costs nothing adds 1 Shock to your next card that hits this turn, 3 at most. Tap It Out costs nothing. | Steeplejack |
 | Yellow Jack | Vial Sash | 9 | When your card hits a poisoned monster 3 squares away or more, it takes twice its Poison at once, and keeps it. | Smuggler |
-| The Barber’s Basin | Iron Helm | 9 | Your first card that hits each turn takes a tenth of your life, never your last, and hits twice as hard. A Guard card after it in the same turn gives it back, and so does the end of the fight. When a monster hurts you: 5 Guard. Once a turn. | Wakekeeper |
+| The Barber's Basin | Iron Helm | 9 | Your first card that hits each turn takes a tenth of your life, never your last, and hits twice as hard. A Guard card after it in the same turn gives it back, and so does the end of the fight. When a monster hurts you: 5 Guard. Once a turn. | Wakekeeper |
 
 ## Kept
 | Item | What it does |

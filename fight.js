@@ -723,6 +723,7 @@ const FT = (() => {
     }
     if (u.side === 'foe') u.lost = (u.lost || 0) + l;
     if (u.max < l && why !== 'deep') l = Math.min(l, 9999);
+    /* asif (ahead): he stays on his feet, so that what comes after the last blow is counted too */ const last = u === S.me && l >= u.hp;
     if (u === S.me && l >= u.hp && has(S, 'vone') && !S.saved) {
       S.saved = 1;
       l = u.hp - 1;
@@ -733,6 +734,7 @@ const FT = (() => {
       l = u.hp - 1;
       emit(S, { t: 'saved', id: u.id });
     }
+    if (S.asif && last && !(l < u.hp)) l = u.hp - 1;
     u.hp = Math.max(0, u.hp - l);
     if (u === S.me && l) {
       S.hurt += l;
@@ -3644,12 +3646,21 @@ const FT = (() => {
     const N = copy(S);
     N.ev = [];
     end(N);
+    /* he falls by it: played once more without his falling, so that all who would have struck are in the sum, and not only those up to the last blow */
+    let ev = N.ev;
+    if (N.over === 'lost') {
+      const M = copy(S);
+      M.ev = [];
+      M.asif = 1;
+      end(M);
+      ev = M.ev;
+    }
     let mine = 1;
     const hits = [],
       fell = [],
       before = [];
     let maw = null; // the Listener, if it shuts at the end of this turn: whom it finds where they will stand by then. gone: swallowed whole, hurt: leaders, us: yours, me: what it takes from you, 0 if you are out of it
-    for (const e of N.ev) {
+    for (const e of ev) {
       if (e.t === 'theirs') mine = 0;
       if (e.t === 'turn') break;
       if (e.t === 'risen') maw = { gone: [], hurt: [], us: [], me: 0 };

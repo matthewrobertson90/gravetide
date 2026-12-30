@@ -1551,7 +1551,7 @@ function uWorksTell() {
       if (C || uWkWas?.h !== h) return;
       if (uPrize.up() || UT.busy()) return setTimeout(say, 300);
       if (!first) return toast(`${uWard(q.w).n} ${q.at > 1 ? 'works in full' : 'works again'}`);
-      uPrize.show({ r: 2, z: 4, cl: 'stn', art: uSign(q.w, 1), kind: q.at > 1 ? 'Works in full' : 'Works again', n: uWard(q.w).n, lines: [GEAR.worksText(q.w, q.at)], more: `Changes ${uJoinN((WORKS[q.w]?.all ? uDeckIds() : q.cd).slice(0, 4).map(k => CARDS[k].n))}` }, { go: 'Good', done: () => tab === 'skills' && !$('town').hidden && town() });
+      uPrize.show({ r: 2, z: 4, cl: 'stn', art: uSign(q.w, 1), kind: q.at > 1 ? 'Works in full' : 'It works', n: uWard(q.w).n, lines: [GEAR.worksText(q.w, q.at)], more: `Changes ${uJoinN((WORKS[q.w]?.all ? uDeckIds() : q.cd).slice(0, 4).map(k => CARDS[k].n))}` }, { go: 'Good', done: () => tab === 'skills' && !$('town').hidden && town() });
     };
   for (const x of up) told[x.w] = Math.max(told[x.w] || 0, x.at);
   setTimeout(say, 350);
@@ -4025,6 +4025,14 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
         .join(', ');
       if (n) o.push(T.length === 1 ? `${nm(byId(T[0].id))}: ${n}` : `${T.length} of them: ${n} in all`);
     } else if (L.length) o.push(`${L.length} lose <b>${L.reduce((a, x) => a + x.d, 0)}</b>${K ? `, <b class="ok">${K} ${K > 1 ? 'die' : 'dies'}</b>` : ''}`);
+    /* hit, and yet he loses nothing or not all of it: his ward, or a leader who has lost all he can lose in one turn */
+    for (const e of FT.awake(S)) {
+      const v = r.N.foes.find(q => q.id === e.id);
+      if (!v) continue;
+      const more = (v.held || 0) - (e.held || 0);
+      if (more > 0 && v.foot > 0) o.push(`<b class="wrn">${more} of it ${more > 1 ? 'are' : 'is'} held back: ${esc_(nm(e))} has lost all ${pro(e).he} can this turn</b>`);
+      else if (e.tr === 'warded' && !e.wd && v.wd && v.hp === e.hp) o.push(`<b class="wrn">${esc_(nm(e))} is Warded: the first hit each turn does ${pro(e).him} no harm</b>`);
+    }
     {
       /* it could have hit one more: why not */ const m = FT.missed(S, selI(), r.a),
         u = m && byId(m.id);
@@ -7112,12 +7120,16 @@ acts.ctake = k => {
 };
 // the deck is full: which card makes room
 const uIsGuard = k => CARDS[k]?.ty === 'guard';
-// Which makes room is his choice: at first the one of the same sort, or else the last, but never his only Guard card. What goes out and what comes in is written out below, and after the next map he says which of the two stays (engine.js: tryCard, sayTry)
+// Which makes room is his choice: at first the one least of what he wears and has taken goes with (lines on his things, rigs, places of the tree, other cards of the same place), among equals the same sort, then the last, and never his only Guard card. What goes out and what comes in is written out below, and after the next map he says which of the two stays (engine.js: tryCard, sayTry)
 let uTryOut = null;
 const uTryFirst = k => {
     const G = h.deck.filter(uIsGuard),
       L = h.deck.filter(d => uIsGuard(k) || G.length > 1 || !uIsGuard(d));
-    return L.findLast(d => CARDS[d].ty === CARDS[k].ty) || L.at(-1) || h.deck.at(-1);
+    const tied = d => Object.values(h.gear).filter(it => it && (it.l?.some(x => GEAR.PATCH[x]?.card === d) || GEAR.uOf(it).some(u => GEAR.NAMED[u]?.p?.[d]))).length + (h.rigs?.[d]?.length || 0) + (P0?.K.wk || []).filter(q => q.at && q.cd.includes(d)).length +
+        [...h.deck, k].filter(x => x && x !== d && CLASSW[h.cls].some(w => WORKS[w].ok(FT.make(x)) && WORKS[w].ok(FT.make(d)))).length,
+      few = Math.min(...L.map(tied)),
+      F = L.filter(d => tied(d) === few);
+    return F.findLast(d => CARDS[d].ty === CARDS[k].ty) || F.at(-1) || h.deck.at(-1);
   },
   uTryRow = (k, w) => {
     const x = GEAR.kit({ ...h, deck: [k], cards0: [...(h.cards0 || []), k] });

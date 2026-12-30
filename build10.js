@@ -2119,14 +2119,14 @@ const GEAR = (() => {
     lift(c, had ? WORKS.more ** (at - 1) : WORKS.all[at - 1], at > 1 ? WORKS.more : 1);
     if ((c.v || c.by || c.guard) && !c.swell) { c.swell = 1; c.tx += c.each ? ' As your third card or later in a turn, it lands once more.' : ' As your third card or later in a turn, it lands twice.'; }
   };
-  const lifeT = i => `You have ${Math.round((WORKS.life[i] - 1) * 100)}% more life, however many places work`;
+  const lifeT = i => `You have ${Math.round((WORKS.life[i] - 1) * 100)}% more life`;
   // what it does at the first step and the second, in words. more: only what the second adds
   X.worksText = (id, at, more) => {
     const X_ = CROSS.find(c => c.id === id), W = X_ ? { side: X_.side, c: `go with either of its two places`, ok: c => WORKS[X_.a].ok(c) || WORKS[X_.b].ok(c) } : WORKS[id], i = at - 1;
     if (W.all) return more ? `they do twice as much (Guard half as much again). ${lifeT(i)}` : `Every card that hits or gives Guard lands twice as your third or later in a turn${i ? ', and does twice as much (Guard half as much again)' : ', and does half as much again (Guard as before)'}. ${lifeT(i)}.`;
     const n = WORKS.x[i], x = `${{ 1.5: 'half as much again', 2: 'twice as much', 2.5: 'two and a half times as much', 3: 'three times as much', 3.5: 'three and a half times as much', 4: 'four times as much', 4.5: 'four and a half times as much' }[n] || n + ' times as much'}`, and = W.life ? `, and you have ${Math.round((W.life[i] - 1) * 100)}% more life on top` : W.side ? ', and so does whoever fights beside you' : W.thunder ? `, and Thunder strikes ${{ 1.5: 'half as hard again', 2: 'twice as hard' }[W.thunder[i]]}` : '';
     /* most of these places have a card with Guard on it, and that grows by WORKS.g */ const g = (W.g || WORKS.g)[i], gd = Object.values(CARDS).some(c => W.ok(c) && (c.guard || c.guardHit || c.palGuard)) ? ` (Guard ${{ 1.5: 'half as much again', 2: 'twice', 2.5: 'two and a half times', 3: 'three times', 3.5: 'three and a half times', 4: 'four times' }[g] || g + ' times'})` : '';
-    return more ? `they do ${x}${gd}${and}. ${lifeT(i)}` : `Cards that ${W.c} do ${x}${gd}${and}. ${lifeT(i)}.${X_ ? ' A card that goes with several of your places takes the strongest, and half as much again for each other one.' : ''}`;
+    return more ? `they do ${x}${gd}${and}. ${lifeT(i)}` : `Cards that ${W.c} do ${x}${gd}${and}. ${lifeT(i)}.`;
   };
   // which cards a place still asks for, as words after "cards that". A crossing with cards of one kind only asks for the other
   X.asksFor = q => {

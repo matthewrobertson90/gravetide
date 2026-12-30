@@ -1,5 +1,8 @@
 13.0 (29 Dec 2026) changed the rules, the monsters' growth and what builds do: the figures now are in `studio/thirteen/BALANCE.md`, chapter 0. Everything below is older.
 
+## 15.0 (31 Dec 2026)
+Two cold players. New Tallyman, three maps: the tree at first sight "Path of Exile, but readable"; the first point half a choice (three cards for the Sea Wall, one and none for the others: since then the page names the cards that come later), the second a real one; crossings understood only after opening one (since then the page gives an example). Level 7 Smuggler: found out the build in about 15 taps, made his own (Blind Alley with a glove from the bag), wants to try three more. Figures all exact, but "you fall by 4" was not the whole danger (mended). Marks in CHANGELOG.
+
 ## 14.1 (30 Dec 2026)
 Two cold players at tiers 7 to 10 (before the last figures). Clarity 6 and 6, tension 9 and 8, power 8 and 9, one more map 8 and 8. One met the captain's second order twice: noticed, understood, answered ("very satisfying"). One fell: believed the page, three taps to the next map. Both called the first turn of a fight a wall of signs.
 

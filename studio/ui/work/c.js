@@ -1360,6 +1360,14 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
         .join(', ');
       if (n) o.push(T.length === 1 ? `${nm(byId(T[0].id))}: ${n}` : `${T.length} of them: ${n} in all`);
     } else if (L.length) o.push(`${L.length} lose <b>${L.reduce((a, x) => a + x.d, 0)}</b>${K ? `, <b class="ok">${K} ${K > 1 ? 'die' : 'dies'}</b>` : ''}`);
+    /* hit, and yet he loses nothing or not all of it: his ward, or a leader who has lost all he can lose in one turn */
+    for (const e of FT.awake(S)) {
+      const v = r.N.foes.find(q => q.id === e.id);
+      if (!v) continue;
+      const more = (v.held || 0) - (e.held || 0);
+      if (more > 0 && v.foot > 0) o.push(`<b class="wrn">${more} of it ${more > 1 ? 'are' : 'is'} held back: ${esc_(nm(e))} has lost all ${pro(e).he} can this turn</b>`);
+      else if (e.tr === 'warded' && !e.wd && v.wd && v.hp === e.hp) o.push(`<b class="wrn">${esc_(nm(e))} is Warded: the first hit each turn does ${pro(e).him} no harm</b>`);
+    }
     {
       /* it could have hit one more: why not */ const m = FT.missed(S, selI(), r.a),
         u = m && byId(m.id);

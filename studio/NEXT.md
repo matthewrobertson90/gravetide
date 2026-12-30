@@ -1,4 +1,13 @@
-# START HERE: after 14.1 (30 Dec 2026)
+# START HERE: after 15.0 (31 Dec 2026)
+15.0: no more wheels; three places at every door, fifteen crossings, 25 new cards (`CHANGELOG.md`). Why and how `studio/fifteen/DESIGN.md`, decisions `studio/fifteen/DECISIONS.md`. To go back: `release-14.1`, `release-14.0`.
+**Ask the owner first:**
+1. Which place did he go for, and did it feel like a choice? Did he find a crossing by himself?
+2. Which new card does he keep, which does he never play? Is one of the early cards still doing all the work?
+3. His old characters: are they still themselves?
+4. Which decision in `studio/fifteen/DECISIONS.md` would he have made differently?
+**Known and left:** somebody without a plan wins more than he should (65% careful, 100 maps; 49 before); decks that live in one place only fall behind at tier 16 (Kiln, Spire, Gate, Long Count); the Wakekeeper's Parish decks still win most (about 90%); the Steeplejack is still the weakest (59); the pictures of Loose Slate and Down the Slip are the weakest of the 25.
+
+## After 14.1
 14.1: how near a fall was and a short way back, water that carries Poison and tears a Bleed open, a second order at half a company (`CHANGELOG.md`, `studio/fourteen/DECISIONS.md` at the end). To go back: `release-14.0`. **Ask him:** does he use the water on purpose; is a second order felt as a turn of the fight or as one more sign; does he press Try again?
 14.0 took the errands away: Next follows the charts, the shore and the way down are temptations with a stake, finds go into the pack (`CHANGELOG.md`). Why and how: `studio/fourteen/`. To go back: `release-13.1`, `release-13.0`, `release-12.1`.
 **Ask the owner first:**
