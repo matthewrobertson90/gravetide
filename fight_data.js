@@ -8,7 +8,7 @@ T10.maw = { slip: 1 };
 // from how many squares away the Duck Gun and the Quarantine Dock count as far (15.0)
 T10.far = 3;
 // what each begins with: those who stand in front have more of it
-const LIFE = { reaver: 98, pyre: 64, storm: 53, stalker: 56, binder: 40 };
+const LIFE = { reaver: 98, pyre: 64, storm: 58, stalker: 56, binder: 40 };
 
 // one signature a class: k what it is, n its name, d what it does. The rules are SIGX in fight.js
 const SIGS = {
@@ -156,7 +156,7 @@ const CARDS = {
   rooffrost: { n: 'Frost on the Roofs', cls: 'storm', cost: 1, ty: 'guard', el: 'cold', art: 'rooffrost', look: 'warhorn', aim: 'self', area: 'ring', rad: 1, fx: { chill: 1 }, guard: 13, rung: 2, tx: '{g} Guard. Everyone next to you: {chill} Chill.' },
   looseslate: { n: 'Loose Slate', cls: 'storm', cost: 0, ty: 'hit', art: 'looseslate', look: 'splitvolley', aim: 'near', area: 'one', v: 4, rung: 2, tx: 'Hit one next to you for {v}.' },
   icerope: { n: 'Frozen Rope', cls: 'storm', cost: 0, ty: 'move', el: 'cold', art: 'icerope', look: 'warhorn', aim: 'step', rng: 1, area: 'ring', rad: 1, fx: { chill: 1 }, rung: 8, tx: 'Walk a square. Everyone next to you then: {chill} Chill.' },
-  icebreak: { n: 'Break the Ice', cls: 'storm', cost: 1, ty: 'hit', el: 'cold', art: 'icebreak', look: 'glacierspike', aim: 'foe', rng: 2, area: 'one', v: 7, per: 'chill', use: 1, rung: 6, tx: 'Hit one within {rng} for {v}, and as much again for each Chill on it. Then its Chill is gone.' },
+  icebreak: { n: 'Break the Ice', cls: 'storm', cost: 1, ty: 'hit', el: 'cold', art: 'icebreak', look: 'glacierspike', aim: 'foe', rng: 2, area: 'one', v: 8, per: 'chill', use: 1, rung: 6, tx: 'Hit one within {rng} for {v}, and as much again for each Chill on it. Then its Chill is gone.' },
   tapping: { n: 'Tap It Out', cls: 'storm', cost: 1, ty: 'hit', el: 'light', art: 'tapping', look: 'stormleash', aim: 'foe', rng: 3, area: 'one', v: 3, each: 1, fx: { shock: 1 }, rung: 10, tx: 'Hit one within {rng} for {v}, once for each card you have played this turn, this one too. {shock} Shock each time.' },
   // the Smuggler: Poison, decoys, getting behind
   knives: { n: 'Eel Knives', cls: 'stalker', cost: 1, ty: 'hit', el: 'void', art: 'venomfang', aim: 'foe', rng: 3, area: 'one', v: 4, fx: { poison: 3 }, tx: 'Hit one within {rng} for {v}. {poison} Poison.' },
