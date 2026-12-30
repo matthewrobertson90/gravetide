@@ -161,7 +161,7 @@ const CARDS = {
   // 15.0. win: that share of the life you lost since your last turn comes back. throng: so much more for each of your dead within so many squares of it. low: times as hard under half of your life
   handbell: { n: 'Hand Bell', cls: 'binder', cost: 1, ty: 'hit', art: 'handbell', look: 'reapersarc', aim: 'dir', area: 'front', v: 6, mightPer: 1, mightMax: 3, rung: 2, tx: 'Hit the 3 squares in front for {v}. {mp} Might for each, 3 of them at most.' },
   stitch: { n: 'Stitch It Up', cls: 'binder', cost: 1, ty: 'guard', art: 'stitch', look: 'bastion', aim: 'self', guard: 16, win: .5, rung: 2, tx: '{g} Guard. Win back half of the life you lost since your last turn.' },
-  broth: { n: 'Something Warm', cls: 'binder', cost: 0, ty: 'guard', art: 'broth', look: 'bloodletting', aim: 'self', pay: 5, palHeal: 5, palGuard: 9, always: 1, rung: 6, tx: 'Lose {pay} life. Your dead heal {ph} and gain {pg} Guard, wherever they stand.' },
+  broth: { n: 'Something Warm', cls: 'binder', cost: 0, ty: 'guard', art: 'broth', look: 'bloodletting', aim: 'self', pay: 6, palHeal: 5, palGuard: 7, always: 1, rung: 6, tx: 'Lose {pay} life. Your dead heal {ph} and gain {pg} Guard, wherever they stand.' },
   reckon: { n: 'Dead Reckoning', cls: 'binder', cost: 1, ty: 'hit', art: 'reckon', look: 'soulrend', aim: 'foe', rng: 3, area: 'one', v: 7, throng: { n: .5, r: 1 }, rung: 9, tx: 'Hit one within {rng} for {v}, and half as much again for each of your dead next to it.' },
   highwater: { n: 'High Water', cls: 'binder', cost: 1, ty: 'guard', art: 'highwater', look: 'undertow', aim: 'self', area: 'ring', rad: 1, v: 5, low: 2, guard: 12, rung: 12, tx: 'Hit everyone next to you for {v}, twice as hard if you have less than half your life. {g} Guard.' },
   // anybody's
@@ -469,8 +469,8 @@ RULES.x_stairs_marsh = { f: 1, d: 'TODO.' };
 RULES.x_marsh_gate = { f: 1, d: 'TODO.' };
 RULES.x_gate_stairs = { f: 1, d: 'TODO.' };
 RULES.x_parish_bell = { f: 1, d: 'When you gain Might on your turn, your dead strike at once if anybody is in reach. Twice a turn.' }; // rung (fight.js)
-RULES.x_bell_infirm = { f: 1, d: 'Your first card that hits each turn takes a tenth of your life, never your last, and hits twice as hard. Your next Guard card or the end of the fight gives it back.' }; // lend (fight.js)
-RULES.x_infirm_parish = { f: 1, d: 'Your dead also hit for half of the Guard they have.' }; // amount (fight.js)
+RULES.x_bell_infirm = { f: 1, d: 'Your first card that hits each turn takes a tenth of your life, never your last, and hits twice as hard. A Guard card after it in the same turn gives it back, and so does the end of the fight.' }; // lend (fight.js)
+RULES.x_infirm_parish = { f: 1, d: 'Your dead put a third of their Guard into each blow: it hits for that much more, and that Guard is spent.' }; // amount, palBlow (fight.js)
 for (const c of CROSS) Object.assign(RULES[c.r], { n: c.n, cross: c.id, w: c.a, great: 1 });
 // where each class begins, the three small stones nearest to its start also hold a small rule, so that a first point is never only an amount. o: the rules, the first of them at the door. Small rules count for less in GEAR.might
 const DOOR = {

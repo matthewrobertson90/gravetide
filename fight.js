@@ -623,7 +623,7 @@ const FT = (() => {
     let v = d + (src.st.might || 0) + (src.pal && has(S, 'mhired') ? S.me.st.might || 0 : 0),
       sd = 0,
       was = d;
-    /* 15.0 */ if (src.pal && src.g > 0 && has(S, 'x_infirm_parish')) v += Math.floor(src.g / 2);
+    /* 15.0 */ if (src.pal && src.g > 0 && has(S, 'x_infirm_parish')) v += Math.floor(src.g / 3);
     if (o.card && src === S.me && S.hard) v *= 2;
     /* what a blow on you is made of, for whoever asks (o.of: { own, might, pinch ... }, adding up to it) */ const of = o.of,
       by = of && (k => (v !== was && (of[k] = (of[k] || 0) + v - was), (was = v)));
@@ -2985,6 +2985,10 @@ const FT = (() => {
       for (const e of L) hit(S, p, e, L.length > 1 ? v : Math.round(v / 2), { fx: L.length > 1 ? fx : {}, ty: 'fire', card: 1 });
     } else hit(S, p, t, v, { from, fx, card: 1, ty: d.on?.burn ? 'fire' : 'phys' });
     if (S.over) return;
+    if (p.g > 2 && has(S, 'x_infirm_parish')) {
+      p.g -= Math.floor(p.g / 3); /* the Dead House: it went into the blow */
+      emit(S, { t: 'drop', id: p.id, n: p.g });
+    }
     if (t.hp > 0) fire_(S, 'mstrike', t);
     const n = pst(S, p, 'push') - (d.ask && !(S.order && S.order.pal === p.id && S.order.id === t.id) ? d.push : 0);
     if (t.hp > 0 && n > 0 && !S.over) push(S, t, dir, n);
@@ -3082,6 +3086,7 @@ const FT = (() => {
     S.turn++;
     const low = has(S, 'lastrope') && S.me.hp < S.me.max / 2 ? 1 : 0;
     S.stood = S.held ? (S.stood || 0) + 1 : 0;
+    S.lentB = 0; /* the Barber Surgeon: what no Guard card gave back in its turn is gone */
     S.breath = Math.max(0, maxBreath(S) + low + S.nbreath + (has(S, 'save') ? Math.min(1, S.saveB || 0) : 0) + (has(S, 'bheld') && S.stood >= 2 ? 1 : 0));
     S.order = null;
     S.nil = 0;
