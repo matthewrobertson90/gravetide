@@ -4023,7 +4023,7 @@ const FT = (() => {
       lure: c.lure,
       most: c.most,
       mul: c.mul,
-      sum: c.pot && S.foes && !S.quiet ? ': ' + (base(S, c) + (S.me.st.might || 0)) : '',
+      sum: c.pot && S.foes && !S.quiet && allPoison(S) ? ': ' + (base(S, c) + (S.me.st.might || 0)) : '',
       mulx: c.mul > 1 ? c.mul + ' times' : 'as much as',
       pay: s('life', c.pay),
       pw: s('guard', 4),
