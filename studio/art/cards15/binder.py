@@ -65,7 +65,7 @@ def reckon():
     def h(x,y): d,_=noise.voronoi(V3((x*.55,y*.8,3))); return -.035+.05*math.floor(noise.noise(V3((x*.7,y*.9,1)))*4)/4*.6-.05*(1-min(1,(d[1]-d[0])/.05))+.012*noise.fractal(V3((x*4,y*4,0)),1,2,4)
     ground(st,h,260,8); lights(360,900,420,20,1.15,(0,0,1)); cam0(3.95,el=14,at=(0,0,1.18)); shootc('reckon')
 def highwater():
-    L=start(); w=foamwater('#0a3f4a','#eef8f6',3.4,.60,.76,(-.25,1.0,.22)); wo=grain(M('po','#7a5a3c','#22140b',0,.40,'#d8b888',.8,cav='#060302',kind='wood',bump=1,scale=4,wet=.8),(3,3,.25)); wh=M('wh','#e8e0cc','#9a8f78',0,.5,'#ffffff',.6,cav='#141008',bump=.5,scale=8,wet=.4); rd=M('rd','#c0281c','#5a0c08',0,.45,'#ff9a80',.6,cav='#140402',bump=.5,scale=8,wet=.4); ir=iron_('cp',.6); rn=random.Random(4)
+    L=start(); w=foamwater('#0a3f4a','#eef8f6',3.4,.60,.76,(-.50,.42,.24)); wo=grain(M('po','#7a5a3c','#22140b',0,.40,'#d8b888',.8,cav='#060302',kind='wood',bump=1,scale=4,wet=.8),(3,3,.25)); wh=M('wh','#e8e0cc','#9a8f78',0,.5,'#ffffff',.6,cav='#141008',bump=.5,scale=8,wet=.4); rd=M('rd','#c0281c','#5a0c08',0,.45,'#ff9a80',.6,cav='#140402',bump=.5,scale=8,wet=.4); ir=iron_('cp',.6); rn=random.Random(4)
     # the ring: a wall of water going round, its lip curling outward
     pr=[(2.9,-.62),(2.3,-.55),(1.75,-.38),(1.36,.05),(1.22,.55),(1.30,.92),(1.52,1.10),(1.78,1.06),(1.93,.86)]; n=220; q=spl([V3((r,0,z)) for r,z in pr],9); m_=len(q); V=[]
     for i in range(n):
@@ -73,6 +73,7 @@ def highwater():
         for j,c in enumerate(q): t=j/(m_-1); z=-.6+(c.z+.6)*hh*(1+tr*t**2); r=c.x+tr*.5*t**2+.07*noise.fractal(V3((c_*c.x*2,s_*c.x*2,c.z*2)),1,2,4); V.append((c_*r,s_*r,z))
     o=obj(V,[(i*m_+j,i*m_+j+1,((i+1)%n)*m_+j+1,((i+1)%n)*m_+j) for i in range(n) for j in range(m_-1)],w,180); s=o.modifiers.new('s','SOLIDIFY'); s.thickness=.07; act(o); bpy.ops.object.modifier_apply(modifier='s')
     for i in range(150): a=rn.uniform(0,6.28); d=rn.uniform(1.4,2.7); ball((math.cos(a)*d,math.sin(a)*d,rn.uniform(.5,1.7)-.35*abs(d-1.9)),rn.uniform(.012,.05),w,seg=10)
+    obj([(math.cos(a)*r,math.sin(a)*r,-.12+.05*math.sin(r*13)+.03*math.sin(a*5+r*6)) for r in np.linspace(.02,1.42,40) for a in np.linspace(0,2*pi,97)[:-1]],[(i*96+j,i*96+(j+1)%96,(i+1)*96+(j+1)%96,(i+1)*96+j) for i in range(39) for j in range(96)],M('iw','#1c7f8a','#07323c',0,.07,None,0,bump=.3,scale=4,wet=1,emit='#1f9aa0',estr=.12),180); pt((0,-.75,.55),16,'#7fe0e8',.3)
     block(wo,(0,0,.65),(.62,.62,3.7),(0,0,8),4,.03)
     with group(T_((0,0,0),(0,0,8))):
         for i in range(9): z=.05+i*.24; plate([(-.312,-.055),(.0 if i%2 else .20,-.055),(.0 if i%2 else .20,.055),(-.312,.055)],wh if i%3 else rd,.02,.01,p=(0,-.325,z)); plate([(-.312,-.055),(.10,-.055),(.10,.055),(-.312,.055)],wh if i%3 else rd,.02,.01,p=(-.325,0,z),rot=(0,0,-pi/2))

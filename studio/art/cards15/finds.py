@@ -1,6 +1,7 @@
 """the five Named items of 15.0, u77 to u81, by the way of v5/uniq5.py. python3 finds.py u77 ... [-q] [final]"""
 from shelf import *
 from pyre import lantern
+from stalker import poison
 sys.path.append(base5.S+'/art/uniqA'); import post,traceback; import lib as _l; kit.OUT='/tmp/art/out'; ROOT=os.path.abspath(os.path.dirname(os.path.abspath(__file__))+'/../../..')
 def u77(): # The Gutting Apron
     L=start(); le=M('apr','#8a5a3a','#3a2012',0,.35,'#d8a880',.8,cav='#0c0604',kind='leather',bump=.4,scale=4,wet=.6); bl=blood(e=.05); sa=L['salt']; dl=L['dleather']; ir=L['iron']; wo=L['drift']
@@ -46,7 +47,7 @@ def u79(): # The Night Operator
         [tube([p,q],[.020*(1-i/6),.018*(1-i/6)],sp,6) for i,(p,q) in enumerate(zip(P,P[1:]))]
     light(tuple(e+V3((0,-.5,.1))),1.6,'#58b8ff'); barnacles((.98,-.36,-.86),.09,5,L['barn'],(.2,-1,-.2),.04,3); return (.20,0,.34)
 def u80(): # Yellow Jack
-    L=start(); fl_=M('flag','#d8a828','#8a5c10',0,.6,'#ffe898',.7,cav='#2a1804',kind='cloth',bump=.5,scale=5,wet=.3,grime='#5a4a20',gamt=.35); gl=glass('#c8ffd0'); po=poison('py',1.5); co=M('ck','#a87848','#4a2c14',0,.7,'#e0c090',.8,bump=.8,scale=9); rp=L['rope']
+    L=start(); fl_=M('flag','#f2b81c','#b57c0c',0,.6,'#ffe070',.6,cav='#3a2204',kind='cloth',bump=.5,scale=5,wet=.3,grime='#6a5216',gamt=.15); gl=glass('#c8ffd0'); po=poison('py',1.5); co=M('ck','#a87848','#4a2c14',0,.7,'#e0c090',.8,bump=.8,scale=9); rp=L['rope']
     # worn as a sash: a twisted loop, a knot in front, two torn tails
     n,m=150,26; V=[]
     for i in range(n):

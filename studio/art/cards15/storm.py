@@ -39,8 +39,8 @@ def rooffrost():
         plate([(-.52,-.40),(.52,-.40),(.52,.40),(-.52,.40)],bk,.07,.03,p=(0,0,1.02),rot=(-pi/2,0,0)); lathe([(.20,0),(.17,.45),(.21,.47),(.21,.56),(.15,.56)],bk,28,(0,0,1.07)); skin([ball((rn.uniform(-.5,.5),rn.uniform(-.38,.38),1.10),rn.uniform(.10,.2),s=(1.4,1.2,.45),seg=14) for _ in range(26)],fr,.03,3,.03,10); [icicle(ice,(x,-.41,1.0),rn.uniform(.12,.40),.035,int(x*40)) for x in np.arange(-.46,.5,.11)]; [icicle(ice,(-.53,y,1.0),rn.uniform(.12,.40),.035,int(y*40)) for y in np.arange(-.36,.4,.11)]
     lamp((-3.2,-3,3.2),150,'#ffcf90',1.1); lamp((3,3,3),900,'#9fd8e6',1.,(0,0,.5)); lamp((-3,2.4,2.4),420,'#9fd8e6',1.,(0,0,.5)); lamp((0,-4,4),90,'#a8d8ee',2.); cam0(4.0,el=14,at=(.0,0,.62)); shootc('rooffrost')
 def looseslate():
-    L=start(); sl=M('sl','#41586a','#16212b',0,.24,'#c4d6e0',.3,cav='#030608',bump=1.,scale=3.2,wet=.7,radius=.05); dk=M('dk','#0c1216','#04070a',0,.5,'#24343c',.6,cav='#010203',bump=.7,scale=4,wet=.6); ir=iron_('nl',.6); rn=random.Random(6)
-    with group(T_((.10,-.5,.16),(-14,30,-26))):
+    L=start(); sl=M('sl','#2c4a5e','#0e1a24',0,.50,'#6f93a6',.2,cav='#030608',bump=1.,scale=3.2,wet=.12,radius=.05); dk=M('dk','#0c1216','#04070a',0,.5,'#24343c',.6,cav='#010203',bump=.7,scale=4,wet=.6); ir=iron_('nl',.6); rn=random.Random(6)
+    with group(T_((.10,-.5,.16),(-24,32,-30))):
         P=[(-.80,1.12),(.80,1.12),(.82,-.34),(.70,-.42),(.62,-.40),(.44,-.62),(.36,-.60),(.12,-.86),(-.02,-.84),(-.20,-1.02),(-.44,-1.06),(-.60,-1.14),(-.82,-1.10)]
         for i,(dx,q) in enumerate(((0,1),(.02,.985),(-.015,.97),(.02,.95))): pl_=plate([(x*q+dx,z*q) for x,z in P],sl,.045,.022,p=(0,(i-1.5)*.066,0),holes=[[(hx+.05*math.cos(a),.86+.05*math.sin(a)) for a in np.linspace(0,2*pi,13)[:-1]] for hx in(-.50,.50)]); rough(pl_,.012,5,i)
         tube([(-.50,-.28,.92),(-.50,-.10,.865),(-.50,.2,.80)],[.075,.036,.01],ir,10); barnacles((-.45,-.13,-.62),.22,9,L['barn'],(0,-1,0),.05,4)
@@ -50,7 +50,7 @@ def looseslate():
     with group(T_((-1.35,2.2,1.05),(0,38,0))):
         for r in range(4):
             for c in range(-5,6): slate(dk,.52,.62,.04,T_((c*.55+.27*(r%2),-.03*r,-r*.42),(-8,0,rn.uniform(-3,3))),r*9+c)
-    lights(120,1000,460,0,1.05); cam0(3.7,el=0,at=(0,0,.10)); shootc('looseslate')
+    lights(150,1100,520,0,1.05); lamp((3.2,-2.6,1.4),120,'#9fd8e6',1.4); cam0(3.7,el=0,at=(0,0,.10)); shootc('looseslate')
 def icerope():
     L=start(); rp=M('rp','#b08a58','#54381c',0,.5,'#e8d0a0',.5,cav='#140a04',bump=.7,scale=12,wet=.4); ice=clearice(); fr=frostm(); bk=M('brick','#6a4032','#2a1a16',0,.45,'#c89a80',.8,cav='#0a0604',bump=.9,scale=5,wet=.4); rn=random.Random(2)
     f=lambda t:V3((-2.6+5.2*t,-.55+.9*t*0,.95-.55*t+.0-.34*math.sin(pi*t))); P=[f(t) for t in np.linspace(-.05,1.05,14)]; twist(P,.20,rp,13,3,10)
