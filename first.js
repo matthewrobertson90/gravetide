@@ -171,6 +171,7 @@ var GUIDE = (() => {
     // a find is only worth the line if it would make him stronger, or is Named or Kept. The rest lies in the bag and calls nobody
     if (nw.length && !shut('gear')) return { t: nw.some(uTup) ? (nw.length > 1 ? `${nw.length} finds in your bag are worth a look` : 'A better find is in your bag') : `Look at ${GEAR.itemName(nw[0])}`, go: to('gear') };
     if (h.lvl >= 3 && !h.hand && uHireDue() && !shut('hand')) return { t: 'Hire somebody to come along', go: to('gear') };
+    /* from before 15.0: his stones were walked again (engine.js), and he is told on the tree */ if (h.tnew && !shut('tree')) return { t: 'The tree lies differently now', go: to('tree') };
     if (tp > 0 && !shut('tree')) return { t: `Spend ${tp} point${tp > 1 ? 's' : ''} on the tree`, go: to('tree') };
     if (room > 0 && !shut('skills')) return { t: 'There is room in Skills', go: to('skills') };
     if (full) return { t: 'Trade in a set of letters', go: hb('post') };

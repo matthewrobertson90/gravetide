@@ -2,8 +2,8 @@
 // GRAVETIDE encyclopaedia: turns to a page, finds things, and keeps the figures at the strength you ask for. What stands on the pages is in book.js.
 (() => {
   const $ = i => document.getElementById(i), V = $('view'), Q = $('q'), HI = $('hits'), esc = FIG.esc, B = new Map(BOOK.map(b => [b[0], { id: b[0], k: b[0].split('/')[0], n: b[1], s: b[2], p: b[3], x: b[4], m: b[5], at: b[6], h: b[7] }]));
-  FIG.names(NAMES); document.body.insertAdjacentHTML('beforeend', `<svg width="0" height="0" style="position:absolute" aria-hidden="true">${Object.entries(SIGNS).map(([k, d]) => `<symbol id="g-${k}" viewBox="0 0 64 64"><path d="${d}"/></symbol>`).join('')}</svg>`);
-  const pic = p => p[0] === '@' ? `<span class="pt${p[1] === '@' ? ' k' : ''}"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#g-${p.replace(/@/g, '')}"/></svg></span>` : `<span class="pw"><img src="../assets/${p}.webp" alt="" loading="lazy"></span>`;
+  FIG.names(NAMES); document.body.insertAdjacentHTML('beforeend', `<svg width="0" height="0" style="position:absolute" aria-hidden="true">${Object.entries(SIGNS).map(([k, d]) => `<symbol id="g-${k}" viewBox="0 0 64 64">${d[0] === '<' ? d : `<path d="${d}"/>`}</symbol>`).join('')}</svg>`);
+  const pic = p => p[0] === '@' ? `<span class="pt${p[2] === '@' ? ' x' : p[1] === '@' ? ' k' : ''}"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#g-${p.replace(/@/g, '')}"/></svg></span>` : `<span class="pw"><img src="../assets/${p}.webp" alt="" loading="lazy"></span>`;
   const kind = e => KINDS[e.k] || (e.k === 'spot' ? KINDS.shore : null), entry = e => `<a class="tile m-${e.m}" href="#${e.id}">${pic(e.p)}<span><b>${esc(e.n)}</b><i>${esc(e.s)}</i></span></a>`;
 
   // ---------- how strong: the address may bring it (?s=34&g=20&c=18&l=300 or ?t=8), so that the game can show its own character's figures ----------

@@ -159,7 +159,8 @@ const HINTS = (() => {
       s: [() => 'End turn tells you what will get through before you press it. Was there a turn when that number surprised you?', () => 'Have a look at the last turn or two. Where did it start to go wrong?', () => 'That was close work. Which turn would you play differently?']
     }
   });
-  const kinds = c => Object.values(c.K.cards);
+  const kinds = c => Object.values(c.K.cards),
+    PLACE = w => WARDS.find(q => q.id === w) || CROSS.find(q => q.id === w);
   const BUILD = (X.BUILD = {
     points: {
       go: () => 'tree',
@@ -219,10 +220,10 @@ const HINTS = (() => {
       t: ({ v }) => (v.card ? 'Skills' : v.n),
       f: c => {
         if (!c.o('tree') || !c.o('skills') || c.K.wk?.some(q => q.at)) return 0;
-        const L = (c.K.wk || []).map(q => ({ q, st: (q.g ? 0 : 1) + Math.max(0, q.need[0][0] - q.st), cd: Math.max(0, q.need[1][0] - q.cd.length) })).sort((a, b) => a.st + a.cd - b.st - b.cd)[0];
+        /* places and crossings alike (GEAR.near) */ const L = c.K.wk && GEAR.near(c.K)[0];
         if (!L || L.st + L.cd > 2) return 0;
-        const W = WARDS.find(w => w.id === L.q.w);
-        c.v = { w: W.id, n: W.n, card: !L.st, c: WORKS[W.id].c };
+        const W = PLACE(L.q.w);
+        c.v = { w: W.id, n: W.n, card: !L.st, c: GEAR.asksFor(L.q) };
         return c.tier >= 6 ? 0.72 : 0.55;
       },
       s: [({ v }) => (v.card ? `${v.n} nearly works again. It wants more cards that ${v.c}. Do you know any?` : `${v.n} nearly works again. How far is it to the next stone there?`), ({ v }) => (v.card ? `You have the stones for ${v.n.replace(/^The /, 'the ')}, but few cards that ${v.c}. Is there one you have never tried?` : `You aren’t far from ${v.n.replace(/^The /, 'the ')}. What would your cards do if that place worked?`), ({ v }) => `${v.n} is close to working. What does it still ask for?`]
@@ -233,8 +234,8 @@ const HINTS = (() => {
       f: c => {
         if (c.tier < 7 || !c.o('tree') || c.K.wk?.some(q => q.at)) return 0;
         /* the nearest one by name: the fewest stones and cards still wanted */
-        const L = (c.K.wk || []).map(q => ({ w: q.w, d: (q.g ? 0 : 1) + Math.max(0, q.need[0][0] - q.st) + Math.max(0, q.need[1][0] - q.cd.length) })).sort((a, b) => a.d - b.d)[0],
-          W = WARDS.find(w => w.id === (L?.w || GEAR.TREE[c.h.tree[0]]?.w));
+        const L = c.K.wk && GEAR.near(c.K)[0],
+          W = PLACE(L?.q.w || GEAR.TREE[c.h.tree[0]]?.w);
         c.v = { n: W ? W.n.replace(/^The /, 'the ') : 'the one you began in' };
         return c.tier >= 8 ? 0.85 : 0.75;
       },

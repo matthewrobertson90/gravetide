@@ -121,6 +121,7 @@ const FRONT = (() => {
     ['Bosses', 'A boss goes through the same moves in the same order, and shows the next one. He cannot be moved. But once a turn a shove, a drag, a false light or a decoy turns him a quarter, and what he is about to do turns with him. Under half of his life he gets quicker. When he falls the map is won.'],
     ['Words', Object.values(WORDS).map(w => `${w.n}: ${w.d}`).join(' ')],
     ['Between maps', 'Every find changes a card you own, and says how. Whoever wears it has it on where you can see it: tap them to read it before you win it. Cards are chosen in Skills, and so are rigs, which change how one card lands. Taking a rig out or giving a tree point back costs nothing.'],
+    ['The tree', `Three places lie round where you begin, and each goes with its own kind of card. Take a great stone, ${NW(WORKS.st[0])} more stones there and a few cards that go with it, and all of those cards do more than twice as much. Between two places stands a crossing: it asks for cards of both, and has them all do more.`],
     ['Strength', 'Your strength is on the same scale as the tiers. Weak, Easy, A fair match, Hard: that is how a map stands to you right now. Dangers make a map harder and pay more.'],
     ['Credits', 'Rig sigils are adapted from game-icons.net by Lorc, Delapouite, Skoll, Carl Olsen and others, CC BY 3.0. The full list is in CREDITS.md.'],
   ];
