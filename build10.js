@@ -1731,7 +1731,7 @@ const GEAR = (() => {
     return o;
   };
 
-  // ---------- the tree: 15 places, one great stone in the middle of each, six stones and six small ones round it ----------
+  // ---------- the tree: five villages, one a class. Each has three places (a great stone, six stones and small ones between them, along streets) and three crossings between them ----------
   // node: { id, k: small | stone | great | start, x, y, adj, w (place), r (rule) or a (amount), or both on the small ones where a class begins }
   const TREE_ = (X.TREE = []);
   X.START = {};
@@ -1773,7 +1773,7 @@ const GEAR = (() => {
       [0, 2, 10].forEach((n, i) => (ring[id].L[n].r = W[id].o[i])); // the first is the door: an amount and a rule
     });
     /* 15.0: the second and the third place of a class have doors too */ OUT.forEach(id => W[id].o.forEach((o, i) => (ring[id].L[[0, 2, 10][i]].r = o)));
-    const road = (w, a) => add({ k: 'small', w, x: 0, y: 0, a });
+    const road = (w, a) => add({ k: 'small', w, x: 0, y: 0, a, road: 1 }); // road: it lies on the way to somewhere, and belongs to no place
     IN.forEach((id, i) => [OUT[i * 2], OUT[i * 2 + 1], IN[(i + 1) % 5]].forEach(q => J.push(road(id, W[q].s))));
     OUT.forEach((id, i) => J.push(road(id, W[OUT[(i + 1) % 10]].s)));
     // ---------- where they lie. Five villages round an empty square, one a class: he begins in the middle of his, with a place on three sides of him, and between any two of them a crossing ----------
@@ -1858,26 +1858,40 @@ const GEAR = (() => {
     for (const n of J.splice(0)) (n.x = n.y = 0), (n.off = 1); // none is left over today
   })();
   // a tree from before the stones lay as they do now: walked again to the same rules, the great ones first, as far as his points go. What is left over is free to spend
+  // always the nearest of those that are left, so that as many as possible are kept, and of two ways the one over stones he had before
+  // walked twice, by the stones he had and by the great ones alone: the one that keeps more great stones counts, or else more rules
   X.rewalk = old => {
-    const S = old[0],
-      T = new Set([S]),
+    const L = [old, old.filter(i => TREE_[i]?.k === 'great')].map(q => walk(old, new Set(q))),
+      v = t => t.reduce((a, i) => a + (old.includes(i) ? (TREE_[i].k === 'great' ? 1000 : TREE_[i].r ? 1 : 0) : 0), 0);
+    return v(L[1]) > v(L[0]) ? L[1] : L[0];
+  };
+  const walk = (old, had) => {
+    const T = new Set([old[0]]),
       n = old.length - 1,
-      way = to => {
-        const from = new Map([...T].map(i => [i, null])), q = [...T];
-        while (q.length) {
-          const a = q.shift();
-          if (a === to) break;
-          for (const b of TREE_[a].adj) if (!from.has(b) && TREE_[b].k !== 'start') from.set(b, a), q.push(b);
+      next = left => {
+        const from = new Map([...T].map(i => [i, null])),
+          sum = new Map([...T].map(i => [i, 0]));
+        for (let q = [...T], k = 1; q.length && T.size - 1 + k <= n; k++) {
+          const nx = new Map();
+          for (const a of q)
+            for (const b of TREE_[a].adj) {
+              if (from.has(b) || TREE_[b].k === 'start') continue;
+              const v = sum.get(a) + (had.has(b) ? 1 : 0);
+              if (!nx.has(b) || v > nx.get(b)[0]) nx.set(b, [v, a]);
+            }
+          for (const [b, [v, a]] of nx) from.set(b, a), sum.set(b, v);
+          q = [...nx.keys()];
+          const hit = left.filter(i => nx.has(i)).sort((a, b) => sum.get(b) - sum.get(a))[0];
+          if (hit == null) continue;
+          const p = [];
+          for (let c = hit; c != null && !T.has(c); c = from.get(c)) p.unshift(c);
+          return p;
         }
-        const p = [];
-        for (let c = to; c != null && !T.has(c); c = from.get(c)) p.push(c);
-        return from.has(to) ? p : null;
+        return null;
       },
-      L = old.slice(1).filter(i => TREE_[i]);
-    for (const i of [...L.filter(i => TREE_[i].k === 'great'), ...L.filter(i => TREE_[i].k !== 'great' && TREE_[i].r)]) {
-      const p = way(i);
-      if (p && T.size - 1 + p.length <= n) p.reverse().forEach(i => T.add(i));
-    }
+      L = old.slice(1).filter(i => TREE_[i]?.r);
+    for (const some of [L.filter(i => TREE_[i].k === 'great'), L.filter(i => TREE_[i].k !== 'great')])
+      for (let p; (p = next(some.filter(i => !T.has(i)))); ) p.forEach(i => T.add(i));
     return [...T];
   };
   // does it hang together
@@ -1886,7 +1900,8 @@ const GEAR = (() => {
     while (q.length) for (const a of TREE_[q.pop()]?.adj || []) if (T.has(a) && !s.has(a)) s.add(a), q.push(a);
     return s.size === T.size;
   };
-  X.canTake = (h, id) => !h.tree.includes(id) && TREE_[id].adj.some(a => h.tree.includes(a)) && X.points(h) > 0;
+  // where another class begins is nobody else's to walk through
+  X.canTake = (h, id) => !h.tree.includes(id) && TREE_[id].k !== 'start' && TREE_[id].adj.some(a => h.tree.includes(a)) && X.points(h) > 0;
   // a stone whose rule you also wear gives its point back while you wear it: two of the same rule do no more than one
   X.doubled = h => {
     const W = {};
@@ -1987,14 +2002,15 @@ const GEAR = (() => {
         g = !!r[w.a ? w.r : w.r[0]];
       if (!g && (w.a || !st)) continue;
       const cd = ids.filter(k => W.ok(had[k])), n = W.n || WORKS.n,
-        both = !w.a || [w.a, w.b].every(q => cd.some(k => WORKS[q].ok(had[k]))),
+        kinds = w.a ? [w.a, w.b].filter(q => cd.some(k => WORKS[q].ok(had[k]))) : [],
+        both = !w.a || kinds.length > 1,
         at = !g || !both ? 0 : st >= WORKS.st[1] && cd.length >= n[1] ? 2 : st >= WORKS.st[0] && cd.length >= n[0] ? 1 : 0, x = at ? WORKS.x[at - 1] : 1;
       if (at) {
         if (W.life) s.life *= W.life[at - 1];
         if (W.thunder) L.th = W.thunder[at - 1];
         for (const k of W.all ? ids : cd) W.all ? count(cards[k], at) : (up[k] ??= []).push([x, (W.g || WORKS.g)[at - 1]]);
       }
-      L.push({ w: w.id, ...(w.a ? { cross: 1, both } : {}), g, st, cd, at, x, need: [WORKS.st, n] });
+      L.push({ w: w.id, ...(w.a ? { cross: 1, both, kinds } : {}), g, st, cd, at, x, need: [WORKS.st, n] });
     }
     for (const k in up) { const m = up[k].length - 1, top = i => Math.max(...up[k].map(q => q[i])); lift(cards[k], top(0) * WORKS.more ** m, top(1) * WORKS.moreG ** m); }
     /* whoever has a place that works stands longer, once, however many he has */ s.life *= WORKS.life[Math.max(0, ...L.map(q => q.at)) - 1] || 1;
@@ -2013,6 +2029,25 @@ const GEAR = (() => {
     const n = WORKS.x[i], x = `${{ 1.5: 'half as much again', 2: 'twice as much', 2.5: 'two and a half times as much', 3: 'three times as much', 3.5: 'three and a half times as much', 4: 'four times as much', 4.5: 'four and a half times as much' }[n] || n + ' times as much'}`, and = W.life ? `, and you have ${Math.round((W.life[i] - 1) * 100)}% more life on top` : W.side ? ', and so does whoever fights beside you' : W.thunder ? `, and Thunder strikes ${{ 1.5: 'half as hard again', 2: 'twice as hard' }[W.thunder[i]]}` : '';
     /* most of these places have a card with Guard on it, and that grows by WORKS.g */ const g = (W.g || WORKS.g)[i], gd = Object.values(CARDS).some(c => W.ok(c) && (c.guard || c.guardHit || c.palGuard)) ? ` (Guard ${{ 1.5: 'half as much again', 2: 'twice', 2.5: 'two and a half times', 3: 'three times', 3.5: 'three and a half times', 4: 'four times' }[g] || g + ' times'})` : '';
     return more ? `they do ${x}${gd}${and}. ${lifeT(i)}` : `Cards that ${W.c} do ${x}${gd}${and}. ${lifeT(i)}.`;
+  };
+  // which cards a place still asks for, as words after "cards that". A crossing with cards of one kind only asks for the other
+  X.asksFor = q => {
+    const c = CROSS.find(c => c.id === q.w);
+    if (!c) return WORKS[q.w].c;
+    const L = [c.a, c.b].filter(w => q.both || !(q.kinds || []).includes(w));
+    return (L.length ? L : [c.a, c.b]).map(w => WORKS[w].c).join(', or ');
+  };
+  // how far each place is that he has anything of, and each crossing whose two places he has begun, the nearest first. st: stones it still wants, its great one with them, cd: cards
+  X.near = K => {
+    const L = K.wk.slice(),
+      cards = Object.keys(K.cards),
+      at = w => K.wk.find(q => q.w === w);
+    for (const c of CROSS) {
+      if (at(c.id) || !at(c.a) || !at(c.b)) continue;
+      const kinds = [c.a, c.b].filter(w => cards.some(k => WORKS[w].ok(K.cards[k])));
+      L.push({ w: c.id, cross: 1, g: false, st: at(c.a).st + at(c.a).g + at(c.b).st + at(c.b).g, cd: cards.filter(k => WORKS[c.a].ok(K.cards[k]) || WORKS[c.b].ok(K.cards[k])), kinds, both: kinds.length > 1, at: 0, need: [WORKS.st, c.cn || WORKS.cn] });
+    }
+    return L.map(q => ({ q, st: (q.g ? 0 : 1) + Math.max(0, q.need[0][0] - q.st), cd: Math.max(q.cross && !q.both ? 1 : 0, q.need[1][0] - q.cd.length) })).sort((a, b) => a.st + a.cd - b.st - b.cd || a.st - b.st);
   };
   const NM = { reaver: 'Tallyman', pyre: 'Wrecklight', storm: 'Steeplejack', stalker: 'Smuggler', binder: 'Wakekeeper' };
   // h -> K: everything a fight needs to know about you, added up once
@@ -2083,7 +2118,7 @@ const GEAR = (() => {
         H.push += L.push || 0;
       }
     }
-    for (const w of wk) if (WORKS[w.w]?.side /* a crossing has no line there */ && w.x > 1) for (const k in ps) ps[k] *= w.x;
+    for (const w of wk) if (WORKS[w.w]?.side && w.x > 1) for (const k in ps) ps[k] *= w.x;
     if (ex.length)
       for (const [k, q] of ex) {
         const id = 'w_' + k;

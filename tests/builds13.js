@@ -6,9 +6,8 @@ const L = () => (s = (s * 48271) % 2147483647) / 2147483647, ok = (c, m) => { n+
 setRng(L);
 const at = (h, w) => GEAR.kit(h).wk.find(q => q.w === w)?.at || 0, full = (cls, lvl) => Object.assign(newHero(cls), { lvl, maxTier: 9 }), take = (h, ...R) => { for (const r of R) for (const id of CAR.pathTo(h, r)) h.tree.push(id); };
 
-// 1. ids. The tree has the stones it had, in the same places: its fingerprint is that of 12.1
-{ let x = 0; for (const c of J(GEAR.TREE.map(q => [q.id, q.k, q.w, q.r || 0, q.a || 0, q.x, q.y, q.adj]))) x = (x * 31 + c.charCodeAt(0)) >>> 0; ok(x === TREE_PRINT(), 'the tree is not that of 12.1: ' + x); }
-function TREE_PRINT() { return +fs.readFileSync(__dirname + '/tree121.txt', 'utf8'); }
+// 1. ids. The tree has the stones it had: each number with the kind, place, amount and rule it had in 14.1 (tree140.json). Where they lie changed in 15.0, a door may gain a small rule, and new ones only come after the old
+require('./tree140.json').T.forEach(([k, w, r, a], i) => { const n = GEAR.TREE[i]; ok(n.k === k && n.w === w && (n.a || 0) === a && (r ? n.r === r : !n.r || n.k === 'small' && RULES[n.r].small), 'stone ' + i + ' is not what it was'); });
 ok(GEAR.BASE.length === 32 && Object.keys(GEAR.NAMED).length === 77 && GEAR.KEPT_.length === 9, 'items have come or gone');
 
 // 2. saves of 12.1 and before

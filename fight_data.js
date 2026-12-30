@@ -417,7 +417,7 @@ const RULES = {
   fleet: { f: 1, d: 'Burn the Boats also takes half as much from everyone next to each fire.' }, fourdead: { f: 1, d: 'Four of the dead can stand with you, not three.' }, thunder2: { f: 1, d: 'Thunder comes with your second card as well as your third.' }, thunderall: { f: 1, d: 'Thunder hits everyone awake.' },
   solo: { f: 1, d: 'Nobody fights beside you. You have 1 more breath.' }, nofree: { f: 1, d: 'You have no free square. You draw a card more.' }, venge: { on: 'mfall', do: [['might', 2], ['draw', 1]], lim: 1 }, moor: { f: 1, d: 'Nobody can drag or shove you.' }, sagain: { on: 'jump', do: [['shock', 1, 'it']], lim: 1 }, dread: { f: 1, d: 'Whoever stands next to you hits 30% softer.' }, burnback: { on: 'hurt', do: [['burn', 4, 'it']], lim: 3 }, chillback: { on: 'hurt', do: [['chill', 1, 'it']], lim: 3 }, shockback: { on: 'block', do: [['shock', 1, 'it']], lim: 3 }, poisonback: { on: 'hurt', do: [['poison', 4, 'it']], lim: 3 }, flaskfull: { on: 'packdown', do: [['flask', 1]], lim: 1 },
 };
-// names for the ones that stand in the tree: 15 places, the first is the great one
+// names for the ones that stand in the tree: 15 places, three for each class (CLASSW), the first rule is that of the great stone
 const WARDS = [
   { id: 'wall', n: 'The Sea Wall', c: '#c9a66b', r: ['keep', 'spike', 'gsharp', 'gfirst', 'gblock', 'gdraw', 'gheld'], nm: ['Rooted', 'Hooks Outward', 'Elbows', 'Up Before Them', 'Is That All', 'Third Coat', 'Settled'], s: 'guard' },
   { id: 'ledger', n: 'The Counting House', c: '#b5504a', r: ['blood', 'bdraw', 'bbehind', 'bspread', 'bguard', 'bshove', 'bheir'], nm: ['Long Ledger', 'Paid in Full', 'Red Between the Shoulders', 'Runs in the Family', 'Wet Ink', 'Rough Handling', 'Last Entry'], s: 'craft' },
@@ -435,6 +435,11 @@ const WARDS = [
   { id: 'infirm', n: 'The Infirmary', c: '#d9a0a0', r: ['lastrope', 'vkill', 'vflask', 'vclean', 'vone', 'vextra', 'vhurt'], nm: ['Last Rope', 'Tea After', 'Strong Medicine', 'Salt and Vinegar', 'Not Today', 'Deep Pockets', 'Flinch'], s: 'life' },
   { id: 'winch', n: 'The Winch', c: '#9a8f7a', r: ['fourth', 'save', 'bkill', 'bheld', 'bshort', 'bspend', 'bfree'], nm: ['Fourth Breath', 'Hold It', 'Second Wind', 'Planted', 'Wasted Effort', 'Heavy Lifting', 'Count of Four'], s: 'guard' },
 ];
+// way: what playing for it is like, in a few words. Told where he first chooses between three (tree.js) and in the encyclopaedia
+{
+  const WAY = { wall: 'Hold your square behind Guard', ledger: 'Make them bleed and keep them bleeding', yard: 'Throw them into things and each other', kiln: 'Set one alight and let it spread', lamp: 'Get them to hit each other', winch: 'Save your breath for the big cards', spire: 'Let Shock jump from one to the next', count: 'Many cheap cards in one turn', ice: 'Freeze them, then hit them while they stand still', stairs: 'Keep walking and strike from behind', marsh: 'Poison them and stay out of reach', gate: 'Win the fight in its first turn', parish: 'Let others do your fighting', bell: 'Build up Might and do the hitting yourself', infirm: 'Take what they give and outlast them' };
+  for (const w of WARDS) w.way = WAY[w.id];
+}
 WARDS.forEach(w => w.r.forEach((k, i) => { RULES[k].n = w.nm[i]; RULES[k].w = w.id; if (!i) RULES[k].great = 1; }));
 // 15.0: the three places each class begins between, and what stands where two of them meet: a great stone with a rule that makes the one kind of card feed the other. It works as a place does (works, build10.js), with stones and cards of both.
 // n: its name, s: the archetype in a few words, r: its rule in RULES (cross: its id). cn: how many cards for the first step and the second, if not WORKS.cn

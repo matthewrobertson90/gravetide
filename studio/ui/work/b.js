@@ -91,7 +91,7 @@ function uMarks(id, G = h.gear) {
       if (N?.p?.[id]) o.push({ it, d: uCut(N.d, id) });
     }
   }
-  if (G === h.gear) for (const q of P0?.K.wk || []) if (q.at && (WORKS[q.w].all || q.cd.includes(id))) o.push({ it: null, w: q.w, n: uWard(q.w).n, d: GEAR.worksText(q.w, q.at) });
+  if (G === h.gear) for (const q of P0?.K.wk || []) if (q.at && (WORKS[q.w]?.all || q.cd.includes(id))) o.push({ it: null, w: q.w, n: uWard(q.w).n, d: GEAR.worksText(q.w, q.at) });
   if (id === 'count' && P0?.K.r.keep) {
     const it = Object.values(G).find(i => i && GEAR.rulesOf(i).keep);
     o.push({ it, n: it ? '' : RULES.keep.n, d: 'hits everyone next to you.' });
@@ -222,20 +222,31 @@ const uWkSay = q =>
     : `<b>${q.n}</b><span>From ${uJoinN(q.a.map(x => esc(x.n)))}. Used by ${uJoinN(q.b.map(x => esc(x.n)))}.</span>`;
 // ---------- places that work again (WORKS in fight_data.js): the great stone, the stones beside it and the cards that go with it, as they are on the tree and in the hand ----------
 const uLow = s => String(s).replace(/^./, c => c.toLowerCase()),
-  uWard = w => WARDS.find(q => q.id === w),
+  uWard = w => WARDS.find(q => q.id === w) || CROSS.find(q => q.id === w), // a place of the tree, or a crossing between two
   uNode = (k, on) => `<img src="assets/ui/node_${k}${on ? '_on' : ''}.webp" alt="" draggable="false">`,
-  uSign = (w, on) => `<i class="wsg ${on ? 'on' : ''}">${uNode('key', on)}<svg viewBox="0 0 64 64" aria-hidden="true"><path fill-rule="evenodd" d="${UT.sign(uWard(w).r[0])}"/></svg></i>`;
+  uIsX = w => CROSS.some(q => q.id === w),
+  uSign = (w, on) => `<i class="wsg ${on ? 'on' : ''} ${uIsX(w) ? 'x' : ''}">${uNode(uIsX(w) ? 'socket' : 'key', on)}<svg viewBox="0 0 64 64" aria-hidden="true">${UT.mark(w)}</svg></i>`;
 // those worth telling of: what works, then what is nearest to it
 const uPlaces = (K = P0.K) =>
   K.wk
     .filter(q => q.at || q.g || q.st > 1)
     .sort((a, b) => b.at - a.at || !!b.g - !!a.g || b.st + b.cd.length - a.st - a.cd.length);
+// how far it is: what he has of what the next step asks for, a crossing with cards of both kinds. And which cards those are
+const uPlaceHas = q => {
+  const [st, cd] = q.need,
+    i = Math.min(1, q.at),
+    c = q.cd.map(k => esc(CARDS[k].n));
+  if (q.at > 1) return `${c.length ? `Your cards for it: ${uJoinN(c)}.` : ''}`;
+  return `${q.g ? '' : `Its ${q.cross ? '' : 'great '}stone is not yours. `}${i ? 'To work in full: ' : ''}${Math.min(q.st, st[i])} of ${st[i]} stones, ${Math.min(q.cd.length, cd[i])} of ${cd[i]} cards${q.cross && q.cd.length ? (q.both ? ', of both kinds' : `, but none that ${GEAR.asksFor(q)}`) : ''}.${c.length ? ` Your cards for it: ${uJoinN(c)}.` : ''}`;
+};
+const uPlaceDoes = q => GEAR.worksText(q.w, Math.max(1, q.at)) + (q.at === 1 ? ` In full, ${GEAR.worksText(q.w, 2, 1)}.` : '');
 const uPlaceSay = q => {
   const [st, cd] = q.need,
     i = Math.min(1, q.at),
     a = Math.max(0, st[i] - q.st),
-    b = Math.max(0, cd[i] - q.cd.length),
-    L = [q.g ? '' : 'its great stone', a ? uPl(a, 'more stone') : '', b ? uPl(b, 'more card') : ''].filter(Boolean),
+    n = Math.max(0, cd[i] - q.cd.length),
+    b = Math.max(q.cross && !q.both ? 1 : 0, n),
+    L = [q.g ? '' : q.cross ? 'its own stone' : 'its great stone', a ? uPl(a, 'more stone') : '', b ? `${uPl(b, 'more card')}${q.cross && !q.both && q.cd.length ? `${b > 1 ? ', one of them' : ''} for ${uLow(uWard([uWard(q.w).a, uWard(q.w).b].find(w => !q.kinds.includes(w))).n)}` : ''}` : ''].filter(Boolean),
     say = GEAR.worksText(q.w, Math.max(1, q.at));
   if (q.at > 1) return say;
   return q.at ? `${say} <span class="nx1">${uCap1(uJoinN(L))} to go, then ${GEAR.worksText(q.w, 2, 1)}.</span>` : `<span class="nx1">${uCap1(uJoinN(L))} to go.</span> ${say}`;
@@ -248,7 +259,7 @@ const uPlaceRow = q => {
 acts.toplace = w => {
   shut();
   town('tree');
-  acts.node(GEAR.TREE.find(n => n.r === uWard(w).r[0]).id);
+  acts.node(UT.great(w));
 };
 // the first time a place works, and the first time it works in full, it is held up like a great stone. After that a line is enough: trying things out should not be stopped
 let uWkWas = null;
@@ -267,7 +278,7 @@ function uWorksTell() {
       if (C || uWkWas?.h !== h) return;
       if (uPrize.up() || UT.busy()) return setTimeout(say, 300);
       if (!first) return toast(`${uWard(q.w).n} ${q.at > 1 ? 'works in full' : 'works again'}`);
-      uPrize.show({ r: 2, z: 4, cl: 'stn', art: uSign(q.w, 1), kind: q.at > 1 ? 'Works in full' : 'Works again', n: uWard(q.w).n, lines: [GEAR.worksText(q.w, q.at)], more: `Changes ${uJoinN((WORKS[q.w].all ? uDeckIds() : q.cd).slice(0, 4).map(k => CARDS[k].n))}` }, { go: 'Good', done: () => tab === 'skills' && !$('town').hidden && town() });
+      uPrize.show({ r: 2, z: 4, cl: 'stn', art: uSign(q.w, 1), kind: q.at > 1 ? 'Works in full' : 'Works again', n: uWard(q.w).n, lines: [GEAR.worksText(q.w, q.at)], more: `Changes ${uJoinN((WORKS[q.w]?.all ? uDeckIds() : q.cd).slice(0, 4).map(k => CARDS[k].n))}` }, { go: 'Good', done: () => tab === 'skills' && !$('town').hidden && town() });
     };
   for (const x of up) told[x.w] = Math.max(told[x.w] || 0, x.at);
   setTimeout(say, 350);
@@ -293,6 +304,7 @@ function uBuilds() {
     on = L.findIndex((b, i) => wornBuild(h, i)),
     top = Math.min(16, h.maxTier),
     n = Object.keys(h.wins).length,
+    all = [...WARDS, ...CROSS],
     wk = P0.K.wk.filter(q => q.at),
     fresh = wk.filter(q => !h.wins[q.w]),
     n0 = wk.length ? uWard(wk[0].w).n : 'Build';
@@ -303,7 +315,7 @@ function uBuilds() {
     return `<div class="blr ${i === on ? 'cur' : ''}"><span class="bsg">${q.sign}</span><span class="sp"><b>${esc(b.n)}</b><small>${esc(q.say)}. Strength ${MIGHT.fmt(q.m)}${q.r.gone ? `. ${uPl(q.r.gone, 'thing')} gone` : ''}</small></span>${bdS.ask === i ? `<button data-a="bldrop" data-v="${i}">Forget it</button><button data-a="blask" data-v="">Keep it</button>` : `<button class="bare blx" data-a="blask" data-v="${i}" aria-label="Forget ${esc(b.n)}">&times;</button>${i === on ? '<em>On now</em>' : `<button data-a="blwear" data-v="${i}">Put it on</button>`}`}</div>`;
   }).join('')}${L.length < KEEPS && !L.some((b, i) => wornBuild(h, i, 1)) ? `<div class="blr new"><span class="bsg">${wk.length ? uSign(wk[0].w, 1) : uSign(uWard(GEAR.TREE[h.tree[0]].w).id, 0)}</span><span class="sp"><b>What you have on now</b><small>${wk.length ? uJoinN(wk.map(q => uWard(q.w).n)) : 'No place works yet'}. ${L.some(b => b.n === n0) ? `Not the one you kept as ${esc(n0)}. It will be called ${esc(uBuildN())}` : 'Not kept yet'}</small></span><button data-a="blkeep">Keep it</button></div>` : ''}</div>
   <section class="prc"><h3>Try it out</h3><p>One company, with you as you are now. Nothing is won and nothing is lost.</p><div class="row"><button class="bare prs" data-a="prt" data-v="-1" ${bdS.t <= 1 ? 'disabled' : ''} aria-label="A tier lower">&minus;</button><span class="prv">Tier <b class="k-num">${bdS.t}</b></span><button class="bare prs" data-a="prt" data-v="1" ${bdS.t >= top ? 'disabled' : ''} aria-label="A tier higher">+</button><button class="go sp" data-a="prgo">Practise</button></div></section>${(q => (q ? `<section class="prc"><h3>Your last fall</h3><p>${esc(q.n)}, tier ${q.t}.</p>${uTips(q.a, 'sm')}</section>` : ''))(HINTS.last(h))}
-  <section class="fwn"><h3>Won with <b class="k-num">${n}</b> of ${WARDS.length} places</h3><p>The first map you win with a place working pays ${FIRSTWITH.graft} Graft Embers and a rig. Once for each.${fresh.length ? ` <b>${uCap1(uJoinN(fresh.map(q => uLow(uWard(q.w).n))))} ${fresh.length > 1 ? 'are' : 'is'} next.</b>` : ''}</p><div class="fws">${WARDS.map(w => `<button class="bare ${h.wins[w.id] ? 'won' : ''} ${fresh.some(q => q.w === w.id) ? 'nxt' : ''}" data-a="toplace" data-v="${w.id}" aria-label="${esc(w.n)}${h.wins[w.id] ? ', won with' : ''}" title="${esc(w.n)}">${uSign(w.id, h.wins[w.id])}</button>`).join('')}</div></section>`,
+  <section class="fwn"><h3>Won with <b class="k-num">${n}</b> of ${all.length} places</h3><p>The first map you win with a place or a crossing working pays ${FIRSTWITH.graft} Graft Embers and a rig. Once for each.${fresh.length ? ` <b>${uCap1(uJoinN(fresh.map(q => uLow(uWard(q.w).n))))} ${fresh.length > 1 ? 'are' : 'is'} next.</b>` : ''}</p><div class="fws">${Object.keys(CLASSW).sort((a, b) => (b === h.cls) - (a === h.cls)).flatMap(c => [...CLASSW[c].map(uWard), ...CROSS.filter(x => x.cls === c)]).map(w => `<button class="bare ${h.wins[w.id] ? 'won' : ''} ${fresh.some(q => q.w === w.id) ? 'nxt' : ''}" data-a="toplace" data-v="${w.id}" aria-label="${esc(w.n)}${h.wins[w.id] ? ', won with' : ''}" title="${esc(w.n)}">${uSign(w.id, h.wins[w.id])}</button>`).join('')}</div></section>`,
     'wks1 blds'
   );
 }
