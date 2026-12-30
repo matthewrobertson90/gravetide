@@ -4090,7 +4090,9 @@ const FT = (() => {
         .replace('double its Bleed', 'double their Bleed')
         .replace('Your dead go and strike it now', 'Your dead go and strike the first of them now')
         .replace('It turns its back', 'They turn their backs')
-        .replace('Drags it a square', 'Drags them a square');
+        .replace('Drags it a square', 'Drags them a square')
+        .replace('leave it Exposed', 'leave them Exposed')
+        .replace(/(next to|within 2 of) it strikes it/, '$1 one of them strikes him');
     if (c.stop > 1) t = t.replace(/^First( \w+)? in a line/, `First ${NUM[c.stop] || c.stop} in a line`).replace('drag it', 'drag them');
     return t;
   };
