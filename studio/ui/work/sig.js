@@ -415,7 +415,7 @@ const uSig = (() => {
     },
     ico = k => `<svg viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="${FIG[k]}"/></svg>`;
   X.figures = (S, c) => {
-    const Ks = ['v', 'g', 'pg', 'pm', 'ph', 'mp', 'rl', 'ra', 'decoy', 'fire', ...Object.keys(c.fx || {})],
+    const Ks = ['v', 'g', 'pg', 'pm', 'ph', 'mp', 'pay', 'rl', 'ra', 'decoy', 'fire', ...Object.keys(c.fx || {})],
       V = FT.text(S, { ...c, tx: Ks.map(k => `{${k}}`).join('~') + '~ Guard Draw draw Shove shove' }).split('~'),
       v = Object.fromEntries(Ks.map((k, i) => [k, V[i]])),
       o = [],
@@ -440,6 +440,10 @@ const uSig = (() => {
     if (c.palMight) t(`${v.pm} Might`, 'w-might');
     if (c.mightPer) t(`${v.mp} Might each`, 'w-might');
     if (c.palHeal) t(`Mend ${v.ph}`);
+    if (c.pay) t(`Lose ${v.pay}`);
+    if (c.win) t(c.win < 1 ? 'Win life back' : 'Win it all back');
+    if (c.throng) t('More with yours');
+    if (c.low) t('2x under half');
     if (c.draw) t(c.draw > 1 ? `${c.draw} cards` : 'Card');
     if (c.breath) t(`${c.breath} breath`, 'br');
     return o.join('') || `<i class="say">${FT.text(S, c).split('. ')[0].replace(/\.$/, '')}</i>`;

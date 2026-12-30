@@ -990,7 +990,15 @@ const GEAR = (() => {
         c.cost = 0;
       },
       'Rooted'
-    )
+    ),
+    // 15.0, the Wakekeeper
+    p_handbell1: P('handbell', 'Hand Bell hits everyone next to you, all the way round.', c => { c.aim = 'self'; c.area = 'ring'; c.rad = 1; c.tx = c.tx.replace('the 3 squares in front', 'everyone next to you'); }, 'Wide'),
+    p_handbell2: P('handbell', 'Hand Bell also sends your dead to strike one of those it hits.', c => { c.call = 1; c.tx += ' Your dead go and strike one of them now.'; }, 'Calling'),
+    p_stitch1: P('stitch', 'Stitch It Up wins back all of it, not half.', c => { c.win = 1; c.tx = c.tx.replace('half of the life', 'all the life'); }, 'Neat'),
+    p_stitch2: P('stitch', 'Stitch It Up also gives {10guard} Guard to each of your dead within 2 squares.', c => { c.palGuard = 10; c.palNear = 2; c.tx += ' {pg} Guard for each of your dead within 2 squares of you.'; }, 'Shared'),
+    p_broth1: P('broth', 'Something Warm also gives your dead {1strike} Might.', c => { c.palMight = 1; c.tx += ' {pm} Might for each of them.'; }, 'Strong'),
+    p_reckon1: P('reckon', 'Dead Reckoning counts your dead within 2 squares.', c => { c.throng = { ...c.throng, r: 2 }; c.tx = c.tx.replace('next to it', 'within 2 squares of it'); }, 'Far-sighted'),
+    p_highwater1: P('highwater', 'High Water wins back a quarter of the life you lost since your last turn.', c => { c.win = 0.25; c.tx += ' Win back a quarter of the life you lost since your last turn.'; }, 'Ebbing')
   });
   // ---------- small changes, one or two a card: what is on things from tier 1 to 3, so that the first thing you find already changes a card. sm: small
   // They only ever add (c['guard'] and not c.guard =, see SETS_ in fight.js), so that they go with everything else that is worn. What the words of a card do not say, FT.text adds
@@ -1034,6 +1042,7 @@ const GEAR = (() => {
       leash far|leash shove|leash first|belt first|belt ring shock 1|rail long|rail first|rail leave bleed 2|tick guard 3|tick steps|rod far|rod guard 4|clap leave chill 1|clap guard 4|climb walk|climb guard 3|cloud far|cloud guard 5|earth guard 5
       knives far|knives leave poison 2|knives first|slipby walk|slipby guard 3|coat first|coat ring poison 2|gut leave poison 2|gut first|gut shove|decoy far|decoy first|murk far|murk guard 4|behind far|behind guard 4|callin far|callin guard 4|lampout wide|lampout guard 4
       raise far|raise first|raise guard 5|toll first|toll leave bleed 2|toll shove|shroud first|shroud ring chill 1|kiss long|kiss leave poison 2|kiss first|hound far|hound guard 5|bury shove|bury leave burn 2|swap guard 4|choir guard 8|grave far|grave guard 4
+      handbell first|handbell shove|stitch first|stitch ring chill 1|broth ring chill 1|reckon far|reckon first|highwater guard 4|highwater leave chill 1
       stride walk|stride guard 3|rime far|rime shove|eye far|eye leave bleed 2|bottle far|bottle guard 3|turn far|turn guard 4|volley body|volley leave bleed 2|let guard 5|brace shove|brace guard 4|digin steps|whistle guard 5|wave long|wave guard 5|stars body|stars guard 5|sweepup guard 4|ledge far|ledge shove`.split(/[|\n]/)) {
       const [card, k, a, n] = l.trim().split(' ');
       k === 'guard' ? M.guard(card, +a) : M[k](card, a, +n);
@@ -1447,6 +1456,7 @@ const GEAR = (() => {
     'Change Places also gives {12guard} Guard.'
   );
   N_(76, 'The Parish Register', 'Grave Idol', 13, { fourdead: 1, hguard: 1 }, 0, 'Six hundred and twelve names. Mr Pellow left room for more.', 'binder');
+  N_(81, 'The Barber’s Basin', 'Iron Helm', 9, { x_bell_infirm: 1, vhurt: 1 }, 0, 'He bled people into it on weekdays and wore it home when it rained.', 'binder');
   // the nine Kept: what somebody plays a hundred maps for
   const KEPT_ = (X.KEPT_ = [
     { n: "The Harbourmaster's Chain", b: 23, r: { moor: 1, spike: 1, keep: 1 } },
@@ -1671,6 +1681,7 @@ const GEAR = (() => {
       X.START[CLS[id]] = s.id;
       [0, 2, 10].forEach((n, i) => (ring[id].L[n].r = W[id].o[i])); // the first is the door: an amount and a rule
     });
+    /* 15.0: the second and the third place of a class have doors too */ OUT.forEach(id => W[id].o.forEach((o, i) => (ring[id].L[[0, 2, 10][i]].r = o)));
     const road = (w, a) => add({ k: 'small', w, x: 0, y: 0, a });
     IN.forEach((id, i) => [OUT[i * 2], OUT[i * 2 + 1], IN[(i + 1) % 5]].forEach(q => J.push(road(id, W[q].s))));
     OUT.forEach((id, i) => J.push(road(id, W[OUT[(i + 1) % 10]].s)));
@@ -1840,7 +1851,7 @@ const GEAR = (() => {
     pyre: [['slip', 'turn'], ['volley', 'eye']], // keep moving, or let one hit another; three small hits, or one opening
     storm: [['clap', 'volley'], ['bottle', 'eye']], // stand close and shove, or hit three from a distance; a light one that hurries Thunder, or an opening
     stalker: [['murk', 'turn'], ['rime', 'eye']], // poison them all from afar, or let them do it to each other; slow one down, or open a crowd
-    binder: [['bury', 'eye'], ['volley', 'rime']] // spend your dead, or open a crowd to them; three small hits, or one that slows. One of the second two always hits: without one he fell on maps 5 and 6
+    binder: [['handbell', 'stitch'], ['volley', 'rime']] // strike yourself, or win back what you lost: the Bell Loft or the Infirmary; three small hits, or one that slows. One of the second two always hits: without one he fell on maps 5 and 6
   };
   X.fresh = cls => ({
     cls,
@@ -1906,7 +1917,7 @@ const GEAR = (() => {
   const lifeT = i => `You have ${Math.round((WORKS.life[i] - 1) * 100)}% more life, however many places work`;
   // what it does at the first step and the second, in words. more: only what the second adds
   X.worksText = (id, at, more) => {
-    const X_ = CROSS.find(c => c.id === id), W = X_ ? { c: `go with either of its two places`, ok: c => WORKS[X_.a].ok(c) || WORKS[X_.b].ok(c) } : WORKS[id], i = at - 1;
+    const X_ = CROSS.find(c => c.id === id), W = X_ ? { side: X_.side, c: `go with either of its two places`, ok: c => WORKS[X_.a].ok(c) || WORKS[X_.b].ok(c) } : WORKS[id], i = at - 1;
     if (W.all) return more ? `they do half as much again as well. ${lifeT(i)}` : `Every card that hits or gives Guard lands twice as your third or later in a turn${i ? ', and does half as much again' : ''}. ${lifeT(i)}.`;
     const n = WORKS.x[i], x = `${{ 1.5: 'half as much again', 2: 'twice as much', 2.5: 'two and a half times as much', 3: 'three times as much', 3.5: 'three and a half times as much', 4: 'four times as much', 4.5: 'four and a half times as much' }[n] || n + ' times as much'}`, and = W.life ? `, and you have ${Math.round((W.life[i] - 1) * 100)}% more life on top` : W.side ? ', and so does whoever fights beside you' : W.thunder ? `, and Thunder strikes ${{ 1.5: 'half as hard again', 2: 'twice as hard' }[W.thunder[i]]}` : '';
     /* most of these places have a card with Guard on it, and that grows by WORKS.g */ const g = (W.g || WORKS.g)[i], gd = Object.values(CARDS).some(c => W.ok(c) && (c.guard || c.guardHit || c.palGuard)) ? ` (Guard ${{ 1.5: 'half as much again', 2: 'twice', 2.5: 'two and a half times', 3: 'three times', 3.5: 'three and a half times', 4: 'four times' }[g] || g + ' times'})` : '';
@@ -1981,7 +1992,9 @@ const GEAR = (() => {
         H.push += L.push || 0;
       }
     }
-    for (const w of wk) if (WORKS[w.w].side && w.x > 1) for (const k in ps) ps[k] *= w.x;
+    /* 15.0: a crossing with the Parish lifts whoever fights beside you as well (side in CROSS). As with cards, the strongest whole and each further one WORKS.more on top */
+    const sx = wk.filter(w => w.x > 1 && (WORKS[w.w] || CROSS.find(c => c.id === w.w)).side).map(w => w.x);
+    if (sx.length) for (const k in ps) ps[k] *= Math.max(...sx) * WORKS.more ** (sx.length - 1);
     if (ex.length)
       for (const [k, q] of ex) {
         const id = 'w_' + k;
