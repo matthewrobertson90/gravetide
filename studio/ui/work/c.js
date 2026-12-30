@@ -316,7 +316,7 @@ const FIGHT = (() => {
     uList_ = L => (L.length > 2 ? `${L.slice(0, 2).join(', ')} and others` : L.join(' and ')),
     aimSay = P => AIMS.say(S, P, jamT(AIMS.look(S, P)));
   const unitsOf = () => [S.me, ...S.pals, ...S.foes].filter(u => u.hp > 0 && (S.w.open ? FT.on(S, u.y, u.c) : u.y >= S.top - 2 && u.y < S.top + S.w.rows)).map(unitOf),
-    view = () => ({ units: unitsOf(), top: S.top, left: S.col, fire: { ...S.fire }, soul: folk_('soul', C), aim: goalOf() }),
+    view = () => ({ units: unitsOf(), top: S.top, left: S.col, fire: { ...S.fire }, traps: (S.traps || []).map(q => q.k), soul: folk_('soul', C), aim: goalOf() }),
     byId = id => (id === 'me' ? S.me : S.pals.find(p => p.id === id) || S.foes.find(e => e.id === id));
   // the rules' events as they are, with what the field cannot know from them alone
   // what the picture is told about a thing won: its name, what it does for you, its pictures, its worth (r) and how great the moment is (z, 6_take.js)
@@ -1414,6 +1414,10 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
       else if (r.then.hits.some(x => x.id === born.id && x.by === 'lid')) o.push('It holds the hatch down this turn, then breaks');
       else if (c.decoy) o.push('Nobody strikes it this turn');
     }
+    /* an eel trap: who steps into it, as the rules played it */ if (c.trap && r.then) {
+      const e = r.then.N.ev.find(x => x.t === 'snap' && r.a && x.y === r.a.y && x.c === r.a.c), u = e && byId(e.id);
+      o.push(u ? `<b class="ok">${esc_(nm(u))} steps into it</b>` : 'Nobody steps into it this turn');
+    }
     const come = r.N.over || r.N.quiet || FT.awake(r.N).length || !FT.awake(S).length ? 0 : first1(r.N.waves);
     if (come) o.push(`<b class="wrn">That is all of them, and the rest come now: ${come} more when you end the turn</b>`);
     if (!o.filter(Boolean).length && r.a?.cells) {
@@ -1678,7 +1682,7 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
     if (k.hid && n > S.breath) return [`Needs ${n}`, `Needs ${n} breath, or somebody in reach with his back to you.`];
     if (n > S.breath) return [`Needs ${n}`, `Needs ${n} breath. You have ${S.breath}.`];
     if (FT.has(S, 'd_once') && S.used.includes(c.id)) return ['Once a turn', 'On this map you cannot play the same card twice in a turn.'];
-    if (S.quiet) return ['', S.foes.some(e => e.hp > 0 && e.slp) && (c.v || c.by || c.fx) && !c.fool ? nearT(c) || 'Nobody in reach.' : 'Nobody is awake. It is for a fight.'];
+    if (S.quiet) return ['', S.foes.some(e => e.hp > 0 && e.slp) && (c.v || c.by || c.fx) && !c.fool && !c.empty && c.aim !== 'step' ? nearT(c) || 'Nobody in reach.' : 'Nobody is awake. It is for a fight.'];
     if (c.redraw) return ['No other card', 'There is no other card in your hand to put back.'];
     if (FT.whyNot(S, i)) return ['Next turn', FT.whyNot(S, i)];
     if (c.aim === 'pal') return S.K.cls === 'binder' ? ['Raise one first', 'None of your dead is standing. Raise one first.'] : ['None of yours', 'Nobody of yours is standing.'];
@@ -1691,6 +1695,7 @@ I.end = `Here: ${a.dead ? 'you fall' : m ? `lose ${m}` : 'nothing'}. Stay: ${P.d
     if (c.empty) return ['No room', 'There is no free square for it.'];
     if (!up) return ['No one awake', 'Nobody is awake.'];
     const near = FT.awake(S).filter(e => FT.gap(e, S.me) <= (c.aim === 'near' ? 1 : c.rng || 0));
+    if (c.pot && !FT.awake(S).some(e => e.st.poison)) return ['No Poison', 'Nobody has Poison.'];
     if (c.need && !near.some(e => e.st[c.need])) return FT.awake(S).some(e => e.st[c.need]) ? ['Too far', `Whoever has ${WORDS[c.need].n} is out of reach.`] : [`No ${WORDS[c.need].n}`, `Nobody has ${WORDS[c.need].n}.`];
     if (c.blink && near.length) return ['No room behind', near.length > 1 ? 'No free square behind anybody in reach.' : `There is no free square behind ${named(near[0]) ? '' : 'the '}${nm(near[0])}.`];
     return c.aim === 'dir' ? ['No one in line', 'Nobody stands in line with you.'] : ['Too far', nearT(c) || 'Nobody in reach from here.'];

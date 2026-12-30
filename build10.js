@@ -1117,6 +1117,7 @@ const GEAR = (() => {
       lob far|lob first|lob shove|shutter first|shutter ring burn 2|false_ far|false_ leave burn 2|runfire long|runfire shove|runfire first|boats guard 6|slip walk|smoke far|smoke leave burn 2|stoke far|stoke guard 4|barrel shove|barrel long
       leash far|leash shove|leash first|belt first|belt ring shock 1|rail long|rail first|rail leave bleed 2|tick guard 3|tick steps|rod far|rod guard 4|clap leave chill 1|clap guard 4|climb walk|climb guard 3|cloud far|cloud guard 5|earth guard 5
       knives far|knives leave poison 2|knives first|slipby walk|slipby guard 3|coat first|coat ring poison 2|gut leave poison 2|gut first|gut shove|decoy far|decoy first|murk far|murk guard 4|behind far|behind guard 4|callin far|callin guard 4|lampout wide|lampout guard 4
+      drinks walk|drinks leave poison 2|duckgun long|duckgun first|eeltrap far|eeltrap leave poison 2|nosaw wide|nosaw guard 4|drop far|drop guard 4
       raise far|raise first|raise guard 5|toll first|toll leave bleed 2|toll shove|shroud first|shroud ring chill 1|kiss long|kiss leave poison 2|kiss first|hound far|hound guard 5|bury shove|bury leave burn 2|swap guard 4|choir guard 8|grave far|grave guard 4
       stride walk|stride guard 3|rime far|rime shove|eye far|eye leave bleed 2|bottle far|bottle guard 3|turn far|turn guard 4|volley body|volley leave bleed 2|let guard 5|brace shove|brace guard 4|digin steps|whistle guard 5|wave long|wave guard 5|stars body|stars guard 5|sweepup guard 4|ledge far|ledge shove
       itwas far|itwas leave burn 2|keg far|keg steps|rocks far|rocks shove|come guard 5|come steps|quay guard 5|quay leave burn 2
@@ -1190,6 +1191,19 @@ const GEAR = (() => {
       c.each++;
       c.tx = c.tx.replace('this one too', 'this one twice');
     }, 'Long')
+  });
+  // 15.0, the Smuggler's
+  Object.assign(PATCH, {
+    p_drinks1: P('drinks', 'Round of Drinks goes 2 squares further.', c => void (c.rng += 2), 'Rolling'),
+    p_drinks2: P('drinks', 'Round of Drinks also turns their backs on you.', c => { c.face = 1; c.tx += ' They turn their backs on you.'; }, 'Merry'),
+    p_duck1: P('duckgun', 'Duck Gun also leaves {3poison} Poison.', c => { c.fx = { ...c.fx, poison: (c.fx?.poison || 0) + 3 }; }, 'Tainted'),
+    p_duck2: P('duckgun', 'Duck Gun takes one more in its line.', c => { if (c.stop) c.stop++; }, 'Double'),
+    p_trap1: P('eeltrap', 'Eel Trap costs nothing.', c => { c.cost = 0; }, 'Cheap'),
+    p_trap2: P('eeltrap', 'Whoever an Eel Trap catches is also Exposed for 2 turns.', c => { c.fx = { ...c.fx, exposed: 2 }; }, 'Baited'),
+    p_nosaw1: P('nosaw', 'Nobody Saw reaches 2 squares further.', c => void (c.rad += 2), 'Quiet'),
+    p_nosaw2: P('nosaw', 'Nobody Saw costs 1 less and hits for half.', c => { c.cost = 1; c.v = 4; }, 'Quick'),
+    p_drop1: P('drop', 'Every Last Drop costs 1 less.', c => { c.cost = 1; }, 'Thirsty'),
+    p_drop2: P('drop', 'Every Last Drop takes one more.', c => { c.also = (c.also || 0) + 1; }, 'Double')
   });
   // ---------- Named items. [name, base, tier, rules, card changes, the line, whose]. The number is the picture and never changes ----------
   const NAMED = (X.NAMED = {}),
@@ -1617,6 +1631,7 @@ const GEAR = (() => {
   );
   N_(77, 'The Gutting Apron', 'Leathers', 8, { x_ledger_yard: 1, bshove: 1 }, 0, 'Stiff with salt. Peg Ansty wore it for thirty winters and said washing it would only upset it.', 'reaver');
   N_(79, 'The Night Operator', 'Circlet', 9, { x_spire_count: 1 }, { tapping: c => void (c.cost = 0) }, 'She worked the wire alone from ten until six, and answered every ship.', 'storm', 'Tap It Out costs nothing.');
+  N_(80, 'Yellow Jack', 'Vial Sash', 9, { x_marsh_gate: 1 }, 0, 'The flag of a ship with fever aboard. Everybody keeps away from it, which is the use of it.', 'stalker');
   // the nine Kept: what somebody plays a hundred maps for
   const KEPT_ = (X.KEPT_ = [
     { n: "The Harbourmaster's Chain", b: 23, r: { moor: 1, spike: 1, keep: 1 } },
@@ -2025,7 +2040,7 @@ const GEAR = (() => {
     reaver: [['longline', 'haulin'], ['turn', 'eye']], // make them bleed on their way to you, or drag them all in: the Counting House or the Breaker's Yard, from the second map on; let one hit another, or open a crowd to every blow
     pyre: [['itwas', 'rocks'], ['volley', 'eye']], // 15.0: the Lamp Room or the Winch: have his friends strike him, or draw them together for one great blow; three small hits, or one opening
     storm: [['bottle', 'rime'], ['volley', 'eye']], // a card for nothing that brings Shock (the Long Count), or cold from a distance (the Ice House). Loose Slate and Frost on the Roofs come to everybody with level 2; three small hits, or an opening
-    stalker: [['murk', 'turn'], ['rime', 'eye']], // poison them all from afar, or let them do it to each other; slow one down, or open a crowd
+    stalker: [['drinks', 'duckgun'], ['rime', 'murk']], // in among them for the Marsh, or stay well away for the Gate; slow one down, or poison a crowd
     binder: [['bury', 'eye'], ['volley', 'rime']] // spend your dead, or open a crowd to them; three small hits, or one that slows. One of the second two always hits: without one he fell on maps 5 and 6
   };
   X.fresh = cls => ({
