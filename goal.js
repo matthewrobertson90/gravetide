@@ -41,7 +41,7 @@ const GOAL = (() => {
     return l && !l.won && !(l.left && l.turns < 2) && l.t > MIGHT.s(h) - FAR ? l : null;
   };
   // the tier of a chart he can win: an even match, or the one below what has just beaten him. Never one that is child's play to him, however often he falls
-  X.sure = h => { const l = lost(h), s = MIGHT.s(h); return Math.max(1, Math.min(16, Math.ceil(s - WEAK)), Math.min(16, l ? Math.floor(s) : Math.round(s), (l?.t || 17) - 1)); };
+  X.sure = h => { const l = lost(h), s = MIGHT.s(h); return Math.max(1, Math.min(16, Math.ceil(Math.round((s - WEAK) * 10) / 10)), Math.min(16, l ? Math.floor(s) : Math.round(s), (l?.t || 17) - 1)); };
   // past tier 16 the road runs along the arms of the sea chart to the three gates: the next place on the arm that is furthest along
   X.arm = h => {
     const D = h.done || {},
