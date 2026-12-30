@@ -1871,7 +1871,7 @@ const GEAR = (() => {
   X.PICKS = {
     reaver: [['lastcall', 'volley'], ['turn', 'eye']], // in among them for Might, or hit three from where you stand; let one hit another, or open a crowd to every blow
     pyre: [['slip', 'turn'], ['volley', 'eye']], // keep moving, or let one hit another; three small hits, or one opening
-    storm: [['looseslate', 'rime'], ['bottle', 'eye']], // a card for nothing and the Long Count, or cold from a distance and the Ice House, whose Frost on the Roofs comes with level 2 (a Guard card in its place left whoever plays two cards without a blow); a light one that hurries Thunder, or an opening
+    storm: [['bottle', 'rime'], ['volley', 'eye']], // a card for nothing that brings Shock (the Long Count), or cold from a distance (the Ice House). Loose Slate and Frost on the Roofs come to everybody with level 2; three small hits, or an opening
     stalker: [['murk', 'turn'], ['rime', 'eye']], // poison them all from afar, or let them do it to each other; slow one down, or open a crowd
     binder: [['bury', 'eye'], ['volley', 'rime']] // spend your dead, or open a crowd to them; three small hits, or one that slows. One of the second two always hits: without one he fell on maps 5 and 6
   };
