@@ -1,21 +1,21 @@
-# START HERE: after 13.1 (29 Dec 2026)
-13.0 made the build decide and gave danger that does not go away: the Din and its Listener, sores you can answer, footing, places of the tree that work again, tips after a fall, a board of light and dark (`CHANGELOG.md`). Why and how: `studio/thirteen/`. To go back: `release-12.1` (before all of it), `release-12.5` (pre-release), `release-13.0`.
+# START HERE: after 14.0 (30 Dec 2026)
+14.0 took the errands away: Next follows the charts, the shore and the way down are temptations with a stake, finds go into the pack (`CHANGELOG.md`). Why and how: `studio/fourteen/`. To go back: `release-13.1`, `release-13.0`, `release-12.1`.
 **Ask the owner first:**
-1. Does he ever hold back a kill or a card because of the bells, or ring them on purpose to have monsters swallowed? If neither, the Din does not matter.
-2. Did he feel the step when a place of the tree began to work? Does he still feel powerful, and does he try other builds (Builds, Practise)?
-3. Is it a wall anywhere, above all at tiers 6 to 8, or for a character without a working place?
-4. Can he read the crowded board at a glance on his Fold? Does he miss the rope?
-5. Do Dot's questions after a fall make him want to change something, or do they nag?
-6. How do the bells and the Listener sound? Nobody has heard them.
-7. Which of the decisions in `studio/thirteen/DECISIONS.md` would he have made differently?
-Still unanswered from 12: does he go for the captain; is the bell of the winch worth it the tenth time; do the iron tags read as "bad"; is 9 by 10 large enough for his thumb. From 11: is one button for each find right the twentieth time; does he go to the open shore by himself; which of Dot's four voices.
+1. Does he now go to the shore or down the street by himself, or does he forget that they are there? If he forgets: make the temptation larger, never bring the errands back.
+2. On the shore: does he go straight, or thin the people first? If always one of them, the other is not worth it.
+3. Are finds still felt in the field, or too quiet now? Is the one moment at the end the right size?
+4. Is a fall after "the road goes straight to this one" fair, or does the jump go too far?
+5. Does he stake the bag at the rope?
+6. Which of `studio/fourteen/DECISIONS.md` would he have made differently?
+**Still open from 13:** does he hold back because of the bells, or ring them on purpose? Did he feel a place of the tree come online? Is there a wall, above all at tiers 6 to 8? Can he read a crowded board? Do Dot's questions after a fall help or nag? How do the bells and the Listener sound?
+Still unanswered from 12: does he go for the captain; is the bell of the winch worth it the tenth time; do the iron tags read as "bad"; is 9 by 10 large enough for his thumb. From 11: which of Dot's four voices.
 
 ## Waiting for him
 1. **The Suno theme.** `studio/art/key/MUSIC.md`, "Dropping in the theme": file names, key, tempo, prompts. `studio/art/key/theme.py` puts it in.
 2. **Dot's voice.** Now A. `python3 studio/art/audio/dot.py --voice B` changes all twenty-two lines (needs the model files, links at the top of the script).
 
 ## Standing orders
-Figures always true. Readable on his Fold (690x735, with browser bars 690x600). The bottom menu works anywhere. No timers, dailies, streaks or gacha (three kills in one turn is a rule of the fight, not a streak). No free way out of a fight. Drowned bronze. The sea goes back, places have fixed strengths and first prizes, one ladder, one Next line. Characters carry over: never reset them again without his word. Change what a piece asks before its number; keep finished builds ridiculous. An option shows itself, never which one is best.
+Figures always true. Readable on his Fold (690x735, with browser bars 690x600). The bottom menu works anywhere. No timers, dailies, streaks or gacha (three kills in one turn is a rule of the fight, not a streak). No free way out of a fight. Drowned bronze. The sea goes back, places have fixed strengths and first prizes, one ladder, one Next line, and that line is the road: never a place on a shore, a person or a floor (14.0). Nothing asks for small things. In the field only what is great stops him. Characters carry over: never reset them again without his word. Change what a piece asks before its number; keep finished builds ridiculous. An option shows itself, never which one is best.
 
 ## Next, in this order
 1. What he says after playing, above all on a real phone: speed, light, sound have only been measured here, never seen or heard on one.

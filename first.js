@@ -325,12 +325,25 @@ var GUIDE = (() => {
     clearTimeout(T);
     T = setTimeout(said, ms || 5200 + t.length * 45);
   }
+  // a finger already on its way to her words when they go must not press what lay under them
+  const ghost = r => {
+    if (!r.width) return;
+    const e = document.createElement('i');
+    e.className = 'gd-gh';
+    Object.assign(e.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
+    document.body.append(e);
+    setTimeout(() => e.remove(), 500);
+  };
   // she has gone: what waited for her to finish may be said now
   const said = () => {
+    if (!box.hidden) ghost(q('.gd-gc', box).getBoundingClientRect());
     hush();
     if (C && !C.S?.over && !$('fight').hidden && !FIGHT.A.busy) FIGHT.paint();
   };
   acts.gdok = said;
+  box.addEventListener('click', e => {
+    if (e.target.closest('.gd-gc') && !e.target.closest('button')) said();
+  });
   acts.gdstop = () => {
     hush();
     skip();

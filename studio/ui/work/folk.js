@@ -117,6 +117,7 @@ const FOLK = (() => {
   const KINDS = { hand: 'Comes along', cur: 'Ember', lure: 'Lure', letter: 'Letters', salt: 'Salt' };
   let later = 0; // put off until the next time something is owed: the window lights meanwhile
   X.due = () => !!h?.folkGift && !later;
+  X.wait = () => (later = 1);
   X.name = () => PEOPLE.gift(h)?.n || '';
   X.next = () => (h?.folkGift && has() ? { t: `${X.name()} has something for you`, go: () => ((later = 0), uOwed()) } : null);
   // one line where the map is told
@@ -172,7 +173,9 @@ const FOLK = (() => {
     save(1);
     if (r.k === 'card') {
       if (r.in) home();
-      return uPrize.card(r.id, r.in ? null : () => uCardFull(r.id));
+      if (!r.in) return uCardFull(r.id);
+      sfx('equip');
+      return toast(`${CARDS[r.id].n} is in your deck`);
     }
     BEATS.land(3);
     toast(r.k === 'hand' ? `${o.n} comes with you` : `${o.n}: yours`);

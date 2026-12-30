@@ -1758,7 +1758,7 @@ return q && !['din', 'pinch'].includes(q[0]) ? `<b class="wrn">${q[1]} of what h
     return `<i class="g-din${up ? ' up' : n >= f - 1 ? ' loud' : ''}${call ? ' call' : ''}" style="--n:${f};--h:${up ? 1 : f > 1 ? (Math.max(0, n - 1) / (f - 1)).toFixed(2) : 0}" data-g="din" role="img" aria-label="${up ? 'The Listener is coming up' : `The Din, ${n} of ${f}`}"><b>${up ? 'It comes' : 'Din'}</b>${Array.from({ length: f }, (_, i) => `<u class="${up ? 'x' : i < n ? (end != null && i >= end ? 'x off' : i >= was ? 'x new' : 'x') : i < to || call ? 'add' : ''}${i === mid ? ' mid' : ''}" style="--i:${i}"></u>`).join('')}</i>`;
   };
   // a wreck gives nothing up unless he stands on it: said on the button that ends the turn, or two turns go by beside it
-  const offT = (P, slim, as) => (!as && S.aim?.k === 'strip' && S.ps[0] === 2 && AIMS.look(S, P)?.st === 'off' ? (slim ? '. Not on the wreck' : '. You are not on the wreck') : '');
+  const offT = (P, slim, as) => (!as && S.aim?.k === 'strip' && S.ps[0] === 2 && AIMS.look(S, P)?.st === 'off' ? '. Not on the wreck' : '');
   function endText() {
     if (A.busy) return ['', 'Wait', ''];
     if (S.over || C.ask) return ['', '', ''];
