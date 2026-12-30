@@ -145,6 +145,8 @@ function uDownEnd(R) {
   <section class="dch"><button class="side" data-a="dhome"><span>To the harbour</span></button><button class="go" data-a="dagain"><span>Go down again</span></button></section>`;
   uDeepBind();
   uMoreCue($('deep').querySelector('.dbl'));
+  // a level reached down there is told here, once the page has been seen
+  if (r.lv?.to > r.lv?.from) setTimeout(() => { if (!$('deep')?.classList.contains('end') || uPrize.up()) return; delete h.news; save(); uLevelMoment({ from: r.lv.from, to: r.lv.to, opens: r.opens }); }, calm() ? 0 : 1400);
 }
 acts.dagain = () => { delete h.news; uGate(); }; acts.dhome = () => { uDeepOff(); town('atlas'); uOwed(); };
 // ---------- what came up with you: one prize, one thing to use it on, and what it will do said before the tap ----------

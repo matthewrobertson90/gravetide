@@ -163,7 +163,7 @@ const PEOPLE = (() => {
               .filter(p => p[0] !== y || p[1] !== c)
               .map(p => W[FT.key(S, ...p)]?.n ?? 99)
           );
-        if (n < K.any[0] || n > K.any[1] || ours(S).some(u => FT.gap(u, q) <= 1)) continue;
+        if (n < K.any[0] || n > K.any[1] || ours(S).some(u => Math.max(Math.abs(u.y - q.y), Math.abs(u.c - q.c)) <= 1)) continue;
         const g = S.w.g[y][c],
           up = S.me.y - y;
         o.push({
@@ -191,7 +191,7 @@ const PEOPLE = (() => {
   };
   // somebody of yours has moved, or got up: is he next to them
   F.near = S => {
-    if (S.soul?.st === 'wait' && ours(S).some(u => FT.gap(u, { y: S.soul.y, c: S.soul.c, s: 1 }) <= 1)) set(S, 'safe');
+    if (S.soul?.st === 'wait' && ours(S).some(u => Math.max(Math.abs(u.y - S.soul.y), Math.abs(u.c - S.soul.c)) <= 1)) set(S, 'safe');
   };
   // the turn is over and the fight goes on
   F.end = S => {

@@ -8,7 +8,7 @@
 5. Does he stake the bag at the rope?
 6. Which of `studio/fourteen/DECISIONS.md` would he have made differently?
 **Still open from 13:** does he hold back because of the bells, or ring them on purpose? Did he feel a place of the tree come online? Is there a wall, above all at tiers 6 to 8? Can he read a crowded board? Do Dot's questions after a fall help or nag? How do the bells and the Listener sound?
-Still unanswered from 12: does he go for the captain; is the bell of the winch worth it the tenth time; do the iron tags read as "bad"; is 9 by 10 large enough for his thumb. From 11: is one button for each find right the twentieth time; does he go to the open shore by himself; which of Dot's four voices.
+Still unanswered from 12: does he go for the captain; is the bell of the winch worth it the tenth time; do the iron tags read as "bad"; is 9 by 10 large enough for his thumb. From 11: which of Dot's four voices.
 
 ## Waiting for him
 1. **The Suno theme.** `studio/art/key/MUSIC.md`, "Dropping in the theme": file names, key, tempo, prompts. `studio/art/key/theme.py` puts it in.

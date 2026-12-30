@@ -512,7 +512,7 @@ const uRigBtn = (k, a) => {
 };
 let uJust = null; // the rig taken on this screen
 let uRgOn = null; // the one touched, not taken yet: one tap shows, the button takes, because it cannot be changed afterwards
-const uRgTake = a => `<button class="go sp" data-a="${a}" ${uRgOn && h.pick?.includes(uRgOn) ? `data-v="${uRgOn}">Take ${esc(RIGS[uRgOn].n)}` : 'disabled>Touch the one you want'}</button>`;
+const uRgTake = a => `<button class="go sp" data-a="${a}" ${uRgOn && h.pick?.includes(uRgOn) ? `data-v="${uRgOn}">Take ${esc(RIGS[uRgOn].n)}` : 'disabled>Choose one'}</button>`;
 acts.rgsel = (k, el) => {
   uSkip();
   uRgOn = k;
@@ -601,7 +601,7 @@ function finish(run = C) {
         const S = $('sheet').querySelector('.hw');
         if (!S) return;
         S.querySelector('.grow')?.remove();
-        S.insertAdjacentHTML('beforeend', uLayHtml(plan, T, r.salt));
+        S.insertAdjacentHTML('beforeend', uLayHtml(plan, h.pick?.length && !uJust ? [{ k: 'rig', key: '', art: ['item/cur_radiant'], n: 'A rig to choose', c: 1, r: 2 }, ...T] : T, r.salt));
         if (!$('hnh')) $('hnx').insertAdjacentHTML('beforebegin', '<p class="hint" id="hnh">Tap to skip</p>');
         $('hnx').hidden = true;
         fit();
@@ -764,6 +764,7 @@ const uOwed = () => {
     );
   else if (h?.tryC?.due && $('ov').hidden && !$('town').hidden) uTryAsk();
   else if (h?.cardPick && $('ov').hidden && !$('town').hidden) uCardPick();
+  else if (FOLK.due() && uRoseDue()) FOLK.wait(); // the sea has the word on this visit. What they give stands on the Next line, and their window is lit
   else if (FOLK.due() && $('ov').hidden && !$('town').hidden) FOLK.gift(); // from somebody you brought home (folk.js)
 };
 // ---------- after the first map won and after the second: two cards, one to keep (engine.js dealCards). It waits in the save, so it is asked again until it is answered ----------
@@ -788,9 +789,11 @@ acts.ctake = k => {
   if (o.in) {
     shut();
     town();
-    return uPrize.card(k, uOwed);
+    toast(`${CARDS[k].n} is in your deck`);
+    sfx('equip');
+    return uOwed();
   }
-  uPrize.card(k, () => uCardFull(k));
+  uCardFull(k);
 };
 // the deck is full: which card makes room
 const uIsGuard = k => CARDS[k]?.ty === 'guard';

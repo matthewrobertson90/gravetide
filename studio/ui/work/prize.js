@@ -35,8 +35,6 @@ const uPrize = (() => {
       say: F || ''
     };
   };
-  // a card he has chosen: held up as it goes into the deck
-  X.card = (k, done) => X.show({ r: 2, z: 3, cl: 'crd', art: uPic(uCardArt(k), icon('cards')), kind: 'A new card', n: CARDS[k].n, lines: [uCardSay(P0.K.cards[k] ? P0.K : GEAR.kit({ ...h, deck: [k] }), k)] }, { auto: 1, done, to: () => document.querySelector('#nav [data-v=skills]') });
   // q: { r colour, z worth, art, kind, n, up: [a, b], lines, am, more, say, html }   o: { done, to() where it goes, go: 'Take it', alt: ['Keep it for later', f] }
   X.show = (q, o = {}) => {
     X.kill();

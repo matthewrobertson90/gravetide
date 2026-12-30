@@ -116,6 +116,8 @@ function uRise(was, ids) {
 $('sheet').addEventListener('click', e => { if (uRiseT && $('sheet').classList.contains('urise')) { e.stopPropagation(); e.preventDefault(); uRiseSkip?.(); } }, true);
 acts.riseno = () => { shut(); town(); }; acts.risego = () => { const r = uRiseGo; shut(); uGoOut(r.p, r.k); };
 // asked whenever the harbour has settled, before the story has its turn. What deserves a page waits on the character until it has been seen, the first shore until the harbour shows it at all; what does not is let go at once
+// is there a page about the sea that he has not seen, and may see on this visit
+const uRoseDue = () => !!h?.rose && !uShutT('shore') && uOpen1 !== h.st.maps && GOAL.big(h.rose.L.map(OPEN.rung).filter(Boolean)).length > 0;
 function uRoseShow() {
   const q = h?.rose;
   if (!q || C) return false;

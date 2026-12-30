@@ -702,7 +702,7 @@ const EG = (() => {
     }
     // nobody new runs out of paper: a chart lost in the first maps comes back
     if (!res.won && h.st.maps < FIRST.length && !M.free && M.chart?.id && !h.charts.some(c => c.id === M.chart.id)) h.charts.unshift({ ...M.chart });
-    const e = { cid: M.id, n: M.n, t: M.tier, won: res.won ? 1 : 0, total: res.salt, turns: res.turns, course: M.course, at: h.st.maps };
+    const e = { cid: M.id, n: M.n, t: M.tier, won: res.won ? 1 : 0, total: res.salt, turns: res.turns, course: M.course, at: h.st.maps, ...(M.left ? { left: 1 } : {}) };
     h.log.unshift(e);
     h.log.length = Math.min(40, h.log.length);
     const K = M.course != null ? h.courses[M.course] : null;

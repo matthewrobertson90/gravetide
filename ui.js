@@ -4410,7 +4410,7 @@ return q && !['din', 'pinch'].includes(q[0]) ? `<b class="wrn">${q[1]} of what h
     return `<i class="g-din${up ? ' up' : n >= f - 1 ? ' loud' : ''}${call ? ' call' : ''}" style="--n:${f};--h:${up ? 1 : f > 1 ? (Math.max(0, n - 1) / (f - 1)).toFixed(2) : 0}" data-g="din" role="img" aria-label="${up ? 'The Listener is coming up' : `The Din, ${n} of ${f}`}"><b>${up ? 'It comes' : 'Din'}</b>${Array.from({ length: f }, (_, i) => `<u class="${up ? 'x' : i < n ? (end != null && i >= end ? 'x off' : i >= was ? 'x new' : 'x') : i < to || call ? 'add' : ''}${i === mid ? ' mid' : ''}" style="--i:${i}"></u>`).join('')}</i>`;
   };
   // a wreck gives nothing up unless he stands on it: said on the button that ends the turn, or two turns go by beside it
-  const offT = (P, slim, as) => (!as && S.aim?.k === 'strip' && S.ps[0] === 2 && AIMS.look(S, P)?.st === 'off' ? (slim ? '. Not on the wreck' : '. You are not on the wreck') : '');
+  const offT = (P, slim, as) => (!as && S.aim?.k === 'strip' && S.ps[0] === 2 && AIMS.look(S, P)?.st === 'off' ? '. Not on the wreck' : '');
   function endText() {
     if (A.busy) return ['', 'Wait', ''];
     if (S.over || C.ask) return ['', '', ''];
@@ -6760,7 +6760,7 @@ const uRigBtn = (k, a) => {
 };
 let uJust = null; // the rig taken on this screen
 let uRgOn = null; // the one touched, not taken yet: one tap shows, the button takes, because it cannot be changed afterwards
-const uRgTake = a => `<button class="go sp" data-a="${a}" ${uRgOn && h.pick?.includes(uRgOn) ? `data-v="${uRgOn}">Take ${esc(RIGS[uRgOn].n)}` : 'disabled>Touch the one you want'}</button>`;
+const uRgTake = a => `<button class="go sp" data-a="${a}" ${uRgOn && h.pick?.includes(uRgOn) ? `data-v="${uRgOn}">Take ${esc(RIGS[uRgOn].n)}` : 'disabled>Choose one'}</button>`;
 acts.rgsel = (k, el) => {
   uSkip();
   uRgOn = k;
@@ -6849,7 +6849,7 @@ function finish(run = C) {
         const S = $('sheet').querySelector('.hw');
         if (!S) return;
         S.querySelector('.grow')?.remove();
-        S.insertAdjacentHTML('beforeend', uLayHtml(plan, T, r.salt));
+        S.insertAdjacentHTML('beforeend', uLayHtml(plan, h.pick?.length && !uJust ? [{ k: 'rig', key: '', art: ['item/cur_radiant'], n: 'A rig to choose', c: 1, r: 2 }, ...T] : T, r.salt));
         if (!$('hnh')) $('hnx').insertAdjacentHTML('beforebegin', '<p class="hint" id="hnh">Tap to skip</p>');
         $('hnx').hidden = true;
         fit();
@@ -7012,6 +7012,7 @@ const uOwed = () => {
     );
   else if (h?.tryC?.due && $('ov').hidden && !$('town').hidden) uTryAsk();
   else if (h?.cardPick && $('ov').hidden && !$('town').hidden) uCardPick();
+  else if (FOLK.due() && uRoseDue()) FOLK.wait(); // the sea has the word on this visit. What they give stands on the Next line, and their window is lit
   else if (FOLK.due() && $('ov').hidden && !$('town').hidden) FOLK.gift(); // from somebody you brought home (folk.js)
 };
 // ---------- after the first map won and after the second: two cards, one to keep (engine.js dealCards). It waits in the save, so it is asked again until it is answered ----------
@@ -7036,9 +7037,11 @@ acts.ctake = k => {
   if (o.in) {
     shut();
     town();
-    return uPrize.card(k, uOwed);
+    toast(`${CARDS[k].n} is in your deck`);
+    sfx('equip');
+    return uOwed();
   }
-  uPrize.card(k, () => uCardFull(k));
+  uCardFull(k);
 };
 // the deck is full: which card makes room
 const uIsGuard = k => CARDS[k]?.ty === 'guard';
@@ -7258,8 +7261,6 @@ const uPrize = (() => {
       say: F || ''
     };
   };
-  // a card he has chosen: held up as it goes into the deck
-  X.card = (k, done) => X.show({ r: 2, z: 3, cl: 'crd', art: uPic(uCardArt(k), icon('cards')), kind: 'A new card', n: CARDS[k].n, lines: [uCardSay(P0.K.cards[k] ? P0.K : GEAR.kit({ ...h, deck: [k] }), k)] }, { auto: 1, done, to: () => document.querySelector('#nav [data-v=skills]') });
   // q: { r colour, z worth, art, kind, n, up: [a, b], lines, am, more, say, html }   o: { done, to() where it goes, go: 'Take it', alt: ['Keep it for later', f] }
   X.show = (q, o = {}) => {
     X.kill();
@@ -7855,6 +7856,7 @@ const FOLK = (() => {
   const KINDS = { hand: 'Comes along', cur: 'Ember', lure: 'Lure', letter: 'Letters', salt: 'Salt' };
   let later = 0; // put off until the next time something is owed: the window lights meanwhile
   X.due = () => !!h?.folkGift && !later;
+  X.wait = () => (later = 1);
   X.name = () => PEOPLE.gift(h)?.n || '';
   X.next = () => (h?.folkGift && has() ? { t: `${X.name()} has something for you`, go: () => ((later = 0), uOwed()) } : null);
   // one line where the map is told
@@ -7910,7 +7912,9 @@ const FOLK = (() => {
     save(1);
     if (r.k === 'card') {
       if (r.in) home();
-      return uPrize.card(r.id, r.in ? null : () => uCardFull(r.id));
+      if (!r.in) return uCardFull(r.id);
+      sfx('equip');
+      return toast(`${CARDS[r.id].n} is in your deck`);
     }
     BEATS.land(3);
     toast(r.k === 'hand' ? `${o.n} comes with you` : `${o.n}: yours`);
@@ -8050,6 +8054,8 @@ function uRise(was, ids) {
 $('sheet').addEventListener('click', e => { if (uRiseT && $('sheet').classList.contains('urise')) { e.stopPropagation(); e.preventDefault(); uRiseSkip?.(); } }, true);
 acts.riseno = () => { shut(); town(); }; acts.risego = () => { const r = uRiseGo; shut(); uGoOut(r.p, r.k); };
 // asked whenever the harbour has settled, before the story has its turn. What deserves a page waits on the character until it has been seen, the first shore until the harbour shows it at all; what does not is let go at once
+// is there a page about the sea that he has not seen, and may see on this visit
+const uRoseDue = () => !!h?.rose && !uShutT('shore') && uOpen1 !== h.st.maps && GOAL.big(h.rose.L.map(OPEN.rung).filter(Boolean)).length > 0;
 function uRoseShow() {
   const q = h?.rose;
   if (!q || C) return false;
@@ -8307,7 +8313,7 @@ const uShr = (() => {
     if (!OPEN.targets(R, 9).length) return FIGHT.act(R => OPEN.home(R));
     X.press(R, 'plan');
   };
-  X.marks = R => open(R) ? unsafe(R) ? `<span class="g-uns">${unsafe(R)}<i> thing${unsafe(R) > 1 ? 's' : ''} lost if you fall</i><em> at risk</em></span>` : '' : R.way.pw.map(k => `<button class="bare g-pw" data-g="p:pow" data-v="${k}" aria-label="${esc(RULES[k].n)}">${uPic('skill/' + RULES[k].art, '')}</button>`).join('');
+  X.marks = R => open(R) ? unsafe(R) ? `<span class="g-uns">${unsafe(R)}<i> thing${unsafe(R) > 1 ? 's' : ''} lost if you fall</i><em> at risk</em></span>` : '' : R.way.pw.length > 1 && innerWidth < 900 ? `<button class="bare g-pw g-pwn" data-g="p:pows" aria-label="Your ${R.way.pw.length} powers">${uPic('skill/' + RULES[R.way.pw.at(-1)].art, '')}<b class="k-num">${R.way.pw.length}</b></button>` : R.way.pw.map(k => `<button class="bare g-pw" data-g="p:pow" data-v="${k}" aria-label="${esc(RULES[k].n)}">${uPic('skill/' + RULES[k].art, '')}</button>`).join('');
   X.floor = R => { if (open(R)) { const T = R.S.quiet ? 0 : Math.max(0, ...FT.awake(R.S).map(e => R.w.packs[e.pk]?.S || 0)); return R.S.quiet ? '' : `${T ? `${pw(T)}, t` : 'T'}urn ${R.S.turn}`; } return `${pw(R.map.tier)}${R.S.quiet ? '' : `, turn ${R.S.turn}`}`; };
   // names over what lies in view: the strength and the word over whoever sleeps, and what opens what is under water
   X.names = R => { const S = R.S, p = O(R).p, o = []; for (const q of R.w.packs) if (S.ps[q.i] === 1 && q.mem.length) { const m = q.mem.reduce((a, b) => b.y < a.y ? b : a); if (FT.on(S, m.y, m.c)) o.push({ y: m.y, c: m.c, s: [q.n, `${q.S}, ${MIGHT.word(R.h, q.S).n}`] }); } for (const t of R.w.things) if ((t.k === 'sunk' || t.k === 'stair_shut' || t.k === 'stair') && FT.on(S, t.y, t.c)) o.push({ y: t.y, c: t.c, s: t.k === 'stair' ? [t.n] : [t.n, sunkSay(p, t.id)] }); return o; };
@@ -8426,7 +8432,7 @@ const uShr = (() => {
   const spotsBut = (p, k, on) => uSpots(p, { tap: 1, on }).split('<button').filter(s => !k || !s.includes(`data-g="p:at:${k}"`)).join('<button');
   // ---------- buttons ----------
   X.press = (R, k, b) => {
-    const ask = q('#fight .g-ask'), v = k.split(':'); if (v[0] === 'pow') return toast(`${RULES[b.dataset.v].n}. ${DOWN.say(b.dataset.v)}`, 3600); if (v[0] === 'hunt') { sfx('open'); return uHunt.sheet(R, ask); } if (v[0] === 'hq') return uHunt.pick(R, +v[1], ask); if (v[0] === 'at') { sel = v[1]; sfx('ui'); return big(R, ask); } if (v[0] === 'down') { X.town('atlas'); return acts.down(); } if (v[0] === 'plan') { sel = null; sfx('open'); return big(R, ask); } ask.hidden = true;
+    const ask = q('#fight .g-ask'), v = k.split(':'); if (v[0] === 'pows') { sfx('open'); ask.innerHTML = `<div class="g-sheet g-pws"><h2>Your powers</h2>${R.way.pw.map(k => `<p>${uPic('skill/' + RULES[k].art, '')}<span><b>${esc(RULES[k].n)}</b> ${esc(DOWN.say(k))}</span></p>`).join('')}<button class="bare g-b g-big go" data-g="close">Back</button></div>`; ask.hidden = false; return; } if (v[0] === 'pow') return toast(`${RULES[b.dataset.v].n}. ${DOWN.say(b.dataset.v)}`, 3600); if (v[0] === 'hunt') { sfx('open'); return uHunt.sheet(R, ask); } if (v[0] === 'hq') return uHunt.pick(R, +v[1], ask); if (v[0] === 'at') { sel = v[1]; sfx('ui'); return big(R, ask); } if (v[0] === 'down') { X.town('atlas'); return acts.down(); } if (v[0] === 'plan') { sel = null; sfx('open'); return big(R, ask); } ask.hidden = true;
     if (v[0] === 't') { const [y, c] = v[1].split(',').map(Number), t = spotAt(R, y, c) || OPEN.targets(R, 99).find(t => t.y === y && t.c === c); O(R).to = t?.p?.kind === 6 ? 'hunt' : t?.id ?? null; return FIGHT.act(R => walk(R, y, c, named(R, y, c))); } if (v[0] === 'jump') return FIGHT.act(R => OPEN.jump(R, v[1])); if (v[0] === 'call') return FIGHT.act(R => OPEN.call(R)); if (v[0] === 'ring') { sfx('a_bell'); return FIGHT.act(R => OPEN.ring(R)); } if (v[0] === 'take') return FIGHT.act(R => OPEN.takeBell(R));
     if (v[0] === 'home') return FIGHT.act(R => OPEN.home(R)); if (v[0] === 'town') return X.town(v[1]); if (v[0] === 'quit') { DOWN.giveUp(R); return FIGHT.over(0); }
   };
@@ -8649,6 +8655,8 @@ function uDownEnd(R) {
   <section class="dch"><button class="side" data-a="dhome"><span>To the harbour</span></button><button class="go" data-a="dagain"><span>Go down again</span></button></section>`;
   uDeepBind();
   uMoreCue($('deep').querySelector('.dbl'));
+  // a level reached down there is told here, once the page has been seen
+  if (r.lv?.to > r.lv?.from) setTimeout(() => { if (!$('deep')?.classList.contains('end') || uPrize.up()) return; delete h.news; save(); uLevelMoment({ from: r.lv.from, to: r.lv.to, opens: r.opens }); }, calm() ? 0 : 1400);
 }
 acts.dagain = () => { delete h.news; uGate(); }; acts.dhome = () => { uDeepOff(); town('atlas'); uOwed(); };
 // ---------- what came up with you: one prize, one thing to use it on, and what it will do said before the tap ----------
