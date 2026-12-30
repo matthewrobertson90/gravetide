@@ -992,6 +992,89 @@ const GEAR = (() => {
       'Rooted'
     )
   });
+  // 15.0, the Wrecklight's new cards
+  Object.assign(PATCH, {
+    p_itwas1: P(
+      'itwas',
+      'It Was Him is heard by everyone within 2 squares of him, and they all strike him.',
+      c => {
+        c.crowd = 2;
+        c.tx = c.tx.replace('everyone next to it strikes', 'everyone within 2 of it strikes');
+      },
+      'Loud'
+    ),
+    p_itwas2: P(
+      'itwas',
+      'It Was Him draws a card.',
+      c => {
+        c.draw = 1;
+        c.tx += ' Draw a card.';
+      },
+      'Glib'
+    ),
+    p_keg1: P(
+      'keg',
+      'Whoever Mind the Keg catches also burns: {6burn} Burn.',
+      c => {
+        c.fx = { ...c.fx, burn: (c.fx?.burn || 0) + 6 };
+        c.tx += ' {burn} Burn on monsters.';
+      },
+      'Tarred'
+    ),
+    p_keg2: P(
+      'keg',
+      'Mind the Keg does nothing to you or yours.',
+      c => {
+        c.spare = 1;
+        c.tx = c.tx.replace('you too', 'but not you or yours');
+      },
+      'Careful'
+    ),
+    p_rocks1: P(
+      'rocks',
+      'Onto the Rocks lands on everyone within 2 squares of the light.',
+      c => {
+        c.gather = 2;
+        c.tx = c.tx.replace('within 1 of it', 'within 2 of it');
+      },
+      'Broad'
+    ),
+    p_come1: P(
+      'come',
+      'Come and See gives up to 3 breath, not 2.',
+      c => {
+        c.breathMax = 3;
+        c.tx = c.tx.replace('2 at most', '3 at most');
+      },
+      'Crowded'
+    ),
+    p_come2: P(
+      'come',
+      'Come and See leaves them Weakened.',
+      c => {
+        c.fx = { ...c.fx, weak: (c.fx?.weak || 0) + 1 };
+        c.tx = c.tx.replace('{burn} Burn.', '{burn} Burn, and Weakened.');
+      },
+      'Blinding'
+    ),
+    p_quay1: P(
+      'quay',
+      'Up Goes the Quay leaves the fires burning.',
+      c => {
+        c.stays = 1;
+        c.tx = c.tx.replace('Then they are out.', 'They burn on.');
+      },
+      'Slow'
+    ),
+    p_quay2: P(
+      'quay',
+      'Up Goes the Quay counts up to 5 fires for each of them, not 3.',
+      c => {
+        c.flare = 5;
+      },
+      'Long'
+    )
+  });
   // ---------- small changes, one or two a card: what is on things from tier 1 to 3, so that the first thing you find already changes a card. sm: small
   // They only ever add (c['guard'] and not c.guard =, see SETS_ in fight.js), so that they go with everything else that is worn. What the words of a card do not say, FT.text adds
   {
@@ -1034,7 +1117,8 @@ const GEAR = (() => {
       leash far|leash shove|leash first|belt first|belt ring shock 1|rail long|rail first|rail leave bleed 2|tick guard 3|tick steps|rod far|rod guard 4|clap leave chill 1|clap guard 4|climb walk|climb guard 3|cloud far|cloud guard 5|earth guard 5
       knives far|knives leave poison 2|knives first|slipby walk|slipby guard 3|coat first|coat ring poison 2|gut leave poison 2|gut first|gut shove|decoy far|decoy first|murk far|murk guard 4|behind far|behind guard 4|callin far|callin guard 4|lampout wide|lampout guard 4
       raise far|raise first|raise guard 5|toll first|toll leave bleed 2|toll shove|shroud first|shroud ring chill 1|kiss long|kiss leave poison 2|kiss first|hound far|hound guard 5|bury shove|bury leave burn 2|swap guard 4|choir guard 8|grave far|grave guard 4
-      stride walk|stride guard 3|rime far|rime shove|eye far|eye leave bleed 2|bottle far|bottle guard 3|turn far|turn guard 4|volley body|volley leave bleed 2|let guard 5|brace shove|brace guard 4|digin steps|whistle guard 5|wave long|wave guard 5|stars body|stars guard 5|sweepup guard 4|ledge far|ledge shove`.split(/[|\n]/)) {
+      stride walk|stride guard 3|rime far|rime shove|eye far|eye leave bleed 2|bottle far|bottle guard 3|turn far|turn guard 4|volley body|volley leave bleed 2|let guard 5|brace shove|brace guard 4|digin steps|whistle guard 5|wave long|wave guard 5|stars body|stars guard 5|sweepup guard 4|ledge far|ledge shove
+      itwas far|itwas leave burn 2|keg far|keg steps|rocks far|rocks shove|come guard 5|come steps|quay guard 5|quay leave burn 2`.split(/[|\n]/)) {
       const [card, k, a, n] = l.trim().split(' ');
       k === 'guard' ? M.guard(card, +a) : M[k](card, a, +n);
     }
@@ -1447,6 +1531,22 @@ const GEAR = (() => {
     'Change Places also gives {12guard} Guard.'
   );
   N_(76, 'The Parish Register', 'Grave Idol', 13, { fourdead: 1, hguard: 1 }, 0, 'Six hundred and twelve names. Mr Pellow left room for more.', 'binder');
+  // 15.0, one of each class for a crossing: 77 Tallyman, 78 Wrecklight, 79 Steeplejack, 80 Smuggler, 81 Wakekeeper
+  N_(
+    78,
+    "The Donkey's Lantern",
+    'Tide Focus',
+    8,
+    { x_lamp_winch: 1, bspend: 1 },
+    {
+      rocks: c => {
+        c.lure += 1;
+      }
+    },
+    'It hung on a donkey, and the donkey walked the cliff path. From the sea it looked like a ship at anchor.',
+    'pyre',
+    'Onto the Rocks draws them a square further.'
+  );
   // the nine Kept: what somebody plays a hundred maps for
   const KEPT_ = (X.KEPT_ = [
     { n: "The Harbourmaster's Chain", b: 23, r: { moor: 1, spike: 1, keep: 1 } },
@@ -1837,7 +1937,7 @@ const GEAR = (() => {
   // nothing that opens at level 9 or later: those are what a class is built round, and two of them together beat every boss on the first maps
   X.PICKS = {
     reaver: [['lastcall', 'volley'], ['turn', 'eye']], // in among them for Might, or hit three from where you stand; let one hit another, or open a crowd to every blow
-    pyre: [['slip', 'turn'], ['volley', 'eye']], // keep moving, or let one hit another; three small hits, or one opening
+    pyre: [['itwas', 'keg'], ['volley', 'eye']], // 15.0: the Lamp Room or the Winch: set them on one of their own, or save up for one great blow; three small hits, or one opening
     storm: [['clap', 'volley'], ['bottle', 'eye']], // stand close and shove, or hit three from a distance; a light one that hurries Thunder, or an opening
     stalker: [['murk', 'turn'], ['rime', 'eye']], // poison them all from afar, or let them do it to each other; slow one down, or open a crowd
     binder: [['bury', 'eye'], ['volley', 'rime']] // spend your dead, or open a crowd to them; three small hits, or one that slows. One of the second two always hits: without one he fell on maps 5 and 6
@@ -1866,7 +1966,7 @@ const GEAR = (() => {
   // g: Guard grows less (WORKS.g), so that one card for one breath is about half a life and not all of it
   const lift = (c, x, g = x) => {
     const by = c.by && c.by !== 'guard';
-    for (const k of ['v', 'palHeal', 'palMight', 'decoy', 'mightPer']) if (c[k]) c[k] *= x;
+    for (const k of ['v', 'palHeal', 'palMight', 'decoy', 'mightPer', 'keg']) if (c[k]) c[k] *= x;
     for (const k of ['guard', 'guardHit', 'palGuard']) if (c[k]) c[k] *= g;
     if (by) { c.mul = Math.max(1, Math.floor((c.mul || 1) * x)); /* what they leave is more already */ if (!c.tx.includes('{mul}')) c.tx = c.tx.replace('takes their', 'takes {mul} times their'); }
     if (c.third?.guard) c.third = { ...c.third, guard: c.third.guard * g };
@@ -1981,7 +2081,7 @@ const GEAR = (() => {
         H.push += L.push || 0;
       }
     }
-    for (const w of wk) if (WORKS[w.w].side && w.x > 1) for (const k in ps) ps[k] *= w.x;
+    for (const w of wk) if (WORKS[w.w]?.side && w.x > 1) for (const k in ps) ps[k] *= w.x;
     if (ex.length)
       for (const [k, q] of ex) {
         const id = 'w_' + k;

@@ -326,16 +326,18 @@ const FT = (() => {
   const blast = (S, u) => {
     const d = D(u).pop;
     emit(S, { t: 'boom', y: u.y, c: u.c, r: 1, ty: 'fire' });
-    const L = box(S, u.y, u.c, 1);
+    const L = box(S, u.y, u.c, 1),
+      him = { side: 'us', st: {} };
     for (const t of bodies(S, L, u)) {
-      if (t.hp <= 0) continue;
+      if (t.hp <= 0 || (u.spare && t.side === 'us')) continue;
       if (t.slp) wake(S, t.pk, 'hit');
-      const [w] = t.prop ? [1] : amount(S, { side: 'foe', st: {} }, t, Math.round(d * (t.side === 'foe' ? S.L * (t.boss ? 0.7 : 1) : S.B)));
+      /* one of your own (15.0, Mind the Keg): what the card said, to them */ const [w] = t.prop ? [1] : u.pw && t.side === 'foe' ? amount(S, him, t, weigh(S, t, u.pw)) : amount(S, { side: 'foe', st: {} }, t, Math.round(d * (t.side === 'foe' ? S.L * (t.boss ? 0.7 : 1) : S.B)));
       emit(S, { t: 'hit', id: t.id, by: u.id, d: w, g: Math.min(t.g, w), ty: 'fire', burst: 1 });
       if (t === S.me) S.by = D(u).n;
       lose(S, t, w, 'hit', u);
       if (t.foot > 0) trouble(S, t, 'ground');
       if (S.over) return;
+      if (u.pfx && t.side === 'foe' && !t.prop) for (const k in u.pfx) give(S, t, k, u.pfx[k], 1);
     }
     const O = L.filter(p => oil(S, ...p));
     if (O.length) light(S, O, 2);
@@ -1358,6 +1360,14 @@ const FT = (() => {
           .flatMap(cellsOf);
       case 'nearest':
         return targetsNear(S, c).flatMap(cellsOf);
+      case 'fires':
+        return Object.keys(
+          Object.fromEntries(
+            Object.keys(S.fire)
+              .flatMap(k => box(S, Math.floor(k / S.w.w), k % S.w.w, 1))
+              .map(p => [key(S, ...p), 1])
+          )
+        ).map(k => [Math.floor(k / S.w.w), k % S.w.w]);
       default:
         return [[y, x]];
     }
@@ -1472,6 +1482,11 @@ const FT = (() => {
     let v = c.by === 'guard' ? S.me.g : c.by ? ((e && e.st[c.by]) || 0) * (c.mul || 1) : c.v ? sc(S, 'strike', c.v) : 0;
     return c.by && c.v ? v + sc(S, 'strike', c.v) : v;
   });
+  // 15.0: what a card that costs 2 or more does with a crossing. led: another card lured, turned, Weakened or Exposed him this turn (Wreckers' Slip). His Burn on top (The Boiler House)
+  const weigh = (S, e, v, self) => (v + (has(S, 'x_winch_kiln') && e.st.burn ? bite(e, e.st.burn) : 0)) * (has(S, 'x_lamp_winch') && e.led === S.turn && !(self && e.ledn === S.nc) ? 2 : 1);
+  const lead_ = (S, e) => {
+    if (e.led !== S.turn) (e.led = S.turn), (e.ledn = S.nc);
+  };
   const wordN = (S, k, n) => (CR[k] ? Math.max(1, sc(S, 'craft', n)) : n);
   // Turncoat. Whom he strikes: the nearest friend within R.spread that his blow can reach, whether he strikes or winds up. onto: turns him, or where it lands, that way
   const onto = (S, e, t) => {
@@ -1497,9 +1512,60 @@ const FT = (() => {
       e.int.at = at_;
       return t;
     };
+  const turned = (S, e) => {
+    e.fool = 1;
+    if (!e.int.go) {
+      e.int.n = 1; /* what he winds up comes down this turn, on his friend */
+      onto(S, e, beside(S, e));
+    }
+    emit(S, { t: 'ring', id: e.id, r: 1 });
+  };
+  // The Chandlery (15.0): whoever has most Burn loses his head when you end your turn. Who it would be now, for the screen as well. null: nobody
+  X.mad = S =>
+    has(S, 'x_kiln_lamp') && !S.over && !S.quiet && !calm(S)
+      ? awake(S)
+          .filter(e => e.st.burn && !e.isnew && !X.whyFool(S, e))
+          .sort((a, b) => !!b.fool - !!a.fool || b.st.burn - a.st.burn || gap(a, S.me) - gap(b, S.me))[0] || null
+      : null;
+  // a copy in which that one is turned already: what the board says of each of them has to have it in
+  const asMad = S => {
+    const e = X.mad(S);
+    if (!e || e.fool) return S;
+    const N = copy(S);
+    turned(N, N.foes.find(x => x.id === e.id));
+    return N;
+  };
+  // a burning monster has struck a friend: the friend burns as well
+  const spreads = (S, e, t) => {
+    if (e.st.burn && t.hp > 0 && has(S, 'x_kiln_lamp') && count(S, '_wick', 3)) give(S, t, 'burn', e.st.burn, 1);
+  };
   // why he cannot be made to strike a friend. '' if he can
   X.whyFool = (S, e) =>
     e.boss ? 'A boss has no friends.' : e.run ? 'He only runs.' : froze(e) ? 'Frozen.' : e.trip ? 'He is down.' : !round(S, e).some(x => !x.slp) ? 'No friend near him.' : !e.int?.d || !beside(S, e) ? 'His blow reaches no friend.' : '';
+  // a light: whoever stands in it walks to it, a boss turns to it
+  const lures = (S, c, a, T) => {
+    for (const e of T.filter(e => e.hp > 0 && !e.prop)) lead_(S, e);
+    for (const e of T.filter(e => e.s === 2 && e.hp > 0)) {
+      if (e.slp) wake(S, e.pk, 'hit');
+      swing(S, e, way(e, a), a, 1);
+    }
+    for (const e of T.filter(e => e.s !== 2 && !e.prop).sort((p, q) => gapTo(p, a.y, a.c) - gapTo(q, a.y, a.c)))
+      for (let i = 0; i < c.lure && e.hp > 0 && !S.over; i++) {
+        if (e.slp) wake(S, e.pk, 'hit');
+        let b = null,
+          bv = Math.abs(e.y - a.y) + Math.abs(e.c - a.c);
+        for (const [p, q] of DIR) {
+          const w = Math.abs(e.y + p - a.y) + Math.abs(e.c + q - a.c);
+          if (w < bv && fits(S, e, e.y + p, e.c + q)) {
+            bv = w;
+            b = [p, q];
+          }
+        }
+        if (!b) break;
+        e.f = b;
+        shift(S, e, e.y + b[0], e.c + b[1], 'lured');
+      }
+  };
   const once = (S, c, a, half) => {
     const m = S.me;
     let T = targets(S, c, a.y, a.c, a.dir);
@@ -1508,6 +1574,7 @@ const FT = (() => {
       fx = {};
     for (const k in c.fx || {}) fx[k] = wordN(S, k, c.fx[k]);
     if (half) T = S.foes.filter(e => half.ids.includes(e.id) && e.hp > 0);
+    const F = c.flare ? Object.keys(S.fire).map(k => [Math.floor(k / S.w.w), k % S.w.w]) : [];
     emit(S, {
       t: 'cast',
       id: c.id,
@@ -1522,13 +1589,26 @@ const FT = (() => {
       swing: c.aim === 'near' || c.area === 'front' || c.area === 'horse'
     });
     const slept = T.some(e => e.slp);
+    if (c.gather) {
+      /* 15.0: they come first, then it lands on whoever has come close */
+      lures(S, c, a, T);
+      T = T.filter(e => e.hp > 0 && gapTo(e, a.y, a.c) <= c.gather);
+    }
+    const near_F = c.flare ? new Map(T.map(e => [e, Math.min(c.flare, F.filter(p => gapTo(e, ...p) <= 1).length)])) : null;
+    if (c.flare && !c.stays) {
+      S.fire = {};
+      emit(S, { t: 'fire' });
+    }
     let n = 0,
       kegs_ = 0;
     for (const e of T) {
       if (S.over || e.hp <= 0) continue;
       if (e.prop) kegs_++;
       let v = base(S, c, e);
+      if (near_F) v *= near_F.get(e) ?? 0;
+      if (c.cost > 1 && v && !e.prop) v = weigh(S, e, v, 1);
       if (half) v = Math.round(v * half.f);
+      if (!e.prop && (c.fool || fx.weak || fx.exposed)) lead_(S, e);
       n++;
       if (c.clear && !S.over) {
         delete e.st[c.clear];
@@ -1553,16 +1633,21 @@ const FT = (() => {
             give(S, e, 'weak', 2, 1);
             give(S, e, 'exposed', 2, 1);
           } else {
-            e.fool = 1;
-            if (!e.int.go) {
-              e.int.n = 1; /* what he winds up comes down this turn, on his friend */
-              onto(S, e, beside(S, e));
-            }
-            emit(S, { t: 'ring', id: e.id, r: 1 });
+            turned(S, e);
           }
         }
         for (const k in fx) give(S, e, k, fx[k], 1);
       }
+      if (c.crowd && !e.prop)
+        for (const x of awake(S).filter(x => x !== e && gap(x, e) <= c.crowd)) {
+          /* 15.0: its friends strike it. Their blow, so what holds for monsters who hit each other holds here */
+          if (S.over || e.hp <= 0) break;
+          if (froze(x)) continue;
+          hit(S, { side: 'foe', st: {}, id: x.id }, e, v + (m.st.might || 0), { ty: c.el });
+          spreads(S, x, e);
+          S.own++;
+          fire_(S, 'own', e);
+        }
       if (e.hp > 0 && !S.over) {
         /* doubled once a turn, each monster */ if (c.dbl && e.st[c.dbl] && count(S, '_dbl' + e.id, 1)) give(S, e, c.dbl, e.st[c.dbl], 1);
         if (c.cash && (e.boss || e.cap) && e.st[c.dbl]) {
@@ -1600,29 +1685,15 @@ const FT = (() => {
       for (const e of S2) push(S, e, a.dir && c.area !== 'front1' && !c.third?.back ? a.dir : way(O, e), c.push + (c.third?.push && late3(S) ? c.third.push : 0), 1, O);
     }
     if (c.pull && !S.over) for (const e of T.filter(e => e.hp > 0).sort((p, q) => gap(p, m) - gap(q, m))) drag(S, e, m, c.pull, 1);
-    if (c.lure)
-      for (const e of T.filter(e => e.s === 2 && e.hp > 0)) {
-        if (e.slp) wake(S, e.pk, 'hit');
-        swing(S, e, way(e, a), a, 1);
+    if (c.lure && !c.gather) lures(S, c, a, T);
+    if (c.fire && !S.over) light(S, c.gather ? box(S, a.y, a.c, c.gather) : L, 2, 0, 1); /* own: what your cards light spares you and yours where you stand */
+    if (c.breathPer && !half) {
+      const q = Math.min(c.breathMax, near(S, m).filter(e => !e.slp).length) * c.breathPer;
+      if (q && !S.over) {
+        S.breath += q;
+        emit(S, { t: 'gain', k: 'breath', n: q });
       }
-    if (c.lure)
-      for (const e of T.filter(e => e.s !== 2 && !e.prop).sort((p, q) => gapTo(p, a.y, a.c) - gapTo(q, a.y, a.c)))
-        for (let i = 0; i < c.lure && e.hp > 0 && !S.over; i++) {
-          if (e.slp) wake(S, e.pk, 'hit');
-          let b = null,
-            bv = Math.abs(e.y - a.y) + Math.abs(e.c - a.c);
-          for (const [p, q] of DIR) {
-            const w = Math.abs(e.y + p - a.y) + Math.abs(e.c + q - a.c);
-            if (w < bv && fits(S, e, e.y + p, e.c + q)) {
-              bv = w;
-              b = [p, q];
-            }
-          }
-          if (!b) break;
-          e.f = b;
-          shift(S, e, e.y + b[0], e.c + b[1], 'lured');
-        }
-    if (c.fire && !S.over) light(S, L, 2, 0, 1); /* own: what your cards light spares you and yours where you stand */
+    }
     if (c.mightPer) give(S, m, 'might', Math.max(n > kegs_ ? 1 : 0, sc(S, 'strike', c.mightPer * Math.min(c.mightMax, n - kegs_))));
     return [n, T];
   };
@@ -1705,6 +1776,15 @@ const FT = (() => {
       if (c.raise) raise(S, c.raise, a.y, a.c);
       if (c.pit && !wet(S, a.y, a.c) && !wall(S, a.y, a.c) && !S.graves.includes(key(S, a.y, a.c))) S.graves.push(key(S, a.y, a.c));
       if (c.rod) thing(S, 'rod', a.y, a.c, 2);
+      if (c.keg && !at(S, a.y, a.c)) {
+        const e = mk(S, 'keg', a.y, a.c);
+        e.pw = sc(S, 'strike', c.keg) + (m.st.might || 0);
+        e.lit = 1;
+        if (c.spare) e.spare = 1; /* it does nothing to you and yours */
+        if (c.fx) e.pfx = Object.fromEntries(Object.keys(c.fx).map(k => [k, wordN(S, k, c.fx[k])]));
+        S.foes.push(e);
+        emit(S, { t: 'spawn', id: e.id, how: 'called' });
+      }
       if (c.decoy) {
         thing(S, 'decoy', a.y, a.c, 1, Math.round((c.decoy * S.K.s.life) / R.life));
         for (const e of awake(S)) if (e.s === 2 && gapTo(e, a.y, a.c) <= R.draws) swing(S, e, way(e, a), a, 1);
@@ -1738,6 +1818,7 @@ const FT = (() => {
       if (c.steps) S.free += c.steps;
       if (c.late && T.length) S.late.push({ id: c.id, ids: T.map(e => e.id), a, f: c.late });
       if (has(S, 'czero') && !c.cost) give(S, m, 'guard', sc(S, 'guard', 3));
+      if (c.cost >= 2) fire_(S, 'heavy', m);
       if (has(S, 'bspend') && c.cost >= 2) give(S, m, 'guard', sc(S, 'guard', 5));
       if (c.redraw) {
         const L = S.hand.filter(k => !k.hid);
@@ -2814,6 +2895,7 @@ const FT = (() => {
       hit(S, e, u, b.k === 'roll' && own ? Math.round(b.d * 1.5) : dv, { fx: own ? null : b.fx, ty: b.fx?.burn ? 'fire' : 'phys' });
       if (own && !u.prop) {
         S.own++;
+        spreads(S, e, u);
         fire_(S, 'own', u);
       }
       any = 1;
@@ -3249,6 +3331,10 @@ const FT = (() => {
     hear(S, -(Math.min(R.din.hush, R.din.breath * S.left_) + (S.held ? R.din.held : 0)), 'calm');
     if (S.held) ease(S, S.me, 'bleed', 0);
     if (S.me.st.poison && S.left_ > 0) ease(S, S.me, 'poison', Math.floor(S.me.st.poison / 2 ** S.left_));
+    {
+      const e = X.mad(S);
+      if (e && !e.fool) turned(S, e);
+    }
     S.struck = 0;
     emit(S, { t: 'theirs' });
     /* whoever is turned on a friend is quicker than the friend */ const slow = e => (e.fool && e.int ? 0 : 1);
@@ -3482,6 +3568,7 @@ const FT = (() => {
   X.threat = S => {
     const o = {};
     if (S.over || S.quiet) return o;
+    S = asMad(S);
     const m = S.me,
       y0 = m.y,
       c0 = m.c,
@@ -3602,6 +3689,8 @@ const FT = (() => {
   // everywhere one of them could strike this turn, whoever stood there: { cells: [[y, c]], now: 1 it lands when this turn ends, 0 later, path: the way he will walk if you end the turn here, to: [y, c] where he ends, hit: 1 he finds you }.
   // Whoever stands in his way now counts as in his way. For slams it is what is red. null: he does nothing to anybody
   X.reach = (S, e) => {
+    S = asMad(S);
+    e = S.foes.find(x => x.id === e.id) || e;
     const b = e.int;
     if (!b || e.hp <= 0 || e.slp || e.prop || S.over || S.quiet) return null;
     const o = { cells: [], now: b.n > 1 || e.isnew || e.trip || froze(e) || calm(S) ? 0 : 1, path: [], to: [e.y, e.c], hit: 0 },
@@ -3958,6 +4047,8 @@ const FT = (() => {
       g3: s('guard', (c.guard || 0) + (c.third?.guard || 0)),
       pg: c.palGuard && s('guard', c.palGuard),
       gp: c.guardPer && s('guard', c.guardPer.n),
+      keg: c.keg && s('strike', c.keg) + (S.me.st.might || 0),
+      flare: c.flare,
       mp: c.mightPer && Math.max(1, s('strike', c.mightPer)),
       fire: s('craft', 3),
       rad: c.rad,
