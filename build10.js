@@ -1686,6 +1686,7 @@ const GEAR = (() => {
       X.START[CLS[id]] = s.id;
       [0, 2, 10].forEach((n, i) => (ring[id].L[n].r = W[id].o[i])); // the first is the door: an amount and a rule
     });
+    /* 15.0: the second and the third place of a class have doors too */ OUT.forEach(id => W[id].o.forEach((o, i) => (ring[id].L[[0, 2, 10][i]].r = o)));
     const road = (w, a) => add({ k: 'small', w, x: 0, y: 0, a });
     IN.forEach((id, i) => [OUT[i * 2], OUT[i * 2 + 1], IN[(i + 1) % 5]].forEach(q => J.push(road(id, W[q].s))));
     OUT.forEach((id, i) => J.push(road(id, W[OUT[(i + 1) % 10]].s)));
@@ -1996,7 +1997,7 @@ const GEAR = (() => {
         H.push += L.push || 0;
       }
     }
-    for (const w of wk) if (WORKS[w.w].side && w.x > 1) for (const k in ps) ps[k] *= w.x;
+    for (const w of wk) if (WORKS[w.w]?.side /* a crossing has no line there */ && w.x > 1) for (const k in ps) ps[k] *= w.x;
     if (ex.length)
       for (const [k, q] of ex) {
         const id = 'w_' + k;

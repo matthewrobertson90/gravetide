@@ -421,7 +421,7 @@ const uSig = (() => {
       o = [],
       t = (s, cl = '') => o.push(`<i${cl ? ` class="${cl}"` : ''}>${s}</i>`);
     if (c.v || c.by === 'guard') t(ico('blade') + v.v + (c.rep > 1 ? ` x${c.rep}` : ''), 'hit');
-    else if (c.by) t(`${ico('blade')}${c.mul > 1 ? c.mul + 'x ' : ''}${WORDS[c.by].n}`, 'hit w-' + c.by);
+    else if (c.by) t(`${ico('blade')}${c.mul > 1 ? c.mul + 'x ' : ''}${c.pot ? 'all ' : ''}${WORDS[c.by].n}`, 'hit w-' + c.by);
     if (c.guard) t(ico('shell') + v.g, 'w-guard');
     for (const k in c.fx || {}) if (c.fx[k]) t(k === 'weak' || k === 'exposed' ? WORDS[k].n : `${v[k]} ${WORDS[k].n}`, 'w-' + k);
     if (c.fire) t(`${v.fire} Burn`, 'w-burn');
@@ -429,6 +429,9 @@ const uSig = (() => {
     if (c.raise) t(`Raise ${v.rl}`);
     if (c.decoy) t(`Decoy ${v.decoy}`);
     if (c.rod) t('Rod');
+    if (c.trap) t('Trap');
+    if (c.farX) t(`${c.farX}x from ${T10.far}`);
+    if (c.area === 'backs') t('Backs only');
     if (c.push) t(`Shove ${c.push}`);
     if (c.pull) t('Drag');
     if (c.lure) t(`Lure ${c.lure}`);

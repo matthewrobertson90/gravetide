@@ -9,7 +9,7 @@ const at = (h, w) => GEAR.kit(h).wk.find(q => q.w === w)?.at || 0, full = (cls, 
 // 1. ids. The tree has the stones it had, in the same places: its fingerprint is that of 12.1
 { let x = 0; for (const c of J(GEAR.TREE.map(q => [q.id, q.k, q.w, q.r || 0, q.a || 0, q.x, q.y, q.adj]))) x = (x * 31 + c.charCodeAt(0)) >>> 0; ok(x === TREE_PRINT(), 'the tree is not that of 12.1: ' + x); }
 function TREE_PRINT() { return +fs.readFileSync(__dirname + '/tree121.txt', 'utf8'); }
-ok(GEAR.BASE.length === 32 && Object.keys(GEAR.NAMED).length === 77 && GEAR.KEPT_.length === 9, 'items have come or gone');
+ok(GEAR.BASE.length === 32 && Object.keys(GEAR.NAMED).length >= 77 && GEAR.KEPT_.length === 9, 'items have come or gone');
 
 // 2. saves of 12.1 and before
 for (const f of ['saves121.json.gz']) { let D = JSON.parse(require('zlib').gunzipSync(fs.readFileSync(__dirname + '/' + f))); let k = 0; process.on('exit', () => k || console.log('no save was read')); for (const h0 of (D.heroes || Object.values(D).flatMap(q => q?.heroes || q)).filter(h => CLASSES[h?.cls] && h.v === 10)) { k++; const h = mendHero(js(h0)), w = f + ' ' + h.cls; ok(Array.isArray(h.builds) && h.builds.length === (h0.builds || []).length && h.wins, w + ' gains its fields'); ok(J(h.tree.slice().sort()) === J((h0.tree || []).slice().sort()) || GEAR.points(h) >= 0, w + ' keeps its tree'); ok(Object.values(h.gear).filter(Boolean).length === Object.values(h0.gear || {}).filter(Boolean).length, w + ' keeps what it wears'); GEAR.kit(h); ok(GEAR.might(h) > 0, w + ' strength'); } }

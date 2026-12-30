@@ -155,7 +155,7 @@ const CARDS = {
   duckgun: { n: 'Duck Gun', cls: 'stalker', cost: 1, ty: 'hit', art: 'duckgun', look: 'splitvolley', aim: 'foe', rng: 5, area: 'one', v: 6, farX: 2, rung: 2, tx: 'Hit one within {rng} for {v}. From 3 squares away or more, twice as much.' },
   eeltrap: { n: 'Eel Trap', cls: 'stalker', cost: 1, ty: 'set', el: 'void', art: 'eeltrap', look: 'hex', aim: 'far', rng: 4, area: 'spot', rad: 0, empty: 1, trap: 1, fx: { poison: 5 }, rung: 6, tx: 'Set a trap within {rng}. The first of them to step into it stops there, with {poison} Poison. Two traps at most.' },
   nosaw: { n: 'Nobody Saw', cls: 'stalker', cost: 2, ty: 'hit', art: 'nosaw', look: 'splitvolley', aim: 'self', area: 'backs', rad: 4, v: 8, rung: 10, tx: 'Hit everyone within {rad} who has their back to you for {v}.' },
-  drop: { n: 'Every Last Drop', cls: 'stalker', cost: 2, ty: 'hit', el: 'void', art: 'drop', look: 'detonate', aim: 'foe', rng: 5, area: 'one', by: 'allpoison', rung: 13, tx: 'Hit one within {rng} for {mulx} all the Poison there is, on everybody: {v}.' },
+  drop: { n: 'Every Last Drop', cls: 'stalker', cost: 2, ty: 'hit', el: 'void', art: 'drop', look: 'detonate', aim: 'foe', rng: 5, area: 'one', by: 'poison', pot: 1, rung: 13, tx: 'Hit one within {rng} for {mulx} all the Poison there is, on everybody{sum}.' },
   // the Wakekeeper: up to three named dead
   raise: { n: 'Raise Husk', cls: 'binder', cost: 1, ty: 'set', art: 'raisehusk', look: 'raisehusk', aim: 'far', rng: 3, area: 'spot', rad: 0, empty: 1, raise: 'husk', tx: 'One of the dead gets up within {rng}, where somebody fell or out of a hatch. The first in a fight may get up anywhere: {rl} life, hits for {ra}. If three stand, the weakest is healed.' },
   toll: { n: 'Toll the Bell', cls: 'binder', cost: 1, ty: 'hit', art: 'bonechoir', look: 'warhorn', aim: 'foe', rng: 5, area: 'one', v: 3, call: 1, tx: 'Hit one within {rng} for {v}. Your dead go and strike it now, and walk a square further for it.' },
@@ -498,7 +498,7 @@ const WORKS = {
   lamp: { c: 'lure, turn, Weaken or Expose', ok: c => c.lure || c.fool || c.decoy || c.face || c.fx?.exposed || c.fx?.weak },
   spire: { thunder: [1.5, 2], c: 'leave or use Shock', ok: c => c.fx?.shock || c.rod || c.guardPer?.k === 'shock' },
   count: { c: 'cost nothing or draw a card', ok: c => !c.cost || c.draw, all: 1 },
-  marsh: { c: 'leave or use Poison', n: [2, 3], ok: c => c.fx?.poison || c.by === 'poison' || c.by === 'allpoison' || c.need === 'poison' },
+  marsh: { c: 'leave or use Poison', n: [2, 3], ok: c => c.fx?.poison || c.by === 'poison' || c.need === 'poison' },
   stairs: { c: 'walk, or hit harder from behind', n: [4, 5], ok: c => c.aim === 'step' || c.blink || c.swap || c.carry || c.steps || c.walk || c.face || c.backX || c.backFx || c.area === 'backs' },
   parish: { c: 'call on whoever fights beside you', n: [5, 6], ok: c => c.raise || c.call || c.palGuard || c.palHeal || c.palMight || c.bury || c.swap || c.order || c.follow, side: 1 },
   ice: { c: 'leave Chill', n: [2, 3], ok: c => c.fx?.chill },

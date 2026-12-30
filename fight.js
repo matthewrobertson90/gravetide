@@ -1471,7 +1471,7 @@ const FT = (() => {
         gap(e, m) <= (c.aim === 'near' ? 1 : c.rng) &&
         (!e.prop || ((c.v || c.push || c.pull) && !c.blink && !c.by)) &&
         (!c.need || e.st[c.need]) &&
-        (c.by !== 'allpoison' || allPoison(S)) &&
+        (!c.pot || allPoison(S)) &&
         !(c.blink && !backOf(S, e)) &&
         !(quiet && !(c.v || c.by || c.fx))
       )
@@ -1505,7 +1505,7 @@ const FT = (() => {
   const allPoison = S => awake(S).reduce((n, e) => n + (e.st.poison || 0), 0);
   // what a card hits for, before what stands on them
   const base = (X.base = (S, c, e) => {
-    let v = c.by === 'guard' ? S.me.g : c.by === 'allpoison' ? allPoison(S) * (c.mul || 1) : c.by ? ((e && e.st[c.by]) || 0) * (c.mul || 1) : c.v ? sc(S, 'strike', c.v) : 0;
+    let v = c.by === 'guard' ? S.me.g : c.pot ? allPoison(S) * (c.mul || 1) : c.by ? ((e && e.st[c.by]) || 0) * (c.mul || 1) : c.v ? sc(S, 'strike', c.v) : 0;
     return c.by && c.v ? v + sc(S, 'strike', c.v) : v;
   });
   const wordN = (S, k, n) => (CR[k] ? Math.max(1, sc(S, 'craft', n)) : n);
@@ -4005,7 +4005,7 @@ const FT = (() => {
   X.text = (S, c, a) => {
     const s = (k, n) => sc(S, k, n || 0),
       f = c.fx || {};
-    const v = c.by === 'guard' ? S.me.g : c.by === 'allpoison' ? base(S, c) + (S.me.st.might || 0) : c.v ? s('strike', c.v) + (S.me.st.might || 0) : 0,
+    const v = c.by === 'guard' ? S.me.g : c.v ? s('strike', c.v) + (S.me.st.might || 0) : 0,
       D_ = c.raise && DEAD[c.raise];
     const M = {
       v,
@@ -4023,6 +4023,7 @@ const FT = (() => {
       lure: c.lure,
       most: c.most,
       mul: c.mul,
+      sum: c.pot && S.foes && !S.quiet ? ': ' + (base(S, c) + (S.me.st.might || 0)) : '',
       mulx: c.mul > 1 ? c.mul + ' times' : 'as much as',
       pay: s('life', c.pay),
       pw: s('guard', 4),
