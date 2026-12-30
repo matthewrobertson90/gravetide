@@ -430,6 +430,42 @@ const WARDS = [
   { id: 'winch', n: 'The Winch', c: '#9a8f7a', r: ['fourth', 'save', 'bkill', 'bheld', 'bshort', 'bspend', 'bfree'], nm: ['Fourth Breath', 'Hold It', 'Second Wind', 'Planted', 'Wasted Effort', 'Heavy Lifting', 'Count of Four'], s: 'guard' },
 ];
 WARDS.forEach(w => w.r.forEach((k, i) => { RULES[k].n = w.nm[i]; RULES[k].w = w.id; if (!i) RULES[k].great = 1; }));
+// 15.0: the three places each class begins between, and what stands where two of them meet: a great stone with a rule that makes the one kind of card feed the other. It works as a place does (works, build10.js), with stones and cards of both.
+// n: its name, s: the archetype in a few words, r: its rule in RULES (cross: its id). cn: how many cards for the first step and the second, if not WORKS.cn
+const CLASSW = { reaver: ['wall', 'ledger', 'yard'], pyre: ['kiln', 'lamp', 'winch'], storm: ['spire', 'count', 'ice'], stalker: ['stairs', 'marsh', 'gate'], binder: ['parish', 'bell', 'infirm'] };
+const CROSS = [
+  { id: 'x_wall_ledger', cls: 'reaver', a: 'wall', b: 'ledger', n: 'TODO wall ledger', s: '', r: 'x_wall_ledger' },
+  { id: 'x_ledger_yard', cls: 'reaver', a: 'ledger', b: 'yard', n: 'TODO ledger yard', s: '', r: 'x_ledger_yard' },
+  { id: 'x_yard_wall', cls: 'reaver', a: 'yard', b: 'wall', n: 'TODO yard wall', s: '', r: 'x_yard_wall' },
+  { id: 'x_kiln_lamp', cls: 'pyre', a: 'kiln', b: 'lamp', n: 'TODO kiln lamp', s: '', r: 'x_kiln_lamp' },
+  { id: 'x_lamp_winch', cls: 'pyre', a: 'lamp', b: 'winch', n: 'TODO lamp winch', s: '', r: 'x_lamp_winch' },
+  { id: 'x_winch_kiln', cls: 'pyre', a: 'winch', b: 'kiln', n: 'TODO winch kiln', s: '', r: 'x_winch_kiln' },
+  { id: 'x_spire_count', cls: 'storm', a: 'spire', b: 'count', n: 'TODO spire count', s: '', r: 'x_spire_count' },
+  { id: 'x_count_ice', cls: 'storm', a: 'count', b: 'ice', n: 'TODO count ice', s: '', r: 'x_count_ice' },
+  { id: 'x_ice_spire', cls: 'storm', a: 'ice', b: 'spire', n: 'TODO ice spire', s: '', r: 'x_ice_spire' },
+  { id: 'x_stairs_marsh', cls: 'stalker', a: 'stairs', b: 'marsh', n: 'TODO stairs marsh', s: '', r: 'x_stairs_marsh' },
+  { id: 'x_marsh_gate', cls: 'stalker', a: 'marsh', b: 'gate', n: 'TODO marsh gate', s: '', r: 'x_marsh_gate' },
+  { id: 'x_gate_stairs', cls: 'stalker', a: 'gate', b: 'stairs', n: 'TODO gate stairs', s: '', r: 'x_gate_stairs' },
+  { id: 'x_parish_bell', cls: 'binder', a: 'parish', b: 'bell', n: 'TODO parish bell', s: '', r: 'x_parish_bell' },
+  { id: 'x_bell_infirm', cls: 'binder', a: 'bell', b: 'infirm', n: 'TODO bell infirm', s: '', r: 'x_bell_infirm' },
+  { id: 'x_infirm_parish', cls: 'binder', a: 'infirm', b: 'parish', n: 'TODO infirm parish', s: '', r: 'x_infirm_parish' },
+];
+RULES.x_wall_ledger = { f: 1, d: 'TODO.' };
+RULES.x_ledger_yard = { f: 1, d: 'TODO.' };
+RULES.x_yard_wall = { f: 1, d: 'TODO.' };
+RULES.x_kiln_lamp = { f: 1, d: 'TODO.' };
+RULES.x_lamp_winch = { f: 1, d: 'TODO.' };
+RULES.x_winch_kiln = { f: 1, d: 'TODO.' };
+RULES.x_spire_count = { f: 1, d: 'TODO.' };
+RULES.x_count_ice = { f: 1, d: 'TODO.' };
+RULES.x_ice_spire = { f: 1, d: 'TODO.' };
+RULES.x_stairs_marsh = { f: 1, d: 'TODO.' };
+RULES.x_marsh_gate = { f: 1, d: 'TODO.' };
+RULES.x_gate_stairs = { f: 1, d: 'TODO.' };
+RULES.x_parish_bell = { f: 1, d: 'TODO.' };
+RULES.x_bell_infirm = { f: 1, d: 'TODO.' };
+RULES.x_infirm_parish = { f: 1, d: 'TODO.' };
+for (const c of CROSS) Object.assign(RULES[c.r], { n: c.n, cross: c.id, w: c.a, great: 1 });
 // where each class begins, the three small stones nearest to its start also hold a small rule, so that a first point is never only an amount. o: the rules, the first of them at the door. Small rules count for less in GEAR.might
 const DOOR = {
   wall: { o_hooks: ['Bared Hooks', 'guard', 'bleed', 1, 'near'], o_follow: ['Follow Through', 'shove', 'step', 1], o_rail: ['Cut on the Rail', 'block', 'bleed', 2, 'it'] },
@@ -444,7 +480,7 @@ for (const w of WARDS) { w.o = Object.keys(DOOR[w.id] || {}); for (const k of w.
 // A rule on a Named or Kept thing is as good as the stone it is named after. c: which cards go with it, ok: the same asked of a card as he has it, with its rigs and lines on (so a rig can make a card belong).
 // n: how many such cards, for the first step and the second (else WORKS.n). m, k and d: what it does where it is not simply more of the same. The kit does all of it (build10.js, works), so every figure on a card has it in
 const WORKS = {
-  st: [2, 5], n: [3, 4], x: [2.5, 4.5], g: [2, 3], life: [1.25, 1.5],
+  st: [2, 5], n: [3, 4], cn: [4, 5], x: [2.5, 4.5], g: [2, 3], more: 1.5, moreG: 1.25, life: [1.25, 1.5], // more: what a second place does to a card that goes with both
   wall: { c: 'give Guard', n: [4, 5], ok: c => c.guard || c.guardHit || c.by === 'guard' },
   ledger: { c: 'leave or use Bleed', n: [2, 3], ok: c => c.fx?.bleed || c.backFx?.bleed || c.dbl === 'bleed' || c.by === 'bleed' },
   yard: { c: 'shove or drag', ok: c => c.push || c.pull },
@@ -485,4 +521,4 @@ const ruleText = (k, x = (s, n) => n) => {
   const L = R.do.map(([a, n, t]) => { const q = x({ guard: 'guard', mguard: 'guard', hit: 'strike', might: 'strike', tmight: 'strike', heal: 'life', mheal: 'life', burn: 'craft', poison: 'craft', bleed: 'craft' }[a] || '', n); return { breath: `${q} breath`, nbreath: `${q} breath next turn`, draw: q > 1 ? `draw ${q} cards` : 'draw a card', guard: `${q} Guard`, might: `${q} Might`, tmight: `${q} Might until your next turn`, heal: `heal ${q}`, flask: 'a flask fills again', mheal: `they heal ${q}`, step: `${q} free ${q > 1 ? 'squares' : 'square'} to walk`, hit: `${q} damage to ${who[t]}`, mstrike: 'they strike at once if anybody is in reach' }[a] || (W[a] ? `${q} ${W[a].n} on ${who[t]}` : a); });
   if (R.if === 'third') return 'If a Guard card is your third card in a turn, ' + L.join(' and ') + '.' + (R.also ? ' ' + R.also : ''); return `${on_}: ${L.join(' and ')}.` + (R.lim ? ` ${R.lim === 1 ? 'Once' : R.lim === 2 ? 'Twice' : R.lim + ' times'} a turn.` : '');
 };
-if (typeof module !== 'undefined') module.exports = { T10, WORKS, ORDERS, orderText, GROUND, PROPS, SAYS, FOOT, DIN, SORE, SIGS, sigText, TAKES, LIFE, WORDS, CARDS, RIGS, FOES, BOSS, BOSSWAYS, TRAITS, HIRES, OATHS, RULES, WARDS, ruleText };
+if (typeof module !== 'undefined') module.exports = { T10, CROSS, CLASSW, WORKS, ORDERS, orderText, GROUND, PROPS, SAYS, FOOT, DIN, SORE, SIGS, sigText, TAKES, LIFE, WORDS, CARDS, RIGS, FOES, BOSS, BOSSWAYS, TRAITS, HIRES, OATHS, RULES, WARDS, ruleText };

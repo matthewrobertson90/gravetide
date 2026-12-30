@@ -2,13 +2,13 @@
 // GRAVETIDE - the tree: fifteen places of a drowned town, seven rules in each, one of them great. Loaded after ui.js: it replaces vTree and its acts by assignment.
 // GEAR.TREE says what is there, GEAR.canTake / canDrop / points what may be done, ruleText what a stone does. Here is only the drawing and the hands. It draws when something moves, 20 times a second while light runs, and not at all otherwise.
 const UT = (() => {
-  const X = {}, T = GEAR.TREE, WD = Object.fromEntries(WARDS.map(w => [w.id, w])), RIM = 1235, N = T.length;
+  const X = {}, T = GEAR.TREE, XD = Object.fromEntries(CROSS.map(c => [c.id, c])), WD = Object.fromEntries([...WARDS, ...CROSS].map(w => [w.id, w])), RIM = 1400, N = T.length;
   const SZ = { small: 11, stone: 28, great: 57, start: 30 }, MINR = { small: 2, stone: 5.5, great: 12, start: 9 }, NEAR = .46; // radius in the world, never less than this on the screen, and the zoom from which single stones have names
   const GND = '#05090b', LIT = '#eaa552', PALE = '#ffe9c4', DEEP = '#2a1503', LAMP = '#8fe3d9', SALT = '#f2ede2';
   const EMW = { wall: 'shield', ledger: 'drop', yard: 'quake', kiln: 'flame', lamp: 'eye', spire: 'bolt', count: 'cards', marsh: 'spore', stairs: 'boot', parish: 'hero', ice: 'spike', bell: 'horn', gate: 'nova', infirm: 'life', winch: 'wind' }, EMA = { strike: 'sword', guard: 'shield', craft: 'flame', life: 'life' };
   // the sign in the glass: what the stone gives, or its place when it is a rule of its own
   const EMD = { guard: 'shield', draw: 'cards', breath: 'wind', nbreath: 'wind', hit: 'burst', might: 'horn', tmight: 'horn', heal: 'life', mheal: 'life', step: 'boot', burn: 'flame', poison: 'spore', bleed: 'drop', chill: 'spike', shock: 'bolt', exposed: 'eye', weak: 'fang', mstrike: 'hero' };
-  const EM = T.map(n => n.k === 'start' ? 'star' : n.a && !n.r ? EMA[n.a] : RULES[n.r].do ? EMD[RULES[n.r].do[0][0]] || EMW[n.w] : EMW[n.w]), P2 = {}, icp = k => P2[k] || (P2[k] = new Path2D(IC[k] || IC.star));
+  const EM = T.map(n => n.k === 'start' ? 'star' : n.a && !n.r ? EMA[n.a] : n.cross ? 'star' : RULES[n.r].do ? EMD[RULES[n.r].do[0][0]] || EMW[n.w] : EMW[n.w]), P2 = {}, icp = k => P2[k] || (P2[k] = new Path2D(IC[k] || IC.star));
   const EDGE = []; for (const n of T) for (const b of n.adj) if (n.id < b) EDGE.push([n.id, b]);
   const ALL = new Path2D(); for (const [a, b] of EDGE) { ALL.moveTo(T[a].x, T[a].y); ALL.lineTo(T[b].x, T[b].y); }
 
@@ -57,7 +57,7 @@ const UT = (() => {
     if (fly) { const f = Math.min(1, (t - fly.t) / fly.d), e = f < .5 ? 4 * f * f * f : 1 - Math.pow(-2 * f + 2, 3) / 2; V.x = fly.a.x + (fly.b.x - fly.a.x) * e; V.y = fly.a.y + (fly.b.y - fly.a.y) * e; V.k = fly.a.k * Math.pow(fly.b.k / fly.a.k, e); if (f >= 1) fly = null; more = true; } else if (X.vx || X.vy) { V.x -= X.vx * dt / V.k; V.y -= X.vy * dt / V.k; const q = Math.pow(.9955, dt); X.vx *= q; X.vy *= q; if (Math.hypot(X.vx, X.vy) < .012) X.vx = X.vy = 0; lim(); more = true; }
     const g = cx, k = V.k, cl = quiet(), beat = cl ? .5 : .5 + .5 * Math.sin(t / 620), P = pts(), see = (n, m = 80) => { const [x, y] = px(n.x, n.y); return x > -m && x < W + m && y > -m && y < H + m; };
     g.setTransform(D, 0, 0, D, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.fillStyle = GND; g.fillRect(0, 0, W, H); g.setTransform(k * D, 0, 0, k * D, (W / 2 - V.x * k) * D, (H / 2 - V.y * k) * D); g.lineCap = 'round';
-    const F = img('ui/deep'); if (F) { g.globalAlpha = clamp(1.05 - k * .5, .45, 1); g.drawImage(F, -1330, -1330, 2660, 2660); g.globalAlpha = 1; }
+    const F = img('ui/deep'); if (F) { g.globalAlpha = clamp(1.05 - k * .5, .45, 1); g.drawImage(F, -1500, -1500, 3000, 3000); g.globalAlpha = 1; }
     // each place has a little of its own colour in the water, more where you live
     for (const w of WARDS) if (see(w, 260 * k)) { let n = 0; for (const i of own) if (T[i].w === w.id && !START(i)) n++; const r = 235; g.globalAlpha = (find ? .05 : .1) + Math.min(.16, n * .03); g.drawImage(glowOf(w.c), w.x - r, w.y - r, 2 * r, 2 * r); } g.globalAlpha = 1;
     for (const q of P0.K.wk) if (q.at && see(WD[q.w], 260 * k)) { const w = WD[q.w]; g.globalAlpha = (dimmed() ? .25 : q.at > 1 ? .75 : .5) + (cl ? 0 : .08 * beat); g.drawImage(glowOf(LIT), w.x - 330, w.y - 330, 660, 660); g.globalAlpha = 1; g.strokeStyle = LIT + (q.at > 1 ? 'cc' : '88'); g.lineWidth = Math.max(q.at > 1 ? 5 : 3, 1.6 / k); disc(g, w.x, w.y, 186); g.stroke(); if (q.at > 1) { g.lineWidth = Math.max(2, 1 / k); disc(g, w.x, w.y, 197); g.stroke(); } if (!cl) soft = true; }

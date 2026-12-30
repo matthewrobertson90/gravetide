@@ -176,8 +176,20 @@ function mendHero(h) {
       }
   }
   {
+    const s = GEAR.START[h.cls],
+      walk = t => {
+        const L = [s, ...new Set(A(t).filter(i => Number.isInteger(i) && GEAR.TREE[i] && GEAR.TREE[i].k !== 'start'))];
+        return GEAR.whole(L) ? L : GEAR.rewalk(L);
+      };
+    /* 15.0: the stones lie differently. Whoever is from before keeps his rules as far as his points reach, once, and is told */
+    if (h.tv !== 15) {
+      const was = A(h.tree).length;
+      h.tree = walk(h.tree);
+      for (const b of A(h.builds)) if (b && typeof b === 'object') b.tree = walk(b.tree);
+      if (was > 1) h.tnew = 1;
+      h.tv = 15;
+    }
     const T = new Set(A(h.tree).filter(i => Number.isInteger(i) && GEAR.TREE[i] && GEAR.TREE[i].k !== 'start')),
-      s = GEAR.START[h.cls],
       L = [s],
       q = [s];
     T.add(s);
@@ -218,7 +230,7 @@ function mendHero(h) {
       hand: own(HIRES, b.hand ?? '') ? b.hand : null,
       oaths: A(b.oaths).filter(k => own(OATHS, k)).slice(0, 2)
     }));
-  h.wins = Object.fromEntries(Object.entries(O(h.wins)).filter(([k, v]) => WARDS.some(w => w.id === k) && v >= 1));
+  h.wins = Object.fromEntries(Object.entries(O(h.wins)).filter(([k, v]) => [...WARDS, ...CROSS].some(w => w.id === k) && v >= 1));
   h.pick = A(h.pick).filter(k => own(RIGS, k));
   if (!h.pick.length) h.pick = null;
   if (h.news && !(typeof h.news === 'object' && Array.isArray(h.news.opens))) delete h.news;
@@ -600,7 +612,7 @@ function settle(h, C) {
     res.firsts = place ? firstWith(h, C.K) : [];
     if (res.firsts.length) {
       res.cur.graft = (res.cur.graft || 0) + FIRSTWITH.graft * res.firsts.length;
-      for (const w of res.firsts) res.notes.push(`Your first map won with ${WARDS.find(q => q.id === w).n.replace(/^The /, 'the ')} working. ${FIRSTWITH.graft} Graft Embers${h.pick ? ' and a rig' : ''}.`);
+      for (const w of res.firsts) res.notes.push(`Your first map won with ${[...WARDS, ...CROSS].find(q => q.id === w).n.replace(/^The /, 'the ')} working. ${FIRSTWITH.graft} Graft Embers${h.pick ? ' and a rig' : ''}.`);
     }
     res.choice = h.pick;
     if (h.st.maps < 3) dealCards(h);

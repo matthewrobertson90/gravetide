@@ -1649,72 +1649,141 @@ const GEAR = (() => {
         }
       },
       W = Object.fromEntries(WARDS.map(w => [w.id, w]));
+    // Every stone has kept its number and its rule since 10.0: they are made in the old order (makes), and since 15.0 they lie differently (places, crossings, roads). Why: studio/fifteen/DESIGN.md
     const IN = ['wall', 'kiln', 'spire', 'stairs', 'parish'],
       CLS = { wall: 'reaver', kiln: 'pyre', spire: 'storm', stairs: 'stalker', parish: 'binder' },
       OUT = ['ice', 'yard', 'bell', 'lamp', 'gate', 'count', 'winch', 'marsh', 'infirm', 'ledger'],
       ring = {},
-      KS = ['strike', 'guard', 'craft', 'life'];
-    const lay = (id, cx, cy, a0) => {
+      KS = ['strike', 'guard', 'craft', 'life'],
+      J = [];
+    const make = id => {
       const w = W[id],
         L = [];
-      w.x = cx;
-      w.y = cy;
-      for (let i = 0; i < 12; i++) {
-        const a = a0 + (i * Math.PI) / 6,
-          st = i % 2;
-        L.push(
-          add({
-            k: st ? 'stone' : 'small',
-            w: id,
-            x: Math.round(cx + Math.cos(a) * 150),
-            y: Math.round(cy + Math.sin(a) * 150),
-            ...(st ? { r: w.r[1 + (i - 1) / 2] } : { a: i % 4 ? KS[(KS.indexOf(w.s) + 1 + i / 2) % 4] : w.s })
-          })
-        );
-      }
-      L.forEach((n, i) => tie(n, L[(i + 1) % 12]));
-      const g = add({ k: 'great', w: id, x: cx, y: cy, r: w.r[0] });
-      for (const i of [3, 9]) {
-        const n = L[i],
-          s = add({ k: 'small', w: id, x: Math.round((n.x + cx) / 2), y: Math.round((n.y + cy) / 2), a: w.s });
-        tie(n, s);
-        tie(s, g);
-      }
-      ring[id] = L;
+      for (let i = 0; i < 12; i++) L.push(add({ k: i % 2 ? 'stone' : 'small', w: id, x: 0, y: 0, ...(i % 2 ? { r: w.r[1 + (i - 1) / 2] } : { a: i % 4 ? KS[(KS.indexOf(w.s) + 1 + i / 2) % 4] : w.s }) }));
+      const g = add({ k: 'great', w: id, x: 0, y: 0, r: w.r[0] });
+      ring[id] = { L, g, i: [3, 9].map(() => add({ k: 'small', w: id, x: 0, y: 0, a: w.s })) };
     };
-    IN.forEach((id, i) => {
-      const a = -Math.PI / 2 + (i * Math.PI * 2) / 5;
-      lay(id, Math.round(Math.cos(a) * 470), Math.round(Math.sin(a) * 470), a + Math.PI);
-    });
-    OUT.forEach((id, i) => {
-      const a = -Math.PI / 2 + ((i - 0.5) * Math.PI * 2) / 10;
-      lay(id, Math.round(Math.cos(a) * 1010), Math.round(Math.sin(a) * 1010), a + Math.PI);
-    });
-    IN.forEach((id, i) => {
-      const s = add({ k: 'start', w: id, cls: CLS[id], x: Math.round(W[id].x * 0.42), y: Math.round(W[id].y * 0.42) });
+    IN.forEach(make);
+    OUT.forEach(make);
+    const at = {};
+    IN.forEach(id => {
+      const s = (at[CLS[id]] = add({ k: 'start', w: id, cls: CLS[id], x: 0, y: 0 }));
       X.START[CLS[id]] = s.id;
-      tie(s, ring[id][0]);
-      [0, 2, 10].forEach((n, i) => (ring[id][n].r = W[id].o[i])); // the first is the door: an amount and a rule
+      [0, 2, 10].forEach((n, i) => (ring[id].L[n].r = W[id].o[i])); // the first is the door: an amount and a rule
     });
-    const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y),
-      near2 = (A, B) => {
-        let m = null;
-        for (const a of A) for (const b of B) if (a.k === 'small' && b.k === 'small' && (!m || dist(a, b) < m[0])) m = [dist(a, b), a, b];
-        return m;
-      };
-    const join = (p, q) => {
-      const m = near2(ring[p], ring[q]),
-        n = add({ k: 'small', w: p, x: Math.round((m[1].x + m[2].x) / 2), y: Math.round((m[1].y + m[2].y) / 2), a: W[q].s });
-      tie(m[1], n);
-      tie(n, m[2]);
-    };
-    IN.forEach((id, i) => {
-      join(id, OUT[i * 2]);
-      join(id, OUT[i * 2 + 1]);
-      join(id, IN[(i + 1) % 5]);
+    const road = (w, a) => add({ k: 'small', w, x: 0, y: 0, a });
+    IN.forEach((id, i) => [OUT[i * 2], OUT[i * 2 + 1], IN[(i + 1) % 5]].forEach(q => J.push(road(id, W[q].s))));
+    OUT.forEach((id, i) => J.push(road(id, W[OUT[(i + 1) % 10]].s)));
+    // ---------- where they lie. Five villages round an empty square, one a class: he begins in the middle of his, with a place on three sides of him, and between any two of them a crossing ----------
+    // a place in the measure of its own street: [away from the start, to the side]. Two ways in from the door: past two stones, or the short one past a single stone. Nothing goes round in a ring
+    // three kinds of street, so that no two places of a class look alike. All of them cost the same: the great stone is the fifth point one way, the sixth the other
+    const STREET = [
+        { AT: [[112, 8], [176, -62], [236, -126], [300, -196], [392, -214], [480, -168], [478, 14], [536, 88], [456, 166], [286, 184], [206, 92], [136, 158]], IN: [[262, -92], [276, 102]] },
+        { AT: [[118, -10], [190, -78], [214, -160], [296, -206], [366, -262], [462, -236], [462, -70], [546, -26], [500, 96], [306, 176], [218, 70], [178, 150]], IN: [[288, -110], [342, 118]] },
+        { AT: [[116, 4], [150, -92], [230, -142], [308, -184], [420, -150], [506, -92], [470, 44], [548, 110], [424, 226], [280, 198], [200, 116], [96, 142]], IN: [[322, -118], [272, 96]] }
+      ],
+      RV = 850,
+      TURN = 0.2, // every village a little askew: it reads as a town, and nothing lies on anything
+      ROADS = [[0, 1], [0, 10], [1, 2], [2, 3], [3, 4], [4, 5], [6, 7], [7, 8], [8, 9], [9, 10], [10, 11]],
+      put = (n, o, u, [a, b]) => {
+        n.x = Math.round(o.x + Math.cos(u) * a - Math.sin(u) * b);
+        n.y = Math.round(o.y + Math.sin(u) * a + Math.cos(u) * b);
+      },
+      mid = (n, a, b, f = 0.5) => ((n.x = Math.round(a.x + (b.x - a.x) * f)), (n.y = Math.round(a.y + (b.y - a.y) * f))),
+      way = (w, a) => J.shift() || road(w, a),
+      out = [];
+    Object.entries(CLASSW).forEach(([cls, P], v) => {
+      const A = -Math.PI / 2 + (v * Math.PI * 2) / 5,
+        S = at[cls],
+        U = [A + Math.PI, A - Math.PI / 3, A + Math.PI / 3].map(u => u + TURN); // towards the square, and out on either side
+      S.x = Math.round(Math.cos(A) * RV);
+      S.y = Math.round(Math.sin(A) * RV);
+      P.forEach((id, k) => {
+        const { L, g, i: I } = ring[id];
+        const D = STREET[(v + k) % 3];
+        L.forEach((n, i) => put(n, S, U[k], D.AT[i]));
+        I.forEach((n, i) => put(n, S, U[k], D.IN[i]));
+        put(g, S, U[k], [350, 0]);
+        W[id].x = g.x;
+        W[id].y = g.y;
+        W[id].cls = cls;
+        tie(S, L[0]);
+        for (const [a, b] of ROADS) tie(L[a], L[b]);
+        tie(L[3], I[0]), tie(L[9], I[1]);
+        tie(I[0], g), tie(I[1], g), tie(g, L[6]);
+      });
+      out.push(P.map(id => ring[id].L));
     });
-    OUT.forEach((id, i) => join(id, OUT[(i + 1) % 10]));
+    // a crossing lies between two places, one step past the third stone of the one and the ninth of the other
+    Object.entries(CLASSW).forEach(([cls, P], v) => {
+      const S = at[cls], A = -Math.PI / 2 + (v * Math.PI * 2) / 5;
+      [[0, 1, A + TURN - (Math.PI * 2) / 3], [1, 2, A + TURN], [2, 0, A + TURN + (Math.PI * 2) / 3]].forEach(([a, b, u]) => {
+        const c = CROSS.find(c => (c.a === P[a] && c.b === P[b]) || (c.b === P[a] && c.a === P[b]));
+        if (!c) return;
+        const near = [P[a], P[b]].map(p => [3, 9].map(i => ring[p].L[i])).map(L => (c.at = null, L)),
+          x = add({ k: 'great', cross: c.id, w: c.a, x: 0, y: 0, r: c.r });
+        put(x, S, u, [430, 0]);
+        c.x = x.x;
+        c.y = x.y;
+        for (const [L, p] of [[near[0], P[a]], [near[1], P[b]]]) {
+          const n = L.sort((p, q) => Math.hypot(p.x - x.x, p.y - x.y) - Math.hypot(q.x - x.x, q.y - x.y))[0],
+            r = way(p, W[p].s);
+          mid(r, n, x, 0.36);
+          tie(n, r), tie(r, x);
+        }
+      });
+    });
+    // from village to village, and across the square
+    const V = Object.values(CLASSW);
+    V.forEach((P, v) => {
+      const Q = V[(v + 1) % 5],
+        L = P.flatMap(id => ring[id].L.filter(n => n.k === 'small')),
+        M = Q.flatMap(id => ring[id].L.filter(n => n.k === 'small'));
+      let b = null;
+      for (const a of L) for (const c of M) if (W[a.w] !== W[P[0]] && W[c.w] !== W[Q[0]]) { const d = Math.hypot(a.x - c.x, a.y - c.y); if (!b || d < b[0]) b = [d, a, c]; }
+      const r1 = way(b[1].w, W[b[1].w].s), r2 = way(b[2].w, W[b[2].w].s);
+      mid(r1, b[1], b[2], 1 / 3), mid(r2, b[1], b[2], 2 / 3);
+      tie(b[1], r1), tie(r1, r2), tie(r2, b[2]);
+    });
+    const sq = V.map((P, v) => {
+      const A = -Math.PI / 2 + (v * Math.PI * 2) / 5, n = way(P[0], KS[v % 4]);
+      n.x = Math.round(Math.cos(A) * 165);
+      n.y = Math.round(Math.sin(A) * 165);
+      tie(n, ring[P[0]].L.slice().sort((p, q) => Math.hypot(p.x - n.x, p.y - n.y) - Math.hypot(q.x - n.x, q.y - n.y))[0]);
+      return n;
+    });
+    sq.forEach((n, i) => tie(n, sq[(i + 1) % 5]));
+    for (const n of J.splice(0)) (n.x = n.y = 0), (n.off = 1); // none is left over today
   })();
+  // a tree from before the stones lay as they do now: walked again to the same rules, the great ones first, as far as his points go. What is left over is free to spend
+  X.rewalk = old => {
+    const S = old[0],
+      T = new Set([S]),
+      n = old.length - 1,
+      way = to => {
+        const from = new Map([...T].map(i => [i, null])), q = [...T];
+        while (q.length) {
+          const a = q.shift();
+          if (a === to) break;
+          for (const b of TREE_[a].adj) if (!from.has(b) && TREE_[b].k !== 'start') from.set(b, a), q.push(b);
+        }
+        const p = [];
+        for (let c = to; c != null && !T.has(c); c = from.get(c)) p.push(c);
+        return from.has(to) ? p : null;
+      },
+      L = old.slice(1).filter(i => TREE_[i]);
+    for (const i of [...L.filter(i => TREE_[i].k === 'great'), ...L.filter(i => TREE_[i].k !== 'great' && TREE_[i].r)]) {
+      const p = way(i);
+      if (p && T.size - 1 + p.length <= n) p.reverse().forEach(i => T.add(i));
+    }
+    return [...T];
+  };
+  // does it hang together
+  X.whole = t => {
+    const T = new Set(t), s = new Set([t[0]]), q = [t[0]];
+    while (q.length) for (const a of TREE_[q.pop()]?.adj || []) if (T.has(a) && !s.has(a)) s.add(a), q.push(a);
+    return s.size === T.size;
+  };
   X.canTake = (h, id) => !h.tree.includes(id) && TREE_[id].adj.some(a => h.tree.includes(a)) && X.points(h) > 0;
   // a stone whose rule you also wear gives its point back while you wear it: two of the same rule do no more than one
   X.doubled = h => {
@@ -1806,19 +1875,26 @@ const GEAR = (() => {
     if (c.fire && !c.fx?.burn) { c.fx = { ...c.fx, burn: 3 * (x - 1) }; c.tx += ' {burn} Burn more on whoever it hits.'; }
   };
   // how far each place is: g has he its great stone, st how many of its others, cd which of his cards go with it, at: 0 not yet, 1 works again, 2 works in full. x: how much its cards do now
+  // cross: a crossing (CROSS), which asks for stones and cards of both of its places. A card that goes with several takes the strongest whole, and each further one does WORKS.more on top
   const works = (X.works = (r, cards, s) => {
-    const L = [], ids = Object.keys(cards), had = Object.fromEntries(ids.map(k => [k, { ...cards[k] }]));
-    for (const w of WARDS) {
-      const W = WORKS[w.id], st = w.r.filter((k, i) => i && r[k]).length, g = !!r[w.r[0]];
-      if (!g && !st) continue;
-      const cd = ids.filter(k => W.ok(had[k])), n = W.n || WORKS.n, at = !g ? 0 : st >= WORKS.st[1] && cd.length >= n[1] ? 2 : st >= WORKS.st[0] && cd.length >= n[0] ? 1 : 0, x = at ? WORKS.x[at - 1] : 1;
+    const L = [], ids = Object.keys(cards), had = Object.fromEntries(ids.map(k => [k, { ...cards[k] }])), up = {},
+      stones = w => WARDS.find(q => q.id === w).r;
+    for (const w of [...WARDS, ...CROSS]) {
+      const W = w.a ? { ok: c => WORKS[w.a].ok(c) || WORKS[w.b].ok(c), n: w.cn || WORKS.cn } : WORKS[w.id],
+        st = w.a ? [...stones(w.a), ...stones(w.b)].filter(k => r[k]).length : w.r.filter((k, i) => i && r[k]).length,
+        g = !!r[w.a ? w.r : w.r[0]];
+      if (!g && (w.a || !st)) continue;
+      const cd = ids.filter(k => W.ok(had[k])), n = W.n || WORKS.n,
+        both = !w.a || [w.a, w.b].every(q => cd.some(k => WORKS[q].ok(had[k]))),
+        at = !g || !both ? 0 : st >= WORKS.st[1] && cd.length >= n[1] ? 2 : st >= WORKS.st[0] && cd.length >= n[0] ? 1 : 0, x = at ? WORKS.x[at - 1] : 1;
       if (at) {
         if (W.life) s.life *= W.life[at - 1];
         if (W.thunder) L.th = W.thunder[at - 1];
-        for (const k of W.all ? ids : cd) W.all ? count(cards[k], at) : lift(cards[k], x, (W.g || WORKS.g)[at - 1]);
+        for (const k of W.all ? ids : cd) W.all ? count(cards[k], at) : (up[k] ??= []).push([x, (W.g || WORKS.g)[at - 1]]);
       }
-      L.push({ w: w.id, g, st, cd, at, x, need: [WORKS.st, n] });
+      L.push({ w: w.id, ...(w.a ? { cross: 1, both } : {}), g, st, cd, at, x, need: [WORKS.st, n] });
     }
+    for (const k in up) { const m = up[k].length - 1, top = i => Math.max(...up[k].map(q => q[i])); lift(cards[k], top(0) * WORKS.more ** m, top(1) * WORKS.moreG ** m); }
     /* whoever has a place that works stands longer, once, however many he has */ s.life *= WORKS.life[Math.max(0, ...L.map(q => q.at)) - 1] || 1;
     return L;
   });
@@ -1830,7 +1906,7 @@ const GEAR = (() => {
   const lifeT = i => `You have ${Math.round((WORKS.life[i] - 1) * 100)}% more life, however many places work`;
   // what it does at the first step and the second, in words. more: only what the second adds
   X.worksText = (id, at, more) => {
-    const W = WORKS[id], i = at - 1;
+    const X_ = CROSS.find(c => c.id === id), W = X_ ? { c: `go with either of its two places`, ok: c => WORKS[X_.a].ok(c) || WORKS[X_.b].ok(c) } : WORKS[id], i = at - 1;
     if (W.all) return more ? `they do half as much again as well. ${lifeT(i)}` : `Every card that hits or gives Guard lands twice as your third or later in a turn${i ? ', and does half as much again' : ''}. ${lifeT(i)}.`;
     const n = WORKS.x[i], x = `${{ 1.5: 'half as much again', 2: 'twice as much', 2.5: 'two and a half times as much', 3: 'three times as much', 3.5: 'three and a half times as much', 4: 'four times as much', 4.5: 'four and a half times as much' }[n] || n + ' times as much'}`, and = W.life ? `, and you have ${Math.round((W.life[i] - 1) * 100)}% more life on top` : W.side ? ', and so does whoever fights beside you' : W.thunder ? `, and Thunder strikes ${{ 1.5: 'half as hard again', 2: 'twice as hard' }[W.thunder[i]]}` : '';
     /* most of these places have a card with Guard on it, and that grows by WORKS.g */ const g = (W.g || WORKS.g)[i], gd = Object.values(CARDS).some(c => W.ok(c) && (c.guard || c.guardHit || c.palGuard)) ? ` (Guard ${{ 1.5: 'half as much again', 2: 'twice', 2.5: 'two and a half times', 3: 'three times', 3.5: 'three and a half times', 4: 'four times' }[g] || g + ' times'})` : '';
