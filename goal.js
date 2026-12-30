@@ -38,7 +38,7 @@ const GOAL = (() => {
   // the chart that beat him last, if it was one that had a right to: a slip on something far beneath him changes nothing
   const lost = h => {
     const l = h.log?.[0];
-    return l && !l.won && l.t >= MIGHT.s(h) - FAR ? l : null;
+    return l && !l.won && l.t > MIGHT.s(h) - FAR ? l : null;
   };
   // the tier of a chart he can win: an even match, or the one below what has just beaten him. Never one that is child's play to him, however often he falls
   X.sure = h => { const l = lost(h), s = MIGHT.s(h); return Math.max(1, Math.min(16, Math.ceil(s - WEAK)), Math.min(16, l ? Math.floor(s) : Math.round(s), (l?.t || 17) - 1)); };
@@ -109,7 +109,7 @@ const GOAL = (() => {
     if (!D.tide) {
       const seals = EG.keyCharts(h)[0].ok, miss = ['g0', 'g1', 'g2'].find(g => !(h.keys[g] > 0));
       if (seals) return { r: at('tide'), S: at('tide').S, key: 'tide', short: 'Beat the Gravetide', why: 'You have its three Seals. It is under Keys on Set out.' };
-      return { r: at('tide'), S: at(miss).S, chart: own(miss), key: miss, short: `Win the Seal of ${the(ATL[miss].n)}`, why: 'The Gravetide takes a Seal from each gate, and you have used this one.' };
+      return { r: at('tide'), S: at(miss).S, chart: own(miss), key: miss, short: `Win the Seal of ${the(ATL[miss].n)}`, why: 'The Gravetide takes a Seal from each gate, and you have none from this one.' };
     }
     const hob = at('f' + HOB);
     if (hob.st === 'open') return { r: hob, S: hob.S, floor: HOB, short: `Go down to floor ${HOB}`, why: hob.why };
@@ -118,7 +118,7 @@ const GOAL = (() => {
     if (hm.st === 'sea') {
       if (h.invd) { const f = X.chartFor(h, 16); return { r: hm, S: 16, chart: f.up ? f.c : null, key: '', short: win(16), why: 'Bosses there carry the Harbourmaster\u2019s Invitation now and then.' }; }
       const s = MIGHT.s(h), L = h.charts.filter(c => ATL[c.cid] && !ATL[c.cid].g && c.t >= EG.ROUGH_T && !h.rough?.[c.cid] && MIGHT.word(h, EG.strength(c)).k < 3).sort((a, b) => (b.m.length > 1) - (a.m.length > 1) || b.t - a.t), c = L[0] || null;
-      return { r: hm, S: c ? c.t : Math.min(16, Math.floor(s)), chart: c, key: '', short: 'Earn the Harbourmaster\u2019s Invitation', why: `He asks for whoever wins ${INVITE.need} places with two dangers or more. You have ${Object.keys(h.rough || {}).length}.` };
+      return { r: hm, S: c ? c.t : Math.min(16, Math.floor(s)), chart: c, key: '', short: 'Earn the Harbourmaster\u2019s Invitation', why: `He asks for whoever wins ${INVITE.need} places with two dangers or more. You have ${Object.keys(h.rough || {}).length}.${c && c.m.length < 2 ? ` ${ATL[c.cid].n} counts once it has two dangers on it.` : ''}` };
     }
     const f = R.find(r => r.k === 'floor' && r.st === 'open');
     if (f) return { r: f, S: f.S, floor: f.floor, short: `See how far down it goes`, why: `You have beaten everything else there is. Floor ${f.floor} gives ${f.prize}.` };
@@ -135,7 +135,7 @@ const GOAL = (() => {
     if (l || hard) {
       const t = X.sure(h), f = X.chartFor(h, t), L = h.charts.filter(c => ATL[c.cid] && !ATL[c.cid].g && c.t <= t).sort((a, b) => b.t - a.t || a.m.length - b.m.length), c = f.c?.t === t ? f.c : L[0] || f.c, T = g.r.k === 'tier' ? g.r.S : g.S, what = g.r.k === 'tier' ? `tier ${T}` : g.floor ? `floor ${g.floor}` : g.r.k === 'gate' || g.r.k === 'tide' ? the(g.r.n) : 'what comes next';
       // (the chart that beat him may be one he need not go back to)
-      Object.assign(g, { train: 1, chart: c, key: c ? '' : g.key, floor: 0, short: `${win(c ? c.t : t)}${(c ? c.t : t) < T ? `, then ${l && l.t === T ? `${what} again` : what}` : ''}`, why: `${l ? `${l.t > 16 ? up(the(l.n)) : `Tier ${l.t}`} was too much this time.` : `${up(what)} is more than you can take at ${MIGHT.fmt(s)}.`}${also(h, o)}` });
+      Object.assign(g, { train: 1, chart: c, key: c ? '' : g.key, floor: 0, short: `${win(c ? c.t : t)}${(c ? c.t : t) < T ? `, then ${l && (g.r.k === 'tier' ? l.t === T && !ATL[l.cid]?.g : l.cid === g.r.id) ? `${what} again` : what}` : ''}`, why: `${l ? `${l.t > 16 ? up(the(l.n)) : `Tier ${l.t}`} was too much this time.` : `${up(what)} is more than you can take at ${MIGHT.fmt(s)}.`}${also(h, o)}` });
     }
     g.rung = g.r;
     g.id = g.r.id;

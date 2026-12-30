@@ -65,7 +65,7 @@ const EG = (() => {
       };
     h.charts = Ar(h.charts)
       .filter(chartOK)
-      .slice(0, CAPC)
+      .slice(0, CAPC + 8) /* the road and the missions put a chart in even when the case is full (GOAL.ensure, OPEN.msChart): none of his own is dropped for it */
       .map(c => {
         const m = dang(c.m);
         return { ...c, id: c.id ?? nextId(), t: num(c.t, ATL[c.cid].tier, 16 + (ATL[c.cid].g || 0) * 3) | 0, m, r: m.length > 1 ? 2 : m.length };

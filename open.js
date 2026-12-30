@@ -1528,13 +1528,16 @@ const OPEN = (() => {
         party = o.party?.n ? road(o)[o.party.i] : null,
         me = S ? [S.me.y, S.me.c] : null,
         at = h.open.hunt.at;
-      let k = X.huntAt(h, o.p);
-      if (k === party || (me && cheb(...P0[o.p].at[k], ...me) < K.hunt.far)) k = huntWhere(h, o.p, me, [party]);
+      // out already, by the rules before 14.0: he stays where he lies, and only his people change
+      const lay = p.mem.length && !p.done && P0[o.p].spots[p.at] ? p.at : null;
+      let k = lay || X.huntAt(h, o.p);
+      if (!lay && (k === party || (me && cheb(...P0[o.p].at[k], ...me) < K.hunt.far))) k = huntWhere(h, o.p, me, [party]);
       if (!k) return;
       at[o.p] = k;
+      p.mem = [];
       const s = w.packs.find(p => p.key === k);
       if (S) {
-        S.foes = S.foes.filter(e => e.pk !== s.i);
+        S.foes = S.foes.filter(e => e.pk !== s.i && e.pk !== p.i);
         S.ps[s.i] = 2;
         S.ps[p.i] = 0;
       }
@@ -1558,6 +1561,8 @@ const OPEN = (() => {
     X.state(h);
     X.hunt(h);
     h.open.hunt.go = 1;
+    // what was found before 14.0 is his as it is: nothing of it is turned into salt now (after)
+    if (P.w.packs?.find(p => p.kind === 6)?.hn == null) for (const g of P.S.got || []) if (g.k === 'item') g.ok = 1;
     const S = Object.assign(P.S, { w: P.w, K: GEAR.kit(h, { r: P.map.rules || {} }), ev: [] });
     try {
       huntSync(h, P.w, S);
