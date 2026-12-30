@@ -23,12 +23,12 @@ const ends = (S, m) => { const A = FT.ahead(S), h = S.me.hp; FT.end(S); eq(h - M
 const lost = S => S.foes.map(e => 1000 - e.hp), pois = S => S.foes.map(e => e.st.poison || 0);
 
 // ---------- Round of Drinks ----------
-{ const S = board([['husk', 4, 3], ['husk', 4, 5], ['husk', 0, 0]], { hand: ['drinks'], me: [6, 4] }); play(S, 'drinks', 4, 4, 'drinks'); eq([S.me.y, S.me.c, pois(S), lost(S)], [4, 4, [3, 3, 0], [0, 0, 0]], 'drinks'); }
+{ const S = board([['husk', 4, 3], ['husk', 4, 5], ['husk', 0, 0]], { hand: ['drinks'], me: [6, 4] }); play(S, 'drinks', 4, 4, 'drinks'); eq([S.me.y, S.me.c, pois(S), lost(S)], [4, 4, [5, 5, 0], [0, 0, 0]], 'drinks'); }
 { const S = board([['husk', 2, 4]], { hand: ['drinks'], quiet: 1 }); eq(FT.aims(S, 0).length, 0, 'nobody is awake: not as a way to walk'); }
 // ---------- Duck Gun ----------
-for (const [y, v, m] of [[7, 6, 'near'], [6, 6, 'two'], [5, 18, 'three'], [3, 18, 'five']]) { const S = board([['husk', y, 4]], { hand: ['duckgun'] }); play(S, 'duckgun', y, 4, 'duck gun ' + m); eq(lost(S), [v], 'duck gun ' + m); }
-{ const S = board([['husk', 5, 4, [-1, 0]]], { hand: ['duckgun'] }); S.me.st.might = 4; play(S, 'duckgun', 5, 4, 'far, behind, Might'); eq(lost(S), [60], 'far, behind, Might'); }
-{ const S = board([['husk', 6, 4], ['husk', 4, 4], ['husk', 5, 6]], { hand: ['duckgun'] }); ok(!FT.aims(S, 0).some(a => a.y === 5 && a.c === 6), 'only straight ahead'); play(S, 'duckgun', 6, 4, 'the first in the line'); eq(lost(S), [6, 0, 0], 'the first in the line stops it'); }
+for (const [y, v, m] of [[7, 7, 'near'], [6, 7, 'two'], [5, 21, 'three'], [3, 21, 'five']]) { const S = board([['husk', y, 4]], { hand: ['duckgun'] }); play(S, 'duckgun', y, 4, 'duck gun ' + m); eq(lost(S), [v], 'duck gun ' + m); }
+{ const S = board([['husk', 5, 4, [-1, 0]]], { hand: ['duckgun'] }); S.me.st.might = 4; play(S, 'duckgun', 5, 4, 'far, behind, Might'); eq(lost(S), [66], 'far, behind, Might'); }
+{ const S = board([['husk', 6, 4], ['husk', 4, 4], ['husk', 5, 6]], { hand: ['duckgun'] }); ok(!FT.aims(S, 0).some(a => a.y === 5 && a.c === 6), 'only straight ahead'); play(S, 'duckgun', 6, 4, 'the first in the line'); eq(lost(S), [7, 0, 0], 'the first in the line stops it'); }
 // ---------- Eel Trap ----------
 { const S = board([['husk', 4, 4]], { hand: ['eeltrap'], walk: 1, me: [7, 4] }); play(S, 'eeltrap', 5, 4, 'trap'); eq(S.traps, [{ k: FT.key(S, 5, 4), fx: { poison: 5 } }], 'it lies there'); ends(S, 'trap');
   eq([S.foes[0].y, S.foes[0].c, S.traps.length, lost(S)[0], pois(S)[0], S.me.hp], [5, 4, 0, 5, 4, S.me.max], 'he stops in it and does not reach you'); ok(!S.foes[0].stuck, 'free again'); ends(S, 'after it'); ok(S.foes[0].y > 5, 'and walks on'); }
@@ -45,11 +45,11 @@ for (const [y, v, m] of [[7, 6, 'near'], [6, 6, 'two'], [5, 18, 'three'], [3, 18
 { const S = board([['husk', 5, 4], ['husk', 0, 0], ['husk', 0, 8]], { hand: ['drop'] }); eq(FT.aims(S, 0).length, 0, 'no Poison, nothing to do'); S.foes[1].st.poison = 7; S.foes[2].st.poison = 4; ok(/as much as all the Poison.*: 11\./.test(FT.text(S, FT.card(S, 'drop'))), 'its words say how much: ' + FT.text(S, FT.card(S, 'drop')));
   play(S, 'drop', 5, 4, 'drop'); eq([lost(S), pois(S)], [[11, 0, 0], [0, 7, 4]], 'all of it at one, and it stays'); }
 // ---------- the Eel Steps ----------
-{ const S = board([['husk', 6, 4]], { hand: ['knives', 'nosaw', 'knives'], r: { x_stairs_marsh: 1 } }); play(S, 'knives', 6, 4, 'poisoned'); eq([S.foes[0].f, lost(S)], [[-1, 0], [4]], 'he turns his back'); play(S, 'nosaw', 0, 0, 'then the knives'); eq(lost(S), [16], 'from behind'); S.foes[0].f = [1, 0]; play(S, 'knives', 6, 4, 'again'); eq(S.foes[0].f, [1, 0], 'once a turn for each'); }
+{ const S = board([['husk', 6, 4]], { hand: ['knives', 'nosaw', 'knives', 'knives'], r: { x_stairs_marsh: 1 } }); play(S, 'knives', 6, 4, 'poisoned'); eq([S.foes[0].f, lost(S)], [[-1, 0], [4]], 'he turns his back'); play(S, 'nosaw', 0, 0, 'then the knives'); eq(lost(S), [16], 'from behind'); S.foes[0].f = [1, 0]; play(S, 'knives', 6, 4, 'again'); eq(S.foes[0].f, [-1, 0], 'a second time'); S.foes[0].f = [1, 0]; play(S, 'knives', 6, 4, 'and again'); eq(S.foes[0].f, [1, 0], 'twice a turn'); }
 { const S = board([['husk', 4, 3], ['husk', 4, 5]], { hand: ['drinks'], me: [6, 4], r: { x_stairs_marsh: 1 } }); play(S, 'drinks', 4, 4, 'a round'); ok(S.foes.every(e => FT.side(e, 4, 4) < 0), 'all of them'); }
 { const S = board([['b_dredge', 4, 3]], { hand: ['knives'], r: { x_stairs_marsh: 1 } }), f = S.foes[0].f; play(S, 'knives', 5, 3, 'a boss'); ok(FT.side(S.foes[0], S.me.y, S.me.c) < 0, 'a boss too: ' + J(f) + J(S.foes[0].f)); }
 // ---------- the Quarantine Dock ----------
-{ const S = board([['husk', 4, 4], ['husk', 6, 5]], { hand: ['duckgun', 'rime', 'knives', 'knives'], r: { x_marsh_gate: 1 } }); S.foes[0].st.poison = 20; S.foes[1].st.poison = 20; play(S, 'duckgun', 4, 4, 'far'); eq([lost(S), pois(S)], [[58, 0], [20, 20]], 'the Poison bites and stays'); play(S, 'rime', 4, 4, 'again'); eq(lost(S), [103, 0], 'every time'); play(S, 'knives', 6, 5, 'near'); eq(lost(S), [103, 4], 'not when he is near'); }
+{ const S = board([['husk', 4, 4], ['husk', 6, 5]], { hand: ['duckgun', 'rime', 'knives', 'knives'], r: { x_marsh_gate: 1 } }); S.foes[0].st.poison = 20; S.foes[1].st.poison = 20; play(S, 'duckgun', 4, 4, 'far'); eq([lost(S), pois(S)], [[61, 0], [20, 20]], 'the Poison bites and stays'); play(S, 'rime', 4, 4, 'again'); eq(lost(S), [106, 0], 'every time'); play(S, 'knives', 6, 5, 'near'); eq(lost(S), [106, 4], 'not when he is near'); }
 { const S = board([['husk', 5, 4]], { hand: ['knives'], r: { x_marsh_gate: 1 } }); play(S, 'knives', 5, 4, 'its own'); eq([lost(S), pois(S)], [[4], [3]], 'not what the card itself brings'); }
 { const S = board([['husk', 4, 4], ['husk', 0, 0]], { hand: ['duckgun'], r: { x_marsh_gate: 1, pdraw: 1 } }); S.foes[0].st.poison = 20; S.foes[0].hp = 45; S.breath = 1; play(S, 'duckgun', 4, 4, 'dies of it'); eq([S.foes[0].hp, S.breath], [0, 1], 'and it counts as Poison that kills'); }
 // ---------- the Blind Alley ----------

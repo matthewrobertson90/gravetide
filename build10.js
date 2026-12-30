@@ -1855,7 +1855,7 @@ const GEAR = (() => {
     reaver: [['lastcall', 'volley'], ['turn', 'eye']], // in among them for Might, or hit three from where you stand; let one hit another, or open a crowd to every blow
     pyre: [['slip', 'turn'], ['volley', 'eye']], // keep moving, or let one hit another; three small hits, or one opening
     storm: [['clap', 'volley'], ['bottle', 'eye']], // stand close and shove, or hit three from a distance; a light one that hurries Thunder, or an opening
-    stalker: [['drinks', 'duckgun'], ['rime', 'eye']], // in among them for the Marsh, or stay well away for the Gate; slow one down, or open a crowd
+    stalker: [['drinks', 'duckgun'], ['rime', 'murk']], // in among them for the Marsh, or stay well away for the Gate; slow one down, or poison a crowd
     binder: [['bury', 'eye'], ['volley', 'rime']] // spend your dead, or open a crowd to them; three small hits, or one that slows. One of the second two always hits: without one he fell on maps 5 and 6
   };
   X.fresh = cls => ({

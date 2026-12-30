@@ -151,8 +151,8 @@ const CARDS = {
   callin: { n: 'Call It In', cls: 'stalker', cost: 1, ty: 'hit', el: 'void', art: 'callin', look: 'detonate', aim: 'foe', rng: 4, area: 'one', need: 'poison', by: 'poison', mul: 3, clear: 'poison', rung: 12, tx: 'One within {rng} takes {mul} times its Poison at once. Then it is gone.' },
   lampout: { n: 'Lamp Out', cls: 'stalker', cost: 1, ty: 'guard', art: 'malice', look: 'warhorn', aim: 'self', area: 'ring', rad: 2, face: 1, guard: 14, rung: 16, tx: 'Everyone within {rad} turns their back on you. {g} Guard.' },
   // 15.0: one for the Marsh, one for the Gate, a trap, and two that do more the better the rest of the build is
-  drinks: { n: 'Round of Drinks', cls: 'stalker', cost: 1, ty: 'move', el: 'void', art: 'drinks', look: 'plaguebloom', aim: 'step', rng: 2, area: 'ring', rad: 1, fx: { poison: 3 }, rung: 2, tx: 'Walk up to {rng}. Then everyone next to you: {poison} Poison.' },
-  duckgun: { n: 'Duck Gun', cls: 'stalker', cost: 1, ty: 'hit', art: 'duckgun', look: 'splitvolley', aim: 'dir', area: 'line', len: 6, stop: 1, v: 6, farX: 3, rung: 2, tx: 'First in a line of {len}: {v}. From 3 squares away or more, three times as much.' },
+  drinks: { n: 'Round of Drinks', cls: 'stalker', cost: 1, ty: 'move', el: 'void', art: 'drinks', look: 'plaguebloom', aim: 'step', rng: 2, area: 'ring', rad: 1, fx: { poison: 5 }, rung: 2, tx: 'Walk up to {rng}. Then everyone next to you: {poison} Poison.' },
+  duckgun: { n: 'Duck Gun', cls: 'stalker', cost: 1, ty: 'hit', art: 'duckgun', look: 'splitvolley', aim: 'dir', area: 'line', len: 6, stop: 1, v: 7, farX: 3, rung: 2, tx: 'First in a line of {len}: {v}. From 3 squares away or more, three times as much.' },
   eeltrap: { n: 'Eel Trap', cls: 'stalker', cost: 1, ty: 'set', el: 'void', art: 'eeltrap', look: 'hex', aim: 'far', rng: 4, area: 'spot', rad: 0, empty: 1, trap: 1, fx: { poison: 5 }, guard: 10, rung: 6, tx: 'Set a trap within {rng}. Whoever of them steps into it, and everyone next to it, stops there with {poison} Poison. Two traps at most. {g} Guard.' },
   nosaw: { n: 'Nobody Saw', cls: 'stalker', cost: 2, ty: 'hit', art: 'nosaw', look: 'splitvolley', aim: 'self', area: 'backs', rad: 4, v: 6, rung: 10, tx: 'Hit everyone within {rad} who is unhurt or has their back to you for {v}.' },
   drop: { n: 'Every Last Drop', cls: 'stalker', cost: 2, ty: 'hit', el: 'void', art: 'drop', look: 'detonate', aim: 'foe', rng: 5, area: 'one', by: 'poison', pot: 1, rung: 13, tx: 'Hit one within {rng} for {mulx} all the Poison there is, on everybody{sum}.' },
@@ -467,7 +467,7 @@ RULES.x_winch_kiln = { f: 1, d: 'TODO.' };
 RULES.x_spire_count = { f: 1, d: 'TODO.' };
 RULES.x_count_ice = { f: 1, d: 'TODO.' };
 RULES.x_ice_spire = { f: 1, d: 'TODO.' };
-RULES.x_stairs_marsh = { f: 1, d: 'Whoever you leave Poison on in your turn turns their back on you. Once a turn for each.' };
+RULES.x_stairs_marsh = { f: 1, d: 'Whoever you leave Poison on in your turn turns their back on you. Twice a turn.' };
 RULES.x_marsh_gate = { f: 1, d: 'When your card hits a poisoned monster 3 squares away or more, it takes twice its Poison at once, and keeps it.' };
 RULES.x_gate_stairs = { f: 1, d: 'When a card of yours kills from behind, your next card this turn costs nothing and lands twice. Once a turn.' };
 RULES.x_parish_bell = { f: 1, d: 'TODO.' };

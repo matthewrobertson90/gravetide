@@ -1013,7 +1013,7 @@ const FT = (() => {
     if (u.foot > 0 && mine && k !== 'might') trouble(S, u, 'word');
     emit(S, { t: 'st', id: u.id, k, n });
     if (mine && u.side === 'foe') fire_(S, 'word', u, k);
-    if (k === 'poison' && mine && S.mine && u.side === 'foe' && !u.slp && u.hp > 0 && !globalThis.NOEEL && !S.over && has(S, 'x_stairs_marsh') && count(S, '_eel' + u.id, 1)) about(S, u); /* the Eel Steps (15.0) */
+    if (k === 'poison' && mine && S.mine && u.side === 'foe' && !u.slp && u.hp > 0 && !globalThis.NOEEL && !S.over && has(S, 'x_stairs_marsh') && side(u, S.me.y, S.me.c) >= 0 && count(S, '_eel', 2)) about(S, u); /* the Eel Steps (15.0) */
   });
   const catches = (S, u) => give(S, u, 'burn', Math.max(1, Math.round((S.foefire && !S.mineFire ? S.B * 2 : sc(S, 'craft', 3)) * (u.st.burn ? 0.5 : 1))), 1);
   // fire on one square of oil is fire on all of it that hangs together
