@@ -924,7 +924,7 @@ const FT = (() => {
         if (S.over) return l;
       }
       /* the Blind Alley (15.0) */
-      if (!globalThis.NOAL && sd < 0 && t.hp <= 0 && l > 0 && has(S, 'x_gate_stairs') && count(S, '_alley', 1)) S.alley = 1;
+      if (sd < 0 && t.hp <= 0 && l > 0 && has(S, 'x_gate_stairs') && count(S, '_alley', 1)) S.alley = 1;
     }
     if (o.cid && foe && D(t).learn) t.knows = [...(t.knows || []), o.cid];
     if (l > 0 && src.trait && TAKES[src.trait].latch) heal(S, src, l);
@@ -1471,11 +1471,11 @@ const FT = (() => {
   const away = (S, e) => (e.slp ? !dng(S, 'light') : side(e, S.me.y, S.me.c) < 0),
     backsOf = (S, c) => S.foes.filter(e => e.hp > 0 && !e.prop && on(S, e.y, e.c) && gap(e, S.me) <= c.rad && (e.hp === e.max || away(S, e))).sort((a, b) => gap(a, S.me) - gap(b, S.me));
   const targets = (S, c, y, x, d) => {
-    if (c.area === 'nearest') return targetsNear(S, c);
-    if (c.area === 'backs') return backsOf(S, c);
     let L;
     if (!c.area) return [];
-    if (c.area === 'one') {
+    if (c.area === 'nearest') L = targetsNear(S, c);
+    else if (c.area === 'backs') L = backsOf(S, c);
+    else if (c.area === 'one') {
       const e = at(S, y, x);
       L = e && e.side === 'foe' ? [e] : [];
       if (L.length && c.also)
@@ -1623,22 +1623,23 @@ const FT = (() => {
   };
   // The Chandlery (15.0): whoever has most Burn loses his head when you end your turn. Who it would be now, for the screen as well. null: nobody
   X.mad = S =>
-    has(S, 'x_kiln_lamp') && !S.over && !S.quiet && !calm(S)
+    has(S, 'x_kiln_lamp') && !S.maddened && !S.over && !S.quiet && !calm(S)
       ? awake(S)
-          .filter(e => e.st.burn && !e.isnew && !X.whyFool(S, e))
-          .sort((a, b) => !!b.fool - !!a.fool || b.st.burn - a.st.burn || gap(a, S.me) - gap(b, S.me))[0] || null
+          .filter(e => e.st.burn && !e.fool && !e.isnew && !X.whyFool(S, e))
+          .sort((a, b) => b.st.burn - a.st.burn || gap(a, S.me) - gap(b, S.me))[0] || null
       : null;
   // a copy in which that one is turned already: what the board says of each of them has to have it in
   const asMad = S => {
     const e = X.mad(S);
-    if (!e || e.fool) return S;
+    if (!e) return S;
     const N = copy(S);
+    N.maddened = 1;
     turned(N, N.foes.find(x => x.id === e.id));
     return N;
   };
   // a burning monster has struck a friend: the friend burns as well
   const spreads = (S, e, t) => {
-    if (e.st.burn && t.hp > 0 && has(S, 'x_kiln_lamp') && count(S, '_wick', 1)) give(S, t, 'burn', e.st.burn, 1);
+    if (e.st.burn && t.hp > 0 && has(S, 'x_kiln_lamp') && count(S, '_wick', 1)) give(S, t, 'burn', Math.ceil(e.st.burn / 2), 1);
   };
   // why he cannot be made to strike a friend. '' if he can
   X.whyFool = (S, e) =>
@@ -1711,16 +1712,17 @@ const FT = (() => {
       S.fire = {};
       emit(S, { t: 'fire' });
     }
+    const pot = c.pot ? base(S, c) : 0; /* all there is as it is played, for each of them */
     let n = 0,
       kegs_ = 0;
     for (const e of T) {
       if (S.over || e.hp <= 0) continue;
       if (e.prop) kegs_++;
-      let v = base(S, c, e);
+      let v = c.pot ? pot : base(S, c, e);
       if (near_F) v *= near_F.get(e) ?? 0;
       if (c.cost > 1 && v && !e.prop) v = weigh(S, e, v, 1);
       if (half) v = Math.round(v * half.f);
-      if (!e.prop && (c.fool || fx.weak || fx.exposed)) lead_(S, e);
+      if (!e.prop && (c.fool || c.face || fx.weak || fx.exposed)) lead_(S, e);
       n++;
       if (c.clear && !S.over) {
         delete e.st[c.clear];
@@ -1852,7 +1854,7 @@ const FT = (() => {
     if (c.carry) S.carry = 1;
     if (c.fast) S.fast = 1;
     if (c.brk) S.brk = Math.max(S.brk || 0, c.brk); /* Breakwater: land */
-    let rep = (c.rep || 1) + (free1 ? 1 : 0) + (globalThis.NOTW ? 0 : free2) + (c.swell && S.nc >= 3 ? 1 : 0) + (c.each ? S.nc - 2 + c.each : 0) + (S.nc === 1 && has(S, 'p_pair') ? 1 : 0),
+    let rep = (c.rep || 1) + (free1 ? 1 : 0) + free2 + (c.swell && S.nc >= 3 ? 1 : 0) + (c.each ? S.nc - 2 + c.each : 0) + (S.nc === 1 && has(S, 'p_pair') ? 1 : 0),
       T = [];
     if (c.aim === 'step') {
       if (c.trail) S.trail = 1;
@@ -1880,7 +1882,8 @@ const FT = (() => {
     }
     for (let r = 0; r < rep && !S.over; r++) {
       if (c.area && !c.empty) {
-        const [n, L] = once(S, wired && !r ? { ...c, fx: { ...c.fx, shock: (c.fx?.shock || 0) + wired } } : c, a);
+        const q = c.flare && r < rep - 1 ? { ...c, stays: 1 } : c, /* the fires go out with the last landing */
+          [n, L] = once(S, wired && !r ? { ...q, fx: { ...q.fx, shock: (q.fx?.shock || 0) + wired } } : q, a);
         if (n) T = L;
       } else if (!c.area && c.aim === 'self') emit(S, { t: 'cast', id: c.id, look: c.look || c.art, y: m.y, c: m.c, cells: [[m.y, m.c]], ty: 'rite', ids: [] });
       if (S.over) break;
@@ -1903,7 +1906,7 @@ const FT = (() => {
       }
       if (c.raise) raise(S, c.raise, a.y, a.c);
       if (c.pit && !wet(S, a.y, a.c) && !wall(S, a.y, a.c) && !S.graves.includes(key(S, a.y, a.c))) S.graves.push(key(S, a.y, a.c));
-      if (c.rod) thing(S, 'rod', a.y, a.c, 2);
+      if (c.rod && !S.pals.some(p => p.hp > 0 && p.k === 'rod' && p.y === a.y && p.c === a.c)) thing(S, 'rod', a.y, a.c, 2);
       if (c.keg && !at(S, a.y, a.c)) {
         const e = mk(S, 'keg', a.y, a.c);
         e.pw = sc(S, 'strike', c.keg) + (m.st.might || 0);
@@ -1945,7 +1948,7 @@ const FT = (() => {
         S.breath += c.breath;
         emit(S, { t: 'gain', k: 'breath', n: c.breath });
       }
-      if (c.walk && (T.length || c.trap)) S.free++;
+      if (c.walk) S.free++;
       if (has(S, 'p_run') && T.length && (c.v || c.by)) {
         S.free++;
         emit(S, { t: 'gain', k: 'step', n: 1 });
@@ -3074,7 +3077,7 @@ const FT = (() => {
       lose(S, e, q, 'bleed');
     }
     if (b.k === 'broad' || b.k === 'roll')
-      for (let i = 0; i < 8 && e.hp > 0 && !S.over && fits(S, e, e.y + e.f[0], e.c + e.f[1]); i++) shift(S, e, e.y + e.f[0], e.c + e.f[1], 'walk');
+      for (let i = 0; i < 8 && e.hp > 0 && !e.stuck && !S.over && fits(S, e, e.y + e.f[0], e.c + e.f[1]); i++) shift(S, e, e.y + e.f[0], e.c + e.f[1], 'walk');
     if (S.brk && b.d && T.includes(S.me) && e.hp > 0 && !S.over && gap(e, S.me) <= 1) push(S, e, way(S.me, e), S.brk, 1); /* Breakwater */
     if (b.k === 'broad' && D(e).crash && !any && e.hp > 0 && !S.over) give(S, e, 'exposed', 2);
   });

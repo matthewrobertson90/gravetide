@@ -60,7 +60,7 @@ const text = (S, id) => FT.text(S, S.K.cards[id]);
 
 // ---------- The Chandlery ----------
 { const S = board([['husk', 5, 4], ['husk', 5, 5], ['husk', 2, 0]], [], { r: ['x_kiln_lamp'], walk: 1 }); S.foes[0].st.burn = 6; S.foes[2].st.burn = 4; const m = FT.mad(S); eq(m?.id, S.foes[0].id, 'the one who burns most, if he has a friend in reach'); const T = FT.threat(S); ok(!Object.values(T).some(q => q.strike.includes(m.id)), 'the board does not say he comes for you'); ok(FT.reach(S, m) && !S.foes[0].fool, 'a question leaves him as he is'); const h = S.foes[1].hp; ends(S, 'mad'); ok(S.foes[1].hp < h && S.foes[1].st.burn > 0, 'he strikes his friend, who burns now: ' + J(S.foes[1].st)); }
-{ const S = board([['husk', 5, 4], ['husk', 5, 5], ['husk', 4, 4], ['husk', 6, 4], ['husk', 5, 3]], ['itwas'], { r: ['x_kiln_lamp'] }); for (const e of S.foes.slice(1)) e.st.burn = 5; play(S, 'itwas', 5, 4); eq(burn(S)[0], 5, 'a burning friend who strikes him leaves his, once a turn'); }
+{ const S = board([['husk', 5, 4], ['husk', 5, 5], ['husk', 4, 4], ['husk', 6, 4], ['husk', 5, 3]], ['itwas'], { r: ['x_kiln_lamp'] }); for (const e of S.foes.slice(1)) e.st.burn = 5; play(S, 'itwas', 5, 4); eq(burn(S)[0], 3, 'a burning friend who strikes him leaves his, once a turn'); }
 { const S = board([['husk', 5, 4], ['husk', 1, 0]], [], { r: ['x_kiln_lamp'] }); S.foes[0].st.burn = 6; eq(FT.mad(S), null, 'alone he keeps his head'); }
 { const S = board([['b_crab', 2, 3], ['husk', 5, 4]], [], { r: ['x_kiln_lamp'] }); S.foes[0].st.burn = 9; eq(FT.mad(S), null, 'a boss has no friends'); }
 

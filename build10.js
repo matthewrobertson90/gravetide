@@ -1071,7 +1071,7 @@ const GEAR = (() => {
       'Up Goes the Quay leaves the fires burning.',
       c => {
         c.stays = 1;
-        c.tx = c.tx.replace('Then they are out.', 'They burn on.');
+        c.tx = c.tx.replace('Then the fires are out.', 'They burn on.');
       },
       'Slow'
     ),
@@ -1210,7 +1210,7 @@ const GEAR = (() => {
     p_trap1: P('eeltrap', 'Eel Trap costs nothing.', c => { c.cost = 0; }, 'Cheap'),
     p_trap2: P('eeltrap', 'Whoever an Eel Trap catches is also Exposed for 2 turns.', c => { c.fx = { ...c.fx, exposed: 2 }; }, 'Baited'),
     p_nosaw1: P('nosaw', 'Nobody Saw reaches 2 squares further.', c => void (c.rad += 2), 'Quiet'),
-    p_nosaw2: P('nosaw', 'Nobody Saw costs 1 less and hits for half.', c => { c.cost = 1; c.v = 4; }, 'Quick'),
+    p_nosaw2: P('nosaw', 'Nobody Saw costs 1 less and hits a third less hard.', c => { c.cost = 1; c.v = 4; }, 'Quick'),
     p_drop1: P('drop', 'Every Last Drop costs 1 less.', c => { c.cost = 1; }, 'Thirsty'),
     p_drop2: P('drop', 'Every Last Drop takes one more.', c => { c.also = (c.also || 0) + 1; }, 'Double')
   });
@@ -1641,7 +1641,7 @@ const GEAR = (() => {
   N_(77, 'The Gutting Apron', 'Leathers', 8, { x_ledger_yard: 1, bshove: 1 }, 0, 'Stiff with salt. Peg Ansty wore it for thirty winters and said washing it would only upset it.', 'reaver');
   N_(79, 'The Night Operator', 'Circlet', 9, { x_spire_count: 1 }, { tapping: c => void (c.cost = 0) }, 'She worked the wire alone from ten until six, and answered every ship.', 'storm', 'Tap It Out costs nothing.');
   N_(80, 'Yellow Jack', 'Vial Sash', 9, { x_marsh_gate: 1 }, 0, 'The flag of a ship with fever aboard. Everybody keeps away from it, which is the use of it.', 'stalker');
-  N_(81, 'The Barber’s Basin', 'Iron Helm', 9, { x_bell_infirm: 1, vhurt: 1 }, 0, 'He bled people into it on weekdays and wore it home when it rained.', 'binder');
+  N_(81, 'The Barber\'s Basin', 'Iron Helm', 9, { x_bell_infirm: 1, vhurt: 1 }, 0, 'He bled people into it on weekdays and wore it home when it rained.', 'binder');
   // the nine Kept: what somebody plays a hundred maps for
   const KEPT_ = (X.KEPT_ = [
     { n: "The Harbourmaster's Chain", b: 23, r: { moor: 1, spike: 1, keep: 1 } },
@@ -2117,7 +2117,7 @@ const GEAR = (() => {
   // 15.0: half as much again at once and twice as much in full (it was nothing, then half as much again): what lands twice only late in a turn came to much less than any other place gave
   const count = (c, at, had) => {
     lift(c, had ? WORKS.more ** (at - 1) : WORKS.all[at - 1], at > 1 ? WORKS.more : 1);
-    if ((c.v || c.by || c.guard) && !c.swell) { c.swell = 1; c.tx += ' As your third card or later in a turn, it lands twice.'; }
+    if ((c.v || c.by || c.guard) && !c.swell) { c.swell = 1; c.tx += c.each ? ' As your third card or later in a turn, it lands once more.' : ' As your third card or later in a turn, it lands twice.'; }
   };
   const lifeT = i => `You have ${Math.round((WORKS.life[i] - 1) * 100)}% more life, however many places work`;
   // what it does at the first step and the second, in words. more: only what the second adds
@@ -2126,7 +2126,7 @@ const GEAR = (() => {
     if (W.all) return more ? `they do twice as much (Guard half as much again). ${lifeT(i)}` : `Every card that hits or gives Guard lands twice as your third or later in a turn${i ? ', and does twice as much (Guard half as much again)' : ', and does half as much again (Guard as before)'}. ${lifeT(i)}.`;
     const n = WORKS.x[i], x = `${{ 1.5: 'half as much again', 2: 'twice as much', 2.5: 'two and a half times as much', 3: 'three times as much', 3.5: 'three and a half times as much', 4: 'four times as much', 4.5: 'four and a half times as much' }[n] || n + ' times as much'}`, and = W.life ? `, and you have ${Math.round((W.life[i] - 1) * 100)}% more life on top` : W.side ? ', and so does whoever fights beside you' : W.thunder ? `, and Thunder strikes ${{ 1.5: 'half as hard again', 2: 'twice as hard' }[W.thunder[i]]}` : '';
     /* most of these places have a card with Guard on it, and that grows by WORKS.g */ const g = (W.g || WORKS.g)[i], gd = Object.values(CARDS).some(c => W.ok(c) && (c.guard || c.guardHit || c.palGuard)) ? ` (Guard ${{ 1.5: 'half as much again', 2: 'twice', 2.5: 'two and a half times', 3: 'three times', 3.5: 'three and a half times', 4: 'four times' }[g] || g + ' times'})` : '';
-    return more ? `they do ${x}${gd}${and}. ${lifeT(i)}` : `Cards that ${W.c} do ${x}${gd}${and}. ${lifeT(i)}.`;
+    return more ? `they do ${x}${gd}${and}. ${lifeT(i)}` : `Cards that ${W.c} do ${x}${gd}${and}. ${lifeT(i)}.${X_ ? ' A card that goes with several of your places takes the strongest, and half as much again for each other one.' : ''}`;
   };
   // which cards a place still asks for, as words after "cards that". A crossing with cards of one kind only asks for the other
   X.asksFor = q => {
