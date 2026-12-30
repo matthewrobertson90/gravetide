@@ -20,7 +20,8 @@ const OPEN = (() => {
       salt: [0, 0.105, 0.12, 1],
       purse: 0.035, // what the captain of the guards has on him, as a share of a chart: twice that if half of his still stand (fight.js)
       xp: [0, 0.1, 0.15, 0.8],
-      gear: [0, 0.05, 0.16, 1],
+      own: [0, 0.07, 0.28, 0], // a piece for himself. A shore whose crowds carry nothing he could put on was found empty by the first who played it (14.0)
+      gear: [0, 0.04, 0.1, 1],
       ember: [0, 0.02, 0.05, 1],
       chart: [0, 0.02, 0.06, 1],
       more: 1.5,
@@ -816,7 +817,8 @@ const OPEN = (() => {
     if (!m.length) return;
     const L = [];
     p.more = 0;
-    if (rn() < K.gear[k] * y) {
+    if (rn() < K.own[k] * y) L.push({ k: 'item', it: GEAR.found(h.cls, Math.min(17, t), GEAR.mine(h)) });
+    else if (rn() < K.gear[k] * y) {
       const g = handy(h, Math.min(18, t + (k === 3 ? 1 : 0)), R.S?.got);
       g.k === 'salt' ? (p.more = g.n) : L.push(g);
     }
@@ -1975,6 +1977,13 @@ const OPEN = (() => {
 
   // ================= the end of a trip =================
   // the same shape as settle() in engine.js, so that the same sheet can show it
+  // one thing by its name, as it is said in a sentence
+  const the1 = (X.the1 = g => (g.k === 'item' ? 'the ' + GEAR.itemName(g.it).replace(/^The /, '') : g.k === 'ember' ? `the ${GEAR.EMBER[g.c].n}${g.n > 1 ? 's' : ''}` : g.k === 'chart' ? 'a chart' : 'a rig'));
+  // the nearest landing he can walk to, not the one he stands on
+  X.nearLand = R => {
+    const P = P0[R.w.o.p], D = X.dist(R.w, [R.S.me.y, R.S.me.c]);
+    return Object.keys(P.land).filter(k => X.dry(R.h, P.id, k)).map(k => ({ n: P.land[k][0], d: D.get(key(R.w, ...P.at[k])) ?? 999 })).filter(q => q.d < 999).sort((a, b) => a.d - b.d)[0] || null;
+  };
   X.settle = (h, R) => {
     const S = R.S,
       o = R.w.o,
@@ -1983,6 +1992,8 @@ const OPEN = (() => {
       lost = fell ? S.got.slice(o.bank).filter(g => g.k !== 'salt') : [];
     if (fell) {
       S.over = 'lost';
+      /* salt is his whatever happens, as on a chart: a long trip never ends on nothing */
+      for (const g of S.got.slice(o.bank)) if (g.k === 'salt') { h.dust += g.n; T.salt += g.n; }
       o.bank = S.got.length;
       learn(R);
     } else X.bank(R);
@@ -2006,7 +2017,7 @@ const OPEN = (() => {
       other: [],
       notes: [
         ...(T.rigs || []).map(r => `You won the rig ${RIGS[r].n}. It waits for you in Skills.`),
-        ...(fell && lost.length ? [`You lost ${lost.length} ${lost.length === 1 ? 'thing' : 'things'} you had not taken to a landing.`] : [])
+        ...(fell && lost.length ? [`You lost ${lost.length === 1 ? the1(lost[0]) : `${lost.length} things`} on the way to a landing.`] : [])
       ],
       sold: 0,
       xp: T.xp,

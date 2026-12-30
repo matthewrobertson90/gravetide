@@ -176,3 +176,17 @@ What the orders did not settle, what was chosen, and what else was weighed.
 | What was lost | Small grey pictures | A sentence with every name in it | Seen at once, and it does not grow to three lines. |
 | Dangers below floor 16, at the rope | In full on large screens; one line with their names on small ones, all of it at a tap | Always in full | At 690 by 600 the full text left the bag half a line. |
 | The first sight of the street | Words unchanged. On a phone held sideways the text lies below the lamps | A sentence that explains the rules there | It is a scene. The gate behind it explains. |
+
+## After three players who had never seen it
+| Decision | Chosen | Also considered | Why |
+|---|---|---|---|
+| A shore felt empty ("reward 3": seven places, 0 salt, one thing) | Guards and some crowds carry gear for himself. About three things in six fights, most of them for him | Bringing back a prize at every place; a larger prize for the hunt | Fewer interruptions was right, fewer reasons was not |
+| Salt after a fall on a shore | Always his, as on a chart | Lost with the rest, as before | A long trip must not end on nothing. The things are stake enough |
+| What is at risk | Named, with the nearest landing: "The Far Helm is yours for good at the next landing, the Old Weir" | A number only, as before | Greed needs to see what it gambles |
+| Too many pages after a win (eight counted) | Five at most: a chosen card is told in a line, and a gift waits on the Next line while the sea has something to say | Folding the last two pages into one | The gift is not lost, and one of them can be put off |
+| Dot's tips | A tap anywhere on one puts it away, and nothing under it is pressed for half a second after it goes by itself | Shorter tips; no tips on doors | Two of three players chose or stepped somewhere by accident |
+| A level reached on the way down | Told on the last page of the run | At the landing | It went by unsaid |
+| Next to somebody in danger | Any of the eight squares | Saying "not diagonally" | The cards mean eight squares by it. One player lost somebody that way |
+| Left a map early | "Tier 8 is not won yet". On the first turn it does not count at all | "was too much", as after a fall | It was not true |
+| Powers on the way down, small screens | One button with their number, all of them at a tap | Smaller pictures in a row | Three of them covered the turn |
+| Named and left alone | Walking drops Guard, so builds on Guard stand still; the last archers hit very hard; two taps to aim | | Rules of the fight from 12 and 13, not part of this |

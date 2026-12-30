@@ -38,7 +38,7 @@ const GOAL = (() => {
   // the chart that beat him last, if it was one that had a right to: a slip on something far beneath him changes nothing
   const lost = h => {
     const l = h.log?.[0];
-    return l && !l.won && l.t > MIGHT.s(h) - FAR ? l : null;
+    return l && !l.won && !(l.left && l.turns < 2) && l.t > MIGHT.s(h) - FAR ? l : null;
   };
   // the tier of a chart he can win: an even match, or the one below what has just beaten him. Never one that is child's play to him, however often he falls
   X.sure = h => { const l = lost(h), s = MIGHT.s(h); return Math.max(1, Math.min(16, Math.ceil(s - WEAK)), Math.min(16, l ? Math.floor(s) : Math.round(s), (l?.t || 17) - 1)); };
@@ -135,7 +135,7 @@ const GOAL = (() => {
     if (l || hard) {
       const t = X.sure(h), f = X.chartFor(h, t), L = h.charts.filter(c => ATL[c.cid] && !ATL[c.cid].g && c.t <= t).sort((a, b) => b.t - a.t || a.m.length - b.m.length), c = f.c?.t === t ? f.c : L[0] || f.c, T = g.r.k === 'tier' ? g.r.S : g.S, what = g.r.k === 'tier' ? `tier ${T}` : g.floor ? `floor ${g.floor}` : g.r.k === 'gate' || g.r.k === 'tide' ? the(g.r.n) : 'what comes next';
       // (the chart that beat him may be one he need not go back to)
-      Object.assign(g, { train: 1, chart: c, key: c ? '' : g.key, floor: 0, short: `${win(c ? c.t : t)}${(c ? c.t : t) < T ? `, then ${l && (g.r.k === 'tier' ? l.t === T && !ATL[l.cid]?.g : l.cid === g.r.id) ? `${what} again` : what}` : ''}`, why: `${l ? `${l.t > 16 ? up(the(l.n)) : `Tier ${l.t}`} ${l.left ? 'is not won yet' : 'was too much this time'}.` : `${up(what)} is more than you can take at ${MIGHT.fmt(s)}.`}${also(h, o)}` });
+      Object.assign(g, { train: 1, chart: c, key: c ? '' : g.key, floor: 0, short: `${win(c ? c.t : t)}${(c ? c.t : t) < T ? `, then ${l && (g.r.k === 'tier' ? l.t === T && !ATL[l.cid]?.g : l.cid === g.r.id) ? `${what} again` : what}` : ''}`, why: `${l ? `${l.t > 16 ? up(the(l.n)) : `Tier ${l.t}`} ${l.left ? 'is not won yet' : 'was too much last time'}.` : `${up(what)} is more than you can take at ${MIGHT.fmt(s)}.`}${also(h, o)}` });
     }
     g.rung = g.r;
     g.id = g.r.id;

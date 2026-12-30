@@ -25,7 +25,7 @@ for (const cls in CLASSES) for (let t = 0; t <= 17; t++) {
     ok(r && ['tier', 'gate', 'tide', 'floor'].includes(r.k) && !g.p && !g.hunt, `${w}the goal ${g.id} is on the road`); ok(!g.floor || t > 16 && h.done.tide, w + 'a floor only after the tide');
     ok(!OPEN.names.some(n => g.say.includes(n)), `${w}names a place on a shore: ${g.say}`); ok(!/\b(more|first) (won )?charts?\b|places? to go/.test(g.say), `${w}counts: ${g.say}`);
     GOAL.ensure(h); const q = GOAL.next(h); if (t < 16) { ok(q.chart && h.charts.includes(q.chart), w + 'there is a chart for it'); if (q.chart) ok(MIGHT.word(h, EG.strength(q.chart)).k <= 2, `${w}he can win it: ${q.say} at ${s}`); ok(q.rung.st === 'open' && q.rung.S > t, w + 'and the step lies above his best: ' + q.rung.id); }
-    const lost = { ...h, log: [{ cid: 'm0', n: 'X', t: q.chart?.t || 16, won: 0 }] }; if (t && lost.log[0].t > s - 1.5) { GOAL.ensure(lost); const z = GOAL.next(lost); ok(z.train && z.chart && (z.chart.t < lost.log[0].t || MIGHT.word(h, z.chart.t - 1).k === 0) && /too much this time/.test(z.why) && /The open shore/.test(z.why) && z.why.split('. ').length <= 2, `${w}after a fall: ${z.say}`); }
+    const lost = { ...h, log: [{ cid: 'm0', n: 'X', t: q.chart?.t || 16, won: 0 }] }; if (t && lost.log[0].t > s - 1.5) { GOAL.ensure(lost); const z = GOAL.next(lost); ok(z.train && z.chart && (z.chart.t < lost.log[0].t || MIGHT.word(h, z.chart.t - 1).k === 0) && /too much last time/.test(z.why) && /The open shore/.test(z.why) && z.why.split('. ').length <= 2, `${w}after a fall: ${z.say}`); }
     const back = GOAL.back(OPEN.up(h).map(OPEN.rung)); ok(!/way down/.test(back + g.say.replace(/The open shore.*/, '')), w + 'the way down has its own telling');
   }
   // the story: only what has happened

@@ -408,6 +408,8 @@ const HB = (() => {
     }
     r.innerHTML = `<div class="scene" id="hsc" aria-hidden="true"></div><div class="slip">${flags()}${ways()}<div class="flow"><div class="hero" id="hcr"></div><button class="n rwd" id="hsl" data-a="hbodds"></button><div class="hooks" id="hhk"></div><div class="haul" id="hhl"></div></div></div><div id="hdr"></div>`;
     paintSlip(S.laid ? 'lay' : '');
+    // a finger still on its way to what stood there a moment ago (a stall of the Market) does not send him out
+    { const q = r.querySelector('.haul'); q.style.pointerEvents = 'none'; setTimeout(() => (q.style.pointerEvents = ''), 400); }
     S.laid = 0;
     drawer();
   };

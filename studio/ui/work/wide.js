@@ -6,6 +6,7 @@ const uShr = (() => {
   // ---------- what c.js asks for ----------
   X.note = L => L.slice(-2).map(e => `<b class="${e.way ? 'wrn g-nt' : 'ok'}">${nt(e)}</b>`).join(' '); X.callable = R => open(R) && !R.quiet ? OPEN.canCall(R) : null;
   // under the strip: what has just happened, what he would lose, and on the first trips the choice and how to walk. Nothing here sends him anywhere
+  const safeSay = (R, n) => { const g = R.S.got.slice(O(R).bank).filter(g => g.k !== 'salt'), l = OPEN.nearLand(R); return `${n === 1 ? uCap1(OPEN.the1(g[0])) : `${n} things in your pack`} ${n === 1 ? 'is' : 'are'} yours for good at ${l ? `the next landing, ${uThe(l.n)}` : 'a landing'}. Fall before that and ${n === 1 ? 'it is' : 'they are'} lost.`; };
   X.say = (R, L, bare) => {
     const strip = bare ? '' : uHunt.strip(R),
       gone = uHunt.told(R),
@@ -14,7 +15,7 @@ const uShr = (() => {
     /* what they have done to the hunt first, and then the rest in brief: two lines are all there is */
     if (gone) L = L.slice(-1).flatMap(e => (e.b == null ? [e] : e.b ? [{ n: e.n, s: e.b }] : []));
     if (gone || L.length) return `${strip}<p class="do">${[gone, ...L.slice(-2).map(nt)].filter(Boolean).join(' ')}</p>`;
-    const t = n ? `${n} ${n === 1 ? 'thing' : 'things'} you carry ${n === 1 ? 'is' : 'are'} only safe at a landing.` : new_ && !O(R).fights ? `${uHunt.choice(OPEN.hunt(R.h))} Tap a square to walk.` : new_ ? 'A fight won gives back a little life, a landing all of it.' : '';
+    const t = n ? safeSay(R, n) : new_ && !O(R).fights ? `${uHunt.choice(OPEN.hunt(R.h))} Tap a square to walk.` : new_ ? 'A fight won gives back a little life, a landing all of it.' : '';
     return strip + (t ? `<p class="do">${t.trim()}</p>` : '');
   };
   const pw = n => `<button class="bare g-kwb" data-a="kw" data-v="power">Strength ${n}</button>`;
@@ -47,7 +48,7 @@ const uShr = (() => {
     if (!OPEN.targets(R, 9).length) return FIGHT.act(R => OPEN.home(R));
     X.press(R, 'plan');
   };
-  X.marks = R => open(R) ? unsafe(R) ? `<span class="g-uns">${unsafe(R)}<i> thing${unsafe(R) > 1 ? 's' : ''} lost if you fall</i><em> at risk</em></span>` : '' : R.way.pw.length > 1 && innerWidth < 900 ? `<button class="bare g-pw g-pwn" data-g="p:pows" aria-label="Your ${R.way.pw.length} powers">${uPic('skill/' + RULES[R.way.pw.at(-1)].art, '')}<b class="k-num">${R.way.pw.length}</b></button>` : R.way.pw.map(k => `<button class="bare g-pw" data-g="p:pow" data-v="${k}" aria-label="${esc(RULES[k].n)}">${uPic('skill/' + RULES[k].art, '')}</button>`).join('');
+  X.marks = R => open(R) ? unsafe(R) ? `<button class="bare g-uns" data-g="pack">${unsafe(R)}<i> thing${unsafe(R) > 1 ? 's' : ''} lost if you fall</i><em> at risk</em></button>` : '' : R.way.pw.length > 1 && innerWidth < 900 ? `<button class="bare g-pw g-pwn" data-g="p:pows" aria-label="Your ${R.way.pw.length} powers">${uPic('skill/' + RULES[R.way.pw.at(-1)].art, '')}<b class="k-num">${R.way.pw.length}</b></button>` : R.way.pw.map(k => `<button class="bare g-pw" data-g="p:pow" data-v="${k}" aria-label="${esc(RULES[k].n)}">${uPic('skill/' + RULES[k].art, '')}</button>`).join('');
   X.floor = R => { if (open(R)) { const T = R.S.quiet ? 0 : Math.max(0, ...FT.awake(R.S).map(e => R.w.packs[e.pk]?.S || 0)); return R.S.quiet ? '' : `${T ? `${pw(T)}, t` : 'T'}urn ${R.S.turn}`; } return `${pw(R.map.tier)}${R.S.quiet ? '' : `, turn ${R.S.turn}`}`; };
   // names over what lies in view: the strength and the word over whoever sleeps, and what opens what is under water
   X.names = R => { const S = R.S, p = O(R).p, o = []; for (const q of R.w.packs) if (S.ps[q.i] === 1 && q.mem.length) { const m = q.mem.reduce((a, b) => b.y < a.y ? b : a); if (FT.on(S, m.y, m.c)) o.push({ y: m.y, c: m.c, s: [q.n, `${q.S}, ${MIGHT.word(R.h, q.S).n}`] }); } for (const t of R.w.things) if ((t.k === 'sunk' || t.k === 'stair_shut' || t.k === 'stair') && FT.on(S, t.y, t.c)) o.push({ y: t.y, c: t.c, s: t.k === 'stair' ? [t.n] : [t.n, sunkSay(p, t.id)] }); return o; };
