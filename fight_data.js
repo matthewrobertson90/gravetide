@@ -141,8 +141,8 @@ const CARDS = {
   // 15.0. For the Long Count and the Ice House. per: hits for as much again for each of this word on them. use: and then the word is gone. each: lands once for each card played this turn
   rooffrost: { n: 'Frost on the Roofs', cls: 'storm', cost: 1, ty: 'guard', el: 'cold', art: 'rooffrost', look: 'warhorn', aim: 'self', area: 'ring', rad: 1, fx: { chill: 1 }, guard: 13, rung: 2, tx: '{g} Guard. Everyone next to you: {chill} Chill.' },
   looseslate: { n: 'Loose Slate', cls: 'storm', cost: 0, ty: 'hit', art: 'looseslate', look: 'splitvolley', aim: 'near', area: 'one', v: 4, rung: 2, tx: 'Hit one next to you for {v}.' },
-  icerope: { n: 'Frozen Rope', cls: 'storm', cost: 0, ty: 'move', el: 'cold', art: 'icerope', look: 'warhorn', aim: 'step', rng: 1, area: 'ring', rad: 1, fx: { chill: 1 }, rung: 6, tx: 'Walk a square. Everyone next to you then: {chill} Chill.' },
-  icebreak: { n: 'Break the Ice', cls: 'storm', cost: 1, ty: 'hit', el: 'cold', art: 'icebreak', look: 'glacierspike', aim: 'foe', rng: 2, area: 'one', v: 6, per: 'chill', use: 1, rung: 8, tx: 'Hit one within {rng} for {v}, and as much again for each Chill on it. Then its Chill is gone.' },
+  icerope: { n: 'Frozen Rope', cls: 'storm', cost: 0, ty: 'move', el: 'cold', art: 'icerope', look: 'warhorn', aim: 'step', rng: 1, area: 'ring', rad: 1, fx: { chill: 1 }, rung: 8, tx: 'Walk a square. Everyone next to you then: {chill} Chill.' },
+  icebreak: { n: 'Break the Ice', cls: 'storm', cost: 1, ty: 'hit', el: 'cold', art: 'icebreak', look: 'glacierspike', aim: 'foe', rng: 2, area: 'one', v: 7, per: 'chill', use: 1, rung: 6, tx: 'Hit one within {rng} for {v}, and as much again for each Chill on it. Then its Chill is gone.' },
   tapping: { n: 'Tap It Out', cls: 'storm', cost: 1, ty: 'hit', el: 'light', art: 'tapping', look: 'stormleash', aim: 'foe', rng: 3, area: 'one', v: 3, each: 1, fx: { shock: 1 }, rung: 10, tx: 'Hit one within {rng} for {v}, once for each card you have played this turn, this one too. {shock} Shock each time.' },
   // the Smuggler: Poison, decoys, getting behind
   knives: { n: 'Eel Knives', cls: 'stalker', cost: 1, ty: 'hit', el: 'void', art: 'venomfang', aim: 'foe', rng: 3, area: 'one', v: 4, fx: { poison: 3 }, tx: 'Hit one within {rng} for {v}. {poison} Poison.' },
@@ -488,7 +488,7 @@ for (const w of WARDS) { w.o = Object.keys(DOOR[w.id] || {}); for (const k of w.
 // A rule on a Named or Kept thing is as good as the stone it is named after. c: which cards go with it, ok: the same asked of a card as he has it, with its rigs and lines on (so a rig can make a card belong).
 // n: how many such cards, for the first step and the second (else WORKS.n). m, k and d: what it does where it is not simply more of the same. The kit does all of it (build10.js, works), so every figure on a card has it in
 const WORKS = {
-  st: [2, 5], n: [3, 4], cn: [4, 5], x: [2.5, 4.5], g: [2, 3], more: 1.5, moreG: 1.25, all: [1.5, 2.5], life: [1.25, 1.5], // more: what a second place does to a card that goes with both. all: what the Long Count does to every card (15.0)
+  st: [2, 5], n: [3, 4], cn: [4, 5], x: [2.5, 4.5], g: [2, 3], more: 1.5, moreG: 1.25, all: [1.5, 2], life: [1.25, 1.5], // more: what a second place does to a card that goes with both. all: what the Long Count does to every card (15.0)
   wall: { c: 'give Guard', n: [4, 5], ok: c => c.guard || c.guardHit || c.by === 'guard' },
   ledger: { c: 'leave or use Bleed', n: [2, 3], ok: c => c.fx?.bleed || c.backFx?.bleed || c.dbl === 'bleed' || c.by === 'bleed' },
   yard: { c: 'shove or drag', ok: c => c.push || c.pull },

@@ -1935,7 +1935,7 @@ const GEAR = (() => {
     return L;
   });
   // the Long Count is about how many cards you play, so there it is every card that gains
-  // 15.0: half as much again at once and two and a half times in full (it was nothing, then half as much again): what lands twice only late in a turn came to much less than any other place gave
+  // 15.0: half as much again at once and twice as much in full (it was nothing, then half as much again): what lands twice only late in a turn came to much less than any other place gave
   const count = (c, at, had) => {
     lift(c, had ? WORKS.more ** (at - 1) : WORKS.all[at - 1], at > 1 ? WORKS.more : 1);
     if ((c.v || c.by || c.guard) && !c.swell) { c.swell = 1; c.tx += ' As your third card or later in a turn, it lands twice.'; }
@@ -1944,7 +1944,7 @@ const GEAR = (() => {
   // what it does at the first step and the second, in words. more: only what the second adds
   X.worksText = (id, at, more) => {
     const X_ = CROSS.find(c => c.id === id), W = X_ ? { c: `go with either of its two places`, ok: c => WORKS[X_.a].ok(c) || WORKS[X_.b].ok(c) } : WORKS[id], i = at - 1;
-    if (W.all) return more ? `they do two and a half times as much (Guard half as much again). ${lifeT(i)}` : `Every card that hits or gives Guard lands twice as your third or later in a turn${i ? ', and does two and a half times as much (Guard half as much again)' : ', and does half as much again (Guard as before)'}. ${lifeT(i)}.`;
+    if (W.all) return more ? `they do twice as much (Guard half as much again). ${lifeT(i)}` : `Every card that hits or gives Guard lands twice as your third or later in a turn${i ? ', and does twice as much (Guard half as much again)' : ', and does half as much again (Guard as before)'}. ${lifeT(i)}.`;
     const n = WORKS.x[i], x = `${{ 1.5: 'half as much again', 2: 'twice as much', 2.5: 'two and a half times as much', 3: 'three times as much', 3.5: 'three and a half times as much', 4: 'four times as much', 4.5: 'four and a half times as much' }[n] || n + ' times as much'}`, and = W.life ? `, and you have ${Math.round((W.life[i] - 1) * 100)}% more life on top` : W.side ? ', and so does whoever fights beside you' : W.thunder ? `, and Thunder strikes ${{ 1.5: 'half as hard again', 2: 'twice as hard' }[W.thunder[i]]}` : '';
     /* most of these places have a card with Guard on it, and that grows by WORKS.g */ const g = (W.g || WORKS.g)[i], gd = Object.values(CARDS).some(c => W.ok(c) && (c.guard || c.guardHit || c.palGuard)) ? ` (Guard ${{ 1.5: 'half as much again', 2: 'twice', 2.5: 'two and a half times', 3: 'three times', 3.5: 'three and a half times', 4: 'four times' }[g] || g + ' times'})` : '';
     return more ? `they do ${x}${gd}${and}. ${lifeT(i)}` : `Cards that ${W.c} do ${x}${gd}${and}. ${lifeT(i)}.`;
